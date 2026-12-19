@@ -382,14 +382,14 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 19 Dec 00:46 | Instant replay: it "only holds its worth if it can make use of camera cuts, angles, slow motion, replay a key moment. without that it's the same as me pausing and scrubbing back". Clip: "same thing as instant replay but a good stretch goal" | Stretch goals, after the tape: a replay that picks the key moment and cuts between angles in slow motion by itself; then saving it as a video |
 | 19 Dec 14:29 | from M124's Results: `npm run check:online` fails on main ("the host draws the wrong sizes" every time, other lines now and then) | waiting list; not traced: the game or the test. Before anybody plays online |
 | 19 Dec 11:34, 11:36 | "im wondering if we can offload or incorporate my GPU into the process as well somehow, cause i wanted good results so i left my CPU on full, so it was 4700 clock at 92c all night"; "also cause 5k games in a night is depressingly low for a "try anything" sim" | in talk. Measured: 23 processes on his Ryzen 9 7900X (12 cores, 24 threads) made about 735 games an hour, about 110 s a game each; one game alone on a cloud core takes 76 s, so fewer processes may lose little (not tested). One game's time: no single hot spot (the physics engine about 19%, the shot chance 12%), so tuning gives a few times at most. Put to him: a simplified court on the GPU to search in, set from the night's games, what it finds played again in the real game |
-| 19 Dec 15:54 (console, taken 20:50) | "check the percentage and make sure it matches what actually happens. low results seem to go in too often toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field" | Percentage: checked again on today's game, 20 games of 5v5. Jump shots, shown and gone in: 11 and 15, 30 and 26, 50 and 49, 71 and 66, 91 and 86 (543 shots); layups 32 and 32, 52 and 70 (27 only), 68 and 69, 89 and 83 (245). Right within chance. What is left is the dunk, whose number means nothing: **M116, moved to the front.** The toggle: waiting list, with the row of 04:00 |
+| 19 Dec 15:54 (console, taken 20:50) | "check the percentage and make sure it matches what actually happens. low results seem to go in too often" | Percentage: checked again on today's game, 20 games of 5v5. Jump shots, shown and gone in: 11 and 15, 30 and 26, 50 and 49, 71 and 66, 91 and 86 (543 shots); layups 32 and 32, 52 and 70 (27 only), 68 and 69, 89 and 83 (245). Right within chance. What is left is the dunk, whose number means nothing: **M116, moved to the front** |
 | 19 Dec 04:16 | "Clean up old branches. Nothing urgent. KEEP: main, legacy (the site serves it), Animation, ideas, overnight, watch-1, checker-1, checker-2, checker-3, m110-stage2, m112-parked. ASK ME FIRST, these have changes main doesn't: claude/dribble-hand-switch-pops, claude/project-thread-bsbsxo, claude/project-thread-gtgfk2, claude/project-thread-wofhph. Tell me in one line each what they hold. THE REST, about 238: check each one's changes are already in main (most were squash-merged, so "git branch --merged" misses them; compare the patches). Skip any with an open pull request or a chat still using it. Save a list of name and commit hash in docs/ first, so any can be brought back, then delete them. From now on: a chat that makes a branch deletes it once its work is in main." | 19 Dec, 12:10: 237 shown to be in main, listed with hashes in `docs/old-branches.md`, not deleted yet: a Claude chat may not delete branches on GitHub (refused, 403), so CJ has a file to double-click; the four he asked about put to him; `research/intent-gap` (merged) left a day |
 | 19 Dec 04:16 | "as well as a move to private repo tomorrow" | on hold (CJ, 04:19: "we'll leave it public till we can discuss it further"): nobody changes it before that talk. First: which GitHub plan he has (on Free, Pages does not serve a private repo, so the play link would go down); then what reads the repo without signing in (his PC's update and overnight scripts, the agent console, the chats' access, the site's timed deploy) |
 | 19 Dec (inbox, taken 04:14) | "Read nba-2k-locomotion-engine.md in C:\Games\Claude\ZBall\docs\research" | waiting list. The file is on his PC only, not in the repo (6.8 KB, 18 Dec). The Mediator reads it, checks its claims, and tells him what we could use |
 | 19 Dec (inbox, taken 04:14) | "when starting a new game, introduce the players and their stats (team introductions, basic broadcast presentation)" | waiting list |
 | 19 Dec (inbox, taken 04:14) | "move Taken tasks to a new Completed tab once completed" | dropped: CJ, 19 Dec 04:09, "is now redundant with the new system as you'll already handle that stuff" |
-| 19 Dec 04:00 (console) | "Spectate mode auto rotates the camera to match the player movement. this should be static as it is in isometric (normal) mode" | waiting list. It belongs with the spectate camera (M110, stage 2): the Mediator looks at which view does it first |
-| 19 Dec 04:00 (console) | "toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field" | waiting list. Goes with what he asked for on 19 Dec, tabbing through players with their thoughts |
+| 19 Dec 04:00 (console) | "Spectate mode auto rotates the camera to match the player movement. this should be static as it is in isometric (normal) mode" | M110 (20:52): it is the view that follows a man, which turns as he turns |
+| 19 Dec 04:00 (console) | "toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field" | M140 |
 | 19 Dec 02:49 | "PROJECT REQUEST: Agent console (Windows GUI)": "one window that shows every open task, whether its result has landed, and gives me a ready-made prompt to paste to you"; read-only, checks GitHub every 30 s; "Don't build anything or change how the agents work yet. I need answers to the questions below, which I'll paste to the chat that's building it." | Answered in chat 19 Dec, from the repo. Built elsewhere, not by the Agent. The change it needed is in force since CJ's yes, 19 Dec 03:03: Mediator rule 19 and Agent rule 12 |
 | 19 Dec 00:34 | From M69's Results (the Agent): a bug log from CJ's browser drifts in replay after 18 to 48 s; restart the replay at each 10 s checkpoint in the file. **And, found by the Mediator 00:50 on CJ's own 5v5 log: it does not replay at all** ("computeColliderMovement" of undefined): `bugRestore` meets nine of the ten men through other men first and makes them anew, without their mover; matched to the live men by `id` it runs, but leaves the file 0.04 s after a mid-game checkpoint. The log also records four men of ten | Not yet a task; M69's one follow-up (rule 16). Wanted soon: CJ watches 5v5 and sends 5v5 logs. Written when M107 and tonight's run are out of the way |
 | 19 Dec (inbox, taken 01:14) | "need to redesign the hoop base so it doesn’t impact the area. will need to model it so it falls back out of the way like the real ones do" | M115 |
@@ -531,6 +531,30 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M140: While watching, choose whose decisions show above their heads
+Status: Open, after M110 and M116        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 40 minutes (30 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: src/live.js, src/dircam.js, src/menu.js, css/style.css
+CJ: wait | - | After M110 and M116: they change the same files.
+Roadmap: line 3, better UI and UX.
+Born from: CJ's words.
+Why: CJ, 19 Dec 04:00 (console): "toggle during spectate to show which player decisions pop up above their head. on ball, on and off ball, whole field". Today only the man with the ball and the one guarding him have a label (`liveBubbles`, src/live.js).
+Question it answers: what is each man on the floor doing, and why?
+Could never produce: a better decision; names for choices a learned bot makes by itself (waiting list).
+Passes if: while watching bots, one button steps through whose decisions show: nobody, on the ball, on and off the ball, everybody; and each label says what that man is really doing.
+Spec: four steps: **Off; On ball** (as today: the man with it and his defender; the default)**; On and off ball** (also his four team-mates)**; Whole floor** (all ten). In 2v2 and 1v1 the same with who is there. One free button on the pad and one key while watching, shown in the controls line, and a row in the watch pause menu; remembered. The man on the ball keeps his options and points; every other man gets one short line in plain words from the choice his bot really made (as the CHOICE log names it), nothing made up; no choice, no label. Ten labels must be readable: smaller ones away from the ball, and where two would cover each other the one nearer the ball stays whole.
+Must not change: the game; a game he plays; the animation viewer.
+Switch: the row itself; On ball equals today's picture.
+Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`; `docs/menu-spec.md` updated. 2. In one seeded 5v5 game the label of each man at 20 moments equals his bot's last choice in the log. 3. Stills of the four steps in 5v5, looked at.
+Order (rule 18): all before the push.
+Reading rule: yes or no. Stop condition: none.
+Expected in CJ's game: press it in Watch 5v5 and see what all ten are up to.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M139: A man who goes straight up at a dunk goes up with both hands
 Status: Open, after M136        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
 Owner: agent
@@ -651,7 +675,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/buglog.js, src/bugroots.js, tools/buglog-replay.js, tools/replay-check.js
-CJ: wait | - | After you have said whether the camera (M110) may go on: its next stage changes the same file.
+CJ: wait | - | After M110: the same file.
 Roadmap: line 2, fix what learning reveals.
 Born from: M69 (the log must replay), CJ's log of 19 Dec 14:52.
 Why: CJ, 19 Dec 14:56: "i paused and slowed it down towards the end so i hope the data is in tact". What happened is all there (every position, event and line). But played again, the game leaves the file after 15 s of 132: `node tools/buglog.js mediator/buglogs/2026-12-19-1452-dunk-through-board.json.gz --replay` first differs at tick 12878 (game second 107.3), h1 by 1.1 cm, then everything; the same in Node and in Chromium. That is long before he paused. 1v1 bots, a 1.50 m man against a gunner with `iq opp`.
@@ -820,11 +844,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M110: The director's camera: look at any player from anywhere, at any speed, while watching bots
-Status: Waiting for CJ        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes        For: the chat that built stage 1 (until 19 Dec the second chat). Push in stages: (1) zoom, follow a man, freeze, step and slow motion, the ball's mouse tools off (on main 01:35, 42a754d); (2) the rest, **only once CJ has tried stage 1 and says go on** (01:58)
 Owner: agent
 Result: -
 Area: src/dircam.js, src/buglog.js, src/camera.js, src/mouse.js
-CJ: look | its chat | In Watch 5v5, try the camera: zoom, follow a man, freeze, step, slow motion. Does it feel right, and shall the rest be built?
+CJ: start | its chat | Paste: "Pull main and read M110 again: stage 2 goes in, and the camera keeps its own angle when it follows a man. Build, push, set it Ready for review, tell me in one line, and stop." About 20 minutes.
 Roadmap: line 3, better UI and UX (and the tool CJ judges lines 1 and 2 with)
 Born from: CJ's words
 Why: CJ, 19 Dec 00:37, watching 5v5: "you cant zoom in, and right click still dictates the ball. similarly, controller support should be here for controls that aren't otherwise used ... if we make it a proper directors cam with free cam, cam switch, zooms, anything else you can think of for me to test out". 00:46: "stepping sounds good".
@@ -838,6 +862,8 @@ Spec: whenever a person watches bots (Watch 5v5, 2v2, 1v1; not the game behind t
 (c) mouse and keys: left-drag moves, right-drag turns, wheel zooms, double-click a man to follow him; 1 to 6 the views, Space freeze, full stop one step, - and + speed, Escape back. No mouse ball tool works while watching. Where a key is taken, say so and choose a free one.
 (d) a line at the bottom with the controls for the device in use, gone after 5 s without input; H hides and shows the scoreboard, the panels and that line for a clean picture.
 Reuse the animation viewer's orbit, zoom and pad code (src/animview.js 36, 491 on) where it fits. Nothing it does writes a log line, except one when a man is followed, and that one takes no checkpoint. The pause menu's Watch speed shows the same speed.
+**(e) Added 20:52, CJ 19 Dec 04:00 (console): "Spectate mode auto rotates the camera to match the player movement. this should be static as it is in isometric (normal) mode".** That is the view that follows a man (`dirCam`, v 'man': `DIR.hd` turns to be behind him as he faces). It moves with him and keeps its angle: the one the picture has when he starts to follow; the right stick or a right-drag turns it, nothing else does. The next man (Triangle) keeps the angle too. No view turns by itself.
+**Stage 2 (branch `m110-stage2`) goes in with it:** it no longer waits for his look (rule 23, CJ 19 Dec 13:42). Merge it on today's main. Pass lines 1 and 2 again, and: following a man who runs, turns and spins for 20 s, the camera's angle changes by 0.
 Must not change: the game; a game he plays; the animation viewer; the bug log's marks; the guest's lockout.
 Switch: `directorCam` (on by default); with it off the regression equals the baseline. Say "menu-spec: controls only, no new screen" or update it.
 Pass lines:
