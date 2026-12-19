@@ -565,9 +565,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M132: A bug log of a watched 1v1 game plays again exactly
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: not needed for tonight
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: not needed for tonight
 Owner: agent
-Result: -
+Result: done | Your bug log of 19 December now plays again to its very end, exactly, and so do your five older 1v1 and 2v2 logs; a new 5v5 log does too, but the old 5v5 one still cannot.
 Area: src/buglog.js, src/bugroots.js, tools/buglog-replay.js, tools/replay-check.js
 CJ: -
 Roadmap: line 2, fix what learning reveals.
@@ -583,7 +583,39 @@ Pass lines: 1. `node tools/regression.js` "same as baseline"; `npm run check`. 2
 Order (rule 18): all before the push but two of line 3's logs.
 Reading rule: exact. Stop condition: none.
 Expected in CJ's game: nothing; his logs can be trusted to play again.
-Results (Agent): -
+Results (Agent):
+**The cause of the log's failure (pass line 2): not a missing state, and not the 478 draws (those came after it parted).** It is the last digit of `Math.sin` and `Math.cos`.
+- The log is from Firefox 162 on Windows; the replay ran in Chromium on Linux. JavaScript leaves the last digit to the browser, and Firefox on Windows asks Windows (ucrtbase.dll). The replay used its own browser's: tools/buglog-replay.js, `chromiumEngine`.
+- Where it parted: step 12876 (107.3 s), straight after a check ball. Both men stand at z = 0 exactly and meet dead head-on; whether they slide off each other hangs on a sideways speed of about 1e-17 that comes from the sine of the stick's direction (src/bot.js 103 `botStick`, src/defender.js 267 `defStickWorld`). File 2.50 m/s, replay 2.23.
+- Proof: at the file's first checkpoint (step 12287) 61 game values differed in the last digit. With Windows' own sin and cos: 0. Both browsers (Firefox 162 and Chromium) parted at the same step 12878 without them.
+- A second fault, in the recorder: src/buglog.js 147 (`bugRenderArgs`) threw away a picture drawn again unchanged, as in a pause. Drawing it again still moves the feet of a man in the air (src/anim.js 788, `lerp3` once a drawing), so his feet were up to 15.4 cm off after a pause.
+
+**What was done.** Commit 8a21850:
+- `tools/winmath.js` (new): Windows' sin, cos, tan (from AMD's published source, MIT) and Firefox's hypot, exp, log, atan, atan2, acos, asin (fdlibm), in JavaScript. The replay puts them in when the file says Firefox.
+- `tools/buglog-replay.js`, `tools/buglog.js`: that; the repeated pictures; and **the whole state compared at every checkpoint to the last digit**, printed by `--replay`.
+- `src/buglog.js`: repeated pictures kept as a count (a new last field `rp`); a stick at minus zero is kept as such (JSON made it 0). Older files are read as before; the number of pictures in their pauses is worked out from the clock.
+- `tools/replay-check.js`: `--slow`, `--cj`, `--person`, `--browser firefox`, `--seed`, `--save`. Outside the Area: `tools/page.js` (two options), `package.json` (the new case in `npm run check`, about 25 s), docs/bug-log.md, docs/STATE.md. `src/bugroots.js` did not need to change.
+
+**Pass lines.**
+1. Yes. `node tools/regression.js` "same as baseline", browser and headless, again after merging main; `npm run check` exit 0 (before merging main; after it the regression, `gen-bugroots --check` and two replay checks were run again).
+2. Yes. On its commit e0236fa: `--replay` 15,837 of 15,837 steps (132.0 s). Largest difference before 1557 cm, now 0.050 cm (the file's rounding); feet 1077 to 0.059 cm; draws not in the file 478 to 0; events missing 103 to 0; "REPLAY MATCHES". State the same to the last digit at 11 of 12 checkpoints, the twelfth off in two drawn values. The file has one restart of its own (19409, something changed from outside).
+3. Yes, all four run before the push, 102 to 105 s each, quarter speed in the middle, four freezes with a man in the air, ten single steps after each: 1v1, 2v2, 5v5 and a scripted person 0.050 cm, feet 0.050 cm, state the same at 10 of 10, 10 of 10, 10 of 10 and 8 of 8 checkpoints. `node tools/replay-check.js --size 1|2|5 --secs 100 --slow --cj --seed N`; the person: `--person --cam 0`. **The person has no quarter speed while watching, no freeze and no single steps** (they exist only when watching): he got the time scale at a quarter and the pause menu, which each start a new checkpoint. These were recorded in Chromium doing its maths as CJ's browser does; one more, 62 s of 1v1, in the real Firefox 162 with only Windows' three functions put in: 0.050 cm, 6 of 6.
+4. Yes. `node tools/replay-check.js --size 1 --secs 30 --slow --cj` on the code before: seed 1 parts at step 2778 and ends 883 cm off, 70 draws missing; seed 2 feet 88.7 cm. Now both pass.
+- The functions, against the real things: Windows' ucrtbase.dll 10.0.26100, 1.5 million numbers, 0 differ (sin, cos, tan); real Firefox, 18 kinds of argument at 500,000 each, 0 differ.
+- Recorder's cost, the same test before and after: 0.140 to 0.138 ms a picture (1v1), 0.144 to 0.153 (2v2). One run each, so no difference is claimed.
+
+**CJ's other logs, each on its own commit:** 18 Dec 02:30, 02:56, 20:19, 20:30 and 19 Dec 14:57: all five "REPLAY MATCHES", 0.050 cm. Two of them are the ones M69 left as "probably Firefox against Chromium".
+
+**Not done, or still wrong.**
+- The 5v5 log of 19 Dec 00:38 crashes in the replay (src/players.js 175 of its commit 61bdeb2, `playerShow`), with the old tools too. Not looked into.
+- The log of an online host crashes in the replay (`npm run check:buglog` part 3, `computeColliderMovement`), on the code before too. So "any log he sends" is not yet true for online. Part 1 of that test also fails before and after (a planted fault the summary does not flag).
+- Not run on CJ's PC or a real Windows Firefox. A processor without FMA3 rounds differently again; his Ryzen has it.
+- A log from Chrome replays for sure only in a Chromium of the same version: Chromium changed log, exp and atan2 lately.
+- It took about 80 minutes, not 45: finding the cause took most of it.
+
+**Proposed follow-ups:** (a) the two crashes above; (b) the drawing that moves feet once a picture instead of by time (src/anim.js 788): a man's legs in the air settle faster on a faster screen.
+
+**What CJ should expect:** nothing in the game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
