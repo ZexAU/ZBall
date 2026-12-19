@@ -485,11 +485,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M124: The same game on every screen: everybody's controls are read at every physics step
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: how it runs on CJ's PC, only to know (it decides nothing here; CJ, 19 Dec 13:54): Ryzen 9 7900X, RTX 5070 Ti, main screen 360 Hz, second 144 Hz; his bug logs show about 80 pictures a second, uneven. Making it draw faster is another job and comes after this one
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: how it runs on CJ's PC, only to know (it decides nothing here; CJ, 19 Dec 13:54): Ryzen 9 7900X, RTX 5070 Ti, main screen 360 Hz, second 144 Hz; his bug logs show about 80 pictures a second, uneven. Making it draw faster is another job and comes after this one
 Owner: agent
 Result: -
 Area: src/loop.js, src/players.js, src/control.js, src/input.js, tools/frame-rate.js
-CJ: start | new chat | No more lost button presses or bot passes thrown to nobody on your fast screens: the game plays the same at any speed. About 45 minutes.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: the overnight research P1 (branch `overnight`, docs/research/overnight/P1-same-game.md), asked for by CJ, 19 Dec 02:05 ("go for it").
 Why: CJ, 19 Dec 13:42: "secondary monitor is 144, primary monitor is 360". The game asks everybody for input once per drawn picture (src/loop.js) and then runs 0, 1 or more physics steps of 1/120 s. A picture with no step throws away what was pressed or aimed in it; a bot asks for a pass or a jump in one picture only. Watching bots with the director's camera, and every headless run, already ask before each step, and are right.
