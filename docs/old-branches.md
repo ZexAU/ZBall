@@ -243,3 +243,7 @@
 | `state-m54` | `5b8dc82d9c8c4cfeb7f6ce19754cfcc35b2ad3bf` | 2026-12-18T01:06:21+10:30 | b (#420); c (`55e3f8adaa`) |
 
 To bring one back: `git push origin <hash>:refs/heads/<name>` (if your clone lacks the commit: `git fetch origin <hash>` first).
+
+## Branches that can go
+
+None since 19 Dec 2026.
