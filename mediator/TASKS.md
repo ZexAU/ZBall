@@ -608,11 +608,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M128: A dunk is blocked when a defender's hand meets the ball
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
+Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 120 minutes (100 building, 20 running)        For: the last of three for tonight's learning. If it is not ready, the learning night waits
 Owner: agent
 Result: -
 Area: src/finishing.js, src/defender.js, src/bot.js (only what he believes about his dunk)
-CJ: start | new chat | A dunk gets blocked when a hand meets the ball. About 2 hours, and tonight waits for it: start this one first.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: CJ's words (T24 and T25 in the archive, never built); S4 row 10.
 Why: CJ, 15 Dec: a dunk is blocked only by contact, the defender's hand meets the ball; "a defender going up vertically always always blocks a two hand dunk cause they're both designed to be perfectly vertical. but adding variables to both sides is important". Today nothing stops it once he gathers: 0 of 21,529 dunks blocked in the night's games, 57 to 87% go in, a third of all shots are dunks. Bots that learn from points alone would learn only that. CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined".
