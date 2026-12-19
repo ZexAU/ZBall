@@ -32,7 +32,8 @@
 // (default 5): seed, possession number, physics step, t, game clock, shot clock, team on the ball, phase, ball x y z, its state, the throw-in
 // stage, who has it, and for each seat x, z, vx, vz, feet above the floor, facing, his bar, his last CHOICE action and whether it was drawn.
 // A README.md beside the files gives the units, the court and the sides. It only reads the game: the same seed plays the same steps and writes
-// the same log with --track on or off. --probe FILE --probe-steps a,b,c (used by tools/track-check.js): the raw positions at those steps.
+// the same log with --track on or off. M137: --track-fine N (default 30; 0 = none) adds F lines, N rows a second in step with the game, from 0.5 s before to 2 s
+// after each shot, pass, poke, loose ball and touch of rim or board (FINE_AT, read off the log's own lines); the R rows stay as they are. --probe FILE --probe-steps a,b,c (used by tools/track-check.js): the raw positions at those steps.
 'use strict';
 const fs = require('fs');
 const { createContext } = require('../sim/context');
@@ -43,6 +44,8 @@ const SIZES = arg('--sizes', '1,2,5').split(',').map(Number);
 const [S0, S1] = arg('--seeds', '1-20').split('-').map(Number);
 const OUT = arg('--out', null), JSONL = arg('--jsonl', null);
 const TRACK = arg('--track', null), TRACK_RATE = +arg('--track-rate', 5);   // M106: positions and outcomes, TRACK_RATE rows a second of sim time
+const TRACK_FINE = +arg('--track-fine', 30);   // M137: rows a second round the moments that matter (0: none)
+if (!(TRACK_FINE === 0 || (Number.isInteger(120 / TRACK_FINE) && 120 / TRACK_FINE >= 1))) { console.error('--track-fine: 0, or rows a second that divide 120 (30, 40, 60)'); process.exit(1); }
 const PROBE = arg('--probe', null), PROBE_STEPS = (arg('--probe-steps', '') || '').split(',').filter(Boolean).map(Number);   // M106: tools/track-check.js
 const LOGF = arg('--log', null);
 const STATSF = arg('--stats', null);   // M82: --stats FILE appends each game's stats record (src/stats.js statsRecord) as a { type: 'game' } line, the format tools/stats/store.js reads
@@ -235,13 +238,22 @@ const GAME = (size, SEED = 0) => `(() => {
   // M106: THE TRACK (only reads the game): every TRACK_RATE-th of a second of sim time a row of the ball and all ten men; each seat's last CHOICE line
   // is read off the session log as it is written (its lines are only read), so a row carries the action he was on at that step
   const TRK = ${TRACK || PROBE ? 'true' : 'false'}, TRK_EVERY = Math.max(1, Math.round(P.hz / ${TRACK_RATE})), PROBE_AT = new Set(${JSON.stringify(PROBE_STEPS)});
-  const trk = { step: 0, li: 0, ch: {}, rows: [], probe: [], seats: players.filter(playerOn).map(p => p.id).sort() };
+  // M137: the same at TRACK_FINE rows a second, only round a moment: a ball leaving a man's hands any way (HANDLE ... -> free: a shot, a pass, a poke, a fumble, a
+  // block's ball), a touch of rim or board, a shot's end, a pass on the floor. The last half second is always kept ready, so a moment has what came before it.
+  const FINE = TRK && ${TRACK_FINE} ? Math.max(1, Math.round(P.hz / ${TRACK_FINE || 1})) : 0, FINE_AT = /^ *[\\d.]+s (HANDLE +\\w+ -> free |RIM |BOARD |MISS |PASS +.*first hit the floor)/;
+  const trk = { fine: [], ready: [], until: -1, step: 0, li: 0, ch: {}, rows: [], probe: [], seats: players.filter(playerOn).map(p => p.id).sort() };
   const f2 = v => (v == null || !isFinite(v)) ? '' : (Math.round(v * 100) / 100).toFixed(2), trkP = Object.fromEntries(players.map(p => [p.id, p]));
+  const fineRow = () => { const b = ballBody.translation(), st = ctl.state, has = st === 'held' || st === 'dribble' ? CTX.att : st === 'mate' ? CTX.off : null, i2 = v => Math.round(v * 100), row = [trk.step, st, has ? has.id : '-', i2(b.x), i2(b.y), i2(b.z)];
+    for (const id of trk.seats) { const p = trkP[id]; if (!p || !playerOn(p)) { row.push(0, 0, 0, 0, 0); continue; } const q = posOf(p), v = roleMotion(p); row.push(i2(q.x), i2(q.z), i2(v.vx), i2(v.vz), i2(feetOf(p))); }
+    return row; };
   const trackStep = () => {
     trk.step++;
     const L = window.__log.lines(); if (L.length < trk.li) trk.li = 0;
-    for (; trk.li < L.length; trk.li++) { const l = L[trk.li], i = l.indexOf(' CHOICE '); if (i < 0 || i > 12) continue; const w = l.slice(i + 8).trim().split(' '); trk.ch[w[0]] = [w[1] + ':' + w[2], w[5] === 'drawn' ? 1 : 0]; }
+    for (; trk.li < L.length; trk.li++) { const l = L[trk.li], i = l.indexOf(' CHOICE '); if (FINE && FINE_AT.test(l)) trk.until = trk.step + 2 * P.hz; if (i < 0 || i > 12) continue; const w = l.slice(i + 8).trim().split(' '); trk.ch[w[0]] = [w[1] + ':' + w[2], w[5] === 'drawn' ? 1 : 0]; }
     if (PROBE_AT.has(trk.step)) trk.probe.push({ step: trk.step, t: simTime, pos: Object.fromEntries(trk.seats.map(id => { const q = posOf(trkP[id]); return [id, [q.x, q.z]]; })) });
+    if (FINE && trk.step % FINE === 0) { if (trk.step % TRK_EVERY) trk.ready.push(fineRow());   // a step with an R row needs no F row
+      while (trk.ready.length && trk.ready[0][0] < trk.step - P.hz / 2) trk.ready.shift();
+      if (trk.step <= trk.until) { trk.fine.push(...trk.ready); trk.ready.length = 0; } }
     if (trk.step % TRK_EVERY) return;
     const b = ballBody.translation(), st = ctl.state, ib = rules.inbound, has = st === 'held' || st === 'dribble' ? CTX.att : st === 'mate' ? CTX.off : null;
     const row = [${SEED}, (STATS.poss || []).length, trk.step, f2(simTime), f2(rules.game), f2(rules.shot), roles.pl, rules.phase, f2(b.x), f2(b.y), f2(b.z), st, ib ? ib.stage : '-', has ? has.id : '-'];
@@ -386,7 +398,7 @@ const GAME = (size, SEED = 0) => `(() => {
     for (let i = 0; i < PS.length; i++) { const a = PS[i], n = PS[i + 1], e = n || fin, o = a.team === 'home' ? 'away' : 'home';
       P2.push({ n: i + 1, team: a.team, start: a.how || '-', end: n ? n.how || '-' : frozen != null ? 'frozen' : rules.phase === 'over' ? 'the final horn' : 'cut off at ' + CAP + ' s', pts: e[a.team] - a[a.team], ptsOther: e[o] - a[o], skipped: a.skipped ? 1 : 0, t0: a.t, t1: n ? n.t : +simTime.toFixed(2) }); }
     for (let i = 0; i < P2.length; i++) P2[i].nextPts = P2[i + 1] ? P2[i + 1].pts : '';
-    trkOut = { seats: trk.seats, rows: trk.rows.join('\\n'), poss: P2, steps: trk.step, hz: P.hz, every: TRK_EVERY, probe: trk.probe,
+    trkOut = { seats: trk.seats, rows: trk.rows.join('\\n'), fine: trk.fine, poss: P2, steps: trk.step, hz: P.hz, every: TRK_EVERY, probe: trk.probe,
       kits: players.filter(playerOn).map(p => ({ id: p.id, team: p.team, h: +bodySize(p).h.toFixed(2), kit: p.kit || null })) }; }
   return JSON.stringify({ track: trkOut, over: rules.phase === 'over', sim: +simTime.toFixed(2), score: [rules.box.home.pts, rules.box.away.pts], stalls, warns, placeN, placeMax, throwIns, endLine, tiT, crowd, d97: D97, pts: rules.box.home.pts + rules.box.away.pts, explore: P.explore, explored: typeof EXPLORED !== 'undefined' ? EXPLORED : null, possN: (STATS.poss || []).length, walkAt: rl.filter(l => /throw-in violation \\(stepped onto the court/.test(txt(l))).map(l => at(l)), thaw, failsafe: logs.filter(l => / FAILSAFE +(?=[^ ])(?!Test)/.test(l)).length,
     placeInPlay: inPlay.length, places: [...inPlay, ...places.filter(q => q.restart)].slice(0, 40), choices, builds, audit, fatShots, seatN, passes, lowShots, passRead: typeof FIVE !== 'undefined' && FIVE.read || null, frozen, frozenAfter: FROZEN, won, inside, two, offb, thr, kept,
@@ -397,6 +409,7 @@ const GAME = (size, SEED = 0) => `(() => {
 
 // M106: the track file of one game (see the top), and the README beside it
 const COMMIT = (() => { try { return require('child_process').execFileSync('git', ['log', '-1', '--format=%h %ci'], { cwd: require('path').join(__dirname, '..'), encoding: 'utf8' }).trim(); } catch (_) { return '?'; } })();
+const FINE_COLS = ['x', 'z', 'vx', 'vz', 'feet'], FINE_TEXT = 3;   // M137: the first FINE_TEXT columns of an F line (step, bstate, has) are never differences
 const SEAT_COLS = ['x', 'z', 'vx', 'vz', 'feet', 'facing', 'bar', 'act', 'drawn'];
 function writeTrack(size, seed, r) {
   const T = r.track, path = require('path');
@@ -405,10 +418,13 @@ function writeTrack(size, seed, r) {
   const head = ['seed', 'poss', 'step', 't', 'game', 'shot', 'team', 'phase', 'bx', 'by', 'bz', 'bstate', 'inbound', 'has', ...T.seats.flatMap(id => SEAT_COLS.map(c => id + '_' + c))];
   const PC = ['poss', 'team', 'start', 'end', 'pts', 'ptsOther', 'nextPts', 'skipped', 't0', 't1'], clean = v => String(v).replace(/[\t\n]/g, ' ');
   const G = { seed, size, explore: r.explore || 0, builds: BUILDS, commit: COMMIT, home: r.score[0], away: r.score[1], frozen: r.frozen != null ? 1 : 0, over: r.over ? 1 : 0, sim: r.sim,
-    rate: TRACK_RATE, hz: T.hz, rows: T.rows ? T.rows.split('\n').length : 0, poss: T.poss.length, seats: T.seats.join(','), set: JSON.stringify(SET || {}), kits: JSON.stringify(T.kits) };
+    rate: TRACK_RATE, hz: T.hz, rows: T.rows ? T.rows.split('\n').length : 0, poss: T.poss.length, fine: T.fine.length ? TRACK_FINE : 0, fineRows: T.fine.length, seats: T.seats.join(','), set: JSON.stringify(SET || {}), kits: JSON.stringify(T.kits) };
+  const fineHead = ['step', 'bstate', 'has', 'bx', 'by', 'bz', ...T.seats.flatMap(id => FINE_COLS.map(c => id + '_' + c))];
   const txt = ['H\tG\t' + Object.keys(G).join('\t'), 'G\t' + Object.values(G).map(clean).join('\t'),
     'H\tP\t' + PC.join('\t'), ...T.poss.map(q => 'P\t' + [q.n, q.team, q.start, q.end, q.pts, q.ptsOther, q.nextPts, q.skipped, q.t0, q.t1].map(clean).join('\t')),
-    'H\tR\t' + head.join('\t'), ...(T.rows ? T.rows.split('\n').map(l => 'R\t' + l) : [])].join('\n') + '\n';
+    'H\tR\t' + head.join('\t'), ...(T.rows ? T.rows.split('\n').map(l => 'R\t' + l) : []),
+    ...(T.fine.length ? ['F', 'f'].map(k => 'H\t' + k + '\t' + fineHead.join('\t')) : []), ...T.fine.map((f, i) => { const b = T.fine[i - 1];   // whole, or the differences from the line before when that is at most two fine steps back
+      return b && f[0] - b[0] <= 2 * T.hz / TRACK_FINE ? 'f\t' + f.map((v, j) => j < FINE_TEXT ? v : v - b[j]).join('\t') : 'F\t' + f.join('\t'); })].join('\n') + '\n';
   const gz = /\.gz$/.test(TRACK), base = TRACK.replace(/\.gz$/, '').replace(/\.tsv$/, '') + '-' + size + 'v' + size + '-' + seed + '.tsv', dir = path.dirname(path.resolve(base));
   fs.mkdirSync(dir, { recursive: true });
   if (gz) fs.writeFileSync(base + '.gz', require('zlib').gzipSync(txt)); else fs.writeFileSync(base, txt);
@@ -422,7 +438,7 @@ Check a folder with: node tools/track-check.js <folder or file>.
 ## G: the game (one line)
 seed, size (men a side), explore (the share of new 5v5 decisions that try another choice than the favourite, P.explore), builds (tools/stall-find.js --builds),
 commit (the code that played it: short hash and date), home and away (final score), frozen (1: ended by tools/stall-find.js because one stall passed --frozen s),
-over (1: the final horn), sim (sim seconds played), rate (rows a second of sim time), hz (physics steps a second), rows, poss, seats (the seat order of the R columns),
+over (1: the final horn), sim (sim seconds played), rate (rows a second of sim time), hz (physics steps a second), rows, poss, fine and fineRows (see F), seats (the seat order of the R columns),
 set (tuning values set for the run), kits (each seat: team, height in m, ratings kit).
 
 ## P: one line a possession (STATS.poss, src/stats.js)
@@ -440,6 +456,12 @@ dribbling it; - when nobody). Then for each seat in the seats order, columns <se
 _vx, _vz (his speed, m/s), _feet (his feet above the floor, m; 0 on the floor), _facing (the way he faces, radians: atan2 of x over z, 0 toward +z),
 _bar (his fatigue bar, 1 full; empty with fatigue off), _act (his last CHOICE line: side:action, side off (attacking without the ball), def (defending off the ball) or
 ball (the handler's or thrower's choice); - before his first), _drawn (1 if that choice was drawn by explore in place of his favourite).
+
+## F and f: the moments that matter, finer (M137)
+Columns as in R, fewer of them, in whole CENTIMETRES (cm/s for the speeds). An F line is the numbers themselves; an f line is the differences from the line before it
+(F or f), but for step, bstate and has, which are always themselves: add them up from the last F line. At \`fine\` rows a second (the G line; 0: none, fineRows says how many), from 0.5 s before to 2 s after every ball that leaves a man's
+hands (a shot, a pass, a poke, a fumble), touch of rim or board, end of a shot and pass on the floor. Only the steps that have no R row: put the two together by step
+(step / hz is seconds since the first step) for every row there is. All of them stand after the R lines.
 
 ## Units, the court and the sides
 Metres, seconds, m/s, radians; 2 decimals. The floor is y = 0; the court is 28 x 15 m, centre at 0,0: x from -14 to 14 along its length, z from -7.5 to 7.5 across.

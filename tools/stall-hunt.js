@@ -14,6 +14,8 @@
 // --explore a,b,c,... (M106): a list of levels played in turn by seed: seed s at the ((s - 1) mod n)-th (0,0.2,0.5,0.5: seed 1 at 0, 2 at 0.2, 3 and 4 at 0.5, 5 at 0, ...);
 // the summary prints a column a level. A single X is the M100 pair 0,X.
 // --no-track (M106): every 5v5 game otherwise keeps where everyone was and what came of it (tools/stall-find.js --track) in track/, gzipped, with a README.md.
+// --fine N (M137, default 30): those files also hold N rows a second round every shot, pass, rebound, loose ball and poke (stall-find.js --track-fine). When the night would come to more than
+// --max-gb (10), only every n-th group of four seeds gets them (four, so that each explore level has as many), and the run's txt says which; 0: none.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { spawn, execFileSync } = require('child_process');
@@ -25,6 +27,7 @@ const BUILDS = arg('--builds', 'default');   // M73: average = every seat one 75
 const EXPLORES = (() => { const L = String(arg('--explore', '0')).split(',').map(Number); if (L.some(x => !(x >= 0 && x <= 1))) { console.error('--explore: levels from 0 to 1, e.g. 0,0.2,0.5,0.5'); process.exit(1); } return L.length === 1 ? [0, L[0]] : L; })();
 const exploreOf = seed => EXPLORES[((seed - 1) % EXPLORES.length + EXPLORES.length) % EXPLORES.length], EXPLORE = Math.max(...EXPLORES);
 const TRACK = !args.includes('--no-track');   // M106: 5v5 games keep their track
+const FINE = +arg('--fine', 30), MAX_GB = +arg('--max-gb', 10); let fineEvery = 1; const fineOf = seed => Math.floor((seed - 1) / 4) % fineEvery === 0 ? FINE : 0;   // M137
 const FROM = +arg('--from', 1), TO = +arg('--to', Infinity), DATE = new Date().toISOString().slice(0, 10);
 const OUT = path.resolve(ROOT, arg('--out', path.join('stall-runs', DATE)));
 
@@ -62,7 +65,7 @@ function update() {
   console.log(`Stall hunt on ${head}: ${PROCS} process(es) (${os.cpus().length} cores), ${HOURS} h, sizes ${SIZES.join(' and ')}, results in ${path.relative(ROOT, OUT)}`);
   let done = 0, stalls = 0, errors = 0; let LOG_UNTIL = Infinity;   // M82: every game's log, unless the estimate is over 25 GB (then seeds 1 to 20)
   const one = (size, seed, file) => new Promise(res => {
-    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file, '--builds', BUILDS, ...(exploreOf(seed) > 0 ? ['--set', 'explore=' + exploreOf(seed)] : []), ...(TRACK && size === 5 ? ['--track', path.join(OUT, 'track', 'game.gz')] : []), '--stats', statsFile(file), ...(seed <= LOG_UNTIL ? ['--log', path.join(OUT, 'logs', 'game.gz')] : [])], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    const p = spawn(process.execPath, [path.join(__dirname, 'stall-find.js'), '--sizes', String(size), '--seeds', seed + '-' + seed, '--jsonl', file, '--builds', BUILDS, ...(exploreOf(seed) > 0 ? ['--set', 'explore=' + exploreOf(seed)] : []), ...(TRACK && size === 5 ? ['--track', path.join(OUT, 'track', 'game.gz'), '--track-fine', String(fineOf(seed))] : []), '--stats', statsFile(file), ...(seed <= LOG_UNTIL ? ['--log', path.join(OUT, 'logs', 'game.gz')] : [])], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
     let err = ''; p.stderr.on('data', d => { err += d; });
     p.on('close', code => {
       const lines = err.split('\n').filter(l => /seed \d+:/.test(l));
@@ -95,6 +98,13 @@ function update() {
       (TRACK && SIZES.includes(5) ? `; of it the track (M106): ${(trkGame / 1e6).toFixed(2)} MB a 5v5 game, ${(trkGame * 6000 / 1e9).toFixed(2)} GB at 6,000 games` : '');
     console.log(line); fs.appendFileSync(path.join(OUT, fs.readdirSync(OUT).filter(f => /^run-/.test(f)).sort().pop()), line + '\n');
     if (est > 25) LOG_UNTIL = 20;
+    if (TRACK && FINE && SIZES.includes(5)) {   // M137: what of it is the finer rows (the F and f lines), and every how many games get them so that the night stays under --max-gb
+      let all = 0, fine = 0; const zlib = require('zlib'), TG = fs.existsSync(TD) ? fs.readdirSync(TD).filter(f => /\.tsv\.gz$/.test(f)) : [];
+      for (const f of TG) { const t = zlib.gunzipSync(fs.readFileSync(path.join(TD, f))).toString('utf8').split('\n'); all += fs.statSync(path.join(TD, f)).size; fine += zlib.gzipSync(t.filter(l => /^[Ff]\t/.test(l)).join('\n')).length; }
+      const share = TG.length ? fine / TG.length / SIZES.length : 0, rest = perGame - share, games = perHour * HOURS, room = MAX_GB * 1e9 / games - rest;   // bytes a game, all sizes alike; the 5v5 games are one in SIZES.length
+      fineEvery = share > room ? Math.max(1, Math.ceil(share / Math.max(1, room))) : 1; if (fineEvery > 1000) fineEvery = 1000;
+      const l2 = `finer rows (M137): ${(share / 1e6).toFixed(2)} MB a game of the ${(perGame / 1e6).toFixed(2)}; ${fineEvery === 1 ? 'every 5v5 game gets them' : `one group of four seeds in ${fineEvery} gets them (seeds 1 to 4, ${4 * fineEvery + 1} to ${4 * fineEvery + 4}, ...)`}, the night about ${((rest + share / fineEvery) * games / 1e9).toFixed(2)} GB (limit ${MAX_GB} GB)`;
+      console.log(l2); fs.appendFileSync(path.join(OUT, fs.readdirSync(OUT).filter(f => /^run-/.test(f)).sort().pop()), l2 + '\n'); }
   }
   await Promise.all(Array.from({ length: PROCS }, (_, i) => worker(i)));
   clearInterval(tick);

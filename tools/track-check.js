@@ -8,6 +8,7 @@
 // before the first); ten men (both teams' seats) in every row; the possessions' points add up to the final score exactly, each side.
 // --probe N: N rows picked at random (seeded by the file name) are played again by tools/stall-find.js --probe (the same seed, size, builds and set) and
 // every seat's x and z in those rows must be within 1 cm of the game's at that step.
+// The finer rows (F, M137), when there, are checked the same way, and the probe picks from both.
 // --selftest: also writes a copy of each file with one row taken out (the middle one) and checks that it fails.
 // Exit code 1 if anything fails.
 'use strict';
@@ -20,12 +21,13 @@ if (!TARGET) { console.error('usage: node tools/track-check.js <file or folder> 
 
 const read = f => { const b = fs.readFileSync(f); return (/\.gz$/.test(f) ? zlib.gunzipSync(b) : b).toString('utf8'); };
 function parse(txt) {
-  const H = {}, out = { G: [], P: [], R: [], errors: [] }; let ln = 0;
+  const H = {}, out = { G: [], P: [], R: [], F: [], errors: [] }; let ln = 0, fine = null;
   for (const l of txt.split('\n')) { ln++; if (!l) continue; const c = l.split('\t');
     if (c[0] === 'H') { H[c[1]] = c.slice(2); continue; }
-    const h = H[c[0]]; if (!h) { out.errors.push(`line ${ln}: kind ${c[0]} with no header before it`); continue; }
+    const h = H[c[0]]; if (c[0] === 'f' && h && c.length - 1 === h.length) { for (let i = 4; i < c.length; i++) c[i] = +c[i] + +fine[i]; c[0] = 'F'; } if (c[0] === 'F') fine = c;   // M137: an f line is the differences from the line before
+    if (!h) { out.errors.push(`line ${ln}: kind ${c[0]} with no header before it`); continue; }
     if (c.length - 1 !== h.length) { out.errors.push(`line ${ln}: ${c.length - 1} columns, its header has ${h.length}`); continue; }
-    const o = {}; for (let i = 0; i < h.length; i++) o[h[i]] = c[i + 1]; out[c[0]].push(o); }
+    const o = {}; for (let i = 0; i < h.length; i++) o[h[i]] = c[0] === 'F' && i > 2 ? c[i + 1] / 100 : c[i + 1]; out[c[0]].push(o); }
   out.H = H; return out;
 }
 
@@ -45,7 +47,7 @@ function checkText(txt) {
     if (nx && p.t1 !== nx.t0) bad.push(`possession ${p.poss} ends at ${p.t1}, the next starts at ${nx.t0}`); });
   if (sum.home !== +G.home || sum.away !== +G.away) bad.push(`possession points ${sum.home}-${sum.away}, the score ${G.home}-${G.away}`);
   // rows: every `every` steps, t forward, joined to a possession, ten men
-  let prev = null, tenBad = 0, joinBad = 0;
+  let prev = null, tenBad = 0, joinBad = 0, jump = 0;
   for (const r of F.R) {
     const step = +r.step, t = num(r.t), k = +r.poss;
     if (prev) { if (step - prev.step !== every) bad.push(`row at step ${step}: ${step - prev.step} steps after the one before (want ${every})`); if (!(t >= prev.t)) bad.push(`row at step ${step}: t ${t} before ${prev.t}`); }
@@ -59,9 +61,13 @@ function checkText(txt) {
     if (men !== 2 * size && tenBad++ < 5) bad.push(`row at step ${step}: ${men} men with a position (want ${2 * size})`);
     if (!['home', 'away'].includes(r.team)) bad.push(`row at step ${step}: team ${r.team}`);
   }
+  // M137: the finer rows: as many as G says, in order, none on an R row's step, in step with the game, ten men, and never a man more than 12 m/s from the row before
+  if (+(G.fineRows || 0) !== F.F.length) bad.push(`G says ${G.fineRows} finer rows, the file has ${F.F.length}`);
+  if (F.F.length) { const fe = Math.round(hz / +G.fine); let pf = null; for (const r of F.F) { const step = +r.step; if (step % fe || step % every === 0 || (pf && step <= +pf.step)) bad.push(`finer row at step ${step}: out of order, or not where it should be`);
+    for (const id of seats) { if (!isFinite(num(r[id + '_x']))) bad.push(`finer row at step ${step}: no ${id}`); else if (pf && step - pf.step === fe && Math.hypot(r[id + '_x'] - pf[id + '_x'], r[id + '_z'] - pf[id + '_z']) > 12 * fe / hz + 0.03) jump++; } pf = r; } }
   if (joinBad > 5) bad.push(`... ${joinBad} rows in all not held by their possession`);
   if (tenBad > 5) bad.push(`... ${tenBad} rows in all without ${2 * size} men`);
-  return { bad, F, G, seats };
+  return { bad, F, G, seats, jump };
 }
 
 // a seeded pick of n rows
@@ -70,7 +76,7 @@ function pick(R, n, key) { let h = 2166136261; for (const ch of key) h = Math.im
   while (I.size < n) I.add(Math.floor(rnd() * R.length)); return [...I].sort((a, b) => a - b).map(i => R[i]); }
 
 function probe(file, c) {
-  const { F, G, seats } = c, rows = pick(F.R, NPROBE, path.basename(file)), tmp = path.join(os.tmpdir(), 'track-probe-' + process.pid + '-' + G.seed + '.json');
+  const { F, G, seats } = c, rows = pick(F.F.length ? [...F.R, ...F.F] : F.R, NPROBE, path.basename(file)), tmp = path.join(os.tmpdir(), 'track-probe-' + process.pid + '-' + G.seed + '.json');
   const set = Object.entries(JSON.parse(G.set || '{}')); if (+G.explore > 0 && !set.some(([k]) => k === 'explore')) set.push(['explore', +G.explore]);
   const a = [path.join(__dirname, 'stall-find.js'), '--sizes', G.size, '--seeds', G.seed + '-' + G.seed, '--builds', G.builds, '--probe', tmp, '--probe-steps', rows.map(r => r.step).join(','), ...(set.length ? ['--set', set.map(([k, v]) => k + '=' + v).join(',')] : [])];
   execFileSync(process.execPath, a, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'ignore', 'ignore'] });
@@ -87,7 +93,7 @@ if (!files.length) { console.error('no track files in ' + TARGET); process.exit(
 let failed = 0;
 for (const f of files) {
   const txt = read(f), c = checkText(txt), G = c.G || {};
-  let line = `${path.basename(f)}: ${c.F.R.length} rows, ${c.F.P.length} possessions, score ${G.home}-${G.away}`;
+  let line = `${path.basename(f)}: ${c.F.R.length} rows, ${c.F.P.length} possessions, score ${G.home}-${G.away}` + (c.F.F.length ? `, ${c.F.F.length} finer rows${c.jump ? ` (a man moved faster than 12 m/s ${c.jump} times: pushed or placed)` : ''}` : '');
   if (!c.bad.length && NPROBE > 0) { const p = probe(f, c); c.bad.push(...p.bad); line += `; probe ${p.rows} rows, ${p.n} positions, largest difference ${p.worst.toFixed(4)} m`; }
   if (SELF) { const L = txt.split('\n'), R = L.map((l, i) => l.startsWith('R\t') ? i : -1).filter(i => i >= 0), cut = L.filter((_, i) => i !== R[Math.floor(R.length / 2)]).join('\n'), s = checkText(cut);
     line += s.bad.length ? `; one row out: fails as it should (${s.bad[0]})` : '; one row out: PASSES (wrong)'; if (!s.bad.length) c.bad.push('a file with one row out passes'); }
