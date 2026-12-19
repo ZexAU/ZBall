@@ -265,6 +265,18 @@ CJ, 19 Dec 14:14: "the shot fake, the game shouldn't tell anything it couldn't v
 4. **The fake:** the start of a shot (then of a pass, then of a drive) taken back before that moment, for a person and for bots, worth it or not by what it brings.
 5. The fast court's men see the same signs, once it has them. Until then they see positions and speeds, late.
 
+## Plan: the sim close to the game (Mediator, 19 Dec)
+
+CJ, 19 Dec 16:21: "i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible? or is it not feasible without coming back down to the same slow games per hour." 16:34: "ok lets close the gap the best we can, we'll likely pick things up as we go to say if it's too slow to be worth it or if we can push it further."
+
+An exact copy is not the aim: the game rewritten for the card would have to be rewritten at every change, and would drift. Instead:
+1. **M137, the mirror:** the same real moments in both, mechanic by mechanic. Nothing learns on a mechanic that differs. Run again after every change to play.
+2. **M138, height:** jump, reach, a ball that flies; hands decide. **M135:** a shot takes time, a bounce gets away, a sharp turn costs speed.
+3. **The bridge** (written when M120's net is known): a learned net plays the ten bots in the real game, headless and in Watch 5v5, behind a switch that is off. Needed before the first long learning, not after it.
+4. **Short rounds:** about 30 minutes on the card, then the net in the real game for some minutes, and the two compared: points a possession, passes, shots by place, rebounds. If the real game disagrees, stop, find the mechanic, mend it.
+5. **The last part in the real game itself:** at last night's speed (17 possessions a second on his PC) a night is about 490,000 possessions. Profiled 19 Dec, 240 s of 5v5: about half the time is today's bots thinking, which a net replaces; `makeChance` alone is 12%.
+**No long learning night before 1 to 3 are in.** M120 is finished and tried as a machine only.
+
 ## Plan: roles go (Mediator, 19 Dec)
 
 CJ, 19 Dec 14:10: "an assigned role is just another variation of them following our instructions. this might lead to 5 people chasing the ball, but they'd quickly learn that doesn't win games"; 14:14: "for the sake of the game state today it stays, but you agree that it needs to go eventually, which it already is in the sim". Agreed.
@@ -439,8 +451,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 | 16 Dec | "catching the ball mid jump and initiating a shot completely kills your momentum" | Archive T35 |
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 - **Left over from M126, M127, M134 (19 Dec, 16:05; the Agents' proposals, not CJ's words):** (a) in 2v2 the handler does not fear the helper's hand, which now counts (`contestHere` reads all five only in 5v5). (b) The man last on the ball jumps 1.08 m for a rebound, every other man 0.70 (two jumps for one body; the dunk's jump and the defender's are both near the real numbers, this one is not): a head start for the attacking side. (c) 31 of 68 jumps at jump shots by other men are too far off to bother the shooter. (d) Two game runs on one day play the same seeds again (UTC day, seeds from 1).
-- **The sim must be as close to the game as it can be (CJ, 19 Dec 16:21):** "im sure it's a sound concept but i don't like it, especially not by itself. i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible? or is it not feasible without coming back down to the same slow games per hour. my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time".
-  Looked up the same minute: a loose ball on the court goes by the `take` table (distance of the ball, its speed, the nearest rival, time): no height, no jump, ten equal bodies, odds measured before M127. The real game, profiled over 240 s of 5v5: about half its time is the bots' own thinking, which a learned brain would replace. Proposed to him, waiting for his answer: (1) jump, reach and height as states on the court, so a rebound, contest and block come from whose hand is there; (2) a mirror test: the same real moments played in both, compared mechanic by mechanic, no learning on one that differs; (3) learning in short rounds, each tried in the real game at once, and the last part of the learning in the real game itself. **No learning night before his answer.** M135 waits with it.
+- **The sim close to the game (CJ, 19 Dec 16:21, yes 16:34):** the plan of that name; M137, M138, M135.
 
 ## Mediator handoff (rewritten 18 Dec 2026 23:20 by the Mediator chat of 18 Dec, 12:06 to 23:20; the next Mediator reads this after CLAUDE.md, DECISIONS, STATE "Now")
 
@@ -473,7 +484,7 @@ The Mediator project's own instructions now say the same about switches (CJ past
 **The direction (roadmap lines 1 and 2; CJ, 18 Dec 21:59, 22:01, 22:34; DECISIONS):** bots learn what wins from results, not from our hand-written scores. Tonight keeps the data; M108 (written, measure only) asks whether a value learned from it predicts points better than our scores; only then one hand-written score is replaced (where men go without the ball, M98), behind a switch, and we look for things
 nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest is a hole in the game to mend, not to script against. **The miss to remember:** until 21:59 the plan for tonight would only have made the bots better at our rules, every task passed its own lines, and it was CJ who saw it (`docs/review-lessons.md`, last row).
 
-**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** M129 is wanted too: it changes what a pass and a dribble bring.
+**Tonight (CJ, 19 Dec 14:10: "we have 12 hours today to fix it, so let's try and get it in. otherwise yes learning night can't start if the outcome is mostly predetermined"):** M126 and M127 now, side by side; M131 (no ball through the glass) beside them; M128 after M126 and M131; M120 (the learner) built meanwhile; CJ's card measured (M119); about 19:00 to 21:00 an hour of games on his PC on the new main, from the button of M134 if it is in (else the .cmd, started twice if it changed), and M135 in the court, `tools/court/measure.js` on them, `numbers.json` renewed and judged; then the night. **If M128 is not in and checked, there is no learning night.** **Changed 16:34 (CJ): no learning night tonight at all; the sim comes closer first (the plan of that name). Tonight his PC plays real games on the fixed game, all night, with M137's finer recording: M128, M136 and M105 in and checked before it starts, about 22:00.** M129 is wanted too: it changes what a pass and a dribble bring.
 
 **Research talks with CJ (19 Dec 13:14: "one by one in case their decisions flow onto the next and need my input"):** (1) P1, the same game on every screen: talked 13:42, M124. (2) W1, what a stranger saw: talked 14:03: "just seems like an observation of our dumb bots, not of the game being broken"; its biggest claims hold on 200 games of the night; kept as a tool for after a series of major changes (`mediator/checks/looks-like-basketball.py`), no priorities, "because the training should solve them, or at least tell us how bots like to play". Bots that tried half their choices looked more like basketball (a man near the rim on 82% of jump shots against 42%) though they scored less: the running back is our score, not the game. W2 to W6 wait for the next big changes. (3) S1 to S4, what the bots can never do: talked 14:06 to 14:14; M126 to M130, and the plans "What a player can see" and "Roles go". (4) L1 and L2: talked 14:37 to 14:54 ("agree with your conclusion"): M108 closed, our scores are not swapped one by one, the fast court is the way. The Mediator ran L1's code on 200 of the night's own games (29 judged, unseen): learned value 1.68% explained (0.99 to 2.40), all our scores together 0.49%, our best score 0.10%; better than each by more than chance; shuffled answers below 0. So L2's yes holds on his games too. Seen on the way: his own logs draw about 80 pictures a second on a 360 Hz screen with an RTX 5070 Ti, so the game is held back by its own code, not the card; not a task.
 
@@ -513,6 +524,55 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M137: The mirror: the same real moments in the game and in the sim, side by side
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games (about 22:00): push that part first
+Owner: agent
+Result: -
+Area: tools/court/mirror.py, tools/court/mirror.js, tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd
+CJ: start | new chat | A test that plays the same real moments in the game and in the sim and says where the sim is wrong. Nothing learns until it passes. Over an hour; can run beside the others.
+Roadmap: line 1, independent learning.
+Born from: CJ's words.
+Why: CJ, 19 Dec 16:21: "i had issues with simulator things in my league project where something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work. can we look into making the sim as close to the game as possible?"; 16:34: "ok lets close the gap the best we can". `check.py --draws` proves only that the court draws what its tables say, not that the tables are the game. Known already: a loose ball goes by distance alone, no height, no jump.
+Question it answers: put the same men and the same ball in the same places, let them move the same way: does the same thing happen?
+Could never produce: a better sim (M138, M135). It says where it is wrong and by how much, and the order to mend it in.
+Passes if: for each thing that can happen with a ball, one line says how often it happens in the game, how often in the sim from the same moments, and whether that is close enough; and a sim broken on purpose is caught.
+Spec: (1) **The recording, first, pushed by itself:** the track files already hold everybody's feet height and the ball's height, five rows a second: too few for a jump of 0.66 s. Make the rows of chosen moments 30 a second (from 0.5 s before to 2 s after a shot, a pass, a ball off the ring, a loose ball, a poke), keep 5 in between, and say how big a night gets (under 10 GB, or fewer games get it). The double-click file uses it; the launcher reads that file. The game plays the same with it on or off. (2) **The moments:** from games of today's main (play 40 here; tonight's run gives thousands): start, who was where, how each moved, and what came of it. (3) **The mirror:** the court is set to the start, every man is made to run (and jump, once it can) as he really did, and what follows is the court's own: who gets the rebound, the loose ball; a pass caught, stolen, tipped; a shot in, blocked, missed, and where the miss comes down and how high; a dribble lost. And bodies: asked to run where he ran, is he there on time? Each moment 50 times with other dice. (4) **The report:** a line a mechanic, split by what should matter: for a rebound the nearest man's lead, who jumped, the hands' heights; one command, under five minutes, with the ten worst moments as drawings from above.
+Must not change: the court (report only); how the game plays.
+Switch: none (tools).
+Pass lines: 1. The same game's record with the new rows on and off: the same game, step for step. 2. The mirror held against itself (half the game's moments against the other half): every line "close enough". 3. Broken on purpose (every man's reach 30 cm longer; misses that come down 1 m further; passes 20% faster): each caught on its own line. 4. The report on today's court, with rebounds first.
+Order (rule 18): the recording before the push; then the rest.
+Reading rule (the Mediator's): close enough is within 2 points over all moments of a mechanic and within 5 in every split with 200 moments or more. Where the half-against-half spread is wider than that, say so: more moments are needed, not a wider rule. Stop condition: none.
+Expected in CJ's game: nothing. A list: what the sim gets right, what wrong.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M138: The sim gets height: men who jump, hands that reach, a ball that flies
+Status: Open, after M120 and M137        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 150 minutes (120 building, 30 running)        For: before any learning that counts
+Owner: agent
+Result: -
+Area: tools/court/ (court.py, check.py, view.html, measure.js)
+CJ: wait | - | After M120 and M137: one works in the same folder, the other says what has to match.
+Roadmap: line 1, independent learning.
+Born from: CJ's words.
+Why: CJ, 19 Dec 16:21: "my main concern is jumping doesnt exist, but even if they're dots, we can simulate the jump through a state in the game. so the sim might learn that rebound contests dont exist because we didnt allow it to, they just went to the tallest player every time"; 16:34: "ok lets close the gap the best we can, we'll likely pick things up as we go to say if it's too slow to be worth it or if we can push it further."
+Question it answers: on the sim, does a ball in the air go to the hand that gets there first, as in the game?
+Could never produce: dribble moves, screens as leaning bodies, arms round a man.
+Passes if: a rebound, a pass, a contest and a block are decided by whose hand is where and when, with the game's own bodies; the tall man does not always win, and the near man does not either; the mirror (M137) says so from real moments.
+Spec: (1) **The man:** height, standing reach, vertical, speed, each his own (the game's build numbers; ten alike is only one case), feet height, and one more thing he can do: **jump**, when he likes: up and down as the game's jump (`jumpStep`, src/help.js: his own take-off speed, the same fall), no steering in the air, and he is out of play until he lands. (2) **The ball** has a height and flies: passes and misses on the game's own arcs, off the ring with the speed and height real misses had (drawn from the record as whole cases, not averaged). (3) **Hands decide:** a ball inside a man's reach, as the game has it (`reachEnvelope`, `airHands`), slow enough to hold, is his; two at once, the nearer hand; too fast, a tip. This replaces `take`, the steal in `passMid` and the rebound by distance; a table stays only for what no body explains, and the Results list which stayed. (4) **At a shot:** the contest from the defender's hand against the release, by the game's own formula (`defContestModel`); a block when a hand meets the path; a dunk the same once M128 is in. (5) Hands and ball at 30 steps a second or finer, decisions stay 10.
+**Speed:** measure it at each stage. CJ decides what is too slow; the guess is 3 to 5 times slower than today's 13,953.
+Must not change: the door the learner uses, beyond the new act and the new facts each man sees (heights, his own reach).
+Switch: none (tools). Height can be turned off in the file, for the comparison.
+Pass lines: 1. `check.py` ALL OK, with new checks: nobody above his own jump; no ball taken beyond a reach; each shown to fail when broken. 2. Staged, 10,000 times each: a 1.85 m man 0.5 m nearer against one of 2.10 m, under a miss, with neither, either and both jumping, early, on time and late; who has it, beside the game's own answer for the same staging (headless). 3. The mirror: rebounds, passes, shots and blocks close enough by M137's reading rule, or the list of what is not and why. 4. Possessions a second on the CPU, before and after; CJ's card by the button.
+Order (rule 18): in stages, each pushed: rebounds first (1 to 3), then passes, then shots.
+Reading rule: M137's. Stop condition: if the ball in the air needs more than 10 times today's time, stop and show where it goes.
+Expected in CJ's game: nothing. In the viewer, men who go up for the ball.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M136: Nobody pokes a ball that is behind him
 Status: Open, after M128        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 20 minutes        For: wanted before tonight's games
 Owner: agent
@@ -542,7 +602,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (too
 Owner: agent
 Result: -
 Area: tools/court/court.py, tools/court/check.py, tools/court/measure.js
-CJ: wait | - | After you have said how close the sim has to be to the game (Mediator chat, 19 Dec).
+CJ: wait | - | After M138: the same files.
 Roadmap: line 1, independent learning.
 Born from: M119's own list of holes (1 to 3), and M118's points 3 and 6.
 Why: CJ, 19 Dec 14:10: "learning night can't start if the outcome is mostly predetermined"; a hole in the court is an outcome decided before the night: bots that learn from points find it within minutes and the night teaches nothing else. Three things cost something in the game and nothing on the court: holding the ball beside a defender, a shot, a sharp turn.
