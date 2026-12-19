@@ -18,3 +18,4 @@ Small headless counts the Mediator wrote to check a claim without the builder's 
 | `first-move.py` | 5v5: how long a man has the ball before he does anything with it (M129) | `python3 ... <folder of whole logs> 1 200 4` (seeds from, to, step) | 95f5c18, 50 games: middle case 0.01 s, 77% under 0.1 s; first-move passes 51% under 0.1 s |
 
 `../checker-record.js` records games for the blind checker (a branch `checker-N`, no docs and no code on it).
+| `ideas-status.py` | Where each of CJ's console ideas really is, written into its last line on the branch `ideas` | `python3 mediator/checks/ideas-status.py <checkout of ideas>` |
