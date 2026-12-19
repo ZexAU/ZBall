@@ -549,9 +549,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M137: The mirror: the same real moments in the game and in the sim, side by side
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games: push that part first
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 75 minutes (60 building, 15 running)        For: before any learning; its better recording is wanted in before tonight's long run of games: push that part first
 Owner: agent
-Result: -
+Result: mostly | The mirror works and catches faults made on purpose: on 40 games only 1 of 19 lines of the sim is close to the game (what becomes of a pass); to be sure to 2 points on rebounds it needs about 350 games, which tonight's run gives.
 Area: tools/court/mirror.py, tools/court/mirror.js, tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd
 CJ: -
 Roadmap: line 1, independent learning.
@@ -567,7 +567,61 @@ Pass lines: 1. The same game's record with the new rows on and off: the same gam
 Order (rule 18): the recording before the push; then the rest.
 Reading rule (the Mediator's): close enough is within 2 points over all moments of a mechanic and within 5 in every split with 200 moments or more. Where the half-against-half spread is wider than that, say so: more moments are needed, not a wider rule. Stop condition: none.
 Expected in CJ's game: nothing. A list: what the sim gets right, what wrong.
-Results (Agent): -
+Results (Agent): 19 Dec, about 2 h 20 min against 75 (the 40 games alone took 48 minutes here).
+**Commits:** de6bcca (the recording), a0ffc2c (the mirror), 6c5f529 (its bar for chance), and the one that sets this.
+**Files:** tools/stall-find.js, tools/stall-hunt.js, tools/stall-hunt.cmd, tools/court/mirror.js, tools/court/mirror.py. **Outside the Area:** tools/track-check.js (it must read the new lines), tools/court/measure.js (its log reader is now a function the mirror shares, so there is one reader and not two; numbers.json made from one game is the same file byte for byte before and after), CLAUDE.md (one sentence), docs/STATE.md (my bullet), docs/handoff-assets/sim-results/m137-report.txt and m137-mirror.html (the whole report; the ten worst moments drawn). Nothing in `src/`, nothing in court.py; `regression.js` and `npm run check` not run, as no file they test changed.
+
+**The recording.** New lines (F, f) in the same track file, 30 a second from 0.5 s before to 2 s after every ball that leaves a man's hands, touch of ring or board, end of a shot and pass on the floor; the 5-a-second rows stay as they were, so old readers read on. That is about 4 in 5 steps of a game.
+- Size: 1.02 MB a track (before: 0.48), with log and stats about 1.5 to 1.7 MB a game: 9 to 10 GB at 6,000 games. The run measures it at its start and, if the night would pass 10 GB (`--max-gb`), gives the finer rows to one group of four seeds in two (or three ...); seen to act with the limit set tiny (`--max-gb 0.004`: seed 4 with the finer rows, seed 5 without). `--fine 0` turns them off.
+- The launcher builds the same line as the .cmd (`node launcher/runs-test.js --only cmd`: ALL OK). Not run on Windows.
+
+**Line 1, on and off: met.** Seed 1 (before today's merges) and seed 41 with explore 0.5 (on 177f9b2 merged): the whole log identical (21,494 lines in seed 41), every 5-a-second row and possession line identical, the game's record identical but for the time of day. `track-check.js`: 200 and 100 rows picked at random and played again, largest difference 0.5 cm; 40 of 40 files pass.
+
+**Line 2, the mirror against itself: partly met.** Nothing is called wrong: half the games against the other half, 200 tries, 44 of 3,200 wrong (1.4%; the bar is set for 1%). But with 40 games the halves themselves lie more than 2 points apart in 11 of 16 lines (rebounds 2.1 to 3.5, loose balls 2.5 to 3.2, shots 2.5, misses 3.3 to 3.6), so "close enough" cannot be said of a half there. Needed: about 8,500 moments a line, for rebounds and misses about 350 games. The court against its own answers: 13 of 16 lines close enough, 3 too few to tell, none wrong.
+- Corrected on the way, so you can judge it: the first bar for "more than chance" was 2.5 spreads, and the check failed (165 of 3,200 tries, and one false alarm in the court against itself), because a line is looked at up to some 60 times (its answers, in every split). The bar now allows for that: a line with nothing wrong is called wrong 1 time in 100. Your 2 and 5 points are untouched, and the word on each of line 4's 19 lines stayed the same (one split of theirs changed).
+
+**Line 3, broken on purpose: met.** `mirror.py <folder> --check`, ALL OK, 342 s:
+| Broken | Its own line | Also wrong |
+|---|---|---|
+| reach 30 cm longer | rebounds, from the ring until somebody has it: "1.5 s or more" -10.1 points (chance 2.4) | who gets it (rebounds, loose balls), time to the catch |
+| misses 1 m further | how far from the ring it comes down: "0.75 to 1.5 m" -27.0 (3.3) | nothing |
+| passes 20% faster | in the air until caught: "under 0.3 s" +10.1 (0.9) | what becomes of a pass, throw-ins' time |
+
+**Line 4, today's court** (`python3 tools/court/mirror.py <folder>`, 40 games, 27,135 moments, 50 copies: 162 s on 2 cores). 1 of 19 lines close enough. Points off, sim less game; the one answer farthest off; chance 0.4 to 2.6:
+| | Game | Sim | Men on their real spots |
+|---|---|---|---|
+| Rebounds: the nearest man gets it | 73.8% | 47.6% | 49.6% |
+| Rebounds: the other side gets it | 66.4 | 53.7 | 54.2 |
+| Rebounds: nobody within 3.5 s, or out | 2.9 | 14.8 | 13.9 |
+| Rebounds: a man who jumped gets it | 89.5 | 65.8 | 67.5 |
+| Rebounds: only the nearest jumped, he gets it | 94.7 | 50.6 | - |
+| Rebounds: had within 0.5 s of the ring | 39.8 | 20.4 | 20.8 |
+| Loose balls: had within 0.3 s | 14.5 | 41.9 | 42.5 |
+| Loose balls: the other side gets it | 55.7 | 32.8 | 34.0 |
+| Passes: caught | 94.0 | 94.0 (close enough) | 93.1 |
+| Passes: caught within 0.3 s | 40.6 | 38.4 | 39.0 (close enough) |
+| Throw-ins: caught | 95.9 | 91.5 | 91.1 |
+| Shots: in | 50.1 | 61.4 | 59.6 |
+| Shots: a dunk is blocked | 11.6 | 0.2 | - |
+| Shots: 1.8 s or more from start to ring | 33.3 | 2.6 | 2.6 |
+| Misses: down within 0.75 m of the ring | 38.4 | 21.3 | 24.9 |
+| Dribbles: a second of it, kept | 93.1 | 95.8 | 95.9 |
+| Bodies: within 0.3 m of where he ran, 0.5 / 1 / 2 s | all | 89.7 / 85.5 / 83.3 | - |
+Not in the sim at all: how high a miss goes (the middle one 3.22 m, one in ten over 4.15); the bounce that gets away (4.8% of the stretches of dribbling).
+
+**What seems to cause it, and the order I would mend it in** (a proposal):
+1. *Braking.* The court lets a man brake at 6 m/s each second, the median of the game's braking; men in the game stop from a sprint in 2 to 3 tenths. With legs as strong as they like the same men are on their spots 99.8% of the time; with 9 for 6, 94 to 95%; with 12, 96 to 98 (8 games). One number in numbers.json (`body.decel`).
+2. *A shot leaves the hand at once.* In the game a jump shot leaves the hand 0.38 s after it begins, a layup 0.80 and a dunk 0.94 (the middle ones). And the odds of where a miss lands were read from where the ball left his hand, but the court looks them up from where the shot began: part of the misses' 17 points (M135).
+3. *The numbers are from the night of 18 Dec*, before M126 to M128. Read again from 20 of today's games and tried on the other 20: shots in, +13.3 becomes +3.8; misses' distance 17.2 to 15.5; rebounds and loose balls hardly move (24.5 to 23.3, 26.3 to 25.6). So those are the court's way of giving out the ball, not old odds.
+4. *Loose balls and rebounds by distance alone*: a poked ball is taken at once by whoever stood there, and a miss at a man's feet lies for seconds (M138).
+5. *Throw-ins:* 4.4% fall with nobody there, 0.1% in the game. `reach` is the 95th in 100 of real catches, so about 5 in 100 are just beyond it.
+6. *The lines:* the game whistles a man 0.12 m before the line (13.88 and 7.38), the court on it; and a miss in the air over the end line is out at once on the court, while in the game it can still be caught.
+
+**How it is asked** (more at the top of mirror.py): a rebound starts at the ring with the place and time the real miss came down given, as the men ran there because of it; where misses come down has its own line. Each man asks for the run that brings him where he really was two tenths later (looking one tenth ahead he overruns his stops: 74.8% there after 1 s, against 84.7). Hands' heights are feet plus standing reach; whether the arms were up is not in the recording. "Who jumped" counts until the ball was had.
+
+**Not done or not sure:** men do not jump in the sim (it cannot yet); `drive()` has their real feet heights ready for M138. The 40 games are from three commits of today (20, 4 and 16 games: main moved and I pulled while they played), all before M105, M129 and M133 were in. The 5-points rule is judged only in splits of 200 moments, so few-moment splits are shown in the page and not judged. Not tried on a graphics card or on Windows. At 300 and more games it will take longer than five minutes on two cores (40 games: 162 s); it uses every core up to 16.
+**Follow-up proposed:** run the mirror on tonight's games (`--games 350`), after `numbers.json` is made again from them, before M138 starts.
+**CJ should see:** nothing in the game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
