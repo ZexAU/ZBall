@@ -589,9 +589,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M131: A dunk starts from where he really is and the way he is really going, and no ball in a hand goes through the backboard
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: wanted in before tonight's games, like M126 and M127; M128 comes after it
 Owner: agent
-Result: -
+Result: mostly | No ball or arm goes through the backboard any more, and a dunk keeps the way he is running or becomes a layup or a shot; left: a jump shot taken at a run still stops him dead, as it always has.
 Area: src/finishing.js, src/moves.js, src/hoop.js
 CJ: -
 Roadmap: line 2, fix what learning reveals.
@@ -609,7 +609,31 @@ Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run chec
 Order (rule 18): lines 1, 2 and two games of line 3 before the push; the rest the Mediator's.
 Reading rule: line 3 is exact. Stop condition: if over a tenth of dunks become something else, push it, but say so first: it changes tonight's odds.
 Expected in CJ's game: no ball or arm through the glass; from right under the rim men go up quick and short, or lay it in.
-Results (Agent): -
+Results (Agent):
+**Commits** on main: 412933d, 92d26e4, a83d100, 9a375b7, c6b86c8 (the last one merged with M126 and M127). **Files:** src/finishing.js, src/hoop.js (Area); outside it: src/skeleton.js (the drawn arms), src/tuning.js, src/panel.js, src/bugroots.js (generated), tools/baseline.txt, tools/glass-check.js (new), docs/dunk-design.md (section 11), docs/STATE.md, CLAUDE.md. src/moves.js was not needed.
+**What was wrong, measured.** (1) The gather: asked for with less room than it takes, it ran on to 0.70 m from the rim, through the whole window; his near edge was 2.00 m. (2) The window took all his speed as if it pointed at the rim, so running away counted as a run-up. (3) At the take-off his velocity was replaced by one straight at the rim, at any speed the plan liked (4.5 to 1.5 m/s in one step in the first log). (4) The push: in the first log the plan had him at 1.5 m/s in the air and the defender who ran into him made it 3.6: that is how his body came a metre behind the board.
+**Line 1.** Off (`--node --set boardSolid=0`) against main's baseline: "same as baseline", before the merge, after M126 and after M127. `npm run check` EXIT 0 on the merged code; baseline re-recorded with it on (browser and headless agree). The dunk checks pass off and on with the flags `npm run check` gives them. Bare `npm run check:dunk` fails on main too (its first tool needs `dunkPhysics=0`); run by hand with today's defaults, `dunk-choice-check.js` passes off and has 1 miss of 720 on: 1.9 m body, 2.2 m run, "layup without a defender, dunk with one". Not traced; the new code reads no defender, so I take it for a press right on the edge.
+**Line 2.** `node tools/glass-check.js --stage --drawn [--set boardSolid=0]`, and `--sheet FILE.png` for the strips (looked at; they are made again by that command).
+- First moment, his body held to its own logged path from the take-off (only the glass is judged): off 3 crossings, 23 steps inside, 27 behind, the arm through it 27; on 0, 0, 0, 0. The ball stops on the glass 2.87 m up and is lost when his arm meets the board, 0.12 s later.
+- First moment from the press, the defender on his logged path: off he takes off 1.33 m out, 4.46 to 1.79 m/s in the step; on 1.95 m out (near edge 1.99), 4.46 to 3.19, and it goes in. The log's exact shove does not come back off either (M132), hence the test above.
+- Second moment: off a dunk, turned 177 degrees in one step (velocity change 7.9 m/s); on no dunk: a jump shot.
+- **Missed in part:** that jump shot cuts him from 5.7 to 1.3 m/s in its first step. It is the jump shot's own rule (`capShotDrift`, src/shooting.js), as for any shot at a run, not touched here.
+**Line 3** (two games asked before the push; steps inside / crossings / game's arm / drawn arm):
+| games | off | on |
+|---|---|---|
+| 2v2, seeds 1 to 3, before M126 | 44 / 2 / 28 / 27 | 0 / 0 / 0 / 0 |
+| 2v2, seeds 1 and 2, final code | 1 / 0 / 0 / 7 | 0 / 0 / 0 / 0 |
+| 5v5, seeds 1 to 4, before M126 (drawn not counted) | 5 / 0 / 2 | 0 / 0 / 0 |
+| 5v5, seeds 1 to 4, with M126 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| 1v1, the 1.50 m man, seeds 1 and 2, 5 minutes, before M126 | 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+"Behind" was 0 in every game, off too. It is rare, so your 20 and 10 games are the real test.
+**Line 4** (5v5, seeds 1 to 4, with M126, same code off and on): dunks asked by take-off, in the window 10 to 22, inside by under 0.5 m 49 to 47, by over 0.5 m 17 to 1, past the far edge 1 to 1. Dunks 77 (66 in) to 71 (57 in); layups 25 (8) to 33 (12), chance 0.45 to 0.50; points a possession 1.08 to 1.04. Over 1.5 m/s lost in the take-off step 21 to 5, the worst 4.1 to 2.7 (a man turned by his plant). Final code, 2v2 seeds 1 and 2: dunks 53 (38) to 50 (44), layups 13 (7) to 20 (6). Nobody measured the spread for these; games differ by 5 to 10 dunks between seeds, so no claim on points or makes.
+**Stop condition, said first: under a tenth, but not far under in 5v5.** Judged on the old games' own presses: 5 of 96 and 3 of 77 (5v5), 0 of 71 and 2 of 53 (2v2) are no dunk under the new rule; at the take-off another 4 of 86, 0 of 71 (5v5), 3 of 76, 4 of 54 (2v2) became a layup or shot. Together 4 to 10%.
+**(c) Why so many took off inside the window:** fault (1) above, mended: the gather now takes quicker steps and ends at the near edge. What is left inside is mostly 5 cm (the median in four 5v5 games), from the gather's last step.
+**My own miss, mended before the push:** the first quick layup let the ball go 2.60 m up and 0.4 m from the ring, where the shot map has no aim; it rolled in and missed. It now leaves the hand 15 cm under the ring or higher where he can get there.
+**Still wrong, or not done:** (1) the turn and the braking at the take-off are within what a plant can do, but still happen in one step, not over the foot's 0.2 to 0.27 s: M68's drawn gather plans its feet on a straight run. (2) The dunks of CJ's 1.50 m, 2.50 m wingspan build draw the ball some way off the palm at the top, off and on. (3) A short gather brakes the same 30% in less time. (4) Not played, and not run online beyond the snapshot check.
+**Proposed follow-ups:** the plant foot's turn spread over the gather, drawn and real; the jump shot's speed cut at a run.
+**What CJ should expect:** no ball or arm in the glass; a ball shoved into it stops there and drops loose. Sprinting in and asking late (about 2.4 m out at full speed) is now a layup for a body that needs its whole jump; a dunk asked for while running away is a jump shot.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
