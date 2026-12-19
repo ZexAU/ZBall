@@ -582,9 +582,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M139: A defender who jumps straight up can stop a dunk
-Status: In progress        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
+Status: Ready for review        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: wanted before tonight's games, but they do not wait for it
 Owner: agent
-Result: -
+Result: done | A big man who goes straight up in front of the rim in time now stops 16 of 20 staged dunks (11 before, and none of those while it was still a dunk); the same man late still stops 8, a short one none.
 Area: src/defender.js, src/skeleton.js, src/bot.js (only `dunkHere`)
 CJ: -
 Roadmap: line 1, independent learning.
@@ -600,7 +600,31 @@ Pass lines: 1. Off "same as baseline"; `npm run check`; re-recorded with it on. 
 Order (rule 18): 1 to 4 before the push.
 Reading rule: staged counts of 20. Stop condition: if he stops all 20 or still none on a first touch: stop, show the numbers, tune nothing.
 Expected in CJ's game: plant yourself in front of the rim, jump straight up in time, and you can stop him; be late and he goes over you.
-Results (Agent): -
+Results (Agent), 19 Dec:
+- **Commit** 6b8b3c9. `src/defender.js` (`dunkHandStep`, `dunkWallAt`, `dunkArmBoth`, `dunkReady`, `dunkHandGo`, `dunkOn`, `dunkMeet`, `dunkLost`, `dunkThrown`, `dunkDrawn`), `src/bot.js` (only `dunkHere`), `docs/dunk-design.md` 12, `docs/STATE.md`, `README.md`, `mediator/evidence/m139-wall.jpg`.
+  **Outside the Area:** `src/tuning.js`, `src/panel.js` (the switch), `src/reach.js` (one line: the bound man's second hand is drawn), `tools/dunk-block.js` (`--sheet FILE --wall`; it reads the "two hands" line). `src/skeleton.js` needed no change.
+- **Line 2**, `node tools/dunk-block.js`, 20 tries each; in brackets: on the first touch, at or over the ring:
+
+  | | stopped, off | stopped, on | made, off | made, on |
+  |---|---|---|---|---|
+  | 2.10 m, in the line, in time | 11 (0) | **16 (15)** | 9 | 4 |
+  | the same, 0.3 s late | 1 (1) | **8 (4)** | 12 | 8 |
+  | 1.78 m, in the line, in time | 0 | **0** | 16 | 16 |
+  | 2.10 m, beside, ball-hand side | 12 (6) | 12 (4) | 8 | 8 |
+  | 2.10 m, beside, far side | 8 (1) | 9 (2) | 12 | 11 |
+
+  The stop condition does not hold (neither all 20 nor none on a first touch). No number was changed. Two hands on the ball: 45 to 63 N s against the dunker's 41 to 56; they win 10 of 14.
+- **Not as clean as your "Passes if":** the late man stops more than before, 8 against 1. Never with two hands (0 of his 23 touches): 4 are one hand on the first touch, 4 a second touch at 2.5 to 2.7 m, under the ring. And 6 of the in-time man's 16 are won by one hand (5 on the first touch, the other not there yet): aiming for a place both can reach, he meets the ball at an angle where the dunker's palm has less behind it (30 N s, not 37).
+- **How the Spec was read, two points for you to judge.** (a) "The place where he can meet the ball ... within reach of both arms": the first place for one hand is by its nature at that arm's full stretch, so two arms almost never reach it (first version: 14 (0) in time, 18 (9) late). Built: is there any place ahead on the ball's way for both, in time? Then both go to the first such place. (b) "Each that is on the ball adds": the hands land 1 to 2 steps (8 to 17 ms) apart, and M128 judged each in the step it landed, so they never added up (11 (5)). Built: the first hand stays on the ball for `dunkHandPush` (0.025 s), the time its push is already counted for; the second counts if it lands in that time. No new number, but it is what makes the wall work.
+  Taken out again: the other hand going on by itself once the first was beaten (the late man stopped 14, punching from below). I saw the counts while doing all this.
+- **Less reach with both:** each arm 0.06 of his height shorter (`SKEL_SHRUG`, how far a shoulder rises after one hand): 13 cm at 2.10 m.
+- **Line 1.** Off (default set to 0, and `--set dunkWall=0`): "same as baseline", browser and headless, again on the merged code. `npm run check`: exit 0 (before the merge with M110 stage 2, which is camera and tools only). **With it on the regression is the same as the baseline too**, so nothing was re-recorded: its script has no man going up in front of a dunk and cannot see this switch. So, for "off as today": the five staged cases, and two whole 5v5 games (`--games 1-2`), put out the same lines on the code before this and with it off.
+- **Line 3.** `--nobody`: 20 dunks, 5,513 steps, the same to the last bit.
+- **Line 4.** `mediator/evidence/m139-wall.jpg`, looked at: above, both hands on the ball at 3.20 m and it comes out; below, both on it at 3.17 m, 55 against 55, and it goes in. His trunk leans back in the air as it did in M128's sheet.
+- **In passing, not your line 5.** 5v5, seeds 1 and 2, off then on: with a defender within 2 m at the take-off stopped 5 of 18, 10 of 26; with none 0 of 12, 0 of 10. Points a possession 0.92, 0.90. Two games, no spread measured.
+- **Not done, or still wrong.** (a) The dunker reads it with the same functions, but still believes himself too safe: all 36 he took he thought safe, 10 were stopped (M128's open point). (b) No person's pad tried, not watched in a live game; `npm run check:online` not run. (c) Near a dunk every defender now has his second hand up at his chest too, also those who then go with one.
+- **Proposed follow-up:** one dunk with a man going up in front of it in `tools/regression.js`, so the baseline covers M128 and M139.
+- **What CJ should see:** stand in front of the rim, jump straight up in time: both hands go up, and a big man knocks most of those dunks loose, not all. Late, some still get stopped. A small man gets dunked on.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
