@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- M158 (`looseHands`, on; off in the night): a dribble that came loose is had by the first hand on it, the dribbler's too; in 6 bot games the hand was at the ball every time. Trust: stages and two games a size. Bots still lose the ball about twice as often as before M153 (M159).
 - M160 (`catchArms`, on; drawn only): when a man gets the ball his hands go to it from where they are and bring it in. No arm points across the court in 4 bot games (14 of 190 catches before). Trust: counted on 223 catches and ten strips looked at; two shots off the catch have a hand 4 to 6% over its limit as he bends.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
@@ -67,9 +66,9 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botCatchSee` (Bot IQ > Bots need a moment with the ball), with `botCatchHands` 0.2 s (an estimate) | 0, 1 | 1 (M129) | testing (M129); bots only, every mode; 0 = a bot acts the moment it touches the ball |
 | `meetPass` (Teammate > Goes to meet a pass), with `meetReact` 0.2 s | 0, 1 | 1 (M146) | testing (M146); bots only, every mode; 0 = the receiver goes on as he was, and who stood stands |
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
-| `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on, mended by M158), 0 in the night's games; every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
+| `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | testing (M160); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
-| `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | testing (M158), 0 in the night's games; every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
+| `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | default (M158 Done, 21 Dec); every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
 | `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |
 | `dunkWall` (Dunks and layups > Both hands up at a dunk) | 0, 1 | 1 (M139) | testing (M139); every mode, bots and people, inside `dunkBlock`; 0 = always one hand at a dunk |
