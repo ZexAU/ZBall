@@ -586,11 +586,11 @@ Results (Agent): -
 Verdict (Mediator): -
 
 ## M168: The last arm that points across the court at a catch
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 30 minutes (20 building, 10 running)        For: looks only, so no check task; may run beside M159
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 30 minutes (20 building, 10 running)        For: looks only, so no check task; may run beside M159
 Owner: agent
 Result: -
 Area: src/skeleton.js, tools/catch-arms.js, tools/swing-sheet.js, tools/dribble-touch-sheet.js
-CJ: start | new chat | About once a game an arm still shoots out stiff right after a catch. This gets the last of them.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M160 (its line 2, missed on other seeds)
 Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". M160 took arms that point across the court from 8% of catches to 4 in 933.
