@@ -586,11 +586,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M160: His arms come down to the ball when he catches it, not stiff and pointing
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
 Owner: agent
 Result: -
 Area: src/skeleton.js, tools/meet-sheet.js, tools/catch-arms.js (new), docs/movement-animation.md
-CJ: start | new chat | When a man catches a pass, his arms bend and take the ball in, instead of sticking out stiff.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words (20 Dec 00:22), the part M146 left; the Checker, 21 Dec
 Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". M146 mended the feet. The arms are still stiff: in 8 of the 10 strips of `mediator/evidence/m146-receptions.jpg` one or both stick straight out after the catch, and M146's verdict only put it on a list.
