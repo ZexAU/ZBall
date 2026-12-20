@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M168** (inside `catchArms`, drawn only): the last stiff arm at a catch came from a crossover cut short, whose waiting hand was never forgotten; it also stuck out through holds, layups and dunks. Trust: counted over 12 games, strips looked at, not watched moving.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
@@ -66,7 +67,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `meetPass` (Teammate > Goes to meet a pass), with `meetReact` 0.2 s | 0, 1 | 1 (M146) | testing (M146); bots only, every mode; 0 = the receiver goes on as he was, and who stood stands |
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
-| `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 gets the last few); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
+| `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, waits for its review); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | default (M158 Done, 21 Dec); every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
 | `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |

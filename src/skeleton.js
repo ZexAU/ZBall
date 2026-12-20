@@ -332,7 +332,8 @@ function skelMarkAtPalm(mesh, pose, side) { if (side) { const p = pose.J['palm' 
 // The ball changes hands in a shot from a dribble (the dribbling hand to the shooting hand, as the ball crosses the body): the hand that holds the game's marker
 // is whichever side the ball is on, so for a moment the roles swap. The swap is eased over SKEL_SWAP_T so neither hand steps across the ball in one frame.
 const SKEL_SWAP_T = 0.14;
-function skelHandSwap(r, hands, inFlight) {
+// drawn (M168, P.catchArms): where a hand was drawn in the last picture (M160's memory). A hand is eased from there, not from where it was wanted: a ball high over him it had been sent to and never reached.
+function skelHandSwap(r, hands, inFlight, drawn) {
   const st = r.swap || (r.swap = { mark: null, t0: -9, last: { L: null, R: null } });
   const wasFlight = st.fl;
   if (inFlight && !st.fl) st.t0 = simTime;   // the ball has left the marker's hand for the other: it relaxes, the other eases onto its own target
@@ -341,17 +342,22 @@ function skelHandSwap(r, hands, inFlight) {
   if (hands.mark) st.mark = hands.mark;
   const k = (simTime - st.t0) / SKEL_SWAP_T;
   for (const sd of ['L', 'R']) {
-    const t = hands[sd], l = st.last[sd];
+    const t = hands[sd], l0 = st.last[sd], dr = l0 && drawn && drawn(sd), l = dr ? { x: dr.x, y: dr.y, z: dr.z, held: l0.held } : l0;
     if (t && l && k < 1 && k >= 0) hands[sd] = Object.assign({}, t, { x: l.x + (t.x - l.x) * k, y: l.y + (t.y - l.y) * k, z: l.z + (t.z - l.z) * k });
     else if (!t && l && l.held && k < 1 && k >= 0 && ctl.state === 'dribble' && !ctl.pending && !shotAnim()) hands[sd] = { x: l.x, y: l.y, z: l.z, w: 1 - k, fade: true };   // the hand that let go: it relaxes from the ball to its rest pose over the swap, not in one frame
     st.last[sd] = hands[sd] ? { x: hands[sd].x, y: hands[sd].y, z: hands[sd].z, held: !!hands[sd].fade || sd === hands.mark } : null;
   }
 }
+// M168 (P.catchArms): THE HAND THAT WAITS FOR A HAND CHANGE (ctl.recv, a place on the floor: src/handling.js recvHand) is worked out only while a hand change is on. One cut short (he picks the ball up, passes, shoots, or loses
+// it in the middle) left it behind, and every man keeps his own: he held the ball, dunked, or caught the next pass minutes later with that arm out to where the old crossover had been. So without a hand change it is forgotten.
+// The same question playerHandPos (src/handling.js) asks before it works the hand out.
+const skelSwapOn = () => ctl.state === 'dribble' && !ctl.pending && !!ctl.move && !!MOVES[ctl.move.type].swap;
 function drawSkeletons(pp, pyaw) {
   if (VIEW.body === 'capsule') return;
   plArm.visible = false; defArm.visible = false;
   { // you
     const feetY = pp.y - PLFEET, H = P.plHeight, W = P.plWingspan, r = skel.you;
+    if (P.catchArms > 0 && ctl.recv && !skelSwapOn()) ctl.recv = null;   // M168
     let extra = null;
     if (pdef.armUp) { const a = plArmAt(pp.x, feetY, pp.z, pyaw); extra = { side: 'R', p: skelPalmFromTip(a.a, armRaiseTip(a.a, a.b, armRaiseK('you', true)), H, W) }; }
     else if (pdef.recoverT > 0) { const s = pdef.pokeSide, fx = Math.sin(pyaw), fz = Math.cos(pyaw), rx = -Math.cos(pyaw), rz = Math.sin(pyaw);
@@ -363,7 +369,7 @@ function drawSkeletons(pp, pyaw) {
     const carry = skelCarryOn(r, 'you', ctl.state + ' ' + (ctl.pending ? ctl.pending.finish || ctl.pending.kind : ''), (ctl.state === 'held' || ctl.state === 'dribble') && !(ctl.pending && (ctl.pending.finish || ctl.pending.kind === 'shot')));   // before skelHandSwap: it forgets what that remembers of the last time he had the ball
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
     if (ctl.state === 'held' || ctl.state === 'dribble') { if (!ctl.pending && !ctl.recv && (ctl.state === 'held' || ctl.phase === 'hand')) skelTake(carry, hands, pp, pyaw, handMesh.position); else if (carry) carry.take = false; }
-    skelHandSwap(r, hands, inFlight);
+    skelHandSwap(r, hands, inFlight, carry && (n => carry[n] && vadd(_v(pp.x, feetY, pp.z), skelToWorld({ yaw: pyaw }, carry[n]))));
     if (carry && hands.mark !== carry.mark) { carry.goL = carry.goR = true; carry.mark = hands.mark; }   // the ball went over to his other hand (the shooting hand, in a shot off the catch)
     handMesh.visible = !!busy && !(typeof sbOn === 'function' && sbOn());   // the new body has its own hands
     skelGait(r, pp.x, pp.z, H);

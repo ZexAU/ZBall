@@ -725,7 +725,10 @@ Which part of `src/skeleton.js` draws a man depends on who has the ball, and eac
 where a hand had been the last time. Each figure now keeps where its own hands were drawn (`rig.arms`, in the body's frame); when another part takes over, or what he does with the ball changes, each hand goes from there
 at a hand's speed (`dribbleHandSpeed`, `skelCarry`). From the catch until the ball is where he holds or dribbles it, his palms are on the ball (`skelTake`). Drawn only. `node tools/catch-arms.js` counts it (bots, `--person`,
 `--gait classic`, `--frame` for the game's own loop), `node tools/meet-sheet.js OUT --catch 1` draws it. A tool that draws the man on the ball must set the hand marker before each picture, as `frame()` does; `meet-sheet.js` did not until
-M160 and showed straight arms the game never drew.
+M160 and showed straight arms the game never drew (`swing-sheet.js` and `dribble-touch-sheet.js` not until M168).
+
+M168: the hand that waits for a hand change (`ctl.recv`, a place on the floor) counts only while that hand change is on (`skelSwapOn`). One cut short used to leave it behind, and the man held the ball, dunked or caught a later
+pass with that arm out to where the old crossover had been. And where the ball goes over to the other hand, the hands are eased (`skelHandSwap`) from where they were drawn, not from where they had been wanted.
 
 ## Keyframed moves (src/moves.js) and the dunk
 
