@@ -570,11 +570,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M157: The shooting arm bends after the release, and the shoulder stays in the body
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: may run beside M153 and M150; no shared file
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: may run beside M153 and M150; no shared file
 Owner: agent
 Result: -
 Area: src/shotpose.js, src/anim.js, tools/mocap/shot-live.js, tools/mocap/shot-ref-newbody.json (if the game is to read it: a generated file of its own in src/), docs/mocap-pipeline.md, docs/movement-animation.md
-CJ: start | new chat | The arm follows through like a real shooter's instead of locking straight, on every jump shot; only the look changes.
+CJ: -
 Roadmap: none, because it is how the shot looks; CJ's yes: "go for it", 20 Dec 22:34
 Born from: the Results of M156; CJ's yes: "go for it", 20 Dec 22:34
 Why: CJ, 20 Dec 22:34: "go for it", to: "Can I write a task to fix the arm?" Just after the ball leaves, the arm locks straight (178 degrees at 3.81 on the recording's clock, where the recorded man has 98 to 104) and the shoulder is pulled up to 13 cm out of the trunk on a 1.90 m man. Pictures: `mediator/evidence/m156-*.jpg`, front view, 3.55 to 3.78.
