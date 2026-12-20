@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M156 waits for its review** (a check only, nothing in play changed): the jump-shot check plays the look CJ plays. Real faults it names: the shooting arm locked straight until after the landing, its shoulder pulled up, small ones at the guide hand and feet.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):

@@ -570,9 +570,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M156: The jump-shot check looks at the body CJ plays with
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: may run beside M153; no shared file
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: may run beside M153; no shared file
 Owner: agent
-Result: -
+Result: done | The check now plays the look you play and passes; of the 22 differences 12 were the check's mistake, 1 is only another body and 9 are real: the shooting arm locks straight and its shoulder is pulled up, and one knee sits a little too far out.
 Area: tools/mocap/shot-live.js, package.json, docs/mocap-pipeline.md
 CJ: -
 Roadmap: none, because it only guards what is there; CJ's yes: "you can do the jump-shot check", 20 Dec 21:57
@@ -592,7 +592,29 @@ Pass lines, after the push (Mediator):
 4. Line 2 again 10 times; the strips looked at by me; the check on starts the Agent did not use.
 Reading rule: exact. Stop condition: the recorded shot cannot be laid on the planted body fairly (its proportions differ too much): stop and say what it would take.
 Expected in CJ's game: nothing. If there are real faults you get them with pictures.
-Results (Agent): -
+Results (Agent), 20 Dec 2026:
+- **Files:** `tools/mocap/shot-live.js`, `package.json`, `docs/mocap-pipeline.md`; outside the Area: `tools/mocap/build-shot.js` (`--new-body`), `tools/mocap/shot-ref-newbody.json` (generated), a few words in `CLAUDE.md`, the bullet in `docs/STATE.md`, four strips `mediator/evidence/m156-*.jpg`. Commit 97020cd. Nothing in `src/`; `LIM` and `TOL` untouched. No stop condition met.
+- **The fair comparison.** The old one held the new body to a recording put on the stick figure, whose arms are longer (shoulder to palm 0.44 of his height, the new body's 0.37) and shoulders and hips wider (half widths 0.12 and 0.085; 0.095 and 0.05). Now the recording (CMU 124_05) is put on the new body by the same steps and corrections. The same script still writes `src/shotref.js` byte for byte as it is in the repo. The check compares the drawn body's lengths with the file's, so it says when the body has changed.
+- **The 22** (shares of height, rms/max; "before" = against the stick figure's recording, "now" = against this body's; limits 0.03/0.07, elbow 0.05/0.12, knee 0.035/0.07). Each strip has every joint of its shot, side and front: in play, the recording with the drawn pose over it, the classic look. All four looked at.
+  | # | shot | joint | worst at | before | now | what it is |
+  |---|---|---|---|---|---|---|
+  | 1 to 4 | all four | right shoulder | 3.72, landing | 0.047 to 0.048 / 0.067 to 0.069 | 0.036 / 0.067 to 0.070 | **fault**: pulled up and out of the trunk, 13 cm on a 1.90 m man; seen from the front at 3.65 to 3.78 |
+  | 5 to 8 | all four | right elbow | 3.81, just after landing | 0.089 to 0.091 / 0.129 to 0.134 | 0.048 to 0.050 / 0.086 to 0.088 | **fault**: part of the distance was the body, but the arm is locked at 178 degrees where the recording is at 98 to 104 |
+  | 9 | 2.08 run | left shoulder | 3.72 | 0.031 / 0.034 | 0.029 / 0.032 | **another body**: narrower shoulders; inside the limit |
+  | 10 | 1.90 stand | right knee | 3.68 | 0.038 / 0.065 | 0.050 / 0.057 | **fault**, small: 11 cm at most, out to the side (feet set for wider hips) |
+  | 11 to 14 | 2.08 run | knees, ankles | 3.74 to 3.86 | ankles to 0.119 / 0.300 | see below | **the measuring**: wrong moment |
+  | 15 to 18 | 1.75 side | knees, ankles | 3.70 to 3.86 | ankles to 0.076 / 0.171 | see below | **the measuring**: wrong moment |
+  | 19 to 22 | 1.90 back | knees, ankles | 3.74 to 3.82 | ankles to 0.139 / 0.307 | see below | **the measuring**: wrong moment |
+- **11 to 22, the number:** in the air the drawn ankles were 0.000 from the old recording. It parts at the landing: the recorded man stands, ours has the stick held and walks on. Between the landing and 3.86 his hips go 0.16 to 0.20 of his height and the ball of a foot that is down slides 0.000. So his feet are right; the classic look passed because its feet are dragged along with him. Mended: from a landing on the move, the legs are the gait's and not compared; a foot that is down must not slide (new line FOOT, at the joint's own rms limit, 0.03).
+- **Found by the fair comparison, hidden before** (the game puts hands and feet on the old recording's spots, so against it they read near zero): right hand up to 0.082 too far out, guide hand 0.052 (fingertips 0.084 at 3.86), each foot 0.034 too wide, and in the air both knees (left 0.036/0.043, right 0.061/0.065). New line `bend`, the shooting elbow's angle, at the limit `shot-compare.js` has for directions (12/30 degrees): 29.7/79.9. Without it the locked arm hardly shows in the elbow's place. (At the release itself a straight arm is right for this body: the recording is at 178 too.)
+- **One cause, tried.** `shotRig` (src/shotpose.js) and `src/shotref.js` measure with the stick figure's lengths (`skelBuild`). In a scratch copy of the tool with the drawn body's lengths, all 11 known faults are inside their limits but the guide fingertips' last moment (rms 0.019, max 0.084 at 3.85). It also makes the guide fingertips jump 7.6 to 8.2 H/s in one frame 0.68 s after the release (limit 7), so the fix is not only that line.
+- **Line 1: met**, above.
+- **Line 2: met.** `node tools/mocap/shot-live.js --verbose` 5 times: the same file (md5 bd8adba9), exit 0, 11 known faults, a line each. `npm run check`: exit 0.
+- **Line 3: met.** `--bad-elbow` (0.1 out): exit 1, elbow named in all four shots. `--bad-guide` (0.15 up): exit 1, GUIDE, left wrist and fingertips in all four. `--bad-foot` (right foot 0.15 forward): exit 1, right ankle in all four.
+- **M152 kept:** `--gait classic --verbose` is still md5 19122aac, with its known start. `npm run check` no longer plays it.
+- **"Worse"** is 0.002 of height or 2 degrees past today's number, by his height. 17 starts (68 shots) moved a number by at most 0.001 and 1.1 degrees.
+- **Not done, not checked:** only 1.75, 1.90 and 2.08 m have a recording (another height says so and fails); the left-handed shooter; full speed (the check plays half speed); how the legs walk on after a landing (the gait's); motion by eye (stills only).
+- **Proposed follow-up (one):** the jump shot uses the drawn body's lengths, so the arm bends again after the release and the shoulder stays in the trunk; watch the guide hand's jump at 0.68 s. `FAULTS` then says which to take out.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
