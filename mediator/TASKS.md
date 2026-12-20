@@ -474,6 +474,7 @@ Handed over: -
 - Nothing of M148 has run on Windows.
 
 **Only this chat knew:**
+- **Fumbles (CJ, 21 Dec 04:41, then he went to sleep; his answer comes):** "under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease. add it as a decision and one of our first gameplay skill adjustments in days. agree?" The Mediator's answer: yes, as a hand that is there or not, no dice; it needs his word, because "the ball is only lost through another player's action" (`docs/design-principles.md` 2) says the opposite. Counted at 1 game each of 5 minutes, two seeds (81, 82): from the passer's beginning (0.07 s wind-up and the flight) under 0.2 s: 20 of 156 caught passes in 5v5, 5 of 101 in 2v2; counted from the moment the ball leaves his hand it would be 44 and 35. So the clock starts when the passer begins, as in M129. On his yes: a task (a change to play, with a check; its Why is the words above), the principle and the DECISIONS line changed in the same push. To settle in the Spec: what handles 50, 75 and 99 make of the 0.2 s; what a fumble is (the ball comes off his hands and is loose, M158 decides who has it); whether bots see it before they throw a hard short pass.
 - CJ, 21 Dec 02:07, as the Mediator traced the causes of M160 and M161 for half an hour: "feels like you're doing work that should've been a task". Tracing a cause is the Agent's: look for a few minutes at most, then write the task with finding the cause as its first step.
 - A count in a review that moves by more than a quarter wants a reason before Done. M105's own games had fallen from 85 possessions to 61 and the verdict only wrote it down: that was the ring of passes.
 - For a review of the sim: `pip install --break-system-packages torch`; pack the seeds on CJ's PC into `stall-runs/to delete`, at most 400 MB a file and 500 MB a call, stage, unpack. The mirror on 350 games takes 11 minutes on two cores, `check.py` about 8 to 15.
@@ -509,8 +510,8 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 ## Waiting on CJ, not a task
 
-### Hands out before the catch
-CJ: answer | mediator | Should a man put his hands out toward the ball while it is still on its way? Today they wait at his waist. I'd say yes: it is the rest of "perfectly still while receiving a pass".
+### A pass that comes too fast is fumbled
+CJ: answer | mediator | Today the rule is that you only lose the ball when another player takes it off you. Is a pass that arrives before his hands are out allowed to be the exception? I'd say yes: no luck in it, his hands are there or they are not, better handles get there sooner, and it is the same for you and for bots.
 
 ## Worth a look (never blocks)
 
@@ -607,6 +608,33 @@ Pass lines:
 3. The four moments as strips, before and after, looked at.
 Reading rule: lines 1 and 2 exact. Stop condition: it comes from another part of the game than the drawing: say which, and stop.
 Expected in CJ's game: the odd stiff arm after a catch is gone.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M169: His hands go out to the ball before it gets there
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only, so no check task
+Owner: agent
+Result: -
+Area: src/skeleton.js, src/tuning.js, src/panel.js, tools/catch-arms.js, docs/movement-animation.md
+CJ: wait | - | After M168 is closed: the same file.
+Roadmap: line 2, fix what learning reveals
+Born from: the review of M160; CJ's words
+Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". CJ, 21 Dec 04:41, on putting the hands out: "yup agree. hands out with reaction time, not snapping to the ball. so 200ms, he puts his hands out". Today they wait at his waist until the ball is there.
+Question it answers: does he look as if he sees the pass coming?
+Could never produce: a change in who catches what (fumbles are a question to CJ, and a task of their own).
+Passes if: about 200 ms after the passer begins, the man the pass is for puts his hands out toward the ball, at a hand's speed, and it comes into them; they never snap to it.
+Spec: (1) The clock is the one the game has: he reacts 0.2 s after the passer begins (M129, M145). Until then his arms do what they did. (2) Then both hands go from where they are to where the ball will reach him, as far out as he can comfortably take it, elbows bent, at a hand's own speed, as he runs, steps or stands (M146). (3) If the ball is there sooner, the hands are still on their way: M160 takes over from where they are. (4) The same for a person's man and for a loose ball he goes for, if it can be done in the same way; if not, say so.
+Not allowed: hands that track the ball from the passer's hand on; arms held out stiff.
+Must not change: anything in play; M160 from the catch on; the jump shot's arms.
+Switch: `catchHandsOut`, 1 by default; with it off the regression equals the baseline, and on as well.
+Pass lines:
+1. The regression equals the baseline off and on; `npm run check` exit 0.
+2. Two games each of 5v5 and 2v2, every pass caught: when the hands start, from the passer's beginning (no sooner than 0.2 s); how far the nearer palm is from the ball at the catch, off and on; a hand over its speed limit: 0; arms straight before the catch, of the pictures.
+3. Ten catches as strips from the passer's beginning on, off above on: short and long passes, running, standing, a shot off the catch. Looked at.
+Reading rule: line 1 exact. Stop condition: it looks like a sleepwalker (both arms out stiff for long): stop and show it.
+Expected in CJ's game: hands come up for the pass a moment after it is thrown, and the ball lands in them.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
