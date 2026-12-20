@@ -5,7 +5,7 @@ CJ opens each chat and names its brief; no chat starts itself (CJ, 20 Dec 15:42)
 
 ## Rules for every run
 
-1. **First read only this file.** Take the brief CJ named. If its Status is not Open, or one of its "Needs" is not Done, say so in one line and stop.
+1. **First read only this file.** Take the brief CJ named. If its Status is not Open (or In progress for over 4 hours, rule 2), or one of its "Needs" is not Done, say so in one line and stop.
 2. **Claim it:** change that one Status line to `In progress (<time, Adelaide>)`, commit, push to `overnight`. Push refused: pull and read again; if somebody else has it now, say so and stop. A brief that has been In progress for over 4 hours may be taken again: say so in its line.
 3. Read only what the brief names. **Read and run the game from a fresh copy of `main`, unless the brief names a version:** this branch's own copy is from 19 Dec, and P1 was tested on it. Say in the report which commit you used. Write only the file the brief names (and, for L1 and L2, `tools/research/`), and only on this branch. **Never change anything else, never push to `main` or any other branch, never open a pull request, never touch `src/`.**
 4. **A finding is a fact with its place:** file and line, or game, seed and time, or the command and its numbers. Say what you did not check. A guess is marked as a guess. "Nothing found" is a good answer. **Counting can't show how something looks or feels:** say what you watched, or that you only counted.
