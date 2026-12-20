@@ -488,11 +488,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M158: A dribble knocked loose goes to whoever's hand gets to it first
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: before M154, M155, M159 and M111; may run beside M150
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: before M154, M155, M159 and M111; may run beside M150
 Owner: agent
 Result: -
 Area: src/handling.js, src/dribble.js, src/reach.js, src/rules.js, src/help.js, src/teammate.js, src/five.js, src/tuning.js, src/panel.js, docs/rules.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | A ball knocked off your dribble goes to whoever's hand gets there first; today you may not touch it for almost a second.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M153 (Not done); CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result". Since M153 the ball really comes off a body, but who gets it then is decided by two old rules, not by anybody's hand: `knockLoose` (src/handling.js) forbids the dribbler his own ball for 0.9 s, and a man of the other team has it as soon as it is within 0.75 m of his middle (`defSecureReach`, src/rules.js; `HELP.grab`, src/help.js). In 108 balls lost off a body (2v2 and 5v5) 80 were within the dribbler's own pick-up distance during that wait, 8 ended with him, 57 with the other team, 18 of those in the very step the ball came loose. Turnovers a game doubled.
