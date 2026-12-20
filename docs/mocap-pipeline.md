@@ -69,6 +69,11 @@ in the drawn hips' frame and gates: the ball leaves the **shooting** hand (`LOCK
 from the reference (`ELBOW`), and the way out: no arm joint over 11 body heights per second and no 6 H/s jump in one frame for 2.2 s after the release
 (`EXIT`). `--more` plays eight, `--all` 24, `--only=1.9:-1:run` one (build:dribble hand:approach), `--dump=1.3:1.5` prints the frames.
 
+**Its clock is its own (M152)**, so every run gives the same numbers. What is drawn hangs on where the pictures fall between two physics steps, and a page's own
+clock put that anywhere. It starts at `1000:0.5` (the clock's ms, and how far the first picture is into a step); `--start=MS[:PART],...` checks other starts.
+One start is known to fail and is named in every `npm run check` (`--start=2204.2`, 1.75 m, left-hand dribble, sideways, classic gait): the drawn elbow really
+does point out there. `--bad-elbow` proves the check still catches an elbow that is out.
+
 What it found, and the fix for each:
 
 - **Wrong hand.** The shot was mirrored to whichever hand dribbled (`stance.hand`). Now `P.shootHand` (tuning, default right) decides it: the ball path, the
