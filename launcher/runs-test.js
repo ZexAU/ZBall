@@ -3,11 +3,11 @@
 //   2. In a copy of this folder with its own "GitHub": each run started, followed, ended, read after a reload and after the launcher started again,
 //      stopped without leaving a process, refused while another goes; an update that changes the launcher, then the run once, on the new version.
 // Games are the real ones (two, 5v5). The graphics card test is the real one, on the processor, when ZBALL_TEST_PY is a Python that has PyTorch
-// (else a stand-in that prints the same lines). The first-time setup is always a stand-in. The learning night is one until tools/court-night.cmd is in.
+// (else a stand-in that prints the same lines, for the learning night too). The first-time setup is always a stand-in.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
 const { spawn, execFileSync } = require('child_process');
-const W = path.win32, ROOT = path.join(__dirname, '..'), { commandFor, CMD } = require('./runs.js');
+const W = path.win32, ROOT = path.join(__dirname, '..'), { commandFor, procsFor, CMD } = require('./runs.js');
 const args = process.argv.slice(2), arg = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 let bad = 0; const ok = (c, what, more) => { if (!c) bad++; console.log((c ? 'ok    ' : 'WRONG ') + what + (more ? ': ' + more : '')); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -18,10 +18,15 @@ function commandLines() {
   const R = 'C:\\Games\\Claude\\ZBall', T = R + '\\tools\\';
   const raw = (id, start) => cmdText(id).split('\r\n').filter(l => l.startsWith(start)).pop();
   const show = c => [c.exe, ...c.args].join(' ');
-  let want = raw('games', 'node tools'), got = commandFor(R, 'games', 8, W, cmdText('games'));
+  // M148: calm and full on his 24 threads, and on small PCs; the .cmd by itself is calm, and takes its folder's date before the games, not after
+  ok([24, 16, 8, 4, 2, 1].map(t => procsFor('calm', t) + '/' + procsFor('full', t)).join() === '8/23,5/15,2/7,1/3,1/1,1/1', 'games at once, calm/full, on 24, 16, 8, 4, 2 and 1 threads', [24, 16, 8, 4, 2, 1].map(t => procsFor('calm', t) + '/' + procsFor('full', t)).join());
+  const L = cmdText('games').split('\r\n'), at = s => L.findIndex(l => l.startsWith(s)), hunt = at('node tools\\stall-hunt.js');
+  ok(L.includes('set /a PROCS=%NUMBER_OF_PROCESSORS%/3') && at('set /a PROCS') < hunt && at('if %PROCS% LSS 1 set PROCS=1') < hunt && / --procs %PROCS% /.test(L[hunt]), 'stall-hunt.cmd by itself: calm too');
+  ok(/toISOString.*set "NIGHT=%%d"$/.test(L[at('for /f')]) && at('for /f') < hunt && L[at('node tools\\stall-hunt-sum.js')] === 'node tools\\stall-hunt-sum.js stall-runs\\%NIGHT%', 'stall-hunt.cmd takes its folder\'s date before the games');
+  let want = raw('games', 'node tools\\stall-hunt.js').replace('%PROCS%', '8'), got = commandFor(R, 'games', 8, W, cmdText('games'), 8);
   ok(show(got) === want.replace(' --update', ''), 'Play games, 8 hours = stall-hunt.cmd (but --update, which the launcher does itself)', show(got));
   ok(got.cwd === R, 'Play games: folder', got.cwd);
-  got = commandFor(R, 'games', 1, W, cmdText('games')); ok(show(got) === want.replace(' --update', '').replace('--hours 8', '--hours 1'), 'Play games, 1 hour', show(got));
+  got = commandFor(R, 'games', 1, W, cmdText('games'), 23); ok(show(got) === want.replace(' --update', '').replace('--hours 8', '--hours 1').replace('--procs 8', '--procs 23'), 'Play games, 1 hour, full', show(got));
   want = raw('bench', '"%PY%"'); got = commandFor(R, 'bench', null, W, cmdText('bench'));
   ok(show(got) === want.replace('"%PY%"', T + 'court\\.python\\tools\\python.exe').replace('"%~dp0..\\stall-runs\\court"', R + '\\stall-runs\\court'), 'Graphics card test = court-bench.cmd', show(got));
   ok(got.cwd === T + 'court', 'Graphics card test: folder', got.cwd);
@@ -56,9 +61,9 @@ const alive = dir => fs.readdirSync('/proc').filter(p => /^\d+$/.test(p)).map(p 
       const torch = process.env.ZBALL_TEST_PY, py = torch || 'python3', ready = 'tools/court/.python/ready.txt';
       fs.writeFileSync(path.join(tmp, 'bench.py'), 'import time\nprint("CARD, 64 games at once. 3 runs of 1 s.")\nfor i in range(3): time.sleep(1); print(f"  run {i+1}: 1,00{i} possessions a second (x)")\nprint("\\n1,000 possessions a second, the lowest of 3: 59 times last night (17 a second). CARD, 64 games at once, PyTorch 0")\n');
       const cfg = path.join(tmp, 'test.json'), conf = o => fs.writeFileSync(cfg, JSON.stringify({
-        python: py, args: { games: ['--to', '2', '--procs', '2'], bench: ['--games', '64', '--seconds', '3'] },
+        threads: 6, python: py, args: { games: ['--to', '2'], bench: ['--games', '64', '--seconds', '3'] },
         setup: ['python3', ['-c', 'import os,time; print("Getting PyTorch"); time.sleep(3); os.makedirs("court/.python",exist_ok=True); open("court/.python/ready.txt","w").write("ok")']], ...o }));
-      conf({}); if (!torch) { fs.copyFileSync(path.join(tmp, 'bench.py'), path.join(hub, 'tools/court/bench.py')); commit('stand-in bench'); }
+      conf({}); if (!torch) { fs.copyFileSync(path.join(tmp, 'bench.py'), path.join(hub, 'tools/court/bench.py')); fs.writeFileSync(path.join(hub, 'tools/court/judge.py'), 'import time\nfor i in range(3): print(f"{i} min: {i * 1000} possessions"); time.sleep(1)\nprint("Learned 1.02 points a possession, the copied bots 0.88")\n'); commit('stand-ins'); }
 
       // ZBall.cmd: start, and start again (no window, no update) whenever it ends with code 3
       const launch = (...more) => { want = true; starts++; proc = spawn(process.execPath, ['launcher/server.js', '--no-open', '--port', String(PORT), ...more], { cwd: pc, env: { ...process.env, ZBALL_RUNS_TEST: cfg } });
@@ -78,13 +83,18 @@ const alive = dir => fs.readdirSync('/proc').filter(p => /^\d+$/.test(p)).map(p 
       const open = async () => { await page.goto(U + '/launcher/'); await page.waitForSelector('#run-games'); await sleep(300); };
       await open();
 
-      ok(/Not yet: waiting for the dunk blocks/.test(await text('learn')) && !await page.locator('#run-learn .primary').isVisible(), 'Learning night waits for the Mediator', await text('learn'));
-      ok(/dunk blocks/.test(await post({ action: 'run-start', run: 'learn' })), 'and is refused if asked for anyway');
-      ok(await page.locator('#run-games select').inputValue() === '1', 'Play games: 1 hour is the choice it opens with');
+      const waits = JSON.parse(fs.readFileSync(path.join(ROOT, 'launcher/runs.json'), 'utf8')).learnWaitsFor;
+      ok((await text('learn')).includes('Not yet: ' + waits) && !await page.locator('#run-learn .primary').isVisible(), 'Learning night waits for the Mediator', await text('learn'));
+      ok((await post({ action: 'run-start', run: 'learn' })).includes(waits), 'and is refused if asked for anyway');
+      ok(await page.locator('#run-games .hours').inputValue() === '1', 'Play games: 1 hour is the choice it opens with');
+      const pace = () => page.locator('#run-games .pace').inputValue(), hunts = () => alive(pc).filter(x => /stall-find\.js .*[\\/]games-\d+\.jsonl/.test(x[2])).length, asked = () => (alive(pc).map(x => x[2].match(/stall-hunt\.js .*--procs (\d+)/)).find(Boolean) || [])[1];
+      // the most game processes seen at one moment; the two check games before them (repeat-a, repeat-b) are not counted
+      const most = async n => { let m = 0; for (const t = Date.now(); Date.now() - t < 300e3 && m < n; await sleep(200)) m = Math.max(m, hunts()); for (let i = 0; i < 25; i++) { m = Math.max(m, hunts()); await sleep(200); } return m; };
+      ok(await pace() === 'calm' && /Calm: 2 at once · Full: 5 at once/.test(await text('games')) && !await page.locator('#run-bench .pace').isVisible(), 'Play games: calm is the choice it opens with, and only that row has it', await text('games'));
 
       // Play games: two real games; a second run refused
       await page.click('#run-games .primary'); await until(x => x.runs.current && / game/.test(x.runs.current.line), 60, 'games under way'); await sleep(2100);
-      ok(/left · \d+ games?, \d+ frozen, \d+ errors?/.test(await line('games')), 'Play games: how it is going', await line('games'));
+      ok(/left · 2 at once · games an hour: too early to say · \d+ games?, \d+ frozen, \d+ errors?/.test(await line('games')), 'Play games: how it is going', await line('games'));
       if (arg('--shot')) await page.screenshot({ path: arg('--shot').replace(/(\.\w+)$/, '-running$1') });
       const no = await post({ action: 'run-start', run: 'bench', setup: true }); ok(/only one run goes at a time/.test(no), 'a second run is refused', no);
       ok(await page.locator('#run-bench .primary').isDisabled() && /Waits for Play games/.test(await text('bench')), 'and its button says why it waits', await page.locator('#run-bench .hint').innerText());
@@ -106,10 +116,27 @@ const alive = dir => fs.readdirSync('/proc').filter(p => /^\d+$/.test(p)).map(p 
       ok(await last('games') === g && await last('bench') === b, 'both answers are there after the launcher was closed and started again');
 
       // Stop: no process left
-      conf({ args: { games: ['--procs', '2'], bench: ['--games', '64', '--seconds', '3'] } }); await quit('SIGTERM'); launch(); await until(idle, 60, 'the launcher'); await open();
+      conf({ args: { games: [], bench: ['--games', '64', '--seconds', '3'] } }); await quit('SIGTERM'); launch(); await until(idle, 60, 'the launcher'); await open();
       await page.click('#run-games .primary'); await until(x => x.runs.current && / game/.test(x.runs.current.line), 60, 'games'); await sleep(4000);
+      const calm = await most(2); ok(calm === 2 && asked() === '2', 'Calm: 2 games at once on 6 threads', calm + ' game processes, --procs ' + asked());
+      const rate = await until(x => x.runs.current && /\d games an hour/.test(x.runs.current.line), 600, 'games an hour'); ok(/ · 2 at once · [\d,]+ games an hour · \d+ games, /.test(rate.runs.current.line), 'the row says how many at once and games an hour', rate.runs.current.line);
+      { // the same number from the times written in the game files: after the last check game
+        const D = path.join(pc, 'stall-runs', fs.readdirSync(path.join(pc, 'stall-runs')).filter(f => /^\d{4}-/.test(f)).sort().pop()), T = re => fs.readdirSync(D).filter(f => re.test(f)).flatMap(f => fs.readFileSync(path.join(D, f), 'utf8').trim().split('\n').map(l => Date.parse(JSON.parse(l).t)));
+        const from = Math.max(...T(/^repeat-.*jsonl$/)), t = T(/^games-.*jsonl$/).filter(x => x > from), want = t.length / (Math.max(...t) - from) * 3600e3, said = +rate.runs.current.line.match(/([\d,]+) games an hour/)[1].replace(/,/g, '');
+        ok(Math.abs(said - want) <= 0.05 * want, 'games an hour agrees with the times in the game files', said + ' said, ' + want.toFixed(1) + ' there'); }
+      if (arg('--shot')) { await sleep(2100); await page.screenshot({ path: arg('--shot').replace(/(\.\w+)$/, '-rate$1') }); }
       const n = alive(pc).length; await page.click('#run-games .stop'); await ended('games', 20); await sleep(500);
       ok(n >= 3 && alive(pc).length === 0, 'Stop leaves no process behind', n + ' before, ' + (alive(pc).map(x => x[2]).join(' // ') || 0) + ' after'); await sleep(2100); ok(/^Stopped: /.test(await last('games')), 'and says so', await last('games'));
+
+      // Full: chosen, still there after the launcher was closed and opened, five at once, none left after Stop; calm again after that
+      await page.selectOption('#run-games .pace', 'full'); await sleep(500); await quit('SIGTERM'); launch(); await until(idle, 60, 'the launcher again'); await open();
+      ok(await pace() === 'full', 'the choice is still there after the launcher was closed and opened', await pace());
+      if (arg('--shot')) await page.screenshot({ path: arg('--shot').replace(/(\.\w+)$/, '-full$1') });
+      await page.click('#run-games .primary'); await until(x => x.runs.current && / game/.test(x.runs.current.line), 60, 'games');
+      const full = await most(5); ok(full === 5 && asked() === '5' && / · 5 at once · /.test(await line('games')), 'Full: 5 games at once on 6 threads', full + ' game processes, --procs ' + asked() + ', ' + await line('games'));
+      ok(await page.locator('#run-games .pace').isDisabled(), 'it cannot be changed while the games run');
+      await page.click('#run-games .stop'); await until(idle, 20, 'the stop'); await sleep(500); ok(alive(pc).length === 0, 'Full: Stop leaves no process behind', full + ' game processes before, ' + alive(pc).length + ' after');
+      await sleep(2100); await page.selectOption('#run-games .pace', 'calm'); await sleep(500); await page.reload(); await page.waitForSelector('#run-games'); await sleep(300); ok(await pace() === 'calm', 'and back to calm');
 
       // the launcher's window closed in the middle of a run
       await page.click('#run-games .primary'); await until(x => x.runs.current && / game/.test(x.runs.current.line), 60, 'games'); await sleep(2000);

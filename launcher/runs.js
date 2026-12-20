@@ -1,18 +1,18 @@
 // launcher/runs.js: "Runs for Claude" (M134, docs/launcher.md): the long runs on CJ's PC, started, followed and stopped from the launcher's page.
 //
 // What a run does is written in one place, its .cmd file in tools/: the command is read from that file each time, so the button and the
-// double-click cannot differ. Two differences, on purpose: the hours come from the page, and `--update` is left out because the launcher
+// double-click cannot differ. Three differences, on purpose: the hours and how many games at once (calm or full, M148) come from the page, and `--update` is left out because the launcher
 // has just updated itself (and restarted if it changed). launcher/runs.json says whether the learning night may start: "learn": "ready".
 //
 // stall-runs/latest.txt gets one line a finished run (for the Mediator); stall-runs/launcher.json is this file's own memory (the last answer
-// of each run, the run going on, a run waiting for the launcher to restart).
+// of each run, the run going on, a run waiting for the launcher to restart, the last choice of calm or full).
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), os = require('os');
 
 /* ---------------- reading a .cmd file ---------------- */
 
 // The programs a .cmd starts: [{ exe, args, cwd, env }], exe 'node' or a full path. It follows set, cd /d, %~dp0, %CD%, %NAME%, %1 and simple
-// `if ... set` lines, which is all our files use; `for` lines (the .cmd's own summary) are left out. `set /p` (a question) is answered with argv[0].
+// `if ... set` lines, which is all our files use; `for` lines are left out. `set /p` (a question) is answered with argv[0].
 // P is path.win32 on Windows; the test asks for it on Linux too.
 function readCmd(text, dir, argv = [], P = path) {
   const env = {}, out = [];
@@ -52,13 +52,18 @@ function readCmd(text, dir, argv = [], P = path) {
 const CMD = { games: 'stall-hunt.cmd', bench: 'court-bench.cmd', learn: 'court-night.cmd', setup: 'court-setup.cmd' };
 const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return null; } };
 
-// The command a button runs: its .cmd's last program, the hours put in, `--update` taken out. null if the file is not there or cannot be read.
-function commandFor(root, id, hours, P = path, text = read(path.join(root, 'tools', CMD[id]))) {
+// M148: how many games at once. Calm is a third of the PC's threads (the .cmd by itself works out the same), full all of them but one.
+const PACES = ['calm', 'full'];
+const procsFor = (pace, threads) => Math.max(1, pace === 'full' ? threads - 1 : Math.floor(threads / 3));
+
+// The command a button runs: its .cmd's last program that plays or learns, the hours and the games at once put in, `--update` taken out. null if the file is not there or cannot be read.
+function commandFor(root, id, hours, P = path, text = read(path.join(root, 'tools', CMD[id])), procs = null) {
   if (text == null) return null;
-  const c = readCmd(text, P.join(root, 'tools'), hours == null ? [] : [hours], P).filter(x => !x.args.includes('-c')).pop();
+  const c = readCmd(text, P.join(root, 'tools'), hours == null ? [] : [hours], P).filter(x => !x.args.includes('-c') && !/stall-hunt-sum\.js$/.test(x.args[0])).pop(); // not a check, nor the games' summary (go() makes it itself)
   if (!c) return null;
-  const args = c.args.filter(a => a !== '--update'), i = args.indexOf('--hours');
+  const args = c.args.filter(a => a !== '--update'), i = args.indexOf('--hours'), n = args.indexOf('--procs');
   if (i >= 0 && hours != null) args[i + 1] = String(hours);
+  if (n >= 0 && procs != null) args[n + 1] = String(procs);
   return { ...c, args, hours: i >= 0 ? Number(args[i + 1]) || 8 : null };
 }
 
@@ -72,7 +77,7 @@ const lastLines = (log, n) => log.split(/[\r\n]+/).map(s => s.trim()).filter(Boo
 
 const TITLE = { games: 'Play games', bench: 'Graphics card test', learn: 'Learning night' };
 const WHAT = {
-  games: 'The bots play full 5v5 games, for the next learning. Uses nearly the whole PC.',
+  games: 'The bots play full 5v5 games, for the next learning. Calm runs cooler and leaves most of the PC free; Full uses nearly all of it.',
   bench: 'How fast your graphics card plays the small court. About four minutes; close other games first.',
   learn: 'The bots learn on your graphics card, from points alone.',
 };
@@ -90,7 +95,9 @@ function makeRuns(E) {
   try { store = { last: {}, ...JSON.parse(fs.readFileSync(STORE, 'utf8')) }; } catch (_) { /* first time */ }
   const save = () => { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(STORE + '.tmp', JSON.stringify(store, null, 1)); fs.renameSync(STORE + '.tmp', STORE); } catch (e) { console.error('Could not write ' + STORE + ': ' + e.message); } };
 
-  let cur = null; // { run, hours, phase: 'update'|'setup'|'run'|'sum', started, job, note, stop, count }
+  let cur = null; // { run, hours, procs, phase: 'update'|'setup'|'run'|'sum', started, job, note, stop, count }
+
+  const threads = TEST.threads || os.cpus().length, pace = () => PACES.includes(store.pace) ? store.pace : 'calm';
 
   const config = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'runs.json'), 'utf8')); } catch (_) { return {}; } };
   const notYet = id => id === 'learn' && config().learn !== 'ready' ? 'Not yet: ' + (config().learnWaitsFor || 'waiting for Claude') + '.' : null;
@@ -106,7 +113,7 @@ function makeRuns(E) {
   const gameFiles = dir => { try { return fs.readdirSync(dir).filter(f => /^games-\d+\.jsonl$/.test(f)); } catch (_) { return []; } };
   function openCount(folder) {
     const at = {}; for (const f of gameFiles(path.join(root, folder))) at[f] = fs.statSync(path.join(root, folder, f)).size;
-    return { folder, at, games: 0, frozen: 0, errors: 0 };
+    return { folder, at, games: 0, frozen: 0, errors: 0, from: null, last: null };
   }
   function count(c) {
     for (const f of gameFiles(path.join(root, c.folder))) {
@@ -119,11 +126,13 @@ function makeRuns(E) {
       for (const l of b.toString('utf8', 0, end).split('\n')) {
         if (!l) continue;
         let g; try { g = JSON.parse(l); } catch (_) { c.errors++; continue; }
-        if (g.error) c.errors++; else { c.games++; if (g.frozen != null) c.frozen++; }
+        if (g.error) c.errors++; else { c.games++; c.last = Math.max(c.last || 0, Date.parse(g.t) || 0); if (g.frozen != null) c.frozen++; }
       }
     }
     return c;
   }
+  // Games an hour: from when the hunt has played its check games (two at once, not counted) to the last game that ended. Two rounds of games first, or the number is only noise.
+  const rateText = (c, procs) => c.from && c.last > c.from && c.games >= 2 * procs ? n0(Math.round(c.games / (c.last - c.from) * 3600e3)) + ' games an hour' : 'games an hour: too early to say';
   const countText = c => some(c.games, 'game', 'games') + ', ' + n0(c.frozen) + ' frozen, ' + some(c.errors, 'error', 'errors');
 
   /* one plain line: how it is going */
@@ -135,9 +144,10 @@ function makeRuns(E) {
     if (cur.phase === 'sum') return 'Finished playing, adding it up…';
     const left = cur.hours ? cur.hours * 60 - ran : null, time = left == null ? mins(ran) + ' so far' : left > 0.5 ? mins(left) + ' left' : 'finishing the last ones';
     if (cur.run === 'games') {
-      if (!cur.count) return time + ' · starting…';
+      const at = ' · ' + n0(cur.procs) + ' at once';
+      if (!cur.count) return time + at + ' · starting…';
       if (Date.now() - (cur.counted || 0) > 4000) { cur.counted = Date.now(); try { count(cur.count); } catch (_) { /* a file in use: next time */ } }
-      return time + ' · ' + countText(cur.count);
+      return time + at + ' · ' + rateText(cur.count, cur.procs) + ' · ' + countText(cur.count);
     }
     if (cur.run === 'bench') {
       const r = [...log.matchAll(/run (\d+): ([\d,]+) possessions a second/g)].pop(), of = (log.match(/(\d+) runs of/) || [])[1] || 3;
@@ -200,7 +210,8 @@ function makeRuns(E) {
         return end('failed', 'The first-time setup did not finish. ' + (m ? m[0].trim() : lastLines(r.log, 2)));
       }
     }
-    const c = commandFor(root, run, hours);
+    if (run === 'games') cur.procs = procsFor(pace(), threads);
+    const c = commandFor(root, run, hours, undefined, undefined, cur.procs);
     if (!c) throw new Error('Could not read tools/' + CMD[run] + '.');
     if (c.exe === 'node') c.exe = process.execPath; else if (TEST.python) c.exe = TEST.python;
     c.args = c.args.concat((TEST.args || {})[run] || []);
@@ -210,8 +221,9 @@ function makeRuns(E) {
     const keep = () => { store.current = { run, hours: cur.hours, started: cur.started, folder, version: cur.version, note: cur.note, count: cur.count }; save(); };
     keep();
     const r = await job('run-' + run, TITLE[run], c, log => {
-      if (run !== 'games' || cur.count) return;
-      const m = log.match(/results in (.+?)\r?\n/); if (m) { folder = cur.folder = m[1]; cur.count = openCount(folder); keep(); }
+      if (run !== 'games') return;
+      const m = !cur.count && log.match(/results in (.+?)\r?\n/); if (m) { folder = cur.folder = m[1]; cur.count = openCount(folder); keep(); }
+      if (cur.count && !cur.count.from && log.includes('disk estimate:')) cur.count.from = Date.now(); // stall-hunt.js says this when its check games are over, behind its counting line (no line break)
     });
     if (run === 'games' && r.how === 'ended') { // what the .cmd does at its end too; kept where stall-hunt-summary.cmd keeps it
       cur.phase = 'sum';
@@ -225,7 +237,10 @@ function makeRuns(E) {
   return {
     busy: () => cur ? TITLE[cur.run] : null,
 
-    start(id, hours, setupOk) {
+    // Calm or full, kept as soon as it is chosen; a run going on is not touched.
+    setPace(p) { if (!PACES.includes(p)) throw new Error('No such choice.'); store.pace = p; save(); },
+
+    start(id, hours, setupOk, p) {
       if (!TITLE[id]) throw new Error('No such run.');
       if (cur) throw new Error(TITLE[cur.run] + ' is running, and only one run goes at a time. ' + TITLE[id] + ' can start when it has ended, or when you stop it.');
       const other = E.others(); if (other) throw new Error(other + ' is running and uses the PC too. Stop it first, then start ' + TITLE[id] + '.');
@@ -235,6 +250,7 @@ function makeRuns(E) {
       const h = c.hours == null ? null : TEST.hours || Math.min(24, Math.max(1, Math.round(Number(hours)) || c.hours));
       cur = { run: id, hours: h, phase: 'update', started: Date.now() };
       const mine = cur;
+      if (id === 'games' && PACES.includes(p)) store.pace = p;
       store.pending = { run: id, hours: h, at: Date.now() }; save();
       E.keepAwake(true); E.title(TITLE[id]);
       E.update().catch(e => ({ ok: false, message: e.message })).then(u => {
@@ -279,7 +295,8 @@ function makeRuns(E) {
           const c = commandFor(root, id); if (!c) return null;
           const L = store.last[id], need = setupText(id), hours = c.hours == null ? null : id === 'games' ? [1, 2, 8] : [...new Set([1, 2, 4, 8, c.hours])].sort((a, b) => a - b);
           return {
-            id, title: TITLE[id], what: WHAT[id], hours, hour: id === 'games' ? 1 : c.hours, notYet: notYet(id),
+            id, title: TITLE[id], what: WHAT[id], hours, hour: id === 'games' ? 1 : c.hours,
+            paces: id === 'games' ? PACES.map(p => ({ id: p, title: p === 'full' ? 'Full' : 'Calm', procs: procsFor(p, threads) })) : null, pace: pace(), notYet: notYet(id),
             setup: need && need.text, setupSize: need && need.size,
             waits: cur && cur.run !== id ? 'Waits for ' + TITLE[cur.run] + ': one run at a time.' : !cur && other ? 'Waits for ' + other + '.' : null,
             last: L && { how: L.how, when: when(L.at), ran: mins(L.ran / 60e3), answer: L.answer },
@@ -290,4 +307,4 @@ function makeRuns(E) {
   };
 }
 
-module.exports = { makeRuns, readCmd, commandFor, CMD };
+module.exports = { makeRuns, readCmd, commandFor, procsFor, CMD };

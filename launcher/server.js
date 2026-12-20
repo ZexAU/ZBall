@@ -295,7 +295,8 @@ const pick = (v, list, def) => list.includes(v) ? v : def;
 
 const ACTIONS = {
   update: () => { runUpdate().catch(() => {}); },
-  'run-start': b => runs.start(String(b.run), b.hours, b.setup === true),
+  'run-start': b => runs.start(String(b.run), b.hours, b.setup === true, b.pace),
+  'run-pace': b => runs.setPace(b.pace),
   'run-stop': () => { runs.stop(); },
   'tune-start': b => {
     const hours = num(b.hours, 1, 24, 9);

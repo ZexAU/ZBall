@@ -39,7 +39,7 @@ and the ZBall window opens.
 | **Play online** | The online version (https://zexau.github.io/ZBall/), the one friends can join. |
 | **Stats** | `npm run stats`: charts of how the bots play and how their training is going (its Bots tab follows a training run live). **Watch the bots learn** in the training tile opens the same thing. |
 | **Open the board** | Ideas, plans and open questions (issue #82 on GitHub). |
-| **Runs for Claude** | The long runs Claude asks for, a row each (M134): **Play games** (1 hour, 2, or all night), **Graphics card test**, **Learning night**. Start gets the newest ZBall first, then runs; the row says in one line how it is going, and afterwards what came out, also the next time you open ZBall. One run at a time. Closing the ZBall window stops nothing; closing the console window does (its title says so). Nothing to copy or send: Claude reads the answer from the PC. |
+| **Runs for Claude** | The long runs Claude asks for, a row each (M134): **Play games** (1 hour, 2, or all night; **Calm**, a third of the PC's threads, or **Full**, all but one: M148; your last choice stays), **Graphics card test**, **Learning night**. Start gets the newest ZBall first, then runs; the row says in one line how it is going, and afterwards what came out, also the next time you open ZBall. One run at a time. Closing the ZBall window stops nothing; closing the console window does (its title says so). Nothing to copy or send: Claude reads the answer from the PC. |
 | **Train the bots** | Start (or Carry on) and Stop, with how long to run. Shows one plain line ("Training · generation 42 · bots improving") and a line per style. Runs `npm run tune` on all three styles; the PC won't go to sleep while it runs (the screen can still turn off). When the run ends by itself, the new bots go into the game automatically (`npm run tune:export`). |
 | **Use the new bots now** | The same, if you stopped early: tests the trained bots against the originals and puts the ones that win into the game. |
 | **Update** (small, top right) | Gets the newest ZBall and installs anything it needs. It also runs every time the launcher opens. |
@@ -75,15 +75,16 @@ itself, the launcher restarts and the window reconnects by itself.
 - New commands show up by themselves under **More** once they are in `package.json`. A command that deserves its own
   big button gets one in `launcher/index.html` and an action in `launcher/server.js` (`ACTIONS`).
 - **Runs for Claude** (`launcher/runs.js`, M134). What a run does is written only in its `.cmd` in `tools/` (`stall-hunt.cmd`, `court-bench.cmd`, `court-night.cmd`): the launcher
-  reads the command from that file each time, so change settings there and nowhere else. It puts in the hours picked on the page and leaves out `--update`, because it has updated
+  reads the command from that file each time, so change settings there and nowhere else. It puts in the hours picked on the page and, for the games, how many at once (`--procs`, calm or full, M148), and leaves out `--update`, because it has updated
   itself just before (and started again if it changed; the run asked for then starts by itself, once). It follows `set`, `cd /d`, `%~dp0`, `%CD%`, `%1`, `set /p` (answered with the hours) and
   `if ... set` lines, and takes the last `node` or `"...python.exe"` line. A row is hidden while its `.cmd` is missing.
   - `launcher/runs.json`: `"learn": "ready"` lets the learning night start; until then its row shows `learnWaitsFor`.
   - `stall-runs/latest.txt`: one line for each ended run, newest last: time | which | ended, stopped or failed | folder | hours asked, how long it ran, version | answer.
-    `stall-runs/launcher.json` is the launcher's own memory.
+    `stall-runs/launcher.json` is the launcher's own memory (the last calm or full choice too, `pace`).
+  - Games an hour in the row: the games of this run by the time from the end of the two check games to the last game that ended; shown from two rounds of games on.
   - The games counted are those of this run only, also when the day's folder already had some. When the games end by themselves the summary is saved as `summary.txt` in their folder.
   - The graphics card runs do `court-setup.cmd` first if it was never done; the row says how much it downloads before you press.
-  - Check: `node launcher/runs-test.js` (Linux, about 6 minutes; `--only cmd` for the command lines alone, seconds; run that after changing one of these `.cmd` files).
+  - Check: `node launcher/runs-test.js` (Linux, about 15 minutes on two cores; `--only cmd` for the command lines alone, seconds; run that after changing one of these `.cmd` files).
 - Port 8770 taken by something else? Set the environment variable `ZBALL_LAUNCHER_PORT` to another number.
 - `npm run launcher` starts it on any system (macOS and Linux too, without the setup script).
 
@@ -91,7 +92,7 @@ itself, the launcher restarts and the window reconnects by itself.
 
 (Since M134 the same run is **Play games** in the ZBall window, under Runs for Claude; the file still works.) Before bed, double-click **`tools\stall-hunt.cmd`** in the ZBall folder (`C:\Games\Claude\ZBall\tools`). It updates ZBall from GitHub
 first (the same way the launcher's Update does: anything changed here is kept), then plays bot games all night, 5v5 full court,
-one game at a time on every core but one, for 8 hours. The window shows one line that keeps counting: minutes, games, stalls, errors.
+on a third of the PC's threads at once (calm, M148; Full is in the ZBall window), for 8 hours. The window shows one line that keeps counting: minutes, games, stalls, errors.
 
 - **To stop early**, close the window. Every game that finished is kept.
 - **In the morning**, double-click **`tools\stall-hunt-summary.cmd`**. It shows the newest night's summary and saves it as `summary.txt`

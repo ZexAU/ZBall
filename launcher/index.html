@@ -57,6 +57,7 @@
   .run .now { font-size: 16px; font-weight: 700; color: var(--blue); }
   .run .last { font-size: 14px; } .run .last.failed { color: var(--red); } .run .last span { color: var(--dim); }
   .run .ctl { display: flex; gap: 8px; } .run .ctl > * { flex: 1 1 0; min-width: 0; padding: 9px 8px; }
+  .run .ctl.two { flex-wrap: wrap; } .run .ctl.two > * { flex-basis: calc(50% - 4px); }
   .run .hint { margin-top: 4px; }
   @media (max-width: 760px) { .run { grid-template-columns: 1fr; gap: 8px; } }
   details#dev { margin-top: 26px; }
@@ -239,11 +240,15 @@ function renderRuns() {
     box.dataset.list = want; box.innerHTML = '';
     for (const r of R.rows) {
       const d = document.createElement('div'); d.className = 'run'; d.id = 'run-' + r.id;
-      d.innerHTML = '<div><b></b><span class="what"></span><div class="now"></div><div class="last"></div></div><div><div class="ctl"><select></select><button class="primary"></button><button class="stop">Stop</button></div><div class="hint"></div></div>';
+      d.innerHTML = '<div><b></b><span class="what"></span><div class="now"></div><div class="last"></div></div><div><div class="ctl"><select class="hours"></select><select class="pace"></select><button class="primary"></button><button class="stop">Stop</button></div><div class="hint"></div></div>';
       d.querySelector('b').textContent = r.title; d.querySelector('.what').textContent = r.what;
-      const sel = d.querySelector('select'); sel.setAttribute('aria-label', 'How long');
+      const sel = d.querySelector('.hours'); sel.setAttribute('aria-label', 'How long');
       for (const h of r.hours || []) sel.add(new Option(h === 1 ? '1 hour' : h === 8 ? 'All night (8 h)' : h + ' hours', h, false, h === r.hour));
-      d.querySelector('.primary').onclick = e => { e.target.disabled = true; run('run-start', { run: r.id, hours: sel.value, setup: d.dataset.setup === '1' }); };
+      const pace = d.querySelector('.pace'); pace.setAttribute('aria-label', 'How hard the PC works');
+      for (const p of r.paces || []) pace.add(new Option(p.title, p.id, false, p.id === r.pace));
+      pace.style.display = r.paces ? '' : 'none'; d.querySelector('.ctl').classList.toggle('two', !!r.paces);
+      pace.onchange = () => run('run-pace', { pace: pace.value }); // remembered from here on
+      d.querySelector('.primary').onclick = e => { e.target.disabled = true; run('run-start', { run: r.id, hours: sel.value, pace: r.paces ? pace.value : undefined, setup: d.dataset.setup === '1' }); };
       d.querySelector('.stop').onclick = e => { e.target.disabled = true; run('run-stop'); };
       box.appendChild(d);
     }
@@ -256,10 +261,10 @@ function renderRuns() {
     q('.last').textContent = on || !L ? '' : (L.how === 'stopped' ? 'Stopped: ' : L.how === 'failed' ? 'Went wrong: ' : '') + L.answer + '. ';
     if (!on && L) { const t = document.createElement('span'); t.textContent = L.when + ', ran ' + L.ran; q('.last').append(t); }
     q('.ctl').style.display = r.notYet && !on ? 'none' : '';
-    q('select').style.display = r.hours ? '' : 'none'; q('select').disabled = !!on;
+    q('.hours').style.display = r.hours ? '' : 'none'; q('.hours').disabled = q('.pace').disabled = !!on;
     q('.primary').textContent = on ? 'Running' : r.setup ? 'Download ' + r.setupSize + ' and start' : 'Start';
     q('.primary').disabled = !!(on || r.waits); q('.stop').disabled = !on || R.current.stopping;
-    q('.hint').textContent = on ? '' : r.notYet || r.waits || r.setup || '';
+    q('.hint').textContent = on ? '' : r.notYet || r.waits || r.setup || (r.paces ? r.paces.map(p => p.title + ': ' + p.procs + ' at once').join(' · ') : '');
   }
 }
 
