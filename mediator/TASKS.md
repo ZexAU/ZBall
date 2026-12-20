@@ -319,7 +319,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 **Moved to `mediator/HISTORY.md` (20 Dec), word for word:** the plan "The game's numbers" of 17 Dec, the research briefs for Duet and their texts, the older handoffs, the first nights' readings, finished requests. Search it before saying something was never tried or asked.
 
 ## Asked for, not yet a task (Mediator)
-- **Left over from M102 (20 Dec; (a) is not CJ's words, (b) is from his "he picks up his dribble at full court", 18 Dec 20:30):** (a) a game can stand still to the horn: a defender's hands take the ball in the same step as the basket counts, and the throw-in then belongs to nobody (`ctl.state` 'opp' with `rules.inbound` set; seen once, 2v2, with a version that is gone). Count it in tonight's games (frozen, or a throw-in nobody fetches), then a task. (b) Dribbles that die on a later bounce as he brings the ball up: 5v5 about 21 a game beyond 12 m, still the larger half of CJ's complaint. Where the guard will be decides it, as in M102; the next task on his words, after the night's count.
+- **Left over from M102 (20 Dec; (a) is not CJ's words, (b) is from his "he picks up his dribble at full court", 18 Dec 20:30):** (a) a game can stand still to the horn: a defender's hands take the ball in the same step as the basket counts, and the throw-in then belongs to nobody (`ctl.state` 'opp' with `rules.inbound` set; seen once, 2v2, with a version that is gone). Count it in tonight's games (frozen, or a throw-in nobody fetches), then a task. (b) Dribbles that die on a later bounce as he brings the ball up: 5v5 about 21 a game beyond 12 m, still the larger half of CJ's complaint. Now M153 and M155: it is a rule about nearness, not the ball.
 - **A new Mediator from the dashboard (CJ, 20 Dec 14:01, yes 14:11):** rule 25. The console's button is in and pushed (its chat, through CJ, 20 Dec 14:56): it opens ZBall Mediator and copies the text of rule 25 with date and time; the shared write-up has it. It worked on his PC (BOTBREAK's first handover, 20 Dec; told 15:05), so the text is not given in chat as well. Open: ZBall's own first handover.
 - **Branches, left from 19 Dec:** four old ones were put to him in a line each and not answered (dribble-hand-switch-pops, project-thread-bsbsxo, -gtgfk2, -wofhph); `research/intent-gap` is merged and can go.
 - **From the review of M147 (20 Dec; not CJ's words):** (a) beside a man he touches, the physics moves a body up to five times the step it asked for (27 cm for 5; mended inside a finish only): goes with M123. (b) `node sim/test.js` has three FAIL lines on main, all a person's L2 stance (sliding round the handler, far from him at full speed, 2v2 help): the same on 68b7b30; the test or the stance, not traced. (c) `traj-check` (the jump shot of the short man) failed once in four runs, so `npm run check` can stop at random there too (it may hang on the page's clock as `shot-live` did: M152's cure).
@@ -396,7 +396,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 | 16 Dec | "there needs to be that sense of realism that everything is gated by" | Archive T37 (report only) |
 - **Left over from M126, M127, M134 (19 Dec, 16:05; the Agents' proposals, not CJ's words):** (a) in 2v2 the handler does not fear the helper's hand, which now counts (`contestHere` reads all five only in 5v5). (b) The man last on the ball jumps 1.08 m for a rebound, every other man 0.70 (two jumps for one body; the dunk's jump and the defender's are both near the real numbers, this one is not): a head start for the attacking side. (c) 31 of 68 jumps at jump shots by other men are too far off to bother the shooter. (d) Two game runs on one day play the same seeds again (UTC day, seeds from 1).
 - **The sim close to the game (CJ, 19 Dec 16:21, yes 16:34):** the plan of that name; M137, M138, M135.
-- **Left over from M128 (19 Dec, 17:06; not CJ's words):** (a) the dunker believes himself too safe: nearly every dunk that was stopped he had judged safe (`dunkHere`): measured by M151 (archive), the mending is put to CJ. (b) The man at the rim still reads the dunk's plan for when to jump (`rimJumpPlan`, src/help.js): against CJ's rule that nobody is told what he could not see; into the plan "What a player can see". (c) `npm run check:dunk` fails on main since `dunkPhysics` is on; the forms inside `npm run check` pass.
+- **Left over from M128 (19 Dec, 17:06; not CJ's words):** (a) the dunker believes himself too safe: nearly every dunk that was stopped he had judged safe (`dunkHere`): measured by M151 (archive), mended by M154. (b) The man at the rim still reads the dunk's plan for when to jump (`rimJumpPlan`, src/help.js): against CJ's rule that nobody is told what he could not see; into the plan "What a player can see". (c) `npm run check:dunk` fails on main since `dunkPhysics` is on; the forms inside `npm run check` pass.
 - **Left over from H1 (19 Dec, 17:15; not CJ's words):** (a) in 2v2 a pass sent straight back at once is mostly lost (91% when the first pass flew 0.1 to 0.2 s): the passer may not catch again for 0.4 s (src/players.js about 188; a reading, not tested). (b) After M129 every man still goes at the first instant he may; real players mostly look first. (c) The ball goes straight back to the passer 39% of the time, 27% in the NBA. **For the sim (M138, M135): the same moment, counted the same way, not the flat 0.2 s of M120.**
 - **Left over from M133 and M125 (19 Dec evening; not CJ's words):** (a) the whoosh of a pass plays when the ball changes hands, not at a pass: 323 of 661 (`fxS.lr`, src/fx.js). (b) 9 of 34 made dunks have no clang: the gripping hand misses the ring by 0 to 3 cm of arm (`dunkGripTake`). (c) In the run-in, a foot whose toe is still on the floor is carried 5 to 7 cm when the gather begins (3 cases in 186).
 - **Left over from M116 and M110 (19 Dec, 21:21; not CJ's words):** (a) "a clean, open dunk goes in 97%" still stands in My Player, the tuning panel and the README (src/menu.js 94, src/panel.js 240, 278 to 281); not so since M50.
@@ -415,9 +415,11 @@ Handed over: 20 Dec 2026, 15:43
 - **Expected, written before it runs** (8 at once, about 3,000 games; games at explore 0): four or more own-half passes in 10% or less of the possessions that begin there (57% last night, 5% in ten games); over half way in about 4 s; 68 to 74 possessions a game; points a possession 0.88 to 1.00; turnovers 34 to 40%; passes under 0.35 s after a catch lost 3 to 6%: over 8% is a task (M145); dunks with a defender within 2 m stopped 18 to 28%; leaking out 5 to 12% of balls won, still worth more than not; with M102 in (added 20 Dec, before it runs): dribbles dead on their first bounce a third fewer than without it (8.2 to 5.4 a game at full IQ), turnovers toward the low end; errors 0, frozen under 1 in 100; pauses of over 10 s about 0.15 a game as last night (452 in 3,096 games, mostly a slow throw-in after a basket while the ball bounces away; the trial had 2 in 6, both of that kind, before any dribble): over 0.25 is worth a look. Trying other choices should now cost points again or bring nothing: if half tried still scores over 0.05 more than normal, our favourites are wrong somewhere, and that is the finding.
 - **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other, and M122 and M150 may say `start`.
 
-**Fresh looks (rule 26, on trial; after five, show CJ these lines):** none yet.
+**Fresh looks (rule 26, on trial; after five, show CJ these lines):**
+- M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
+- M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 
-**Being built:** nothing. **Waiting:** M111 (after tonight's games have started), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
+**Ready for CJ to start:** M153 (held out of the night until its verdict). **Waiting:** M154 and M155 (after M153, the same files), M111 (after tonight's games have started), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -459,9 +461,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 ## Waiting on CJ, not a task
 
-### Bots never see a block coming
-CJ: answer | mediator | Bots think every dunk is safe, but one in four gets blocked, and in 20 games they saw none of those 128 blocks coming: may I write a task so a bot judges how likely a block is, from where the defenders are, and passes or lays it up when the risk is too high? I recommend yes; it fits line 1 of your Roadmap, and it should come before any learning night.
-
 ### Checks that look at the wrong body
 CJ: answer | mediator | Five of our automatic checks on how players look still test the old legs nobody plays with, so a bad-looking arm or foot in your game could slip past them: may I write a task that points the jump-shot check at the look you play? I recommend yes; it starts by finding out whether the differences it shows are real faults.
 
@@ -485,6 +484,91 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M153: A dribble ends only when somebody touches the ball, or he chooses to pick it up
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
+Owner: agent
+Result: -
+Area: src/handling.js, src/dribble.js, src/defender.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, docs/design-principles.md, tools/dribble-room.js, tools/stall-find.js (`NIGHT_OFF`)
+CJ: start | new chat | A defender standing close no longer ends your dribble or a bot's; his timed steal is the next task.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". It is the space. The game has a rule, `forcedPickup` (src/handling.js): a bounce that lands within 0.72 m of the middle of the man guarding him, and is not shielded, ends the dribble at once, though nobody touched anything. It fired 163 times in 6 games of 5v5 (20 Dec), half of them with the ball 0.53 m or more from the man's middle. CJ, 20 Dec 16:47, on blocks: "the stats and physics of the situation should make the result". CJ, 18 Dec 20:30: "he picks up his dribble at full court". (His "he doesnt consider passing" from the same evening was M101 and M149.) M102 taught bots to work round this rule; the rule itself is the fault, and that was the Mediator's miss.
+Question it answers: does he lose it because of something that happened to the ball?
+Could never produce: a defender who takes the ball with a real hand instead of a timer. The automatic poke (the ball within 0.8 m for a quarter of a second flies loose) is the same fault and gets its own task, M155.
+Passes if: no bounce ends a dribble because a man is near. A bounce that meets a man goes off him, and the dribbler keeps it if his hand can get there. (The timed poke still takes it without a touch until M155; CJ is told so.)
+Spec: (1) Nearness alone never ends a dribble, for bots and for a person. (2) In return the ball is real to the man guarding: a bounce that meets his body goes where the physics sends it. While it is on its way after such a touch, nothing steers it back to the hand (`airSteer`, the recovery of a near-miss). If the dribbler's hand can still get to it, by his own reach and speed as the game has them, he goes on dribbling; if not, it is loose, through `knockLoose`, and counts as touched by that man. (3) With nobody touching it a dribble is never lost, as today (design principle 2). (4) A bot that looks before he dribbles (`bounceDies`, M102) asks the new question: would the ball meet the man? Not: is the man near?
+Must not change: the poke, its reach and its time; a bot's swipe; protect and the off arm; dribble height and rhythm; a pick-up he chooses (a gather, a pass, a shot, a jump stop), after which the dribble is dead as now; 5 seconds closely guarded.
+Not allowed: a new distance, timer or chance in place of the old one (Agent rule 16).
+Switch: `dribbleTouch`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `dribbleTouch` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged, with the numbers: a man stands 0.5 m from the bounce and does not touch it: he dribbles on, 20 of 20. The bounce comes down on the man: the ball goes off him, and no step shows the ball jumping or being pulled back through him. Nobody near, 60 s of every move: never lost.
+   Also staged: a light brush that leaves the ball within his reach (he keeps it), and one that sends it away (loose). And a guard who stands well in front of a man dribbling straight at him: he is still in the way, and the man has to go round, protect or pass.
+3. Two games each of 5v5 and 2v2: dribbles ended by nearness 0. The rest in four separate counts: chosen; lost off a man's body; kept after a touch; taken by the timed poke (never counted as a touch).
+4. Strips of five touches looked at: the ball leaves him the way it would.
+Pass lines, after the push (Mediator):
+5. Ten games each of 5v5 and 2v2 and six of 1v1, off and on: how dribbles end (touched, poked, chosen), steals, balls out, points a possession, 5-second calls. Counts are for knowing what changed; none is a target. One that moves by over a quarter gets its reason.
+Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: a man can now dribble through or round a guard who stands well, as if he were not there: stop, show it, and say what the guard is missing.
+Expected in CJ's game: bots, and you, keep the dribble far more often with a man close, and a ball that hits a man bounces off him. A man close for a quarter of a second can still poke it away without a real touch: that is M155.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M154: A bot sees how risky his dunk is, and chooses with that
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: -
+Owner: agent
+Result: -
+Area: src/bot.js, src/botiq.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dunk-block.js, tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M153: the same file.
+Roadmap: line 1, independent learning: needed before it; nothing in this task learns
+Born from: the Results of M151; CJ's yes: "sure, you can write the task", 20 Dec 21:46
+Why: CJ, 20 Dec 21:46: "sure, you can write the task, but it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing". It is the second: an ability, with no number to reach. CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". He can do that, and hardly ever does out of a dunk, because he cannot see the danger: he took every one of 128 dunks that were blocked for safe (M151).
+Question it answers: can he see that this dunk is risky?
+Could never produce: a set share of dunks, blocks or passes. How often he still goes is his own choice, by what each choice is worth to him.
+Passes if: before he goes up he has a fair idea how risky it is with these men around him, and what he then does is his own choice.
+Spec: (1) First the fact that is wrong every time: the gather begins about 0.12 s after he decides, and he reckons with none of it (M151). Put it into his own run-ahead (`dunkHere`). (2) He now gets a yes or a no out of centimetres. Give him a likelihood instead: from how far off his guesses really are (where he and the ball will be, where each man and his hand will be: M151's recordings, counted again after (1)), how likely it is that a hand gets to the ball. The spread is measured, never tuned. (3) That likelihood goes where the yes or no goes today: into what the dunk is worth beside the layup, the shot, the pass and keeping the ball, when he decides and at each later look (`lookAgain`). The layup and the shot beside it are weighed with their own risk from the same men, in the same way; if one of them is not today, say so and mend it here, or he only swaps one block for another.
+Not allowed: a line above which he may not dunk; a bonus or penalty on dunking; tuning until some number of blocks or dunks comes out (Agent rule 16).
+Must not change: how basketball IQ blurs what he reads (it does the same here); what stops a dunk (the hand, its speed and strength); how he jumps; a person's dunk.
+Switch: `dunkRisk`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `dunkRisk` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged: nobody near, he sees next to no risk; a big man set under the ring, much risk; the same man a step late, between the two. Two men who close in after he has gone, and a team-mate left free: he sees the risk rise, and throws the pass when it is worth more to him than the dunk; with nobody free he goes on or lays it up. Show what each choice was worth: the one worth most is the one he takes.
+3. Two games each of 5v5 and 2v2: the dunks in three groups by the risk he saw, and how many of each were blocked.
+Pass lines, after the push (Mediator):
+4. Ten games of each that the Agent did not use: the more risk he saw, the more were blocked, group by group, and what he saw is about what happened.
+5. Off and on, for knowing only: what he does instead, points a possession, dunks, passes out. One that moves by over a quarter gets its reason.
+Reading rule: the spread over games. Stop condition: after (1) and (2) the groups still do not differ: his guesses hold nothing to judge by; stop and say so.
+Expected in CJ's game: with a big man waiting he more often pulls it back, passes or lays it up, and he still goes at him when that is the best he has.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M155: A steal off the dribble is a hand on the ball
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: gets its fresh look (rule 26) before it says start
+Owner: agent
+Result: -
+Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M153: the same files.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". The second half of the answer (the first is M153): `stepPoke` (src/defender.js) knocks a dribble loose when it has been within 0.8 m of a man's middle for 0.25 s (0.12 s in a swipe), with no hand going to it: 132 times in 6 games of 5v5 (20 Dec). CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
+Question it answers: did he really get a hand on it?
+Could never produce: a set number of steals.
+Passes if: a dribble is poked away only when a defender's hand goes to the ball and gets there, and you can see it.
+Spec: the hand goes to the ball at a hand's own speed, from where it is, as at a dunk (`dunkHands`, M128); it meets the ball or it does not. His ratings, his reach and the dribbler's body and hand decide, through what they do to that hand and that ball, not through a clock. The same for every man and for a person. A miss costs what a reach costs today.
+Not allowed: a timer, a distance or a chance that decides it (Agent rule 16).
+Must not change: not from behind (M136); the shield of the body; when a bot decides to reach.
+Switch: `pokeHand`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 2. Two games each of 5v5 and 2v2: at every poke the hand is at the ball in that step, 0 without. 3. Staged: a careless dribble in front of him is taken, the same dribble on the far side is not; strips looked at. After the push (Mediator): 4. Ten games of each, off and on, for knowing what changed: steals, balls lost, points a possession.
+Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
+Expected in CJ's game: you see the hand take it. Standing near is not enough.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M123: Why a body cannot stop, turn or arrive: every catch, pick-up and stop in the game, measured (movement, step 1; measure only)
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: the first task of the larger movement fix ("Plan: movement", 19 Dec); CJ talks it through first
