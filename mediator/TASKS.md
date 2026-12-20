@@ -119,6 +119,8 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - **Anything else he might like to see** goes under "Worth a look (never blocks)": one line, what and where; early versions of work in progress too (Agent rule 11). Silence leaves it closed.
    - **Closed means the evidence held, not that he likes it.** Counts have passed things his ears and eyes turned down (the rim clank, M76). Whatever he turns down later, however much later, opens a new task and a row in `docs/review-lessons.md`.
 
+24. **The form is frozen; CJ is told before it changes.** (CJ, 20 Dec 13:10: "Other projects are joining my agent console and will copy our format. Tell me before you change any of these, because the console reads them word for word".) That holds for: the Status words; the Owner, Result, Area and CJ lines; the "Passes if" line; the section headings of this file; the "Taken:" line on the branch `ideas` (and so `mediator/checks/ideas-status.py`, which writes it). Nobody changes one of them, adds a word to them or moves them before he has been told and has said yes. The shared write-up is "Connecting a project to the agent console", https://claude.ai/artifact/Mv6NBmkNJNXjUTh5q1xCXS: where this file and it differ, CJ is told.
+
 ## The Agent's rules
 
 1. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
@@ -344,6 +346,8 @@ sandbox's motion briefs 1 to 8 (results in `tools/anim-sandbox/zball-research-al
 | Motion 11 | Motion-capture recordings of stops, cuts, starts and footwork (licences, clip ids) | Side-by-side checks against real motion | Result back 16 Dec: CJ's Claude Doc https://claude.ai/artifact/4vS6c3L9e1Vev8Xzot413B (Mediator read it: CMU and ACCAD usable in a commercial game, AMASS and LaFAN1 not; top clips per movement; no approach speeds or heights in any source). To commit in M2 |
 
 ## Asked for, not yet a task (Mediator)
+- **From the review of M147 (20 Dec; not CJ's words):** (a) beside a man he touches, the physics moves a body up to five times the step it asked for (27 cm for 5; mended inside a finish only): goes with M123. (b) `node sim/test.js` has three FAIL lines on main, all a person's L2 stance (sliding round the handler, far from him at full speed, 2v2 help): the same on 68b7b30; the test or the stance, not traced. (c) `traj-check` (the jump shot of the short man) failed once in four runs, so `npm run check` can stop at random there too.
+- **From the night of 19 Dec (not CJ's words):** real basketball's 8 seconds to get over half way are not in the game (docs/rules.md). M149 mends the cause without it; the rule itself is CJ's to want or not.
 - **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard. Right after a catch the free arm sticks straight out (seen in both strips, M145's and M146's; older than both).
 - **From M130 (20 Dec):** a bot's read of a hand at a dunk is blind (20 to 40 cm off as they pass at 12 m/s): he goes on into a block he could have passed out of, and chooses dunks that are stopped (M128). Measure the error over games and give `dunkHere` a margin as `blockHere` has.
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
@@ -557,7 +561,7 @@ Nothing now.
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
 - M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Still rigid anywhere?
-- M147 (not yet reviewed): a dunk or layup pressed from way out: two long strides.
+- M147: a dunk or layup pressed from way out: two long strides. Do the steps look right at every distance?
 - M140: in Watch 5v5 press d-pad right (or I) until it says Whole floor: are ten labels readable in motion, or restless?
 - M139: on defence, stand in front of the rim and jump straight up in time with a big man: does it feel like a real stop?
 - M110: in Watch 5v5 double-click a man or press Triangle: the camera goes with him and keeps its angle. Is it smooth on your screen?
@@ -604,7 +608,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
-CJ: wait | - | After tonight's games: last night's prices do not fit bodies that can do more.
+CJ: wait | - | After M149: the prices are read from games where the ball is brought up.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; the numbers are the night's.
 Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
@@ -623,19 +627,44 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M149: The ball comes up the floor: more room is worth something only where somebody could take it away
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: src/bot.js, src/five.js
+CJ: start | new chat | 5v5 bots bring the ball up instead of passing it round their own half with nobody near.
+Roadmap: line 2, fix what learning reveals.
+Born from: the Results of M105, read off the night of 19 Dec (its one follow-up, rule 16).
+Why: CJ, 18 Dec 23:02: "then we'll use that to determine what needs to be fixed (ie, dominant strategies appear that reveal bugs)". The night showed one. Bots going by their favourites, 5v5, night of 18 Dec and night of 19 Dec: passes a possession 2.9 and **6.9**, of them in their own half 1.2 and **4.7**; of the possessions that start in their own half, 11% and **58%** have four or more passes there; over half way after 3.8 and **7.8 s** (middle case). 42% of those passes leave with no opponent within 4 m (4% before). See it: 5v5 seed 1, 8 to 12 s: seven passes in a row in red's own half, the nearest man 4 to 16 m away.
+**The cause, measured by the Mediator:** the same four games (seeds 1, 5, 9, 13), four or more own-half passes: 62% as it is, **20% with `fiveDefOpen` 0**. On seed 1, `botFlightThink` 0, `meetPass` 0 and both 0 change nothing (58, 55, 58%; as it is 58). M105's defenders rightly do not stand on men far from the basket, and a pass is scored 0.75 plus up to 0.5 for the receiver having more room than the handler (`share`, `passOptions`, src/bot.js): 9 m against 5 m counts in full although neither has anybody near. So 1.25 beats 1.00 for bringing it up, for every man in turn, for ever. Trying it: with room counted only up to 4 m, the same games 30%, over half way after 5.2 s (8.6), own-half passes 2.4 a possession (4.9). A trial, not the number to use.
+Question it answers: do bots bring the ball up when nobody stops them?
+Could never produce: a better defence, or a limit on passing. A team that is pressed still passes out of it.
+Passes if: with nobody near, the man with the ball brings it up the floor; he passes in his own half when somebody is on him or a man ahead is free.
+Spec: 5v5's pass score (`passOptions`), facts only: (a) **Room counts as far as it matters:** up to the distance from which an opponent could bother the man before he has caught and acted (the ball's flight, his own catch and decision, that opponent's speed and way he runs). Beyond that, more is worth nothing, for the receiver and the handler alike. (b) If (a) is not enough for line 2: **what the pass wins towards the basket**, in the same points as `attack`: a ball that is further up sooner leaves more clock; one that goes back costs it. Nothing for moving the ball as such (M95 took that out: 42% of passes came straight back). No counter of passes, no rule by half of the court, no 8-second rule.
+Must not change: M105's defence; 1v1 and 2v2; throw-ins; what a pass is worth near the basket, beyond what (a) does to it.
+Switch: `passRoom` (on by default); off as today.
+Pass lines, before the push: 1. Off: regression "same as baseline"; `npm run check`; re-recorded on. 2. `stall-find.js --sizes 5 --builds average --seeds N-N --track-fine 0 --log D/logs/game --track D/track/game.tsv`, seeds 1 and 5, then `python3 mediator/checks/backcourt-passes.py D 1-5`: four or more own-half passes in 20% of those possessions or fewer; own-half passes with nobody within 4 m under 10% of them.
+Pass lines, after the push (Mediator): 3. The same on ten games of other seeds; over half way within 5 s (middle case). 4. Points a possession, turnovers, possessions a game, passes in the other half: told, not gated. CJ's drive-and-kick still there (`pass-fate.js`). 5. 5 s and shot clock violations not up.
+Reading rule: single games run from 48 to 72% (20 of the night); 20% is where the same games stood with the old defence. Stop condition: if (a) and (b) together leave it over 35%, push what there is, say what the passes that are left are for, and stop: no weight turned by hand.
+Expected in CJ's game: Watch 5v5: after a basket somebody brings it up, and the ring of passes at the back is gone. Longer runs with the ball, fewer passes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M148: Play games has a calm setting
 Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
 Owner: agent
 Result: -
-Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd
-CJ: start | a new Agent chat | Can wait until tomorrow: tonight runs from the file the Mediator sent.
+Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd, tools/stall-find.js
+CJ: start | new chat | Play games gets a calm choice, chosen at first, so a night does not run your PC flat out.
 Roadmap: none; CJ's own PC.
 Born from: CJ's words.
 Why: CJ, 20 Dec 03:49: "in my other project we got 75% of the performance with just 8 cores"; 03:51: "yes do that now please, i'd rather have that for the overnight and run it for the 8 hours at a calmer setting than 2 hours at 95c again". From the night of 18 Dec (7900X, 12 cores, 24 threads, 23 games at once): 740 games an hour; two at once ran at about 63 an hour each, so 23 do the work of about 12, and 8 would give at most 500 (68%).
 Question it answers: can he leave the PC on all night without it running flat out?
 Could never produce: a temperature we promise; the launcher cannot read it.
 Passes if: the Play games row has the choice, it is calm unless he picks otherwise, and it is remembered.
-Spec: (a) Beside the hours, "Calm" (a third of the PC's threads, 8 on his) and "Full" (all less one, as today), Calm chosen at first, his last choice remembered. It goes to `stall-hunt.js` as `--procs`. (b) While it runs the row says how many at once and games an hour. (c) The `.cmd` run by itself: Calm too. (d) The `.cmd` takes its folder's date at the end of the run, after midnight UTC another day than the run's: take it at the start.
+Spec: (a) Beside the hours, "Calm" (a third of the PC's threads, 8 on his) and "Full" (all less one, as today), Calm chosen at first, his last choice remembered. It goes to `stall-hunt.js` as `--procs`. (b) While it runs the row says how many at once and games an hour. (c) The `.cmd` run by itself: Calm too. (d) The `.cmd` takes its folder's date at the end of the run, after midnight UTC another day than the run's: take it at the start. (e) `tools/stall-find.js`: take M147's line out of `NIGHT_OFF` (its verdict is in, the strides may play at night); the list itself stays, empty.
 Must not change: the games themselves; Learning night and the card test.
 Switch: none (the launcher).
 Pass lines: 1. `launcher/runs-test.js` passes, with a case for each choice: the number of game processes counted, and none left after Stop. 2. The choice is still there after the launcher is closed and opened. 3. A picture of the row.
@@ -652,7 +681,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M147: the same files.
+CJ: wait | - | After M149: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -677,7 +706,7 @@ Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js
-CJ: wait | - | M129 may already cure it: I count it on tonight's games first.
+CJ: wait | - | It still happens about 9 times a game; counted again once bots bring the ball up (M149).
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
