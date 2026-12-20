@@ -136,6 +136,30 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
   const s0 = best.sd >= 0 ? -1 : 1, a0 = side(s0), a1 = side(-s0);
   return !(P.liveRestarts > 0) || best.o.r || crowd(a0) <= crowd(a1) ? a0 : a1;   // (with liveRestarts off: the near side, as M56; round a basket support always the near side: the far one is through it, M80)
 }
+/* Bodies run ahead a step (bounceDies, aheadOf). guardStep: the guard g to his place, between the ball (x, z) and the rim H, P.defGuard off, or to `go`; he changes his way no faster than a body brakes. legsStep: the handler's
+   own legs: a sharp turn at speed is braking steps and a plant foot (L.cut), else braking and curves are limited (src/movereal.js). */
+function bodyStops(g, x, z) { const ox = g.x - x, oz = g.z - z, o = Math.hypot(ox, oz) || 1e-6; if (o < DEF_GAP) { g.x = x + ox / o * DEF_GAP; g.z = z + oz / o * DEF_GAP; const into = g.vx * ox / o + g.vz * oz / o; if (into < 0) { g.vx -= into * ox / o; g.vz -= into * oz / o; } } }
+function guardStep(g, x, z, H, gTop, go, dt) {   // measured against his real place at the bounce, that took him nearest (M102)
+  const hx = H.x - x, hz = H.z - z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), dx = (go ? go.x : x + hx / hd * gd) - g.x, dz = (go ? go.z : z + hz / hd * gd) - g.z, d = Math.hypot(dx, dz) || 1e-6, v = Math.min(gTop, Math.sqrt(2 * P.realDecel * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz, u = Math.min(1, P.realDecel * dt / (Math.hypot(ax, az) || 1e-6));
+  g.vx += ax * u; g.vz += az * u; g.x += g.vx * dt; g.z += g.vz * dt; bodyStops(g, x, z);
+}
+function legsStep(me, L, wx, wz, top, mode, S, mine, q, dt) {
+  const D = P.realDecel * (1 + q), sp = Math.hypot(me.vx, me.vz), ang = sp > 0.3 ? realAng(wx, wz, me.vx, me.vz) : 0; let cut = L.cut; if (!cut && mine && sp > P.realPlantSpeed && top > 0.5 && ang > P.realCutMin) cut = L.cut = { ...realPlantFor(ang, q), t: 0 };
+  if (cut && !cut.in && sp > cut.entry) { const m = Math.max(cut.entry, sp - D * dt) / sp; me.vx *= m; me.vz *= m; }
+  else if (cut && cut.t < cut.dur) { if (!cut.in) { cut.in = { x: me.vx, z: me.vz }; cut.v = sp * cut.keep; } cut.t += dt; const u = Math.min(1, cut.t / cut.dur), m = u * u * (3 - 2 * u); me.vx = cut.in.x + (wx * cut.v - cut.in.x) * m; me.vz = cut.in.z + (wz * cut.v - cut.in.z) * m; }
+  else {
+    const m = mode === 'square' || mode === 'jog' ? dirMult(Math.atan2(wx, wz) - me.yaw, P.moveSide, P.moveBack) : 1, dx = wx * top * m - me.vx, dz = wz * top * m - me.vz;
+    const a = Math.min(1, S.rate(me.vx * wx + me.vz * wz < 0, sp) * dt / (Math.hypot(dx, dz) || 1)); let ax = dx * a, az = dz * a;
+    if (mine && sp > 0.3) { const ux = me.vx / sp, uz = me.vz / sp, par = Math.max(-D * dt, ax * ux + az * uz), c = Math.max(-P.realGrip * dt, Math.min(P.realGrip * dt, az * ux - ax * uz)); ax = ux * par - uz * c; az = uz * par + ux * c; }
+    me.vx += ax; me.vz += az;
+  }
+  return sp;
+}
+// The way L2 turns the body from a man at (ux, uz) off him: the ball hand away from him (stepStance's own choice).
+function turnedFrom(ux, uz, hand) { const a = Math.atan2(ux, uz), o = P.protectAngle * Math.PI / 180, side = y => (-Math.cos(y) * ux + Math.sin(y) * uz) * hand; return side(a + o) < side(a - o) ? a + o : a - o; }
+// M159: how often a bounce he sees pass `gap` m clear of a man (aheadOf) meets one all the same, and how often a ball that meets a man is lost. Nobody knows where a man will be in half a second: his own run and
+// the ball he has right to 0.1 m, a man near him only to 0.3 to 0.7. Both are measured over bot games, not chosen: node tools/dribble-away.js --games --fit --set dribbleAway=0
+const BOUNCE_MEETS = [-1.2, 1.4], BOUNCE_LOST = 0.6, bounceMeets = gap => 1 / (1 + Math.exp(-(BOUNCE_MEETS[0] - BOUNCE_MEETS[1] * gap)));
 // M90: expected points of q's own jump shot or finish from m, on the green, with the contest his guard's distance makes (none past 2.5 m).
 function fiveShotOf(q, m, H, gap) {
   const k = q.kit.off, dist = Math.hypot(m.x - H.x, m.z - H.z), three = isThreeSpot(m, H);
@@ -306,7 +330,7 @@ class Bot {
       if (rules.on && this.choice && /^(attack|drive|reset)$/.test(this.choice.k) && V.speed > 1 && this.runsOut(V, 0)) { this.eyes = null; return BOT_NEUTRAL; }
       G.gone = true;
     }
-    const out = this.toHit(V, this.roomy(V, this.act(V)));
+    const out = this.toHit(V, this.away(V, this.roomy(V, this.act(V))));
     if (this.eyes) { this.eyes = null; if (out.rs && out.rs.m && now - NEWS.t < 1.5 / P.hz) return { ...out, atOnce: true }; }   // M145: the stick was up before the ball came, as a person's who shoots off the catch: no wait for a flick
     return out;
   }
@@ -509,7 +533,7 @@ class Bot {
   // How near the rim (m) he can get on the straight line before a defender is there: 0 when nobody can be. For every point of the line: can a defender's body be on
   // it (two body radii, from where he stands and how he moves, at his own top speed) by the time the handler's own body gets to it.
   laneNear(V) {
-    const p = V.p, G = 2 * PR, me = this.runner();
+    const p = V.p, G = 2 * PR, me = V.me || this.runner();
     const A = V.D.map(o => ({ o, a: icActor(o.x, o.z, o.vx, o.vz, ownTop(o.q), P.defAccel, 0, G, 0.1) }));
     for (let r = G; r <= V.dRim; r += 0.25) {
       const x = p.x + V.ux * r, z = p.z + V.uz * r, t = icArrive(me, p.x + V.ux * (r - G), p.z + V.uz * (r - G));
@@ -521,7 +545,7 @@ class Bot {
   // M104: what a drive is worth: his best shot from the points he can get to on the way in, with the contest the five could make by then. A shot off the dribble outside
   // layup range counts K.moveShot, as the shoot option counts it.
   driveShot(V) {
-    const me = this.runner(), go = V.dRim - V.near, pts = []; for (let s = go; s > 0.5; s -= 1) pts.push(s); if (!pts.length) pts.push(go);
+    const me = V.me || this.runner(), go = V.dRim - V.near, pts = []; for (let s = go; s > 0.5; s -= 1) pts.push(s); if (!pts.length) pts.push(go);
     let best = null;
     for (const s of pts) {
       const at = { x: V.p.x + V.ux * s, z: V.p.z + V.uz * s }, left = V.dRim - s, three = isThreeSpot(at, V.H), c = this.iq.contest(this.contestThere(V, at, icArrive(me, at.x, at.z)));
@@ -664,6 +688,13 @@ class Bot {
     return { ep: (three ? 3 : 2) * p, p, pGreen, c };
   }
 
+  // What a drive from this view is worth (points), and its parts.
+  driveWorth(V) {
+    const K = this.k, way = V.D ? this.driveShot(V) : null, fin = way ? { ep: way.v } : this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);   // M104: his best shot from as near as he can get
+    const far = Math.max(0, V.dRim - 3) * K.driveFar, tight = (V.D ? V.ahead && V.ahead.d < 0.9 : V.dDef < 0.9 && V.along > 0) ? K.driveTight : 0;
+    return { way, fin, far, tight, s: fin.ep * (way ? 1 : K.driveBase + K.driveLane * V.lane) * this.w.drive - far - tight };
+  }
+
   // DECIDE: score every option, keep the best (hysteresis: the current one gets +0.06).
   decide(V) {
     const w = this.w, K = this.k, iq = this.iq, clock = rules.on && P.shotClock > 0 ? rules.shot : 24, cleared = !rules.on || rules.mode !== 'half' || rules.cleared;
@@ -687,12 +718,11 @@ class Bot {
     if (cleared) opts.push({ k: 'shoot', s: sv.ep * w.shoot * (V.three ? w.three : 1) * settled * fits * smother * longTwo * (1 - blockSeen) + urgency * smother - deep - K.blockLoss * blockSeen, f: { ep: sv.ep, block: blockSeen, make: sv.p, green: sv.pGreen, contest: c, plan: fits, smothered: smother, clock: urgency, ...(deep ? { deep } : {}) } });
     if (cleared) {
       // drive: a finish at the rim, worth more the more open the lane; long drives cost a little
-      const way = V.D ? this.driveShot(V) : null, fin = way ? { ep: way.v } : this.shotValue(1.0, false, V.lane > 0.6 ? 0.25 : 0.7);   // M104: his best shot from as near as he can get
-      const far = Math.max(0, V.dRim - 3) * K.driveFar, tight = (V.D ? V.ahead && V.ahead.d < 0.9 : V.dDef < 0.9 && V.along > 0) ? K.driveTight : 0;
+      const { way, fin, far, tight, s } = this.driveWorth(V);
       // a drive under way is a commitment: it keeps going for a while even as the defender gets back in front
       const commit = this.choice && this.choice.k === 'drive' && simTime - this.since < K.driveCommitTime ? K.driveCommit : 0, planned = this.plan === 'rim' ? K.drivePlanned : 0;
       const tired = botTiredTarget(this);   // M77: a tired man is a target (src/fatigue.js)
-      opts.push({ k: 'drive', s: fin.ep * (way ? 1 : K.driveBase + K.driveLane * V.lane) * w.drive - far - tight + commit + planned + tired, f: { finish: fin.ep, lane: V.lane, ...(way ? { near: V.near, from: way.at, contest: way.c } : {}), far, tight, commit, plan: planned, ...(fatigueOn() ? { tired } : {}) } });
+      opts.push({ k: 'drive', s: s + commit + planned + tired, f: { finish: fin.ep, lane: V.lane, ...(way ? { near: V.near, from: way.at, contest: way.c } : {}), far, tight, commit, plan: planned, ...(fatigueOn() ? { tired } : {}) } });
     }
     // attack a spot: a pull-up spot a step or two to the side the defender isn't on, or into range from deep
     {
@@ -733,6 +763,7 @@ class Bot {
       const dead = Math.max(-1, ...opts.filter(o => /^(pass|shoot|hold)$/.test(o.k)).map(o => o.s));
       if (left > 2) for (const o of opts) if (/^(drive|attack|reset)$/.test(o.k)) { o.f.noRoom = o.s; o.s = Math.min(o.s, dead - 0.01); }
     }
+    if (this.asksAway()) for (const o of opts) if (/^(drive|attack|reset)$/.test(o.k)) { const c = this.bodyCost(V, o.k, o.s); if (c > 0) { o.s -= c; o.f.body = c; } }   // M159: the ball run into a man is lost
     // IQ: decision noise on every judgement call (none at full poise)
     for (const o of opts) if (!o.rule) { const n = iq.noise(); if (n) { o.s += n; o.f.noise = n; } }
     opts.sort((a, b) => b.s - a.s);
@@ -917,37 +948,24 @@ class Bot {
     const lag = this.react + this.iq.readLag(), F = NEWS.floor; let f = F[0]; for (const o of F) if (o.t <= simTime - lag) f = o;
     const s0 = f && f.m.find(o => o.id === CTX.dfn.id); if (!s0) return false;
     const dt = 1 / 60, g = { x: s0.x, z: s0.z, vx: s0.vx, vz: s0.vz }, gTop = ownTop(CTX.dfn), H = V.H, me = { x: V.p.x, z: V.p.z, vx: pl.vx, vz: pl.vz, yaw: pl.yaw };
-    const real = moveReal(), D = P.realDecel * (1 + realQ(realRateYou())), guard = (x, z, go) => {   // one step of his, to his place or (go) the ball; he changes his way no faster than a body brakes (P.realDecel): measured against his real place at the bounce, that took him nearest
-      const hx = H.x - x, hz = H.z - z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), dx = (go ? go.x : x + hx / hd * gd) - g.x, dz = (go ? go.z : z + hz / hd * gd) - g.z, d = Math.hypot(dx, dz) || 1e-6, v = Math.min(gTop, Math.sqrt(2 * P.realDecel * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz, u = Math.min(1, P.realDecel * dt / (Math.hypot(ax, az) || 1e-6));
-      g.vx += ax * u; g.vz += az * u; g.x += g.vx * dt; g.z += g.vz * dt;
-      const ox = g.x - x, oz = g.z - z, o = Math.hypot(ox, oz) || 1e-6; if (o < DEF_GAP) { g.x = x + ox / o * DEF_GAP; g.z = z + oz / o * DEF_GAP; const into = g.vx * ox / o + g.vz * oz / o; if (into < 0) { g.vx -= into * ox / o; g.vz -= into * oz / o; } }   // a body stops him
-    };
+    const real = moveReal(), guard = (x, z, go) => guardStep(g, x, z, H, gTop, go, dt);
     for (let t = simTime - f.t; t > 1e-6; t -= dt) guard(me.x - me.vx * t, me.z - me.vz * t);   // from when he saw him till now
     const near = Math.hypot(g.x - me.x, g.z - me.z) <= P.stanceRange, mode = protect ? 'protect' : sprint && k >= P.sprintMinStick ? 'sprint' : P.stanceOn && near ? 'square' : 'jog', S = STANCES[mode], A = ANCHORS[S.dribble](), sc = plScale();
     const top = S.top() * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * k, mine = real && !protect, q = realQ(realRateYou()), G = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
     const hand = () => { const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw); return { x: me.x + (-fz * A.side + fx * A.fwd) * sc, y: V.p.y - PLFEET + A.up * sc, z: me.z + (fx * A.side + fz * A.fwd) * sc }; };
-    const b0 = ballBody.translation(), b = { x: b0.x, y: b0.y, z: b0.z }; let cut = null, v = null;
+    const b0 = ballBody.translation(), b = { x: b0.x, y: b0.y, z: b0.z }; const legs = { cut: null }; let v = null;
     // pokeGuard's shield, with the bodies where they will be; and a guard steps in at a slow dribble that is out on his side (reachIn)
     const shielded = () => { const ax = b.x - g.x, az = b.z - g.z, u = Math.max(0, Math.min(1, ((me.x - g.x) * ax + (me.z - g.z) * az) / (ax * ax + az * az || 1e-9))); return (protect || P.offArmShield >= 0) && Math.hypot(g.x + ax * u - me.x, g.z + az * u - me.z) < PR + (protect ? P.protectShield : P.offArmShield); };
     const steps = () => P.botSteal > 0 && Math.hypot(me.vx, me.vz) <= P.botStealMaxSpeed && (g.x - me.x) * (H.x - me.x) + (g.z - me.z) * (H.z - me.z) > 0 && Math.hypot(b.x - g.x, b.z - g.z) <= P.botStealRange && !shielded();
     const touch = P.dribbleTouch > 0, meets = () => Math.hypot(b.x - g.x, b.z - g.z) < PR + r; let met = false, at = null;   // M153
     const spot = () => { const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1; return { b: { ...b }, t: { ...g }, p: { ...me }, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) }; };
     for (let t = 0; t < (touch ? 1.2 : 0.6); t += dt) {
-      // his body: a sharp turn at speed is braking steps and a plant foot, else braking and curves are limited
-      const sp = Math.hypot(me.vx, me.vz), ang = sp > 0.3 ? realAng(wx, wz, me.vx, me.vz) : 0; if (!cut && mine && sp > P.realPlantSpeed && top > 0.5 && ang > P.realCutMin) cut = { ...realPlantFor(ang, q), t: 0 };
-      if (cut && !cut.in && sp > cut.entry) { const m = Math.max(cut.entry, sp - D * dt) / sp; me.vx *= m; me.vz *= m; }
-      else if (cut && cut.t < cut.dur) { if (!cut.in) { cut.in = { x: me.vx, z: me.vz }; cut.v = sp * cut.keep; } cut.t += dt; const u = Math.min(1, cut.t / cut.dur), m = u * u * (3 - 2 * u); me.vx = cut.in.x + (wx * cut.v - cut.in.x) * m; me.vz = cut.in.z + (wz * cut.v - cut.in.z) * m; }
-      else {
-        const m = mode === 'square' || mode === 'jog' ? dirMult(Math.atan2(wx, wz) - me.yaw, P.moveSide, P.moveBack) : 1, dx = wx * top * m - me.vx, dz = wz * top * m - me.vz;
-        const a = Math.min(1, S.rate(me.vx * wx + me.vz * wz < 0, sp) * dt / (Math.hypot(dx, dz) || 1)); let ax = dx * a, az = dz * a;
-        if (mine && sp > 0.3) { const ux = me.vx / sp, uz = me.vz / sp, par = Math.max(-D * dt, ax * ux + az * uz), c = Math.max(-P.realGrip * dt, Math.min(P.realGrip * dt, az * ux - ax * uz)); ax = ux * par - uz * c; az = uz * par + ux * c; }
-        me.vx += ax; me.vz += az;
-      }
+      const sp = legsStep(me, legs, wx, wz, top, mode, S, mine, q, dt);
       me.x += me.vx * dt; me.z += me.vz * dt; guard(me.x, me.z, steps() ? b : null);
       if (mode === 'square') me.yaw = hipTurn(me.yaw, Math.atan2(H.x - me.x, H.z - me.z), sp, dt);
       else {
         let to = Math.hypot(me.vx, me.vz) > 0.25 ? Math.atan2(me.vx, me.vz) : me.yaw;
-        if (protect) { const ux = g.x - me.x, uz = g.z - me.z, a = Math.atan2(ux, uz), o = P.protectAngle * Math.PI / 180, side = y => (-Math.cos(y) * ux + Math.sin(y) * uz) * stance.hand; to = side(a + o) < side(a - o) ? a + o : a - o; }   // stepStance's own choice: the ball hand away from him
+        if (protect) to = turnedFrom(g.x - me.x, g.z - me.z, stance.hand);
         const d = to - me.yaw; me.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-S.turn() * dt));
       }
       // the ball: carried to the dribble hand, pushed so that it comes back up to it, bent toward it on the way down
@@ -1004,6 +1022,131 @@ class Bot {
     this.waits = simTime; const h = 0.9 * P.catchDribbleStick, m = V.q ? botStick(V.p.x - V.q.x, V.p.z - V.q.z, h) : { x: 0, y: 0 };
     return { ...BOT_NEUTRAL, ...m, protect: true };
   }
+  /* M159 (P.dribbleAway): HE KEEPS HIS DRIBBLE AWAY FROM A MAN'S BODY. M102's question, asked while he dribbles: twice a dribble, as the ball comes off the floor and as it comes back to the
+     hand, he runs the next bounce ahead (aheadOf) with every man near it as late as he sees them, the way he means to go and every other way he could push the stick: round the eight ways, with L2
+     or without, slower, or on the spot. The hand follows from the way, as it does for a person (autoHand, src/stance.js). Each is worth what his choice is worth from where it leaves him (a drive: the
+     shot he could still get, driveWorth; a spot: the later he is there the less, at what a second of the clock is worth to him), and that is lost as often as the ball would meet a man and not come back. So he
+     goes into a man when that is worth more than any way round. The same price is on the drive, the spot and the reset when he weighs them against a pass or a shot (bodyCost). */
+  asksAway() { return P.dribbleAway > 0 && P.dribbleTouch > 0 && ctl.state === 'dribble' && !ctl.pending && !ctl.hit && pl.grounded && !pl.finGather && !rules.inbound && def.on; }
+  // The next bounce, the stick held at `o` ({ x, z: a direction on the floor, k: how far, sprint, protect }): from now till the ball of his next push is back in a hand. Everybody runs ahead as in bounceDies. Returns { gap (m: the least
+  // room between the ball and a man's body on the way, below 0: they meet), at (s from now), by (whose), swap (the ball changes hands), t, me, men (where they are then), out (he could not stop inside the lines) }.
+  aheadOf(V, o) {
+    const lag = this.react + this.iq.readLag(), F = NEWS.floor; let f = F[0]; for (const u of F) if (u.t <= simTime - lag) f = u; if (!f) return null;
+    const dt = 1 / 60, G = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution), sc = plScale(), q = realQ(realRateYou()), real = moveReal(), wx = o.x, wz = o.z, H = V.H, push = o.k > 0.02;
+    const me = { x: V.p.x, z: V.p.z, vx: pl.vx, vz: pl.vz, yaw: pl.yaw }, men = [], legs = { cut: null };
+    if (pl.rp && real) { const R = pl.rp; legs.cut = R.phase === 'plant' ? { dur: R.dur, t: R.t, keep: R.keep, entry: R.entry, in: R.vin, v: Math.hypot(R.vout.x, R.vout.z) } : { dur: R.dur, keep: R.keep, entry: R.entry, t: 0 }; }
+    for (const m of f.m) { const p = players.find(p => p.id === m.id); if (!p || p.team === CTX.att.team || Math.hypot(m.x - me.x, m.z - me.z) > 6) continue; men.push({ id: m.id, x: m.x, z: m.z, vx: m.vx, vz: m.vz, top: ownTop(p), guard: p === CTX.dfn && this.goesToPlace(m, f, H) }); }
+    const b0 = ballBody.translation(), v0 = ballBody.linvel(), b = { x: b0.x, y: b0.y, z: b0.z }, v = { x: v0.x, y: v0.y, z: v0.z };
+    let phase = ctl.phase, t1 = ctl.t, up = ctl.bounced, hand = stance.hand, mv = ctl.move ? { ...ctl.move } : null, settle = ctl.settle && simTime - ctl.settle.at < P.handContact ? { from: ctl.settle.from, at: ctl.settle.at - simTime } : null;
+    let sw = stance.switchT || 0, ref = stance.ref, open = stance.open, openT = stance.openT, pushed = false, t = 0; const out = { gap: 99, by: null, swap: false, at: 0 };
+    const guardAt = () => men.find(m => m.guard), away = y => Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) * 180 / Math.PI;
+    const step = go => { for (const m of men) if (m.guard) guardStep(m, me.x, me.z, H, m.top, go, dt); else { m.x += m.vx * dt; m.z += m.vz * dt; bodyStops(m, me.x, me.z); } };
+    for (let s = simTime - f.t; s > 1e-6; s -= dt) { const x = me.x - me.vx * s, z = me.z - me.vz * s; for (const m of men) if (m.guard) guardStep(m, x, z, H, m.top, null, dt); else { m.x += m.vx * dt; m.z += m.vz * dt; bodyStops(m, x, z); } }   // from when he saw them till now
+    for (; t < 1.4; t += dt) {
+      const g = guardAt(), gd = g ? Math.hypot(g.x - me.x, g.z - me.z) : 99, rim = Math.atan2(H.x - me.x, H.z - me.z), head = Math.atan2(wx, wz), near = P.stanceOn && gd <= P.stanceRange;
+      if (near && !o.sprint) { const off = push && o.k >= 0.3 ? away(head - rim) : 0; if (!open) { openT = off > P.stanceOpenAngle ? openT + dt : 0; if (openT >= P.stanceOpenTime) open = true; } else if (off < P.stanceOpenAngle - 20) { open = false; openT = 0; } } else { open = false; openT = 0; }
+      const mode = o.protect ? 'protect' : o.sprint && o.k >= P.sprintMinStick ? 'sprint' : near && !open ? 'square' : 'jog', S = STANCES[mode], sq = mode === 'square';
+      // the hand goes with the way (autoHand, autoMoveType: src/stance.js)
+      if (P.autoHand && !mv && mode !== 'protect' && push && o.k >= 0.5) {
+        if (sq || ref == null) ref = sq ? me.yaw : head; const side = -wx * Math.cos(ref) + wz * Math.sin(ref), turn = away(head - ref);
+        if (!sq && side * hand > 0) { ref = head; sw = 0; }
+        else if (side * hand < -Math.sin(P.handSwitchAngle * Math.PI / 180) || (P.autoMoves && side * hand < 0 && turn > 90)) {
+          if ((sw += dt) >= P.handSwitchTime) { const a = away(head - me.yaw), type = !P.autoMoves ? 'cross' : sq ? (a > P.autoPivotAngle && gd <= P.autoPivotRange ? 'pivot' : a > P.autoLegsAngle ? 'legs' : 'cross') : turn >= P.autoTurnAround ? (gd <= P.autoPivotRange ? 'pivot' : 'legs') : mode === 'sprint' ? 'behind' : 'cross';
+            mv = { type, from: hand, phase: phase === 'hand' ? 'carry' : 'wait' }; if (phase === 'hand') t1 = 0; sw = 0; ref = head; }
+        } else sw = 0;
+      } else { sw = 0; ref = null; }
+      const top = S.top() * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * o.k * (mode === 'sprint' ? fatMul(CTX.att, 'speed') : 1) * (mv && mv.phase !== 'wait' ? Math.max(0, 1 - moveCost(mv.type)) : 1);
+      const ax = settle && t - settle.at < P.handContact ? settle : null, A = mv && mv.phase !== 'wait' ? (mv.phase === 'cross' ? MOVES[mv.type].catch(mv.from) : MOVES[mv.type].carry(mv.from)) : { ...ANCHORS[S.dribble]() }; if (!(mv && mv.phase !== 'wait')) A.side *= hand * stance.hand;
+      if (ax && !(mv && mv.phase !== 'wait')) { const u = Math.min(1, (t - settle.at) / Math.max(1e-3, P.handContact)), c = u * u * (3 - 2 * u); for (const n of ['side', 'up', 'fwd']) A[n] = settle.from[n] + (A[n] - settle.from[n]) * c; }
+      legsStep(me, legs, push ? wx : 0, push ? wz : 0, top, mode, S, real && mode !== 'protect', q, dt); me.x += me.vx * dt; me.z += me.vz * dt;
+      for (const m of men) { const dx = me.x - m.x, dz = me.z - m.z, d = Math.hypot(dx, dz) || 1e-6; if (d < 2 * PR) { me.x = m.x + dx / d * 2 * PR; me.z = m.z + dz / d * 2 * PR; const n = (me.vx * dx + me.vz * dz) / d; if (n < 0) { me.vx -= n * dx / d; me.vz -= n * dz / d; } } }   // a body stops him too
+      const shut = () => { const cx = b.x - g.x, cz = b.z - g.z, u = Math.max(0, Math.min(1, ((me.x - g.x) * cx + (me.z - g.z) * cz) / (cx * cx + cz * cz || 1e-9))); return (o.protect || P.offArmShield >= 0) && Math.hypot(g.x + cx * u - me.x, g.z + cz * u - me.z) < PR + (o.protect ? P.protectShield : P.offArmShield); };
+      step(g && P.botSteal > 0 && Math.hypot(me.vx, me.vz) <= P.botStealMaxSpeed && (g.x - me.x) * (H.x - me.x) + (g.z - me.z) * (H.z - me.z) > 0 && Math.hypot(b.x - g.x, b.z - g.z) <= P.botStealRange && !shut() ? b : null);   // the guard steps in at a ball that is out on his side (reachIn)
+      const sp = Math.hypot(me.vx, me.vz);
+      if (sq) me.yaw = hipTurn(me.yaw, rim, sp, dt);
+      else { let to = sp > 0.25 ? Math.atan2(me.vx, me.vz) : me.yaw; if (o.protect && g) to = turnedFrom(g.x - me.x, g.z - me.z, hand); const d = to - me.yaw; me.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-S.turn() * dt)); }
+      // the ball: in the hand, pushed, steered to where the hand will be, and up to it again (stepBallControl, dribblePush)
+      const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), h = { x: me.x + (-fz * A.side + fx * A.fwd) * sc, y: V.p.y - PLFEET + A.up * sc, z: me.z + (fx * A.side + fz * A.fwd) * sc }, rise = Math.max(0.05, h.y - r); t1 += dt;
+      if (phase === 'hand') {
+        if (mv && mv.phase === 'wait') mv.phase = 'carry';
+        const cx = (h.x - b.x) * 25, cy = (h.y - b.y) * 25, cz = (h.z - b.z) * 25, c = Math.min(1, 10 / (Math.hypot(cx, cy, cz) || 1)); b.x += (me.vx + cx * c) * dt; b.y += cy * c * dt; b.z += (me.vz + cz * c) * dt;
+        if (t1 < P.handContact || (Math.hypot(h.x - b.x, h.y - b.y, h.z - b.z) >= 0.25 && t1 <= 0.6)) continue;
+        let a = h; if (mv && mv.phase === 'carry') { mv.phase = 'cross'; if (MOVES[mv.type].swap) { hand = -mv.from; out.swap = true; } const C = MOVES[mv.type].catch(mv.from); a = { x: me.x + (-fz * C.side + fx * C.fwd) * sc, y: V.p.y - PLFEET + C.up * sc, z: me.z + (fx * C.side + fz * C.fwd) * sc }; }
+        const R = Math.max(0.05, a.y - r), vu = Math.sqrt(2 * G * R) * P.dribbleReturn, hit = vu / e, vd = Math.sqrt(Math.max(0, hit * hit - 2 * G * Math.max(0.01, b.y - r))), T = Math.max(0.1, (hit - vd) / G + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * G * R))) / G);
+        v.x = me.vx + (a.x - b.x) / T * P.dribbleSteer; v.y = -vd; v.z = me.vz + (a.z - b.z) / T * P.dribbleSteer; phase = 'flight'; up = false; t1 = 0; pushed = true; continue;
+      }
+      let T; if (!up) { const hit = Math.sqrt(v.y * v.y + 2 * G * Math.max(0, b.y - r)), vu = e * hit; T = (hit + v.y) / G + (vu - Math.sqrt(Math.max(0, vu * vu - 2 * G * rise))) / G; } else { const vu = Math.max(0, v.y); T = (vu - Math.sqrt(Math.max(0, vu * vu - 2 * G * Math.max(0, h.y - b.y)))) / G; }
+      T = Math.max(0.08, T); const m = 1 - Math.exp(-P.airSteer * dt); v.x += ((h.x + me.vx * T - b.x) / T - v.x) * m; v.z += ((h.z + me.vz * T - b.z) / T - v.z) * m; v.y -= G * dt; b.x += v.x * dt; b.y += v.y * dt; b.z += v.z * dt;
+      if (b.y <= r && !up) { b.y = r; v.y *= -e; up = true; }
+      for (const m of men) { const gap = Math.hypot(b.x - m.x, b.z - m.z) - PR - r; if (gap < out.gap) { out.gap = gap; out.by = m.id; out.at = t; } }
+      if (up && ((v.y > 0 && b.y >= h.y - CATCH_BELOW) || (v.y <= 0 && b.y > 0.35) || (v.y <= 0 && b.y - r < 0.05))) {
+        if (pushed) break;
+        phase = 'hand'; t1 = 0; if (mv) { if (mv.phase === 'wait') mv.phase = 'carry'; else if (mv.phase === 'cross') { settle = MOVES[mv.type].swap ? { from: MOVES[mv.type].catch(mv.from), at: t } : null; mv = null; } }
+      }
+    }
+    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1;
+    return { ...out, t, me, men: men.map(m => ({ id: m.id, x: m.x, z: m.z, vx: m.vx, vz: m.vz })), out: rules.on && isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) };
+  }
+  // The guard goes to a guard's place (guardStep) unless he has been seen to stand where he is for the last 0.3 s, off that place: then he is taken to go on standing, as anybody else is taken to go on as he was.
+  goesToPlace(m, f, H) {
+    const F = NEWS.floor, i = F.indexOf(f); let j = i; while (j > 0 && f.t - F[j].t < 0.3 - 1e-9) j--; const s = F[j].m.find(o => o.id === m.id), me = F[j].m.find(o => o.id === CTX.att.id); if (f.t - F[j].t < 0.3 - 1e-9 || !s || !me) return true;
+    const g = { x: s.x, z: s.z, vx: s.vx, vz: s.vz }, still = Math.hypot(m.x - s.x, m.z - s.z); for (let t = F[j].t; t < f.t; t += 1 / 60) guardStep(g, me.x, me.z, H, ownTop(CTX.dfn), null, 1 / 60);
+    return still > 0.1 || Math.hypot(g.x - m.x, g.z - m.z) <= still;   // 0.1 m: a body that stands sways and steps that much
+  }
+  // What choice k, worth S as he goes on, is worth the way that ends at E: less or more than at E0 (the way he means to go) for where it leaves him, and gone as often as the ball is.
+  bodyOdds(E) { return bounceMeets(E.gap) * BOUNCE_LOST; }
+  fromThere(V, k, E) {
+    if (k === 'drive') {
+      const p = { x: E.me.x, y: V.p.y, z: E.me.z }, H = V.H, hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim, W = { ...V, p, dRim, ux, uz, speed: Math.hypot(E.me.vx, E.me.vz), closing: E.me.vx * ux + E.me.vz * uz };
+      const D = E.men.map(m => { const dx = m.x - p.x, dz = m.z - p.z; return { ...m, q: players.find(q => q.id === m.id), d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; }), keep = { vx: pl.vx, vz: pl.vz };
+      if (V.D) {
+        W.D = D; W.ahead = null; W.q = null; for (const o of D) { if (!W.q || o.d < W.q.d) W.q = o; if (o.along > 0 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * o.along && (!W.ahead || o.d < W.ahead.d)) W.ahead = o; } W.dDef = W.q ? W.q.d : 99;
+        W.me = icActor(p.x, p.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+        W.near = (1 - this.iq.lane(0)) * this.laneNear(W); W.lane = Math.max(0, 1 - W.near / P.layupRange);
+      } else {
+        W.lane = 1; W.dDef = 99; W.along = 0; for (const o of D) { const g = o.id === CTX.dfn.id, inL = o.along > -0.2 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * Math.max(0, o.along); if (g) { W.dDef = o.d; W.along = o.along; W.side = o.side; } if (inL) W.lane = Math.min(W.lane, this.iq.lane(Math.min(1, Math.max(0, (Math.abs(o.side) - 0.2) / 0.9 + (o.along > 2.5 ? 0.25 : 0))))); }
+      }
+      return this.driveWorth(W).s;
+    }
+    const S = this.choice && this.choice.k === k && this.spot; if (!S) return 0;
+    const me = icActor(E.me.x, E.me.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+    return -(E.t + icArrive(me, S.x, S.z)) * this.k.attackEarly / 16 * this.w.patience * this.w.attack;   // a second of the clock, as decide() counts it
+  }
+  worthThere(V, k, S, E, d0) { const v = S + this.fromThere(V, k, E) - d0, q = this.bodyOdds(E); return v - q * (Math.max(0, v) + this.k.blockLoss); }   // lost: what it was worth, and what any lost ball costs him (blockLoss)
+  // Every way he could go from here, the one he means to first. Seen once for each time he asks.
+  waysFrom(V, meant) {
+    const A = this.ask; if (A && A.all) return A.all; const ways = [], a0 = Math.atan2(meant.x, meant.z), add = o => { const E = this.aheadOf(V, o); if (E && !E.out) ways.push({ ...o, E }); };
+    for (const L2 of [false, true]) { for (let a = 0; a < 8; a++) add({ x: Math.sin(a0 + a * Math.PI / 4), z: Math.cos(a0 + a * Math.PI / 4), k: 1, sprint: false, protect: L2 }); add({ x: meant.x, z: meant.z, k: 0.5, sprint: false, protect: L2 }); add({ x: meant.x, z: meant.z, k: 0, sprint: false, protect: L2 }); }
+    if (meant.sprint) for (const a of [-2, -1, 1, 2]) add({ x: Math.sin(a0 + a * Math.PI / 4), z: Math.cos(a0 + a * Math.PI / 4), k: 1, sprint: true, protect: false });
+    if (A) A.all = ways; return ways;
+  }
+  // The points the bodies near take off choice k, which is worth S to him: 0 when the way he means to go is clear, or another is as good.
+  bodyCost(V, k, S) {
+    const A = this.ask; if (!A || simTime - A.t > 0.5 || A.me !== CTX.att.id) return 0;
+    if (this.bodyOdds(A.meant.E) * (Math.max(0, S) + this.k.blockLoss) <= this.k.hysteresis) return 0;
+    const C = A.cost[k]; if (C !== undefined) return C;
+    const d0 = this.fromThere(V, k, A.meant.E); let best = this.worthThere(V, k, S, A.meant.E, d0); for (const o of this.waysFrom(V, A.meant)) best = Math.max(best, this.worthThere(V, k, S, o.E, d0));
+    return A.cost[k] = Math.max(0, S - best);
+  }
+  away(V, out) {
+    const c = this.choice; if (!this.asksAway() || !c || !/^(drive|attack|reset)$/.test(c.k) || (this.go && simTime - this.go.t < 0.6) || out.shoot || out.pass || out.lob || out.bounce || (out.rs && out.rs.m)) { this.way = null; return out; }
+    const beat = ctl.pushes + (ctl.phase === 'hand' ? 0.5 : ctl.bounced ? 0.25 : 0), W = this.way;
+    if (ctl.phase === 'flight' && !ctl.bounced ? !W || W.k0 !== c.k : !W || W.beat !== beat || W.k0 !== c.k) {
+      const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), k = Math.hypot(out.x, out.y), wx = -fz * out.x + fx * out.y, wz = fx * out.x + fz * out.y, l = Math.hypot(wx, wz) || 1;
+      const meant = { x: k > 0.02 ? wx / l : V.ux, z: k > 0.02 ? wz / l : V.uz, k: Math.min(1, k), sprint: !!out.sprint, protect: !!out.protect }; meant.E = this.aheadOf(V, meant); if (!meant.E) return out;
+      const A = this.ask = { t: simTime, me: CTX.att.id, meant, all: null, cost: {}, pick: null }, S = c.s + (c.f.body || 0), h = this.k.hysteresis; let pick = null;
+      if (this.bodyOdds(meant.E) * (Math.max(0, S) + this.k.blockLoss) > h) {
+        const d0 = this.fromThere(V, c.k, meant.E), goes = W && W.o && W.me === CTX.att.id && simTime - W.t < 0.7 ? W.o : null;   // the way he is already going counts as his choice does (hysteresis)
+        let best = this.worthThere(V, c.k, S, meant.E, d0) + h; A.went = best - h;
+        for (const o of this.waysFrom(V, meant)) { o.s = this.worthThere(V, c.k, S, o.E, d0) + (goes && goes.protect === o.protect && goes.k === o.k && goes.x * o.x + goes.z * o.z > 0.92 ? h : 0); if (o.s > best) { best = o.s; pick = o; } }
+      }
+      A.pick = pick; if (pick) pick.how = this.wayName(meant, pick);
+      if (pick && !(W && W.o && W.o.how === pick.how)) log('BOT', this.name + ': the next bounce would meet ' + (players.find(p => p.id === meant.E.by) || {}).name + ' (' + meant.E.gap.toFixed(2) + ' m clear, worth ' + A.went.toFixed(2) + '): ' + pick.how + ' (' + pick.E.gap.toFixed(2) + ' m, worth ' + pick.s.toFixed(2) + ')');
+      this.way = { t: simTime, beat, k0: c.k, me: CTX.att.id, o: pick && { x: pick.x, z: pick.z, k: pick.k, sprint: pick.sprint, protect: pick.protect, how: pick.how } };
+    }
+    const o = this.way.o; if (!o) return out; return { ...out, ...botStick(o.x, o.z, o.k), sprint: o.sprint, protect: o.protect };
+  }
+  wayName(m, o) { return o.E.swap && !m.E.swap ? 'the other hand' : o.protect && !m.protect ? 'body between' : o.k < 0.9 || (m.sprint && !o.sprint && o.x * m.x + o.z * m.z > 0.9) ? 'slower' : 'another way'; }
   // EXECUTE the choice as pad input.
   act(V) {
     const k = this.choice ? this.choice.k : 'attack';
