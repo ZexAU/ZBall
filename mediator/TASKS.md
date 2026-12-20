@@ -474,7 +474,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 **First, in this order:**
 1. **Read the night** (below). It was still running at 11:47; it ends by itself about noon.
 2. **Review M147** (the two long strides). It is on main, CJ was told it is there and not checked; nobody has played it. Left for the Mediator by its Results: the rest of lines 3, 4 and 6; the drawn strides differ from the planned ones; `NIGHT_OFF` in `tools/stall-find.js` to be taken out after the verdict. Then M111 can say `start`.
-3. `bash mediator/checks/ideas-update.sh` and the briefing doc's New list, before telling CJ anything (rule 9). Both were empty at 11:46 (the console) and 18:00 the day before (the doc).
+3. `bash mediator/checks/ideas-update.sh` and the briefing doc's New list, before telling CJ anything (rule 9). The console had none at 11:46; the doc was not looked at this morning.
 **Ready for CJ to start:** M148 (the calm setting). **Waiting:** M123 (the movement plan: he wanted to talk it through first), M122 and M102 (on the night's numbers).
 
 **The night of 19 to 20 Dec, written 03:42 before any result.** Real 5v5 games on CJ's PC, main at 68b7b30 (play as a2e0253: M145, M146 and M130 in, M147 not). No learning: it gives data, not better bots. Trial: 8 games, no error. Expected:
