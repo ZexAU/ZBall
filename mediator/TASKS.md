@@ -650,11 +650,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M150: The sim's rebounds, and a shot that becomes a pass
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: the games of 19 Dec do (its "Data" line)
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: the games of 19 Dec do (its "Data" line)
 Owner: agent
 Result: -
 Area: tools/court/ (all of it)
-CJ: start | new chat | Brings the sim closer to the game: who gets a rebound, and shots that turn into a pass. Nothing in the game changes.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: the Results of M138 (its one follow-up, rule 16).
 Why: CJ, 19 Dec 16:34: "ok lets close the gap the best we can"; 16:21: "something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work".
