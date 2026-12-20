@@ -7,10 +7,9 @@ read first, by role: the top of `CLAUDE.md`.
 
 ## Now (cleared by the Mediator, 20 Dec 2026, 16:05)
 
-Nothing waits for a review. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
+A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **Still wrong:** a man who catches with a defender on him kills his dribble at once (M102), more often in 5v5 than before M107; men run out of bounds after a catch at a sprint; no screens.
-- **M152** (tools only), ready for review: `tools/mocap/shot-live.js` gives the same numbers every run. The elbow it failed on really is out, but only in the classic gait, not the planted one CJ plays.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
