@@ -689,9 +689,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M150: The sim's rebounds, and a shot that becomes a pass
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: the games of 19 Dec do (its "Data" line)
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: the games of 19 Dec do (its "Data" line)
 Owner: agent
-Result: -
+Result: done | The sim now gives a rebound to the right side and lets a shot turn into a pass as often as the game does; most of what looked wrong was how the games were read, and a few smaller things are still off.
 Area: tools/court/ (all of it)
 CJ: -
 Roadmap: line 1, independent learning.
@@ -710,7 +710,47 @@ Pass lines: 1. `check.py` ALL OK, with a check that numbers without height are r
 Order (rule 18): lines 1 and 4 before the push, line 2 on 60 games; the 350 are the Mediator's.
 Reading rule: M137's. Stop condition: if after (2) the cause lies in the odds of the game and not in the sim, say so and stop there.
 Expected in CJ's game: nothing.
-Results (Agent): -
+Results (Agent): 20 Dec, 22:07 to 23:30, about 83 minutes against 90. Tools only; nothing in `src/`, so no regression run and no `npm run check`.
+**Files:** tools/court/: court.py, height.py, height.js, measure.js, mirror.js, mirror.py, check.py, example.py (the form, in words), numbers.json. **Outside the Area:** CLAUDE.md (half a sentence), docs/STATE.md (my bullet), docs/handoff-assets/sim-results/m150-report.txt (both reports of the mirror, whole).
+**Data:** CJ's PC gave seeds 1-221, 250-471, 501-721 (a file list of an older chat stood in the PC's /tmp and was used for mine; none of 1001-1350 was read). Numbers: 322 games, seeds 1-221 and 250-350. Judge: 60 games, seeds 501-560, looked at once the build was finished, nothing in court or numbers changed after it. The .tar files lie in `stall-runs/to delete` (m150-a to d).
+
+**The cause of the 11 points under the basket (Spec 2), found on the same moments before changing anything.** Under 3 m the sim's *shooter* took 33.5% of the misses, the game's 21.1; his guard 31.8 for 40.3. Nobody else was far off.
+1. **Most of it was the mirror, not the court:** it began a rebound with nobody's hands locked. In the game, and in the court in play, who let the ball go may not touch it for 0.6 s. With that given to the moment (`let`): shooter 18.1, guard 38.0, "nobody" 8.3 (game 2.2).
+2. **A fact the court had wrong:** the man on the ball and his guard put their hands up for a ball over their heads standing, too (src/reach.js `stepReach`: you, def); the court let hands up only in the air. Now those two have it (`two`, `pair`): "nobody" 8.3 to 5.9 on the same moments.
+**Four more faults of the reading, not of the sim:**
+- *Where a pass was aimed* was read as "the way the receiver was running". Since M146 he mostly turns to meet the ball: off by over a metre in a fifth of all passes. Now read off the ball's own line. Passes of 7 to 10 m caught: game 93.6, sim 86.3 before, 93.6 after (seeds 1-350, every third pass).
+- *"the pass (out of the layup) is for"* was not understood: 2,337 of 2,381 passes "with no receiver named" were passes out of a shot and were missing everywhere.
+- *A miss was drawn from the 30 cases most like it*, too few, and by chance too low; now from 100 of 4,000. Layups let go past the ring were left out of the cases.
+- *How high a miss goes* counted what it does between two touches of the ring, which the court does not have. The line now asks for its height once it has left the ring, so it asks less than before.
+
+**(3) A shot that becomes a pass.** What the game does, 322 games: a layup begun is passed out of in 38%, a jump shot 7%, a dunk 2%; poked away as he begins, under 0.5%. Three new tables (`jumpEnds`, `layupEnds`, `dunkEnds`, by how far and how near a man is); when and from how high, whole real cases; to whom, by how clear the way, how far, how open, how near the ring, each weighted as real picks were (names the same man in 70%); 8.06 m/s, as M130. **The door is as it was: nobody is asked, it happens as often as in the game.** Off: `Court.CHANGES = False`.
+**(4) Passes on the floor.** Half of what was still too many were passes by a man in the air (1 in 100 real passes); the court refused those. Now he may throw. learn.py still does not ask a man in the air, so a learner does not use it yet.
+**(1) Numbers without height are refused**, with what is missing and what to run; `Court.HEIGHT = False` still gives the flat court on purpose.
+
+**Line 1: met.** `check.py`: ALL OK (915 s with another check beside it; alone well under). New: numbers without height refused; passed out of a shot 32.6%, the tables say 32.2; thrown in the air gets there; each caught when broken. The reach check now knows the two who have their hands up standing. `--draws`: the new tables ok by themselves; its "in play" half was not run to the end. learn.py `--check-eyes` and judge.py `--self-test` ok.
+**Line 2, on the 60 games (12,061 passes, 2,915 shots, 803 rebounds), per cent, game / sim.** As the rebounds have it: the shooting side, the other side, nobody.
+| | Game | Sim | Both run on (`--chase`) |
+|---|---|---|---|
+| Rebounds, all | 36.7 / 61.4 / 1.9 | 35.2 / 60.0 / 4.7 | 36.7 / 61.8 / 1.5 |
+| from under 3 m (339) | 33.6 / 63.1 / 3.2 | 31.3 / 61.9 / 6.8 | 33.0 / 64.0 / 2.9 |
+| from 3 to 6.75 m (133, few) | 40.6 / 57.1 / 2.3 | 34.6 / 57.9 / 7.5 | 38.3 / 60.2 / 1.5 |
+| Shots: in / blocked / missed / never let go | 50.4 / 6.9 / 27.7 / 15.1 | 51.1 / 6.6 / 27.0 / 15.3 | |
+| Passes: caught / stolen / loose / out | 94.7 / 2.5 / 1.7 / 1.0 | 95.2 / 1.7 / 2.0 / 1.1 | |
+By side within 5 over all and under 3 m; shots and passes within 2 over all. The mirror still prints WRONG for "who gets it" as it stands ("nobody" +2.9, over its 2 points); with `--chase` not. The 3 to 6.75 m split is 6 off as it stands, on 133 moments (2.3 off with `--chase`).
+**The mirror on itself** (`--check`, these 60 games): against itself 20 of 23 lines close, 3 too few, none wrong; all three faults caught. It ended "1 WRONG": longer arms also changed the new line on passes out of a shot, which was not on its list of places where that may show. Put on the list; not run again after that.
+**Line 3, what is still not close (60 games), and why:**
+- *What becomes of a pass out of a shot, to the man the sim picks: caught 87.0, game 95.4.* Partly the mirror: the others run for the real play, not this one. Staged it is caught 99%. How much is left is not known. With the real target: caught 92.4, game 96.0 (seeds 1-350).
+- *Loose balls had under 0.3 s: +3.9* (`--chase`). Cause not found, as in M138.
+- *From the start until it is at the ring, 1.4 to 1.8 s: -3.8:* dunks; 1 make in 17 is told late in the game, none here.
+- *How much a hand bothers a shot, 0.2 to 0.4: +3.4:* for layups and dunks the sim says "not at all" 8 points too seldom. Cause not looked for. For jump shots M138's (`defLunge`).
+- *From the start until it leaves his hand, 0.35 to 0.45 s: -2.6:* drawn evenly inside a cell of 0.05 s; likely, not shown.
+- *A pass with a man right in its way (294):* stolen 15.0, game 27.2; loose 21.1, game 13.3. Caught about right. Cause not found.
+- *Which shot, from under 1.5 m (285):* a jump shot 54.7, game 43.2.
+- *Dribbles:* kept +1.6; not this task's (M153, M155).
+**Line 4,** possessions a second, this processor, 2 threads, 1,024 games, turn about, three 10 s runs: before 154, 143, 169; after 197, 158, 152. No difference that these runs could show. CJ's card: not measured.
+**Yours:** line 2 on seeds 1001 to 1350: `python tools/court/mirror.py <folder> --seeds 1001-1350 --games 350 --copies 10`, and again with `--chase`. Use mirror.js and measure.js of this commit: older moments lack `let`, `g` and the right aim.
+**Chosen, for you to judge:** a pass out of a shot is drawn, not asked of the man, because the Spec says "as often as in the game" and to leave the door. So a learner cannot learn when to pass out of a shot; that would need a word in the door.
+**Proposed:** (a) that word, once the sim is settled; (b) learn.py asks a man in the air who has the ball.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

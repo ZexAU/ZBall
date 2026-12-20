@@ -26,7 +26,8 @@ def beyond(c, g0, g1):   # and the farthest a ball was from where the hands of t
     got = ((c.event == EV['caught']) | (c.event == EV['picked up']) | (c.event == EV['pass taken by the other side'])) & (g0 == g1) & (c.mode == K.HELD)
     if not got.any(): return 0.0
     m, w = c.met[got], c.owner[got]; b, y, p, feet = m[:, :2], m[:, 2], m[:, 3:5], m[:, 5]; tall, stand = c.tall[got].gather(1, w[:, None])[:, 0], c.stand[got].gather(1, w[:, None])[:, 0]; d = (b - p).norm(dim=-1); man = (p - c.p[got].gather(1, w[:, None, None].expand(-1, 1, 2))[:, 0]).norm(dim=-1)   # he is where he is said to have been, but for this step's run
-    low = torch.where(y - feet < 2.3, d - torch.where(c.event[got] == EV['picked up'], 0.75, 0.65), 9.0); arm = ((d ** 2 + (0.12 * tall) ** 2 + (y - feet - 0.82 * tall) ** 2).sqrt() - (stand - 0.82 * tall + 0.12)); high = torch.where(feet > 0, arm, 9.0); return max(torch.minimum(low, high).max().item(), (man - c.top * K.DT).max().item(), (feet - c.vert[got].gather(1, w[:, None])[:, 0].clamp(min=1.0)).max().item())
+    low = torch.where(y - feet < 2.3, d - torch.where(c.event[got] == EV['picked up'], 0.75, 0.65), 9.0); arm = ((d ** 2 + (0.12 * tall) ** 2 + (y - feet - 0.82 * tall) ** 2).sqrt() - (stand - 0.82 * tall + 0.12)); two = c.pair[got]; up = (two == w[:, None]).any(1) & (c.event[got] == EV['picked up']) if c.h['hands'].get('two') else feet < 0   # M150: who had the ball last, and his guard, have their hands up on their feet too
+    high = torch.where((feet > 0) | up, arm, 9.0); return max(torch.minimum(low, high).max().item(), (man - c.top * K.DT).max().item(), (feet - c.vert[got].gather(1, w[:, None])[:, 0].clamp(min=1.0)).max().item())
 
 def same(make, players, steps=1000):   # how many of the 256 games differ between two runs of one seed
     end = []
@@ -149,6 +150,39 @@ def m138(numbers):
         x, y = f(False), f(True); good, caught = ok(*x), not ok(*y); bad += (not good) + (not caught); print('   ' + ('ok   ' if good else 'WRONG'), name.format(*x), '| broken:', ', '.join(f'{v:.2f}' for v in y), '(as it should be)' if caught else '(THE CHECK MISSED IT)')
     return bad
 
+class Keeps(Court): CHANGES = False    # a shot begun is always let go
+class Grounded(Court):                 # who is up in the air keeps the ball, as before M150
+    def step(s, run, what, to, pace, jump=None): return super().step(run, torch.where(H.aloft(s, 0.0), 0, what), to, pace, jump)
+def turned(cls, numbers, n=20000):     # he shoots from 2.5 m, a man 1 m off him: how often he passes out of it, against what the tables say; how far from his own place the ball sets out; how often it is caught
+    c = stage(cls, n, numbers); c.p[:, 0] = torch.tensor([RING - 2.5, 0.0]); c.p[:, 5] = torch.tensor([RING - 3.5, 0.0]); c.p[:, 1] = torch.tensor([6.0, 2.0]); c.p[:, 2] = torch.tensor([7.0, -5.0]); c.ball = c.p[:, 0].clone(); f = c.facts(c.owner); kind = torch.zeros(n, dtype=torch.long); none = lambda x: torch.full((n,), x)
+    out = torch.zeros(n, dtype=torch.bool); got = out.clone(); far = 0.0; want = 0.0
+    for s in range(25):
+        run, what, to, pace = still(c); what[:, 0] = 2 * (s == 0); c.step(run, what, to, pace)
+        if s == 0: kind = c.kind.clone()
+        go = (c.event == EV['lets it go']) & ~out
+        if go.any(): far = max(far, (c.ball - c.p[:, 0])[go].norm(dim=-1).max().item())
+        out |= go; got |= out & (c.event == EV['caught'])
+    for i, k in enumerate(K.SHOTS):
+        t = c.t[k + 'Ends']; u = (torch.arange(2000) + 0.5) / 2000; want += (t.draw({q: v[:1].expand(2000) for q, v in f.items() if not q.startswith('_')}, u) == 1).float().mean().item() * (kind == i).float().mean().item()
+    return out.float().mean().item(), want, far, got.sum().item() / max(1, out.sum().item())
+def aloft(cls, numbers):               # up in the air with the ball in his hands he throws it to a man 5 m off: how often it gets there
+    c = stage(cls, 500, numbers); c.p[:, 1] = torch.tensor([5.0, -2.0]); c.since[:, 0] = 0.2; c.v0[:, 0] = c.leap[:, 0]; run, what, to, pace = still(c); what[:, 0] = 1; to[:, 0] = c.p[:, 1]; got = torch.zeros(500, dtype=torch.bool)
+    for s in range(12): c.step(run, what if s == 0 else what * 0, to, pace); got |= c.event == EV['caught']
+    return got.float().mean().item()
+
+def m150(numbers):
+    c = Court(1, numbers=numbers); bad = 0; print('M150')
+    if not c.high: print('   no height here: nothing to check'); return 0
+    import os, tempfile; q = json.load(open(c.file, encoding='utf8')); q.pop('high'); q['madeUp'] = False; file = os.path.join(tempfile.mkdtemp(), 'no-height.json'); json.dump(q, open(file, 'w')); said = {}
+    for high in (True, False):
+        C = type('C', (Court,), {'HEIGHT': high})
+        try: C(1, numbers=file); said[high] = 'taken'
+        except ValueError as e: said[high] = 'refused' if 'holds no height' in str(e) else str(e)
+    os.remove(file); ok = said == {True: 'refused', False: 'taken'}; bad += not ok; print('   ' + ('ok   ' if ok else 'WRONG'), f"numbers without height: {said[True]}; asked for flat on purpose (HEIGHT = False): {said[False]}")
+    if not c.changes: print('   the numbers do not say how often a shot is passed out of: no more to check'); return bad
+    good = lambda a, w, far, got: abs(a - w) < 0.015 and 0.05 < w and far < 0.5 and got > 0.8; x, y = turned(Court, numbers), turned(Keeps, numbers); ok, caught = good(*x), not good(*y); bad += (not ok) + (not caught); print('   ' + ('ok   ' if ok else 'WRONG'), f'a shot begun with a man on him: passed out of {x[0]:.1%}, the tables say {x[1]:.1%}; it sets out {x[2]:.2f} m from him at most; caught {x[3]:.0%} | broken: {y[0]:.1%}', '(as it should be)' if caught else '(THE CHECK MISSED IT)')
+    x, y = aloft(Court, numbers), aloft(Grounded, numbers); ok, caught = x > 0.95, y < 0.5; bad += (not ok) + (not caught); print('   ' + ('ok   ' if ok else 'WRONG'), f'up in the air he throws it to a man 5 m off: there {x:.0%} | broken: {y:.0%}', '(as it should be)' if caught else '(THE CHECK MISSED IT)'); return bad
+
 def draws(numbers, n=100000, seed=7):
     torch.manual_seed(seed); bad = 0; c = Court(1024, seed=seed, numbers=numbers); print('odds from', c.file, '(MADE UP)' if c.made_up else ''); Z = lambda x: math.sqrt(x)
     def compare(name, tally, p, what):
@@ -170,10 +204,11 @@ def draws(numbers, n=100000, seed=7):
     return bad
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--draws', action='store_true'); a.add_argument('--m135', action='store_true', help='only what M135 added'); a.add_argument('--m138', action='store_true', help='only what M138 added'); a.add_argument('--numbers'); a.add_argument('--seed', type=int, default=7); a.add_argument('--games', type=int, default=256); a.add_argument('--steps', type=int, default=1000); a = a.parse_args(); t0 = time.time(); fails = 0
+    a = argparse.ArgumentParser(); a.add_argument('--draws', action='store_true'); a.add_argument('--m135', action='store_true', help='only what M135 added'); a.add_argument('--m138', action='store_true', help='only what M138 added'); a.add_argument('--m150', action='store_true', help='only what M150 added'); a.add_argument('--numbers'); a.add_argument('--seed', type=int, default=7); a.add_argument('--games', type=int, default=256); a.add_argument('--steps', type=int, default=1000); a = a.parse_args(); t0 = time.time(); fails = 0
     if a.draws: fails = draws(a.numbers, seed=a.seed)
     elif a.m135: fails = m135(a.numbers)
     elif a.m138: fails = m138(a.numbers)
+    elif a.m150: fails = m150(a.numbers)
     else:
         def told(name, f, want): ok = all(f[k] <= LIMIT[k] for k in f); print(f'{name:34}', '  '.join(f'{k} {v:.4f}' if isinstance(v, float) else f'{k} {v}' for k, v in f.items()), ' ', 'ok' if ok else 'WRONG', '' if want is None else '(as it should be)' if not ok and f[want] > LIMIT[want] else '(THE CHECK MISSED IT)'); return ok if want is None else (not ok and f[want] > LIMIT[want])
         print(f'{a.games} games, {a.steps} steps. speed: m/s over the top speed; jump: m over his own jump; reach: m a ball was taken beyond the hands of him who took it; overlap: m; state: balls in a wrong state or with a wrong owner; points: not matched by a basket; seed: games that differ between two runs')
@@ -187,4 +222,5 @@ if __name__ == '__main__':
         w, k = pushed(); print(f'a man who stands with {k:.0f} others up against him is moved {w:.4f} m', 'ok' if w < 0.01 else 'WRONG'); fails += w >= 0.01
         fails += m135(a.numbers)
         fails += m138(a.numbers)
+        fails += m150(a.numbers)
     print('ALL OK' if not fails else f'{fails} WRONG', f'({time.time() - t0:.0f} s)'); sys.exit(1 if fails else 0)

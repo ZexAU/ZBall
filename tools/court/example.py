@@ -21,6 +21,7 @@
 #   passMid, throwin   (if there) as pass: used in its place; for throw-ins. Other tables are not read.
 #   (if there, M135; not in this file) pickup: dribbles on, has to pick it up (a second). jumpTime, layupTime, dunkTime: s from the start of a shot until the ball leaves the hand; layupEnd, dunkEnd: m before the ring he is then;
 #            jumpRim, layupRim, dunkRim: rimTime, by kind (with these the odds of a shot are looked up where and when the ball leaves the hand). missFall, outFall: s until a miss that has come down, a loose ball over a line, is on the floor
+#   (if there, M150; not in this file) jumpEnds, layupEnds, dunkEnds: shoots, passes, loses it: what becomes of a shot once begun; when, from how high and to whom he passes: "high", turn
 #   kind       jump, layup, dunk: which shot it becomes, from the place and the run alone
 #   jump, layup, dunk   in, blocked, missed
 #   rimTime    s from the release to the ring

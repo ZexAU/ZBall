@@ -40,6 +40,7 @@ const DEF = {
   dunkTime: { ...num('s', TIMES), axes: [ax('rimDist', 'm', [0, 2, 2.5, 3, 3.5, 5])], pool: [0], of: 'a dunk, the same way' },
   layupEnd: { ...num('m', ENDS), axes: [ax('rimDist', 'm', [0, 1.5, 2, 2.5, 3, 5])], pool: [0], of: 'a layup: how far before the rim he is when the ball leaves his hand, along the line from where the gather started to the rim; under 0: past it' },
   dunkEnd: { ...num('m', ENDS), axes: [ax('rimDist', 'm', [0, 2, 2.5, 3, 3.5, 5])], pool: [0], of: 'a dunk, the same way' },
+  ...Object.fromEntries(['jump', 'layup', 'dunk'].map(k => [k + 'Ends', { outcomes: ['shoots', 'passes', 'loses it'], axes: [ax('rimDist', 'm', [0, 1.5, 3, 5, 6.75, 8.5, 20]), ax('defDist', 'm', [0, 0.75, 1.25, 2, 3, 8])], pool: [0, 1], of: 'M150: what became of a ' + (k === 'jump' ? 'jump shot' : k) + ' once begun, by where everybody was at its start: it left his hand as a shot; he passed out of it (M130); it was poked away as he began' }])),
   missFall: { ...num('s', FALLS), axes: [], pool: [], of: MISS + 'from when it has come down to 2.6 m until it would be on the floor (from its height and speed there, so also of those that are caught first)' },
   outFall: { ...num('s', FALLS), axes: [], pool: [], of: 'a loose ball as it crosses a line: until it would be on the floor (the same way). The game whistles it there, not at the line' },
   rimTime: { ...num('s', [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.5]), axes: [ax('rimDist', 'm', DIST)], pool: [0], of: 'from the release to the basket, or to the first touch of rim or board; every kind of shot, blocked ones left out' },
@@ -97,6 +98,14 @@ const seatName = s => { s = s.toLowerCase(); const m = /^(red|blue) (\d)$/.exec(
 const NAME = '((?:red|blue) \\d|defender 2|the defender|defender|the teammate|your teammate|teammate|you)';
 const reCaught = new RegExp('^free -> held \\(' + NAME + ' (caught|took) it', 'i');
 
+// where a pass was aimed (M150): on the line the ball really left along, as far from the passer as the log says the two meet. Not "the way he was running": since M146 a receiver mostly
+// turns to meet the ball, and read that way the point was off by more than a metre in a fifth of all passes. Read from 0.045 s on: in the
+// step of the release the ball is still put into his hands. Where it was had at once there is no line, and the old way is kept.
+function aimed(e, from, R, ball) {
+  if (e.meet) { const a = ball(e.t + 0.045), b = ball(e.t + (e.meet.T > 0.2 ? 0.145 : 0.085)), l = Math.hypot(b.x - a.x, b.z - a.z);
+    if (l > (e.meet.T > 0.2 ? 1 : 0.4) && l < 2) { const ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, hx = a.x - from.x, hz = a.z - from.z, k = hx * ux + hz * uz, q = k * k - hx * hx - hz * hz + e.meet.d * e.meet.d; if (q > 0) { const u = Math.sqrt(q) - k; if (u > 0) return { x: a.x + ux * u, z: a.z + uz * u }; } } }
+  const v = Math.hypot(R.vx, R.vz), mv = e.meet && v > 0.1 ? e.meet.move / v : 0; return { x: R.x + R.vx * mv, z: R.z + R.vz * mv };
+}
 // the log, read into events: who has it, when it left whom, and how (also read by tools/court/mirror.js, M137). h: the caller's own ways to count and to look a man up
 function events(K, logTxt, { q, bad, row, ball, all, gap }) {
   const n = K.n;
@@ -111,7 +120,8 @@ function events(K, logTxt, { q, bad, row, ball, all, gap }) {
         EV.push(e); }
       else bad('HANDLE line not read');
     } else if (tag === 'PASS') {
-      if ((x = /the (pass|throw-in)(?: \(\w+\))? is for (\w+)$/.exec(s))) aimFor = { t, to: K.seats.indexOf(x[2]), thr: x[1] === 'throw-in' };
+      if ((x = /^\w+ pass from ([\d.]+) m high: ([\d.]+) m\/s/.exec(s))) { const f = EV[EV.length - 1]; if (f && f.t === t && / pass$/.test(f.why || '')) { f.y = +x[1]; f.v = +x[2]; } }   // from how high and how fast it left (M150)
+      if ((x = /the (pass|throw-in)(?: \([\w ]+\))? is for (\w+)$/.exec(s))) aimFor = { t, to: K.seats.indexOf(x[2]), thr: x[1] === 'throw-in' };
       else if ((x = /they move ([\d.]+) m during the ([\d.]+) s flight, meeting point ([\d.]+) m away/.exec(s))) meet = { t, move: +x[1], T: +x[2], d: +x[3] };
       else if (/^(Chest|Bounce) pass first hit the floor/.test(s)) EV.push({ t, k: 'floor' });
     } else if (tag === 'FINISH') {
@@ -166,7 +176,7 @@ function game(trackTxt, logTxt) {
     if (e.k === 'touched') { if (dead) q('time from ' + dead.how + ' to the first touch inside (s)', e.s); return; }
     if (e.k === 'free' && /pass$/.test(e.why)) {
       if (e.by < 0 || !e.aim || e.aim.to < 0) { left('pass: no receiver named'); return; }
-      const A = all(e.t), from = A[e.by], R = A[e.aim.to], v = hyp(R.vx, R.vz), mv = e.meet ? e.meet.move : 0, to = { x: R.x + (v > 0.1 ? R.vx / v * mv : 0), z: R.z + (v > 0.1 ? R.vz / v * mv : 0) }, d = e.meet ? e.meet.d : gap(from, to);
+      const A = all(e.t), from = A[e.by], R = A[e.aim.to], to = aimed(e, from, R, ball), d = e.meet ? e.meet.d : gap(from, to);
       const L = gap(from, to) || 1e-6; let lane = 1e9, near = 1e9, mid = 8; for (let j = 0; j < 10; j++) if (side[j] !== side[e.by]) { const g = segd(A[j], from, to), u = ((A[j].x - from.x) * (to.x - from.x) + (A[j].z - from.z) * (to.z - from.z)) / L; lane = Math.min(lane, g); if (u >= 0.35 && u <= L - 1) mid = Math.min(mid, g); near = Math.min(near, gap(A[j], R)); }
       const s = settled(i); if (!s) { left('pass: the game ended'); return; }
       const fl = next(i, f => f.k === 'floor'), floor = fl && fl.t <= s.t && e.why === 'chest pass' ? fl : null, air = s.k === 'held' && (e.why === 'chest pass' ? !floor : /caught|took|steal/.test(s.why)), o = s.k !== 'held' ? 3 : !air ? 2 : side[s.who] === side[e.by] ? 0 : 1;
@@ -179,18 +189,19 @@ function game(trackTxt, logTxt) {
     if (e.k === 'gather') { if (e.by < 0) return; const A = all(e.t), g = guard(A, e.by), f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'dead' || x.k === 'out');
       if (beyond(A[e.by], e.by)) { left('shot from behind the board (M111)'); e.skip = 1; return; }
       const shot = f && f.k === 'free' && f.why === 'shot', r = shot ? next(EV.indexOf(f), x => x.k === 'result' || (x.k === 'free' && x.why === 'shot')) : null, o = r && r.k === 'result' ? r.r : 2;
-      if (!shot) left(e.kind + ': no shot came of the gather'); else { const B = all(f.t), h = guard(B, e.by); add(e.kind, [gap(B[e.by], { x: rimX(e.by), z: 0 }), h.d, h.front], o); } add('kind', [e.d, toRim(A, e.by), g.d], e.kind === 'layup' ? 1 : 2);
+      if (!shot) left(e.kind + ': no shot came of the gather'); else { f.came = e.kind; const B = all(f.t), h = guard(B, e.by); add(e.kind, [gap(B[e.by], { x: rimX(e.by), z: 0 }), h.d, h.front], o); } add('kind', [e.d, toRim(A, e.by), g.d], e.kind === 'layup' ? 1 : 2);
       q(e.kind + ': distance when the gather starts (m)', e.d); q(e.kind + ': speed when the gather starts (m/s)', e.v); q(e.kind + ': running in before it (s)', e.run / 1000); if (shot) q(e.kind + ': gather to release (s)', f.t - e.t);
       const tk = next(i, x => x.k === 'takeoff' || x.k === 'gather'); if (tk && tk.k === 'takeoff') { q(e.kind + ': take-off distance (m)', tk.d); q(e.kind + ': take-off speed (m/s)', tk.v); } return; }
+    if (e.k === 'start' && e.by >= 0) { const A = all(e.t), f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'start' || x.k === 'dead' || x.k === 'out'); if (beyond(A[e.by], e.by) || !f || f.k === 'gather' || f.k === 'start') return; const k = f.why === 'shot' && f.finish ? f.finish.kind : 'jump'; add('kind', [gap(A[e.by], { x: rimX(e.by), z: 0 }), toRim(A, e.by), guard(A, e.by).d], ['jump', 'layup', 'dunk'].indexOf(k)); return; }   // M150: of all begun, let go or not
     if (e.k === 'free' && e.why === 'shot') {
       out.shots++; if (e.by < 0) { left('shot: no shooter'); return; }
       const A = all(e.t), p = A[e.by], rim = { x: rimX(e.by), z: 0 }, d = gap(p, rim), r = next(i, x => x.k === 'result' || (x.k === 'free' && x.why === 'shot'));
       if (!r || r.k !== 'result') { left('shot: no result in the log'); return; } if (r.odd) left('shot caught near the rim, not counted by the game: here a miss');
-      if (beyond(p, e.by)) { if (!e.finish) left('shot from behind the board (M111)'); return; }
-      if (!e.finish) { const g = guard(A, e.by), ang = Math.abs(Math.atan2(p.z, Math.abs(p.x - rim.x))) * 180 / Math.PI; add('jump', [d, (p.x - rim.x) * Math.sign(rim.x) > 0 ? 90 : ang, g.d, g.front], r.r);
-        let st = null; for (let j = i - 1; j >= 0 && e.t - EV[j].t < 2; j--) if (EV[j].k === 'start') { st = EV[j]; break; } if (st) { const B = all(st.t); q('jump shot: start to release (s)', e.t - st.t); add('kind', [gap(B[e.by], rim), toRim(B, e.by), guard(B, e.by).d], 0); } else { add('kind', [d, toRim(A, e.by), g.d], 0); } }
-      const off = next(i, x => (x.k === 'touch' && x.t >= e.t) || x === r), tr = r.r === 0 ? r.t : off && off.k === 'touch' ? off.t : null; if (r.r !== 1 && tr !== null) { add('rimTime', [d], outBin('rimTime', tr - e.t)); const k = e.finish ? e.finish.kind + 'Rim' : 'jumpRim'; add(k, [d], outBin(k, tr - e.t)); }
-      if (r.r === 0) { q('a shot that goes in: release to basket (s), from ' + (e.finish ? 'a layup or dunk' : d < 4.5 ? 'under 4.5 m' : d < 7.5 ? '4.5 to 7.5 m' : '7.5 m or more'), r.t - e.t); return; }
+      const fin = e.finish ? e.finish.kind : e.came; if (beyond(p, e.by)) { if (!fin) left('shot from behind the board (M111)'); return; }
+      if (!fin) { const g = guard(A, e.by), ang = Math.abs(Math.atan2(p.z, Math.abs(p.x - rim.x))) * 180 / Math.PI; add('jump', [d, (p.x - rim.x) * Math.sign(rim.x) > 0 ? 90 : ang, g.d, g.front], r.r);
+        let st = null; for (let j = i - 1; j >= 0 && e.t - EV[j].t < 2; j--) if (EV[j].k === 'start') { st = EV[j]; break; } if (st) { const B = all(st.t); q('jump shot: start to release (s)', e.t - st.t); } else { add('kind', [d, toRim(A, e.by), g.d], 0); } }
+      const off = next(i, x => (x.k === 'touch' && x.t >= e.t) || x === r), tr = r.r === 0 ? r.t : off && off.k === 'touch' ? off.t : null; if (r.r !== 1 && tr !== null) { add('rimTime', [d], outBin('rimTime', tr - e.t)); const k = (fin || 'jump') + 'Rim'; add(k, [d], outBin(k, tr - e.t)); }
+      if (r.r === 0) { q('a shot that goes in: release to basket (s), from ' + (fin ? 'a layup or dunk' : d < 4.5 ? 'under 4.5 m' : d < 7.5 ? '4.5 to 7.5 m' : '7.5 m or more'), r.t - e.t); return; }
       const s = settled(i); if (!s || s.k === 'free') { left('miss: nobody had it before the next thing'); return; }
       const o = s.k !== 'held' ? 2 : side[s.who] === side[e.by] ? 0 : 1;
       if (r.r === 1) { add('blockSide', [d], o); taking(i, s, e.t + 0.2); q('blocked shot: release until somebody has it (s)', s.t - e.t); return; }
@@ -247,7 +258,9 @@ function fine(trackTxt, logTxt, { add, hist, way, high }) {
   const { EV, next, settled } = events(K, logTxt, { q() {}, bad() {}, row, ball, all, gap }), fall = (y, vy) => { const h = Math.max(0, y - BALL_R); return (vy + Math.sqrt(vy * vy + 2 * G0 * h)) / G0; };
   high(HIGH.collect({ K, EV, next, settled, all, ball, gap, logTxt, RIM }));   // M138
   EV.forEach((e, i) => {
-    if (e.k === 'gather' || e.k === 'start') { const f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'start' || x.k === 'dead' || x.k === 'out'); if (e.by < 0 || !f || f.k !== 'free' || f.why !== 'shot') return;
+    if (e.k === 'gather' || e.k === 'start') { const f = next(i, x => x.k === 'free' || x.k === 'gather' || x.k === 'start' || x.k === 'dead' || x.k === 'out'); if (e.by < 0 || !f || f.k !== 'free') return;
+      const way_ = f.why === 'shot' ? 0 : / pass$/.test(f.why) ? 1 : f.why.startsWith('knocked loose') ? 2 : -1; if (way_ < 0) return;
+      { const A = all(e.t), p = A[e.by], r = { x: rimX(e.by), z: 0 }; if (p.x * Math.sign(r.x) <= BOARD) add((e.k === 'start' ? (f.finish && !way_ ? f.finish.kind : 'jump') : e.kind) + 'Ends', [gap(p, r), Math.min(...A.filter((_, j) => (j < 5) !== (e.by < 5)).map(a => gap(a, p)))], way_); } if (way_) return;
       const rim = { x: rimX(e.by), z: 0 }, a = all(e.t)[e.by], b = all(f.t)[e.by], kind = e.k === 'start' ? 'jump' : e.kind, d = gap(a, rim), T = f.t - e.t; if (a.x * Math.sign(rim.x) > BOARD) return; add(kind + 'Time', [d], outBin(kind + 'Time', T)); if (kind === 'jump') return;
       const ux = (rim.x - a.x) / d, uz = -a.z / d, dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz; add(kind + 'End', [d], outBin(kind + 'End', d - dx * ux - dz * uz)); if (L > 1) way(kind, Array.from({ length: 11 }, (_, u) => { const p = all(e.t + T * u / 10)[e.by]; return Math.round(((p.x - a.x) * dx + (p.z - a.z) * dz) / L * 1000) / 1000; })); return; }
     if (e.k === 'free' && e.why === 'shot' && e.by >= 0) {   // a miss: down to a raised hand at t1, as game() has it
@@ -383,6 +396,6 @@ async function main() {
   const O = arg('--out', path.join(__dirname, 'numbers.json')); fs.writeFileSync(O, txt); console.log(`\n${O}: ${(txt.length / 1024).toFixed(0)} KB, ${tables.length} tables, sha256 ${require('crypto').createHash('sha256').update(txt).digest('hex').slice(0, 16)}`);
   for (const t of tables) console.log(`  ${t.name}: ${t.n.length} cells, ${t.pooled.filter(x => x).length} pooled (${t.n.filter(x => !x).length} never seen), ${t.n.reduce((a, b) => a + b, 0)} cases`);
 }
-if (require.main !== module && WT.workerData !== 'court') module.exports = { events, track, full, SEATS, readZ, files, RIM, BOARD, HAND };
+if (require.main !== module && WT.workerData !== 'court') module.exports = { aimed, events, track, full, SEATS, readZ, files, RIM, BOARD, HAND };
 else if (WT.isMainThread) main().catch(e => { console.error(e); process.exit(1); });
 else if (WT.workerData === 'court') WT.parentPort.on('message', ([i, t, l]) => { const g = game(readZ(t), readZ(l)); WT.parentPort.postMessage([i, g]); });

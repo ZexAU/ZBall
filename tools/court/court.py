@@ -16,12 +16,14 @@
 # the ball in both hands, stops, and may only pass or shoot (stuck; in see() his "has the ball" is 2 and not 1); CATCH a throw may go as slowly as the game's bounce passes do (asked for under pace), and a good one is taken by whichever team-mate it comes to; LINES out is where the game whistles it.
 # M138, height.py: HEIGHT men jump, the ball flies, and hands decide a throw, a miss, a loose ball, a contest and a block; False: the flat court of before, for the comparison. Still off tables: which shot (kind), how long it takes and where it ends, a poke at a dribble
 # and the bounce that gets away, whether a shot nobody blocked goes in, what becomes of a dunk near a hand, the waits before a throw-in. men: (10, 3) or (games, 10, 3), each man's height, standing reach and jump in metres (a fourth: his top speed); without it ten alike.
+# M150: CHANGES a shot begun need not be let go: as often as in the games, and from where, he passes out of it (then, and from the height, as a real one did; to the man a real one would pick: pass_out()), or it is poked away as he begins. Nobody is
+# asked: the door is as it was. Numbers that hold no height are refused, unless HEIGHT is False (or they are the made-up ones).
 #   c = Court(4096, device='cuda', seed=1)                         c.reset() starts every game again
 #   eyes = c.see()                                                 a dict of tensors, below; c.flat(eyes) makes one row of numbers a man
 #   points, done = c.step(run, what, to, pace, jump)               points (B, 2): home's and away's in this step; done (B): the game ended, a new one has begun
 #     run  (B, 10, 2) m/s, the way he wants to run    what (B, 10) 0 go on, 1 let the ball go, 2 shoot (only the man with the ball is asked)
 #     to   (B, 10, 2) m, where he throws it           pace (B, 10) m/s
-#     jump (B, 10) 0 no, 1 he leaves the floor now (0.4: when 0.4 of this step is left). May be left out: nobody jumps. The man with the ball cannot, and who is in the air can do nothing until he is down
+#     jump (B, 10) 0 no, 1 he leaves the floor now (0.4: when 0.4 of this step is left). May be left out: nobody jumps. The man with the ball cannot, and who is in the air can do nothing until he is down, but throw the ball if he has it (M150)
 import json, math, os, torch
 import height as H
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,6 +55,7 @@ NEEDS = {'pass': (['caught', 'stolen', 'loose', 'out'], {**MAN, **OF_PASS}), 'ki
 EXTRA = {k: NEEDS['pass'] for k in ('passMid', 'throwin')}
 SHOTS = ('jump', 'layup', 'dunk')
 EXTRA.update({'pickup': (['dribbles on', 'has to pick it up'], MAN), **{k + 'Time': (None, MAN) for k in SHOTS}, 'layupEnd': (None, MAN), 'dunkEnd': (None, MAN), 'jumpRim': (None, MAN), 'layupRim': (None, MAN), 'dunkRim': (None, MAN), 'missFall': (None, {}), 'outFall': (None, {})})   # M135
+EXTRA.update({k + 'Ends': (['shoots', 'passes', 'loses it'], MAN) for k in SHOTS})   # M150
 
 
 class Table:
@@ -107,6 +110,7 @@ size = lambda a: (a * a).sum(-1).clamp(min=1e-12).sqrt()
 class Court:
     LEGS = SHOT_TIME = GETS_AWAY = CATCH = LINES = True               # M135: what each is stands at the top
     HEIGHT = True                                                     # M138
+    CHANGES = True                                                    # M150
     LOOSE_ = LOOSE
     def __init__(s, games, device='cpu', seed=0, numbers=None, game_seconds=GAME, starts=True, men=None):
         s.B, s.dev, s.game_seconds = games, torch.device(device), game_seconds
@@ -130,6 +134,10 @@ class Court:
         s.shot_time = s.SHOT_TIME and all(k in s.t for k in ('jumpTime', 'layupTime', 'dunkTime', 'layupEnd', 'dunkEnd', 'jumpRim', 'layupRim', 'dunkRim')); s.gets_away = s.GETS_AWAY and 'pickup' in s.t; s.lines_real = s.LINES and 'missFall' in s.t and 'outFall' in s.t
         if s.shot_time: s.way = T([[i / 10 for i in range(11)], n['way']['layup'], n['way']['dunk']])                                                # how much of his way he has done, by tenths of the time
         s.high = s.HEIGHT and 'high' in n and s.shot_time and s.lines_real
+        lacks = ['"high"'] * ('high' not in n) + [k for k in ('jumpTime', 'layupTime', 'dunkTime', 'layupEnd', 'dunkEnd', 'jumpRim', 'layupRim', 'dunkRim', 'missFall', 'outFall') if k not in s.t]
+        if s.HEIGHT and lacks and not s.made_up:   # M150: it used to play flat without a word
+            raise ValueError(f'{s.file} holds no height (it lacks {", ".join(lacks)}): men would not jump and the ball would not fly. measure.js --out leaves it out: use  node tools/court/measure.js <games> --into <a copy of numbers.json>.  For the flat court on purpose: Court.HEIGHT = False')
+        s.changes = s.CHANGES and s.high and 'turn' in n['high'] and all(k + 'Ends' in s.t for k in SHOTS)
         if s.high: H.setup(s, n['high'], men)
         elif men is not None: raise ValueError('men who differ need HEIGHT, and numbers that hold it')
         s._starts(n.get('starts') or [] if starts else [])
@@ -209,9 +217,11 @@ class Court:
         sg = s.sgn.view(1, 10, 1); run = run * sg
         held0 = s.mode == HELD; f = s.facts(s.owner); w = s.at(what, s.owner); hs = s.side[f['_team']].unsqueeze(-1)
         if s.high:
-            up = H.aloft(s, 0.0); w = torch.where(s.at(up, s.owner), 0, w); still = hot(s.man.clamp(min=0), 10) & ((s.mode == DEAD) | (s.mode == THROW) | s.begun).unsqueeze(1) | hot(s.owner.clamp(min=0), 10) & held0.unsqueeze(1)
+            up = H.aloft(s, 0.0); w = torch.where(s.at(up, s.owner) & (w != 1), 0, w);   # up in the air he can still throw it (M150: 1 in 100 real passes), and nothing else
+            still = hot(s.man.clamp(min=0), 10) & ((s.mode == DEAD) | (s.mode == THROW) | s.begun).unsqueeze(1) | hot(s.owner.clamp(min=0), 10) & held0.unsqueeze(1)
             if jump is not None: H.jump(s, jump, still, DT)
             s.was = s.p
+        if s.high: H.pair(s, held0, s.owner, f['_opp'])
         s._pass((held0 | (s.mode == THROW)) & (w == 1), f, s.at(to, s.owner) * hs, s.at(pace, s.owner))
         s._shoot(held0 & (w == 2), f)
         s._bodies(run)
@@ -236,7 +246,7 @@ class Court:
         thief = s.opps[i][s.row, j]; foot = foot[s.row, j]
         rp = torch.where(there.unsqueeze(-1), mp[s.row, k], to); cat = size(op - rp.unsqueeze(1)).min(1).values
         if s.high:   # who has it is for the hands to say (height.py): it is only let go, towards the point
-            s._set(m, fromthrow=s.mode == THROW, by=s.owner, stuck=False, air=-1.0); s._say(m, 'lets it go'); s._set(m, mode=PASS, owner=-1, last=team, man=torch.where(there, r, torch.full_like(r, -1)), aim=to, came=p, ball=p, bv=way * pace.unsqueeze(-1), age=0); H.throw(s, m, way, d, pace); return
+            s._set(m, fromthrow=s.mode == THROW, by=s.owner, stuck=False, air=-1.0); s._say(m, 'lets it go'); s._set(m, mode=PASS, owner=-1, last=team, man=torch.where(there, r, torch.full_like(r, -1)), aim=to, came=p, ball=p, bv=way * pace.unsqueeze(-1), age=0); H.throw(s, m, way, d, pace, up=s.at(H.feet(s), s.by)); return
         F = {**f, 'passDist': d, 'laneOpp': lane, 'midOpp': clear.clamp(max=8), 'catcherOpp': cat, 'pace': pace, 'passTime': t}; u, thrown = s.rand(), s.mode == THROW
         o = s.t.get('passMid', s.t['pass']).draw(F, u, m & ~thrown if 'throwin' in s.t else m)   # 0 caught, 1 stolen, 2 loose, 3 out
         if 'throwin' in s.t: o = torch.where(thrown, s.t['throwin'].draw(F, u, m & thrown), o)
@@ -252,13 +262,23 @@ class Court:
         for i, name in enumerate(SHOTS): t = torch.where(kind == i, T[name + 'Time'].draw(f, w[:, 0], m & (kind == i)), t)
         end = torch.where(kind == 2, T['dunkEnd'].draw(f, w[:, 1], m & (kind == 2)), T['layupEnd'].draw(f, w[:, 1], m & (kind == 1))); d = f['rimDist'].unsqueeze(-1)   # so far before the ring, on his line to it
         ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1); spot = ring + (f['_p'] - ring) / d * end.unsqueeze(-1)
+        if s.changes:   # what will become of it: let go, passed out of, or poked away at once
+            o, e, j = torch.zeros_like(kind), s.rand(), s.rand()
+            for i, name in enumerate(SHOTS): o = torch.where(kind == i, T[name + 'Ends'].draw(f, e, m & (kind == i)), o)
+            q = H.turns(s, kind, j); turns = m & (o == 1); lost = m & (o == 2); s._set(m, turn=torch.where(turns, q[:, 0], torch.full_like(t, 99.0)), turn_y=q[:, 1]); t = torch.where(turns, torch.maximum(t, q[:, 0] + DT), t)
         s._set(m, mode=SHOTUP, begun=True, stuck=False, man=s.owner, by=s.owner, owner=-1, last=f['_team'], age=0, came=f['_p'], aim=spot, timer=t, timer2=0.0, long=t, good=False, worth=torch.where((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE), 3, 2))
-        if s.high: s.owner = torch.where(m, s.man, s.owner); H.shot_begins(s, m, kind, t); s.owner = torch.where(m, -1, s.owner)
+        if s.high: s.owner = torch.where(m, s.man, s.owner); H.shot_begins(s, m, kind, s.long); s.owner = torch.where(m, -1, s.owner)
+        if s.changes and lost.any(): s._say(lost, 'lost on the dribble'); s._loosen(lost, 1 - f['_team'], s.rand()); s._set(lost, begun=False); H.poked(s, lost, s.man, f['_opp'], s.rand())
+
+    def _out_of(s, m):   # M150: in the games m he throws it out of the shot he is in
+        if not m.any(): return
+        to, man, pace = H.pass_out(s); p = s.at(s.p, s.man); way = to - p; d = size(way); way = way / d.unsqueeze(-1); s._say(m, 'lets it go')
+        s._set(m, mode=PASS, owner=-1, begun=False, fromthrow=False, last=s.team[s.man.clamp(min=0)], by=s.man, aim=to, came=p, ball=p, bv=way * pace, timer=0.0, age=0, worth=0); H.throw(s, m, way, d, torch.full_like(d, pace), s.turn_y); s._set(m, man=man)
 
     def _release(s, m, f, u, late):   # the ball leaves his hands: what becomes of it, from where everybody is now. late: s since it left (the step it left in is not over yet), 0 or less
         T, kind = s.t, s.kind; n = torch.zeros_like(kind); x, z = f['_x'], f['_z']
         if s.high:
-            fly, sd = H.arc(s, kind, f['rimDist']), s.side[f['_team']]; ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1)
+            H.pair(s, m, s.man, f['_opp']); fly, sd = H.arc(s, kind, f['rimDist']), s.side[f['_team']]; ring = torch.stack([RING * sd, torch.zeros_like(sd)], -1)
             s._set(m, owner=-1, last=f['_team'], age=0, came=torch.where((kind > 0).unsqueeze(-1), s.came, f['_p']), ball=f['_p'], begun=False, stuck=False, air=-1.0); bl, good = H.let_go(s, m, f, u[:, [0, 2]], fly, late, DT); s._say(bl, 'blocked'); go = m & ~bl
             s._set(go, mode=SHOTUP, aim=ring, good=good, worth=torch.where((f['rimDist'] >= THREE) | (z.abs() >= THREE_SIDE), 3, 2), timer=fly + late, bv=(ring - f['_p']) / fly.clamp(min=DT).unsqueeze(-1)); return
         for i, name in enumerate(SHOTS): n = torch.where(kind == i, T[name].draw(f, u[:, 0], m & (kind == i)), n)   # 0 in, 1 blocked, 2 missed
@@ -342,7 +362,9 @@ class Court:
         # a shot on its way, and a miss coming down
         hand = is_(SHOTUP) & s.begun; up = (is_(SHOTUP) | is_(MISSED) & (not s.high)) & ~hand; s._set(up, timer=s.timer - DT, ball=s.ball + s.bv * torch.minimum(s.timer, torch.full_like(s.timer, DT)).clamp(min=0).unsqueeze(-1))
         if s.shot_time:
-            s._set(hand, timer=s.timer - DT, ball=s.at(s.p, s.man), bv=s.at(s.v, s.man)); off_ = hand & (s.timer <= 1e-4); s._release(off_, s.facts(s.man), s.rand(7), s.timer); up = up | (off_ & (s.mode == SHOTUP))
+            s._set(hand, timer=s.timer - DT, ball=s.at(s.p, s.man), bv=s.at(s.v, s.man))
+            if s.changes: s._set(hand, turn=s.turn - DT); out = hand & (s.turn <= 1e-4); s._out_of(out); hand = hand & ~out; up = up & ~out
+            off_ = hand & (s.timer <= 1e-4); s._release(off_, s.facts(s.man), s.rand(7), s.timer); up = up | (off_ & (s.mode == SHOTUP))
         end = up & (s.timer <= 1e-4); goal = end & is_(SHOTUP) & s.good; miss = end & is_(SHOTUP) & ~s.good; down = end & is_(MISSED)
         rest = s.timer; s._set(miss, mode=MISSED, ball=s.aim, came=s.aim, timer=s.timer2, rim=True, age=0, bv=(s.off - s.aim) / s.timer2.clamp(min=DT).unsqueeze(-1)); s._say(miss, 'missed')
         s._set(down, mode=LOOSE, ball=s.off, bv=s.bv * 0.3, age=0, air=s.t['missFall'].draw({}, s.rand(), down) if s.lines_real else -1.0)
