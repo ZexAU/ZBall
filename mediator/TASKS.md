@@ -628,9 +628,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M149: The ball comes up the floor: more room is worth something only where somebody could take it away
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
 Owner: agent
-Result: -
+Result: done | In 5v5 the man with the ball now brings it up the floor: long rings of passes in their own half went from 61% to 5% of the possessions that start there, in two games.
 Area: src/bot.js, src/five.js
 CJ: -
 Roadmap: line 2, fix what learning reveals.
@@ -647,7 +647,26 @@ Pass lines, before the push: 1. Off: regression "same as baseline"; `npm run che
 Pass lines, after the push (Mediator): 3. The same on ten games of other seeds; over half way within 5 s (middle case). 4. Points a possession, turnovers, possessions a game, passes in the other half: told, not gated. CJ's drive-and-kick still there (`pass-fate.js`). 5. 5 s and shot clock violations not up.
 Reading rule: single games run from 48 to 72% (20 of the night); 20% is where the same games stood with the old defence. Stop condition: if (a) and (b) together leave it over 35%, push what there is, say what the passes that are left are for, and stop: no weight turned by hand.
 Expected in CJ's game: Watch 5v5: after a basket somebody brings it up, and the ring of passes at the back is gone. Longer runs with the ball, fewer passes.
-Results (Agent): -
+Results (Agent): 20 Dec 2026. Commit 3760982: src/bot.js (`passClear`, `passActs`, `passOptions`), src/tuning.js, src/panel.js, src/bugroots.js (generated), CLAUDE.md, docs/headless-sim.md, docs/STATE.md. Outside the Area: tuning.js and panel.js (the switch), bugroots.js (new names). src/five.js needed no change.
+- **What was built, (a) only.** For each man: how far he is short of being left alone until he has acted. For every one of the five opponents: the ground he could cover toward him in that time, from the way he is running and at his own top speed (`botCover`), to within 1.2 m (the distance this score already calls tight), against how far off he is; the worst counts, 0 when nobody can get there. The receiver's time: the passer's wait, the ball's flight as `fivePassRead` flew it, or his own reaction and decision if that is longer (M145). `share` is the difference of the two, on the old scale (0.5 at 2 m). It read only the receiver's own guard before; now any of the five, as the handler's side already did.
+- **One reading to judge: the handler's time.** The Spec's time is "before the man has caught and acted". The handler has the ball, so his is his decision time alone (0.2 s and his IQ's lag). With the receiver's time used for both men, the same two games: 27%; what was left was passes back (102 of 278 went over 3 m back with nobody tight on the handler), a guard 1.3 to 2.9 m off counted as taking his room. The choice was made on the fact, but I had seen both numbers when I made it.
+- **(b) is not in.** (a) met line 2. Tried on both readings, in `attack`'s own points: 29% (27 without) and 9% (5 without), no gain. The reason: `attack` gives the clock no worth above 16 s, and below it 0.028 points a second, so going 8 m back costs under 0.06.
+- **Line 1.** `node tools/regression.js`, switch off: browser and headless "same as baseline"; on: the same, so there is nothing to re-record (the script has no 5v5 in it). Off against the code before, 5v5 seeds 1 and 5: both logs the same line for line but the settings line. `npm run check`: passes. Chromium here is the workspace's own (`CHROMIUM_PATH`), not the version playwright asks for.
+- **Line 2.** `stall-find.js --sizes 5 --builds average --seeds N-N --track-fine 0 ...`, seeds 1 and 5, then `backcourt-passes.py D 1-99`:
+
+| | Before (and off) | (a), one time for both | (a) as pushed |
+|---|---|---|---|
+| Four or more own-half passes (20% or fewer) | 61% | 27% | **5%** |
+| Own-half passes with nobody within 4 m (under 10%) | 42% | 5% | **9%** |
+| Over half way, middle / 90th | 9.0 / 16.4 s | 6.1 / 9.0 s | 3.6 / 7.6 s |
+| Passes a possession, own half / the rest | 5.02 / 1.86 | 2.35 / 2.45 | 1.12 / 2.18 |
+| Points a possession | 0.833 | 0.926 | 0.823 |
+| Possessions that begin in the own half | 97 | 106 | 131 |
+
+- What the own-half passes left are for: of 146, at least 91 with a man within 1.2 m of the handler, 22 more than 3 m ahead to a better shot.
+- **To watch:** passes lost, from stall-find's own lines: 13 of 712 (1.8%) before, 15 of 382 (3.9%) now; about the same number lost, half as many thrown. The safe passes at the back are gone from the count, but two games cannot say whether that is all. 9% is close to its line of 10%.
+- **Not done:** lines 3 to 5 (yours), `pass-fate.js` and 5 s or shot clock violations not counted; not watched in motion, not played; the claude.ai play link not republished.
+- Proposed follow-up, not built: `attack` loses 0.3 after 2.5 s (`attackStuck`) also while he is bringing the ball up and getting nearer, where he is not stuck. It then scores under a pass's bare 0.75.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
