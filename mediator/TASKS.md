@@ -388,33 +388,40 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
 Taken over: 20 Dec 2026, 11:50
+Handed over: 20 Dec 2026, 15:43
 
-**`docs/STATE.md` "Now" is out of date** (the Agents': most of its "waits for review" lines are Done). Believe the Status lines here and the archive.
+`docs/STATE.md` "Now" is out of date (the Agents'): believe the Status lines here and the archive.
 
-**Done since (20 Dec, 14:00, the Mediator chat after it):** the night read (below), M147 Done, M149 and M150 written, the ideas branch and the briefing doc's inbox looked at (both empty).
-**Ready for CJ to start:** M149 (bots bring the ball up) and M148 (the calm setting); they share no file. **Waiting:** M150, M122, M102 and M111 on M149; M123 (he wanted to talk it through first).
-**The next night** comes after M149 is checked, with M147's strides in it (M148 takes the block out).
+**In the middle of:**
+- **The next night of games is cleared** (trial 15:57 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147 and M149 for the first time. M102, if it lands before, holds itself out (`NIGHT_OFF`). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
+- **Expected, written before it runs** (8 at once, about 3,000 games; games at explore 0): four or more own-half passes in 10% or less of the possessions that begin there (57% last night, 5% in ten games); over half way in about 4 s; 68 to 74 possessions a game; points a possession 0.88 to 1.00; turnovers 34 to 40%; passes under 0.35 s after a catch lost 3 to 6%: over 8% is a task (M145); dunks with a defender within 2 m stopped 18 to 28%; leaking out 5 to 12% of balls won, still worth more than not; errors 0, frozen under 1 in 100. Trying other choices should now cost points again or bring nothing: if half tried still scores over 0.05 more than normal, our favourites are wrong somewhere, and that is the finding.
+- **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other, and M122 and M150 may say `start`.
 
-**The night of 19 to 20 Dec, read (20 Dec):** 3,096 games of 5v5 on 68b7b30, 8 at once, 03:57 to 11:57, about 387 an hour; 0 errors, 0 frozen, 1 placement (0.51 m), the same game twice is the same. Summary and mirror: `mediator/overnight/2026-12-19-*.txt`. Games: `stall-runs/2026-12-19` on his PC. Against what was written before it (games at explore 0: 727 of them; counts marked * from 250 of them):
-- **Points a possession 0.91** (expected 0.95 to 1.05; 1.15 the night before). Turnovers 40%* (33 to 40). Dunks 23%* of shots (a quarter).
-- **Not expected, and the main finding: they pass the ball round their own half with nobody near** (M149). Four or more passes there in 58% of those possessions (11% the night before), over half way after 7.8 s (3.8). Cause: M105's defenders drop off, and the pass score pays for room nobody can use. The lower points are the better defence, not this: possessions with five or more such passes score no less than the rest (0.93 against about 0.8), and with room capped the trial games scored the same (0.93, 0.94 as it is).
-- **Bots that tried other choices scored more: 0.99 (a fifth tried), 1.08 (half).** The night before it was the other way round (1.15, 1.05, 0.96). Two things in it: tries break the ring of passes (7% at a half), and they break the defence: a defender's try costs his side 0.012 points a time, 36 decisions a possession, so **our defence scores are worth something** (the night before was read as "within 0.03" a try, which would have hidden this).
-- **A pass thrown under 0.35 s after a catch goes to the other team 2.8%*** (3 to 5 expected; a task over 8): no task. 4.7% where half is tried.
-- **Dunks with a defender within 2 m stopped 23%*** (559 of 2,445; 1 in 7 expected; 0 of 21,529 the night before); within 1 m 33%.
-- **Leaking out (M105 line 4): it happens, and it pays.** As the ball is won in play a man is 3 m or more ahead of everybody 7.3%* of the time (1.4% before), worth 1.13 points against 0.97.
-- **M102's case still happens:** a dribble begun and dead within a second beyond 12 m from the rim 9.3* times a game (13.4 before); those possessions bring 0.98, no less than others. Counted again after M149, as most of these men catch at the back.
-- **M122:** what a try brings is still there, half the size: wanted to drive, shot instead +0.21 (spread 0.06; was +0.38 to 0.45); wanted to pass, dribbled instead +0.11 (0.02; was 0.21 to 0.23); wanted to shoot, did something else -0.54 to -0.63. Its table is made from games after M149: today's pass price is mostly the ring of passes.
-- **Rebounds by side, game against sim: 6.0 points apart (chance 1.3), 11 under the basket; 4.4 when both run on.** Over the 5 set beforehand: M150, before any learning. 6 of 23 lines close enough.
-- **What is kept on his PC (CJ, 20 Dec 13:47: "theyre 13GB currently"):** the night of 19 Dec whole (4.7 GB, the "before" for M149 and M150) and the 18 Dec games list and stats (0.4 GB). In `stall-runs/to delete`, his to delete (8.4 GB): the night of 17 Dec, the 18 Dec logs and tracks, `_pack` (shown to be copies). Any night can be played again from its commit and seeds. Once a newer night is read, the 19 Dec logs and tracks go the same way.
-- **A trap the next one should know:** `measure.js --out` makes numbers without height; on them the court plays flat, says nothing, and everything looks 10 to 35 points wrong (my first run did). Use `--into` a copy of `numbers.json`.
+**Ready for CJ to start:** M102. **Waiting:** M111 (after M102, the same file), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
+
+**Not sure of:**
+- Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
+- Passes lost: 1.8% before M149, about 3.5% now, on few games. Likely only that the safe ones are gone.
+- **All dead dribbles beyond 12 m rose with M149, 14.7 to 20.8 a game.** M102 is made for a third of them. If he says again that they pick the ball up at full court, the rest is the next task.
+- Nothing of M148 has run on Windows.
+
+**Only this chat knew:**
+- A count in a review that moves by more than a quarter wants a reason before Done. M105's own games had fallen from 85 possessions to 61 and the verdict only wrote it down: that was the ring of passes.
+- `measure.js --out` makes numbers without height; the court then plays flat and says nothing, and everything looks 10 to 35 points wrong. Use `--into` a copy of `numbers.json`. M150 mends it.
+- CJ's PC as a workshop: in the device shell four games at once run in about two minutes, in calls under 180 s; whatever is started there dies with the call. Take the code there as a .tgz through `stall-runs/`. Big folders: pack, then stage (`stall-runs/to delete` is the place for what can go; he empties it himself, quickly).
+- In the workspace a program needs `run_in_background`; the launcher's test wants the browser playwright asks for, so link its folder to the one that is there.
+- Two messages that came through him today were meant for another project (BOTBREAK, the console's chat): if a message names something the repo does not have, look, and say so.
+- His other project BOTBREAK copies how we work, and its Mediator has rules of its own there; nothing of it is ours to change.
+
+**Data on his PC:** `stall-runs/2026-12-19` whole (4.7 GB, the "before" for M149 and M150), `2026-12-18` lists and stats (0.4 GB). Once the next night is read, the logs and tracks of 19 Dec may go to `to delete`.
 
 **Learning:** no learning night until the sim is close (CJ, 19 Dec 16:34). After that, one task still to write: what the sim learned plays against the bots of today in the real game, behind a switch. The button stays held by `launcher/runs.json`.
 
-**Offered to CJ, not to be pushed:** the movement plan (M123), a private repo, the words of the console's "Taken" group, the waiting list's online check (he should not play online before it).
+**Offered to CJ, not to be pushed:** the movement plan (M123), a private repo, the waiting list's online check (he should not play online before it).
 
-**How CJ likes it** (beyond the rules): short answers, the finding first; he starts chats himself and trusts the wording; no folders or files to open, read results off his PC; say plainly when an estimate was wrong. He plays at night and reviews come in as "M138 and 144 ready". The long runs on his PC stay calm: 8 at once, 80 degrees was fine, 95 was not.
+**How CJ likes it** (beyond the rules): short answers, the finding first; he starts chats himself and trusts the wording; no folders or files to open, read results off his PC; say plainly when an estimate was wrong. He is often doing several things at once: take what you can off his list instead of asking again. He leans on a chat that knows him and lets it run for days, and asked to be pushed to change it. He plays at night. The long runs on his PC stay calm: 8 at once, 80 degrees was fine, 95 was not.
 
-**Reviewing, what works:** a worktree in /tmp with `node_modules` linked from the clone; `CHROMIUM_PATH` set to the headless shell under `/opt/pw-browsers/`. Off-check of a switch: the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`), then `node tools/regression.js --node --set <switch>=0`. Seeds the Agent did not use; a 5v5 game takes 1 to 2 minutes, two at once. Verdicts with `mediator/checks/verdict.py`, the time from `date`. Commit as "ZBall Mediator", straight to main. Never run a tool with `--help` to see its options: `stall-hunt.js` starts a whole night.
+**Reviewing, what works:** a worktree in /tmp with `node_modules` linked from the clone; `CHROMIUM_PATH` set to the headless shell under `/opt/pw-browsers/`. Off-check of a switch: the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`), then `node tools/regression.js --node --set <switch>=0`. The regression has no 5v5 in it. Seeds the Agent did not use, the same ones before and after; ten games of 5v5 tell a big change, not a point or two. Verdicts with `mediator/checks/verdict.py`, the time from `date`. Commit as "ZBall Mediator", straight to main. Never run a tool with `--help` to see its options: `stall-hunt.js` starts a whole night.
 
 ## Parked, backlog, owed (from the handoffs of 18 and 19 Dec)
 
