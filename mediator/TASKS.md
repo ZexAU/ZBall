@@ -412,15 +412,16 @@ Handed over: 20 Dec 2026, 15:43
 `docs/STATE.md` "Now" was cleared on 20 Dec: it holds only what waits for a review (rule 8). The Status lines here and the archive decide.
 
 **In the middle of:**
-- **The next night of games is cleared** (trial 15:40 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147, M149 and M102 for the first time (M102 Done 20 Dec, `NIGHT_OFF` empty again; a second trial with it in, 19:59, the night's own options: 6 games, 0 errors, 0 frozen, the track files there). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
+- **No games on the night of 20 Dec** (CJ, 20 Dec 22:04: "are we just doing more game runs like last night? i dont think enough has changed to be worth it"; the Mediator agrees: M153, M155, M154 and M111 change the very things it would count). Instead, once those are in: about 2 hours of games by day (some 700), for the sim's numbers and the check of M149 and M102 over many games. A whole night only when something needs it (M122). What follows was written for that night and holds for the batch.
+- **Cleared** (trial 15:40 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147, M149 and M102 for the first time (M102 Done 20 Dec, `NIGHT_OFF` empty again; a second trial with it in, 19:59, the night's own options: 6 games, 0 errors, 0 frozen, the track files there). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
 - **Expected, written before it runs** (8 at once, about 3,000 games; games at explore 0): four or more own-half passes in 10% or less of the possessions that begin there (57% last night, 5% in ten games); over half way in about 4 s; 68 to 74 possessions a game; points a possession 0.88 to 1.00; turnovers 34 to 40%; passes under 0.35 s after a catch lost 3 to 6%: over 8% is a task (M145); dunks with a defender within 2 m stopped 18 to 28%; leaking out 5 to 12% of balls won, still worth more than not; with M102 in (added 20 Dec, before it runs): dribbles dead on their first bounce a third fewer than without it (8.2 to 5.4 a game at full IQ), turnovers toward the low end; errors 0, frozen under 1 in 100; pauses of over 10 s about 0.15 a game as last night (452 in 3,096 games, mostly a slow throw-in after a basket while the ball bounces away; the trial had 2 in 6, both of that kind, before any dribble): over 0.25 is worth a look. Trying other choices should now cost points again or bring nothing: if half tried still scores over 0.05 more than normal, our favourites are wrong somewhere, and that is the finding.
-- **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other, and M122 and M150 may say `start`.
+- **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 
-**Ready for CJ to start:** M153 (held out of the night until its verdict) and M156 (a check only); no shared file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after tonight's games have started), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
+**Ready for CJ to start:** M153 (held out of the night until its verdict) M156 (a check only) and M150 (the sim; may start now); no two share a file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -438,7 +439,7 @@ Handed over: 20 Dec 2026, 15:43
 
 **Data on his PC:** `stall-runs/2026-12-19` whole (4.7 GB, the "before" for M149 and M150), `2026-12-18` lists and stats (0.4 GB). Once the next night is read, the logs and tracks of 19 Dec may go to `to delete`.
 
-**Learning:** no learning night until the sim is close (CJ, 19 Dec 16:34). After that, one task still to write: what the sim learned plays against the bots of today in the real game, behind a switch. The button stays held by `launcher/runs.json`.
+**Learning:** the way there (told to CJ 20 Dec 22:10): the false rules out of the game (M153, M155, M154, M111); the sim close (M150, then numbers from the new batch); the bridge; short learning rounds. No learning night until the sim is close (CJ, 19 Dec 16:34). After that, one task still to write: what the sim learned plays against the bots of today in the real game, behind a switch. The button stays held by `launcher/runs.json`.
 
 **Offered to CJ, not to be pushed:** the movement plan (M123), a private repo, the waiting list's online check (he should not play online before it).
 
@@ -629,7 +630,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
-CJ: wait | - | After a night of games with M149 in: the prices are read from them.
+CJ: wait | - | It needs a whole night of games, and that waits until dribbles, steals and dunks are mended.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; the numbers are the night's.
 Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
@@ -649,19 +650,21 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M150: The sim's rebounds, and a shot that becomes a pass
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: needs the games of a night after M149
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: the games of 19 Dec do (its "Data" line)
 Owner: agent
 Result: -
 Area: tools/court/ (all of it)
-CJ: wait | - | After a night of games with M149 in: the sim has to be measured against the game as it plays now.
+CJ: start | new chat | Brings the sim closer to the game: who gets a rebound, and shots that turn into a pass. Nothing in the game changes.
 Roadmap: line 1, independent learning.
 Born from: the Results of M138 (its one follow-up, rule 16).
 Why: CJ, 19 Dec 16:34: "ok lets close the gap the best we can"; 16:21: "something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work".
 Known from the night of 19 Dec (`mediator/overnight/2026-12-19-mirror.txt`: 350 games, 4,550 rebounds), sim less game, points: the other side gets the rebound 6.0 too seldom (chance 1.3), 11.0 after a shot from under 3 m, 11.6 when only men further off jumped; with both sides running on (`--chase`) 4.4 the other way to the same: the shooting side too often. Misses come down to a hand within 0.3 s 8.0 too often and rise too little (under 3.2 m 7.7 too often). **New since M130 and missing in the sim:** 14.7% of all shots and finishes begun never leave the hand as a shot (38% of layups: passed out of, or lost on the way). Passes caught 3.3 too seldom, on the floor 2.5 too often.
+Data (changed 20 Dec 22:10: it need not wait for a new night; nothing since has touched how a ball leaves the ring, who jumps for it, or M130's passes): the night of 19 Dec, `stall-runs/2026-12-19` in CJ's ZBall folder on his PC (3,096 games, `track/` and `logs/`): pack about 400 seeds of both into one .tgz there and stage it. Seeds 1 to 350 for the numbers; the Mediator judges on 1001 to 1350, leave those alone. If the PC cannot be reached, play your own as M138 did, in the background from the first minute.
+What is about to change in the game and so is **not** to be matched here: how a dribble ends and how it is poked (M153, M155), which dunks are gone for (M154), shots from behind the board (M111). Those numbers are read again from a short batch of games once they are in.
 Question it answers: does the sim give the ball to the side that gets it in the game?
 Could never produce: a bot that has learned anything.
 Passes if: on games it was not made from, who gets a rebound, and what becomes of a shot and of a pass, are as in the game within the mirror's own rule.
-Spec: (1) The numbers made again from one half of the new night (`measure.js <half> --into numbers.json`), judged on the other. `--out` leaves height out and the court then plays flat without a word: make `court.py` stop and say so instead. (2) Why the other side's man is late or short under the basket: take the misses from under 3 m, where 11 points are, and find it on the same moments (where he stands, when he jumps, how the ball leaves the ring) before changing anything. (3) A shot or finish once begun can end as a pass or a lost ball, as often and from where it does in the game. (4) Passes that end on the floor.
+Spec: (1) The numbers made again from the seeds above (`measure.js <folder> --into numbers.json`), judged on seeds they were not made from. `--out` leaves height out and the court then plays flat without a word: make `court.py` stop and say so instead. (2) Why the other side's man is late or short under the basket: take the misses from under 3 m, where 11 points are, and find it on the same moments (where he stands, when he jumps, how the ball leaves the ring) before changing anything. (3) A shot or finish once begun can end as a pass or a lost ball, as often and from where it does in the game. (4) Passes that end on the floor.
 Must not change: the door the learner uses, beyond what (3) needs.
 Switch: none (tools).
 Pass lines: 1. `check.py` ALL OK, with a check that numbers without height are refused. 2. The mirror, 350 games not used for the numbers: rebounds by side within 5 points, also from under 3 m; what becomes of a shot and of a pass within 2 over all. 3. What is still not close, listed, with the cause where it is known. 4. Possessions a second, before and after.
@@ -678,7 +681,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js, tools/stall-find.js
-CJ: wait | - | After tonight's games have started: it changes how they play.
+CJ: wait | - | After M153: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
