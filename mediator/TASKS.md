@@ -532,11 +532,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M151: Why a bot does not see that his dunk will be blocked (measure only)
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 35 minutes (20 building, 15 running)        For: before a learning night that counts
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 35 minutes (20 building, 15 running)        For: before a learning night that counts
 Owner: agent
 Result: -
 Area: tools/dunk-block.js
-CJ: start | new chat | Finds out why bots go into dunks that get blocked; nothing in the game changes yet.
+CJ: -
 Roadmap: line 1, independent learning.
 Born from: the Results of M130 (its one follow-up, rule 16); the Checker's finding of 20 Dec 01:53.
 Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Out of a dunk he hardly ever does: into two men with a man free he passed 3 times of 12 and was blocked in 8 of the other 9 (M130's verdict). Of 36 dunks he took as safe, 10 were stopped (M139).
