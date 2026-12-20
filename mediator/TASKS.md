@@ -15,7 +15,7 @@ branch: two chats writing it on different branches would conflict). Finished tas
 | Status: Waiting for CJ | whoever stops for him, Agent or Mediator (Mediator rule 19) |
 | Owner | Mediator: one word, `agent` (a building chat of its own), `duet`, `research`, `mediator` or `nobody` |
 | Area | Mediator: the files the task is expected to change |
-| CJ | Mediator: what waits on CJ; the Agent sets it too when it starts, or stops for him (Agent rule 14) |
+| CJ | Mediator: what waits on CJ; the Agent sets it too when it starts, stops for him, or hands its build to the check task (Agent rule 14) |
 | Result | Agent, in the commit that sets Ready for review (Agent rule 12) |
 | Results | Agent (corrections stay visible beside the wrong text) |
 | Verdict | Mediator: Done or Not done, per Pass line, with reasons |
@@ -29,22 +29,22 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
 1. Write every task in the Mediator chat, after reading `docs/DECISIONS.md`, `docs/review-lessons.md` and this file's history. **Why** quotes CJ's own
    words with the date. A Spec that cannot be traced to his words or a recorded decision is not ready. If part of what he asked for is put off, that part gets its own task the same turn.
 2. One problem per task, ending in something CJ can try within hours or in a number that decides a question. Diagnose before
-   building: a new problem starts with a task that measures where it fails, from CJ's real play (bug logs, `tools/buglog.js`).
+   building: a new problem starts with a task that measures where it fails, from CJ's real play (bug logs, `tools/buglog.js`). That is a measure-only task for an Agent, never the Mediator's own work: it looks for about 10 minutes at most, then writes the task (CJ, 21 Dec 03:15).
 3. **Pass lines** are checkable (a count, a limit, a yes/no from a log, a number, a named file or a contact sheet) and judged
    against a reference CJ has approved (movement and animation: the motion sandbox, `tools/anim-sandbox/`, side by side;
    real-world values: sourced data in `data/reference/`), never against numbers the Agent picks. Settle ambiguous wording first.
 4. **No contradictions**: before handing a task over, check that the Pass lines can all be met together ("keep X exactly" against a
-   line that X already fails); measure the baseline first when unsure (M10).
+   line that X already fails); when unsure (M10) measure the baseline first if that takes under 10 minutes, else a measure-only task does it (rule 18).
    **Reading rule**, written before the results exist: the noise margin (the measured spread between identical runs, which a
    claimed difference must exceed) and a stop condition ("if this fails, stop and do X instead").
 5. **Switch**: what the new behaviour goes behind (`CLAUDE.md` "Switches"), and that the regression run with it off must equal
    the baseline exactly.
 6. **Expected in CJ's game**: what he should see, written before he plays.
 7. **Check the evidence itself**, not the Agent's summary: the commits' diff (and the files changed against the Agent's list),
-   the checks re-run, the logs and numbers, the film or contact sheets. A comparison tool is trusted only after it shows zero
+   the logs and numbers, the film or contact sheets, and the check task's Results beside the build's (rule 18). **Running things itself: about 10 minutes at most for a review**, on what the two reports leave in doubt or say differently. What needs more becomes a measure-only task (CJ, 21 Dec 03:15). A comparison tool is trusted only after it shows zero
    against itself and fails on a known-bad case.
 8. **Verdict**: judged against CJ's words in the Why line first, the Pass lines second (CJ, 18 Dec 13:40: "no one ever stops and checks why that pass ever matters"; agreed 13:42).
-   **If a count moves by more than a quarter and no Pass line covers it, find out why before Done** (M105's possessions fell from 85 to 61, nobody asked why, and it became M149).
+   **If a count moves by more than a quarter and no Pass line covers it, the reason is known before Done** (M105's possessions fell from 85 to 61, nobody asked why, and it became M149): the check task looks for it; if it is still open and takes over 10 minutes, a measure-only task asks, and the verdict waits for that where the answer could turn it.
    Done or Not done, with reasons per Pass line. The commit with the verdict also takes the task's bullet out of `docs/STATE.md` "Now". A fix is a new task, not new rounds inside the old one. CJ may play work that is pushed and not yet Done, told so (rule 18). When his game disagrees with the expectation, record it under the task and in `docs/review-lessons.md`, and
    fix the Pass lines, not only the code.
 9. **Nothing CJ asks for is lost.** Every request he makes goes under "Asked for, not yet a task" (below) the same turn, in
@@ -66,7 +66,7 @@ frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by
    not fit 2 hours). Sizes are the Agent's working time, calibrated from git (In progress to Ready for review): on 17 Dec, tasks sized
    1.5 to 3 hours took 5 to 23 minutes (M31 5, M32 19, M33 23, M34 18). CJ, 17 Dec 12:46: "your estimates have been way off, 2 hours is
    usually like 20 minutes. well use this one as a test". From M35 on, sizes are in minutes, and the verdict records the actual time
-   beside the size, so the next sizes come from the record.
+   beside the size, so the next sizes come from the record. A build's size counts its quick tests only; its check task has a size of its own, mostly the time the games run (rule 18).
 13. **New switches are on by default.** There is one build, `main` (M57). A new switch is on there from its first push, finished or not, so CJ
    can play it on the main link; a task that stops does not switch its work off. With the switch off, the regression run equals the
    baseline (rule 5). (CJ, 18 Dec 23:03: "Rule 13 is out of date: since M57 there is one build, main, with new switches on. Rewrite it." 16 Dec: "why is it default off? i mentioned it should default on for testing purposes".)
@@ -82,14 +82,18 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    before handing it over. [CJ: "Every task needs an intent line: the question it answers in my words, and a result its Spec could never produce. If that result is what I actually want, stop and ask me. The overnight training plan would have failed this."]
 16. **One follow-up without CJ.** Every task says what it was **Born from**: CJ's words, or the Results of M<n>. A task that came from CJ's words
    may have one follow-up born from its Results without him; a second one, or a follow-up of the follow-up, is not handed over before his yes,
-   quoted with its date in that line. A fix after Not done counts as a follow-up. What waits for his yes goes on the list below (rule 9).
+   quoted with its date in that line. A fix after Not done counts as a follow-up; a check task (rule 18) does not, it is part of its build. What waits for his yes goes on the list below (rule 9).
    [CJ: "Follow-ups are limited: a task born from another task’s Results can have one child without me. A grandchild needs my yes."]
 17. **Roadmap line.** Every task names the line of CJ's Roadmap it serves (the Roadmap tab of his "ZBall briefing" doc; only he edits it). If it
    serves none, it says "none" and why, and is not handed over before his yes, quoted with its date. [CJ: "Every task names the roadmap line it serves. If none, say so and ask me before building."]
 
-18. **Quick checks, push, CJ looks; the long tests come after and are the Mediator's.** (CJ, 19 Dec 01:57 to 02:00: "M66 has taken 33 mins, i thought it'd be a quick one"; "35 mins, really?"; asked for it to be written down.) The Mediator sorts every task's Pass lines in two:
-   **Before the push**, the Agent's, about 5 minutes of running in all: the regression off and on, `npm run check` once, one or two seeded games, the stills. **After the push**, the Mediator's: more seeds, before-and-after tables, `calibrate -- --verify`, anything over about 5 minutes. A long test stands before the push only where a mistake could not be seen in play and could not be switched off; the task then says so and why.
-   Before a task is handed over the Mediator adds up the minutes its tests run, and puts that in the size: building and testing apart. CJ may play it between the two; he is told it is "not fully tested yet". A task's Spec names the first thing he can look at (Agent rule 11). An overnight run never takes a change to play whose long tests are not done: they are done first, or its switch is off for the night.
+18. **Quick checks, push, CJ looks; the long tests are a task of their own, in a chat of their own.** (CJ, 19 Dec 01:57 to 02:00: "M66 has taken 33 mins, i thought it'd be a quick one"; "35 mins, really?". The check task: agreed by CJ, 21 Dec 03:15: "Long tests get their own chat, so your reviews stay short.")
+   - **In the build, before the push**, about 5 minutes of running in all: the regression off and on, `npm run check` once, one or two seeded games, the stills. A long test stands there only where a mistake could not be seen in play and could not be switched off; the task then says so and why. A task's Spec names the first thing CJ can look at (Agent rule 11). He may play it at once; he is told it is "not fully tested yet".
+   - **The check task.** With every task that changes how the game plays the Mediator writes a second one, the same turn: `## M<k>: Check M<n>: <what it tests>`, `Owner: agent`. Everything that runs longer goes there: more seeds, before-and-after tables, `calibrate -- --verify`. It tests the commit the build names, on seeds the builder did not use, changes nothing in `src/`, and reports numbers, what failed and anything odd it saw. **Tools, looks and measuring get none**; what they leave to test is in their own lines or within the Mediator's 10 minutes.
+   - It starts as `CJ: wait | - | After M<n> is built.` The Agent that builds M<n> turns that into `start` in the commit that sets M<n> Ready for review (Agent rule 14). A check shares no file with a build, so it may run beside any.
+   - **The review.** CJ sends "Review M<n> and M<k>." The Mediator reads both and gives each its verdict, in two commits (rule 19): the build by rule 8, the check by whether its numbers can be trusted and answer its lines. About 10 minutes of running at most (rule 7). Asked for M<n> alone while its check is not Ready for review, it says so and waits; only a build that landed as `Result: error` is read without one.
+   - An overnight run never takes a change to play whose check is not closed: that comes first, or its switch is off for the night.
+   - **After five checks, tell CJ** how long the reviews took and what the checks caught. One line a check stands in the handoff until then: check, minutes of the review, what it caught; a new Mediator keeps those lines.
 
 19. **Owner, Result, Waiting for CJ, one status a commit.** (CJ, 19 Dec 03:03: "Yes to the smallest change: add the Owner and Result lines, the "Waiting for CJ" status, and the rule that a commit changes one task's status only." His agent console reads them, so the form is exact.)
    Directly under every task's Status line stand two lines. **`Owner: <word>`**: one word from the table above and nothing after it; the Mediator sets it, and changes it when the task changes hands. `nobody` = parked; `mediator` = the Mediator's to rewrite or hand out. "For:" stays, for people to read: what to know before handing it over. **`Result: -`** until the Agent fills it (Agent rule 12); the verdict does not change it.
@@ -98,34 +102,34 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
 
 20. **One chat per task.** (CJ, 19 Dec 03:05: "i want to start utilising individual chats for each task, so the concept of "main secondary etc" will be going away".) Every building task gets a new chat in the Agent project, named after it ("M112"); there is no main, second or third chat any more (older text and the archive still say so). CJ opens the chat, with the text of rule 21, which names it.
    So a task's text must stand on its own: a chat that has read only the repo can build it. Rework is a new task (rule 8), so a new chat; a later stage of the same task goes on in the same chat if it is still there, else in a new one, from the Results.
-   **`Area:`**, the line under Result, names the files the task is expected to change, because the chats no longer keep to areas of their own. Two tasks that share a file do not run at the same time. `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` and the docs are shared by all and not listed (Agent rule 13).
+   **`Area:`**, the line under Result, names the files the task is expected to change, because the chats no longer keep to areas of their own. Two tasks that share a file do not run at the same time (a check task changes no game file, so it may run beside any). `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` and the docs are shared by all and not listed (Agent rule 13).
 
 21. **The CJ line: what waits on him.** (CJ, 19 Dec 03:08: "for the "cant run", that part is up to you and how you present the tasks to me for the new chats. ideally, i want the dashboard to pick that up as a "waiting on me", where i can copy it from there. that way i dont need to read the chats unless it specifically calls on me".)
    Under Area: **`CJ: <word> | <where he pastes> | <one plain sentence>`**, or `CJ: -` when nothing waits on him. The word is one of:
    `start`: he can open its chat now (where: `new chat`). `look`: he tries something and says go on or what is wrong (`its chat` or `mediator`). `answer`: one question, in full in the sentence (`its chat` or `mediator`). `wait`: not yet, and why (`-`).
    **What can run together is the Mediator's job, not CJ's.** `start` goes only on tasks that may all run at once: no two share a file with each other or with one In progress or Waiting for CJ, nothing they need is missing, and nothing that changes play before an overnight run that is cleared and not started. The rest say `wait`. The Mediator goes through all the CJ lines again at every verdict, new task and answer. Which one he starts, and when, is his choice.
    **Keeping the list clean is the Mediator's job too** (CJ, 19 Dec 03:33: "might just mean an extra quick step or two to mark things off that weren't actual questions or complete elsewhere"): only what really needs him goes on it; a line goes the same turn he answers in any words, says it is settled elsewhere or says to drop it; and the Mediator clears what is out of date whenever it reads the list.
-   What waits on him and is not a task stands under "Waiting on CJ, not a task", a `### <name>` and its CJ line. `Ready for review` needs no CJ line: it always means "Review M<n>." to the Mediator.
+   What waits on him and is not a task stands under "Waiting on CJ, not a task", a `### <name>` and its CJ line. `Ready for review` needs no CJ line: it always means "Review M<n>." to the Mediator, and for a build with a check "Review M<n> and M<k>." once both are.
    The texts he copies, always with the name first, so the chat is named after it:
    - start: `M<n>: <title>` on a line of its own, then: `Use your add_repo tool: owner ZexAU, repo ZBall, access "push". Pull main and build M<n> only. Read CLAUDE.md, the Agent's rules at the top of mediator/TASKS.md, then the task. Push when it's ready, set it Ready for review, tell me in one line, and stop.` (The add_repo sentence since 20 Dec 17:16, CJ's yes: a BOTBREAK chat was refused the repo when only its project's instructions asked for it.)
-   - look: `M<n>: looks right, go on.` answer: `M<n>: ` and what he types. review: `Review M<n>.`
+   - look: `M<n>: looks right, go on.` answer: `M<n>: ` and what he types. review: `Review M<n>.`, or `Review M<n> and M<k>.` for a build and its check.
 
 22. **When a task's chat may be deleted.** (CJ, 19 Dec 13:14: the dashboard will move "an agent chat to a "to delete" state ... archiving as a system doesn't work properly. so that part will need your approval".) Approved, read from the repo with no new field: **a chat may go once its task stands in `mediator/TASKS-archive.md` on `main`**, Done or Not done, because the verdict is in and rework is a new task in a new chat. Never before: not at Ready for review, not while Waiting for CJ, not between stages. CJ deletes it himself; the dashboard only shows it. Chats of the old system (main, second, third) go when CJ says so; the Mediator's, the Checker's and the research chats are not covered.
-   **A research brief** (CJ, 19 Dec 16:38: "the research still says needs a review"): his dashboard shows every brief that says Done in `QUEUE.md` (branch `overnight`) as waiting for a review. So the moment the Mediator has reviewed one, it moves it to `REVIEWED.md` beside it.
+   **A research brief** (CJ, 19 Dec 16:38: "the research still says needs a review"): his dashboard shows every brief that says Done in `QUEUE.md` (branch `overnight`) as waiting for a review. So the moment the Mediator has reviewed one, it moves it to `REVIEWED.md` beside it; one that has a second brief checking it waits for that (rule 28).
    **A brief that says `Stuck (<time>, <why>)`** (CJ, 20 Dec 14:21: "A research chat that can't finish pushes what it has, sets that, and stops, so a problem never lives only in the chat. You set it back to Open once it's sorted"; `QUEUE.md` rule 9): the Mediator reads what it left, sorts it out and sets it back to Open. His console alerts him to it. Agent tasks do not have this word: they use Ready for review with `Result: error`.
 
 23. **Reviewed means finished.** (The Checker's note, CJ's yes to it with the Mediator's changes, 19 Dec 13:42: "i agree with your changes, can you write it back to the checker to lock in the decision".)
    - **His yes comes at the start**, on the "Passes if". Opening a task's chat is that yes; the dashboard shows the line above the button. So "Passes if" is in plain words before a task says `start`.
    - **No chat starts itself.** CJ opens every one, research too; the Mediator schedules nothing. (CJ, 20 Dec 15:42, on the hourly research runs: "the idea was good in theory to keep things moving overnight but i don't trust the process, and starting them manually is simple throughout the day where i can keep better track of it".)
-   - **Then the Mediator closes it on evidence**: AI and learning, numbers run again on games the Agent did not use; looks, sound and feel, stills and counts. A small miss is accepted, with the reason, or becomes a follow-up task at once. It is never parked on him, and no verdict says "until CJ has played it".
+   - **Then the Mediator closes it on evidence**: AI, play and learning, the check task's numbers on games the builder did not use (rule 18); looks, sound and feel, stills and counts. A small miss is accepted, with the reason, or becomes a follow-up task at once. It is never parked on him, and no verdict says "until CJ has played it".
    - **A task waits for him only if his answer changes what is built next**, or if only he can do the step (his PC, his card). Movement does wait, step by step: how a stop feels decides how the turn is built.
    - **Anything else he might like to see** goes under "Worth a look (never blocks)": one line, what and where; early versions of work in progress too (Agent rule 11). Silence leaves it closed.
    - **Closed means the evidence held, not that he likes it.** Counts have passed things his ears and eyes turned down (the rim clank, M76). Whatever he turns down later, however much later, opens a new task and a row in `docs/review-lessons.md`.
 
-24. **The form is frozen; CJ is told before it changes.** (CJ, 20 Dec 13:10: "Other projects are joining my agent console and will copy our format. Tell me before you change any of these, because the console reads them word for word".) That holds for: the Status words; the Owner, Result, Area and CJ lines; the "Passes if" line; the section headings of this file; the "Taken:" line on the branch `ideas` (and so `mediator/checks/ideas-status.py`, which writes it). Nobody changes one of them, adds a word to them or moves them before he has been told and has said yes. The shared write-up is "Connecting a project to the agent console", https://claude.ai/artifact/Mv6NBmkNJNXjUTh5q1xCXS: where this file and it differ, CJ is told.
+24. **The form is frozen; CJ is told before it changes.** (CJ, 20 Dec 13:10: "Other projects are joining my agent console and will copy our format. Tell me before you change any of these, because the console reads them word for word".) That holds for: the Status words; the Owner, Result, Area and CJ lines; the "Passes if" line; the section headings of this file; the title "Check M<n>: ..." of a check task; the "Taken:" line on the branch `ideas` (and so `mediator/checks/ideas-status.py`, which writes it). Nobody changes one of them, adds a word to them or moves them before he has been told and has said yes. The shared write-up is "Connecting a project to the agent console", https://claude.ai/artifact/Mv6NBmkNJNXjUTh5q1xCXS: where this file and it differ, CJ is told.
 
 25. **A new Mediator from the dashboard.** (CJ, 20 Dec 14:01: "when it's time for a new mediator is it possible to include that in the dashboard ... to make sure that logs get written, documentation is kept up to date before a new mediator happens"; 14:04: "im hoping this will give me a push when the mediator observes it's a good time to do it"; yes 14:11.)
-   - **When:** after about 6 to 8 reviews, or once a night of games is read, whichever comes first (an estimate; change it after a few). At a clean point: no task Ready for review, nothing running. The Mediator sees the time itself and says so in chat too. One Mediator at a time.
+   - **When:** after about 6 to 8 reviews (a build and its check are one), or once a night of games is read, whichever comes first (an estimate; change it after a few). At a clean point: no task Ready for review, nothing running. The Mediator sees the time itself and says so in chat too. One Mediator at a time.
    - **Before the line goes up:** the handoff rewritten, never added to, with `Handed over:` and the time, **In the middle of**, **Not sure of**, **Only this chat knew**, **How CJ likes it**; what is out of date moved to `mediator/HISTORY.md`; all pushed; then `python3 mediator/checks/handover.py` says READY.
    - **The line**, under "Waiting on CJ, not a task": `### New Mediator`, and under it `CJ: start | new chat | Good time for a new Mediator: everything is written down.` After pushing it the old Mediator writes nothing more to the repo.
    - **What CJ pastes** (the console copies it, from a copy of its own, word for word: CJ is told before this text changes, rule 24):
@@ -134,7 +138,7 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - **The new one:** takes the `### New Mediator` line off and writes `Taken over:` with the time in the handoff, in one commit, before anything else; that also tells the old one it is over. Then both idea places (rule 9), then tells CJ. CJ deletes the old chat once that answer is right; not before. What it has to ask him that the repo should have held goes into the handoff's form.
 
 26. **A fresh look before `start` (on trial).** (CJ, 20 Dec 15:09: "agree, assuming "a little usage" doesn't end up meaning task delays, more wrong inputs and a little more than a little usage".)
-   - **When:** once, as the Mediator writes a task that changes how the game plays. Not for tools, docs or measuring.
+   - **When:** once, as the Mediator writes a task that changes how the game plays. Not for tools, docs, measuring or check tasks; the lines of its check go with the build's text.
    - **How:** start one helper. Give it CJ's own words on the subject and the task text, nothing else. It opens no code, runs nothing, edits nothing and does not message CJ.
    - **It answers three things:** what did CJ ask for that is missing? What was added that he didn't ask for? What could pass and still annoy him?
    - Every point must quote his words or the line of the task it is about; ignore any that doesn't. It may not add wishes of its own. The Mediator decides what changes, and asks CJ only if his words don't settle it.
@@ -142,9 +146,15 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - **One line per check in the handoff:** task, minutes, usage if shown, what it caught, and whether it was right. A new Mediator keeps those lines when it rewrites the handoff.
    - After five tasks, show CJ those lines. Recommend dropping it if it caught nothing real, sent the Mediator wrong or slowed tasks down. He decides.
 
-27. **The Checker.** (CJ, 20 Dec 15:47: "i agree to your question 4. assistance in making it earn its usage would be good".) It runs only when CJ asks, judges up to five closed tasks, and answers in its own chat. It writes nothing, the briefing doc included; CJ pastes its block to the Mediator.
+27. **The Checker** (a project of its own; not the check tasks of rule 18). (CJ, 20 Dec 15:47: "i agree to your question 4. assistance in making it earn its usage would be good".) It runs only when CJ asks, judges up to five closed tasks, and answers in its own chat. It writes nothing, the briefing doc included; CJ pastes its block to the Mediator.
    - Each check goes under "Checks" at the end of `docs/review-lessons.md`: the date, the tasks it judged, each finding, and the Mediator's answer: fixed, made task M<n>, or rejected, with the reason.
    - Every finding is answered the same turn, and marked right or wrong once that is known.
+
+28. **Research that decides what gets built is checked by a second chat first.** (Agreed by CJ, 21 Dec 03:15.)
+   - The Mediator writes the second brief with the first, in `QUEUE.md` (branch `overnight`): its name is C and the first one's name, so CH2 checks H2. Letters, then a number, or his console does not show it. `Needs:` names the first.
+   - The checker rebuilds the two or three most important numbers with code of its own before it reads the researcher's scripts; then it looks for mistakes in them; and says of each result: holds up, holds up with a warning, or does not hold up (`QUEUE.md` rule 10).
+   - No task is written from the first brief until its check is Done. Then the Mediator reads both and moves both to `REVIEWED.md`.
+   - A brief that decides nothing gets no checker.
 
 ## The Agent's rules
 
@@ -152,7 +162,7 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    words or a recorded decision: write that under Results, ask, and stop.
 2. **Results are evidence**: every file changed and the commits; the commands run and their raw numbers, before and after;
    the regression result with the switch off; what was not done, could not be checked, or is still wrong.
-3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished (with the Result line, rule 12), Waiting for CJ when the work stands still until he has looked or answered.
+3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished (with the Result line, rule 12), Waiting for CJ when the work stands still until he has looked or answered. If your task has a check task (rule 14), its CJ line is yours to change in that one commit, nothing else in it.
 4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
 5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
 6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
@@ -165,7 +175,7 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
    (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
 
-10. **Push as soon as the "Before the push" lines hold**, say so to CJ in one line, and stop. Do not run the "After the push" lines: they are the Mediator's (its rule 18). If a task still has its tests in one list and they would take more than about 5 minutes, run the quick ones, push, and say in the Results which are left.
+10. **Push as soon as your lines hold**, say so to CJ in one line, and stop. The long tests are the check task's, in another chat (Mediator rule 18): do not run them. Name in your Results the commit to be tested and the seeds you used. If a task still has its tests in one list and they would take more than about 5 minutes, run the quick ones, push, and say in the Results which are left.
 
 11. **Let CJ see it while it is being built.** (CJ, 19 Dec 02:03: "if im available, i want to see it as it builds. in the past i've fixed hour long goose chases with one look".) When he is around, push the first version that can be seen, rough, behind its switch, as soon as it runs (aim for 10 to 15 minutes; the regression off is the only check before it), and tell him in one line what to look at and what is still wrong. Then again at each step that changes what he sees. If it
    cannot be seen yet, send him a still. Go on building while he looks; what he says comes first. If he is away, build on and leave stills in the Results.
@@ -182,10 +192,14 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - Once it is Ready for review, stop. Answer what CJ or the Mediator asks about it there; take no second task.
 
 14. **CJ reads the dashboard, not your chat** (Mediator rule 21). What you need from him goes in the repo, or he will not see it. When you set In progress, set `CJ: -`. When you stop for him, set Waiting for CJ and, in the same commit, `CJ: look | its chat | <what to try and what to look for>` or `CJ: answer | its chat | <the whole question, with your recommendation>`; push, then say the same in chat. Once he has answered: In progress and `CJ: -`.
+   **Your build has a check task** (titled "Check M<n>: ...", named in your task): in the same commit that sets yours Ready for review, change that task's line `CJ: wait | - | After M<n> is built.` to `CJ: start | new chat | <one plain sentence: what it tests>`. Not if you land with `Result: error`: then leave it at wait and say why.
 
 15. **Your chat will be deleted after the verdict** (Mediator rule 22). Before Ready for review, everything worth keeping is pushed or in the Results: commands, numbers, pictures looked at, what went wrong, what is left on CJ's PC. Nothing may live only in the chat or its workspace.
 
 16. **Never fix behaviour by adding a rule, threshold or timer that hides it.** Find the fact the code got wrong and fix that. If a tuned number really is the answer, say so and why.
+
+17. **A check task** ("Check M<n>: ..."). You test what another chat built; you build nothing. Work in a fresh copy of the commit M<n> names in its Results (a worktree), on seeds its builder did not use. Change nothing in `src/` and nothing in M<n>'s text; a script you need goes in `tools/`. The regression, `npm run check` and the builder's own games are not run again unless a line says so.
+   Results: each line with its numbers and the spread; what failed; anything odd you saw, also where no line asks; what you only counted and did not watch. A count that moved by more than a quarter: look for the reason. Do not mend, and do not say Done or Not done: say what you found. `Result: done` means that your tests ran and answer their lines, also when the build fails them. Tests run for a long time: push what you have at least every 30 minutes; the 30 minutes of rule 8 count from no progress, not from a run that is getting on.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
@@ -222,14 +236,36 @@ Spec: <what to build or measure; what must not change>
 Switch: <setting>, on by default; regression with it off equals the baseline.
 Pass lines, before the push (Agent, about 5 minutes of running in all):
 1. ...
-Pass lines, after the push (Mediator):
-2. ...
+Its check: M<k> (a task that changes how the game plays; else leave this line out)
 Reading rule: noise margin <measured how>; stop condition <...>.
 Expected in CJ's game: <what he should see>
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+```
+
+A check task (rule 18), written with it. Its own "Pass lines" are tests, with no before or after:
+
+```
+## M<k>: Check M<n>: <what it tests>
+Status: Open        Issue: -        Opened: <date>        Branch: main        Size: <minutes, mostly running>        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m<n>.js (new, if it needs one)
+CJ: wait | - | After M<n> is built.
+Roadmap: as M<n>
+Born from: M<n>, its check (Mediator rule 18)
+Why: <CJ's words that M<n> answers to>
+Question it answers: <in plain words>
+Could never produce: <...>
+Passes if: every line below has its number, from the commit M<n> names and from games its builder did not use.
+Spec: <settings, sizes, seeds; what to compare>
+Pass lines:
+1. ...
+Reading rule: <the spread>. Stop condition: <...>.
+Results (Agent): -
+Verdict (Mediator): -
 ```
 
 ## Plan: movement (Mediator, 16 Dec)
@@ -415,7 +451,7 @@ Handed over: -
 `docs/STATE.md` "Now" holds only what waits for a review (rule 8). The Status lines here and the archive decide.
 
 **In the middle of:**
-- **The loose ball, still the one thing that is live and worse than before.** M158 is Done: a hand decides who gets it. Bots still lose it about twice as often as before M153, all of it from running the ball into bodies (its verdict). M159 is to mend that and may start. Review it with `mediator/checks/dribble-lost.js`, seeds 11 to 16 ("before" and "now" stand in M158's verdict) and others. CJ can set `dribbleTouch` to 0 in the panel meanwhile.
+- **The loose ball, still the one thing that is live and worse than before.** M158 is Done: a hand decides who gets it. Bots still lose it about twice as often as before M153, all of it from running the ball into bodies (its verdict). M159 is to mend that and may start. Its check, M162, counts it against the table in M158's verdict. CJ can set `dribbleTouch` to 0 in the panel meanwhile.
 - **The order:** M159, then M161 (CJ asked for it 21 Dec; its fresh look first), then M155 (its fresh look first), M154 (had it), M111; one at a time, they share src/bot.js or the panel.
 - **Then about 2 hours of games by day** (some 700; CJ starts them: the ZBall window, Play games, Calm), not a whole night only to have one (CJ, 20 Dec 22:04). They give the sim its numbers again (M150's way: one half for the numbers, the mirror on the other) and check M149 and M102 over many games. What was expected of them before M153 is in `mediator/HISTORY.md`: write it anew. `python3 mediator/checks/night-read.py <folder> <seeds>` and `backcourt-passes.py` read them.
 
@@ -425,7 +461,9 @@ Handed over: -
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
 - M159 (21 Dec, 03:02): a quarter of a minute, 109,000 tokens. Caught: it tested that he sees the man, not that he does anything about it; swapping back and forth, and giving it up whenever a man is near, could have passed; losses were not split by cause. All changed the task. Right or wrong: open.
 
-**Ready for review:** M160. **May start:** M159. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Ready for review:** M160. **May start:** M159. Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+
+**Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** none yet. To measure against: M158's review without one took about 48 minutes.
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -453,7 +491,7 @@ Handed over: -
 
 **How CJ likes it** (beyond the rules): short answers, the finding first; he starts chats himself and trusts the wording; no folders or files to open, read results off his PC; say plainly when an estimate was wrong. He is often doing several things at once: take what you can off his list instead of asking again. He leans on a chat that knows him and lets it run for days, and asked to be pushed to change it. He plays at night. The long runs on his PC stay calm: 8 at once, 80 degrees was fine, 95 was not.
 
-**Reviewing, what works:** a worktree in /tmp with `node_modules` linked from the clone; `CHROMIUM_PATH` set to the headless shell under `/opt/pw-browsers/`. Off-check of a switch: the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`), then `node tools/regression.js --node --set <switch>=0`. The regression has no 5v5 in it. Seeds the Agent did not use, the same ones before and after; ten games of 5v5 tell a big change, not a point or two. Verdicts with `mediator/checks/verdict.py`, the time from `date`. Commit as "ZBall Mediator", straight to main. Never run a tool with `--help` to see its options: `stall-hunt.js` starts a whole night.
+**Reviewing, what works:** a worktree in /tmp with `node_modules` linked from the clone; `CHROMIUM_PATH` set to the headless shell under `/opt/pw-browsers/`. Off-check of a switch: the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`), then `node tools/regression.js --node --set <switch>=0`. The regression has no 5v5 in it. The long runs are the check tasks' since 21 Dec (rule 18). Verdicts with `mediator/checks/verdict.py`, the time from `date`. Commit as "ZBall Mediator", straight to main. Never run a tool with `--help` to see its options: `stall-hunt.js` starts a whole night.
 
 ## Parked, backlog, owed (from the handoffs of 18 and 19 Dec)
 
@@ -494,7 +532,7 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M159: A bot keeps his dribble away from a man's body
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: had its fresh look 21 Dec; may run beside the review of M160
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec; may run beside the review of M160
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
@@ -513,14 +551,35 @@ Pass lines, before the push (Agent, about 5 minutes of running in all):
 1. `dribbleAway` 0: the regression equals the baseline. `npm run check` exit 0.
 2. Staged: a man on his right as he dribbles right: he changes hand, shields it or goes another way; the same man two metres off: he goes on as before. Two men, one each side, and a free team-mate. Show what each choice was worth: the one worth most is the one he takes.
 3. Two games each of 5v5 and 2v2: the pushes in three groups by what he saw (would meet, close, clear), and how many of each met a man. For "would meet" also what he did (the other hand, body between, another way, slower, the pass, went on), and how often the ball met a man all the same, choice by choice, off and on: seeing it and bouncing it into his legs anyway is the fault this task is about. And how often he changes hand or way and back again within a second.
-Pass lines, after the push (Mediator):
-4. Ten games of each the Agent did not use: what he saw is about what happened, group by group. Off and on, for knowing only (`node mediator/checks/dribble-lost.js`; two settings in one `--set`, with a comma): touches, balls lost by what did it (off a body, poked, picked up), whether he got any further up the floor while protecting, turnovers, points a possession, time to bring it over half way. One that moves by over a quarter gets its reason. And every dribble lost beyond 12 m (picked up, poked, off a body), 5v5, per 100 possessions, against the 29 the Checker counted before M149 and after M102: it belongs to CJ's "he picks up his dribble at full court" (18 Dec 20:30). If it has not fallen, his complaint stands: the cause becomes a task the same turn, before this one is closed.
+Its check: M162
 Reading rule: the spread over games. Stop condition: he stops going at anybody, stands still with it, gives it up whenever a man is near, or swaps back and forth: stop and show it.
 Expected in CJ's game: with a man close, bots put the ball in the far hand, turn their body in or go round, instead of bouncing it into his legs.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+
+## M162: Check M159: do bots lose the ball into bodies less, and what do they do instead
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (25 writing, 35 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m159.js (new, if it needs one)
+CJ: wait | - | After M159 is built.
+Roadmap: as M159
+Born from: M159, its check (Mediator rule 18)
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". CJ, 18 Dec 20:30: "he picks up his dribble at full court".
+Question it answers: does what he sees agree with what happens, does he act on it, and is the ball lost less?
+Could never produce: a better choice for him; a number that he has to reach.
+Passes if: every line below has its number, from the commit M159 names and from games its builder did not use.
+Spec: `dribbleAway` off and on, ten games each of 5v5 and 2v2, seeds 11 to 20. 10-minute games, IQ 100, `explore` 0, the same seeds off and on. `node mediator/checks/dribble-lost.js` counts the losses (two settings go in one `--set`, with a comma); on seeds 11 to 16 the table in M158's verdict (archive) has the same games before M153 and now. What it does not count, count in a script of your own.
+Pass lines:
+1. What he saw (would meet, close, clear) against what happened, group by group: how often the ball met a man.
+2. When he saw that it would meet: what he did (the other hand, body between, another way, slower, the pass, went on), and how often it met a man all the same, choice by choice. Swaps of hand or way and back within a second, a game. Ten of them watched as strips or stills.
+3. Off and on, a game: touches; balls lost, by what did it (off a body, poked); dribbles picked up, by choice or not; turnovers; points a possession; time to bring it over half way; how far up the floor he gets while protecting; how often he passes or backs off with a man near. One that moves by over a quarter: the reason, if you can find it.
+4. 5v5, per 100 possessions, dribbles that ended beyond 12 m from the rim he attacks: dead in his hands, and lost. Before M153 they were 28 and 10, now 2 and 26 (seeds 11 to 16). This is CJ's "he picks up his dribble at full court"; the Mediator judges it, and if it has not fallen the cause becomes a task before M159 is closed.
+Reading rule: the spread over games, pair by pair. Report it at once if he stops going at anybody, stands still with it, gives it up whenever a man is near, or swaps back and forth.
+Results (Agent): -
+Verdict (Mediator): -
 
 ## M160: His arms come down to the ball when he catches it, not stiff and pointing
 Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
@@ -573,11 +632,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M161: An open man shoots off the catch when that is his best play
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: gets its fresh look (rule 26) before it says start
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
 Owner: agent
 Result: -
 Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M159: the same file.
+CJ: wait | - | After M159 is closed: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words (21 Dec 01:04); his yes to the task: "yes task, if you can explain what it would achieve", 21 Dec 01:30
 Why: CJ, 21 Dec 01:04: "M146 said that standing still catching a pass fell to 1-3%. that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". In 2v2 it lives: open behind the arc (nobody within 1.8 m) he shoots within 1.5 s in 51 of 64 catches. In 5v5 in 9 of 31 (`node mediator/checks/catch-shoot.js`, seeds 41 to 44 and 41 to 42).
@@ -593,8 +652,7 @@ Pass lines, before the push (Agent, about 5 minutes of running in all):
 2. Staged, an open man behind the arc, with what each choice was worth: the defender runs at him from 4, 3, 2 and 1 m, and once stands at 1 m. How near he judges the man will be at the release, beside how near he is. The choice worth most is the one he takes.
 3. Staged: feet set, facing the rim, a pass straight to him, nobody in the lane; then a man in the lane: what each way of getting it was worth, and what he did.
 4. Two games each of 5v5 and 2v2: how near he thought the man would be at the release, against how near he was.
-Pass lines, after the push (Mediator):
-5. Ten games of each the Agent did not use, off and on, for knowing only: `catch-shoot.js`, shots off the catch and how many go in, blocks, threes, drives, passes lost, points a possession. One that moves by over a quarter gets its reason.
+Its check: M163
 Reading rule: line 1 exact; the rest the spread over games. Stop condition: they shoot over men who are there: stop and show it.
 Expected in CJ's game: in 5v5 an open man lets it go more often instead of putting it on the floor; one who has a man on him still drives or passes; some wait for the pass with their feet set.
 Results (Agent): -
@@ -602,12 +660,35 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M163: Check M161: do open men shoot off the catch, and covered men not
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m161.js (new, if it needs one)
+CJ: wait | - | After M161 is built.
+Roadmap: as M161
+Born from: M161, its check (Mediator rule 18)
+Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated".
+Question it answers: is catch and shoot there when it is the right play, and only then?
+Could never produce: a set share of catch-and-shoot shots.
+Passes if: every line below has its number, from the commit M161 names and from games its builder did not use.
+Spec: `catchShoot` off and on, ten games each of 5v5 and 2v2, seeds 51 to 60. 10-minute games, IQ 100, `explore` 0, the same seeds off and on. `node mediator/checks/catch-shoot.js` counts the open catches.
+Pass lines:
+1. Catches behind the arc, open and not: how many are shot within 1.5 s, and how many of those go in, beside the other jump shots.
+2. How near he thought the man would be at the release, against how near he was.
+3. How he went to get the ball (stayed, stepped, ran, hopped), and what came of each.
+4. Off and on, a game: shots off the catch, blocks, threes, drives, passes lost, points a possession. One that moves by over a quarter: the reason, if you can find it.
+5. Ten catch-and-shoots and five that he turned down although open, as strips, looked at.
+Reading rule: the spread over games. Report it at once if they shoot over men who are there.
+Results (Agent): -
+Verdict (Mediator): -
+
 ## M154: A bot sees how risky his dunk is, and chooses with that
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: -
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: -
 Owner: agent
 Result: -
 Area: src/bot.js, src/botiq.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dunk-block.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M159: the same file.
+CJ: wait | - | After M159 is closed: the same file.
 Roadmap: line 1, independent learning: needed before it; nothing in this task learns
 Born from: the Results of M151; CJ's yes: "sure, you can write the task", 20 Dec 21:46
 Why: CJ, 20 Dec 21:46: "sure, you can write the task, but it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing". It is the second: an ability, with no number to reach. CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". He can do that, and hardly ever does out of a dunk, because he cannot see the danger: he took every one of 128 dunks that were blocked for safe (M151).
@@ -622,9 +703,7 @@ Pass lines, before the push (Agent, about 5 minutes of running in all):
 1. `dunkRisk` 0: the regression equals the baseline. `npm run check` exit 0.
 2. Staged: nobody near, he sees next to no risk; a big man set under the ring, much risk; the same man a step late, between the two. Two men who close in after he has gone, and a team-mate left free: he sees the risk rise, and throws the pass when it is worth more to him than the dunk; with nobody free he goes on or lays it up. Show what each choice was worth: the one worth most is the one he takes.
 3. Two games each of 5v5 and 2v2: the dunks in three groups by the risk he saw, and how many of each were blocked.
-Pass lines, after the push (Mediator):
-4. Ten games of each that the Agent did not use: the more risk he saw, the more were blocked, group by group, and what he saw is about what happened.
-5. Off and on, for knowing only: what he does instead, points a possession, dunks, passes out. One that moves by over a quarter gets its reason.
+Its check: M164
 Reading rule: the spread over games. Stop condition: after (1) and (2) the groups still do not differ: his guesses hold nothing to judge by; stop and say so.
 Expected in CJ's game: with a big man waiting he more often pulls it back, passes or lays it up, and he still goes at him when that is the best he has.
 Results (Agent): -
@@ -632,12 +711,33 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M164: Check M154: is the risk he sees before a dunk the risk there is
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m154.js (new, if it needs one)
+CJ: wait | - | After M154 is built.
+Roadmap: as M154
+Born from: M154, its check (Mediator rule 18)
+Why: CJ, 20 Dec 21:46: "are you just proposing we add that into what they're capable of doing": yes.
+Question it answers: when he sees much risk, is he blocked more often?
+Could never produce: a set share of dunks, blocks or passes.
+Passes if: every line below has its number, from the commit M154 names and from games its builder did not use.
+Spec: `dunkRisk` off and on, ten games each of 5v5 and 2v2, seeds 61 to 70. 10-minute games, IQ 100, `explore` 0, the same seeds off and on. `tools/dunk-block.js` reads the dunks.
+Pass lines:
+1. The dunks in groups by the risk he saw: the more he saw, the more were blocked, and what he saw is about what happened. The same for the layups and the passes out that he chose instead.
+2. Off and on, a game: dunks, layups, passes out of a dunk, blocks, points a possession, and what he does instead. One that moves by over a quarter: the reason, if you can find it.
+3. Ten dunks he called off or turned into a pass, looked at: was there a man?
+Reading rule: the spread over games; say how many dunks stand in each group.
+Results (Agent): -
+Verdict (Mediator): -
+
 ## M155: A steal off the dribble is a hand on the ball
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: gets its fresh look (rule 26) before it says start
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
 Owner: agent
 Result: -
 Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M159: the same files.
+CJ: wait | - | After M159 is closed: the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". The second half of the answer (the first is M153): `stepPoke` (src/defender.js) knocks a dribble loose when it has been within 0.8 m of a man's middle for 0.25 s (0.12 s in a swipe), with no hand going to it: 132 times in 6 games of 5v5 (20 Dec). CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
@@ -648,13 +748,36 @@ Spec: the hand goes to the ball at a hand's own speed, from where it is, as at a
 Not allowed: a timer, a distance or a chance that decides it (Agent rule 16).
 Must not change: not from behind (M136); the shield of the body; when a bot decides to reach.
 Switch: `pokeHand`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
-Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 2. Two games each of 5v5 and 2v2: at every poke the hand is at the ball in that step, 0 without. 3. Staged: a careless dribble in front of him is taken, the same dribble on the far side is not; strips looked at. After the push (Mediator): 4. Ten games of each, off and on, for knowing what changed: steals, balls lost, points a possession.
+Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 2. Two games each of 5v5 and 2v2: at every poke the hand is at the ball in that step, 0 without. 3. Staged: a careless dribble in front of him is taken, the same dribble on the far side is not; strips looked at.
+Its check: M165
 Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
 Expected in CJ's game: you see the hand take it. Standing near is not enough.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+
+## M165: Check M155: is every steal off the dribble a hand on the ball
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m155.js (new, if it needs one)
+CJ: wait | - | After M155 is built.
+Roadmap: as M155
+Born from: M155, its check (Mediator rule 18)
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot".
+Question it answers: did he really get a hand on it, every time, and what became of steals?
+Could never produce: a set number of steals.
+Passes if: every line below has its number, from the commit M155 names and from games its builder did not use.
+Spec: `pokeHand` off and on, ten games each of 5v5 and 2v2, six of 1v1, seeds 71 to 80. 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
+Pass lines:
+1. At every poke: is the hand at the ball in that step? How many without.
+2. Hands that went for it: how many got there, from where, against which dribblers (handling, shield, side).
+3. Off and on, a game: steals, balls lost off the dribble and who has them then, turnovers, points a possession. One that moves by over a quarter: the reason, if you can find it.
+4. Ten pokes and five misses as strips, looked at: can you see the hand take it?
+Reading rule: line 1 exact, the rest the spread over games. Report it at once if hands almost never get there.
+Results (Agent): -
+Verdict (Mediator): -
 
 ## M123: Why a body cannot stop, turn or arrive: every catch, pick-up and stop in the game, measured (movement, step 1; measure only)
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: the first task of the larger movement fix ("Plan: movement", 19 Dec); CJ talks it through first
@@ -685,7 +808,7 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M122: The handler weighs a drive and a pass by what the night showed they bring
-Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running); then about an hour on CJ's PC, after the push        For: -
+Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
@@ -699,21 +822,42 @@ Passes if: a team that goes by the night's prices beats a team that goes by ours
 Spec: 5v5 only. For each kind the handler chooses from (attack, drive, pass, shoot, hold) read from the night how the real margin goes with the score we gave it, with the chance of each try turned back (`mediator/checks/night-choices.py` does it; the tries follow `botExplore`, src/bot.js), so that a favourite and a try count alike. Put that in as one small table, score in, real worth out, a kind at a time, applied to the score just before the best is picked. No other new rule, no limit on any kind. It must not read what it could not know (the result, the next possession). Leave out what is under 5% to come off, as `botExplore` does, and say how thin each end of each table is. Rule-forced choices stay as they are. Data: a night of games after M149 (`stall-runs/<date>/` on CJ's PC; the Mediator names it when this can start). The numbers above are from the night of 18 Dec, of which 200 games stay on the branch `night-1218`.
 Must not change: 1v1 and 2v2; the men without the ball; bodies and shots.
 Switch: `nightWorth` (0 off, 1 on, on by default), and a way to give it to one team only for the test (home, away).
-Pass lines: 1. Off: regression same as baseline; `npm run check` passes; re-recorded with it on if it differs. 2. The table, and beside it how often each kind is chosen, off and on, in 4 games. 3. One team with it, the other without, the sides changed every other seed, `explore` 0, at least 600 games: points a possession of the one less the other, with the spread from drawing games again. 4. The same games: shot mix, turnovers, possession length, balls carried out; and drive-and-kick plays still there (CJ loved one, 18 Dec 20:19; `pass-fate.js` counts them).
-Order (rule 18): lines 1 and 2 before the push; 3 and 4 after it, on CJ's PC, by a .cmd the Agent leaves ready (about an hour).
-Reading rule: line 3 must beat its own 95% spread. Stop condition: if the team with it does not win, the switch goes to 0 and the Results say what a single try could not show (everybody doing it at once; defences that adjust). No second set of numbers by hand.
+Pass lines: 1. Off: regression same as baseline; `npm run check` passes; re-recorded with it on if it differs. 2. The table, and beside it how often each kind is chosen, off and on, in 4 games.
+Order (rule 18): both before the push. The games of its check run on CJ's PC by a .cmd you leave ready (about an hour).
+Its check: M166
+Reading rule: M166's line 1 must beat its own 95% spread. If the team with it does not win there, the switch goes to 0 with the verdict, and M166's Results say what a single try could not show (everybody doing it at once; defences that adjust). No second set of numbers by hand.
 Expected in CJ's game: 5v5 bots take the open shot more often and drive into a crowd less; fewer dunks than now (a third of all shots), more jump shots; passes when there is something in it.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M166: Check M122: does the team with the night's prices beat the team with ours
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 40 minutes, then about an hour on CJ's PC        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m122.js (new, if it needs one)
+CJ: wait | - | After M122 is built.
+Roadmap: as M122
+Born from: M122, its check (Mediator rule 18)
+Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions".
+Question it answers: do bots win more when the price of a drive and a pass comes from results and not from us?
+Could never produce: a better way to drive or to pass.
+Passes if: every line below has its number, from the commit M122 names and from games its builder did not use.
+Spec: `nightWorth` for one team, the other without it, the sides changed every other seed, `explore` 0, at least 600 games on seeds the fit did not use. They run on CJ's PC by the .cmd M122 leaves ready: ask him to start it (Waiting for CJ), then read them.
+Pass lines:
+1. Points a possession of the one team less the other, with the spread from drawing games again.
+2. The same games: shot mix, turnovers, possession length, balls carried out; and drive-and-kick plays still there (CJ loved one, 18 Dec 20:19; `pass-fate.js` counts them).
+Reading rule: line 1 must beat its own 95% spread; if not, say so plainly.
+Results (Agent): -
+Verdict (Mediator): -
+
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: its calibration is a long run: the chat says what it takes first
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js, tools/stall-find.js
-CJ: wait | - | After M159: the same file.
+CJ: wait | - | After M159 is closed: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -724,14 +868,36 @@ Measured by the Mediator (19 Dec) on CJ's PC, 10 of the night's 23 files (17 Dec
 Spec: (a) the shot model knows the board: for a spot whose flight would meet the back or the edge of the board, the chance comes from flights that clear it, measured with the same calibration (docs/shooting-stats.md); (b) the shot itself takes the higher arc that clears the board, as hard as that body can shoot; where none clears it, the chance is 0 and says so; (c) the bots' choice and the number on the screen read that chance; (d) dunks and lay-ups from there: count what stops them and propose, do not build.
 Must not change: shots from in front (their shown and real chances agree to within 1 point in every tenth, below).
 Switch: `boardShot` (on by default); with it off the regression equals the baseline; re-record with it on. Put `boardShot: 0` in `NIGHT_OFF` (tools/stall-find.js) in the same push, until the verdict (rule 18).
-Pass lines: 1. Off: "same as baseline"; on: re-recorded; `npm run check` passes. 2. 558 planned shots from in front (`node tools/calibrate.js --verify-only`, under a minute): as before. 3. From behind the board, a grid of spots, 100 shots a spot: shown against real within 5 points in every spot group; how many spots have no way over. 4. 5v5 seeds 1 to 10, off and on: shots from behind the board, shown and real; points a possession.
-Order (rule 18): before the push: line 1, and line 3 on five spots behind the board; after it, the Mediator's: line 2, the whole grid of line 3, line 4. The calibration itself is building, not testing: say what it takes before starting it.
+Pass lines: 1. Off: "same as baseline"; on: re-recorded; `npm run check` passes. 2. From behind the board, five spots, 100 shots a spot: shown against real within 5 points. The calibration itself is building, not testing: say what it takes before starting it.
+Its check: M167
 Reading rule: 100 shots a spot give about 5 points either way. Stop condition: 2 hours.
 Expected in CJ's game: under and behind the board the number is low, bots look for something else, and a shot from there loops up over the board.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+
+## M167: Check M111: does the number shown from behind the board come true
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m111.js (new, if it needs one)
+CJ: wait | - | After M111 is built.
+Roadmap: as M111
+Born from: M111, its check (Mediator rule 18)
+Why: CJ, 19 Dec 01:18: "the baseline is during a watch session, the bot doesn't go for a shot behind the backboard and it shows 80% and the trajectory is as if the backboard doesnt exist".
+Question it answers: is the chance he is shown the real one, and do bots act on it?
+Could never produce: a way over the board where none is.
+Passes if: every line below has its number, from the commit M111 names and from games its builder did not use.
+Spec: `boardShot` on, and off beside it in line 3. Seeds 1 to 10 for the games.
+Pass lines:
+1. 558 planned shots from in front (`node tools/calibrate.js --verify-only`, under a minute): as before.
+2. From behind the board, the whole grid of spots, 100 shots a spot: shown against real within 5 points in every spot group; how many spots have no way over.
+3. 5v5, off and on: shots from behind the board, shown and real; points a possession.
+4. Five shots from back there as strips, looked at: do they go over the board?
+Reading rule: 100 shots a spot give about 5 points either way.
+Results (Agent): -
+Verdict (Mediator): -
 
 ## M30: Tonight's overnight run plays the game itself: random builds through the headless sim, the /test/ build, stamped
 Status: Open, parked: do not build as written (reset by the Mediator 18 Dec 12:24, CJ: "if there's no work or not complete, open them so we can revisit"; paused by CJ 17 Dec 11:43, "break it down into smaller steps"; the stall hunt now does most of it, and the Mediator rewrites what is left, random builds)        Issue: -        Opened: 17 Dec 2026        Branch: main (tools), merged into Animation so it runs on the /test/ build        Size: 3 hours (runner, one switch list, stamps, analysis port, a short run, launcher); it must be ready for CJ tonight        For: nobody until rewritten

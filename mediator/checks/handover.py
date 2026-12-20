@@ -37,7 +37,7 @@ last=int(g('log','-1','--format=%ct','--','mediator/TASKS-archive.md').strip() o
 say(bool(wrote) and when(wrote[0])>=last,'the handoff is written after the last verdict ("Handed over:" '+(wrote[1] if wrote else 'is missing')+')')
 for part in ('**In the middle of:**','**Not sure of:**','**Only this chat knew:**','**How CJ likes it**'): part in h or say(False,f'the handoff has {part}')
 if took:
-    c=g('log','-1','--format=%H','-S'+took[0],'--','mediator/TASKS.md').strip(); n=len(re.findall(r'^## M',A,re.M))-len(re.findall(r'^## M',g('show',c+':mediator/TASKS-archive.md'),re.M))
+    c=g('log','-1','--format=%H','-S'+took[0],'--','mediator/TASKS.md').strip(); cnt=lambda x:len(re.findall(r'^## M\d+: (?!Check M)',x,re.M)); n=cnt(A)-cnt(g('show',c+':mediator/TASKS-archive.md'))   # a build and its check are one review
     print(f'      reviews since this Mediator took over: {n} (about 6 to 8, or a night read, is the time)')
 i=T.find('\nOwner: nobody'); read=len(T[:i] if i>0 else T)+len(rd('CLAUDE.md'))+len(rd('docs/DECISIONS.md'))
 say(read//4<60000,f'what the next one reads first is about {read//4000},000 tokens (limit 60,000: move old text to mediator/HISTORY.md)')

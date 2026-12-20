@@ -81,7 +81,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  itself and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
+  itself (a task that changes play has a second one, "Check M<n>", whose chat runs the long tests; Mediator rule 18) and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
   (what to read: the top of this file). Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
@@ -115,7 +115,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 ## Testing (CJ's rule, to keep turnaround fast)
 
 - **Push early (CJ, 19 Dec):** quick checks first, about 5 minutes of running in all (the regression off and on, `npm run check` once, a game or two, stills), then push so CJ can look. Longer tests (many seeds, before-and-after tables,
-  `calibrate -- --verify`) come after the push and are the Mediator's (`mediator/TASKS.md` rule 18, Agent rule 10). An overnight run only takes changes to play whose long tests are done.
+  `calibrate -- --verify`) come after the push, in the build's check task, a chat of its own (`mediator/TASKS.md` Mediator rule 18, Agent rules 10 and 17). An overnight run only takes changes to play whose check is closed.
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
   pass of the changed screen. Skip bot sims and the two-tab online test; push and let CJ test.
