@@ -561,9 +561,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M152: The elbow check gives the same answer every time
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 25 minutes (15 building, 10 running)        For: -
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 25 minutes (15 building, 10 running)        For: -
 Owner: agent
-Result: -
+Result: done | The check now says the same thing on every run and still catches a bad elbow; the elbow it stumbled on really was out, but only with the old way of drawing the legs, not the one you play.
 Area: tools/mocap/shot-live.js
 CJ: -
 Roadmap: none, because it only keeps the other tasks from losing time; CJ's yes: "sounds good", 20 Dec 16:48.
@@ -585,7 +585,24 @@ Pass lines, after the push (Mediator):
 5. Line 1 again, 20 times, and beside another program that keeps the computer busy; 50 fixed starts spread over one second, how many fail.
 Reading rule: exact; one number that differs between two runs is a miss. Stop condition: if it still differs with the clock fixed, find what else it hangs on before changing anything more; not found in 25 minutes: stop and say so.
 Expected in CJ's game: nothing.
-Results (Agent): -
+Results (Agent), 20 Dec 2026:
+- **Files:** `tools/mocap/shot-live.js`, `docs/mocap-pipeline.md` (outside the Area: how to use it), a bullet in `docs/STATE.md`, `mediator/evidence/m152-elbow-bad-and-good-start.jpg`. Commit 0cf768c. Nothing in `src/`; `LIM`, `TOL` and the four scenarios untouched.
+- **Why it was random (measured, 24 unpinned runs):** not the clock's reading but how far the first picture falls into a physics step (8.33 ms). The page took 40 to 120 ms from loading to the first picture; under about 83 ms the leftover carries into the game's clock and shifts every picture after it. The clock's size only matters through rounding, when a picture falls exactly on a step: that is 2204.2 ms.
+- **The fix:** the page's clock (`performance.now`, and the loop's `last` and `acc`) is the tool's own, from `1000:0.5`: 1000 ms, half-way into a step, where rounding cannot tip it. New: `--start=MS[:PART],...` (other starts; PART is how far into a step, 0 if left out) and `--bad-elbow`.
+- **Line 1: met.** `--gait classic --verbose` (as `npm run check` runs it) 5 times: 118 lines each, all the same file (md5 19122aac). An earlier 5, with two other jobs keeping both cores busy, also matched each other. Without `--gait classic`, as the line is written, 2 runs matched, but that exits 1, as before this task: 22 joint limits fail on the planted gait, none of them an ELBOW line (known, `docs/STATE.md`).
+- **Line 2: met.** `--bad-elbow` (the elbow 0.1 of his height further out in the tool's copy): exit 1, 12 failures, three in each of the four shots, all naming the shooting elbow.
+- **Line 3: met.** `npm run check` once: exit 0. After it only the words "(classic gait)" were added to one printed line, and lines 1 and 2 were run again.
+- **Line 4: the elbow really is out; the measuring is right.** The same moment of the shot (capture clock 3.325) from both starts, looked at, front and side: in the bad one the elbow sticks out sideways like a chicken wing, in the good one it sits under the ball. 2204.2 ms gives M110's numbers exactly, 0.089 and 0.061; the good start 0.015 and -0.005.
+  **Where it comes from:** `src/skeleton.js` `SKEL_SWIVEL` lets an elbow turn about its arm at most 0.12 rad **per drawn picture**. About 0.17 s into the jump the arm's line swings round, the elbow lands on one side or the other by a hair, and from the wrong side it needs about 20 pictures to come round.
+  **Would CJ see it? Not in the game he plays.** The fault is the classic gait's, which the check is held to; the game draws the planted gait. All four shots at 17 starts each, the most the elbow is outside the line (limit 0.06):
+  | | half speed (what the check plays) | full speed, 60 pictures a second |
+  |---|---|---|
+  | classic | 0.103 worst, 3 of 68 over | 0.104 worst, 34 of 68 over |
+  | planted (his game) | 0.004 worst, 0 of 68 over | 0.016 worst, 0 of 68 over |
+- **How often (the 1.75 m shot, classic):** 50 starts over one second, each 1/50 further into a step: 10 fail, all between 0.06 and 0.24 of a step, only on the elbow. For line 5: starts without a PART all sit on a step's edge and fail about 1 in 49 (M110), so give a PART to see the true share.
+- **Never hidden:** each `npm run check` plays the bad start too and prints one line, "Known fault, not counted: started at 2204.2 ms ...". If it ever passes, the line says to take it out.
+- **Not done, not checked:** 120 or 144 pictures a second; the planted gait by eye beyond one still (elbow in, same moment). Line 5 is yours.
+- **Proposed follow-up (one):** this check, and so `npm run check`, guards a gait nobody plays, at half speed. Either make it guard the planted gait CJ plays (its 22 joint limits need looking at first), or, if classic stays, limit the elbow's turn per second instead of per picture. My suggestion is the first.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
