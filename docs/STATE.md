@@ -10,7 +10,6 @@ read first, by role: the top of `CLAUDE.md`.
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **Still wrong:** a man who catches with a defender on him kills his dribble at once (M102), more often in 5v5 than before M107; men run out of bounds after a catch at a sprint; no screens.
-- **M151** (a tool only), ready for review: `node tools/dunk-block.js --read` says what a bot gets wrong when he thinks a dunk is safe. In four games he saw 0 of 20 blocks coming; no one fact explains it.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).

@@ -10841,3 +10841,78 @@ Verdict (Mediator): **Done**, 20 Dec 17:46. Run again by me at 8759129, in a wor
 **To know, and larger than this task:** five of our checks of the drawn body (this one, `shot-compare`, `traj-check`, `dribble-scale`, `crossover-hand`) are held to the classic look, which nobody plays. On the look CJ plays this one misses 22 joint limits, before and after this task: the shooting elbow up to 0.13 of his height from the capture late in the jump, the feet up to 0.31. Nobody has looked whether that is a fault or only another body. His follow-up is right, but this task was itself a follow-up, so it needs CJ's yes (rule 16): put to him, "Waiting on CJ".
 Outside review (after two misses): -
 CJ's game: -
+
+## M151: Why a bot does not see that his dunk will be blocked (measure only)
+Status: Done        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 35 minutes (20 building, 15 running)        For: before a learning night that counts
+Owner: agent
+Result: done | When a bot chooses a dunk he sees none of the blocks coming (0 of 20), and no single mistake explains it: where he thinks he and the ball will go is the largest part (38%), then where the defender will be (22%).
+Area: tools/dunk-block.js
+CJ: -
+Roadmap: line 1, independent learning.
+Born from: the Results of M130 (its one follow-up, rule 16); the Checker's finding of 20 Dec 01:53.
+Why: CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". Out of a dunk he hardly ever does: into two men with a man free he passed 3 times of 12 and was blocked in 8 of the other 9 (M130's verdict). Of 36 dunks he took as safe, 10 were stopped (M139).
+Known: the read (`dunkHere`, src/bot.js) has the men, the hands and the ball in about the right places, but is 20 to 40 cm off as they pass each other at about 12 m/s, and it counts only a touch (M130's Results). Nobody has shown which of its facts is wrong.
+Question it answers: what does he get wrong when he thinks a dunk is safe and it is blocked?
+Could never produce: a bot that reads it better. That is the next task, and it needs CJ's yes (rule 16).
+Passes if: we can say, in numbers, which thing he takes wrongly (where the hand will be, when the man jumps, where the ball goes, or when they meet) and how much of the misses each explains.
+Spec: for every dunk a bot begins, and again at each later look at it, keep what he expected (the ball's path, each near man's jump and hand, the moment they are closest, stopped or not) beside what then happened. Split the error by its parts: put the real value of one part into his read at a time (the real jump, the real hand path, the real ball path, the real time), and count how many wrong reads each one turns right. Also the other way: dunks he turned down as blocked, by the same split. If his reaction time alone explains it, say so: that is a man who could not have seen it, not a fault.
+Must not change: anything in `src/`; no margin or threshold is tried here (Agent rule 16).
+Switch: none (a tool).
+Pass lines, before the push (Agent):
+1. With every part replaced by the real value the read says what happened in at least 95% of the dunks; else the split is not to be trusted: stop and say so.
+2. The staged cases of `node tools/dunk-block.js` (20 each) and two seeded games of 5v5 and two of 2v2: the table of wrong reads by part.
+3. The same games with the recording on and off are the same to the last digit.
+Pass lines, after the push (Mediator):
+4. The table on ten games of 5v5 and ten of 2v2 the Agent did not use.
+Reading rule: the spread over games. A part is named the cause only if it turns more wrong reads right than the next one by more than that spread. Stop condition: line 1.
+Expected in CJ's game: nothing.
+Results (Agent): 20 Dec, 17:02 to 17:55, past the 35 minutes: the split ran slowly and was run again after three faults of the tool (below). Commit fd230de. Changed: `tools/dunk-block.js`, this file, docs/STATE.md (my bullet). Nothing in `src/`, so no regression run and no `npm run check`.
+**In one line:** in four games he chose 101 dunks that were played out, thought every one safe, and 20 were stopped. He never saw one coming, also not when he looked again in the gather or in the air. No one wrong fact explains it, and his reaction time does not either.
+**How.** `node tools/dunk-block.js --read` keeps each read as it was (the game's own `dunkHere` text with one line added) and every step of what followed, then does the read again with real values put in. The Spec's four parts became seven: **ball** (where he and the ball go), **time** (take-off, over the rim), **end** (he stops looking 0.12 s after the rim), **place** (where the men are, who counts), **jump**, **hand** (from the man's body), **step** (he checks 60 times a second, the game 120).
+**Pass lines.**
+1. **Met:** every part real, right in 1,141 of 1,141 reads in games and 1,104 of 1,104 staged. With nothing replaced, his own answer came back exactly every time.
+2. **Met.** 5v5 and 2v2, seeds 1 and 2 each (`--read --games 1-2 --size 5`, then `--size 2`; with `--out F`, and `--from F,G` for both together). His choice, 20 misses (5v5 3 and 1, 2v2 6 and 10), all "safe" but stopped:
+| Part | Real value alone puts right | A game | Makes right ones wrong | Share of the misses | All real but this: wrong |
+|---|---|---|---|---|---|
+| ball | 4 of 20 | 0 to 2 | 6 of 81 | 38% | 23 of 101 |
+| place | 2 | 0 to 1 | 5 | 22% | 22 |
+| time | 0 | 0 | 1 | 13% | 23 |
+| step | 0 | 0 | 0 | 10% | 8 |
+| end | 0 | 0 | 0 | 7% | 7 |
+| hand | 0 | 0 | 0 | 6% | 20 |
+| jump | 0 | 0 | 1 | 6% | 12 |
+Share: each part's mean gain over every order the real values can go in (Shapley). Ball by game: 39, 25, 46, 34%; place 24, 25, 11, 27%.
+**By the reading rule no part is named the cause:** ball leads place by 2 reads, and games differ by as much. Ball is first in three games and level with place and hand in the fourth, which had one miss.
+Looks after that: in the gather 116 wrong of 574 (ball alone puts right 25, place 18, hand 8, time 6, step 6, jump 3, end 0); in the air 54 of 408 (place 15, ball 11, hand 5, step 2, jump 1, time and end 0). Several looks belong to one dunk, so these are not separate cases.
+**Staged** (20 each, first read): in the line in time 15 misses, jump alone puts right 5; 0.3 s late 20 misses, nothing alone; 1.78 m 10, ball 1; beside him, ball side 13, jump 4; far side 15, jump 6. Jump (29 to 54% of the misses) and place (31 to 37%) lead there, because the tool holds that man still and sends him up at a set time, which no bot does. Read the games, not these, for the cause.
+3. **Met:** 5v5 and 2v2, seeds 1 and 2, recording on and off (`--read --same`): ball and every body the same to the last digit, 74,780 to 82,399 frames a game. Staged: the same log and numbers in all 100 tries.
+**What is behind it:**
+- **It takes several things right at once.** Fewest real values that put a miss right: one in 4, two in 7, three in 7, four in 2. All of his own flight right (ball, time, end): 2 of 20. All of the man right (place, jump, hand): 0. Ball and place: 7.
+- **How finely he checks matters on its own:** every fact right but checked 60 times a second, 8 of the 20 still look safe. The hands pass within one step.
+- **One fact that is wrong every time:** he reckons the gather begins at once; it began 0.12 s later in all 101 (the shot stick's delay, `flickWindow`, and the steps round it). That cannot be all: at the first look in the gather, when it is over, he still saw 0 of 20.
+- **How far off** (middle value): the take-off 0.45 m from where he thought, 0.06 s late. At the touch: ball 0.74 m off along the floor, the man 0.46 m, his hand from his body 0.69 m. He thought they would pass 0.26 m apart (fingertip to the ball's middle).
+- **Most blocks are not at the rim:** in 14 of the 20 the man had not jumped, and 10 of those touched the ball more than 0.3 s before it was due over the rim: a man near him reaching the ball on its way up. 2 of the 20 men were not among those he counted.
+- **His reaction time is not it:** told where each man really was and how he was really moving at that moment, he gets 0 of 20 right; each man's own reaction time 0; both 0.
+**The other way, dunks he turned down.** They have no outcome, so I played the same seeds again with him made to dunk anyway, and kept only those: 6, stopped 3. Wrong reads 3 (2 he called stopped went through, 1 he called safe and turned down for a small risk was stopped): hand alone puts right 2, the other parts 1 each, step 0. Too few to say anything.
+**Faults of my tool, mended before these numbers:** (a) without "end" as a part, line 1 failed for dunks stopped late; (b) it broke off when a man passed out of his gather; (c) the staged man is put on his spot only when the gather begins, so the first read saw him 17 m away; he is now read on his spot (there "where the men really were" means nothing).
+**Not done, or weak:** 20 misses in four games, 4 of them 5v5: the order ball, place holds, the percentages are rough. 6 dunks ended otherwise (glass, passed, broken off) and are not read. Only counted, nothing watched.
+**Yours, line 4:** `node tools/dunk-block.js --read --games 3-12 --size 5 --out F`, then `--size 2`: about 2 to 4 minutes a seed; `--chosen` leaves out the second game with the turned-down dunks.
+**Proposed follow-up** (needs CJ's yes): one exact guess cannot see something decided by centimetres and one step. Mend the facts that are plainly wrong (the 0.12 s, the 60 checks), and let the read answer "how likely" over how far off these parts really are, measured here, instead of three goes 0.07 s apart. That spread would be measured, not tuned.
+Verdict (Mediator): **Done**, 20 Dec 18:32. Run by me at 631091b on 20 games the Agent did not use (line 4: 5v5 and 2v2, seeds 3 to 12 each, `--chosen`), 539 dunks begun, 498 played out, 128 stopped:
+- **The answer to the question, six times as many misses as his:** a bot that chooses a dunk has seen **none of the 128 blocks** coming. One dunk in four is stopped (2v2 89 of 264, 5v5 39 of 234), and he takes every one for safe.
+- Line 1: every part real, right in 5,212 of 5,212 reads; his own answer came back exactly every time. So the split can be trusted. Line 3: two more games of each size, recording on and off, the same to the last digit. `src/` untouched. Line 2 is his; the diff read: it looks and changes nothing unless told to make him dunk.
+- **One correction to his Result line: where he and the ball go is not the largest part.** On 128 misses it is level with where the men are:
+  | Share of the misses | ball | place | time | step | end | jump | hand |
+  |---|---|---|---|---|---|---|---|
+  | 5v5 (39) | 26% | 30% | 16% | 8% | 5% | 12% | 4% |
+  | 2v2 (89) | 32% | 24% | 11% | 11% | 9% | 6% | 7% |
+  | all (128) | 30% | 26% | 13% | 10% | 8% | 7% | 6% |
+  Alone, ball puts 22 of 128 right and place 15, 0 to 4 and 0 to 3 a game: by the reading rule no part is the cause, as he says.
+- **It takes several facts at once:** one alone mends 38, two 42, three 36, more 12. His whole own flight right (ball, time, end): 26 of 128. All of the man right (place, jump, hand): 8. Even with everything right, checked 60 times a second and not 120, 61 of 497 reads are wrong.
+- **His reaction time is not it:** told where each man really was, 0; each man's own reaction time, 0; both, 1.
+- **Wrong every time:** the gather begins about 0.12 s after he decides and he reckons with none of it. He leaves the floor 0.45 m (middle) from where he thought.
+- **Where the blocks happen:** the touch is at 2.28 m (middle), under the ring, as the ball goes up past a man; in 65 of 128 that man had not jumped.
+- "Passes if" met: what he takes wrongly is said in numbers, and how much each part explains. Time: 53 minutes (17:02 to 17:55), size 35, said by himself. Counted, nothing watched.
+**Next, if CJ says yes** (a follow-up of a follow-up, rule 16): better facts alone will not do it, since a yes or no out of centimetres will go on missing. First the fact that is plainly wrong every time (the 0.12 s), then he judges how likely a block is, from how far off these reads really are, measured and not tuned (Agent rule 16). Put to him, "Waiting on CJ".
+Outside review (after two misses): -
+CJ's game: -
