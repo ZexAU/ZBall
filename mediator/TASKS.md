@@ -320,6 +320,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 ## Asked for, not yet a task (Mediator)
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
+- **Left over from M153 (21 Dec, not CJ's words):** (a) every loose ball, rebounds too, goes to a man for being near (`defSecureReach` 0.75 m, `HELP.grab`, `pickupRange`); M158 mends it for a dribble only. (b) A team-mate's body still lets the dribble through. (c) Sprinting into a set man now loses the ball before the bodies meet, so there are fewer charges.
 - **Left over from M157 (20 Dec, faults seen by the Mediator, not CJ's words):** (a) when somebody else takes the ball while the shooter's arm is still up, the arm drops in one picture; (b) a shot let go from the floor before he jumps (1 of 21 in 2v2, none of 18 in 5v5), and probably a free throw, the same code, keeps the straight arm and the pulled shoulder. Small; with the next work on the look of the shot.
 - **Left over from M102 (20 Dec; (a) is not CJ's words, (b) is from his "he picks up his dribble at full court", 18 Dec 20:30):** (a) a game can stand still to the horn: a defender's hands take the ball in the same step as the basket counts, and the throw-in then belongs to nobody (`ctl.state` 'opp' with `rules.inbound` set; seen once, 2v2, with a version that is gone). Count it in tonight's games (frozen, or a throw-in nobody fetches), then a task. (b) Dribbles that die on a later bounce as he brings the ball up: 5v5 about 21 a game beyond 12 m, still the larger half of CJ's complaint. Now M153 and M155: it is a rule about nearness, not the ball.
 - **A new Mediator from the dashboard (CJ, 20 Dec 14:01, yes 14:11):** rule 25. The console's button is in and pushed (its chat, through CJ, 20 Dec 14:56): it opens ZBall Mediator and copies the text of rule 25 with date and time; the shared write-up has it. It worked on his PC (BOTBREAK's first handover, 20 Dec; told 15:05), so the text is not given in chat as well. Open: ZBall's own first handover.
@@ -413,16 +414,17 @@ Handed over: 20 Dec 2026, 15:43
 `docs/STATE.md` "Now" was cleared on 20 Dec: it holds only what waits for a review (rule 8). The Status lines here and the archive decide.
 
 **In the middle of:**
-- **No games on the night of 20 Dec** (CJ, 20 Dec 22:04: "are we just doing more game runs like last night? i dont think enough has changed to be worth it"; the Mediator agrees: M153, M155, M154 and M111 change the very things it would count). Instead, once those are in: about 2 hours of games by day (some 700), for the sim's numbers and the check of M149 and M102 over many games. A whole night only when something needs it (M122). What follows was written for that night and holds for the batch.
+- **No games on the night of 20 Dec** (CJ, 20 Dec 22:04: "are we just doing more game runs like last night? i dont think enough has changed to be worth it"; the Mediator agrees: M158, M159, M155, M154 and M111 change the very things it would count). Instead, once those are in: about 2 hours of games by day (some 700), for the sim's numbers and the check of M149 and M102 over many games. A whole night only when something needs it (M122). What follows was written for that night and holds for the batch.
 - **Cleared** (trial 15:40 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147, M149 and M102 for the first time (M102 Done 20 Dec, `NIGHT_OFF` empty again; a second trial with it in, 19:59, the night's own options: 6 games, 0 errors, 0 frozen, the track files there). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
 - **Expected, written before it runs** (8 at once, about 3,000 games; games at explore 0): four or more own-half passes in 10% or less of the possessions that begin there (57% last night, 5% in ten games); over half way in about 4 s; 68 to 74 possessions a game; points a possession 0.88 to 1.00; turnovers 34 to 40%; passes under 0.35 s after a catch lost 3 to 6%: over 8% is a task (M145); dunks with a defender within 2 m stopped 18 to 28%; leaking out 5 to 12% of balls won, still worth more than not; with M102 in (added 20 Dec, before it runs): dribbles dead on their first bounce a third fewer than without it (8.2 to 5.4 a game at full IQ), turnovers toward the low end; errors 0, frozen under 1 in 100; pauses of over 10 s about 0.15 a game as last night (452 in 3,096 games, mostly a slow throw-in after a basket while the ball bounces away; the trial had 2 in 6, both of that kind, before any dribble): over 0.25 is worth a look. Trying other choices should now cost points again or bring nothing: if half tried still scores over 0.05 more than normal, our favourites are wrong somewhere, and that is the finding.
 - **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
-- M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
+- M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: right on what it named (a brush is kept, pokes are counted apart), and it missed what sank the task: the wait inside `knockLoose` (it opens no code, so it could not see it).
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
+- M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: open.
 
-**Being built:** M153 and M150. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Being built:** nothing. **Ready for review:** M150. **Ready for CJ to start:** M158. **Waiting:** M159, M154, M155 and M111 (after M158, then one at a time: all share src/bot.js or the panel), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -485,53 +487,62 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
-## M153: A dribble ends only when somebody touches the ball, or he chooses to pick it up
-Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
+## M158: A dribble knocked loose goes to whoever's hand gets to it first
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: before M154, M155, M159 and M111; may run beside M150
 Owner: agent
-Result: done | Standing near no longer ends a dribble: the ball bounces off a defender, and you keep it if your hand can get there; but bots lose about as many dribbles as before, now off a body, and more of those go to the other team.
-Area: src/handling.js, src/dribble.js, src/defender.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, docs/design-principles.md, tools/dribble-room.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: -
+Result: -
+Area: src/handling.js, src/dribble.js, src/reach.js, src/rules.js, src/help.js, src/teammate.js, src/five.js, src/tuning.js, src/panel.js, docs/rules.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
+CJ: start | new chat | A ball knocked off your dribble goes to whoever's hand gets there first; today you may not touch it for almost a second.
 Roadmap: line 2, fix what learning reveals
-Born from: CJ's words
-Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". It is the space. The game has a rule, `forcedPickup` (src/handling.js): a bounce that lands within 0.72 m of the middle of the man guarding him, and is not shielded, ends the dribble at once, though nobody touched anything. It fired 163 times in 6 games of 5v5 (20 Dec), half of them with the ball 0.53 m or more from the man's middle. CJ, 20 Dec 16:47, on blocks: "the stats and physics of the situation should make the result". CJ, 18 Dec 20:30: "he picks up his dribble at full court". (His "he doesnt consider passing" from the same evening was M101 and M149.) M102 taught bots to work round this rule; the rule itself is the fault, and that was the Mediator's miss.
-Question it answers: does he lose it because of something that happened to the ball?
-Could never produce: a defender who takes the ball with a real hand instead of a timer. The automatic poke (the ball within 0.8 m for a quarter of a second flies loose) is the same fault and gets its own task, M155.
-Passes if: no bounce ends a dribble because a man is near. A bounce that meets a man goes off him, and the dribbler keeps it if his hand can get there. (The timed poke still takes it without a touch until M155; CJ is told so.)
-Spec: (1) Nearness alone never ends a dribble, for bots and for a person. (2) In return the ball is real to the man guarding: a bounce that meets his body goes where the physics sends it. While it is on its way after such a touch, nothing steers it back to the hand (`airSteer`, the recovery of a near-miss). If the dribbler's hand can still get to it, by his own reach and speed as the game has them, he goes on dribbling; if not, it is loose, through `knockLoose`, and counts as touched by that man. (3) With nobody touching it a dribble is never lost, as today (design principle 2). (4) A bot that looks before he dribbles (`bounceDies`, M102) asks the new question: would the ball meet the man? Not: is the man near?
-Must not change: the poke, its reach and its time; a bot's swipe; protect and the off arm; dribble height and rhythm; a pick-up he chooses (a gather, a pass, a shot, a jump stop), after which the dribble is dead as now; 5 seconds closely guarded.
-Not allowed: a new distance, timer or chance in place of the old one (Agent rule 16).
-Switch: `dribbleTouch`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Born from: the review of M153 (Not done); CJ's words
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result". Since M153 the ball really comes off a body, but who gets it then is decided by two old rules, not by anybody's hand: `knockLoose` (src/handling.js) forbids the dribbler his own ball for 0.9 s, and a man of the other team has it as soon as it is within 0.75 m of his middle (`defSecureReach`, src/rules.js; `HELP.grab`, src/help.js). In 108 balls lost off a body (2v2 and 5v5) 80 were within the dribbler's own pick-up distance during that wait, 8 ended with him, 57 with the other team, 18 of those in the very step the ball came loose. Turnovers a game doubled.
+Left to others, on purpose: how often the ball comes loose. Bots run their dribble into bodies: M159. The poke without a hand: M155.
+Question it answers: did the man who has it now get a hand on it first?
+Could never produce: a set number of steals or of balls kept.
+Passes if: a ball that came off a dribble is had by the man whose hand gets there first, you as well as the others, and you can see the hand take it.
+Spec: this is about a dribble that came loose, off a body (M153) or off a poke, until somebody has it or it is dead. (1) The dribbler waits for nothing: he is a man like the other nine. (2) Nobody has it for being near. A man has it when a hand of his is at the ball: from where that hand is, at the speed the game gives a hand today, inside his own arm's length, not through another man. No button: when his hand can be there it goes, for a person too, as a loose ball is picked up today. It is the question M153 already asks for the dribbler (`dribbleSave`), without its two bounces, asked for every man: the guard, the helpers, the team-mate, a person. Two in the same step: the sooner hand. (3) A bot goes for it once he has seen it, after his own reaction; the dribbler is among those his team may send (`fiveChaser` leaves him out today). (4) Whoever takes it has a live ball, as today.
+Not allowed: a new wait, distance or chance (Agent rule 16). Not zero for the 0.9 s alone either: his own pick-up is a distance too (0.5 m from the body), and would put every poked ball back in his hands in the next step.
+Must not change: rebounds, passes, blocked shots, throw-ins; when the timed poke strikes (M155); what the ball does at the touch (M153); who a steal is credited to.
+Switch: `looseHands`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` beside `dribbleTouch`, both until this verdict.
 Pass lines, before the push (Agent, about 5 minutes of running in all):
-1. `dribbleTouch` 0: the regression equals the baseline. `npm run check` exit 0.
-2. Staged, with the numbers: a man stands 0.5 m from the bounce and does not touch it: he dribbles on, 20 of 20. The bounce comes down on the man: the ball goes off him, and no step shows the ball jumping or being pulled back through him. Nobody near, 60 s of every move: never lost.
-   Also staged: a light brush that leaves the ball within his reach (he keeps it), and one that sends it away (loose). And a guard who stands well in front of a man dribbling straight at him: he is still in the way, and the man has to go round, protect or pass.
-3. Two games each of 5v5 and 2v2: dribbles ended by nearness 0. The rest in four separate counts: chosen; lost off a man's body; kept after a touch; taken by the timed poke (never counted as a touch).
-4. Strips of five touches looked at: the ball leaves him the way it would.
+1. `looseHands` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged, with a person's controls and with bots: the ball comes loose at the dribbler's feet and the guard is 2 m off: he has it. It rolls to the guard's side: the guard has it. Half way: the sooner hand, and that changes when one of them is moved half a metre. It comes off the guard's leg: not his in that same step unless his hand is there. A person who stands still beside it and presses nothing: he has it when it is inside his arm, and does not when it is not. The same once more with a ball that was poked away.
+3. Two games each of 5v5 and 2v2: at every such ball taken, the hand is at the ball in that step, 0 without; who had it (himself, a team-mate, the other team) and after how long, the balls off a body and the poked ones apart.
+4. Strips of five looked at: the hand takes it.
 Pass lines, after the push (Mediator):
-5. Ten games each of 5v5 and 2v2 and six of 1v1, off and on: how dribbles end (touched, poked, chosen), steals, balls out, points a possession, 5-second calls. Counts are for knowing what changed; none is a target. One that moves by over a quarter gets its reason.
-Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: a man can now dribble through or round a guard who stands well, as if he were not there: stop, show it, and say what the guard is missing.
-Expected in CJ's game: bots, and you, keep the dribble far more often with a man close, and a ball that hits a man bounces off him. A man close for a quarter of a second can still poke it away without a real touch: that is M155.
-Results (Agent): built 20 Dec, about 45 minutes over its size (games and stills).
-- **What it does** (`src/dribble.js`: `dribbleMeets`, `dribbleSave`, `stepDribbleHit`). `forcedPickup` never fires with the switch on. A dribbled ball meets every defender's collision body (`PR`, as tall as he is, straight down to the floor) and bounces off with `bumpBounce`, as a loose ball does. After that `airSteer`, the near-miss recovery and the 2.5 s rescue are off. Each step asks: can a hand be at the ball before its second bounce? His run goes on, leans toward the ball by what legs can brake or turn (`realDecel`), stops at a man; the hand starts where it is and goes at `dunkHandSpeed`; inside the arm, not behind him, not through a man. Yes: he dribbles on from there (a live dribble). No: `knockLoose`, last touched by that man. No new distance, timer or chance.
-- **Pass line 1.** `dribbleTouch=0`: `node tools/regression.js --node --set dribbleTouch=0` "same as baseline" against main's baseline before it was re-recorded (headless only, the browser run takes no `--set`). Baseline then re-recorded with it on; browser and headless agree. `npm run check`: its 22 other steps run one by one, all exit 0; the menu check and the regression again at the end.
-- **Pass line 2.** `node tools/dribble-touch.js` (exit 0), 20 starts each: a man stands 0.5 m from the bounce: 20 of 20 dribble on untouched. He steps in and only brushes it (1.5 m/s, to 0.38 m): touched 20, kept 20. He steps in where it comes down (2 m/s): touched 20, kept 13, loose 7. He runs through it (6 m/s): loose 20. After a touch, staged: sideways speed changes by at most 0.015 m/s in a step (nothing pulls), the ball never moves more than 0.2 mm beyond its own speed, never inside him. Nobody near, 60 s, 80 moves: never lost. Straight at a guard (his poke off), stick held, 10 starts: over within 1 s in 5 with it on, 4 with it off; in the others he pushes and slides round him after 2 to 2.6 s, on and off alike. So the stop condition is not met by this change, but that slide is there today.
-- **Pass line 3.** Two games each, seeds 1-2 (`--games --size 5|2`):
+5. Ten games each of 5v5 and 2v2 and six of 1v1: as before M153, with M153 alone, with both: turnovers, steals, who gets the ball back, points a possession. For knowing what changed; none is a target. One that stays over a quarter from before M153 gets its reason.
+Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: the dribbler has nearly every poked ball back at once, so a poke is worth nothing: stop and show it.
+Expected in CJ's game: when the ball comes off a man you can go and get it straight away, and so can he. It still comes loose as often as now, until bots learn to keep it away from bodies (M159).
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
-| a pair of games | by nearness | chosen | lost off a body | kept after a touch | timed poke | steals | points a possession |
-|---|---|---|---|---|---|---|---|
-| 5v5 on | 0 | 328 | 102 | 26 | 43 | 103 | 0.71 |
-| 5v5 off | 65 | 354 | - | - | 60 | 41 | 0.90 |
-| 2v2 on | 0 | 251 | 66 | 29 | 47 | 56 | 0.97 |
-| 2v2 off | 38 | 259 | - | - | 57 | 34 | 1.10 |
-
-- **Pass line 4.** Five strips looked at (`node tools/dribble-touch-sheet.js OUT --size 2 --secs 260`; a first set of five from 5v5 too). The ball leaves his shin, thigh or hip the way it came at him, and the hand goes after it. What looks less good: the body is a 0.3 m round post, so the ball sometimes turns a hand's width before the leg you see.
-- **NOT what "Expected in CJ's game" says, for bots.** Dribbles they did not choose to end: 145 against 125 in the 5v5 pair, 113 against 95 in 2v2. Before, the ball went straight through bodies (the ball was inside a man in 3,935 steps of the 5v5 pair), so nothing taught them to keep it away from one; and a pick-up left him the ball, a touch does not. I tuned nothing to hide it. Two reasons I can show:
-  1. `knockLoose` keeps the dribbler off his own ball for 0.9 s (`pickupCooldown` x 1.5). Of the balls lost off a body in 5v5 75 went to the other team, 19 to a team-mate, 8 back to him. An experiment, not built (`--cool 0`, no wait; run on the build just before the last fix to the dribbler's own body): 63 back to him, 26 to the other team, steals 71, 0.89 points a possession; 2v2 50 and 9, 35, 1.14. The Spec says `knockLoose`, so the wait is in. **Proposal:** decide whether a ball that came off a body should have that wait; it is a timer, not a fact.
-  2. Bots ask whether the ball would meet a man only when they start a dribble. Of 350 starts after that look 28 still met him on the first bounce; the rest of the touches come later, at a run, with the ball on his side. **Proposal:** the same question during the dribble (which hand, body between).
-- **Added to what the Spec names:** a bot whose ball came off a man goes where his hand gets to it, after his own reaction (`toHit`, src/bot.js); without it his body runs on as if nothing happened. A shot or pass pressed while no hand has the ball waits for the catch (`inputBuffer`). All defenders count, not only the bound one.
-- **Left as it is:** a team-mate's body still lets the dribble through (the Spec speaks of the man guarding; tried, 5v5 men run into each other a lot); a held ball, and one gathered for a shot or pass, still goes through bodies. Where a defender is himself shoved by another body in one step, the ball is shoved with him (up to 13 cm in a step, a few times a game).
-- **Fewer charges:** a sprint into a set man now loses the ball before the bodies meet. The regression's charge scene therefore runs with the switch off, so the charge call stays covered.
-- **Files:** src/dribble.js, handling.js, loop.js, bot.js, tuning.js, panel.js, bugroots.js (generated); tools/dribble-touch.js and dribble-touch-sheet.js (new), dribble-room.js, regression.js, baseline.txt, stall-find.js (`NIGHT_OFF`); docs/rules.md, design-principles.md, bot-iq.md, STATE.md, CLAUDE.md. Outside the Area: loop.js (one call), the regression and the docs named last. Not run: online play (`check:snapshot` passes), 1v1 games, line 5.
+## M159: A bot keeps his dribble away from a man's body
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: gets its fresh look (rule 26) before it says start
+Owner: agent
+Result: -
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M158: the same files.
+Roadmap: line 2, fix what learning reveals
+Born from: the review of M153 (Not done); CJ's words
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". Until M153 a dribbled ball went through bodies, so nothing in a bot minds one. Now it bounces off them 44 times a game in 5v5 and is lost. CJ, the same evening: "or are you just proposing we add that into what they're capable of doing": yes, an ability, with no number to reach.
+Question it answers: does he see that this bounce would hit the man, and have something else to do?
+Could never produce: a set number of balls lost.
+Passes if: while he dribbles he sees whether his next bounce would meet a man, and has real choices then: the other hand, his body between, another way, slower, or the pass. Which one is his own choice, by what each is worth to him.
+Spec: (1) The question he asks before he starts a dribble (`bounceDies`, M102, M153) he also asks while he dribbles, at each push, about every defender near, with the men as he sees them and as late as he sees them. (2) Its answer goes into what each choice is worth to him (the way he goes, the dribble hand or a move that changes it, protect, the pass), beside the rest. (3) When the man is worth going at and the ball may be touched, he may still go.
+Not allowed: a distance he must keep, a bonus or a penalty, tuning until some number of balls comes out (Agent rule 16).
+Must not change: how basketball IQ blurs what he reads; the dribble itself; a person's dribble; what the ball does at a touch (M153) and who gets it (M158).
+Switch: `dribbleAway`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `dribbleAway` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged: a man on his right as he dribbles right: he changes hand, shields it or goes another way; the same man two metres off: he goes on as before. Two men, one each side, and a free team-mate. Show what each choice was worth: the one worth most is the one he takes.
+3. Two games each of 5v5 and 2v2: the pushes in three groups by what he saw (would meet, close, clear), and how many of each met a man.
+Pass lines, after the push (Mediator):
+4. Ten games of each the Agent did not use: what he saw is about what happened, group by group. Off and on, for knowing only: touches, balls lost, turnovers, points a possession, time to bring it over half way. One that moves by over a quarter gets its reason.
+Reading rule: the spread over games. Stop condition: he stops going at anybody, or stands still with it: stop and show it.
+Expected in CJ's game: with a man close, bots put the ball in the far hand, turn their body in or go round, instead of bouncing it into his legs.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -541,7 +552,7 @@ Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/botiq.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dunk-block.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M153: the same file.
+CJ: wait | - | After M158: the same file.
 Roadmap: line 1, independent learning: needed before it; nothing in this task learns
 Born from: the Results of M151; CJ's yes: "sure, you can write the task", 20 Dec 21:46
 Why: CJ, 20 Dec 21:46: "sure, you can write the task, but it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing". It is the second: an ability, with no number to reach. CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". He can do that, and hardly ever does out of a dunk, because he cannot see the danger: he took every one of 128 dunks that were blocked for safe (M151).
@@ -571,7 +582,7 @@ Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M153: the same files.
+CJ: wait | - | After M158: the same files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". The second half of the answer (the first is M153): `stepPoke` (src/defender.js) knocks a dribble loose when it has been within 0.8 m of a man's middle for 0.25 s (0.12 s in a swipe), with no hand going to it: 132 times in 6 games of 5v5 (20 Dec). CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
@@ -714,7 +725,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js, tools/stall-find.js
-CJ: wait | - | After M153: the same file.
+CJ: wait | - | After M158: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
