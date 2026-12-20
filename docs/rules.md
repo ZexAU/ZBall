@@ -22,7 +22,7 @@ orange, and every player can carry, pass and shoot; a catch by either player on 
 - **Who has the ball** is the ball handling state: you while you hold or dribble it, the teammate while it holds it.
   With the rules on, the defender goes after loose balls (missed shots off the rim or board, pokes, stray passes) and
   grabs one within `defSecureReach` (0.75 m) of its centre, `defSecureDelay` (0.25 s) after it last deflected it.
-  A missed shot it grabs is a defensive rebound; any other loose ball is a steal.
+  A dribble that came loose is had another way (M158, below). A missed shot it grabs is a defensive rebound; any other loose ball is a steal.
 - **Every player keeps their own body** (src/players.js, issue #2). The team with the ball runs the ball handler's
   code on its player's body and the other team the defender's, so a defensive rebound or a steal keeps the ball live:
   the player who won it has it and attacks from where they are, and the player who lost it defends. In half court
@@ -166,6 +166,12 @@ src/player.js, src/rules.js).
   his dribble, and goes on when a hand has it: a defender's touch does not make it dead. A shot or pass pressed meanwhile waits for the catch
   (`inputBuffer`). If no hand can get there it is loose (`knockLoose`), last touched by that defender. In his hand the ball is held off a body, not
   knocked out by it. Bots go for it once they have reacted. `node tools/dribble-touch.js` stages it, `--games` counts it, `tools/dribble-touch-sheet.js` draws it.
+- **A loose dribble goes to the first hand on it** `looseHands` (1, M158; `looseMeet`, `stepLooseHands`, `looseTake` in `src/dribble.js`). From the moment a dribble is loose, off a
+  body or by a poke, until somebody has it or it is dead, every man on the floor is asked the same each step, the one who lost it too: can a hand of his be at the ball, from where that hand is, at a hand's
+  speed (`dunkHandSpeed`, by height), inside his arm's length, not behind him and not through another man? Then it goes, with no button, and when it is at the ball he has it, live. Two in the same step:
+  the sooner hand. He sets off once he has seen it: a bot after its own reaction, a person's man after `defReaction` (0.2 s), as a hand does at a dunk (`dunkLag`). He bends for a low ball as far as a
+  hand flat on the floor needs; that and the hand are drawn. With the rules off a defender takes no ball, as before. 0: the one who lost it may not touch it for `pickupCooldown` x 1.5, and the others have it by
+  being near. Rebounds, passes and blocked shots are as they were. `node tools/loose-hands.js` stages it, `--games` counts it, `tools/loose-hands-sheet.js` draws it.
 - **Forced pick-up** (only with `dribbleTouch` 0) `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
   radius plus this (its low hands) has no room to come back up, so the handler picks it up and the dribble is dead.
   The body shield counts: with the handler's body between the defender and the ball (protect, L2, or the off arm)

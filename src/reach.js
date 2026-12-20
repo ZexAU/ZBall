@@ -104,7 +104,7 @@ function reachPredict(b) {
 function stepReach(dt) {
   for (const who of ['you', 'mate', 'def']) {
     let r = reaches[who];
-    const freeOk = reachFreeBall(who);
+    const freeOk = reachFreeBall(who) && !looseOn();
     if (freeOk) {
       const b = reachBody(who), hit = reachPredict(b);
       if (hit) {
@@ -167,6 +167,7 @@ function handTargets(who) {
   const b = reachBody(who), sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius;
   const out = { L: null, R: null, shoulderL: sh.L, shoulderR: sh.R, kind: null };
   const rx = -Math.cos(b.yaw), rz = Math.sin(b.yaw);
+  const lh = looseDrawn(who === 'you' ? CTX.att : who === 'mate' ? CTX.off : CTX.dfn, b.x, b.feetY, b.z, b.yaw); if (lh) { Object.assign(out, lh); if (lh.L || lh.R) { out.kind = 'loose'; return out; } }   // M158
   // The shooter's own arms belong to the shot until its clip has played out (src/anim.js, animShotRef): no reaching for the rebound during it, and a reach that
   // is on when it ends comes up over REACH_IN s (drawn only; the game's reach and catch logic is untouched).
   const shotArms = who === 'you' && typeof ANIM !== 'undefined' && ANIM.player && (!!ANIM.player.jref || ANIM.player.exitT > 0);

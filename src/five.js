@@ -269,7 +269,7 @@ function fiveChaser(team) {
 }
 // Where a man goes for a loose ball that is his to go for: { x, z }, or null when it is not, or he leaves it to an opponent who is sooner.
 function fiveChase(p) {
-  if (!fiveLoose() || fiveChaser(p.team) !== p) return null;
+  if (!fiveLoose() || !looseSeen(p) || fiveChaser(p.team) !== p) return null;
   const bot = p.bot || homeBot, d = icChase(p.ic5 || (p.ic5 = {}), fiveActor(p), players.filter(q => q.team !== p.team && playerOn(q)).map(fiveActor), [], botIq('anticipation', bot), 0.6 * bot.react);
   if (!d.reading && d.go !== p.ic5.said) { p.ic5.said = d.go; log('CHASE', p.name + ': loose ball, ' + (d.go ? 'goes for it' + (d.mine ? ', there in ' + d.mine.t.toFixed(2) + ' s' : '') : 'lets it go: ' + d.why)); }
   if (!d.go) return null;

@@ -344,6 +344,7 @@ const DEFAULTS = {
   pivotFootPick: 'auto',// the pivot foot when both feet are down together (standing, or a jump stop): 'auto' (the foot you don't step with), 'left' or 'right'. A stride stop is always the first foot down
   pickupCrowd: 0.3,     // m past the defender's body (its low hands): a dribble that bounces this close to it is picked up (forced pick-up; -0.01 = off)
   dribbleTouch: 1,      // M153 (every mode, bots and people): 1 = a man near the bounce ends no dribble; a dribbled ball that meets a defender's body bounces off it, and he dribbles on if a hand of his can get there, else it is loose. 0 = the forced pick-up (pickupCrowd), and the ball goes through bodies
+  looseHands: 1,        // M158 (every mode, bots and people): 1 = a dribble that came loose off a body or a poke is had by whoever's hand gets to it first, the dribbler's too (src/dribble.js). 0 = the dribbler may not touch it for pickupCooldown x 1.5, and it is anybody's who is near enough
   closeGuard: 5,        // s holding the ball closely guarded before it is a violation (0 = off)
   closeGuardDist: 1.8,  // m: the defender this close (centre to centre) is guarding closely
   liveRestarts: 1,      // M71: 1 = full court, a restart other than a make is unbroken: nobody placed, the ball dead at the throw-in spot outside the line, the nearest player goes and passes it in (5 s), clocks start on the touch inside; 0 = the pause and the placed inbound as before

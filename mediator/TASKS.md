@@ -492,9 +492,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M158: A dribble knocked loose goes to whoever's hand gets to it first
-Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: before M154, M155, M159 and M111; may run beside M150
+Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: before M154, M155, M159 and M111; may run beside M150
 Owner: agent
-Result: -
+Result: done | A dribble knocked loose now goes to whoever gets a hand on it first, you too, and you can see him bend and take it; bots still lose the ball too often, because they dribble it into bodies (M159).
 Area: src/handling.js, src/dribble.js, src/reach.js, src/rules.js, src/help.js, src/teammate.js, src/five.js, src/tuning.js, src/panel.js, docs/rules.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -517,7 +517,41 @@ Pass lines, after the push (Mediator):
 5. Ten games each of 5v5 and 2v2 and six of 1v1: as before M153, with M153 alone, with both: turnovers, steals, who gets the ball back, points a possession. For knowing what changed; none is a target. One that stays over a quarter from before M153 gets its reason.
 Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: the dribbler has nearly every poked ball back at once, so a poke is worth nothing: stop and show it.
 Expected in CJ's game: when the ball comes off a man you can go and get it straight away, and so can he. It still comes loose as often as now, until bots learn to keep it away from bodies (M159).
-Results (Agent): -
+Results (Agent): built 21 Dec, commit 4d308f1.
+- **What it does** (`src/dribble.js`: `looseStart`, `looseMeet`, `stepLooseHands`, `looseTake`). From the moment `knockLoose` is called for a dribble off a body or a poke, every man on the floor is asked the same each step: from where his hand is, at `dunkHandSpeed` by his height, inside his arm, not behind him, not through another man. When a hand is at the ball he has it. While that runs, `defSecureReach`, `HELP.grab`, `pickupRange`, `mateCatch` and the 0.9 s are not asked. A ball over the line, through the ring or whistled dead ends it. The catch, the steal and the box score are the old ones.
+- **One reading of the Spec to check: a person's man also needs `defReaction` (0.2 s) before his hand goes.** The Spec gives a reaction to bots. Without one for a person the stop condition was met: 20 starts of the real poke on a standing person, loose 7 times, all 7 back in his own hand after 0.03 s in the middle. It is no new number: M128 already uses it for the hand of a person's man at a dunk (`dunkLag`). With it, the same starts: 1 himself, 5 the guard, 1 dead.
+- **Bending.** A standing arm does not reach the floor (0.47 m up is its lowest), so nobody could have picked up a ball that lies still. A man bends as far as a hand flat on the floor needs, no further; worked out from his arm, not tuned. In the air he cannot.
+- **Pass line 1, met.** `node tools/regression.js --node --set looseHands=0`: "same as baseline" against the baseline from before the task. Re-recorded with it on; browser and headless agree. `npm run check` exit 0; after a last change to the drawing (`src/skeleton.js`) the pose check, the snapshot check and the regression again, all pass. `npm run sim:test`: three FAILs (L2 stance twice, 2v2 help on a pad), the same three without this change.
+- **Pass line 2, met.** `node tools/loose-hands.js` (exit 0), off a body / poked:
+  | | a person, nothing pressed | bots |
+  |---|---|---|
+  | at his feet, guard 2 m off | himself, 0.29 / 0.29 s | himself, 0.26 / 0.26 s |
+  | at the guard's feet | the guard, 0.27 / 0.25 s | the guard, 0.27 / 0.24 s |
+  | half way, 0.6 m each | the guard, 0.28 / 0.25 s | the guard, 0.25 / 0.23 s |
+  | the guard half a metre further off | himself, 0.31 / 0.31 s | himself, 0.27 / 0.27 s |
+  | he himself half a metre further off | the guard, 0.28 / 0.25 s | the guard, 0.26 / 0.23 s |
+
+  Standing still, the ball at rest beside him: his at 0.5 to 0.9 m, never at 1.0 m and more. Straight in front on the floor he gets it to about 0.65 m (at 0.7 m nobody had it): the shoulder is to the side of him. The guard steps into the bounce, 20 starts each with a person and a bot: the guard never had it sooner than 0.22 s after the touch. `node tools/dribble-touch.js` (M153) still passes: brushed 20, kept 20; stepped in 20, kept 13; run through 20, loose 20.
+- **Pass line 3, met.** Two games each, seeds 1-2 (`--games --size N`). At every ball taken the hand was at it: 5v5 136 of 136, 2v2 76 of 76, 1v1 42 of 42; with the switch off none of 122 and 74 had a hand in it. Counts, and the middle time since it was poked or came off the body:
+  | | himself | a team-mate | the other team | dead |
+  |---|---|---|---|---|
+  | 5v5 off a body, on | 18 (0.36 s) | 14 (0.38) | 61 (0.33) | 12 |
+  | 5v5 off a body, off | 0 | 16 (0.68) | 72 (0.42) | 14 |
+  | 5v5 poked, on | 16 (0.27) | 8 (0.43) | 19 (0.25) | 4 |
+  | 5v5 poked, off | 0 | 9 (0.35) | 25 (0.34) | 9 |
+  | 2v2 off a body, on | 12 (0.38) | 2 (0.32) | 23 (0.29) | 17 |
+  | 2v2 off a body, off | 11 (1.05) | 2 (0.05) | 36 (0.55) | 17 |
+  | 2v2 poked, on | 14 (0.30) | 2 (0.31) | 23 (0.26) | 11 |
+  | 2v2 poked, off | 10 (1.18) | 3 (0.01) | 12 (0.61) | 22 |
+
+  In the very step it came loose: 6 in 5v5, 0 in 2v2, 1 in 1v1 (31 and 9 with it off): off a body, after a save that failed, with a hand already at the ball. A game, off to on: 5v5 turnovers 58.0 to 49.5, points a possession 0.71 to 0.89; 2v2 35.0 to 33.0, 0.97 to 0.98. Two games say little; line 5 is yours.
+- **Pass line 4.** Five strips of 2v2 and five of 5v5 looked at (`node tools/loose-hands-sheet.js OUT --size 2 --secs 200`): he bends, the hand goes to the ball, the palm is on it as he takes it and brings it in. Two things look less good: coming up from a deep bend the ball passes close in front of his face, because a picked-up ball flies to the chest in about 0.1 s (as it does today); and a 5v5 runner after a loose ball sometimes leans almost flat. That lean stayed the same when I changed the bend, so I think it is the run's own pose; I did not trace it.
+- **Mended on the way** (drawing only, no switch): a man who won the ball and dribbled at once had his arms start from where the last handler's were, pointing away from the ball for some tenths of a second (`src/skeleton.js`, `skelHands`).
+- **Tried and taken out:** letting the others' hands also go while the dribbler may still save his own dribble (M153). Of 20 light brushes he keeps, 17 were then lost soon after. That is a hand on a live dribble, so it is M155's, and the Spec says it comes loose as often as now.
+- **What CJ's "Expected" does not say:** a bot still loses the ball about twice as often as before M153. The wait was part of it; the rest is bots dribbling into bodies (M159).
+- **Not in it:** a ball a hand takes in a dunk's or layup's gather (M128), your steal from the passing team-mate in practice, rebounds and passes: all as before. With the rules off a defender takes no ball, as before. In 2v2 only the two men on the ball run after it, as before; the other two take it if it comes within a hand.
+- **Not run:** online play with two machines (`check:snapshot` passes; a friend's screen does not show the reaching hands, as it shows no reach today); line 5.
+- **Files:** src/dribble.js, handling.js, loop.js, rules.js, help.js, teammate.js, five.js, reach.js, tuning.js, panel.js; outside the Area: defender.js (one word: who poked), bot.js (till he has seen it he runs on), skeleton.js (the bend), bugroots.js (generated); tools/loose-hands.js and loose-hands-sheet.js (new), stall-find.js (`NIGHT_OFF`), baseline.txt; docs/rules.md, STATE.md, CLAUDE.md. tools/dribble-touch.js needed no change.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

@@ -545,7 +545,7 @@ function rulesDefSecure() {
 // can: `bot` is the Bot whose anticipation sets how well it judges that (none: the scripted defender, which judges it exactly).
 const defIcSt = {};
 function rulesDefChase(bot) {
-  if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost || rulesMakeKeepOff('def')) return null;
+  if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost || rulesMakeKeepOff('def') || !looseSeen(CTX.dfn)) return null;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
   if (P.interceptOn > 0) {
     const look = bot ? bot.look('def') : (A => icChase(defIcSt, A.me, A.foes, A.mates, 100, 0.12))(icBodies('def'));
@@ -627,15 +627,15 @@ function stepRules(dt) {
   // CONTROL: who has the ball now
   if (holder && holder !== rules.holder) rulesGained(holder);
   rules.holder = holder;
-  if (!holder && fiveTake()) return;   // M91: 5v5, a man at a spot has it (an attacker: he is the handler now; a defender is the helper from here on and secures it on the next line)
-  if (!holder && !rulesMakeKeepOff('help') && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
+  if (!holder && !looseOn() && fiveTake()) return;   // M91: 5v5, a man at a spot has it (an attacker: he is the handler now; a defender is the helper from here on and secures it on the next line)
+  if (!holder && !looseOn() && !rulesMakeKeepOff('help') && helpSecure()) {   // 2v2: the off-ball defender's hands on a loose ball (src/help.js)
     rulesTouch('help');
     rulesSay(CTX.help.name + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
     if (track) { endShot(false, 'rebounded by ' + CTX.help.name); if (rules.phase !== 'live') return; }
     rulesGained('help');
     return;
   }
-  if (!holder && !rulesMakeKeepOff('def') && rulesDefSecure()) {
+  if (!holder && !looseOn() && !rulesMakeKeepOff('def') && rulesDefSecure()) {
     rulesTouch('def');
     rulesSay(cap(whoName('def')) + ' secured the loose ball ' + (b.y).toFixed(2) + ' m high');
     if (track) { endShot(false, 'rebounded by the defender'); if (rules.phase !== 'live') return; }

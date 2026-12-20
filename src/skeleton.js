@@ -74,7 +74,10 @@ function skelPose(f) {
   const turn = (yaw, side, up, fwd) => { const c = Math.cos(yaw), s = Math.sin(yaw); return dirW(side * c - fwd * s, up, fwd * c + side * s); };   // yaw +: turn left
   const sp = Math.hypot(f.vx, f.vz), c = f.crouch * f.H, spine = k.shY - k.hipY;
   const pelvis = A.pelvis ? loc(A.pelvis) : at(0, k.hipY - c, 0);
-  const pitch = A.torsoPitch != null ? A.torsoPitch : Math.atan2(Math.min(0.06, sp * 0.008) * f.H / 1.9, spine);
+  let pitch = A.torsoPitch != null ? A.torsoPitch : Math.atan2(Math.min(0.06, sp * 0.008) * f.H / 1.9, spine);
+  if (f.hands.low > 0) {   // M158: he bends for a low ball: his back takes half of it, no further over than 60 degrees (a runner leans already), his knees the rest
+    const c0 = Math.cos(pitch), p = Math.max(pitch, Math.min(Math.PI / 3, Math.acos(Math.max(-1, c0 - f.hands.low * 0.5 / spine)))); pelvis.y -= Math.max(0, f.hands.low - spine * (c0 - Math.cos(p))); pitch = p;
+  }
   const roll = A.torsoRoll || 0, tYaw = (A.hipYaw || 0) + (A.torsoYaw || 0);
   // torso frame: up leans forward by pitch and sideways by roll (roll +: lean to the right), turned by tYaw
   const tFwd = turn(tYaw, 0, 0, 1), tRight = turn(tYaw, 1, 0, 0);
@@ -265,12 +268,12 @@ function skelHands(who, x, z, yaw, marker, prefer, extra) {
   if (extra) h[extra.side] = extra.p;
   if (marker) { h.mark = skelMarkerSide(x, z, yaw, marker, prefer); if (who === 'you') h.mark = skelGlassSide(h.mark, marker); h[h.mark] = _v(marker.x, marker.y, marker.z); }
   const t = typeof handTargets === 'function' ? handTargets(who) : null;
-  if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; }
+  if (t) { if (t.L) h.L = t.L; if (t.R) h.R = t.R; if (t.low) h.low = t.low; }
   // YOUR dribble: both arms' targets are carried at a human speed (src/skeleton.js skelPose), so the arm that takes the ball on a
   // crossover and the arm that lets go of it never jump (P.dribbleHandSpeed)
   if (who === 'you' && P.dribbleHandSpeed > 0) {
     const sl = SKEL_SLEW.you || (SKEL_SLEW.you = { t: -1, L: null, R: null, dt: 0, on: false }), dt = simTime - sl.t;
-    if (dt < 0 || dt > 0.1) { sl.L = sl.R = null; sl.dt = 0; } else sl.dt = dt;
+    if (dt < 0 || dt > 0.1 || sl.me !== CTX.att) { sl.L = sl.R = null; sl.dt = 0; sl.me = CTX.att; } else sl.dt = dt;   // M158: another man has the ball: his arms do not start from where the last one's were
     if (dt > 0 || sl.t < 0) sl.t = simTime;
     sl.on = ctl.state === 'dribble' && (!!marker || !!ctl.recv) && !shotAnim();   // tracked every frame (so a dribble starts from the pose before it), limited only while dribbling
     h.slew = sl;

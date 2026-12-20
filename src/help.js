@@ -290,6 +290,7 @@ function airHands(p) {
 }
 // The same hands as targets for the skeleton ({ L, R }, as handTargets in src/reach.js gives for the other three).
 function jumpHands(p, x, y, z, yaw, H, W) {
+  const lh = looseDrawn(p, x, y, z, yaw); if (lh && (lh.L || lh.R)) return lh;   // M158
   const h = p.h, arm126 = handsDrawn(p, x, y, z, yaw); if (arm126.L || arm126.R) return arm126;   // M126: his arm up at a shot, a hand out at a dribble (src/defender.js)
   const out = { L: null, R: null }; if (!(h.hw > 0)) return out;
   const b = { x, feetY: y, z, yaw, h: H, ws: W }, sh = reachShoulders(b), arm = reachArm(b), r = P.ballRadius * 0.9, rx = -Math.cos(yaw), rz = Math.sin(yaw), q = { x: x + h.hdx, y: y + h.hdy, z: z + h.hdz };

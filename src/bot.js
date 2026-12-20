@@ -422,6 +422,7 @@ class Bot {
     // LOOK AHEAD (src/intercept.js): chase only a ball it can reach before it is dead and before an opponent can; otherwise get back
     // M51: the free ball after a make is this team's alone (the team that scored may not take it: rules.afterMake), so no opponent can
     // get there first; the look-ahead (which counts every body) said "let it go" under the net and the game stalled (2v2 seed 1)
+    if (!looseSeen(CTX.att)) { const v = Math.hypot(pl.vx, pl.vz); return v < 0.3 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(pl.vx, pl.vz, Math.min(1, v / STANCES.jog.top())), sprint: v > STANCES.jog.top() }; }   // M158: he has not seen yet that he lost it: he goes on as he was
     const inb = rules.on && rules.inbound && rules.inbound.stage === 'fetch' && rules.inbound.team === roles.pl;   // M71: the throw-in's ball, outside the line: go and take it
     const look = (rules.on && rules.afterMake && rules.afterMake.team === roles.pl) || inb ? { go: true } : this.look('off');
     if (!look.go && look.why === 'a teammate is nearer') { const q = offFreeOn() ? offGoal(CTX.att) : fiveSpot(attacks(roles.pl), fiveSpotFor(CTX.att)), tx = q.x - p.x, tz = q.z - p.z, l = Math.hypot(tx, tz); return l < 0.4 ? { ...BOT_NEUTRAL } : { ...BOT_NEUTRAL, ...botStick(tx, tz, Math.min(1, l / 0.8 + 0.2)) }; }   // M91: 5v5, a team-mate has it: to where he wants (M98), or a spot, as the others without the ball

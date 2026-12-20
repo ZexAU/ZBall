@@ -450,7 +450,7 @@ function stepPoke(dt, t, shooting, man) {
       else if (call === 'poke') {
         const s = P.defPokeForce * P.ballMass, l = d || 1;
         log('DEFEND', 'Poke' + (man ? ' by ' + man.name + ' (not the man on the ball)' : '') + ': the dribble stayed within ' + P.defPokeReach.toFixed(2) + ' m for ' + (D.pokeT * 1000).toFixed(0) + ' ms (closest ' + D.pokeMin.toFixed(2) + ' m' + (guard.timeMult !== 1 ? ', protect stance: ' + guard.timeMult + 'x poke time' : '') + (expose !== 1 ? ', mid ' + MOVES[ctl.move.type].label + ' with handling ' + P.rateHandle + ': ' + expose.toFixed(2) + 'x poke time' : '') + ') -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
-        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke'); rulesTouch(man ? 'help' : 'def', man); statsCredit(man || 'def', 'poke'); if (man) D.touchT = simTime;
+        knockLoose({ x: dx / l * s, y: 0.3 * s, z: dz / l * s }, 'defender poke', { by: man || CTX.dfn }); rulesTouch(man ? 'help' : 'def', man); statsCredit(man || 'def', 'poke'); if (man) D.touchT = simTime;
         D.pokeT = 0; D.pokeCd = P.defPokeCooldown;
         if (!man) log('DEFEND', 'Ball loose: the defender stays on you at normal speed and never chases the ball');
       }

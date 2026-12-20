@@ -59,7 +59,7 @@ function setState(st, why) {
   ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
   if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. push the stick to dribble, a light touch pivots, or pass or shoot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
-  ctl.state = st; ctl.t = 0; ctl.pending = null; if (ctl.hit || ctl.saved) { ctl.hit = null; ctl.saved = false; }
+  ctl.state = st; ctl.t = 0; ctl.pending = null; if (ctl.took) ctl.took = false; if (ctl.hit || ctl.saved) { ctl.hit = null; ctl.saved = false; }
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
   if (st !== 'free') rulesTouch(st === 'mate' ? 'mate' : 'you');
   ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
@@ -75,12 +75,16 @@ function springTo(target, stiff) {
 }
 
 // HOOK for later defender actions (steal, poke, body block): call with an impulse in N·s and a reason.
-function knockLoose(impulse, reason) {
+// dribbleOff (M158): a dribble that came off a body, or was poked: { by } the man whose hand it was (null: no hand). With looseHands whoever's hand gets to it first has it (src/dribble.js).
+function knockLoose(impulse, reason, dribbleOff = null) {
   if (ctl.state === 'free') return false;
+  const hands = !!dribbleOff && P.looseHands > 0 && ctl.state === 'dribble';
+  if (hands) looseStart(dribbleOff.by);
   setState('free', 'knocked loose: ' + reason);
   ballBody.setGravityScale(1, true);
   ballBody.applyImpulse(impulse, true);
-  ctl.cooldown = P.pickupCooldown * 1.5;
+  ctl.cooldown = hands ? 0 : P.pickupCooldown * 1.5;
+  if (hands) LOOSE.ball = loose;
   log('LOOSE', 'Ball knocked loose (' + reason + '), impulse ' + Math.hypot(impulse.x, impulse.y, impulse.z).toFixed(2) + ' N·s');
   toast('Ball knocked loose');
   return true;
@@ -114,7 +118,7 @@ function playerHandPos(pp, yaw, bp) {
     const k = P.followReach * plScale() * push, hx = v.x / vl, hz = v.z / vl, hl = Math.hypot(hx, hz) || 1;
     return { x: a.x + hx * k + hx / hl * 0.06 * snap, y: a.y + v.y / vl * k - P.followSnap * snap, z: a.z + hz * k + hz / hl * 0.06 * snap };
   }
-  if (ctl.state === 'held') return plAnchor(playerHoldAnchor(), pp, yaw);
+  if (ctl.state === 'held') { const a = plAnchor(playerHoldAnchor(), pp, yaw); return ctl.took ? { x: bp.x, y: bp.y + r * 0.5, z: bp.z } : a; }   // M158: just picked up: the palm is on the ball he is bringing in
   const hp = plAnchor(ctl.state === 'dribble' ? playerDribbleAnchor() : 'dribble', pp, yaw);
   // during dribbling the hand rides on top of the ball while touching it, and follows it a little down
   // The hand follows the ball down to the release height and waits there, then comes up with the ball to the catch. The release
@@ -273,7 +277,7 @@ function stepBallControl(dt) {
   if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
   if (pl.finGather) inp = {};                         // M147: running in to the first of them, the dribble goes on and nothing new starts
   if (ctl.state === 'free') {
-    if (ctl.cooldown <= 0 && !mouse.drag && !ballInNet() && !(typeof rulesInboundKeepOff === 'function' && rulesInboundKeepOff('you'))) {         // M80: a throw-in is taken from outside the line. auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
+    if (ctl.cooldown <= 0 && !looseOn() && !mouse.drag && !ballInNet() && !(typeof rulesInboundKeepOff === 'function' && rulesInboundKeepOff('you'))) {         // M80: a throw-in is taken from outside the line. auto pickup: walk into a loose ball and you have it (not a ball dead in the net, M53)
       const b = ballBody.translation();
       const d = Math.hypot(b.x - p.x, b.z - p.z) - PR, hgt = b.y - (p.y - PLFEET), rs = plReachScale();
       const inc = ctl.incoming && simTime - ctl.incoming.t < 3;
@@ -345,16 +349,18 @@ function stepBallControl(dt) {
   // jumping ends the dribble: the ball is gathered to the chest (no bouncing it in mid-air)
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }
   if (ctl.state === 'held') {
-    springTo(plAnchor(playerHoldAnchor(), p, pl.yaw), 30);
+    const hold = plAnchor(playerHoldAnchor(), p, pl.yaw); springTo(hold, 30);
+    if (ctl.took) { const q = ballBody.translation(); if (Math.hypot(q.x - hold.x, q.y - hold.y, q.z - hold.z) < 0.1) ctl.took = false; }
     // a dead ball stays dead (the stick only pivots). A caught ball is live: a push of the stick past catchDribbleStick (or
     // any move with R2 held) starts the dribble at once, first dribble before the pivot foot lifts; a lighter touch
     // pivots. Circle still works but is never needed.
     const push = Math.hypot(frameInput.x, frameInput.y), want = ctl.caught && P.autoDribble && (push >= P.catchDribbleStick || (moving && frameInput.sprint));
     const inbHold = rules.on && rules.inbound && rules.inbound.stage === 'hold' && (twoOn() || rulesEndLineIn());   // M81: 1v1 too until he is behind the end line   // M71: no dribble on a throw-in (1v1 has nobody to pass to: it steps in)
     if (!inbHold && (ctl.caught ? (want || inp.dribble) && pl.grounded : P.autoDribble && moving && pl.grounded && ctl.t > 0.15 && !ctl.dead)) {
+      const took = ctl.took;                         // M158: picked up and dribbled on in one go: the palm stays on the ball till it is at the hand's place
       setState('dribble', ctl.caught ? (inp.dribble && !want ? 'dribble button, pivot foot still down' : 'stick pushed, pivot foot still down') : 'started moving');
       // carry the ball to the dribble hand, then push
-      ctl.phase = 'hand'; ctl.t = 0;
+      ctl.phase = 'hand'; ctl.t = 0; if (took) ctl.saved = true;
     }
     return;
   }

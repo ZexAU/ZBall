@@ -15,7 +15,7 @@ function stepPhysics(dt) {
   ballAirForces(dt);
   world.step();
   stepHoop(dt);
-  if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag) ballPlayerContact(); // the hand owns the ball while handling it
+  if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag && !(looseOn() && !LOOSE.own)) ballPlayerContact(); // the hand owns the ball while handling it
   dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)
   defBallContact();
   mateBallContact();
@@ -24,6 +24,7 @@ function stepPhysics(dt) {
   ballFloorEffects(dt);
   stepFouls();
   stepRules(dt);
+  stepLooseHands(dt);            // M158: a dribble knocked loose: whose hand is at it first (src/dribble.js)
   stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
@@ -58,7 +59,7 @@ function handleKeysOnce() {
   if (pressed.has('KeyE')) { if (camMode === 'iso') isoYawTarget -= Math.PI / 2; }
   if (pressed.has('KeyT') && !netIsGuest()) { log('TEST', 'Drop test from 1.8 m (bounciness ' + P.restitution + ', gravity ' + P.gravity + ')'); placeBall(1.8, 1.2); toast('Drop test: 1.8 m'); }
   if (pressed.has('KeyL')) toggleLog();
-  if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)'); }
+  if (pressed.has('KeyK') && !netIsGuest()) { const a = Math.random() * Math.PI * 2; knockLoose({ x: Math.cos(a) * 2.2, y: 1.2, z: Math.sin(a) * 2.2 }, 'test poke (K)', { by: null }); }
   if (pressed.has('KeyV') && !netIsGuest()) { velArrow.visible = spinArrow.visible = !velArrow.visible; }
   if (pressed.has('KeyH') && !netIsGuest()) { setPanel(gui._hidden); }
 }
