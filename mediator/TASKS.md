@@ -326,7 +326,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 - **From the night of 19 Dec (not CJ's words):** real basketball's 8 seconds to get over half way are not in the game (docs/rules.md). M149 mends the cause without it; the rule itself is CJ's to want or not.
 - **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard. Right after a catch the free arm sticks straight out (seen in both strips, M145's and M146's; older than both).
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
-- **From M142's Results (19 Dec):** `npm run check` still stops at random from `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow), 3 of 12 runs; a task for it is put to CJ (20 Dec, "Waiting on CJ"). In Tools > Animations the next scene waits while red has the stolen ball.
+- **From M142's Results (19 Dec):** `npm run check` still stops at random from `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow), 3 of 12 runs: now M152. In Tools > Animations the next scene waits while red has the stolen ball.
 - **From M113's Results (19 Dec):** `npm run check:online` fails on clean main with six lines (passes to the friend, body sizes). To be looked at before anybody plays online.
 - **Before a tuning run (research room, 18 Dec, bridge-to-game.md section 8):** the box score and shot record reconcile to 0 (M75 checks,
   a fix follows); the defence adapts to what is working (threat, `docs/research/gamemodes/threat.md`), else the best play repeats forever;
@@ -398,7 +398,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 - **Left over from M128 (19 Dec, 17:06; not CJ's words):** (a) the dunker believes himself too safe: nearly every dunk that was stopped he had judged safe (`dunkHere`): now M151. (b) The man at the rim still reads the dunk's plan for when to jump (`rimJumpPlan`, src/help.js): against CJ's rule that nobody is told what he could not see; into the plan "What a player can see". (c) `npm run check:dunk` fails on main since `dunkPhysics` is on; the forms inside `npm run check` pass.
 - **Left over from H1 (19 Dec, 17:15; not CJ's words):** (a) in 2v2 a pass sent straight back at once is mostly lost (91% when the first pass flew 0.1 to 0.2 s): the passer may not catch again for 0.4 s (src/players.js about 188; a reading, not tested). (b) After M129 every man still goes at the first instant he may; real players mostly look first. (c) The ball goes straight back to the passer 39% of the time, 27% in the NBA. **For the sim (M138, M135): the same moment, counted the same way, not the flat 0.2 s of M120.**
 - **Left over from M133 and M125 (19 Dec evening; not CJ's words):** (a) the whoosh of a pass plays when the ball changes hands, not at a pass: 323 of 661 (`fxS.lr`, src/fx.js). (b) 9 of 34 made dunks have no clang: the gripping hand misses the ring by 0 to 3 cm of arm (`dunkGripTake`). (c) In the run-in, a foot whose toe is still on the floor is carried 5 to 7 cm when the gather begins (3 cases in 186).
-- **Left over from M116 and M110 (19 Dec, 21:21; not CJ's words):** (a) "a clean, open dunk goes in 97%" still stands in My Player, the tuning panel and the README (src/menu.js 94, src/panel.js 240, 278 to 281); not so since M50. (b) `tools/mocap/shot-live.js` fails about once in 50 starts by the clock the page opens with: pin it (put to CJ, as above).
+- **Left over from M116 and M110 (19 Dec, 21:21; not CJ's words):** (a) "a clean, open dunk goes in 97%" still stands in My Player, the tuning panel and the README (src/menu.js 94, src/panel.js 240, 278 to 281); not so since M50. (b) `tools/mocap/shot-live.js` fails about once in 50 starts by the clock the page opens with: now M152.
 - **Left over from M139 (19 Dec, 22:10; not CJ's words):** one dunk with a man going up in front of it in `tools/regression.js`, so that the baseline sees M128 and M139.
 - **Left over from M135 (19 Dec, 22:32; not CJ's words), for after M138:** in the sim a man speeds up equally hard at every speed (26 m/s each second; the game's men manage 9 at 5 m/s): the mirror cannot see it, a learner could. Dribbling into a man: lost too often beside him, too seldom at the first meeting.
 
@@ -416,7 +416,7 @@ Handed over: 20 Dec 2026, 15:43
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):** none yet.
 
-**Ready for CJ to start:** M102, M151 (measure only; they share no file). **Waiting:** M111 (after M102, the same file), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
+**Ready for CJ to start:** M102, M151 (measure only), M152 (a check only); no two share a file. **Waiting:** M111 (after M102, the same file), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -457,9 +457,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
-
-### The check that fails at random
-CJ: answer | mediator | One of our automatic checks (the shooter's elbow) fails at random, and at least six tasks have lost time to it: may I write a small task that fixes the check and changes nothing in the game? I recommend yes; I ask because it serves no line of your Roadmap.
 
 ## Worth a look (never blocks)
 
@@ -557,6 +554,36 @@ Pass lines, before the push (Agent):
 Pass lines, after the push (Mediator):
 4. The table on ten games of 5v5 and ten of 2v2 the Agent did not use.
 Reading rule: the spread over games. A part is named the cause only if it turns more wrong reads right than the next one by more than that spread. Stop condition: line 1.
+Expected in CJ's game: nothing.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M152: The elbow check gives the same answer every time
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 25 minutes (15 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: tools/mocap/shot-live.js
+CJ: start | new chat | Mends the automatic check that fails at random and costs other tasks time; nothing in the game changes.
+Roadmap: none, because it only keeps the other tasks from losing time; CJ's yes: "sounds good", 20 Dec 16:48.
+Born from: the Results of M110 (its one follow-up), seen again in M129, M142, M144 and others; CJ's yes: "sounds good", 20 Dec 16:48.
+Why: CJ, 20 Dec 16:48, asked "Can I write a small task to fix that check? It changes nothing in the game": "sounds good". `npm run check` stops at random at `tools/mocap/shot-live.js`, "1.75 m L-dribble side ELBOW"; at least six tasks have lost time to it.
+Known: it hangs on the clock the page starts with (`lastNow = performance.now()`). Pinned at 2204.2 ms it failed every time, on the code before M110 and with it (0.089 of his height outside the shoulder-to-wrist line, limit 0.06; 0.061 outside the reference, limit 0.04); 1 of 49 pinned starts failed (M110's Results). Unpinned it failed far more often: 3 of 12 runs (M142).
+Question it answers: when this check fails, is something wrong?
+Could never produce: a better-looking shot. If the elbow really is out at that start, mending the game is another task.
+Passes if: run as often as you like on the same code, the check says the same thing, and it still catches an elbow that really is out.
+Spec: (1) The check starts from a fixed clock, so a run repeats to the last digit. (2) Before choosing it, look at the start that fails (2204.2 ms): is the drawn elbow really out there, as CJ could see it in a game, or is the measuring wrong? Say which, with the frame, the numbers and a still of it beside a good one. (3) If the measuring is wrong, mend the fact it gets wrong. If the elbow really is out, the check stays as strict as it is, runs at a fixed start that passes, and the fault goes into the Results as a proposed task with how often it comes. Never hide it: the check prints in one line that a start is known to fail, and which.
+Must not change: the limits (`LIM`, `TOL`), the four scenarios, anything in `src/`.
+Switch: none (a tool).
+Pass lines, before the push (Agent):
+1. `node tools/mocap/shot-live.js --verbose` 5 times: every number the same.
+2. It still fails on a known-bad case: the shooting elbow pushed out by 0.1 of his height in the tool's own copy of the pose. It names the elbow.
+3. `npm run check` once, exit 0.
+4. The answer to (2) of the Spec, with the still looked at.
+Pass lines, after the push (Mediator):
+5. Line 1 again, 20 times, and beside another program that keeps the computer busy; 50 fixed starts spread over one second, how many fail.
+Reading rule: exact; one number that differs between two runs is a miss. Stop condition: if it still differs with the clock fixed, find what else it hangs on before changing anything more; not found in 25 minutes: stop and say so.
 Expected in CJ's game: nothing.
 Results (Agent): -
 Verdict (Mediator): -

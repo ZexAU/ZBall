@@ -16,7 +16,6 @@ Nothing waits for a review. What each closed task did, and how far to trust it, 
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
 - Hands up and a jump for a rebound for all ten: today one attacker off the ball and one helper at a time (M91 Results).
 - A harder long pass: the game has one pass speed (13 m/s), so no ball goes over about 16 m (M95 Results).
-- `tools/mocap/shot-live.js` ("1.75 m L-dribble side", the elbow) fails about half the time on main: `npm run check` fails at random on it.
 - 2v2 draws the help defender in a deep squat for one frame after a change of possession (src/help.js `drawHelp`; fixed for 5v5 only).
 - A replay that restarts at each checkpoint (about every 10 s in the file), so a drift never lasts longer than that; or a replay in Firefox (M69 Results).
 - The bug log records the first four seats only (src/buglog.js 28): a 5v5 glitch is not fully in CJ's file.
