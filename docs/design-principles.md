@@ -21,6 +21,8 @@ The player should always know what a pass or shot will do before they press the 
 
 ## 2. The ball is only lost through another player's action
 
+**A pass he never held is no exception:** one that reaches him before his hands are up is fumbled and loose (CJ, 21 Dec: "you never had possession, so you can't "lose" it by fumbling"; to be built: M170).
+
 Solo play never loses the ball. A dribble that drifts too far is logged as a near-miss and
 the hand recovers it. The only way the ball comes loose is `knockLoose()`, which is the hook
 for defenders' pokes, steals and body contact. The K key calls it for testing.

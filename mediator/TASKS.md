@@ -345,6 +345,15 @@ An exact copy is not the aim: the game rewritten for the card would have to be r
 5. **The last part in the real game itself:** at last night's speed (17 possessions a second on his PC) a night is about 490,000 possessions. Profiled 19 Dec, 240 s of 5v5: about half the time is today's bots thinking, which a net replaces; `makeChance` alone is 12%.
 **No long learning night before 1 to 3 are in.** M120 is finished and tried as a machine only.
 
+## Plan: passing as a skill (Mediator, 21 Dec; not now)
+
+CJ, 21 Dec 04:50: "And we need some gamify stuff for passing. Calculate the passers rating, the distance, nearby traffic, their hands and steal rating, the receivers position, speed, hands, etc etc. Lots of variables should be considered when we actually get into the meat of the project, the part where we spend an entire day working out tiny details."
+
+- **When:** a day of its own with CJ, once the foundations hold (balls off bodies, steals by hand, dunk risk, movement). Nothing is built from this before that day. M170 (the fumble) is its first stone.
+- **What there is to start from:** nobody has a passing rating or a steal rating: Playmaking holds only ball handling, Defence only perimeter, block and rebound. Every pass flies at one speed (13 m/s) and goes where it is aimed; the only things that decide it are the plan of the man it is for (M146) and a hand in its way.
+- **His list:** the passer's rating; the distance; the traffic near him; the defenders' hands and steal rating; the receiver's place, speed and hands.
+- **To settle with him that day, one at a time:** which of these change the pass itself (speed, aim, how early it must be thrown) and which only how hard it is to catch or to reach; what a new rating costs in a build; what he sees on the screen before he throws. It stays predictable (design principle 1): a better passer throws a better ball, no dice.
+
 ## Plan: roles go (Mediator, 19 Dec)
 
 CJ, 19 Dec 14:10: "an assigned role is just another variation of them following our instructions. this might lead to 5 people chasing the ball, but they'd quickly learn that doesn't win games"; 14:14: "for the sake of the game state today it stays, but you agree that it needs to go eventually, which it already is in the sim". Agreed.
@@ -461,7 +470,7 @@ Handed over: -
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
 - M159 (21 Dec, 03:02): a quarter of a minute, 109,000 tokens. Caught: it tested that he sees the man, not that he does anything about it; swapping back and forth, and giving it up whenever a man is near, could have passed; losses were not split by cause. All changed the task. Right or wrong: open.
 
-**Being built:** M159 (since 21 Dec, 04:30). **May start:** M168 (no file in common with it). Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Being built:** M159 (since 21 Dec, 04:30). **May start:** M168 (no file in common with it). Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167, M170 M171. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** none yet. To measure against: M158's review without one took about 48 minutes.
 
@@ -474,7 +483,6 @@ Handed over: -
 - Nothing of M148 has run on Windows.
 
 **Only this chat knew:**
-- **Fumbles (CJ, 21 Dec 04:41, then he went to sleep; his answer comes):** "under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease. add it as a decision and one of our first gameplay skill adjustments in days. agree?" The Mediator's answer: yes, as a hand that is there or not, no dice; it needs his word, because "the ball is only lost through another player's action" (`docs/design-principles.md` 2) says the opposite. Counted at 1 game each of 5 minutes, two seeds (81, 82): from the passer's beginning (0.07 s wind-up and the flight) under 0.2 s: 20 of 156 caught passes in 5v5, 5 of 101 in 2v2; counted from the moment the ball leaves his hand it would be 44 and 35. So the clock starts when the passer begins, as in M129. On his yes: a task (a change to play, with a check; its Why is the words above), the principle and the DECISIONS line changed in the same push. To settle in the Spec: what handles 50, 75 and 99 make of the 0.2 s; what a fumble is (the ball comes off his hands and is loose, M158 decides who has it); whether bots see it before they throw a hard short pass.
 - CJ, 21 Dec 02:07, as the Mediator traced the causes of M160 and M161 for half an hour: "feels like you're doing work that should've been a task". Tracing a cause is the Agent's: look for a few minutes at most, then write the task with finding the cause as its first step.
 - A count in a review that moves by more than a quarter wants a reason before Done. M105's own games had fallen from 85 possessions to 61 and the verdict only wrote it down: that was the ring of passes.
 - For a review of the sim: `pip install --break-system-packages torch`; pack the seeds on CJ's PC into `stall-runs/to delete`, at most 400 MB a file and 500 MB a call, stage, unpack. The mirror on 350 games takes 11 minutes on two cores, `check.py` about 8 to 15.
@@ -509,9 +517,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
-
-### A pass that comes too fast is fumbled
-CJ: answer | mediator | Today the rule is that you only lose the ball when another player takes it off you. Is a pass that arrives before his hands are out allowed to be the exception? I'd say yes: no luck in it, his hands are there or they are not, better handles get there sooner, and it is the same for you and for bots.
 
 ## Worth a look (never blocks)
 
@@ -689,6 +694,58 @@ Pass lines:
 4. Off and on, a game: shots off the catch, blocks, threes, drives, passes lost, points a possession. One that moves by over a quarter: the reason, if you can find it.
 5. Ten catch-and-shoots and five that he turned down although open, as strips, looked at.
 Reading rule: the spread over games. Report it at once if they shoot over men who are there.
+Results (Agent): -
+Verdict (Mediator): -
+
+## M170: A pass that comes before his hands are up is fumbled
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
+Owner: agent
+Result: -
+Area: src/teammate.js, src/handling.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/fumble.js (new), tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M161 and M169 are closed: the same files.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words
+Why: CJ, 21 Dec 04:41: "hands out with reaction time, not snapping to the ball. so 200ms, he puts his hands out. under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease. add it as a decision and one of our first gameplay skill adjustments in days". 04:50, on the rule that only another player takes the ball off you: "Yes because you never had possession, so you can't "lose" it by fumbling".
+Known: from the passer's beginning (0.07 s wind-up, then the flight) to the catch, 20 of 156 caught passes in 5v5 and 5 of 101 in 2v2 took under 0.2 s (two 5-minute games each, seeds 81 and 82).
+Question it answers: does a hard pass from too near cost something, and do better hands help?
+Could never produce: a set number of fumbles.
+Passes if: a pass that reaches a man sooner than his hands can be up comes off them and is loose for anybody; with time enough he catches it as today; a man with better handles needs less time; the same for you and for bots.
+Spec: (1) His hands' time, from the moment the passer begins: 0.20 s at handles 75, shorter above, longer below: 0.15 s at 99 and 0.25 s at 50 to begin with (the Mediator's numbers, inside the 150 to 300 ms of people; sliders). It is read from the man's own kit (M144). (2) The ball gets there sooner: it comes off his hands, with the way and speed that it has and a soft bounce, and is loose; who gets it then is M158's. There later: caught. No dice, nothing in between. (3) Every pass to a team-mate, throw-ins and passes out of a shot too, in every mode. A loose ball, a rebound and a steal are no passes. (4) A bot who weighs a pass knows this, as he knows the rest of the pass (a man he would throw it too hard at is worth less), through the same time; a person gets no help. (5) Stats: a fumble is the passer's team's turnover if the others get it, with a count of its own.
+Not allowed: a chance, a share to reach, a minimum distance for a pass (Agent rule 16).
+Must not change: what happens to a pass that comes in time; the pass's speed; who may steal it.
+Switch: `fumbles`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `fumbles` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged: the same pass from 1, 1.5, 2, 3 and 5 m to a man with handles 50, 75 and 99, a bot and a person's man: when it arrives, his hands' time, caught or not. Every one by the rule.
+3. Two games each of 5v5 and 2v2: how many are fumbled, from how far, who has it then. Three as strips, looked at: you see why he did not hold it.
+Its check: M171
+Reading rule: lines 1 and 2 exact. Stop condition: more than one pass in ten is fumbled in 5v5 although bots know the rule: stop and say why.
+Expected in CJ's game: fire it at a man standing next to you and it bounces off his hands; an ordinary pass is caught as before.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M171: Check M170: are only the passes fumbled that came too soon, and what does it do to the game
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m170.js (new, if it needs one)
+CJ: wait | - | After M170 is built.
+Roadmap: as M170
+Born from: M170, its check (Mediator rule 18)
+Why: CJ, 21 Dec 04:41: "under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease".
+Question it answers: is every fumble one that he could not have held, and is the game still good?
+Could never produce: a set number of fumbles.
+Passes if: every line below has its number, from the commit M170 names and from games its builder did not use.
+Spec: `fumbles` off and on, ten games each of 5v5 and 2v2, seeds 91 to 100. 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
+Pass lines:
+1. Every pass that reached its man: its time against his hands' time; caught or fumbled: how many against the rule (0).
+2. Fumbles by distance and by handles; who has the ball then; how often it happens twice in a row.
+3. Do bots throw fewer hard short passes than with it off?
+4. Off and on, a game: passes, turnovers, catch-and-shoots, points a possession. One that moves by over a quarter: the reason, if you can find it.
+5. Ten fumbles as strips, looked at.
+Reading rule: line 1 exact, the rest the spread over games.
 Results (Agent): -
 Verdict (Mediator): -
 
