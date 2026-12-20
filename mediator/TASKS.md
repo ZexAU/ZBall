@@ -458,9 +458,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 ## Waiting on CJ, not a task
 
-### The late man at a dunk (M139)
-CJ: answer | mediator | In a test of 20 dunks, a big defender who jumps 0.3 s too late still blocks 8 of them (he blocks 16 of 20 when he jumps on time): is it fine with you that a late jump still blocks that many? I recommend yes: being late already halves his blocks.
-
 ### The check that fails at random
 CJ: answer | mediator | One of our automatic checks (the shooter's elbow) fails at random, and at least six tasks have lost time to it: may I write a small task that fixes the check and changes nothing in the game? I recommend yes; I ask because it serves no line of your Roadmap.
 
