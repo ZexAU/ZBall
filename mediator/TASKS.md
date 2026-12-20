@@ -320,6 +320,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 ## Asked for, not yet a task (Mediator)
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
+- **Catch and shoot after M146 (CJ, 21 Dec 01:04):** "M146 said that standing still catching a pass fell to 1-3%. that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". Counted the same night, six games each of 5v5 and 2v2, seeds 41 to 46, `meetPass` off to on (`dribbleTouch` 0 in all): jump shots within 1 s of the catch 7.8 to 8.7 a game (5v5), 7.5 to 13.5 (2v2), so not eliminated; he stops and sets his feet for most of them ("set", with a small hop). The 1 to 3% counts a hop or a turn as "not still", and the verdict should have said so. What is right in it: to stay exactly where he stands is not among his choices (run, step to it, set his feet with a hop), and "under 10% still" was a number to reach. Also seen, few cases: an open man standing behind the arc steps off to the ball in 8 of 32 (2v2) and then shoots at once in 3 of 8, against 21 of 24 when he sets his feet. And in 5v5 such a man shoots at once only 1 time in 5, with M146 off as well (gap at the catch about 1.8 m): why, nobody has looked. For a task when he wants it: standing as a choice of its own, weighed like the others, and that open man in 5v5.
 - **Left over from M150 (21 Dec, not CJ's words), before the sim learns anything:** (a) a learner must be able to choose to pass out of a shot (today it happens by the odds), and to throw while in the air; (b) what is still off: its verdict, line 3; look again after the next batch of games.
 - **Left over from M153 (21 Dec, not CJ's words):** (a) every loose ball, rebounds too, goes to a man for being near (`defSecureReach` 0.75 m, `HELP.grab`, `pickupRange`); M158 mends it for a dribble only. (b) A team-mate's body still lets the dribble through. (c) Sprinting into a set man now loses the ball before the bodies meet, so there are fewer charges.
 - **Left over from M157 (20 Dec, faults seen by the Mediator, not CJ's words):** (a) when somebody else takes the ball while the shooter's arm is still up, the arm drops in one picture; (b) a shot let go from the floor before he jumps (1 of 21 in 2v2, none of 18 in 5v5), and probably a free throw, the same code, keeps the straight arm and the pulled shoulder. Small; with the next work on the look of the shot.
@@ -410,7 +411,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
 Taken over: 20 Dec 2026, 16:03
-Handed over: 21 Dec 2026, 01:02
+Handed over: 21 Dec 2026, 01:26
 
 `docs/STATE.md` "Now" holds only what waits for a review (rule 8). The Status lines here and the archive decide.
 
