@@ -23,3 +23,4 @@ Small headless counts the Mediator wrote to check a claim without the builder's 
 | `ideas-status.py` | Where each of CJ's console ideas really is, written into its last line on the branch `ideas` | `python3 mediator/checks/ideas-status.py <checkout of ideas>` |
 | `ideas-update.sh` | fetches `ideas`, runs the line above, pushes, lists what is new | `bash mediator/checks/ideas-update.sh` |
 | `verdict.py` | writes a verdict and moves the task to the archive | `python3 mediator/checks/verdict.py <n> "Done" <file>` |
+| `handover.py` | whether a new Mediator can start: pushed, ideas taken, the console's form, the handoff newer than the last verdict, how much there is to read (rule 25) | `python3 mediator/checks/handover.py` |
