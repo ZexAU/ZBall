@@ -471,27 +471,25 @@ CJ's requests, in his words, until each becomes a task or he drops it. Older his
 - **Left over from M139 (19 Dec, 22:10; not CJ's words):** one dunk with a man going up in front of it in `tools/regression.js`, so that the baseline sees M128 and M139.
 - **Left over from M135 (19 Dec, 22:32; not CJ's words), for after M138:** in the sim a man speeds up equally hard at every speed (26 m/s each second; the game's men manage 9 at 5 m/s): the mirror cannot see it, a learner could. Dribbling into a man: lost too often beside him, too seldom at the first meeting.
 
-## Mediator handoff (20 Dec 2026, 11:50, by the Mediator chat of 18 Dec 23:30 to 20 Dec; the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
+## Mediator handoff (20 Dec 2026, 11:50, brought up to date 13:50 after the night was read; the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
 **`docs/STATE.md` "Now" is out of date** (the Agents': most of its "waits for review" lines are Done). Believe the Status lines here and the archive.
 
-**First, in this order:**
-1. **Read the night** (below). It was still running at 11:47; it ends by itself about noon.
-2. **Review M147** (the two long strides). It is on main, CJ was told it is there and not checked; nobody has played it. Left for the Mediator by its Results: the rest of lines 3, 4 and 6; the drawn strides differ from the planned ones; `NIGHT_OFF` in `tools/stall-find.js` to be taken out after the verdict. Then M111 can say `start`.
-3. `bash mediator/checks/ideas-update.sh` and the briefing doc's New list, before telling CJ anything (rule 9). The console had none at 11:46; the doc was not looked at this morning.
-**Ready for CJ to start:** M148 (the calm setting). **Waiting:** M123 (the movement plan: he wanted to talk it through first), M122 and M102 (on the night's numbers).
+**Done since (20 Dec, 14:00, the Mediator chat after it):** the night read (below), M147 Done, M149 and M150 written, the ideas branch and the briefing doc's inbox looked at (both empty).
+**Ready for CJ to start:** M149 (bots bring the ball up) and M148 (the calm setting); they share no file. **Waiting:** M150, M122, M102 and M111 on M149; M123 (he wanted to talk it through first).
+**The next night** comes after M149 is checked, with M147's strides in it (M148 takes the block out).
 
-**The night of 19 to 20 Dec, written 03:42 before any result.** Real 5v5 games on CJ's PC, main at 68b7b30 (play as a2e0253: M145, M146 and M130 in, M147 not). No learning: it gives data, not better bots. Trial: 8 games, no error. Expected:
-- **Changed 03:55 (CJ, too hot at full):** 8 games at once for 8 hours, from a file of the Mediator's without the update first, so fewer than 5,000. Started 03:55; **read off his PC at 04:03: about 250 games an hour, so about 2,000 by noon** (the 3,000 to 4,000 first told him was wrong). CJ, 04:00: "temps happy around 80, using about 50W less than our full power run"; frozen under 1 in 100; errors 0.
-- Points a possession 0.95 to 1.05; turnovers 33 to 40% of possessions (12 games: 36%); dunks about a quarter of shots (NBA 6%).
-- A pass thrown under 0.35 s after a catch goes to the other team 3 to 5%. Over 8%: M145's 0.4 s old picture costs too much, a task.
-- Dunks with a defender there stopped about 1 in 7 (M139: 12 of 86).
-- Rebounds, game against sim: over 5 points apart with thousands of them (M138: 16 on 225): the next task before any learning.
-- Not known beforehand: leaking out (M105 line 4); whether M102's case still happens; whether exploring at 0.5 costs points (trial: no, 4 games). Then M122 is decided.
-- **Where:** CJ's PC, `C:\Games\Claude\ZBall\stall-runs\2026-12-19` (`$HOME/mnt/ZBall/stall-runs/2026-12-19` in the device shell; a new chat needs the folder connected). `run-*.txt` says commit 68b7b30, 8 at once. 3,047 games at 11:47, about 390 an hour, so the 250 above was read too early. `summary.txt` is written when it ends; if it is missing or broken (`tools/stall-hunt-sum.js` line 289 overflowed on the last whole night), make it here on that commit.
-- **How to carry it:** 1.5 MB a game, 50 files a call at most: on his PC pack the `games-*.jsonl`, and the `track/` files of about 350 games, into one or two .tar files under 400 MB in `stall-runs/_pack/`, stage those. Do not size or list thousands of files there (it times out); nothing of his is deleted.
-- **With what:** `node tools/stall-hunt-sum.js <folder>`; `node tools/court/measure.js <folder>`; `python3 tools/court/mirror.py <folder> --games 350` (and `--chase`), about a quarter of an hour; `python3 mediator/checks/looks-like-basketball.py`. The sim's `numbers.json` is from games before M130, M145 and M146: make new numbers from one half of the night and judge on the other, or part of any gap is only that play changed.
-- **What hangs on it:** rebounds by side over 5 points apart: a task, before any learning. Quick passes over 8% lost: a task. M102's case counted (`mediator/checks/dead-dribble-far.js`): close it or start it. M122: decided. Leaking out and contested dunks: told to CJ. Keep the summary in `mediator/overnight/`.
+**The night of 19 to 20 Dec, read (20 Dec):** 3,096 games of 5v5 on 68b7b30, 8 at once, 03:57 to 11:57, about 387 an hour; 0 errors, 0 frozen, 1 placement (0.51 m), the same game twice is the same. Summary and mirror: `mediator/overnight/2026-12-19-*.txt`. Games: `stall-runs/2026-12-19` on his PC. Against what was written before it (games at explore 0: 727 of them; counts marked * from 250 of them):
+- **Points a possession 0.91** (expected 0.95 to 1.05; 1.15 the night before). Turnovers 40%* (33 to 40). Dunks 23%* of shots (a quarter).
+- **Not expected, and the main finding: they pass the ball round their own half with nobody near** (M149). Four or more passes there in 58% of those possessions (11% the night before), over half way after 7.8 s (3.8). Cause: M105's defenders drop off, and the pass score pays for room nobody can use. The lower points are the better defence, not this: possessions with five or more such passes score no less than the rest (0.93 against about 0.8), and with room capped the trial games scored the same (0.93, 0.94 as it is).
+- **Bots that tried other choices scored more: 0.99 (a fifth tried), 1.08 (half).** The night before it was the other way round (1.15, 1.05, 0.96). Two things in it: tries break the ring of passes (7% at a half), and they break the defence: a defender's try costs his side 0.012 points a time, 36 decisions a possession, so **our defence scores are worth something** (the night before was read as "within 0.03" a try, which would have hidden this).
+- **A pass thrown under 0.35 s after a catch goes to the other team 2.8%*** (3 to 5 expected; a task over 8): no task. 4.7% where half is tried.
+- **Dunks with a defender within 2 m stopped 23%*** (559 of 2,445; 1 in 7 expected; 0 of 21,529 the night before); within 1 m 33%.
+- **Leaking out (M105 line 4): it happens, and it pays.** As the ball is won in play a man is 3 m or more ahead of everybody 7.3%* of the time (1.4% before), worth 1.13 points against 0.97.
+- **M102's case still happens:** a dribble begun and dead within a second beyond 12 m from the rim 9.3* times a game (13.4 before); those possessions bring 0.98, no less than others. Counted again after M149, as most of these men catch at the back.
+- **M122:** what a try brings is still there, half the size: wanted to drive, shot instead +0.21 (spread 0.06; was +0.38 to 0.45); wanted to pass, dribbled instead +0.11 (0.02; was 0.21 to 0.23); wanted to shoot, did something else -0.54 to -0.63. Its table is made from games after M149: today's pass price is mostly the ring of passes.
+- **Rebounds by side, game against sim: 6.0 points apart (chance 1.3), 11 under the basket; 4.4 when both run on.** Over the 5 set beforehand: M150, before any learning. 6 of 23 lines close enough.
+- **A trap the next one should know:** `measure.js --out` makes numbers without height; on them the court plays flat, says nothing, and everything looks 10 to 35 points wrong (my first run did). Use `--into` a copy of `numbers.json`.
 
 **Learning:** no learning night until the sim is close (CJ, 19 Dec 16:34). After that, one task still to write: what the sim learned plays against the bots of today in the real game, behind a switch. The button stays held by `launcher/runs.json`.
 
@@ -647,6 +645,31 @@ Pass lines, before the push: 1. Off: regression "same as baseline"; `npm run che
 Pass lines, after the push (Mediator): 3. The same on ten games of other seeds; over half way within 5 s (middle case). 4. Points a possession, turnovers, possessions a game, passes in the other half: told, not gated. CJ's drive-and-kick still there (`pass-fate.js`). 5. 5 s and shot clock violations not up.
 Reading rule: single games run from 48 to 72% (20 of the night); 20% is where the same games stood with the old defence. Stop condition: if (a) and (b) together leave it over 35%, push what there is, say what the passes that are left are for, and stop: no weight turned by hand.
 Expected in CJ's game: Watch 5v5: after a basket somebody brings it up, and the ring of passes at the back is gone. Longer runs with the ball, fewer passes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M150: The sim's rebounds, and a shot that becomes a pass
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 90 minutes (60 building, 30 running)        For: needs the games of a night after M149
+Owner: agent
+Result: -
+Area: tools/court/ (all of it)
+CJ: wait | - | After M149 and a night of games with it: the sim has to be measured against the game as it then plays.
+Roadmap: line 1, independent learning.
+Born from: the Results of M138 (its one follow-up, rule 16).
+Why: CJ, 19 Dec 16:34: "ok lets close the gap the best we can"; 16:21: "something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work".
+Known from the night of 19 Dec (`mediator/overnight/2026-12-19-mirror.txt`: 350 games, 4,550 rebounds), sim less game, points: the other side gets the rebound 6.0 too seldom (chance 1.3), 11.0 after a shot from under 3 m, 11.6 when only men further off jumped; with both sides running on (`--chase`) 4.4 the other way to the same: the shooting side too often. Misses come down to a hand within 0.3 s 8.0 too often and rise too little (under 3.2 m 7.7 too often). **New since M130 and missing in the sim:** 14.7% of all shots and finishes begun never leave the hand as a shot (38% of layups: passed out of, or lost on the way). Passes caught 3.3 too seldom, on the floor 2.5 too often.
+Question it answers: does the sim give the ball to the side that gets it in the game?
+Could never produce: a bot that has learned anything.
+Passes if: on games it was not made from, who gets a rebound, and what becomes of a shot and of a pass, are as in the game within the mirror's own rule.
+Spec: (1) The numbers made again from one half of the new night (`measure.js <half> --into numbers.json`), judged on the other. `--out` leaves height out and the court then plays flat without a word: make `court.py` stop and say so instead. (2) Why the other side's man is late or short under the basket: take the misses from under 3 m, where 11 points are, and find it on the same moments (where he stands, when he jumps, how the ball leaves the ring) before changing anything. (3) A shot or finish once begun can end as a pass or a lost ball, as often and from where it does in the game. (4) Passes that end on the floor.
+Must not change: the door the learner uses, beyond what (3) needs.
+Switch: none (tools).
+Pass lines: 1. `check.py` ALL OK, with a check that numbers without height are refused. 2. The mirror, 350 games not used for the numbers: rebounds by side within 5 points, also from under 3 m; what becomes of a shot and of a pass within 2 over all. 3. What is still not close, listed, with the cause where it is known. 4. Possessions a second, before and after.
+Order (rule 18): lines 1 and 4 before the push, line 2 on 60 games; the 350 are the Mediator's.
+Reading rule: M137's. Stop condition: if after (2) the cause lies in the odds of the game and not in the sim, say so and stop there.
+Expected in CJ's game: nothing.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
