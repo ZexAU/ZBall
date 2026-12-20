@@ -676,11 +676,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M148: Play games has a calm setting
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
 Owner: agent
 Result: -
 Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd, tools/stall-find.js
-CJ: start | new chat | Play games gets a calm choice, chosen at first, so a night does not run your PC flat out.
+CJ: -
 Roadmap: none; CJ's own PC.
 Born from: CJ's words.
 Why: CJ, 20 Dec 03:49: "in my other project we got 75% of the performance with just 8 cores"; 03:51: "yes do that now please, i'd rather have that for the overnight and run it for the 8 hours at a calmer setting than 2 hours at 95c again". From the night of 18 Dec (7900X, 12 cores, 24 threads, 23 games at once): 740 games an hour; two at once ran at about 63 an hour each, so 23 do the work of about 12, and 8 would give at most 500 (68%).
