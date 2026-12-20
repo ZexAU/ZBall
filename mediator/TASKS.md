@@ -320,7 +320,6 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 ## Asked for, not yet a task (Mediator)
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
-- **Catch and shoot after M146 (CJ, 21 Dec 01:04):** "M146 said that standing still catching a pass fell to 1-3%. that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". Counted the same night, six games each of 5v5 and 2v2, seeds 41 to 46, `meetPass` off to on (`dribbleTouch` 0 in all): jump shots within 1 s of the catch 7.8 to 8.7 a game (5v5), 7.5 to 13.5 (2v2), so not eliminated; he stops and sets his feet for most of them ("set", with a small hop). The 1 to 3% counts a hop or a turn as "not still", and the verdict should have said so. What is right in it: to stay exactly where he stands is not among his choices (run, step to it, set his feet with a hop), and "under 10% still" was a number to reach. Also seen, few cases: an open man standing behind the arc steps off to the ball in 8 of 32 (2v2) and then shoots at once in 3 of 8, against 21 of 24 when he sets his feet. And in 5v5 such a man shoots at once only 1 time in 5, with M146 off as well (gap at the catch about 1.8 m): why, nobody has looked. For a task when he wants it: standing as a choice of its own, weighed like the others, and that open man in 5v5.
 - **Left over from M150 (21 Dec, not CJ's words), before the sim learns anything:** (a) a learner must be able to choose to pass out of a shot (today it happens by the odds), and to throw while in the air; (b) what is still off: its verdict, line 3; look again after the next batch of games.
 - **Left over from M153 (21 Dec, not CJ's words):** (a) every loose ball, rebounds too, goes to a man for being near (`defSecureReach` 0.75 m, `HELP.grab`, `pickupRange`); M158 mends it for a dribble only. (b) A team-mate's body still lets the dribble through. (c) Sprinting into a set man now loses the ball before the bodies meet, so there are fewer charges.
 - **Left over from M157 (20 Dec, faults seen by the Mediator, not CJ's words):** (a) when somebody else takes the ball while the shooter's arm is still up, the arm drops in one picture; (b) a shot let go from the floor before he jumps (1 of 21 in 2v2, none of 18 in 5v5), and probably a free throw, the same code, keeps the straight arm and the pulled shoulder. Small; with the next work on the look of the shot.
@@ -330,7 +329,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 - **From the review of M147 (20 Dec; not CJ's words):** (a) beside a man he touches, the physics moves a body up to five times the step it asked for (27 cm for 5; mended inside a finish only): goes with M123. (b) `node sim/test.js` has three FAIL lines on main, all a person's L2 stance (sliding round the handler, far from him at full speed, 2v2 help): the same on 68b7b30; the test or the stance, not traced. (c) `traj-check` (the jump shot of the short man) failed once in four runs, so `npm run check` can stop at random there too (it may hang on the page's clock as `shot-live` did: M152's cure).
 - **From M149's Results (20 Dec; not CJ's words):** `attack` loses 0.3 after 2.5 s (`attackStuck`, src/bot.js) also while he is bringing the ball up and getting nearer, where he is not stuck.
 - **From the night of 19 Dec (not CJ's words):** real basketball's 8 seconds to get over half way are not in the game (docs/rules.md). M149 mends the cause without it; the rule itself is CJ's to want or not.
-- **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard. Right after a catch the free arm sticks straight out (seen in both strips, M145's and M146's; older than both).
+- **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard.
 - **From M132's Results (19 Dec):** an online host's bug log crashes in the replay (`npm run check:buglog` part 3), and so does the 5v5 log of 19 Dec 00:38; goes with the online check below. A man's legs in the air settle once a drawn picture, not by time (src/anim.js 788): faster on a faster screen, looks only.
 - **From M142's Results (19 Dec):** in Tools > Animations the next scene waits while red has the stolen ball.
 - **From M113's Results (19 Dec):** `npm run check:online` fails on clean main with six lines (passes to the friend, body sizes). To be looked at before anybody plays online.
@@ -417,7 +416,7 @@ Handed over: -
 
 **In the middle of:**
 - **The loose ball, the one thing that is live and worse than before.** M153 (Not done, 21 Dec) made the dribbled ball bounce off bodies; turnovers doubled, because the dribbler may not touch his own ball for 0.9 s and others have it for standing near. CJ knows, the switch stays on, he can set it to 0 in the panel. M158 mends who gets the ball, M159 teaches bots to keep it away from bodies. Review M158 with three sets of games on the same seeds: `dribbleTouch` 0; `dribbleTouch` 1 with `looseHands` 0; both. The numbers of seeds 11 to 16 stand in M153's verdict. Both switches leave `NIGHT_OFF` (tools/stall-find.js) with M158's verdict when it is Done.
-- **The order after M158:** M159 (its fresh look first), then M155 (its fresh look first), M154 (had it), M111; one at a time, they share src/bot.js or the panel.
+- **The order after M158:** M159 (its fresh look first), then M161 (CJ asked for it 21 Dec; its fresh look first), then M155 (its fresh look first), M154 (had it), M111; one at a time, they share src/bot.js or the panel.
 - **Then about 2 hours of games by day** (some 700; CJ starts them: the ZBall window, Play games, Calm), not a whole night only to have one (CJ, 20 Dec 22:04). They give the sim its numbers again (M150's way: one half for the numbers, the mirror on the other) and check M149 and M102 over many games. What was expected of them before M153 is in `mediator/HISTORY.md`: write it anew. `python3 mediator/checks/night-read.py <folder> <seeds>` and `backcourt-passes.py` read them.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
@@ -425,7 +424,7 @@ Handed over: -
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: open.
 
-**Being built:** M158 (since 21 Dec, about 00:45). **Waiting:** M159, M155, M154 and M111 (after M158, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Ready for review:** M158. **May start:** M160. **Waiting:** M159, M161, M155, M154 and M111 (after M158, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -436,6 +435,7 @@ Handed over: -
 - Nothing of M148 has run on Windows.
 
 **Only this chat knew:**
+- CJ, 21 Dec 02:07, as the Mediator traced the causes of M160 and M161 for half an hour: "feels like you're doing work that should've been a task". Tracing a cause is the Agent's: look for a few minutes at most, then write the task with finding the cause as its first step.
 - A count in a review that moves by more than a quarter wants a reason before Done. M105's own games had fallen from 85 possessions to 61 and the verdict only wrote it down: that was the ring of passes.
 - For a review of the sim: `pip install --break-system-packages torch`; pack the seeds on CJ's PC into `stall-runs/to delete`, at most 400 MB a file and 500 MB a call, stage, unpack. The mirror on 350 games takes 11 minutes on two cores, `check.py` about 8 to 15.
 - More than two heavy programs at once on the two cores and a browser page does not open within 60 s: that is the machine, not a fault (M157's review). The dashboard calls "Not done" "sent back".
@@ -474,7 +474,7 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
-- M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Still rigid anywhere?
+- M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Known and being mended: arms stiff at the catch (M160), open men who do not shoot (M161).
 - M148: the ZBall window, Play games: Calm or Full beside the hours, Calm says 8 at once.
 - M149: Watch 5v5: after a basket somebody brings the ball up, no ring of passes at the back.
 - M147: a dunk or layup pressed from way out: two long strides. Do the steps look right at every distance?
@@ -514,7 +514,7 @@ Pass lines, before the push (Agent, about 5 minutes of running in all):
 3. Two games each of 5v5 and 2v2: at every such ball taken, the hand is at the ball in that step, 0 without; who had it (himself, a team-mate, the other team) and after how long, the balls off a body and the poked ones apart.
 4. Strips of five looked at: the hand takes it.
 Pass lines, after the push (Mediator):
-5. Ten games each of 5v5 and 2v2 and six of 1v1: as before M153, with M153 alone, with both: turnovers, steals, who gets the ball back, points a possession. For knowing what changed; none is a target. One that stays over a quarter from before M153 gets its reason.
+5. Ten games each of 5v5 and 2v2 and six of 1v1: as before M153, with M153 alone, with both: turnovers, steals, who gets the ball back, points a possession. For knowing what changed; none is a target. One that stays over a quarter from before M153 gets its reason. And every dribble lost beyond 12 m (picked up, poked, off a body), 5v5, per 100 possessions, against the 29 the Checker counted before M149 and after M102.
 Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: the dribbler has nearly every poked ball back at once, so a poke is worth nothing: stop and show it.
 Expected in CJ's game: when the ball comes off a man you can go and get it straight away, and so can he. It still comes loose as often as now, until bots learn to keep it away from bodies (M159).
 Results (Agent): built 21 Dec, commit 1a3aa12 (its message says docs only: wrong, all of the code is in it; the conflict marks it left in STATE.md are out in the next commit).
@@ -577,9 +577,69 @@ Pass lines, before the push (Agent, about 5 minutes of running in all):
 2. Staged: a man on his right as he dribbles right: he changes hand, shields it or goes another way; the same man two metres off: he goes on as before. Two men, one each side, and a free team-mate. Show what each choice was worth: the one worth most is the one he takes.
 3. Two games each of 5v5 and 2v2: the pushes in three groups by what he saw (would meet, close, clear), and how many of each met a man.
 Pass lines, after the push (Mediator):
-4. Ten games of each the Agent did not use: what he saw is about what happened, group by group. Off and on, for knowing only: touches, balls lost, turnovers, points a possession, time to bring it over half way. One that moves by over a quarter gets its reason.
+4. Ten games of each the Agent did not use: what he saw is about what happened, group by group. Off and on, for knowing only: touches, balls lost, turnovers, points a possession, time to bring it over half way. One that moves by over a quarter gets its reason. And every dribble lost beyond 12 m (picked up, poked, off a body), 5v5, per 100 possessions, against the 29 the Checker counted before M149 and after M102: it belongs to CJ's "he picks up his dribble at full court" (18 Dec 20:30). If it has not fallen, his complaint stands: the cause becomes a task the same turn, before this one is closed.
 Reading rule: the spread over games. Stop condition: he stops going at anybody, or stands still with it: stop and show it.
 Expected in CJ's game: with a man close, bots put the ball in the far hand, turn their body in or go round, instead of bouncing it into his legs.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M160: His arms come down to the ball when he catches it, not stiff and pointing
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
+Owner: agent
+Result: -
+Area: src/skeleton.js, tools/meet-sheet.js, tools/catch-arms.js (new), docs/movement-animation.md
+CJ: start | new chat | When a man catches a pass, his arms bend and take the ball in, instead of sticking out stiff.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words (20 Dec 00:22), the part M146 left; the Checker, 21 Dec
+Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". M146 mended the feet. The arms are still stiff: in 8 of the 10 strips of `mediator/evidence/m146-receptions.jpg` one or both stick straight out after the catch, and M146's verdict only put it on a list.
+Question it answers: does he still look rigid as he catches it?
+Could never produce: a change in who catches what, or in what he does next.
+Passes if: when a man catches a pass his arms bend and bring the ball in; no arm sticks out stiff or points across the court, also when he shoots straight off the catch.
+Spec: the cause, traced by the Mediator and to be confirmed first: the drawn hands start from where the hands of the man who had the ball BEFORE were, up to 18 m away, so the arm points there at full length until it has caught up. The memory of the hands belongs to the role (`SKEL_SLEW.you`, `skelHandSwap`, src/skeleton.js), and the ball-hand's marker is still at the old man's place in the first picture. With both forgotten for the first three pictures, hands sent over 1.2 m away went from 72 of 99 catches to 1. (1) A man's hands start from where HIS OWN hands were drawn, and go to the ball at a hand's speed. (2) The same at every change of who has the ball: a pass, a rebound, a steal, a loose ball; for a person too, and in both gaits. (3) The hand on the ball was straight as well in most catches, and still was with the memory gone (81 of 99): find out why; bring it in if it is a fault, say so if it is only a hand reaching for the ball.
+Not allowed: a limit on the elbow that hides a wrong aim (Agent rule 16).
+Must not change: anything in play (the ball's path, who gets it, when); the dribble hand's own speed limit; the jump shot's arms (M157).
+Switch: `catchArms`, 1 by default; regression with it off equals the baseline.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `catchArms` 0: the regression equals the baseline; on: play is the same to every digit. `npm run check` exit 0.
+2. 5v5 and 2v2, two seeds each, off and on, the 20 pictures after every catch, rebound and steal: a hand sent further than his arm is long to anything but the ball: 0 on. How often each arm is straight (elbow over 165 degrees), beside the same men dribbling a second or more after a catch. Count it afresh: the Mediator's two counts of the free arm did not agree (47 of 99, and 22 of 159 counted another way).
+3. No jump: no hand moves faster between two pictures than the game's own limit for a hand.
+4. Ten receptions as strips, shots off the catch among them, off beside on, looked at; `npm run sheet` looked at.
+Pass lines, after the push (Mediator):
+5. Lines 2 and 4 on seeds the Agent did not use.
+Reading rule: lines 1 to 3 exact. Stop condition: the cause is another one: say which, and stop.
+Expected in CJ's game: a catch looks like a catch: hands to the ball, elbows bent, ball in.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M161: An open man shoots off the catch when that is his best play
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: gets its fresh look (rule 26) before it says start
+Owner: agent
+Result: -
+Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M159: the same file.
+Roadmap: line 2, fix what learning reveals
+Born from: CJ's words (21 Dec 01:04); his yes to the task: "yes task, if you can explain what it would achieve", 21 Dec 01:30
+Why: CJ, 21 Dec 01:04: "M146 said that standing still catching a pass fell to 1-3%. that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". In 2v2 it lives: open behind the arc (nobody within 1.8 m) he shoots within 1.5 s in 51 of 64 catches. In 5v5 in 9 of 31 (`node mediator/checks/catch-shoot.js`, seeds 41 to 44 and 41 to 42).
+Question it answers: is catch and shoot there when it is the right play?
+Could never produce: a set share of catch-and-shoot shots.
+Passes if: a man who catches the ball open sees how open he really is, and shoots when that is worth more than driving or passing; and he may wait for the ball with his feet set, if that is his best way to get it.
+Spec: (1) **A man running at him is not yet on him.** `decide` (src/bot.js, `dRel`) takes the defender's speed now times 0.45 s off the distance, as if he never braked: a man 3 m away comes out at 0 m or less, the open man counts as smothered, and his shot is worth 0.35 of itself (`smother`). 18 of the 31 open catches were read so and 2 were shot; of the other 13, 7. In 2v2 it happened twice. Ask where the defender can really be when the ball leaves the hand, braking as a body must if he is to contest it, and what his hand does to the shot there, by the game's own contest and block. Those are already in the shot's worth: say in the Results whether the flat 0.35 counts the same hand twice. (2) **Staying is a choice.** For a pass on its way he may also stay where he stands, feet set and turned to shoot, weighed beside running, stepping to it and the hop (`meetPlan`, src/teammate.js) by the same facts: does the ball reach him, how soon can he let it go, what is the shot worth.
+Not allowed: a bonus for shooting or for standing, a share to reach (Agent rule 16).
+Must not change: how basketball IQ blurs what he reads; the shot itself; a defender who really gets there still bothers it; a person's shot.
+Switch: `catchShoot`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `catchShoot` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged, an open man behind the arc, with what each choice was worth: the defender runs at him from 4, 3, 2 and 1 m, and once stands at 1 m. How near he judges the man will be at the release, beside how near he is. The choice worth most is the one he takes.
+3. Staged: feet set, facing the rim, a pass straight to him, nobody in the lane; then a man in the lane: what each way of getting it was worth, and what he did.
+4. Two games each of 5v5 and 2v2: how near he thought the man would be at the release, against how near he was.
+Pass lines, after the push (Mediator):
+5. Ten games of each the Agent did not use, off and on, for knowing only: `catch-shoot.js`, shots off the catch and how many go in, blocks, threes, drives, passes lost, points a possession. One that moves by over a quarter gets its reason.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: they shoot over men who are there: stop and show it.
+Expected in CJ's game: in 5v5 an open man lets it go more often instead of putting it on the floor; one who has a man on him still drives or passes; some wait for the pass with their feet set.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
