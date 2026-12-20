@@ -597,7 +597,7 @@ Results (Agent), 20 Dec 2026:
   **Would CJ see it? Not in the game he plays.** The fault is the classic gait's, which the check is held to; the game draws the planted gait. All four shots at 17 starts each, the most the elbow is outside the line (limit 0.06):
   | | half speed (what the check plays) | full speed, 60 pictures a second |
   |---|---|---|
-  | classic | 0.103 worst, 3 of 68 over | 0.104 worst, 34 of 68 over |
+  | classic | 0.102 worst, 3 of 68 over | 0.104 worst, 34 of 68 over |
   | planted (his game) | 0.004 worst, 0 of 68 over | 0.016 worst, 0 of 68 over |
 - **How often (the 1.75 m shot, classic):** 50 starts over one second, each 1/50 further into a step: 10 fail, all between 0.06 and 0.24 of a step, only on the elbow. For line 5: starts without a PART all sit on a step's edge and fail about 1 in 49 (M110), so give a PART to see the true share.
 - **Never hidden:** each `npm run check` plays the bad start too and prints one line, "Known fault, not counted: started at 2204.2 ms ...". If it ever passes, the line says to take it out.
