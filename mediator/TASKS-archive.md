@@ -10916,3 +10916,62 @@ Verdict (Mediator): **Done**, 20 Dec 18:32. Run by me at 631091b on 20 games the
 **Next, if CJ says yes** (a follow-up of a follow-up, rule 16): better facts alone will not do it, since a yes or no out of centimetres will go on missing. First the fact that is plainly wrong every time (the 0.12 s), then he judges how likely a block is, from how far off these reads really are, measured and not tuned (Agent rule 16). Put to him, "Waiting on CJ".
 Outside review (after two misses): -
 CJ's game: -
+
+## M102: The man who catches a throw-in does not dribble straight into the defender on him
+Status: Done        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
+Owner: agent
+Result: mostly | Bots look before they start a dribble, and about 60% fewer die on the first bounce in 2v2 and 5v5; but in 5v5 as many dribbles are lost altogether as before, because more of them die later.
+Area: src/bot.js, tools/stall-find.js
+CJ: -
+Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
+bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
+Counted again 20 Dec with bots bringing the ball up (M149 in, ten games of 5v5, seeds 31 to 40): dribbles beyond 12 m begun and dead within a second 7.1 a game (8.0 without M149); **all dead dribbles beyond 12 m 20.8 a game (14.7)**, as they dribble more there: this task is the first kind; say in the Results what the other 14 are, do not build for them.
+Passes if: a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
+Spec: the bot's choice to start a dribble (2v2 and 5v5; 1v1 too, where he can only wait or turn) reads whether the first bounce would land inside the crowd distance, by the rule the game itself uses (`crowd`, src/handling.js), and what a dead dribble would cost him; protecting the ball and starting away from the man stay open to him. The rule does not change.
+Must not change: a person's dribble; the forced pick-up itself.
+Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline. Put `dribbleRoom: 0` in `NIGHT_OFF` (tools/stall-find.js) in the same push: the next night plays without it until the verdict (rule 18).
+Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs). 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
+Order (rule 18): before the push: line 1, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of lines 2 and 3.
+Reading rule: exact, seeded. Stop condition: if violations rise by more than the dead dribbles fall, stop.
+Expected in CJ's game: bots stop killing their own dribble the moment they catch it.
+Results (Agent): 20 Dec. Counted only, not watched in motion.
+- **What he does now** (`src/bot.js` `bounceDies`, `roomy`, `roomToCarry`, `decide`): before a bot with a live ball starts a dribble he runs his own start ahead to the first bounce (about 0.28 s: his body, the ball, his guard as late as he sees him) and asks the game's own rule there (`pickupCrowd`, `pokeGuard`). Room the way he means to go: he goes, and keeps to it till the bounce. None: the nearest way that has, with his body between (L2) first. None at all: a dribble is worth no more than what he would have with a dead ball (pass, shot, ball held), so he does one of those, live; with 2 s left of the 5 he goes anyway. Running on with a ball just caught and no room: he brakes and holds it. No bonus or penalty was added. The rule and a person's dribble are unchanged.
+- **Files:** src/bot.js, src/tuning.js, src/panel.js, tools/stall-find.js (`NIGHT_OFF = { dribbleRoom: 0 }`), new tools/dribble-room.js; docs (CLAUDE.md, README, STATE, bot-iq). Outside the Area: tuning, panel, the tool, and src/bugroots.js, regenerated because `npm run check` said it was out of date.
+- **Line 1.** `node tools/regression.js --node --set dribbleRoom=0`: "same as baseline". On: browser and sim "same as baseline" too, so nothing was re-recorded: the script never gets a bot into this case. `npm run check`: every check passed but the last, `gen-bugroots --check`; regenerated, that check, the regression (sim) and `replay-check` pass. The whole chain was not run a second time.
+- **Line 2**, `node tools/dribble-room.js`, 10-minute games, a game, off / on:
+
+| | seeds | dead on the 1st bounce | forced, later, within 1 s | all forced | beyond 12 m: dead, within 1 s | 5 s held (all games) | steals | out of bounds | points a possession |
+|---|---|---|---|---|---|---|---|---|---|
+| 5v5 full | 1-2 | 4.5 / 2.5 | 9.5 / 7.5 | 30.0 / 32.5 | 9.5 / 7.5 | 0 / 0 | 16.5 / 20.5 | 3.0 / 7.0 | 1.088 / 0.901 |
+| 5v5 full | 3-4 | 9.0 / 3.0 | 11.5 / 12.5 | 32.5 / 34.5 | 12.5 / 9.5 | 0 / 0 | 25.0 / 18.0 | 3.0 / 5.5 | 0.973 / 1.063 |
+| 2v2 full | 1-4 | 15.8 / 6.0 | 9.8 / 8.3 | 36.3 / 23.5 | 25.5 / 15.8 | 0 / 0 | 17.0 / 17.0 | 3.5 / 4.5 | 0.981 / 1.088 |
+| 2v2 half | 1-2 | 2.5 / 2.0 | 1.5 / 1.5 | 5.0 / 4.0 | - | 0 / 0 | 5.0 / 3.5 | 4.5 / 4.0 | 1.444 / 1.494 |
+| 1v1 full | 1-2 | 0.5 / 2.5 | 2.5 / 2.5 | 19.0 / 20.0 | 3.0 / 4.0 | 0 / 0 | 5.0 / 4.5 | 4.5 / 5.0 | 1.229 / 1.242 |
+| 1v1 half | 1-2 | 1.5 / 1.5 | 1.5 / 3.0 | 9.0 / 8.0 | - | 5 / 4 | 3.5 / 3.5 | 3.5 / 5.0 | 1.248 / 1.366 |
+
+  What he did instead, a game (seeds 1-2, on): body between 11 (5v5), 29 (2v2), 2.5 (1v1); another way 1.0, 0.5, 0; waited for room 0.5, 0.5, 0. So he nearly always turns his body in; he hardly ever waits. 5v5 live holds with the guard near that ended in a pass: 8.5 / 12.0 (seeds 1-2), 13.5 / 12.5 (3-4).
+- **Line 3:** 5 s held: 5 off, 4 on (both 1v1 half court). No live hold lasted 3 s in any game. One 5 s at a throw-in in 1v1 full (0 off), none in 2v2 (2 other throw-in violations off).
+- **Not met, or to look at:** (a) **1v1 full court is no better** (0.5 to 2.5 a game on two games: 1 and 5 dribbles). (b) In **5v5 all forced pick-ups did not fall** (31.3 to 33.5 over four games): the dribble lives past the first bounce and some die on a later one. (c) **Balls out of bounds in 5v5 3.0 to 6.3 a game** over four games. A first version ran men out after a catch (12.8 a game in 2v2); that cause was found and taken out (he kept to his start past the point where he had to brake), 2v2 is back near where it was; whether the rest in 5v5 is chance I do not know. Please count it on your ten games. (d) Points a possession go both ways: nothing to read from four games.
+- **How good his look is:** played with the look on but not acted on, in the 2v2 of seeds 1-2 he called 16 of 20 forced first bounces, and 22 of 140 that were fine. The ball's place is right to 0.14 m (middle case), his guard's only to 0.6 m: that is what is left. One thing in it was chosen by fit: how fast he takes the guard to change his way. The guard's full quickness (`defAccel`) gave more false alarms; a body's braking (`realDecel`) came nearest.
+- **The other dead dribbles beyond 12 m** (asked for in the task; 13.5 and 16.0 a game in 5v5 now): all forced pick-ups after more than 1 s of dribbling: he brings the ball up and a later bounce lands at his guard's feet. Not built for.
+- **Took** far longer than its 25 minutes: guessing where the guard will be needed five tries.
+- **Seen on the way, not from this change** (proposed follow-up): 2v2 seed 3 with an earlier version stood still from 47 s to the final horn. A defender's hands secured the ball in the same step as the basket counted (47.08 s); the throw-in then belonged to nobody (`ctl.state` 'opp', `rules.inbound` set) and the game clock ran out. It can come in any game.
+Verdict (Mediator): **Done**, 20 Dec 19:52, run again by me at 2b0598c. The "mostly" was caution: on more games what he missed is met or was chance.
+- **CJ's words** ("he picks up his dribble at full court") and the "Passes if": with a man on him he now looks first and turns his body in, passes or shoots. Ten such starts looked at as strips (5 of 5v5, 5 of 2v2): the ball goes down on the side away from the man, feet planted, always moving. Stills, not seen in motion.
+- Line 1: `dribbleRoom` 0 "same as baseline" (sim); `npm run check` whole, exit 0 (he had not run the whole chain a second time).
+- Lines 2 and 3, 42 games off and the same 42 on, seeds he did not use. A game, off to on (in brackets the spread of the mean difference):
+  | | games | dead on the 1st bounce | all forced pick-ups | dead beyond 12 m | out of bounds | 5 s held (all games) | steals | points a possession |
+  |---|---|---|---|---|---|---|---|---|
+  | 5v5 full | 12 | 8.2 to 5.4 (0.9) | 34.7 to 29.7 (2.2) | 24.1 to 21.1 (2.0) | 5.8 to 3.5 (1.1) | 0 to 0 | 20.0 to 20.2 | 1.01 to 1.07 (0.04) |
+  | 2v2 full | 10 | 16.7 to 5.5 (1.3) | 37.9 to 27.6 (2.1) | 35.0 to 23.4 (1.7) | 5.1 to 4.1 (0.8) | 0 to 0 | 13.2 to 11.6 | 1.13 to 1.14 (0.05) |
+  | 1v1 full | 8 | 1.1 to 1.2 (0.5) | 17.5 to 15.4 (1.1) | 11.8 to 10.6 (1.1) | 3.4 to 3.9 (1.1) | 0 to 0 | 4.8 to 4.5 | 1.35 to 1.33 (0.06) |
+  | 2v2 half | 6 | 2.0 to 2.0 (0.9) | 7.5 to 6.3 (0.6) | - | 3.8 to 4.2 (0.5) | 0 to 1 | 6.2 to 5.3 | 1.39 to 1.40 (0.02) |
+  | 1v1 half | 6 | 4.8 to 1.7 (1.4) | 9.0 to 5.7 (1.6) | - | 5.5 to 3.7 (1.3) | 21 to 7 | 4.5 to 3.5 | 1.27 to 1.36 (0.05) |
+- **His four doubts.** (a) 1v1 full court: no better, and hardly there to mend (once a game). (b) All forced pick-ups in 5v5 do fall, by 5 a game. (c) Out of bounds in 5v5: his rise was chance. Over a quarter, but the other way, and 5 of my 12 games went up: no claim. (d) Points: no fall anywhere, no gain claimed.
+- The stop condition does not hold: 5 s violations fall. Nobody held a live ball for 3 s. Standing still for over 0.1 s after a catch: 6 of 353 to 1 of 391 (5v5, seeds 5 and 6), and 7 of 1,367 on both sides together on seeds 7 to 10, so no new freeze.
+- **Counts that moved by more than a quarter with no line for them.** Threes fell from 41 to 14 in my first two 5v5 games; over six games 88 to 76, and up in all of the last four: chance. Passes within 0.35 s of a catch lost to the other side: 5 of 102 to 12 of 134 (9%). Too few to say; the night counts it, and over 8% there is a task (M145's line).
+- Outside the Area (tuning, panel, a tool, bugroots): said, and needed. `NIGHT_OFF` is emptied with this verdict, so tonight's games are the game as it is; six trial games with the night's options, 0 errors.
+- Time: 99 minutes (17:01 to 18:40), size 25: my size was wrong, where the guard will be is a small model of its own.
+**Left:** dribbles that die on a later bounce as he brings the ball up, the larger half of "he picks up his dribble at full court" (5v5 21 a game beyond 12 m). And a game that can stand still to the horn (his last point): on the waiting list, tonight's games count how often.
+Outside review (after two misses): -
+CJ's game: -

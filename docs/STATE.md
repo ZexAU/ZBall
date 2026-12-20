@@ -9,8 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **Still wrong:** a man who catches with a defender on him kills his dribble at once (M102), more often in 5v5 than before M107; men run out of bounds after a catch at a sprint; no screens.
-- **M102** (`dribbleRoom`, on), ready for review: a bot looks whether the first bounce has room before he starts a dribble. Dribbles dead on the first bounce about 60% fewer in 2v2 and 5v5; in 5v5 all dead dribbles together are no fewer, as many die later. Counted, not watched.
+- **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
@@ -65,7 +64,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botCatchSee` (Bot IQ > Bots need a moment with the ball), with `botCatchHands` 0.2 s (an estimate) | 0, 1 | 1 (M129) | testing (M129); bots only, every mode; 0 = a bot acts the moment it touches the ball |
 | `meetPass` (Teammate > Goes to meet a pass), with `meetReact` 0.2 s | 0, 1 | 1 (M146) | testing (M146); bots only, every mode; 0 = the receiver goes on as he was, and who stood stands |
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
-| `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. Held out of the night (`NIGHT_OFF`) until the verdict |
+| `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |
 | `dunkWall` (Dunks and layups > Both hands up at a dunk) | 0, 1 | 1 (M139) | testing (M139); every mode, bots and people, inside `dunkBlock`; 0 = always one hand at a dunk |
 | `passFromShot` (Dribble and passing > Pass out of a shot), with `passArms` 0.62 (measured on overarm throwers, not chest passes) | 0, 1 | 1 (M130) | testing (M130); every mode, bots and people; 0 = a shot or finish once begun goes on |
