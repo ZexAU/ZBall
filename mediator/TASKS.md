@@ -320,6 +320,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 ## Asked for, not yet a task (Mediator)
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
+- **Left over from M157 (20 Dec, faults seen by the Mediator, not CJ's words):** (a) when somebody else takes the ball while the shooter's arm is still up, the arm drops in one picture; (b) a shot let go from the floor before he jumps (1 of 21 in 2v2, none of 18 in 5v5), and probably a free throw, the same code, keeps the straight arm and the pulled shoulder. Small; with the next work on the look of the shot.
 - **Left over from M102 (20 Dec; (a) is not CJ's words, (b) is from his "he picks up his dribble at full court", 18 Dec 20:30):** (a) a game can stand still to the horn: a defender's hands take the ball in the same step as the basket counts, and the throw-in then belongs to nobody (`ctl.state` 'opp' with `rules.inbound` set; seen once, 2v2, with a version that is gone). Count it in tonight's games (frozen, or a throw-in nobody fetches), then a task. (b) Dribbles that die on a later bounce as he brings the ball up: 5v5 about 21 a game beyond 12 m, still the larger half of CJ's complaint. Now M153 and M155: it is a rule about nearness, not the ball.
 - **A new Mediator from the dashboard (CJ, 20 Dec 14:01, yes 14:11):** rule 25. The console's button is in and pushed (its chat, through CJ, 20 Dec 14:56): it opens ZBall Mediator and copies the text of rule 25 with date and time; the shared write-up has it. It worked on his PC (BOTBREAK's first handover, 20 Dec; told 15:05), so the text is not given in chat as well. Open: ZBall's own first handover.
 - **Branches, left from 19 Dec:** four old ones were put to him in a line each and not answered (dribble-hand-switch-pops, project-thread-bsbsxo, -gtgfk2, -wofhph); `research/intent-gap` is merged and can go.
@@ -421,7 +422,7 @@ Handed over: 20 Dec 2026, 15:43
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 
-**Being built:** M153 and M150. **Ready for CJ to start:** M157 (only the look of the shot); no shared file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Being built:** M153 and M150. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -585,53 +586,6 @@ Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 
 Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
 Expected in CJ's game: you see the hand take it. Standing near is not enough.
 Results (Agent): -
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
-## M157: The shooting arm bends after the release, and the shoulder stays in the body
-Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: may run beside M153 and M150; no shared file
-Owner: agent
-Result: done | After the release the shooting arm now bends and folds down as the recorded shooter's does, the shoulder stays in the body and the guide hand no longer jerks, at every height and arm length; the ball is exactly where it was.
-Area: src/shotpose.js, src/anim.js, tools/mocap/shot-live.js, tools/mocap/shot-ref-newbody.json (if the game is to read it: a generated file of its own in src/), docs/mocap-pipeline.md, docs/movement-animation.md
-CJ: -
-Roadmap: none, because it is how the shot looks; CJ's yes: "go for it", 20 Dec 22:34
-Born from: the Results of M156; CJ's yes: "go for it", 20 Dec 22:34
-Why: CJ, 20 Dec 22:34: "go for it", to: "Can I write a task to fix the arm?" Just after the ball leaves, the arm locks straight (178 degrees at 3.81 on the recording's clock, where the recorded man has 98 to 104) and the shoulder is pulled up to 13 cm out of the trunk on a 1.90 m man. Pictures: `mediator/evidence/m156-*.jpg`, front view, 3.55 to 3.78.
-Known: one cause, tried in a copy (M156's Results): `shotRig` (src/shotpose.js) works the pose out with the stick figure's lengths (`skelBuild`) and `src/shotref.js`, and it is drawn on a body with shorter arms and narrower hips and shoulders (`sbSkel`, src/sbody.js). With the drawn body's lengths all 11 named faults are inside their limits but the guide fingertips' last moment (0.084 at 3.85, limit 0.07), **and** the guide fingertips then jump 7.6 to 8.2 of his height a second in one picture, 0.68 s after the release (limit 7).
-Question it answers: does my shooter follow through like a real one?
-Could never produce: a shot that goes in more or less often.
-Passes if: after the ball leaves, the elbow bends and the arm comes down as the recorded shooter's does, the shoulder stays in the body, and nothing jumps.
-Spec: (1) The pose of the jump shot is worked out for the body that is drawn, at every height and wingspan a player can have, not only the three the check knows. (2) The guide hand's jump: find what makes it and mend that; no smoothing over it (Agent rule 16). (3) Up to the release the shooting hand stays on the ball, where it is. (4) The faults that are gone leave `FAULTS` in `shot-live.js`; none is added, no number there is raised.
-Must not change: the ball: its place in the hand, its path before the release, where and when it leaves, its flight; the meter; whether it goes in; blocks and contests; the legs once he walks on; the classic look; the limits of the check.
-Switch: `shotBody` among the animation settings (`AP`, src/anim.js), 1 by default, 0 = as before. Not in src/tuning.js or src/panel.js while M153 is being built: those are its files. No new baseline: nothing that is played may differ.
-Pass lines, before the push (Agent):
-1. `shotBody` 0 and 1: the regression equals the baseline both ways; 40 jump shots with the same seeds, off and on: the ball at every step the same to the last digit.
-2. `node tools/mocap/shot-live.js` exit 0 with fewer known faults; what is left is named with its reason. `npm run check` and `npm run check:pose` exit 0.
-3. Heights 1.75 to 2.25 m with a short and a long wingspan, both hands, standing and running: the elbow's bend against the recording's, the shoulder's distance from the trunk, the biggest jump in one picture. None of them worse than at the three heights of the check.
-4. The four strips again beside M156's, and one shot as a row of every picture from the release to the landing, looked at.
-Pass lines, after the push (Mediator):
-5. Lines 1 and 2 again, on seeds and heights of my own; a short film of shots in a real game looked at.
-Reading rule: line 1 exact; line 2 the check's own limits. Stop condition: the hand leaves the ball before the release, or the fix needs the ball to move: stop and say so.
-Expected in CJ's game: on every jump shot, yours and the bots', the arm follows through and folds down, and the gap at the shoulder is gone. Shots go in as before.
-Results (Agent), 20 Dec 2026:
-- **Commit** 1905caf. **Files:** src/shotpose.js, src/anim.js, tools/mocap/shot-live.js, tools/mocap/shot-ref-newbody.json, both docs. **Outside the Area:** src/shotraw.js (new, generated: the one your Area allowed), src/boot.js (loads it), src/bugroots.js (generated), src/skeleton.js (one line: the shoulders' tilt), tools/mocap/build-shot.js (writes both), tools/mocap/shot-arm.js (new: lines 1 and 3), words in CLAUDE.md, a row in the switch register, six pictures `mediator/evidence/m157-*.jpg`. Nothing in src/handling.js, src/tuning.js or src/panel.js. The switch is in the Animation folder.
-- **Spec 1.** The game puts the recording on the very body (height and wingspan) by the steps of `build-shot.js`; the two agree to 0.003 of height up to 3.86. More than the lengths was wrong, each found by measuring: the trunk was leaned along the hips where the drawing leans it along the shoulders (chest up to 0.02 of his height off, 17 degrees at a nearly straight elbow); the release point was a 1.90 m man's for every arm length; the palm was taken half a stick figure's hand from the wrist.
-- **Spec 2, the guide hand's jump: three makers, each mended, none covered.** (a) The hand's turn was worked out afresh each picture as the shortest way round, and flipped when his forearm and ours pointed opposite ways (3.83 to 3.86). (b) The mean over 0.14 s was of places, so the hand shrank to 0.22 to 0.25 of its length as it turned over. (c) The clip stopped dead at 3.86 and the smoother of the way out began from rest, so the hand stopped in one picture. Biggest jump in `shot-live.js`: 5.9 before, 7.9 with the lengths alone, now 1.5 to 1.9 (limit 7). The smoother is the one that was there; it now takes over the speed the arm has.
-- **The check's recording changed, so judge this one:** `shot-ref-newbody.json` had (a) and (b) in it. Its guide arm differs from the old file only after the landing (elbow 0.086, fingertips 0.113 at most; before it 0.005 and 0.002), its release point by at most 0.008 at the palm. Held against the OLD file everything passes but the guide fingertips after the landing (0.026/0.113 at 3.86; known fault 0.045/0.084). `LIM`, `TOL` untouched. `src/shotref.js` still builds byte for byte.
-- **Line 1: met.** `node tools/regression.js` with shotBody 1 and 0: browser and headless the same as the baseline. `node tools/mocap/shot-arm.js`: 48 shots off and on, the ball's place and speed the same to the last digit in all 23136 physics steps. With the switch off `shot-live.js --verbose` (old file) prints what it printed before, every line.
-- **Line 2: met.** `shot-live.js` exit 0, all eleven known faults gone, `FAULTS` empty, none added. Twice the same (md5 b521de4c). Shooting elbow's bend 3.9 to 5.3 / 19 to 25 degrees (was 25 to 30 / 74 to 80; limit 12/30); its most is now before the release, where the ball decides. `--bad-elbow`, `--bad-guide`, `--bad-foot`: each still fails and is named in all four shots. `npm run check` (with `check:pose` in it): exit 0.
-- **Line 3: met after the release but for two small numbers.** 1.75, 1.90, 2.08, 2.25 m; wingspan 0.98, 1.042, 1.12 of it; either shooting hand; standing and running. Worst of all, off and on:
-  | | usual arms, 1.75 to 2.08 m | all the others |
-  |---|---|---|
-  | bend off the recording's, release to 3.86, rms / max, degrees | 30.9 / 79.9 to 1.4 / 11.0 | 39.8 / 90.8 to 1.4 / 10.8 |
-  | shoulder out of its place, cm | 11.5 to 0.4 | 18.4 to 2.6 |
-  | biggest jump after the release, H/s | 5.9 to 2.6 | 6.0 to 3.1 |
-  The 2.6 cm (short arms, standing) comes 1.2 s after the release, when the shot is over and the arm goes to its rest pose; the 3.1 is there too (1.04 s).
-- **Line 4:** the four strips looked at beside M156's: front view 3.55 to 3.78, the elbow bends with the recording and there is no gap at the shoulder. Every 1/60 s of one shot from the release until the arms hang, front and side (`m157-every-picture-*.jpg`), looked at: no jerk seen. Stills, not a film.
-- **Still there:** (1) **Letting go early:** let go before the arm is out, the ball and the hand are put at the release point in one picture, as before (shooting fingertips 7 to 8.4 H/s; before 6.8 to 10.4; a little more than before for usual arms at 1.75 and 1.90 m, 8.4 and 8.0 against 7.1 and 6.8). The ball does it, so it stays. (2) **A left-handed shooter** (`shootHand` -1, only a slider) has the ball in his right hand until it leaves: the release point is on the right for everybody. His arms change places at the release (17 to 30 H/s, before 23 to 35). Mending it moves the ball, so I left it; his bend is measured from 0.15 s after the release, and `shot-arm.js` says so.
-- **Not checked:** full speed (the tools play half speed), a real game by eye, a film. The first shot of each new body costs 2 to 15 ms once.
-- **Proposed follow-up (one, only if a left-handed player is wanted):** the release point on the side of the shooting hand.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

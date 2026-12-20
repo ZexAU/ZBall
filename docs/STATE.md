@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M157** (`shotBody`, on; planted gait, drawing only): the jump shot is worked out for the body that is drawn; after the release the arm bends and folds down, the shoulder stays in the body, the guide hand does not jerk. The ball is the same to the last digit. Waits for its review.
 - **M153, waits for its review** (`dribbleTouch`, on; off in the night): a man near the bounce ends no dribble; a dribbled ball bounces off a defender's body, and the dribbler keeps it if his hand can get there. Bots do not keep it more often yet: about as many dribbles are now lost off a body as used to be picked up, and those are live balls (its Results).
 - M150 (tools only, the sim): who gets a rebound is within 2.5 points by side, also under the basket (over 5 from 3 to 6.75 m, on few), and a shot begun can end as a pass, as in the game; numbers without height are refused. Trust: 60 games it was not made from; the 350 are the Mediator's.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
@@ -35,7 +34,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `finStride` (Dunks and layups > Two long strides), with `finStrideLen` 1 and `finStrideFit` 0.15 | 0, 1 | 1 (M147) | testing (M147); every mode, bots and people; 0 = the gather lasts `finGatherRun` at a sprint whatever the body, and a dunk leaves from the far edge of its window |
 | `directorCam` (Camera > Director's camera while watching bots) | 0, 1 | 1 (M110) | testing (M110); watching bots only; 0 = the game's own camera, mouse and keys while watching |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
-| `shotBody` (Animation > Jump shot fits the body) | 0, 1 | 1 (M157) | testing (M157); planted gait, drawing only; 0 = the jump shot's pose is worked out with the stick figure's lengths: the arm locks straight after the release |
+| `shotBody` (Animation > Jump shot fits the body) | 0, 1 | 1 (M157) | default (M157 Done 20 Dec); planted gait, drawing only; 0 = the jump shot's pose is worked out with the stick figure's lengths: the arm locks straight after the release |
 | `inputPerStep` (World > Same game on every screen) | 0, 1 | 1 (M124) | testing (M124); games you play, the one behind the menu and the online host; 0 = everybody is asked once a drawn picture, and a fast screen loses presses and bots' passes |
 | `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | testing (M3); at 1 the ceilings are exactly the old ones |
