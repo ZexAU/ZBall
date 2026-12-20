@@ -421,7 +421,7 @@ Handed over: 20 Dec 2026, 15:43
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 
-**Being built:** M153 and M150; no shared file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Being built:** M153 and M150. **Ready for CJ to start:** M157 (only the look of the shot); no shared file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after M153, the same file), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -462,9 +462,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
-
-### The shooting arm after the release
-CJ: answer | mediator | On every jump shot the arm locks dead straight and the shoulder lifts out of the body just after the ball leaves, because the pose is worked out for the old figure's longer arms: may I write a task that fixes it? I recommend yes; it changes how the shot looks, not whether it goes in.
 
 ## Worth a look (never blocks)
 
@@ -567,6 +564,36 @@ Switch: `pokeHand`, 1 by default; regression with it off equals the baseline. In
 Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 2. Two games each of 5v5 and 2v2: at every poke the hand is at the ball in that step, 0 without. 3. Staged: a careless dribble in front of him is taken, the same dribble on the far side is not; strips looked at. After the push (Mediator): 4. Ten games of each, off and on, for knowing what changed: steals, balls lost, points a possession.
 Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
 Expected in CJ's game: you see the hand take it. Standing near is not enough.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M157: The shooting arm bends after the release, and the shoulder stays in the body
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: may run beside M153 and M150; no shared file
+Owner: agent
+Result: -
+Area: src/shotpose.js, src/anim.js, tools/mocap/shot-live.js, tools/mocap/shot-ref-newbody.json (if the game is to read it: a generated file of its own in src/), docs/mocap-pipeline.md, docs/movement-animation.md
+CJ: start | new chat | The arm follows through like a real shooter's instead of locking straight, on every jump shot; only the look changes.
+Roadmap: none, because it is how the shot looks; CJ's yes: "go for it", 20 Dec 22:34
+Born from: the Results of M156; CJ's yes: "go for it", 20 Dec 22:34
+Why: CJ, 20 Dec 22:34: "go for it", to: "Can I write a task to fix the arm?" Just after the ball leaves, the arm locks straight (178 degrees at 3.81 on the recording's clock, where the recorded man has 98 to 104) and the shoulder is pulled up to 13 cm out of the trunk on a 1.90 m man. Pictures: `mediator/evidence/m156-*.jpg`, front view, 3.55 to 3.78.
+Known: one cause, tried in a copy (M156's Results): `shotRig` (src/shotpose.js) works the pose out with the stick figure's lengths (`skelBuild`) and `src/shotref.js`, and it is drawn on a body with shorter arms and narrower hips and shoulders (`sbSkel`, src/sbody.js). With the drawn body's lengths all 11 named faults are inside their limits but the guide fingertips' last moment (0.084 at 3.85, limit 0.07), **and** the guide fingertips then jump 7.6 to 8.2 of his height a second in one picture, 0.68 s after the release (limit 7).
+Question it answers: does my shooter follow through like a real one?
+Could never produce: a shot that goes in more or less often.
+Passes if: after the ball leaves, the elbow bends and the arm comes down as the recorded shooter's does, the shoulder stays in the body, and nothing jumps.
+Spec: (1) The pose of the jump shot is worked out for the body that is drawn, at every height and wingspan a player can have, not only the three the check knows. (2) The guide hand's jump: find what makes it and mend that; no smoothing over it (Agent rule 16). (3) Up to the release the shooting hand stays on the ball, where it is. (4) The faults that are gone leave `FAULTS` in `shot-live.js`; none is added, no number there is raised.
+Must not change: the ball: its place in the hand, its path before the release, where and when it leaves, its flight; the meter; whether it goes in; blocks and contests; the legs once he walks on; the classic look; the limits of the check.
+Switch: `shotBody` among the animation settings (`AP`, src/anim.js), 1 by default, 0 = as before. Not in src/tuning.js or src/panel.js while M153 is being built: those are its files. No new baseline: nothing that is played may differ.
+Pass lines, before the push (Agent):
+1. `shotBody` 0 and 1: the regression equals the baseline both ways; 40 jump shots with the same seeds, off and on: the ball at every step the same to the last digit.
+2. `node tools/mocap/shot-live.js` exit 0 with fewer known faults; what is left is named with its reason. `npm run check` and `npm run check:pose` exit 0.
+3. Heights 1.75 to 2.25 m with a short and a long wingspan, both hands, standing and running: the elbow's bend against the recording's, the shoulder's distance from the trunk, the biggest jump in one picture. None of them worse than at the three heights of the check.
+4. The four strips again beside M156's, and one shot as a row of every picture from the release to the landing, looked at.
+Pass lines, after the push (Mediator):
+5. Lines 1 and 2 again, on seeds and heights of my own; a short film of shots in a real game looked at.
+Reading rule: line 1 exact; line 2 the check's own limits. Stop condition: the hand leaves the ball before the release, or the fix needs the ball to move: stop and say so.
+Expected in CJ's game: on every jump shot, yours and the bots', the arm follows through and folds down, and the gap at the shoulder is gone. Shots go in as before.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
