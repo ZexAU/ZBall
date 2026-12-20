@@ -569,11 +569,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M156: The jump-shot check looks at the body CJ plays with
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: may run beside M153; no shared file
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: may run beside M153; no shared file
 Owner: agent
 Result: -
 Area: tools/mocap/shot-live.js, package.json, docs/mocap-pipeline.md
-CJ: start | new chat | Our automatic check of the jump shot starts watching the look you play; nothing in the game changes.
+CJ: -
 Roadmap: none, because it only guards what is there; CJ's yes: "you can do the jump-shot check", 20 Dec 21:57
 Born from: the Results of M152; CJ's yes: "you can do the jump-shot check", 20 Dec 21:57
 Why: CJ, 20 Dec 21:57: "you can do the jump-shot check", to: "can I write the one that points the jump-shot check at the look you actually play?" The check runs with the classic legs (`--gait classic` in `npm run check`), which nobody plays. On the planted look it misses 22 joint limits: the shooting elbow up to 0.13 of his height from the recorded shot late in the jump, the feet up to 0.31 (M152's Verdict). Nobody has looked whether those are faults.
