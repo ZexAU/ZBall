@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- M150 (tools only, the sim): who gets a rebound is within 2.5 points by side, also under the basket (over 5 from 3 to 6.75 m, on few), and a shot begun can end as a pass, as in the game; numbers without height are refused. Trust: 60 games it was not made from; the 350 are the Mediator's.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
