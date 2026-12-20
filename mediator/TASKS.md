@@ -484,11 +484,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M153: A dribble ends only when somebody touches the ball, or he chooses to pick it up
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
 Owner: agent
 Result: -
 Area: src/handling.js, src/dribble.js, src/defender.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, docs/design-principles.md, tools/dribble-room.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | A defender standing close no longer ends your dribble or a bot's; his timed steal is the next task.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". It is the space. The game has a rule, `forcedPickup` (src/handling.js): a bounce that lands within 0.72 m of the middle of the man guarding him, and is not shielded, ends the dribble at once, though nobody touched anything. It fired 163 times in 6 games of 5v5 (20 Dec), half of them with the ball 0.53 m or more from the man's middle. CJ, 20 Dec 16:47, on blocks: "the stats and physics of the situation should make the result". CJ, 18 Dec 20:30: "he picks up his dribble at full court". (His "he doesnt consider passing" from the same evening was M101 and M149.) M102 taught bots to work round this rule; the rule itself is the fault, and that was the Mediator's miss.
