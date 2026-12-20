@@ -393,7 +393,7 @@ Handed over: 20 Dec 2026, 15:43
 `docs/STATE.md` "Now" is out of date (the Agents'): believe the Status lines here and the archive.
 
 **In the middle of:**
-- **The next night of games is cleared** (trial 15:57 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147 and M149 for the first time. M102, if it lands before, holds itself out (`NIGHT_OFF`). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
+- **The next night of games is cleared** (trial 15:40 with the night's own options: 5 games, 0 errors, the track files pass). CJ starts it when he goes to bed: the ZBall window, Play games, Calm, 8 hours; or `tools\stall-hunt.cmd`. It plays M147 and M149 for the first time. M102, if it lands before, holds itself out (`NIGHT_OFF`). It answers: do bots play it up the floor over a whole night, and the numbers for M122 and M150. It could never produce: a bot that has learned anything.
 - **Expected, written before it runs** (8 at once, about 3,000 games; games at explore 0): four or more own-half passes in 10% or less of the possessions that begin there (57% last night, 5% in ten games); over half way in about 4 s; 68 to 74 possessions a game; points a possession 0.88 to 1.00; turnovers 34 to 40%; passes under 0.35 s after a catch lost 3 to 6%: over 8% is a task (M145); dunks with a defender within 2 m stopped 18 to 28%; leaking out 5 to 12% of balls won, still worth more than not; errors 0, frozen under 1 in 100. Trying other choices should now cost points again or bring nothing: if half tried still scores over 0.05 more than normal, our favourites are wrong somewhere, and that is the finding.
 - **Reading it:** `python3 mediator/checks/night-read.py <folder> 1-1000` answers most of the above in two minutes, counted as last night was; `backcourt-passes.py` beside it. Then new numbers for the sim from one half, the mirror on the other, and M122 and M150 may say `start`.
 
@@ -439,7 +439,8 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 ## Waiting on CJ, not a task
 
-Nothing now.
+### New Mediator
+CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
