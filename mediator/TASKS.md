@@ -319,6 +319,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 **Moved to `mediator/HISTORY.md` (20 Dec), word for word:** the plan "The game's numbers" of 17 Dec, the research briefs for Duet and their texts, the older handoffs, the first nights' readings, finished requests. Search it before saying something was never tried or asked.
 
 ## Asked for, not yet a task (Mediator)
+- **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; ask when M156 has shown what moving one costs.
 - **Left over from M102 (20 Dec; (a) is not CJ's words, (b) is from his "he picks up his dribble at full court", 18 Dec 20:30):** (a) a game can stand still to the horn: a defender's hands take the ball in the same step as the basket counts, and the throw-in then belongs to nobody (`ctl.state` 'opp' with `rules.inbound` set; seen once, 2v2, with a version that is gone). Count it in tonight's games (frozen, or a throw-in nobody fetches), then a task. (b) Dribbles that die on a later bounce as he brings the ball up: 5v5 about 21 a game beyond 12 m, still the larger half of CJ's complaint. Now M153 and M155: it is a rule about nearness, not the ball.
 - **A new Mediator from the dashboard (CJ, 20 Dec 14:01, yes 14:11):** rule 25. The console's button is in and pushed (its chat, through CJ, 20 Dec 14:56): it opens ZBall Mediator and copies the text of rule 25 with date and time; the shared write-up has it. It worked on his PC (BOTBREAK's first handover, 20 Dec; told 15:05), so the text is not given in chat as well. Open: ZBall's own first handover.
 - **Branches, left from 19 Dec:** four old ones were put to him in a line each and not answered (dribble-hand-switch-pops, project-thread-bsbsxo, -gtgfk2, -wofhph); `research/intent-gap` is merged and can go.
@@ -419,7 +420,7 @@ Handed over: 20 Dec 2026, 15:43
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: open until it is built.
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 
-**Ready for CJ to start:** M153 (held out of the night until its verdict). **Waiting:** M154 and M155 (after M153, the same files), M111 (after tonight's games have started), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
+**Ready for CJ to start:** M153 (held out of the night until its verdict) and M156 (a check only); no shared file. **Waiting:** M154 and M155 (after M153, the same files), M111 (after tonight's games have started), M122 and M150 (after the night), M123 (he wanted to talk the movement plan through first).
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -460,9 +461,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
-
-### Checks that look at the wrong body
-CJ: answer | mediator | Five of our automatic checks on how players look still test the old legs nobody plays with, so a bad-looking arm or foot in your game could slip past them: may I write a task that points the jump-shot check at the look you play? I recommend yes; it starts by finding out whether the differences it shows are real faults.
 
 ## Worth a look (never blocks)
 
@@ -565,6 +563,34 @@ Switch: `pokeHand`, 1 by default; regression with it off equals the baseline. In
 Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 2. Two games each of 5v5 and 2v2: at every poke the hand is at the ball in that step, 0 without. 3. Staged: a careless dribble in front of him is taken, the same dribble on the far side is not; strips looked at. After the push (Mediator): 4. Ten games of each, off and on, for knowing what changed: steals, balls lost, points a possession.
 Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
 Expected in CJ's game: you see the hand take it. Standing near is not enough.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M156: The jump-shot check looks at the body CJ plays with
+Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 60 minutes (45 building, 15 running)        For: may run beside M153; no shared file
+Owner: agent
+Result: -
+Area: tools/mocap/shot-live.js, package.json, docs/mocap-pipeline.md
+CJ: start | new chat | Our automatic check of the jump shot starts watching the look you play; nothing in the game changes.
+Roadmap: none, because it only guards what is there; CJ's yes: "you can do the jump-shot check", 20 Dec 21:57
+Born from: the Results of M152; CJ's yes: "you can do the jump-shot check", 20 Dec 21:57
+Why: CJ, 20 Dec 21:57: "you can do the jump-shot check", to: "can I write the one that points the jump-shot check at the look you actually play?" The check runs with the classic legs (`--gait classic` in `npm run check`), which nobody plays. On the planted look it misses 22 joint limits: the shooting elbow up to 0.13 of his height from the recorded shot late in the jump, the feet up to 0.31 (M152's Verdict). Nobody has looked whether those are faults.
+Question it answers: does the jump shot in my game look like the real one, and would we notice if it stopped doing so?
+Could never produce: a better-looking shot. A real fault becomes a task of its own.
+Passes if: the check plays the shot CJ sees, and for each of the 22 differences we know whether it is a fault or only another body.
+Spec: (1) For each of the 22: the joint, when in the shot, how far off, and a strip of it beside the recorded shot and beside the classic look at the same moments. Say what it is, with the number that shows it: another body (other proportions or stance, and the shape of the movement is the same), the measuring (a wrong zero, side or moment), or a fault one can see. (2) Where the measuring is wrong, or does not reckon with the other body, mend that fact. (3) Then the check in `npm run check` runs on the planted look. A fault that is left is named in the check with how far off it is today; it fails if it gets worse or a new one comes, and it prints the known ones in one line each. (4) Keep M152: the same answer every run, and an elbow pushed out on purpose still fails.
+Must not change: the limits (`LIM`, `TOL`) to make something pass; anything in `src/`.
+Switch: none (a tool).
+Pass lines, before the push (Agent):
+1. The 22, each with its answer, its number and its strip looked at.
+2. The check on the planted look 5 times: every number the same. `npm run check` exit 0.
+3. Broken on purpose, one at a time (elbow out, guide hand up, a foot moved by 0.15 of his height): each is named.
+Pass lines, after the push (Mediator):
+4. Line 2 again 10 times; the strips looked at by me; the check on starts the Agent did not use.
+Reading rule: exact. Stop condition: the recorded shot cannot be laid on the planted body fairly (its proportions differ too much): stop and say what it would take.
+Expected in CJ's game: nothing. If there are real faults you get them with pictures.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
