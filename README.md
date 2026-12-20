@@ -26,15 +26,13 @@ How to add to it is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - **On Windows, the easy way:** the ZBall launcher, one desktop shortcut with a button for playing, updating,
   bot tuning, sims and stats. One-time setup and how it works: [docs/launcher.md](docs/launcher.md).
-- **Published:** the "Court physics demo" artifact on claude.ai. Each publish replaces the
-  artifact's files, so the link stays the same.
 - **Locally:** serve the folder and open `http://localhost:8080`:
   ```
   npm run serve
   ```
   Opening `index.html` straight from disk does not work, because browsers block scripts
   loaded that way.
-- **Online and solo, one link:** https://zexau.github.io/ZBall/ (GitHub Pages, deployed from main).
+- **Online and solo, one link:** https://zexau.github.io/ZBall/ (GitHub Pages; every push to main is live there).
 - **Online with a friend:** `npm run build:online` makes `dist/zball.html`, one file you both open from
   disk. One hosts, the other joins with a room code and plays your teammate. See [docs/online.md](docs/online.md).
 
@@ -582,10 +580,8 @@ rim: it also rewrites `src/shotmap.js`, the copy the game aims from. `npm run ca
 
 ## Publishing
 
-The game is published as a multi-file artifact on claude.ai: `index.html`, `css/style.css`
-and every file in `src/`. Ask Claude to "republish the ZBall artifact from the repo". It
-republishes the same artifact, so the link does not change. Any new file in `src/` must be
-added to `FILES` in `src/boot.js` and included in the publish.
+Every push to `main` goes live on https://zexau.github.io/ZBall/ by itself (`.github/workflows/pages.yml`). Any new file in
+`src/` must be added to `FILES` in `src/boot.js`.
 
 ## Troubleshooting
 

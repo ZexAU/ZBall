@@ -1,6 +1,8 @@
 # ZBall: context for every thread
 
-New to this repo (or a new project)? Read `docs/STATE.md` first ("Now": the current state; then how to run it, deploy, the branches, CJ's working preferences and the prioritised open list. Read this whole file first, then the spec for the area you touch (index at the bottom). Build to the whole picture,
+**What to read first, by role.** The **Mediator**: this file, then `mediator/TASKS.md` (stop at the parked tasks) and `docs/DECISIONS.md` (its rule 25). The **Agent**: this file, the Agent's rules at the top
+of `mediator/TASKS.md`, then its task; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and the Checker: their own project's instructions (`docs/PROJECT-INSTRUCTIONS.md`).
+How to run it, deploy, the branches and CJ's working preferences are in `docs/STATE.md`. Read the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
 ## What ZBall is
@@ -8,16 +10,15 @@ not just the brief. Keep this file short: long detail belongs in `docs/`.
 A basketball game: a **realistic feel** (real ball, rim, body and reach numbers) shown **arcade style** (isometric
 camera, stick-skeleton players). Played in the browser (Three.js, Rapier physics, lil-gui, no build step).
 CJ plays mostly on **PC with a controller** (PlayStation pad names; keyboard keys are admin and test tools), sometimes
-on **mobile**. The main link is **GitHub Pages** (https://zexau.github.io/ZBall/, deploys from main on every merge);
-the claude.ai play link is a secondary copy that cannot do online (it blocks WebRTC).
+on **mobile**. The only link he plays is **GitHub Pages** (https://zexau.github.io/ZBall/): **a push to `main` is live there straight away, before the review.**
 Design rules that always hold: `docs/design-principles.md` (outcomes predictable, ball lost only by another player's
 action, your input decides what you attempt, every feel value a slider, inputs respected).
 
 ## Modes, and what is valid in each
 
 Everything starts from the main menu (`src/menu.js`). **`docs/menu-spec.md` and `docs/menu-spec-play.md` are the approved source of truth for
-every menu** (approved by CJ, 14 Dec): where this list and the spec differ, the spec wins; update the spec in the same PR as any
-menu change (or say "no spec change" in the PR body). Short version (pause menus: one skeleton, `menu-spec` 7.9 and 14.6; a chevron means "opens another screen"): Play (Quick Game, Practice) is offline only and never offers a
+every menu** (approved by CJ, 14 Dec): where this list and the spec differ, the spec wins; update the spec in the same push as any
+menu change (or say "no spec change" in the Results). Short version (pause menus: one skeleton, `menu-spec` 7.9 and 14.6; a chevron means "opens another screen"): Play (Quick Game, Practice) is offline only and never offers a
 friend; there is no Watch Bots menu entry (a bot game plays behind the main menu, Select/Tab steps into it, watch settings live in the watch pause menu); online lives in Multiplayer; every slot (Blue 1/2, Red 1/2) is a row.
 - **Free play:** sandbox, no rules; you, an optional teammate bot, an optional defender. Tuning sliders live here.
 - **Versus bots:** **1v1** or **2v2** with the rules on (half or full court, score, shot clock, fouls). In 1v1 there is
@@ -58,7 +59,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Rules** (`rules.js`, `fouls.js`): possessions, shot clock, fouls, pivot/travel, dead ball, out of bounds. Runs inside the
   physics step so browser and headless sim play identically.
 - **Online** (`net.js`, `docs/online.md`): PeerJS/WebRTC, host-authoritative. Anything that changes game state must be
-  in the snapshot or the host's settings, or the guest will desync. Test with `npm run check:online`; `npm run check:snapshot` (part of `npm run check`) draws guest frames from host snapshots mid-shot, dunk and pivot with no browser, so it catches a state the guest cannot draw in every PR.
+  in the snapshot or the host's settings, or the guest will desync. Test with `npm run check:online`; `npm run check:snapshot` (part of `npm run check`) draws guest frames from host snapshots mid-shot, dunk and pivot with no browser, so it catches a state the guest cannot draw in every change.
 - **Stats** (`stats.js`, `statsdash.js`, `docs/stats.md`): every game is recorded; `stats.js` only reads the game (no
   `Math.random`, no `log`). A new stat goes in the record plus a line in `MEASURES` in `statsdash.js`; a new tool that plays
   games saves them with `tools/stats/store.js`.
@@ -68,7 +69,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   fields. Friend and Open exist only in an online lobby. `npm run check:menu` guards it (part of `npm run check`).
 - **Director's camera** (`dircam.js`, M110, `directorCam`): while a person watches bots the pad, mouse and keys fly a camera of its own, freeze, step and slow the game. It never writes `camYaw`, `camMode` or `P`, and the bots are asked before every physics step (`dirSteps`), so the picture cannot change the game; `node tools/director-check.js` proves it (difference 0, with a judge that must fail).
 - **Animation viewer** (`animview.js`, Tools > Animations): scripted-bot demos of every move, with cameras, slow motion and a debug readout (phase, time, game log). A scenario stages what it needs with `avStart(spot, {rules, mate, mateBall, def})`: rules on, the teammate bot, the defender bot. A move is a generator; `animViewRegister({id, group, label, note, run})` lists a new one, and dribble moves come from `MOVES` by themselves.
-  **Animation PRs** (anything in `anim.js`, `skeleton.js`, `moves.js`, `finishing.js` poses, or the viewer) must pass `npm run check:pose` (every entry, every frame, 3 loops with restarts: hips not on the floor, nothing through the floor, bones keep their length; generic rules only, never style rules) and must also be **looked at**: run `npm run sheet`, open the contact sheets it writes, and attach them to the report.
+  **Animation changes** (anything in `anim.js`, `skeleton.js`, `moves.js`, `finishing.js` poses, or the viewer) must pass `npm run check:pose` (every entry, every frame, 3 loops with restarts: hips not on the floor, nothing through the floor, bones keep their length; generic rules only, never style rules) and must also be **looked at**: run `npm run sheet`, open the contact sheets it writes, and attach them to the report.
 - **Motion sandbox** (`tools/anim-sandbox/`, T30): the lab for the planted-foot body motion (one physics-tested body, its own harness); Gait > Planted draws every player as the sandbox's character (skinned low-poly body and proportions, `src/charrig.js`, `src/sbody.js`) on the planted foot model in `anim.js`, beside the classic default (`docs/movement-animation.md`, `tools/anim-sandbox/CLAUDE.md`); `ZBALL_GAIT=planted` runs any tool on it.
 - **Dribble moves demo** (`demo/dribble/`, `docs/dribble-demo.md`): standalone prototype, not in the game. Ball-first model (solved flights, hand carried on the ball), IK body with a PD momentum layer; `npm run check:dribble`, `npm run sheet:dribble`. Reference targets in `data/reference/dribble-*.json`.
 - **Headless sim and tools** (`tools/`, `docs/headless-sim.md`): the same game in Node, used for checks, tuning and stats. The fast court (`tools/court/`) is a separate, simpler game for learning (men jump, the ball flies and hands decide it, M138, `height.py`): after a change to it or to play, `python tools/court/mirror.py <a night's folder>` (M137) plays the same real moments in both and says, a line a mechanic, where it is wrong; `--check` tests the mirror itself.
@@ -80,13 +81,13 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  itself and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold:
-  read this file, `docs/DECISIONS.md`, the "Now" section of `docs/STATE.md` (the state), then the task. Nothing important
+  itself and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
+  (what to read: the top of this file). Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
-  (M57, 18 Dec: the Animation build became main; `Animation` is frozen, `legacy` is the game before that, at /legacy/); commit and
-  push through GitHub (every push is a restore point), not CJ's local folder. Before a long session ends, rewrite `docs/STATE.md` "Now".
-- **Talking to CJ.** Re-read `docs/STATE.md` "Now" before telling CJ the state or the next step; never answer from chat
+  (M57, 18 Dec: the Animation build became main; `Animation` is frozen, `legacy` is the game before that, at /legacy/): commit and
+  push straight to it, with no pull request, not in CJ's local folder. Every push is a restore point, and **live on CJ's link straight away, before the review**. In `docs/STATE.md` "Now" an Agent writes only its own task's bullet; the commit with the verdict takes it out. Nobody rewrites "Now".
+- **Talking to CJ.** Pull, then re-read the Status and CJ lines of `mediator/TASKS.md` and `docs/STATE.md` "Now" before telling CJ the state; never answer from chat
   memory. Plain words: questions are non-technical, lay out the options with a recommendation, and are written as if he
   has been away for days. When the Agent sets a task to Ready for review, it tells CJ in one line ("M3 is ready for the
   Mediator's review") and makes no claim about what he will see: that is the Mediator's, after its check. All of ZBall's
@@ -102,11 +103,11 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - **Inputs are respected (principle 9):** prefer physical, visible counters (position, reach, timing) to hidden
   probability overrides. Each side keeps real options; no tool hard-locks the other side out. Assists bend an input
   a little, never replace it, never make a body faster or higher than it is, and have a slider that can be 0.
-- **Keep the docs true:** when a change alters how the game works, update this file and the relevant spec in the same PR.
+- **Keep the docs true:** when a change alters how the game works, update this file and the relevant spec in the same push.
 - **The board:** backlog items, ponders and "not built yet" notes are GitHub issues with status labels
   (`ponder`, `backlog`, `in progress`, `on hold`). Index: issue #82. Follow `CONTRIBUTING.md`: search
   before filing, file every new ponder or follow-up as an issue, move what you start to `in progress`,
-  and close it from the PR with `Closes #N`.
+  and close it from the commit with `Closes #N`.
 - **Glitches: ask for a bug log, don't guess (docs/bug-log.md).** For a glitch you can't reproduce, ask CJ to mark it
   (touchpad click, L3 + R3, or N) and send the file from Export bug log (game menu, online panel or Shift+N; online, from
   both players), then read it with `node tools/buglog.js FILE`. If the file lacks what you need, add a column rather than guess.
@@ -117,25 +118,18 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   `calibrate -- --verify`) come after the push and are the Mediator's (`mediator/TASKS.md` rule 18, Agent rule 10). An overnight run only takes changes to play whose long tests are done.
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
-  pass of the changed screen. Skip bot sims and the two-tab online test; merge and let CJ test.
+  pass of the changed screen. Skip bot sims and the two-tab online test; push and let CJ test.
 - **Gameplay, physics or AI:** run the full regression sims (`npm run check`, `npm run sim:test`; see "Checking a change" in the README).
 - **Networking or online code:** also `npm run check:online`.
 - **Docs-only:** no sims or tests.
-- Merging: CJ gave standing permission to merge your own PR to `main` once required checks pass. Then republish the play link.
-
-## Republishing the play link
-
-https://claude.ai/artifact/Cw8xdZ859gCFtmscL2pLEA: republish with `publish_files` from up-to-date main
-(`git fetch origin main` first), sending `index.html`, `css/style.css` and every `src/*.js` at their repo paths, in
-`replace` mode. Never publish the single-file online build (`dist/zball.html`) as `index.html`: that shipped stale builds.
-GitHub Pages deploys from main automatically and needs no republish. The same deploy serves the frozen `legacy` branch (the game before 18 Dec, M57) at https://zexau.github.io/ZBall/legacy/ (LEGACY label), the motion sandbox at /sandbox/ (and /test/sandbox/), and /test/ sends to the root. The play link declares the `downloads` capability
-(Export bug log saves through it); a republish keeps it.
+- Work goes straight to `main` once the quick checks pass: no pull request, no asking CJ. It is live on his link at once.
 
 ## Spec and doc index
 
-- `docs/STATE.md`: the State file: "Now" (rewritten each chat), the switch register, and the cold-start record (run, deploy, branches, CJ's preferences).
+- `docs/STATE.md`: the State file: "Now" (one bullet for each task that waits for its review), the switch register, and the cold-start record (run, deploy, branches, CJ's preferences).
 - `README.md`: controls, menus, ratings, how everything plays today (long).
-- `CONTRIBUTING.md`: the board and PR checklist.
+- `docs/PROJECT-INSTRUCTIONS.md`: the instructions of CJ's four ZBall projects, word for word; if one changes, it changes there too.
+- `CONTRIBUTING.md`: the board and the checks before a push.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
 - `mediator/TASKS.md`: the work queue between the Mediator and the Agent (section owners and rules at its top); `mediator/TASKS-archive.md`: finished tasks and all tasks from before 16 Dec evening.
@@ -149,7 +143,7 @@ GitHub Pages deploys from main automatically and needs no republish. The same de
 - `docs/rating-budget.md`: how rating prices were set.
 - `docs/physical-limits.md`: real body and athletic limits by height (combine data, envelopes, dunk feasibility); speed, vertical, quickness and strength ceilings built (section 4b, brief 4), the rest is proposal. Data in `data/reference/physical-limits.json`, `node tools/physical-limits.js`.
 - `docs/ai-architecture.md`, `bot-iq.md`, `bot-tuning.md`: bots, IQ, learned tendencies.
-- `docs/review-lessons.md`: what CJ sent back and the check that stops it; add a row per rejection, read it before reporting.
+- `docs/review-lessons.md`: what CJ sent back and the check that stops it; add a row per rejection, read it before reporting (the Mediator: before writing a task). "Checks" at its end: what the Checker found, and the answers.
 - `data/reference/README.md`: sourced reference trajectories (no number without a source id); `npm run check:traj` plays a move against them, `npm run traj:why` explains a deviation.
 - `docs/tooling-review.md`: ranked recommendations on checks, reference data and process (items 1, 3, 4 built; the rest CJ picks).
 - `docs/research/foot-skate.md`: why planted feet slide (gait in play, gather), measured against motion capture; `npm run check:footskate`, `sheet:footskate`; what M109 (`swingClear`) and M68 (`gatherSteps`, the gather's two planned steps) fixed.

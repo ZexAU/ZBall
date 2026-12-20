@@ -46,3 +46,17 @@ freeze frames I couldn't tell a whole lot except the very obvious").
 follows in each stretch (the ball with a fixed offset = attached, not animated; one value = latched), and whether the skeleton
 reached the animation layer's hand target (then the cause is a target rule in `src/anim.js`, not the IK). Run it before
 changing anything.
+
+## Checks
+
+What the Checker found when it judged closed tasks a second time, and what came of it (Mediator rule 27). The Mediator adds each check when CJ pastes its block, answers every finding the same turn, and writes "right" or "wrong" once that is known. Newest check last.
+
+### 20 Dec 2026, 01:53 (main at 61e813f)
+
+Judged: the thirty verdicts since 19 Dec 13:34. It judged most of the play changes before it read the verdict, but not M145 or the display tasks, and it ran nothing again. (From its report in the "ZBall briefing" doc, the last one written there.)
+
+| Task | Finding | Answer | Right or wrong |
+|---|---|---|---|
+| M139 | The late man stops 8 dunks of 20, though "Passes if" says he does not. It would have said Not done | The verdict had accepted it with a reason (he still gets there, and 8 is half of 16). A gap to the "Passes if" CJ said yes to is his to accept, so he is asked (20 Dec, `mediator/TASKS.md` "Waiting on CJ") | open until he answers |
+| M128, M130 | Bots misread when a dunk will be blocked, and it only stood on the waiting list; rule 23 wants a reason or a task at once | Made task M151 (measure first: nobody has shown which part of the read is wrong) | right: into two men he passed 3 times of 12 and was blocked in 8 of the other 9 (M130's verdict) |
+| M138 | Who gets a rebound is 16 points off on unseen games. It would have said Not done | Already made task M150, after the night's 350 games | right: still 6.0 points off there, over the limit of 5 set beforehand |
