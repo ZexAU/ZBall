@@ -19,3 +19,5 @@ Small headless counts the Mediator wrote to check a claim without the builder's 
 
 `../checker-record.js` records games for the blind checker (a branch `checker-N`, no docs and no code on it).
 | `ideas-status.py` | Where each of CJ's console ideas really is, written into its last line on the branch `ideas` | `python3 mediator/checks/ideas-status.py <checkout of ideas>` |
+| `ideas-update.sh` | fetches `ideas`, runs the line above, pushes, lists what is new | `bash mediator/checks/ideas-update.sh` |
+| `verdict.py` | writes a verdict and moves the task to the archive | `python3 mediator/checks/verdict.py <n> "Done" <file>` |
