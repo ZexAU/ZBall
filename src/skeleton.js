@@ -120,6 +120,7 @@ function skelPose(f) {
   const shRight = typeof sbOn === 'function' && sbOn() ? (() => { const d = vdot(tRight, tUp), r = vsub(tRight, vmul(tUp, d)), l = vlen(r) || 1; return vmul(r, 1 / l); })() : tRight;
   for (const s of [-1, 1]) {
     const n = s > 0 ? 'R' : 'L'; let S = f.shAt && f.shAt.side === n ? f.shAt.p : vadd(chest, vmul(shRight, s * k.shHalf));   // M59: a shoulder given by the game (a dunk)
+    if (A.shoW > 0) { const o = A['sho' + n]; S = vlerp(S, vadd(chest, dirW(-o.x, o.y, o.z)), A.shoW); }   // M157: in a jump shot the line of the shoulders tilts as the recorded shooter's (src/shotpose.js); each stays half a shoulder width from the chest
     let rest = vadd(S, vadd(vmul(tRight, s * 0.06 * f.H), vadd(_v(0, -(k.upper + k.fore + k.hand * 0.5) * 0.97, 0), vmul(tFwd, 0.03 * f.H))));
     if (A['hand' + n]) { const w = A['handW' + n] == null ? 1 : A['handW' + n]; rest = vlerp(rest, loc(A['hand' + n]), Math.max(0, Math.min(1, w))); }
     const t = f.hands[n];

@@ -35,15 +35,10 @@ const LIM = { handoffStep: 0.35, lockMargin: 0.02, elbowFlare: 0.04, elbowOut: 0
 const START = '1000:0.5';   // in the middle of a step: no rounding can tip a picture into the next one
 // A start whose elbow really is out in the drawn pose (M152's Results: not the measuring). Played after the others in the default run and said out loud; it does not fail the check.
 const KNOWN = { start: '2204.2', h: 1.75, hand: -1, mode: 'side' };
-// FAULTS OF THE NEW BODY (M156), each really there in the drawn pose: rms and max today by his height, over the four shots (shares of height; the bend in degrees). One cause (tried: with the drawn body's
-// lengths all of them are inside their limits but tipL's last moment, 3.85): the game
-// puts the hands and feet where they were on the stick figure's longer arms and wider hips (shotRig in src/shotpose.js measures with skelBuild, not with the body that is drawn). They do
-// not fail the check; each is printed, and fails when it is more than WORSE past these numbers. WORSE is the most a number moves between starts (17 starts: 0.001, 1.1 deg), rounded up.
-const FAULTS = {
-  '1.75': { shR: [0.036, 0.07], wristL: [0.043, 0.051], wristR: [0.051, 0.082], tipL: [0.044, 0.081], tipR: [0.053, 0.081], kneeL: [0.036, 0.043], kneeR: [0.045, 0.049], ankleL: [0.034, 0.035], ankleR: [0.034, 0.035], bendR: [25.4, 74.3] },
-  '1.9': { shR: [0.036, 0.069], elbowR: [0.05, 0.088], wristL: [0.044, 0.052], wristR: [0.05, 0.08], tipL: [0.044, 0.082], tipR: [0.053, 0.08], kneeR: [0.052, 0.057], ankleL: [0.034, 0.042], ankleR: [0.039, 0.062], bendR: [29.0, 79.9] },
-  '2.08': { shR: [0.036, 0.067], wristL: [0.044, 0.052], wristR: [0.049, 0.079], tipL: [0.045, 0.084], tipR: [0.052, 0.078], kneeL: [0.036, 0.04], kneeR: [0.061, 0.065], ankleL: [0.033, 0.034], ankleR: [0.033, 0.034], bendR: [29.7, 79.9] }
-};
+// FAULTS OF THE NEW BODY, each really there in the drawn pose: rms and max today by his height, over the four shots: { '1.9': { shR: [rms, max] } } (shares of height; the bend in degrees).
+// Such a one does not fail the check; it is printed, and fails when it is more than WORSE past its numbers. WORSE is the most a number moves between starts (M156, 17 starts: 0.001, 1.1 deg),
+// rounded up. None since M157 (AP.shotBody): M156's eleven came from working the pose out with the stick figure's lengths. ZBALL_GAIT=planted ZBALL_AP='{"shotBody":0}' shows them.
+const FAULTS = {};
 const WORSE = { m: 0.002, deg: 2 };
 const startArg = (process.argv.find(a => a.startsWith('--start=')) || '').slice(8).split(',').filter(Boolean), bad0 = ['elbow', 'guide', 'foot'].filter(b => process.argv.includes('--bad-' + b)), stripDir = (process.argv.find(a => a.startsWith('--strip=')) || '').slice(8);
 const MOMENTS = [3.2, 3.33, 3.43, 3.55, 3.65, 3.72, 3.78, 3.85];   // --strip: capture seconds (take-off 3.12, release 3.43, landing 3.74)

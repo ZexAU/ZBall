@@ -76,15 +76,25 @@ does point out there. `--bad-elbow`, `--bad-guide` and `--bad-foot` prove the ch
 
 **It plays the look CJ plays (M156)**, the planted gait and its body (`src/sbody.js`). That body has shorter arms (shoulder to palm 0.37 of his height, the stick figure's 0.44) and
 narrower shoulders and hips, so the recording is put on it by the same steps and corrections: `node tools/mocap/build-shot.js --new-body` writes `tools/mocap/shot-ref-newbody.json`
-(1.75, 1.90, 2.08 m; for the check only). The check compares the drawn body's lengths with the file's and says so when `sbDims` has changed and it must be built again.
+(1.75, 1.90, 2.08 m; for the check only, the game works out its own). The check compares the drawn body's lengths with the file's and says so when `sbDims` has changed and it must be built again.
 `--gait classic` still plays the classic look against `src/shotref.js`. Two measures are the new body's only: `bend` (the shooting elbow's angle: an arm locked straight
 moves its elbow little) and `FOOT` (a foot that is down after the landing does not slide). The recorded man lands and stands; from the landing on, the legs of one who walks on are the gait's and not compared.
 `--strip=DIR` draws each shot beside the recording and the classic look.
 
-**Known faults of the new body** (`FAULTS` in the tool, by height; printed in every run, failing when they get worse): the shooting arm is locked straight (178 degrees) from just before the release until after the
-landing (by then the recording's elbow is bent to 98 to 104), its shoulder is pulled up to 0.07 of his height out of place and the hand is up to 0.08 too far out; the guide hand is 0.05 too far forward, the feet 0.03 each too wide, the right knee 0.06 out.
-Cause: `shotRig` (`src/shotpose.js`) and the reference it reads put hands and feet where they were on the stick figure's longer arms and wider hips. Tried in a copy of the tool: with the drawn body's lengths all are inside their limits
-except the guide fingertips' last moment (0.084 at 3.85), and the guide fingertips then jump by 7.6 to 8.2 H/s in one frame 0.68 s after the release (limit 7).
+**The shot is worked out for the body that is drawn (M157, `AP.shotBody`, Animation > Jump shot fits the body; drawing only).** `src/shotref.js` is the recording on the stick figure; drawn on shorter arms it locked the
+shooting arm straight after the release and pulled the shoulder up to 13 cm out (M156's eleven known faults; `ZBALL_GAIT=planted ZBALL_AP='{"shotBody":0}'` shows them). Now `build-shot.js` also writes `src/shotraw.js`, the directions of
+the recorded man's bones before any correction, and `shotTable` (`src/shotpose.js`) puts them on the very body (any height and wingspan, once each, 2 to 15 ms) by `build-shot.js`'s steps. What that took besides the lengths:
+- The release point in correction (1) is this body's own (`plAnchor`: higher with longer arms).
+- `shotRig` leaned the trunk along the hips; `skelPose` leans it the way the shoulders face. The chest stood up to 0.02 of his height off, and a nearly straight arm showed it as 17 degrees at the elbow.
+- The line of the shoulders tilts as recorded (`shoL`, `shoR` in the pose), and the palm is half of this hand from the wrist.
+- The guide hand's jump 0.68 s after the release had three makers. (a) Its turn was the shortest way round from his forearm to ours, afresh each picture; after the landing the two point opposite ways and it flipped: it is now carried on from
+  the picture before. (b) The 0.14 s mean of the joints' places shrank the hand to a quarter as it turned over: now the wrist's way, the elbow's side and the hand's direction are averaged and the arm is set on them. (c) The clip stopped dead
+  at `SHOT_HOLD` and the smoother of the way out (`animShotExit`) began from rest: now the clip slows to a stop over its fade and the smoother takes over the arm's speed (`animExitSpring`).
+  (a) and (b) are in `build-shot.js --new-body` too; `src/shotref.js` is built as before, byte for byte.
+
+The ball's path before the release stays on `src/shotref.js` (`shotStickJ` in `shotBallRel`), whatever the switch. `node tools/mocap/shot-arm.js` plays 48 shots off and on (1.75 to 2.25 m, wingspan 0.98 to 1.12 of it, either shooting hand, standing and
+running) and compares the ball in every physics step, the elbow's bend with `build-shot.js --one=H:W`'s, the shoulder and the jumps. **Known:** a left-handed shooter (`shootHand` -1, a slider only) has the ball in his right hand until it leaves,
+since the release point is on the right for everybody; mending that moves the ball.
 
 What it found, and the fix for each:
 
@@ -98,7 +108,7 @@ What it found, and the fix for each:
   side (`src/skeleton.js`), and a pole lying along the arm is mixed with the default bend. (3) A rebound reach cut off in one frame (the hands were up at
   58 % weight and dropped to 0): a reach that ends now lowers over 0.25 s, comes up over 0.25 s after a shot's arms are released, and the shooter does
   not reach for the rebound while the shot's clip plays (`src/reach.js`, drawn only). (4) The capture's own recovery swing after the landing (arms flung
-  wide) read as a flail, so the clip is held at the landing plus 0.12 s (`SHOT_HOLD`) and faded from there.
+  wide) read as a flail, so the clip is held at the landing plus 0.12 s (`SHOT_HOLD`) and faded from there (planted look, M157: it slows to a stop over the fade).
 - **Known limits.** The elbow gate starts 0.11 s before the release: in the gather just before it, a left-dribbled shot swings the elbow up to
   0.16 H out for about 0.05 s while the ball crosses the body. After the fade the arms go to the game's idle pose (elbows out, "hands on hips"), which is not
   part of the shot. One capture subject. Off-hand layups and floaters are only planned (`docs/movement-animation.md`).

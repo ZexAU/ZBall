@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { extract, PROP } = require('./extract'), { fit } = require('./fit'), V = require('./ik');
-const NEWBODY = process.argv.includes('--new-body'), ONE = (process.argv.find(a => a.startsWith('--one=')) || '').slice(6);   // --one=H: one height of it, printed (used by --new-body itself)
+const NEWBODY = process.argv.includes('--new-body'), ONE = (process.argv.find(a => a.startsWith('--one=')) || '').slice(6);   // --one=H[:W]: one height of it (and wingspan, shares of height, 1.042 when not said), printed (used by --new-body itself and shot-arm.js)
 const CLIP = process.argv.slice(2).find(a => !a.startsWith('--')) || '/tmp/mocap/124_05.bvh', OUT = path.join(__dirname, '..', '..', 'src', 'shotref.js');
 if (NEWBODY) {
   const builds = [1.75, 1.9, 2.08].map(h => JSON.parse(require('child_process').execFileSync(process.execPath, [__filename, CLIP, '--one=' + h], { encoding: 'utf8' })));
@@ -17,7 +17,7 @@ if (NEWBODY) {
   console.log('wrote ' + to); process.exit(0);
 }
 if (ONE) {   // the new body's lengths, shares of height, in the names extract.js uses (src/sbody.js sbSkel, default wingspan)
-  const H = +ONE, D = new Function('THREE', fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'sbody.js'), 'utf8') + '\nreturn sbDims;')({ Vector3: class {} })(H, 1.042);
+  const [H, A = 1.042] = ONE.split(':').map(Number), D = new Function('THREE', fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'sbody.js'), 'utf8') + '\nreturn sbDims;')({ Vector3: class {} })(H, A);
   Object.assign(PROP, { shY: 0.8, shHalf: D.shW / H, neckY: 0.864, headY: (H - D.headTop + D.headCY) / H, hipY: D.stand / H - 0.0125, hipHalf: D.hipW / H, ankleY: D.ankle / H, thigh: D.thigh / H, shin: D.shin / H, upper: D.ua / H, fore: D.fa / H, hand: D.hand / H });
 }
 const say = ONE ? () => {} : console.log;
@@ -27,6 +27,10 @@ const ang = (a, b, c) => { const u = V.sub(a, b), v = V.sub(c, b); return Math.a
 const ref = extract(CLIP, {});
 const F = ref.frames.filter(f => f.t >= T0 - 1e-9 && f.t <= T1 + 1e-9);
 for (const f of F) for (const k in f.J) f.J[k][1] += SHIFT_Y;
+// M157: the recording with no body in it, for the game to put on the body it draws (src/shotpose.js shotTable): the directions of its bones, before any form correction
+const RAW = NEWBODY || ONE ? null : { pelvis: F.map(f => V.add(f.J.pelvis, [0, -(PROP.ankleY + PROP.thigh + PROP.shin), 0])) };
+if (RAW) for (const [n, a, b, l] of [['torso', 'pelvis', 'chest', PROP.shY - PROP.hipY], ['nod', 'neck', 'head', PROP.headY - PROP.neckY], ['hips', 'pelvis', 'hipL', PROP.hipHalf], ['shs', 'chest', 'shL', PROP.shHalf],
+  ...['L', 'R'].flatMap(s => [['thigh' + s, 'hip' + s, 'knee' + s, PROP.thigh], ['shin' + s, 'knee' + s, 'ankle' + s, PROP.shin], ['upper' + s, 'sh' + s, 'elbow' + s, PROP.upper], ['fore' + s, 'elbow' + s, 'wrist' + s, PROP.fore], ['hand' + s, 'wrist' + s, 'tip' + s, PROP.hand]])]) RAW[n] = F.map(f => V.mul(V.sub(f.J[b], f.J[a]), 1 / l));
 // ---- marks
 const kneeAng = f => (ang(f.J.hipL, f.J.kneeL, f.J.ankleL) + ang(f.J.hipR, f.J.kneeR, f.J.ankleR)) / 2;
 let iDip = 0; for (let i = 0; i < F.length && F[i].air < 0.02; i++) if (F[i].J.pelvis[1] < F[iDip].J.pelvis[1]) iDip = i;
@@ -41,6 +45,10 @@ const corr = [];
 // the game's fixed release point (src/handling.js ANCHORS.shoot) in shares of a 1.9 m body: the palm leaves the hand here whatever the build
 // The drawn palm sits under the ball, a little behind it (src/handling.js playerHandPos: 0.9 r down, 0.45 r back, r = 0.12 m ball radius), so the palm's place is the ball's less that.
 const BALL_R = 0.12, ANCHOR = { x: -0.1 / 1.9, y: (2.25 - 0.9 * BALL_R) / 1.9, z: (0.22 - 0.45 * BALL_R) / 1.9 };   // x: right of centre is -x
+if (ONE) {   // M157: the release point of this very body, in its own shares (src/handling.js plAnchor: the height goes with the standing reach, 0.5 x height + 0.79 x wingspan; the ball is as big for everybody)
+  const [H, A = 1.042] = ONE.split(':').map(Number), reach = H * (0.5 + 0.79 * A) / (0.5 * 1.9 + 0.79 * 1.98);
+  ANCHOR.y = (2.25 * reach - 0.9 * BALL_R) / H; ANCHOR.z = 0.22 / 1.9 - 0.45 * BALL_R / H;
+}
 const SHOOT_ELBOW = [-0.05, -1, 0.15];
 const GUIDE_ELBOW = [0.35, -0.9, 0.25], GUIDE_CAP = 0.02, GUIDE_SIDE = 0.14;                                            // guide palm at most this far above the head centre (share of H)
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -51,11 +59,14 @@ function rotTo(v, a, b) {   // v turned by the rotation that takes unit a to uni
   const k = V.mul(ax, 1 / sn);
   return V.add(V.add(V.mul(v, cs), V.mul(V.cross(k, v), sn)), V.mul(k, V.dot(k, v) * (1 - cs)));
 }
-function rebuildArm(f, s, T, poleOverride) {                       // put the palm on T, keeping the capture's wrist bend: the hand turns with the new forearm
-  const J = f.J, sh = J['sh' + s], fo0 = V.norm(V.sub(J['wrist' + s], J['elbow' + s])), hd0 = V.norm(V.sub(J['tip' + s], J['wrist' + s]));
+// G (M157, the new body's guide arm): the hand's turn so far, carried on from the picture before. Without it the turn is the shortest way round, worked out afresh each picture, and flips when
+// the corrected forearm points opposite to the capture's (3.83 to 3.86). Returns the turn for the next picture. src/shotref.js is still built without it: it is the classic look's, as it was.
+function rebuildArm(f, s, T, poleOverride, G) {                    // put the palm on T, keeping the capture's wrist bend: the hand turns with the new forearm
+  const J = f.J, sh = J['sh' + s], foC = V.norm(V.sub(J['wrist' + s], J['elbow' + s])), hdC = V.norm(V.sub(J['tip' + s], J['wrist' + s])), fo0 = G ? V.norm(G(foC)) : foC, hd0 = G ? G(hdC) : hdC;
   const pole = poleOverride || V.sub(J['elbow' + s], sh); let hd = hd0, a;
   for (let i = 0; i < 4; i++) { a = V.ik2(sh, V.sub(T, V.mul(hd, PROP.hand * 0.5)), PROP.upper, PROP.fore, pole); hd = rotTo(hd0, fo0, V.norm(V.sub(a.end, a.mid))); }
   J['elbow' + s] = a.mid; J['wrist' + s] = a.end; J['tip' + s] = V.add(a.end, V.mul(hd, PROP.hand));
+  const fo1 = V.norm(V.sub(a.end, a.mid)); return G && (v => rotTo(G(v), fo0, fo1));
 }
 const palm = (f, s) => V.add(f.J['wrist' + s], V.mul(V.norm(V.sub(f.J['tip' + s], f.J['wrist' + s])), PROP.hand * 0.5));
 { // (1) the shooting palm reaches the game's release point: the correction grows from the set point to the release, holds to just after it, then fades out
@@ -75,7 +86,7 @@ function ANCHOR_AT() { return [ANCHOR.x, ANCHOR.y, ANCHOR.z]; }
   corr.push('shooting elbow: bend direction turned toward down and a little forward ([' + SHOOT_ELBOW.join(', ') + ']) from the set point to just after the release, palm unchanged: the elbow sits up to ' + (worst * 100).toFixed(1) + ' % of height closer to the shoulder-to-wrist line than the capture');
 }
 { // (2) the guide palm never rises above the forehead: the capture's subject takes both hands overhead (a two-hand push), a real jump shot's guide hand stays beside the ball
-  let worst = 0, wideMost = 0;
+  let worst = 0, wideMost = 0, turn = ONE ? v => v : null;
   for (const f of F) {
     const t = f.t, p = palm(f, 'L'), T = p.slice();
     // every correction fades in and out (no frame-to-frame jump in the arm): the height cap from the take-off on, the side limit from just before the release until 0.1 s after the landing
@@ -86,13 +97,19 @@ function ANCHOR_AT() { return [ANCHOR.x, ANCHOR.y, ANCHOR.z]; }
     // a guide hand beside the ball at the forehead has its elbow low, out and a little forward (the capture's arm was up overhead, so its elbow pointed up)
     const wPole = sm((t - marks.off) / 0.1) * (1 - sm((t - (marks.land + 0.1)) / 0.25));
     const sh = f.J.shL, cap0 = V.norm(V.sub(f.J.elbowL, sh)), pole = V.norm([lerp(cap0[0], GUIDE_ELBOW[0], wPole), lerp(cap0[1], GUIDE_ELBOW[1], wPole), lerp(cap0[2], GUIDE_ELBOW[2], wPole)]);
-    if (wPole > 0 || T[0] !== p[0] || T[1] !== p[1]) rebuildArm(f, 'L', T, pole);
+    if (wPole > 0 || T[0] !== p[0] || T[1] !== p[1]) turn = rebuildArm(f, 'L', T, pole, turn);
   }
   corr.push('guide elbow pointed low and out (the capture had it overhead); guide hand capped at ' + GUIDE_CAP + ' of height above the head centre (capture went up to ' + worst.toFixed(3) + ' higher) and held within ' + GUIDE_SIDE + ' of the midline from the release to the landing (capture went ' + wideMost.toFixed(3) + ' wider)');
 }
 { // the landing: the capture's guide arm drops about 11 m/s in two frames as the feet hit; a moving average over 0.14 s from just before the landing takes the peak down (positions only)
-  const W = 8, src = F.map(f => ({ elbowL: f.J.elbowL.slice(), wristL: f.J.wristL.slice(), tipL: f.J.tipL.slice() })); let peak = 0;
-  F.forEach((f, i) => { const ws = sm((f.t - (marks.land - 0.1)) / 0.1); if (ws <= 0) return;
+  if (ONE) {   // M157, the new body: the wrist's way, the elbow's side and the hand's direction are averaged and the arm is set on them, so its bones keep their length (the mean of the places below left the hand a quarter of its length as it turned over)
+    const src = F.map(f => [f.J.wristL, V.norm(V.sub(f.J.elbowL, f.J.shL)), V.norm(V.sub(f.J.tipL, f.J.wristL))]);
+    F.forEach((f, i) => { const ws = sm((f.t - (marks.land - 0.1)) / 0.1); if (ws <= 0) return;
+      const [w, pole, hd] = [0, 1, 2].map(c => { let s = [0, 0, 0], n = 0; for (let k = Math.max(0, i - 8); k <= Math.min(F.length - 1, i + 8); k++, n++) s = V.add(s, src[k][c]); return src[i][c].map((v, x) => lerp(v, s[x] / n, ws)); });
+      const a = V.ik2(f.J.shL, w, PROP.upper, PROP.fore, pole); f.J.elbowL = a.mid; f.J.wristL = a.end; f.J.tipL = V.add(a.end, V.mul(V.norm(hd), PROP.hand)); });
+  }
+  const W = 8, src = ONE ? [] : F.map(f => ({ elbowL: f.J.elbowL.slice(), wristL: f.J.wristL.slice(), tipL: f.J.tipL.slice() })); let peak = 0;
+  if (!ONE) F.forEach((f, i) => { const ws = sm((f.t - (marks.land - 0.1)) / 0.1); if (ws <= 0) return;
     for (const j of ['elbowL', 'wristL', 'tipL']) { const a = [0, 0, 0]; let n = 0; for (let k = Math.max(0, i - W); k <= Math.min(F.length - 1, i + W); k++, n++) for (let c = 0; c < 3; c++) a[c] += src[k][j][c]; for (let c = 0; c < 3; c++) { const nv = a[c] / n; peak = Math.max(peak, Math.abs(nv - src[i][j][c])); f.J[j][c] = lerp(src[i][j][c], nv, ws); } } });
   corr.push('guide arm smoothed over 0.14 s from just before the landing (the capture\'s arm drops about 11 m/s in two frames at touchdown; moved by at most ' + peak.toFixed(3) + ' of height)'); }
 say(corr.join('\n'));
@@ -105,7 +122,7 @@ for (const j of JOINTS) for (let a = 0; a < 3; a++) {
   (tr[j] || (tr[j] = []))[a] = r.keys.map(k => [q(k.t), q(k.v), q(k.m)]);
 }
 say('fitted', JOINTS.length * 3, 'tracks,', keys, 'keys, worst fit error', worst.toFixed(4), 'of height');
-if (ONE) { const { footLen, ...body } = PROP; console.log(JSON.stringify({ h: +ONE, body: Object.fromEntries(Object.entries(body).map(([k, v]) => [k, q(v)])), tracks: tr })); process.exit(0); }
+if (ONE) { const { footLen, ...body } = PROP; console.log(JSON.stringify({ h: parseFloat(ONE), body: Object.fromEntries(Object.entries(body).map(([k, v]) => [k, q(v)])), tracks: tr })); process.exit(0); }
 const body = JSON.stringify({ marks: Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, q(v)])), tracks: tr });
 fs.writeFileSync(OUT, `// shotref.js: GENERATED by tools/mocap/build-shot.js from motion capture. Do not edit by hand; rebuild instead.
 // Source: Carnegie Mellon University Graphics Lab Motion Capture Database, clip 124_05 "Basketball Jump Shot" (subject 124), BVH conversion by
@@ -117,6 +134,19 @@ fs.writeFileSync(OUT, `// shotref.js: GENERATED by tools/mocap/build-shot.js fro
 'use strict';
 const SHOT_REF = ${body};
 `);
+{ // src/shotraw.js (M157)
+  const r5 = x => Math.round(x * 1e4) / 1e4, t0 = F[0].t, raw = {}; let n = 0, w = 0;
+  for (const j in RAW) raw[j] = [0, 1, 2].map(a => { const r = fit(F.map(f => f.t), RAW[j].map(v => v[a]), j === 'pelvis' ? 0.0005 : 0.004); n += r.keys.length; w = Math.max(w, r.maxErr); return r.keys.map(k => [Math.round((k.t - t0) * 120), r5(k.v), r5(k.m)]); });
+  const to = path.join(__dirname, '..', '..', 'src', 'shotraw.js');
+  fs.writeFileSync(to, `// shotraw.js: GENERATED by tools/mocap/build-shot.js from motion capture. Do not edit by hand; rebuild instead.
+// The same recording as src/shotref.js (CMU 124_05, see there for the source and the credit) with no body in it: the direction of every bone over capture time, before the form
+// corrections, so src/shotpose.js can put it on a body of any height and wingspan (M157). Body frame: +x left, +y up, +z forward. pelvis: shares of height, y from
+// where straight legs would hold it. hips and shs: from the middle to the left joint, 1 = half their width. Hermite tracks [picture (120 a second from t0), v, m].
+'use strict';
+const SHOT_RAW = ${JSON.stringify({ t0: q(t0), fps: 120, n: F.length, tracks: raw })};
+`);
+  console.log('wrote', to, (fs.statSync(to).size / 1024).toFixed(0) + ' KB,', n, 'keys, worst fit error', w.toFixed(4));
+}
 // every joint at 60 Hz, for the strips and the docs figures (not shipped with the game)
 { const step = 2, pick = F.filter((f, i) => i % step === 0), r4 = a => a.map(x => Math.round(x * 1000) / 1000);
   fs.writeFileSync(path.join(__dirname, 'shot-ref-joints.json'), JSON.stringify({ t: pick.map(f => Math.round(f.t * 1000) / 1000), J: pick.map(f => Object.fromEntries(Object.entries(f.J).map(([k, v]) => [k, r4(v)]))) })); }

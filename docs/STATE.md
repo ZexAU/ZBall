@@ -32,6 +32,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `finStride` (Dunks and layups > Two long strides), with `finStrideLen` 1 and `finStrideFit` 0.15 | 0, 1 | 1 (M147) | testing (M147); every mode, bots and people; 0 = the gather lasts `finGatherRun` at a sprint whatever the body, and a dunk leaves from the far edge of its window |
 | `directorCam` (Camera > Director's camera while watching bots) | 0, 1 | 1 (M110) | testing (M110); watching bots only; 0 = the game's own camera, mouse and keys while watching |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
+| `shotBody` (Animation > Jump shot fits the body) | 0, 1 | 1 (M157) | testing (M157); planted gait, drawing only; 0 = the jump shot's pose is worked out with the stick figure's lengths: the arm locks straight after the release |
 | `inputPerStep` (World > Same game on every screen) | 0, 1 | 1 (M124) | testing (M124); games you play, the one behind the menu and the online host; 0 = everybody is asked once a drawn picture, and a fast screen loses presses and bots' passes |
 | `moveModel` (Movement) | arcade, real | real | default (T36); Arcade is the old movement |
 | `ceilScaleSpeed`, `ceilScaleQuick`, `ceilScaleVertical`, `ceilScaleStrength` (Player > Height limit) | 0 to 2 | 1 (the data) | testing (M3); at 1 the ceilings are exactly the old ones |

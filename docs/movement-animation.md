@@ -744,7 +744,7 @@ eased carry arrived at the top at 80% of the jump and hovered for the last fifth
 are unchanged (weights are 1 at `tA`), so the contest, make roll and shot velocity see the same numbers.
 
 **The jump shot in the air is driven by motion capture** (`docs/mocap-pipeline.md`): `src/shotref.js` (generated) and `src/shotpose.js`. From take-off to the end of the clip the hips, torso, head, legs, guide arm and every elbow, wrist and hand
-direction come from the capture (`animShotRef` in `src/anim.js`), the ball rides the capture's shooting hand (`shotPath`), and `npm run check:shotref` compares every drawn joint to it. The paragraphs below still describe the shot's
+direction come from the capture (`animShotRef` in `src/anim.js`), the ball rides the capture's shooting hand (`shotPath`), and `npm run check:shotref` compares every drawn joint to it. With the planted look the pose is worked out for the drawn body itself, any height and wingspan (M157, `AP.shotBody`). The paragraphs below still describe the shot's
 events, the free throw and the set shot; where they describe the jump shot's legs and arms, the capture now decides (the old leg and guide-hand code runs only on the floor).
 
 **The jump shot** (`shotMove` in `src/shooting.js`, `pd.move`, free throws too) follows how a shooter moves: legs, then core, then arm, then wrist.

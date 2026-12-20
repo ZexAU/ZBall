@@ -39,6 +39,7 @@ const ANIM_DEFAULTS = {
   animPGFarDrop: 0.06,  // planted gait: a planted foot needing the hips more than this share of height lower to reach is stepped instead
   swingClear: 1,         // M109, planted gait: 1 = a swinging foot stays off the floor until it lands and comes straight down on its spot; 0 = it hangs from the hips as they are, and drags when they are low
   gatherSteps: 1,        // M68, planted gait: 1 = a layup's or dunk's gather takes its last two steps (penultimate, plant), each onto a spot fixed as the foot lifts, the plant foot down before the take-off; 0 = the running stride runs on through it
+  shotBody: 1,           // M157, planted gait: 1 = the jump shot's pose is worked out for the body that is drawn (its own arms, hips and shoulders); 0 = with the stick figure's lengths
   animPelvisRate: 2.5,   // m/s the hips may rise or sink while grounded (a hard stop's trailing foot would otherwise drop them 14 cm in a frame)
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
   animClassic: true,     // the gait in play: feet swung under the body on a stride wheel. false runs the shelved world-planted stride gait (PR 215), which has no UI (its arm swing looked like karate chops; see docs/movement-animation.md)
@@ -987,24 +988,27 @@ function animStep(who, d, dt) {
    of the jump and out over the last 0.2 s of the clip. Set shots and free throws (on the floor) keep their own code above. */
 const SHOT_HOLD = 0.12;   // s after the landing the clip stops and its pose is held and faded: the capture's own recovery swing after that (the arms flung out wide) is left out
 function animShotRef(S, P0, d, H, dt) {
+  P0.shoW = 0;
   const shp = d.shot;
   if (S.shotAir && shp && !S.jref) S.jref = { fade: null, last: null };
   const jr = S.jref; if (!jr) return;
   let R, w, wb;
   const tm = shp ? shotClockMap(shp.uc, shp.rel, shp.rel >= 0 && ctl.lastRelease ? shotRem0(ctl.lastRelease) : 0, shp.rel >= 0 && ctl.lastRelease ? shotApex(ctl.lastRelease) : 0) : SHOT_M.end;
   if (shp && !(tm >= SHOT_M.land + SHOT_HOLD && shp.rel >= 0)) {
-    w = animSmooth(0, 0.2, S.airT); wb = animSmooth(0, 0.08, S.airT); R = shotRig(shotRefJ(tm, (d.shootHand || d.hand) < 0), H); jr.last = { R, w, wb };
+    w = animSmooth(0, 0.2, S.airT); wb = animSmooth(0, 0.08, S.airT); R = shotRig(shotRefJ(tm, (d.shootHand || d.hand) < 0), H); jr.last = { R, w, wb, tm };
   } else {   // the clip is over (or the shot's animation has ended): hold its last pose and let it go over 0.35 s, so nothing snaps to the old pose
     if (!jr.last) { S.jref = null; return; }
     jr.fade = (jr.fade || 0) + dt; const k = 1 - animSmooth(0, 0.35, jr.fade);
     if (k <= 0) { S.jref = null; return; }
-    R = jr.last.R; w = jr.last.w * k; wb = jr.last.wb * k;
+    // M157: the clip runs on and slows to a stop over the fade. Stopped dead it stopped the guide hand dead too, in one picture, half way down.
+    R = shotBodyOn() ? shotRig(shotRefJ(Math.min(SHOT_M.end, jr.last.tm + 0.35 * (u => u - u * u / 2)(Math.min(1, jr.fade / 0.35))), (d.shootHand || d.hand) < 0), H) : jr.last.R; w = jr.last.w * k; wb = jr.last.wb * k;
   }
   if (w <= 0) return;
   const L3 = (a, b) => v3(animLerp(a.x, b.x, w), animLerp(a.y, b.y, w), animLerp(a.z, b.z, w)), B3 = (a, b) => v3(animLerp(a.x, b.x, wb), animLerp(a.y, b.y, wb), animLerp(a.z, b.z, wb));   // arms blend in over 0.2 s, the body (legs, hips, torso, head) over 0.08 s
   P0.pelvis = B3(P0.pelvis, R.pelvis);
   P0.torsoPitch = animLerp(P0.torsoPitch, R.torsoPitch, wb); P0.torsoRoll = animLerp(P0.torsoRoll, R.torsoRoll, wb); P0.torsoYaw = animLerp(P0.torsoYaw, R.torsoYaw, wb); P0.hipYaw = animLerp(P0.hipYaw, 0, wb); P0.hipRoll = animLerp(P0.hipRoll || 0, 0, wb); P0.hipPitch = animLerp(P0.hipPitch || 0, 0, wb);
   P0.headPitch = R.headPitch * wb;
+  if (shotBodyOn()) { P0.shoW = w; P0.shoL = R.shoL; P0.shoR = R.shoR; }
   for (const s of ['L', 'R']) {
     if (S.air || AP.animGait !== 'planted') { P0['foot' + s] = B3(P0['foot' + s], R['foot' + s]); P0['knee' + s] = B3(P0['knee' + s], R['knee' + s]); }   // planted gait: once landed, the feet stay where they came down (the capture's feet moved in the body's frame and slid them)
     P0['hand' + s] = L3(P0['hand' + s], R['hand' + s]); P0['handW' + s] = 1;
@@ -1022,21 +1026,35 @@ function animShotRef(S, P0, d, H, dt) {
    pose underneath can show. (tools/shot-exit-check.js measures it in a live game.) */
 const SHOT_EXIT = { rate: 14, after: 0.9 };
 const animDefPole = side => v3(side === 'R' ? -0.7 : 0.7, -0.4, -0.6);   // the skeleton's default elbow bend (src/skeleton.js, arms), in the pose's own axes
+// M157 (AP.shotBody): the smoother takes over the speed the arm has, and its targets are followed by a spring that only ever changes that speed (critically damped, as far behind as the old
+// one). The old one starts from rest, so a hand that was still coming down stopped dead in one picture: the guide hand's jump 0.68 s after the release.
+function animExitSpring(c, v, t, dt) { const w = 2 * SHOT_EXIT.rate, e = Math.exp(-w * dt), x = c - t, q = (v + w * x) * dt; return [t + (x + q) * e, (v - w * q) * e]; }
 function animShotExit(S, P0, dt, H) {
-  const jr = S.jref;
+  const jr = S.jref, keep = shotBodyOn();
   if (jr && jr.fade != null) S.exitT = SHOT_EXIT.after + 0.35; else if (!jr && S.exitT > 0) S.exitT -= dt; else if (!jr) S.exitT = 0;
-  if (!(S.exitT > 0) || S.shotAir) { S.exSm = null; return; }
-  const sm = S.exSm, k = 1 - Math.exp(-SHOT_EXIT.rate * dt), V = ['handL', 'handR', 'poleL', 'poleR', 'whandL', 'whandR'], N = ['wflexL', 'wflexR', 'whandWL', 'whandWR'];
-  if (!sm) { S.exSm = {}; for (const key of V) S.exSm[key] = P0[key] ? v3(P0[key].x, P0[key].y, P0[key].z) : (/^pole/.test(key) ? animDefPole(key.slice(4)) : null); for (const key of N) S.exSm[key] = P0[key] != null ? P0[key] : null; return; }
+  const V = ['handL', 'handR', 'poleL', 'poleR', 'whandL', 'whandR'], N = ['wflexL', 'wflexR', 'whandWL', 'whandWR'];
+  if (!(S.exitT > 0) || S.shotAir) {
+    S.exSm = null;
+    if (!keep || !jr) S.exWas = null; else { const was = S.exWas = { dt }; for (const key of V) was[key] = P0[key] ? v3(P0[key].x, P0[key].y, P0[key].z) : null; for (const key of N) was[key] = P0[key]; }   // what was drawn in the picture before, for the speed
+    return;
+  }
+  const k = 1 - Math.exp(-SHOT_EXIT.rate * dt);
+  if (!S.exSm) {
+    S.exSm = {}; for (const key of V) S.exSm[key] = P0[key] ? v3(P0[key].x, P0[key].y, P0[key].z) : (/^pole/.test(key) ? animDefPole(key.slice(4)) : null); for (const key of N) S.exSm[key] = P0[key] != null ? P0[key] : null;
+    if (keep) { const w = S.exWas, f = dt > 0 ? 1 / dt : 0, v = S.exSm.v = {}; for (const key of V) { const a = P0[key], b = w && w[key]; v[key] = a && b ? v3((a.x - b.x) * f, (a.y - b.y) * f, (a.z - b.z) * f) : v3(); } for (const key of N) v[key] = w && w[key] != null && P0[key] != null ? (P0[key] - w[key]) * f : 0; }
+    return;
+  }
+  const sm = S.exSm, v = keep && sm.v;
+  const go = (c, t, key) => { if (!v) { c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k; c.z += (t.z - c.z) * k; return; } for (const a of ['x', 'y', 'z']) [c[a], v[key][a]] = animExitSpring(c[a], v[key][a], t[a], dt); };
   const mix = 1 - Math.min(1, S.exitT / 0.4);   // over the last 0.4 s the smoothing lets go: what is drawn comes level with the target, so ending it is no step
   for (const key of V) {
     const t = P0[key], c = sm[key];
-    if (!t && /^pole/.test(key)) { const dp = animDefPole(key.slice(4)); c.x += (dp.x - c.x) * k; c.y += (dp.y - c.y) * k; c.z += (dp.z - c.z) * k; P0[key] = v3(c.x, c.y, c.z); continue; }   // no pole: ease to the skeleton's default, so dropping it at the end is no step
+    if (!t && /^pole/.test(key)) { go(c, animDefPole(key.slice(4)), key); P0[key] = v3(c.x, c.y, c.z); continue; }   // no pole: ease to the skeleton's default, so dropping it at the end is no step
     if (!t) { P0[key] = c ? v3(c.x, c.y, c.z) : null; continue; }   // a hand direction that is gone is held
     if (!c) { sm[key] = v3(t.x, t.y, t.z); continue; }
-    c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k; c.z += (t.z - c.z) * k; P0[key] = v3(c.x + (t.x - c.x) * mix, c.y + (t.y - c.y) * mix, c.z + (t.z - c.z) * mix);
+    go(c, t, key); P0[key] = v3(c.x + (t.x - c.x) * mix, c.y + (t.y - c.y) * mix, c.z + (t.z - c.z) * mix);
   }
-  for (const key of N) { const t = P0[key]; if (sm[key] == null) { sm[key] = t != null ? t : null; continue; } sm[key] += ((t != null ? t : 0) - sm[key]) * k; P0[key] = sm[key] + ((t != null ? t : 0) - sm[key]) * mix; }
+  for (const key of N) { const t = P0[key], g = t != null ? t : 0; if (sm[key] == null) { sm[key] = t != null ? t : null; continue; } if (v) [sm[key], v[key]] = animExitSpring(sm[key], v[key], g, dt); else sm[key] += (g - sm[key]) * k; P0[key] = sm[key] + (g - sm[key]) * mix; }
 }
 
 /* ============================================================
@@ -1114,6 +1132,7 @@ function updateAnim(dt) {
   addA('animLandDip', 0, 2, 0.01, 'Landing dip', 'How deep the knees bend on landing, scaled by how fast you came down.');
   addA('swingClear', 0, 1, 1, 'Swinging foot clears the floor (0/1)', 'M109, planted gait. On: a foot in the air stays off the floor until it lands, however low the hips are, and comes straight down. Off: it drags along the floor when a man slows, turns or guards.');
   addA('gatherSteps', 0, 1, 1, 'Gather takes two steps (0/1)', 'M68, planted gait. On: a layup or dunk gathers with two real steps, the plant foot down and still before the jump. Off: the running stride runs on through the gather, one heel kicked up behind.');
+  addA('shotBody', 0, 1, 1, 'Jump shot fits the body (0/1)', 'M157, planted gait. On: the jump shot is worked out for the body that is drawn, so after the release the arm bends and comes down and the shoulder stays in the body. Off: worked out with the stick figure\'s longer arms.');
   addA('animPelvisRate', 0.5, 8, 0.1, 'Hip speed (m/s)', 'The most the hips rise or sink while grounded. Stops a planted foot out of reach from dropping them in one frame.');
 }
 
