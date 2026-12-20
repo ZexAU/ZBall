@@ -11,7 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **M157** (`shotBody`, on; planted gait, drawing only): the jump shot is worked out for the body that is drawn; after the release the arm bends and folds down, the shoulder stays in the body, the guide hand does not jerk. The ball is the same to the last digit. Waits for its review.
 - **M153, waits for its review** (`dribbleTouch`, on; off in the night): a man near the bounce ends no dribble; a dribbled ball bounces off a defender's body, and the dribbler keeps it if his hand can get there. Bots do not keep it more often yet: about as many dribbles are now lost off a body as used to be picked up, and those are live balls (its Results).
-- M150 (tools only, the sim): who gets a rebound is within 2 points by side, also under the basket, and a shot begun can end as a pass, as in the game; numbers without height are refused. Trust: 60 games it was not made from; the 350 are the Mediator's.
+- M150 (tools only, the sim): who gets a rebound is within 2.5 points by side, also under the basket (over 5 from 3 to 6.75 m, on few), and a shot begun can end as a pass, as in the game; numbers without height are refused. Trust: 60 games it was not made from; the 350 are the Mediator's.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
