@@ -641,11 +641,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M102: The man who catches a throw-in does not dribble straight into the defender on him
-Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
+Status: In progress        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
 Owner: agent
 Result: -
 Area: src/bot.js, tools/stall-find.js
-CJ: start | new chat | A bot that catches with a man on him looks first, instead of starting a dribble that dies at once.
+CJ: -
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
 Counted again 20 Dec with bots bringing the ball up (M149 in, ten games of 5v5, seeds 31 to 40): dribbles beyond 12 m begun and dead within a second 7.1 a game (8.0 without M149); **all dead dribbles beyond 12 m 20.8 a game (14.7)**, as they dribble more there: this task is the first kind; say in the Results what the other 14 are, do not build for them.
