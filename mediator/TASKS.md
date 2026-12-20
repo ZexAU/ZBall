@@ -304,6 +304,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 - **A new Mediator from the dashboard (CJ, 20 Dec 14:01, yes 14:11):** rule 25. The console's button is in and pushed (its chat, through CJ, 20 Dec 14:56): it opens ZBall Mediator and copies the text of rule 25 with date and time; the shared write-up has it. It worked on his PC (BOTBREAK's first handover, 20 Dec; told 15:05), so the text is not given in chat as well. Open: ZBall's own first handover.
 - **Branches, left from 19 Dec:** four old ones were put to him in a line each and not answered (dribble-hand-switch-pops, project-thread-bsbsxo, -gtgfk2, -wofhph); `research/intent-gap` is merged and can go.
 - **From the review of M147 (20 Dec; not CJ's words):** (a) beside a man he touches, the physics moves a body up to five times the step it asked for (27 cm for 5; mended inside a finish only): goes with M123. (b) `node sim/test.js` has three FAIL lines on main, all a person's L2 stance (sliding round the handler, far from him at full speed, 2v2 help): the same on 68b7b30; the test or the stance, not traced. (c) `traj-check` (the jump shot of the short man) failed once in four runs, so `npm run check` can stop at random there too.
+- **From M149's Results (20 Dec; not CJ's words):** `attack` loses 0.3 after 2.5 s (`attackStuck`, src/bot.js) also while he is bringing the ball up and getting nearer, where he is not stuck.
 - **From the night of 19 Dec (not CJ's words):** real basketball's 8 seconds to get over half way are not in the game (docs/rules.md). M149 mends the cause without it; the rule itself is CJ's to want or not.
 - **From M146's Results (20 Dec):** in 2v2 the passer reads the lane to where his man stands, not to where he will step (`mateLane`, src/bot.js), and looks only at his own guard. Right after a catch the free arm sticks straight out (seen in both strips, M145's and M146's; older than both).
 - **From M130 (20 Dec):** a bot's read of a hand at a dunk is blind (20 to 40 cm off as they pass at 12 m/s): he goes on into a block he could have passed out of, and chooses dunks that are stopped (M128). Measure the error over games and give `dunkHere` a margin as `blockHere` has.
@@ -438,6 +439,8 @@ Nothing now.
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
 - M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Still rigid anywhere?
+- M148: the ZBall window, Play games: Calm or Full beside the hours, Calm says 8 at once.
+- M149: Watch 5v5: after a basket somebody brings the ball up, no ring of passes at the back.
 - M147: a dunk or layup pressed from way out: two long strides. Do the steps look right at every distance?
 - M140: in Watch 5v5 press d-pad right (or I) until it says Whole floor: are ten labels readable in motion, or restless?
 - M139: on defence, stand in front of the rim and jump straight up in time with a big man: does it feel like a real stop?
@@ -485,7 +488,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, tools/ (the fit)
-CJ: wait | - | After M149: the prices are read from games where the ball is brought up.
+CJ: wait | - | After a night of games with M149 in: the prices are read from them.
 Roadmap: line 1, independent learning.
 Born from: CJ's words; the numbers are the night's.
 Why: CJ, 18 Dec 22:01: "a night of exploring is better than a night of our opinions"; 21:59: they "cant truly learn, just get better at following our rules". The night (5,295 games) tried other choices than the favourite and kept what came of it. Margin = points of this possession less the other side's next. In equally likely spots, 3,971 games: where he wanted to **drive**, a **shot** brought 0.38 to 0.45 more (17,241 tries); where he wanted to **pass**, **dribbling to a better spot** brought 0.21 to 0.23 more (69,119 tries); where he wanted to **shoot**, anything else brought 0.5 to 0.8 less. The Mediator's own count on 150 of the games: +0.39 (95% spread 0.10), +0.25 (0.07), -0.74 (0.13). It holds in both halves of the seeds and in the games that tried least.
@@ -509,7 +512,7 @@ Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (too
 Owner: agent
 Result: -
 Area: tools/court/ (all of it)
-CJ: wait | - | After M149 and a night of games with it: the sim has to be measured against the game as it then plays.
+CJ: wait | - | After a night of games with M149 in: the sim has to be measured against the game as it plays now.
 Roadmap: line 1, independent learning.
 Born from: the Results of M138 (its one follow-up, rule 16).
 Why: CJ, 19 Dec 16:34: "ok lets close the gap the best we can"; 16:21: "something remarkably simple wasn't working as the game did, and it spoiled 17 hours of work".
@@ -529,47 +532,12 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M148: Play games has a calm setting
-Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
-Owner: agent
-Result: done | Play games has Calm (8 games at once on your PC, chosen at first) and Full, it remembers your choice, and the row shows games an hour; not yet tried on Windows.
-Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd, tools/stall-find.js
-CJ: -
-Roadmap: none; CJ's own PC.
-Born from: CJ's words.
-Why: CJ, 20 Dec 03:49: "in my other project we got 75% of the performance with just 8 cores"; 03:51: "yes do that now please, i'd rather have that for the overnight and run it for the 8 hours at a calmer setting than 2 hours at 95c again". From the night of 18 Dec (7900X, 12 cores, 24 threads, 23 games at once): 740 games an hour; two at once ran at about 63 an hour each, so 23 do the work of about 12, and 8 would give at most 500 (68%).
-Question it answers: can he leave the PC on all night without it running flat out?
-Could never produce: a temperature we promise; the launcher cannot read it.
-Passes if: the Play games row has the choice, it is calm unless he picks otherwise, and it is remembered.
-Spec: (a) Beside the hours, "Calm" (a third of the PC's threads, 8 on his) and "Full" (all less one, as today), Calm chosen at first, his last choice remembered. It goes to `stall-hunt.js` as `--procs`. (b) While it runs the row says how many at once and games an hour. (c) The `.cmd` run by itself: Calm too. (d) The `.cmd` takes its folder's date at the end of the run, after midnight UTC another day than the run's: take it at the start. (e) `tools/stall-find.js`: take M147's line out of `NIGHT_OFF` (its verdict is in, the strides may play at night); the list itself stays, empty.
-Must not change: the games themselves; Learning night and the card test.
-Switch: none (the launcher).
-Pass lines: 1. `launcher/runs-test.js` passes, with a case for each choice: the number of game processes counted, and none left after Stop. 2. The choice is still there after the launcher is closed and opened. 3. A picture of the row.
-Order (rule 18): all before the push.
-Reading rule: exact. Stop condition: none. Tonight's run at 8 gives games an hour; it was about 390 over the night (3,047 games in 7 h 50; 250 in the first minutes). **Looked at, 04:03:** two at once ran at 44 an hour each tonight against 63 on 18 Dec, so a game costs about 40% more now (M137's finer rows and the bots' newer thinking, not told apart); so 8 at once gives a little over half of 740. Calm stays 8: 80 degrees, about 50 W less (CJ).
-Expected in CJ's game: nothing in the game; a cooler night.
-Results (Agent): 20 Dec, commit 4ef06af. About 75 minutes, not 30: the launcher's test takes 11 minutes on two cores and was run five times.
-- **Files.** `launcher/runs.js` (`procsFor`, `setPace`, `rateText`), `launcher/index.html`, `launcher/runs-test.js`, `tools/stall-hunt.cmd`, `tools/stall-find.js`; outside the Area: `launcher/server.js` (two lines: the page's choice passed on, and the action `run-pace` that keeps it), `docs/launcher.md`, `docs/STATE.md` (own bullet), `docs/handoff-assets/launcher/m148-row.png`. Nothing in `src/`.
-- **Line 1.** `node launcher/runs-test.js`: ALL OK, 46 lines, on the code merged with M149. The PC is said to have 6 threads there: Calm 2 game processes counted, 0 left after Stop; Full 5 counted, 0 left after Stop (the two check games at a run's start are not counted). On 24 threads the command says `--procs 8` and `--procs 23`.
-- **Line 2.** Full chosen, launcher closed and opened: still Full. It is kept the moment it is chosen (`pace` in `stall-runs/launcher.json`).
-- **Line 3.** `docs/handoff-assets/launcher/m148-row.png`: above, before a start (Full chosen); below, running ("55 min left · 2 at once · 76 games an hour · 4 games, 0 frozen, 0 errors").
-- **Games an hour** runs from the end of the two check games to the last game that ended, and shows only after two rounds of games (so not read too early again); till then "games an hour: too early to say". Against the times in the game files: 76 said, 75.6 there. My first version never showed it at all (it did not see the check games end); the test caught it.
-- **(c), (d)** The `.cmd`: a third of `%NUMBER_OF_PROCESSORS%`, at least 1; the date is read before the games, for the summary. `stall-hunt.js` still names its own folder, a moment later: the two can differ only if midnight UTC falls in that moment.
-- **Spaces at the end of a rem line in the `.cmd`, on purpose:** it updates itself while Windows is reading it, and Windows goes on at the same byte. They keep the games line ending at the same byte as in the old file, so a night begun from the old file does not play twice. That one night's summary may not be made at the end (`stall-hunt-summary.cmd` makes it). The next change to that file has the same trap.
-- **(e)** `NIGHT_OFF` is empty; `finStride` is at its default (1) in the night's games.
-- **The test itself** was out of date on main: it looked for "waiting for the dunk blocks" (the text has changed since), and the learning night needs PyTorch since `court-night.cmd` came in; it now reads the text from `runs.json` and has a stand-in, as the graphics card test had.
-- **Not done, not checked:** nothing was run on Windows, neither the window nor the `.cmd`; no temperature. `npm run check` and the regression were not run (no game code changed). One of the five test runs stopped at once, the page not showing its rows within 30 s, seconds after I had killed the run before it; it did not come back in two more runs, cause not found.
-- **What CJ should see:** beside the hours a second choice, Calm or Full, and under it "Calm: 8 at once · Full: 23 at once".
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M111: A shot from behind the backboard is worth what it is really worth, and goes over the board
 Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main        Size: 90 minutes        For: its calibration is a long run: the chat says what it takes first
 Owner: agent
 Result: -
-Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js
-CJ: wait | - | After M149: the same file.
+Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js, tools/stall-find.js
+CJ: wait | - | After M102: the same file.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
@@ -579,7 +547,7 @@ Passes if (CJ, 19 Dec 01:18): "yes if we can fix the shot engine to show real pe
 Measured by the Mediator (19 Dec) on CJ's PC, 10 of the night's 23 files (17 Dec), 382,437 shots: jump shots let go behind the board 12,808 (8% of them), shown 86%, went in 9%; dunks begun there 10,145, went in 5%. Cause found in M87 (archive): `spotFrame` (src/shotmodel.js) caps the angle at 90 degrees, so a spot behind the board is read as level with the rim, at close range.
 Spec: (a) the shot model knows the board: for a spot whose flight would meet the back or the edge of the board, the chance comes from flights that clear it, measured with the same calibration (docs/shooting-stats.md); (b) the shot itself takes the higher arc that clears the board, as hard as that body can shoot; where none clears it, the chance is 0 and says so; (c) the bots' choice and the number on the screen read that chance; (d) dunks and lay-ups from there: count what stops them and propose, do not build.
 Must not change: shots from in front (their shown and real chances agree to within 1 point in every tenth, below).
-Switch: `boardShot` (on by default); with it off the regression equals the baseline; re-record with it on.
+Switch: `boardShot` (on by default); with it off the regression equals the baseline; re-record with it on. Put `boardShot: 0` in `NIGHT_OFF` (tools/stall-find.js) in the same push, until the verdict (rule 18).
 Pass lines: 1. Off: "same as baseline"; on: re-recorded; `npm run check` passes. 2. 558 planned shots from in front (`node tools/calibrate.js --verify-only`, under a minute): as before. 3. From behind the board, a grid of spots, 100 shots a spot: shown against real within 5 points in every spot group; how many spots have no way over. 4. 5v5 seeds 1 to 10, off and on: shots from behind the board, shown and real; points a possession.
 Order (rule 18): before the push: line 1, and line 3 on five spots behind the board; after it, the Mediator's: line 2, the whole grid of line 3, line 4. The calibration itself is building, not testing: say what it takes before starting it.
 Reading rule: 100 shots a spot give about 5 points either way. Stop condition: 2 hours.
@@ -593,14 +561,15 @@ CJ's game: -
 Status: Open        Issue: -        Opened: 18 Dec 2026        Branch: main        Size: 25 minutes        For: CJ, 19 Dec 13:14: "you can merge the M102 into a the movement plan, or run it separately if it'll run fine adjacent to the main task". Kept apart: this is what he chooses with a man on him; how his feet catch at a run is step 5 of the movement plan
 Owner: agent
 Result: -
-Area: src/bot.js
-CJ: wait | - | It still happens about 9 times a game; counted again once bots bring the ball up (M149).
+Area: src/bot.js, tools/stall-find.js
+CJ: start | new chat | A bot that catches with a man on him looks first, instead of starting a dribble that dies at once.
 Why: the same words of CJ's, 18 Dec 20:30 ("he picks up his dribble at full court"). The other half of the cause: 46 of 77 dead dribbles beyond 12 m (5v5 seeds 1 to 4) were lost within 1 s of the first bounce, nearly always at 0.3 s: he catches, starts at once, and the first bounce lands within 0.72 m of the man guarding him ("forced pick-up: the
 bounce landed 0.40 m from the defender (crowd 0.72 m)", `crowd`), in all five of CJ's shots but one. He had a live ball and 5 s; nothing in his choice asks whether the first bounce has room.
-Passes if (to be put to CJ before it starts): a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
+Counted again 20 Dec with bots bringing the ball up (M149 in, ten games of 5v5, seeds 31 to 40): dribbles beyond 12 m begun and dead within a second 7.1 a game (8.0 without M149); **all dead dribbles beyond 12 m 20.8 a game (14.7)**, as they dribble more there: this task is the first kind; say in the Results what the other 14 are, do not build for them.
+Passes if: a man with a live ball and a defender on top of him looks first: he passes, turns away or waits, and dribbles when there is room.
 Spec: the bot's choice to start a dribble (2v2 and 5v5; 1v1 too, where he can only wait or turn) reads whether the first bounce would land inside the crowd distance, by the rule the game itself uses (`crowd`, src/handling.js), and what a dead dribble would cost him; protecting the ball and starting away from the man stay open to him. The rule does not change.
 Must not change: a person's dribble; the forced pick-up itself.
-Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline.
+Switch: `dribbleRoom` (on by default); with it off the regression equals the baseline. Put `dribbleRoom: 0` in `NIGHT_OFF` (tools/stall-find.js) in the same push: the next night plays without it until the verdict (rule 18).
 Pass lines: 1. Off: `node tools/regression.js` "same as baseline"; `npm run check` passes (re-recorded with it on if it differs). 2. Dribbles lost within 1 s of the first bounce, off and on, 1v1, 2v2, 5v5, seeds 1 to 5, full court and half; what he did instead; 5 s violations; steals; points a possession. 3. No bot stands with a live ball until the 5 s run out more often than now.
 Order (rule 18): before the push: line 1, and line 2 on seeds 1 and 2; after it, the Mediator's: the rest of lines 2 and 3.
 Reading rule: exact, seeded. Stop condition: if violations rise by more than the dead dribbles fall, stop.
