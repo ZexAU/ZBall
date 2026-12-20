@@ -532,11 +532,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M159: A bot keeps his dribble away from a man's body
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec; may run beside the review of M160
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec; may run beside the review of M160
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | Bots stop bouncing the ball into a man's legs: far hand, body between, round him, or the pass.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M153 (Not done); CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". Until M153 a dribbled ball went through bodies, so nothing in a bot minds one. Now it bounces off them 44 times a game in 5v5 and is lost. M158's review (21 Dec): all of the rise in turnovers is the ball run into bodies, none of it who picks it up. CJ, 18 Dec 20:30: "he picks up his dribble at full court". CJ, 21 Dec 04:29, after watching: "i can easily see the turnover rate though. they seem to bounce it on the defenders foot every time they're facing you". CJ, 20 Dec, the same evening: "or are you just proposing we add that into what they're capable of doing": yes, an ability, with no number to reach.
