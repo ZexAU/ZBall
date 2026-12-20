@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M157** (`shotBody`, on; planted gait, drawing only): the jump shot is worked out for the body that is drawn; after the release the arm bends and folds down, the shoulder stays in the body, the guide hand does not jerk. The ball is the same to the last digit. Waits for its review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
