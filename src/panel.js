@@ -162,6 +162,7 @@ add(fD, 'handContact', 0, 0.2, 0.005, 'Hand contact (s)', 'How long the hand rid
 add(fD, 'dribbleRelease', 0.2, 0.6, 0.01, 'Hand follows ball down to (x height)', 'How low the dribble hand follows the ball, as a share of your height (ball centre). Lower means a longer push; the arm stretches more.');
 add(fD, 'dribbleArmMax', 0.5, 1, 0.01, 'Dribble arm reach (x arm length)', 'How far out the dribble hand may reach, as a share of your arm length, while it follows the ball down. Lower keeps the elbow more bent.');
 add(fD, 'dribbleHandSpeed', 0, 30, 0.5, 'Dribble hand speed limit (m/s)', 'The fastest the drawn dribble hand moves, so a hand change on a crossover sweeps across instead of jumping. 0 turns the limit off. Animation only.');
+add(fD, 'catchArms', 0, 1, 1, 'Arms at a catch: from his own hands (0/1)', 'M160. 1: when a man gets the ball his hands go to it from where they are, at a hand\'s speed (the limit above). 0: they are there in one picture, and now and then an arm points across the court. Animation only.');
 add(fD, 'dribbleSide', 0, 0.8, 0.01, 'Hand to side (m)', 'Dribble hand distance to the side of the body.');
 add(fD, 'dribbleForward', -0.2, 0.8, 0.01, 'Hand in front (m)', 'Dribble hand distance in front of the body.');
 add(fD, 'dribbleSpeedMult', 0.3, 1, 0.01, 'Speed with ball', 'Top speed while holding or dribbling, as a share of normal.');

@@ -337,6 +337,7 @@ const DEFAULTS = {
   makePause: 2.0,       // s the ball is dead after a made basket or last free throw (at least deadBall): the moment lands before the next possession; clocks stay stopped
   catchDribbleStick: 0.5, // a caught ball: a stick push this far (0 to 1) starts the dribble; lighter only pivots (src/handling.js)
   catchPivot: true,     // rules on: a caught ball has a pivot foot too; the stick only steps, Circle starts the dribble (src/handling.js)
+  catchArms: 1,         // M160 (every mode, bots and people; drawn only): 1 = when the ball changes hands every man's hands start from where they are and go to the ball at a hand's speed (src/skeleton.js skelCarry). 0 = they jump there in one picture, some from where they were the last time he had it
   deadDribble: true,    // rules on: a picked-up dribble is dead (no dribbling again: pass, shoot or pivot; src/handling.js)
   pivotRadius: 0.45,    // m: with a dead ball the body stays within this of its planted pivot foot, a full stride of the free foot (scaled by height; more would lift the pivot foot, a travel)
   pivotCross: 0.2,      // m: how far the body can lean across its own pivot foot (a crossover step) before the hips have to turn; at pivotRadius or more the side never limits the step

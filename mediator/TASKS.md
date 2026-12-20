@@ -586,9 +586,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M160: His arms come down to the ball when he catches it, not stiff and pointing
-Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
+Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
 Owner: agent
-Result: -
+Result: mostly | His hands go to the ball and bring it in, and no arm points across the court any more; in two shots off the catch, out of 223 catches, a hand is still a hair too fast.
 Area: src/skeleton.js, tools/meet-sheet.js, tools/catch-arms.js (new), docs/movement-animation.md
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -610,7 +610,27 @@ Pass lines, after the push (Mediator):
 5. Lines 2 and 4 on seeds the Agent did not use.
 Reading rule: lines 1 to 3 exact. Stop condition: the cause is another one: say which, and stop.
 Expected in CJ's game: a catch looks like a catch: hands to the ball, elbows bent, ball in.
-Results (Agent): -
+Results (Agent):
+**The cause, checked first: half of it was the strip tool.** `tools/meet-sheet.js` never set the ball hand's marker before a picture, as `frame()` (src/loop.js) does. So the man with the ball was drawn reaching straight at where the marker had been. In those strips, and in any count made that way, a hand is sent too far in 184 of 190 catches and the ball's arm is straight in 60 to 71% of the pictures; drawn as the game draws, the same games have 14 of 190 and 2 to 5%. The game's own `frame()` run end to end agrees (9 of 179). So for (3): the straight ball hand was never in the game. `m146-receptions.jpg` is no evidence about arms.
+**What is wrong in the game:** (a) your cause, the stale memory, is real but in 14 of 190 (7%), up to 19 m: `skelHandSwap`'s memory of the last time that man had the ball (M158 had already cleared `SKEL_SLEW`). (b) In 132 of 190 a hand jumped to its new place in one picture, up to 7 times a hand's speed. (c) Seen only in pictures: when he catches and goes, the arm shot out to where the dribble will start while the ball was still beside him. I took (c) as part of "go to the ball" and "bring the ball in".
+**Built** (`catchArms`, 1; Dribble and passing > Arms at a catch): each figure keeps where its own hands were drawn. When another part of the game draws him, or what he does with the ball changes (gets it, dribbles, pass wind-up, shot, lets go, other hand), each hand goes from there at `dribbleHandSpeed` (`skelCarryOn`, `skelCarry`, `skelKeep`); the old memories are dropped and the elbow bends on from how it was. Until the ball is where he holds or dribbles it his palms are on it, the far hand only when the ball is in front of him (`skelTake`). No limit on any elbow.
+**Files:** src/skeleton.js, tools/meet-sheet.js (marker set; `--catch 1`), tools/catch-arms.js (new), docs/movement-animation.md. Outside the Area: one argument each in src/five.js and src/help.js (they draw men too), src/tuning.js, src/panel.js, CLAUDE.md, docs/STATE.md.
+
+1. `node tools/regression.js --node --set catchArms=0`: same as baseline. On: same as baseline, browser and headless, so it was not re-recorded. The sum over every place and the ball is the same off and on in all four games (362570.679036, -107585.516603, 99900.888344, 327423.034374). `npm run check` exit 0, run before one last line in `skelCarry` (the arm's furthest reach counts the shoulder's stretch); after it I ran regression, pose-check, shot-live, gather-check and snapshot-check again: all pass.
+2. `node tools/catch-arms.js --secs 120` (2 minutes a game, seeds 1 and 2), off to on:
+
+| Game | Catches | Hand sent too far, men | Ball arm straight, pictures | Free arm straight, pictures | Same men dribbling later (ball, free) |
+|---|---|---|---|---|---|
+| 5v5 seed 1 | 51 | 0 to 0 | 2 to 1% | 1 to 1% | 5%, 3% |
+| 5v5 seed 2 | 49 | 2 to 0 | 3 to 2% | 3 to 2% | 2%, 0% |
+| 2v2 seed 1 | 49 | 6 to 0 | 2 to 2% | 11 to 2% | 5%, 1% |
+| 2v2 seed 2 | 41 | 6 to 0 | 5 to 2% | 13 to 2% | 5%, 1% |
+
+   Classic gait, 2v2 seed 1, 90 s (26 catches): too far 3 to 0. A person in free play (`--person`, 7 catches): 0 to 0.
+3. Men with a hand over its limit between two pictures, off to on: 34 to 1, 30 to 0, 36 to 0, 32 to 0; classic 21 to 1; a person 5 to 0. **Missed, strictly:** the two left are shots off the catch, 4% and 6% over (5v5 seed 1 at 80.53 s, classic at 46.05 s). The arm is at full reach and the shoulder carries it down as he bends. A hand counts as over only if it is too fast both to his body and to the floor: the dribble hand's own old limit is kept to the floor, so in a turning man it reads up to 1.7 in his body's frame, off and on alike.
+4. `mediator/evidence/m160-catches.jpg`: ten receptions, 5v5 seed 3, off above on, the last four shots off the catch. Looked at: the hands meet the ball at about 0.03 to 0.07 s and bring it in; in the third shot the elbow no longer flips over the ball; the shots end in the same pose. Once the ball is pushed down the dribble arm still reaches out ahead over it, as every dribble does. `npm run sheet`: three of the six sheets looked at, nothing odd. Not watched moving.
+
+**Proposals:** `tools/swing-sheet.js` and `tools/dribble-touch-sheet.js` leave the marker out too, so their pictures of the man on the ball are wrong in the same way. And until the ball arrives he holds his hands at his waist, not out toward it: that may be the rest of CJ's "remain perfectly still while receiving a pass".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

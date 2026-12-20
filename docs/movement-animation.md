@@ -719,6 +719,14 @@ Game animation
 - Kovar L, Schreiner J, Gleicher M (2002). Footskate cleanup for motion capture editing. SCA 2002. [project page](https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup)
 - Epic Games. Pose Warping in Unreal Engine (stride, orientation and slope warping). [docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine)
 
+## Hands when the ball changes hands (M160, `catchArms`)
+
+Which part of `src/skeleton.js` draws a man depends on who has the ball, and each part used to aim his hands anew: they were at the ball's place in one picture, and now and then an arm pointed across the court at
+where a hand had been the last time. Each figure now keeps where its own hands were drawn (`rig.arms`, in the body's frame); when another part takes over, or what he does with the ball changes, each hand goes from there
+at a hand's speed (`dribbleHandSpeed`, `skelCarry`). From the catch until the ball is where he holds or dribbles it, his palms are on the ball (`skelTake`). Drawn only. `node tools/catch-arms.js` counts it (bots, `--person`,
+`--gait classic`, `--frame` for the game's own loop), `node tools/meet-sheet.js OUT --catch 1` draws it. A tool that draws the man on the ball must set the hand marker before each picture, as `frame()` does; `meet-sheet.js` did not until
+M160 and showed straight arms the game never drew.
+
 ## Keyframed moves (src/moves.js) and the dunk
 
 A **move** is a set of named tracks (cubic Hermite keyframes `{t, v, m}`: time, value, slope) plus named marks (events).
