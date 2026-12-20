@@ -71,8 +71,20 @@ from the reference (`ELBOW`), and the way out: no arm joint over 11 body heights
 
 **Its clock is its own (M152)**, so every run gives the same numbers. What is drawn hangs on where the pictures fall between two physics steps, and a page's own
 clock put that anywhere. It starts at `1000:0.5` (the clock's ms, and how far the first picture is into a step); `--start=MS[:PART],...` checks other starts.
-One start is known to fail and is named in every `npm run check` (`--start=2204.2`, 1.75 m, left-hand dribble, sideways, classic gait): the drawn elbow really
-does point out there. `--bad-elbow` proves the check still catches an elbow that is out.
+With `--gait classic` one start is known to fail and is named in every run (`--start=2204.2`, 1.75 m, left-hand dribble, sideways): the drawn elbow really
+does point out there. `--bad-elbow`, `--bad-guide` and `--bad-foot` prove the check still catches an elbow out, a guide hand up and a foot moved.
+
+**It plays the look CJ plays (M156)**, the planted gait and its body (`src/sbody.js`). That body has shorter arms (shoulder to palm 0.37 of his height, the stick figure's 0.44) and
+narrower shoulders and hips, so the recording is put on it by the same steps and corrections: `node tools/mocap/build-shot.js --new-body` writes `tools/mocap/shot-ref-newbody.json`
+(1.75, 1.90, 2.08 m; for the check only). The check compares the drawn body's lengths with the file's and says so when `sbDims` has changed and it must be built again.
+`--gait classic` still plays the classic look against `src/shotref.js`. Two measures are the new body's only: `bend` (the shooting elbow's angle: an arm locked straight
+moves its elbow little) and `FOOT` (a foot that is down after the landing does not slide). The recorded man lands and stands; from the landing on, the legs of one who walks on are the gait's and not compared.
+`--strip=DIR` draws each shot beside the recording and the classic look.
+
+**Known faults of the new body** (`FAULTS` in the tool, by height; printed in every run, failing when they get worse): the shooting arm is locked straight (178 degrees) from just before the release until after the
+landing (by then the recording's elbow is bent to 98 to 104), its shoulder is pulled up to 0.07 of his height out of place and the hand is up to 0.08 too far out; the guide hand is 0.05 too far forward, the feet 0.03 each too wide, the right knee 0.06 out.
+Cause: `shotRig` (`src/shotpose.js`) and the reference it reads put hands and feet where they were on the stick figure's longer arms and wider hips. Tried in a copy of the tool: with the drawn body's lengths all are inside their limits
+except the guide fingertips' last moment (0.084 at 3.85), and the guide fingertips then jump by 7.6 to 8.2 H/s in one frame 0.68 s after the release (limit 7).
 
 What it found, and the fix for each:
 
