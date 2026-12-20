@@ -177,7 +177,8 @@ const SCRIPT = async () => {
     D.sim(200, 0, 0); reachIns(6, 'fouls: sixth foul, the defender fouls out');
     D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); shoot(58); D.sim(200, 0, 0); snapF('fouls: two more free throws');
     D.P.reachInHand = RH;
-    st = stick(Hf.x - pos().x, Hf.z - pos().z); D.sim(150, st[0], st[1], null, { sprint: true }); snapF('fouls: sprint into the set defender (charge)');
+    const DT = D.P.dribbleTouch; D.P.dribbleTouch = 0;   // M153: the charge itself; with it on the ball meets him before the bodies do, and is loose
+    st = stick(Hf.x - pos().x, Hf.z - pos().z); D.sim(150, st[0], st[1], null, { sprint: true }); snapF('fouls: sprint into the set defender (charge)'); D.P.dribbleTouch = DT;
     D.sim(200, 0, 0);
     const SP = D.P.defSpeed, DJ = D.P.defJumps; D.P.defSpeed = 0; D.P.defJumps = 'never';
     place(Hf.x - 5.5, 0.3); D.defBody.setTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.25 }, true); D.defBody.setNextKinematicTranslation({ x: Hf.x - 0.9, y: 1.0, z: 0.25 }); D.sim(30, 0, 0);

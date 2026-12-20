@@ -59,7 +59,7 @@ function setState(st, why) {
   ctl.dead = st === 'held' && ctl.state === 'dribble' && deadDribbleOn(); ctl.caught = st === 'held' && ctl.state !== 'dribble' && catchOn(); ctl.pivot = null; ctl.gather = null;
   if (ctl.caught) log('RULES', 'Ball caught (' + why + '): a live ball. push the stick to dribble, a light touch pivots, or pass or shoot');
   if (ctl.dead) log('RULES', 'Dribble picked up (' + why + '): a dead ball, pass, shoot or pivot');
-  ctl.state = st; ctl.t = 0; ctl.pending = null;
+  ctl.state = st; ctl.t = 0; ctl.pending = null; if (ctl.hit || ctl.saved) { ctl.hit = null; ctl.saved = false; }
   if (typeof ctlShare === 'function') ctlShare(st);   // every other player's view of the ball (src/players.js)
   if (st !== 'free') rulesTouch(st === 'mate' ? 'mate' : 'you');
   ballBody.setGravityScale(st === 'held' || st === 'mate' ? 0 : 1, true);
@@ -121,6 +121,8 @@ function playerHandPos(pp, yaw, bp) {
   // height is a share of the player's own height (P.dribbleRelease), so a tall player's hand travels as far as the body does.
   if (ctl.state === 'dribble') {
     dribbleHandTarget(hp, pp, yaw, bp, stance.hand, ctl.phase);
+    if (ctl.hit && ctl.hit.r && ctl.hit.l) Object.assign(hp, handWorld(stance.hand > 0 ? ctl.hit.r : ctl.hit.l, pp, yaw));   // M153: the hand going for a ball that came off a man
+    else if (ctl.phase === 'hand' && P.dribbleTouch > 0 && (ctl.saved || simTime - ctl.pin < 0.02)) { hp.x = bp.x; hp.z = bp.z; }   // the palm is on the ball he is bringing back, or that a body holds off
     if (ctl.phase === 'hand' && ctl.settle && simTime - ctl.settle.at < P.handContact) {   // just caught after a hand change: the palm is on the ball's upper outer side and comes round to the top as the ball is carried out
       const e = (q => q * q * (3 - 2 * q))(Math.min(1, (simTime - ctl.settle.at) / Math.max(1e-3, P.handContact))), o = PALM_OUT * (1 - e) * stance.hand;
       hp.x += -Math.cos(yaw) * o; hp.z += Math.sin(yaw) * o; hp.y = bp.y + PALM_UP + (P.ballRadius + 0.02 - PALM_UP) * e;
@@ -266,6 +268,7 @@ function stepBallControl(dt) {
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   let inp = handleInput; handleInput = {};
   const p = playerBody.translation();
+  if (ctl.hit && ctl.state === 'dribble' && !ctl.pending) return stepDribbleHit(dt, inp);   // M153: it came off a man and no hand has it (src/dribble.js)
   if (inp.pass && P.passFromShot > 0) shotPassAsk();   // M130
   if (pl.finGather && stepFinishGather(dt)) return;   // the two steps before a dunk or layup (src/finishing.js)
   if (pl.finGather) inp = {};                         // M147: running in to the first of them, the dribble goes on and nothing new starts
@@ -362,7 +365,7 @@ function stepBallControl(dt) {
   if (ctl.phase === 'hand') {
     ballBody.setGravityScale(0, true);
     springTo(hand, 25);
-    const far = Math.hypot(b.x - hand.x, b.y - hand.y, b.z - hand.z);
+    const far = Math.hypot(b.x - hand.x, b.y - hand.y, b.z - hand.z); if (ctl.saved && far < 0.1) ctl.saved = false;
     if (ctl.move && ctl.move.phase === 'wait') moveCaught();
     if (ctl.t >= moveHold() && (far < 0.25 || ctl.t > 0.6)) { ballBody.setGravityScale(1, true); dribblePush(); }
     return;
@@ -398,11 +401,11 @@ function stepBallControl(dt) {
   if (ctl.phase === 'flight' && ctl.t > 2.5) { nearMiss('no catch for 2.5 s, hand recovered it'); ctl.phase = 'hand'; ctl.t = 0; moveCaught(); }
 }
 
-// FORCED PICK-UP: a bounce that lands right at the defender's feet has no room to come back up to the hand, so the
+// FORCED PICK-UP (only with P.dribbleTouch 0; M153 took it out: nearness ends nothing): a bounce that lands right at the defender's feet has no room to come back up to the hand, so the
 // handler has to pick it up (and the dribble is dead). Physical, not a roll: the bounce spot against the defender's
 // body, and the body shield (protect, L2, or the off arm) keeps the ball on the far side where it can't happen.
 function forcedPickup(b) {
-  if (!deadDribbleOn() || P.pickupCrowd < 0 || !def.on || !def.grounded) return false;
+  if (P.dribbleTouch > 0 || !deadDribbleOn() || P.pickupCrowd < 0 || !def.on || !def.grounded) return false;
   const t = defBody.translation(), d = Math.hypot(b.x - t.x, b.z - t.z), lim = PR + P.ballRadius + P.pickupCrowd;
   if (d > lim || pokeGuard(t.x, t.z, b).shielded) return false;
   setState('held', 'forced pick-up: the bounce landed ' + d.toFixed(2) + ' m from the defender (crowd ' + lim.toFixed(2) + ' m)');

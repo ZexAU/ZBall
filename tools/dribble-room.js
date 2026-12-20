@@ -4,6 +4,7 @@
 //
 // One bot game a seed. A dribble is counted from its start (the ball goes from held to dribbled) to its end; "dead within 1 s" is picked up under 1 s after the start. "forced" is the
 // game's own forced pick-up (forcedPickup, src/handling.js), "first bounce" that it was the first one. Beyond 12 m: from the rim he attacks, where the dribble died.
+// With dribbleTouch 1 (M153) there is no forced pick-up: "forced" is 0, and how a dribble ends is counted by tools/dribble-touch.js.
 // A live hold: the time from a catch till he dribbles, passes, shoots or loses it.
 'use strict';
 const { createContext } = require('../sim/context'), TS = require('./test-settings');

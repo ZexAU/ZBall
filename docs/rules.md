@@ -116,7 +116,7 @@ src/player.js, src/rules.js).
   standing where they are (they take only a ball that comes to them, src/intercept.js `icBodies`), so it no longer lets a ball lie
   because one of them "gets there first"
 - **Dead dribble** `deadDribble` (on). A dribble that is picked up is dead: a jump while dribbling (gathered to
-  the chest, a jump stop), a gather for a layup or dunk, or a forced pick-up (below). The ball can't be dribbled
+  the chest, a jump stop), a gather for a layup or dunk, or, with `dribbleTouch` 0, a forced pick-up (below). The ball can't be dribbled
   again, so a double dribble is never possible: moving the stick no longer starts a dribble. The handler passes,
   shoots or pivots. The scoreboard shows `dead ball`. A catch, a rebound or a restart is a live ball again (see the next item).
 - **Catching the ball** `catchPivot` (on, needs `deadDribble`). A pass caught, a rebound or a ball given at a restart is a
@@ -158,7 +158,15 @@ src/player.js, src/rules.js).
   stride. Jumping lifts it: jumping while holding the ball (not dribbling) and coming down still holding it is a
   travelling violation, so a jump off the pivot foot has to end in a shot or a pass. A jump from a dribble that lands
   holding the ball is a legal jump stop (the ball is dead after it, either foot can be the pivot).
-- **Forced pick-up** `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
+- **A dribble ends on a touch or by choice** `dribbleTouch` (1, M153; `dribbleMeets`, `dribbleSave`, `stepDribbleHit` in `src/dribble.js`). A
+  man close to the bounce ends nothing. A dribbled ball that meets a defender's body (the game's collision body, `PR` round and as tall as
+  he is, down to the floor) bounces off it as a loose ball does (`bumpBounce`), and nothing steers it from then on. As long as a hand of the
+  dribbler's can still be at it before its second bounce (his run as it is, leaning toward the ball as hard as legs can brake or turn,
+  `realDecel`; the hand at `dunkHandSpeed` for a 1.9 m body; inside the arm's length, not behind him, not through a man) it is still
+  his dribble, and goes on when a hand has it: a defender's touch does not make it dead. A shot or pass pressed meanwhile waits for the catch
+  (`inputBuffer`). If no hand can get there it is loose (`knockLoose`), last touched by that defender. In his hand the ball is held off a body, not
+  knocked out by it. Bots go for it once they have reacted. `node tools/dribble-touch.js` stages it, `--games` counts it, `tools/dribble-touch-sheet.js` draws it.
+- **Forced pick-up** (only with `dribbleTouch` 0) `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
   radius plus this (its low hands) has no room to come back up, so the handler picks it up and the dribble is dead.
   The body shield counts: with the handler's body between the defender and the ball (protect, L2, or the off arm)
   it can't happen. Keep the ball on the far side or away from the defender's feet. A defender's poke can still come

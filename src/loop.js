@@ -16,6 +16,7 @@ function stepPhysics(dt) {
   world.step();
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag) ballPlayerContact(); // the hand owns the ball while handling it
+  dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)
   defBallContact();
   mateBallContact();
   helpBallContact();

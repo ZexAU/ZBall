@@ -485,9 +485,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M153: A dribble ends only when somebody touches the ball, or he chooses to pick it up
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: -
 Owner: agent
-Result: -
+Result: done | Standing near no longer ends a dribble: the ball bounces off a defender, and you keep it if your hand can get there; but bots lose about as many dribbles as before, now off a body, and more of those go to the other team.
 Area: src/handling.js, src/dribble.js, src/defender.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, docs/design-principles.md, tools/dribble-room.js, tools/stall-find.js (`NIGHT_OFF`)
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -510,7 +510,27 @@ Pass lines, after the push (Mediator):
 5. Ten games each of 5v5 and 2v2 and six of 1v1, off and on: how dribbles end (touched, poked, chosen), steals, balls out, points a possession, 5-second calls. Counts are for knowing what changed; none is a target. One that moves by over a quarter gets its reason.
 Reading rule: lines 1 to 3 exact; line 5 the spread of the same seeds. Stop condition: a man can now dribble through or round a guard who stands well, as if he were not there: stop, show it, and say what the guard is missing.
 Expected in CJ's game: bots, and you, keep the dribble far more often with a man close, and a ball that hits a man bounces off him. A man close for a quarter of a second can still poke it away without a real touch: that is M155.
-Results (Agent): -
+Results (Agent): built 20 Dec, about 45 minutes over its size (games and stills).
+- **What it does** (`src/dribble.js`: `dribbleMeets`, `dribbleSave`, `stepDribbleHit`). `forcedPickup` never fires with the switch on. A dribbled ball meets every defender's collision body (`PR`, as tall as he is, straight down to the floor) and bounces off with `bumpBounce`, as a loose ball does. After that `airSteer`, the near-miss recovery and the 2.5 s rescue are off. Each step asks: can a hand be at the ball before its second bounce? His run goes on, leans toward the ball by what legs can brake or turn (`realDecel`), stops at a man; the hand starts where it is and goes at `dunkHandSpeed`; inside the arm, not behind him, not through a man. Yes: he dribbles on from there (a live dribble). No: `knockLoose`, last touched by that man. No new distance, timer or chance.
+- **Pass line 1.** `dribbleTouch=0`: `node tools/regression.js --node --set dribbleTouch=0` "same as baseline" against main's baseline before it was re-recorded (headless only, the browser run takes no `--set`). Baseline then re-recorded with it on; browser and headless agree. `npm run check`: its 22 other steps run one by one, all exit 0; the menu check and the regression again at the end.
+- **Pass line 2.** `node tools/dribble-touch.js` (exit 0), 20 starts each: a man stands 0.5 m from the bounce: 20 of 20 dribble on untouched. He steps in and only brushes it (1.5 m/s, to 0.38 m): touched 20, kept 20. He steps in where it comes down (2 m/s): touched 20, kept 13, loose 7. He runs through it (6 m/s): loose 20. After a touch, staged: sideways speed changes by at most 0.015 m/s in a step (nothing pulls), the ball never moves more than 0.2 mm beyond its own speed, never inside him. Nobody near, 60 s, 80 moves: never lost. Straight at a guard (his poke off), stick held, 10 starts: over within 1 s in 5 with it on, 4 with it off; in the others he pushes and slides round him after 2 to 2.6 s, on and off alike. So the stop condition is not met by this change, but that slide is there today.
+- **Pass line 3.** Two games each, seeds 1-2 (`--games --size 5|2`):
+
+| a pair of games | by nearness | chosen | lost off a body | kept after a touch | timed poke | steals | points a possession |
+|---|---|---|---|---|---|---|---|
+| 5v5 on | 0 | 328 | 102 | 26 | 43 | 103 | 0.71 |
+| 5v5 off | 65 | 354 | - | - | 60 | 41 | 0.90 |
+| 2v2 on | 0 | 251 | 66 | 29 | 47 | 56 | 0.97 |
+| 2v2 off | 38 | 259 | - | - | 57 | 34 | 1.10 |
+
+- **Pass line 4.** Five strips looked at (`node tools/dribble-touch-sheet.js OUT --size 2 --secs 260`; a first set of five from 5v5 too). The ball leaves his shin, thigh or hip the way it came at him, and the hand goes after it. What looks less good: the body is a 0.3 m round post, so the ball sometimes turns a hand's width before the leg you see.
+- **NOT what "Expected in CJ's game" says, for bots.** Dribbles they did not choose to end: 145 against 125 in the 5v5 pair, 113 against 95 in 2v2. Before, the ball went straight through bodies (the ball was inside a man in 3,935 steps of the 5v5 pair), so nothing taught them to keep it away from one; and a pick-up left him the ball, a touch does not. I tuned nothing to hide it. Two reasons I can show:
+  1. `knockLoose` keeps the dribbler off his own ball for 0.9 s (`pickupCooldown` x 1.5). Of the balls lost off a body in 5v5 75 went to the other team, 19 to a team-mate, 8 back to him. An experiment, not built (`--cool 0`, no wait; run on the build just before the last fix to the dribbler's own body): 63 back to him, 26 to the other team, steals 71, 0.89 points a possession; 2v2 50 and 9, 35, 1.14. The Spec says `knockLoose`, so the wait is in. **Proposal:** decide whether a ball that came off a body should have that wait; it is a timer, not a fact.
+  2. Bots ask whether the ball would meet a man only when they start a dribble. Of 350 starts after that look 28 still met him on the first bounce; the rest of the touches come later, at a run, with the ball on his side. **Proposal:** the same question during the dribble (which hand, body between).
+- **Added to what the Spec names:** a bot whose ball came off a man goes where his hand gets to it, after his own reaction (`toHit`, src/bot.js); without it his body runs on as if nothing happened. A shot or pass pressed while no hand has the ball waits for the catch (`inputBuffer`). All defenders count, not only the bound one.
+- **Left as it is:** a team-mate's body still lets the dribble through (the Spec speaks of the man guarding; tried, 5v5 men run into each other a lot); a held ball, and one gathered for a shot or pass, still goes through bodies. Where a defender is himself shoved by another body in one step, the ball is shoved with him (up to 13 cm in a step, a few times a game).
+- **Fewer charges:** a sprint into a set man now loses the ball before the bodies meet. The regression's charge scene therefore runs with the switch off, so the charge call stays covered.
+- **Files:** src/dribble.js, handling.js, loop.js, bot.js, tuning.js, panel.js, bugroots.js (generated); tools/dribble-touch.js and dribble-touch-sheet.js (new), dribble-room.js, regression.js, baseline.txt, stall-find.js (`NIGHT_OFF`); docs/rules.md, design-principles.md, bot-iq.md, STATE.md, CLAUDE.md. Outside the Area: loop.js (one call), the regression and the docs named last. Not run: online play (`check:snapshot` passes), 1v1 games, line 5.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
