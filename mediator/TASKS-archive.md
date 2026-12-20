@@ -10366,7 +10366,7 @@ Verdict (Mediator): **Done**, 20 Dec 00:43. Run again by me on main at badbc04:
 - Line 4, three games a side and not 20 (tonight's games hold the rest), on against off: 5v5 137 points in 170 possessions against 144 in 164, turnovers 40% and 37%; 2v2 311 in 234 against 249 in 238, turnovers 24% and 25%. Nothing got worse by more than games differ; no gain claimed.
 - **Still missing from CJ's words:** out of a dunk he passes 3 times of 12 and is blocked in most of the rest (8 of 9): his read of a hand at a dunk is blind (the Agent's follow-up, also M128's choice). On the waiting list.
 Outside review (after two misses): -
-CJ's game: -
+CJ's game: 21 Dec 04:29: "just saw a bot jump into a 13% shot then pass out of it. my goodness we're making progress"
 
 ## M144: Each bot plays the build you gave it, and starting a game never changes your saved player
 Status: Done        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 40 minutes        For: -
