@@ -626,11 +626,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M149: The ball comes up the floor: more room is worth something only where somebody could take it away
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: -
 Owner: agent
 Result: -
 Area: src/bot.js, src/five.js
-CJ: start | new chat | 5v5 bots bring the ball up instead of passing it round their own half with nobody near.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: the Results of M105, read off the night of 19 Dec (its one follow-up, rule 16).
 Why: CJ, 18 Dec 23:02: "then we'll use that to determine what needs to be fixed (ie, dominant strategies appear that reveal bugs)". The night showed one. Bots going by their favourites, 5v5, night of 18 Dec and night of 19 Dec: passes a possession 2.9 and **6.9**, of them in their own half 1.2 and **4.7**; of the possessions that start in their own half, 11% and **58%** have four or more passes there; over half way after 3.8 and **7.8 s** (middle case). 42% of those passes leave with no opponent within 4 m (4% before). See it: 5v5 seed 1, 8 to 12 s: seven passes in a row in red's own half, the nearest man 4 to 16 m away.
