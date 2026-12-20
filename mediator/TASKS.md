@@ -387,7 +387,7 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
-Taken over: 20 Dec 2026, 11:50
+Taken over: 20 Dec 2026, 16:03
 Handed over: 20 Dec 2026, 15:43
 
 `docs/STATE.md` "Now" is out of date (the Agents'): believe the Status lines here and the archive.
@@ -438,9 +438,6 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
-
-### New Mediator
-CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
