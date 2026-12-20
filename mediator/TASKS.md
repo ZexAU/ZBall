@@ -592,9 +592,9 @@ Results (Agent): -
 Verdict (Mediator): -
 
 ## M168: The last arm that points across the court at a catch
-Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 30 minutes (20 building, 10 running)        For: looks only, so no check task; may run beside M159
+Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 30 minutes (20 building, 10 running)        For: looks only, so no check task; may run beside M159
 Owner: agent
-Result: -
+Result: done | No hand is sent across the court at a catch any more, in 12 games; the arm came from an old crossover that was cut short, and it stuck out in dunks and layups too.
 Area: src/skeleton.js, tools/catch-arms.js, tools/swing-sheet.js, tools/dribble-touch-sheet.js
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -613,7 +613,19 @@ Pass lines:
 3. The four moments as strips, before and after, looked at.
 Reading rule: lines 1 and 2 exact. Stop condition: it comes from another part of the game than the drawing: say which, and stop.
 Expected in CJ's game: the odd stiff arm after a catch is gone.
-Results (Agent): -
+Results (Agent):
+**Where the place comes from (all four the same):** `ctl.recv`, the place on the floor where the other hand waits during a crossover (`recvHand`, src/handling.js). `playerHandPos` clears it only when it gets to that line in a dribble or with the ball gone; a hand change cut short (he picks up, passes, shoots or loses it in the middle) leaves it. Every man keeps his own, so the next time he had the ball, up to minutes later, `drawSkeletons` sent that arm to the old crossover. It is drawing only, so no stop. With it set M160's "palms on the ball" (`skelTake`) was skipped too.
+**It was more than catches.** Over 4 minutes each of 5v5 seed 21, 2v2 seeds 22 and 24, the old place was used in 18, 10 and 16 stretches, also all through holds, layups and dunks (149, 33 and 62 pictures in dunks), nearly always beyond his arm's length. While a hand change was really on, it was never too far (3172 pictures). Now it is forgotten in the first picture without a hand change.
+**A second, smaller cause.** With that mended one catch was left, 2v2 seed 26 at 13.82 s, 0.24 m too far for one picture: a rebound at 2.9 m and a pass at once. `skelHandSwap` eased the hand from where it had been WANTED (the ball high over him, which it never reached), not from where it was drawn. It now starts from the drawn hand, which M160 already keeps. Tried first and thrown away: keeping the wanted place in his body's frame (0.27 m, no better).
+**Commit to look at:** a736a95. **Files:** src/skeleton.js, tools/swing-sheet.js, tools/dribble-touch-sheet.js; outside the Area only docs/movement-animation.md, docs/STATE.md, mediator/evidence/m168-arms.jpg. No limit on a hand or an elbow.
+
+1. `node tools/regression.js --set catchArms=0` and `node tools/regression.js` (on): same as baseline, browser and headless, both times; not re-recorded. `npm run check` exit 0.
+2. `node tools/catch-arms.js --secs 240 --seeds 21,22,23,24,25,26`, both sizes, 1104 times a man got the ball: more than 10 cm too far: **0**. Under 10 cm: two men, one picture each, 9 cm (2v2 seed 24, 129.82 s) and 8 cm (5v5 seed 25, 90.42 s); the tool counts from 2 cm, so it still exits 1. Free arm straight 1 to 4% of the pictures (M160 on your seeds: 2 to 5%). Play with the first mend alone and with both: the same sum in all 12 games.
+   Hand speed (M160's line 3, not asked here): men over the limit 0 to 3 a game, the worst 1.22 (5v5 seed 25), the same there before the second mend.
+3. `mediator/evidence/m168-arms.jpg`, before above after, a picture every 1/30 s: the four in your order, then the rebound. Looked at: the arm that went out stiff now goes to the ball or stays bent at his side; the shot off the catch has its guide hand up beside the ball. In 2v2 seed 22 the free elbow is still held out wide for about 0.1 s, bent. Stills, not watched moving. `npm run sheet`: two of six looked at, nothing odd.
+4. Spec (2): both tools set the marker as `meet-sheet.js` does, and the dunk arm as `frame()` does. `dribble-touch-sheet.js` run, strips looked at. `swing-sheet.js` run with `--shots home1@10,away1@20`, looked at.
+
+**Found, not mended (proposal):** `tools/swing-sheet.js` without `--shots` stops with an error ("reading 'h'"), before this task too: it finds no man for its own two examples in today's game.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
