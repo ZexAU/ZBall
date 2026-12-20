@@ -574,9 +574,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M148: Play games has a calm setting
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 30 minutes        For: -
 Owner: agent
-Result: -
+Result: done | Play games has Calm (8 games at once on your PC, chosen at first) and Full, it remembers your choice, and the row shows games an hour; not yet tried on Windows.
 Area: launcher/runs.js, launcher/index.html, launcher/runs-test.js, tools/stall-hunt.cmd, tools/stall-find.js
 CJ: -
 Roadmap: none; CJ's own PC.
@@ -592,7 +592,18 @@ Pass lines: 1. `launcher/runs-test.js` passes, with a case for each choice: the 
 Order (rule 18): all before the push.
 Reading rule: exact. Stop condition: none. Tonight's run at 8 gives games an hour; it was about 390 over the night (3,047 games in 7 h 50; 250 in the first minutes). **Looked at, 04:03:** two at once ran at 44 an hour each tonight against 63 on 18 Dec, so a game costs about 40% more now (M137's finer rows and the bots' newer thinking, not told apart); so 8 at once gives a little over half of 740. Calm stays 8: 80 degrees, about 50 W less (CJ).
 Expected in CJ's game: nothing in the game; a cooler night.
-Results (Agent): -
+Results (Agent): 20 Dec, commit 4ef06af. About 75 minutes, not 30: the launcher's test takes 11 minutes on two cores and was run five times.
+- **Files.** `launcher/runs.js` (`procsFor`, `setPace`, `rateText`), `launcher/index.html`, `launcher/runs-test.js`, `tools/stall-hunt.cmd`, `tools/stall-find.js`; outside the Area: `launcher/server.js` (two lines: the page's choice passed on, and the action `run-pace` that keeps it), `docs/launcher.md`, `docs/STATE.md` (own bullet), `docs/handoff-assets/launcher/m148-row.png`. Nothing in `src/`.
+- **Line 1.** `node launcher/runs-test.js`: ALL OK, 46 lines, on the code merged with M149. The PC is said to have 6 threads there: Calm 2 game processes counted, 0 left after Stop; Full 5 counted, 0 left after Stop (the two check games at a run's start are not counted). On 24 threads the command says `--procs 8` and `--procs 23`.
+- **Line 2.** Full chosen, launcher closed and opened: still Full. It is kept the moment it is chosen (`pace` in `stall-runs/launcher.json`).
+- **Line 3.** `docs/handoff-assets/launcher/m148-row.png`: above, before a start (Full chosen); below, running ("55 min left · 2 at once · 79 games an hour · 4 games, 0 frozen, 0 errors").
+- **Games an hour** runs from the end of the two check games to the last game that ended, and shows only after two rounds of games (so not read too early again); till then "games an hour: too early to say". Against the times in the game files: 76 said, 75.6 there. My first version never showed it at all (it did not see the check games end); the test caught it.
+- **(c), (d)** The `.cmd`: a third of `%NUMBER_OF_PROCESSORS%`, at least 1; the date is read before the games, for the summary. `stall-hunt.js` still names its own folder, a moment later: the two can differ only if midnight UTC falls in that moment.
+- **Spaces at the end of a rem line in the `.cmd`, on purpose:** it updates itself while Windows is reading it, and Windows goes on at the same byte. They keep the games line ending at the same byte as in the old file, so a night begun from the old file does not play twice. That one night's summary may not be made at the end (`stall-hunt-summary.cmd` makes it). The next change to that file has the same trap.
+- **(e)** `NIGHT_OFF` is empty; `finStride` is at its default (1) in the night's games.
+- **The test itself** was out of date on main: it looked for "waiting for the dunk blocks" (the text has changed since), and the learning night needs PyTorch since `court-night.cmd` came in; it now reads the text from `runs.json` and has a stand-in, as the graphics card test had.
+- **Not done, not checked:** nothing was run on Windows, neither the window nor the `.cmd`; no temperature. `npm run check` and the regression were not run (no game code changed). One of the five test runs stopped at once, the page not showing its rows within 30 s, seconds after I had killed the run before it; it did not come back in two more runs, cause not found.
+- **What CJ should see:** beside the hours a second choice, Calm or Full, and under it "Calm: 8 at once · Full: 23 at once".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
