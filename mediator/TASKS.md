@@ -561,11 +561,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M152: The elbow check gives the same answer every time
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 25 minutes (15 building, 10 running)        For: -
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 25 minutes (15 building, 10 running)        For: -
 Owner: agent
 Result: -
 Area: tools/mocap/shot-live.js
-CJ: start | new chat | Mends the automatic check that fails at random and costs other tasks time; nothing in the game changes.
+CJ: -
 Roadmap: none, because it only keeps the other tasks from losing time; CJ's yes: "sounds good", 20 Dec 16:48.
 Born from: the Results of M110 (its one follow-up), seen again in M129, M142, M144 and others; CJ's yes: "sounds good", 20 Dec 16:48.
 Why: CJ, 20 Dec 16:48, asked "Can I write a small task to fix that check? It changes nothing in the game": "sounds good". `npm run check` stops at random at `tools/mocap/shot-live.js`, "1.75 m L-dribble side ELBOW"; at least six tasks have lost time to it.
