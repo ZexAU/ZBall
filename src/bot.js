@@ -306,7 +306,7 @@ class Bot {
       if (rules.on && this.choice && /^(attack|drive|reset)$/.test(this.choice.k) && V.speed > 1 && this.runsOut(V, 0)) { this.eyes = null; return BOT_NEUTRAL; }
       G.gone = true;
     }
-    const out = this.act(V);
+    const out = this.roomy(V, this.act(V));
     if (this.eyes) { this.eyes = null; if (out.rs && out.rs.m && now - NEWS.t < 1.5 / P.hz) return { ...out, atOnce: true }; }   // M145: the stick was up before the ball came, as a person's who shoots off the catch: no wait for a flick
     return out;
   }
@@ -341,6 +341,7 @@ class Bot {
       if (this.runsOut(V, G.ready - now)) G.brake = true;
     }
     if (G.brake) return hold;
+    if (!this.roomToCarry(V)) { G.brake = true; return hold; }   // M102
     // the speed he had, no more: R2 with the stick tilted as far as that takes (a jog's stick is a slide or a backpedal with a man near: it would slow him)
     return { ...BOT_NEUTRAL, ...botStick(G.vx, G.vz, Math.max(P.sprintMinStick, Math.min(1, G.v / (P.sprintSpeed * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult))))), sprint: true };
   }
@@ -724,13 +725,20 @@ class Bot {
       if ((P.mateOn && left > 2) || !cleared) opts.push({ k: 'hold', s: 0.6 * w.patience, f: { dead: 1, left, ...(cleared ? {} : { clear: 1 }) } });
       for (const o of opts) o.rule = true;
     }
+    // M102: a live ball and no way to start a dribble that lives: it is worth what he would have once it died (a pass, a shot, the ball held), and he may as well hold it now, live
+    else if (this.startsDribble() && !this.finishNow(V) && !this.roomAny(V)) {
+      const left = P.closeGuard > 0 ? P.closeGuard - rules.closeT : 9;
+      if (left > 2) opts.push({ k: 'hold', s: 0.6 * w.patience, f: { live: 1, left } });
+      const dead = Math.max(-1, ...opts.filter(o => /^(pass|shoot|hold)$/.test(o.k)).map(o => o.s));
+      if (left > 2) for (const o of opts) if (/^(drive|attack|reset)$/.test(o.k)) { o.f.noRoom = o.s; o.s = Math.min(o.s, dead - 0.01); }
+    }
     // IQ: decision noise on every judgement call (none at full poise)
     for (const o of opts) if (!o.rule) { const n = iq.noise(); if (n) { o.s += n; o.f.noise = n; } }
     opts.sort((a, b) => b.s - a.s);
     this.opts = opts;
     let best = opts[0];
     const cur = this.choice && opts.find(o => o.k === this.choice.k);
-    if (cur && cur !== best && cur.s + K.hysteresis >= best.s && cur.k !== 'shoot') best = cur;
+    if (cur && cur !== best && cur.s + K.hysteresis >= best.s && cur.k !== 'shoot' && cur.f.noRoom === undefined) best = cur;
     // M100: a choice he drew is carried through until it is done (the shot starts, the pass is thrown, the spot is reached, the drive is stopped, the ball held P.exploreHold s) or is no longer on offer
     const ex = this.choice && this.choice.ex, on = ex && cur && !(ex.k === 'hold' && simTime - ex.t > P.exploreHold) && !(ex.k === 'drive' && simTime - ex.t > K.driveCommitTime && V.closing < 0.5);
     if (on) { cur.ex = ex; best = cur; this.pend = null; } else if (ex) this.exNew = true;
@@ -896,12 +904,97 @@ class Bot {
     }
     return out.sort((a, b) => b.s - a.s);
   }
+  // M102 (P.dribbleRoom): HE LOOKS WHETHER THE FIRST BOUNCE HAS ROOM BEFORE HE STARTS A DRIBBLE. A bounce that lands at the feet of the man guarding him is picked up and the dribble
+  // is dead (forcedPickup, src/handling.js). So he runs his own start ahead to that bounce (bounceDies) and asks the game's own rule there, with the guard where he takes him to be by then.
+  // Can a push of the stick start a dribble now?
+  startsDribble() { return P.dribbleRoom > 0 && caughtBall() && deadDribbleOn() && P.pickupCrowd >= 0 && def.on && !ctl.pending && pl.grounded && !rules.inbound; }
+  finishNow(V) { return P.finishOn && V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3; }   // he goes up from the catch: no dribble in it
+  // Would the first bounce of a dribble started along (wx, wz) (a direction on the floor, sprint and L2 as the stick would have them, k how far it is pushed) die? Three bodies run ahead together:
+  // his own as it can move (src/player.js, src/movereal.js), the ball from his hands to the floor (springTo, dribblePush and its steer), and the guard, seen as late as he sees anything, going
+  // to where a guard goes: between him and the rim, P.defGuard off.
+  bounceDies(V, wx, wz, k, sprint, protect) {
+    const lag = this.react + this.iq.readLag(), F = NEWS.floor; let f = F[0]; for (const o of F) if (o.t <= simTime - lag) f = o;
+    const s0 = f && f.m.find(o => o.id === CTX.dfn.id); if (!s0) return false;
+    const dt = 1 / 60, g = { x: s0.x, z: s0.z, vx: s0.vx, vz: s0.vz }, gTop = ownTop(CTX.dfn), H = V.H, me = { x: V.p.x, z: V.p.z, vx: pl.vx, vz: pl.vz, yaw: pl.yaw };
+    const real = moveReal(), D = P.realDecel * (1 + realQ(realRateYou())), guard = (x, z, go) => {   // one step of his, to his place or (go) the ball; he changes his way no faster than a body brakes (P.realDecel): measured against his real place at the bounce, that took him nearest
+      const hx = H.x - x, hz = H.z - z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), dx = (go ? go.x : x + hx / hd * gd) - g.x, dz = (go ? go.z : z + hz / hd * gd) - g.z, d = Math.hypot(dx, dz) || 1e-6, v = Math.min(gTop, Math.sqrt(2 * P.realDecel * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz, u = Math.min(1, P.realDecel * dt / (Math.hypot(ax, az) || 1e-6));
+      g.vx += ax * u; g.vz += az * u; g.x += g.vx * dt; g.z += g.vz * dt;
+      const ox = g.x - x, oz = g.z - z, o = Math.hypot(ox, oz) || 1e-6; if (o < DEF_GAP) { g.x = x + ox / o * DEF_GAP; g.z = z + oz / o * DEF_GAP; const into = g.vx * ox / o + g.vz * oz / o; if (into < 0) { g.vx -= into * ox / o; g.vz -= into * oz / o; } }   // a body stops him
+    };
+    for (let t = simTime - f.t; t > 1e-6; t -= dt) guard(me.x - me.vx * t, me.z - me.vz * t);   // from when he saw him till now
+    const near = Math.hypot(g.x - me.x, g.z - me.z) <= P.stanceRange, mode = protect ? 'protect' : sprint && k >= P.sprintMinStick ? 'sprint' : P.stanceOn && near ? 'square' : 'jog', S = STANCES[mode], A = ANCHORS[S.dribble](), sc = plScale();
+    const top = S.top() * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * k, mine = real && !protect, q = realQ(realRateYou()), G = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
+    const hand = () => { const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw); return { x: me.x + (-fz * A.side + fx * A.fwd) * sc, y: V.p.y - PLFEET + A.up * sc, z: me.z + (fx * A.side + fz * A.fwd) * sc }; };
+    const b0 = ballBody.translation(), b = { x: b0.x, y: b0.y, z: b0.z }; let cut = null, v = null;
+    // pokeGuard's shield, with the bodies where they will be; and a guard steps in at a slow dribble that is out on his side (reachIn)
+    const shielded = () => { const ax = b.x - g.x, az = b.z - g.z, u = Math.max(0, Math.min(1, ((me.x - g.x) * ax + (me.z - g.z) * az) / (ax * ax + az * az || 1e-9))); return (protect || P.offArmShield >= 0) && Math.hypot(g.x + ax * u - me.x, g.z + az * u - me.z) < PR + (protect ? P.protectShield : P.offArmShield); };
+    const steps = () => P.botSteal > 0 && Math.hypot(me.vx, me.vz) <= P.botStealMaxSpeed && (g.x - me.x) * (H.x - me.x) + (g.z - me.z) * (H.z - me.z) > 0 && Math.hypot(b.x - g.x, b.z - g.z) <= P.botStealRange && !shielded();
+    for (let t = 0; t < 0.6; t += dt) {
+      // his body: a sharp turn at speed is braking steps and a plant foot, else braking and curves are limited
+      const sp = Math.hypot(me.vx, me.vz), ang = sp > 0.3 ? realAng(wx, wz, me.vx, me.vz) : 0; if (!cut && mine && sp > P.realPlantSpeed && top > 0.5 && ang > P.realCutMin) cut = { ...realPlantFor(ang, q), t: 0 };
+      if (cut && !cut.in && sp > cut.entry) { const m = Math.max(cut.entry, sp - D * dt) / sp; me.vx *= m; me.vz *= m; }
+      else if (cut && cut.t < cut.dur) { if (!cut.in) { cut.in = { x: me.vx, z: me.vz }; cut.v = sp * cut.keep; } cut.t += dt; const u = Math.min(1, cut.t / cut.dur), m = u * u * (3 - 2 * u); me.vx = cut.in.x + (wx * cut.v - cut.in.x) * m; me.vz = cut.in.z + (wz * cut.v - cut.in.z) * m; }
+      else {
+        const m = mode === 'square' || mode === 'jog' ? dirMult(Math.atan2(wx, wz) - me.yaw, P.moveSide, P.moveBack) : 1, dx = wx * top * m - me.vx, dz = wz * top * m - me.vz;
+        const a = Math.min(1, S.rate(me.vx * wx + me.vz * wz < 0, sp) * dt / (Math.hypot(dx, dz) || 1)); let ax = dx * a, az = dz * a;
+        if (mine && sp > 0.3) { const ux = me.vx / sp, uz = me.vz / sp, par = Math.max(-D * dt, ax * ux + az * uz), c = Math.max(-P.realGrip * dt, Math.min(P.realGrip * dt, az * ux - ax * uz)); ax = ux * par - uz * c; az = uz * par + ux * c; }
+        me.vx += ax; me.vz += az;
+      }
+      me.x += me.vx * dt; me.z += me.vz * dt; guard(me.x, me.z, steps() ? b : null);
+      if (mode === 'square') me.yaw = hipTurn(me.yaw, Math.atan2(H.x - me.x, H.z - me.z), sp, dt);
+      else {
+        let to = Math.hypot(me.vx, me.vz) > 0.25 ? Math.atan2(me.vx, me.vz) : me.yaw;
+        if (protect) { const ux = g.x - me.x, uz = g.z - me.z, a = Math.atan2(ux, uz), o = P.protectAngle * Math.PI / 180, side = y => (-Math.cos(y) * ux + Math.sin(y) * uz) * stance.hand; to = side(a + o) < side(a - o) ? a + o : a - o; }   // stepStance's own choice: the ball hand away from him
+        const d = to - me.yaw; me.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-S.turn() * dt));
+      }
+      // the ball: carried to the dribble hand, pushed so that it comes back up to it, bent toward it on the way down
+      const h = hand(), rise = Math.max(0.05, h.y - r);
+      if (!v) {
+        const cx = (h.x - b.x) * 25, cy = (h.y - b.y) * 25, cz = (h.z - b.z) * 25, c = Math.min(1, 10 / (Math.hypot(cx, cy, cz) || 1)); b.x += (me.vx + cx * c) * dt; b.y += cy * c * dt; b.z += (me.vz + cz * c) * dt;
+        if (t + dt < P.handContact || Math.hypot(h.x - b.x, h.y - b.y, h.z - b.z) >= 0.25) continue;
+        const up = Math.sqrt(2 * G * rise) * P.dribbleReturn, hit = up / e, vd = Math.sqrt(Math.max(0, hit * hit - 2 * G * Math.max(0.01, b.y - r))), T = Math.max(0.1, (hit - vd) / G + (up - Math.sqrt(Math.max(0, up * up - 2 * G * rise))) / G);
+        v = { x: me.vx + (h.x - b.x) / T * P.dribbleSteer, y: -vd, z: me.vz + (h.z - b.z) / T * P.dribbleSteer }; continue;
+      }
+      const hit = Math.sqrt(v.y * v.y + 2 * G * Math.max(0, b.y - r)), up = e * hit, T = Math.max(0.08, (hit + v.y) / G + (up - Math.sqrt(Math.max(0, up * up - 2 * G * rise))) / G), m = 1 - Math.exp(-P.airSteer * dt);
+      v.x += ((h.x + me.vx * T - b.x) / T - v.x) * m; v.z += ((h.z + me.vz * T - b.z) / T - v.z) * m; v.y -= G * dt; b.x += v.x * dt; b.y += v.y * dt; b.z += v.z * dt;
+      if (b.y <= r) break;
+    }
+    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1; this.bounceAt = { b, t: g, p: me, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) };   // out: he could not stop inside the lines after it
+    return Math.hypot(b.x - g.x, b.z - g.z) <= PR + r + P.pickupCrowd && !shielded();
+  }
+  // The ways he could start, nearest to (wx, wz) first: that way as he means to, then with the body between (L2), then round to the sides and away.
+  starts(V, wx, wz, sprint, protect) {
+    const k = Math.hypot(wx, wz) || 1, a0 = Math.atan2(wx, wz), out = [];
+    for (const a of [0, 1, -1, 2, -2, 3, -3, 4]) for (const L2 of protect ? [true] : [false, true]) {
+      const x = Math.sin(a0 + a * Math.PI / 4), z = Math.cos(a0 + a * Math.PI / 4); out.push({ x, z, k: a ? 1 : k, sprint: sprint && !L2, protect: L2, same: !a && L2 === !!protect });
+    }
+    return out;
+  }
+  // Has this start room? Another way than he meant also has to let him stop inside the lines.
+  room(V, o) { if (this.bounceDies(V, o.x, o.z, o.k, o.sprint, o.protect)) return false; return o.same || !rules.on || !this.bounceAt || !this.bounceAt.out; }
+  roomAny(V) { return this.starts(V, V.ux, V.uz, false, false).some(o => this.room(V, o)); }
+  // The same for a man who runs on with the ball he has just caught (seeBall): no room, he brakes and holds it.
+  roomToCarry(V) { if (!this.startsDribble()) return true; const v = Math.hypot(pl.vx, pl.vz) || 1; return !this.bounceDies(V, pl.vx / v, pl.vz / v, 1, true, false); }
+  // What he does, with that asked: as he meant when that start has room, and kept to till the bounce (a start changed half way is another bounce); else the nearest way that has; none: he holds the live ball, and looks again.
+  roomy(V, out) {
+    const go = this.go; if (go) { if (ctl.state === 'dribble' && !(ctl.bounced && ctl.pushes > 0) && ctl.pushes <= 1 && simTime - go.t < 0.6 && CTX.att.id === go.me && simTime >= go.t && !(rules.on && this.runsOut(V, 0)) && !out.shoot && !out.pass && !out.lob && !(out.rs && out.rs.m)) return { ...out, ...botStick(go.x, go.z, go.k), sprint: go.sprint, protect: go.protect }; if (simTime > go.t + 0.05) this.go = null; }
+    if (!this.startsDribble() || out.shoot || out.pass || out.lob || out.bounce || (out.rs && out.rs.m) || !this.choice || this.choice.ex || /^(hold|shoot|pass)$/.test(this.choice.k)) return out;
+    const push = Math.hypot(out.x, out.y); if (push < P.catchDribbleStick && !(out.sprint && push > 0.2)) return out;
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), wx = -fz * out.x + fx * out.y, wz = fx * out.x + fz * out.y;
+    for (const o of this.starts(V, wx, wz, out.sprint, out.protect)) if (this.room(V, o)) {
+      this.go = { ...o, t: simTime, me: CTX.att.id }; if (o.same) return out;
+      log('BOT', this.name + ': no room for the first bounce that way, starts ' + (o.protect ? 'with his body between' : 'another way')); return { ...out, ...botStick(o.x, o.z, o.k), sprint: o.sprint, protect: o.protect };
+    }
+    if (P.closeGuard > 0 && P.closeGuard - rules.closeT <= 2) return out;   // the 5 s are running out: a dead dribble is better than a violation
+    this.waits = simTime; const h = 0.9 * P.catchDribbleStick, m = V.q ? botStick(V.p.x - V.q.x, V.p.z - V.q.z, h) : { x: 0, y: 0 };
+    return { ...BOT_NEUTRAL, ...m, protect: true };
+  }
   // EXECUTE the choice as pad input.
   act(V) {
     const k = this.choice ? this.choice.k : 'attack';
     const protect = V.dDef < this.k.protectDist && k !== 'shoot';
     if (k === 'shoot') return this.startShot(V, false);
-    if (k === 'hold') { const t = V.D && V.q ? V.q : defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); return { ...BOT_NEUTRAL, x: m.x * 0.5, y: m.y * 0.5, protect: true }; }
+    if (k === 'hold') { const t = V.D && V.q ? V.q : defBody.translation(), m = botStick(V.p.x - t.x, V.p.z - t.z); const h = this.startsDribble() ? Math.min(0.5, 0.9 * P.catchDribbleStick) : 0.5; return { ...BOT_NEUTRAL, x: m.x * h, y: m.y * h, protect: true }; }   // M102: a live ball: a light stick, which turns and steps but does not start the dribble
     if (k === 'pass') {
       if (this.choice.to) {
         const q = this.choice.to;
