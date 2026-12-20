@@ -461,7 +461,7 @@ Handed over: -
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
 - M159 (21 Dec, 03:02): a quarter of a minute, 109,000 tokens. Caught: it tested that he sees the man, not that he does anything about it; swapping back and forth, and giving it up whenever a man is near, could have passed; losses were not split by cause. All changed the task. Right or wrong: open.
 
-**Ready for review:** M160. **May start:** M159. Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Being built:** M159 (since 21 Dec, 04:30). **May start:** M168 (no file in common with it). Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** none yet. To measure against: M158's review without one took about 48 minutes.
 
@@ -509,12 +509,16 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 
 ## Waiting on CJ, not a task
 
+### Hands out before the catch
+CJ: answer | mediator | Should a man put his hands out toward the ball while it is still on its way? Today they wait at his waist. I'd say yes: it is the rest of "perfectly still while receiving a pass".
+
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
+- M160: Watch 5v5, at a catch: hands to the ball, elbows bent, ball in. About once a game an arm still points at nothing (M168).
 - M158: knock the ball loose, or lose it: you can go straight back for it, and a man bends and takes it with his hand. Bots still lose it far too often until M159.
-- M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Known and being mended: arms stiff at the catch (M160), open men who do not shoot (M161).
+- M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Known and being mended: open men who do not shoot (M161).
 - M148: the ZBall window, Play games: Calm or Full beside the hours, Calm says 8 at once.
 - M149: Watch 5v5: after a basket somebody brings the ball up, no ring of passes at the back.
 - M147: a dunk or layup pressed from way out: two long strides. Do the steps look right at every distance?
@@ -581,52 +585,29 @@ Reading rule: the spread over games, pair by pair. Report it at once if he stops
 Results (Agent): -
 Verdict (Mediator): -
 
-## M160: His arms come down to the ball when he catches it, not stiff and pointing
-Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
+## M168: The last arm that points across the court at a catch
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 30 minutes (20 building, 10 running)        For: looks only, so no check task; may run beside M159
 Owner: agent
-Result: mostly | His hands go to the ball and bring it in, and no arm points across the court any more; in two shots off the catch, out of 223 catches, a hand is still a hair too fast.
-Area: src/skeleton.js, tools/meet-sheet.js, tools/catch-arms.js (new), docs/movement-animation.md
-CJ: -
+Result: -
+Area: src/skeleton.js, tools/catch-arms.js, tools/swing-sheet.js, tools/dribble-touch-sheet.js
+CJ: start | new chat | About once a game an arm still shoots out stiff right after a catch. This gets the last of them.
 Roadmap: line 2, fix what learning reveals
-Born from: CJ's words (20 Dec 00:22), the part M146 left; the Checker, 21 Dec
-Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". M146 mended the feet. The arms are still stiff: in 8 of the 10 strips of `mediator/evidence/m146-receptions.jpg` one or both stick straight out after the catch, and M146's verdict only put it on a list.
-Question it answers: does he still look rigid as he catches it?
-Could never produce: a change in who catches what, or in what he does next.
-Passes if: when a man catches a pass his arms bend and bring the ball in; no arm sticks out stiff or points across the court, also when he shoots straight off the catch.
-Spec: the cause, traced by the Mediator and to be confirmed first: the drawn hands start from where the hands of the man who had the ball BEFORE were, up to 18 m away, so the arm points there at full length until it has caught up. The memory of the hands belongs to the role (`SKEL_SLEW.you`, `skelHandSwap`, src/skeleton.js), and the ball-hand's marker is still at the old man's place in the first picture. With both forgotten for the first three pictures, hands sent over 1.2 m away went from 72 of 99 catches to 1. (1) A man's hands start from where HIS OWN hands were drawn, and go to the ball at a hand's speed. (2) The same at every change of who has the ball: a pass, a rebound, a steal, a loose ball; for a person too, and in both gaits. (3) The hand on the ball was straight as well in most catches, and still was with the memory gone (81 of 99): find out why; bring it in if it is a fault, say so if it is only a hand reaching for the ball.
-Not allowed: a limit on the elbow that hides a wrong aim (Agent rule 16).
-Must not change: anything in play (the ball's path, who gets it, when); the dribble hand's own speed limit; the jump shot's arms (M157).
-Switch: `catchArms`, 1 by default; regression with it off equals the baseline.
-Pass lines, before the push (Agent, about 5 minutes of running in all):
-1. `catchArms` 0: the regression equals the baseline; on: play is the same to every digit. `npm run check` exit 0.
-2. 5v5 and 2v2, two seeds each, off and on, the 20 pictures after every catch, rebound and steal: a hand sent further than his arm is long to anything but the ball: 0 on. How often each arm is straight (elbow over 165 degrees), beside the same men dribbling a second or more after a catch. Count it afresh: the Mediator's two counts of the free arm did not agree (47 of 99, and 22 of 159 counted another way).
-3. No jump: no hand moves faster between two pictures than the game's own limit for a hand.
-4. Ten receptions as strips, shots off the catch among them, off beside on, looked at; `npm run sheet` looked at.
-Pass lines, after the push (Mediator):
-5. Lines 2 and 4 on seeds the Agent did not use.
-Reading rule: lines 1 to 3 exact. Stop condition: the cause is another one: say which, and stop.
-Expected in CJ's game: a catch looks like a catch: hands to the ball, elbows bent, ball in.
-Results (Agent):
-**The cause, checked first: half of it was the strip tool.** `tools/meet-sheet.js` never set the ball hand's marker before a picture, as `frame()` (src/loop.js) does. So the man with the ball was drawn reaching straight at where the marker had been. In those strips, and in any count made that way, a hand is sent too far in 184 of 190 catches and the ball's arm is straight in 60 to 71% of the pictures; drawn as the game draws, the same games have 14 of 190 and 2 to 5%. The game's own `frame()` run end to end agrees (9 of 179). So for (3): the straight ball hand was never in the game. `m146-receptions.jpg` is no evidence about arms.
-**What is wrong in the game:** (a) your cause, the stale memory, is real but in 14 of 190 (7%), up to 19 m: `skelHandSwap`'s memory of the last time that man had the ball (M158 had already cleared `SKEL_SLEW`). (b) In 132 of 190 a hand jumped to its new place in one picture, up to 7 times a hand's speed. (c) Seen only in pictures: when he catches and goes, the arm shot out to where the dribble will start while the ball was still beside him. I took (c) as part of "go to the ball" and "bring the ball in".
-**Built** (`catchArms`, 1; Dribble and passing > Arms at a catch): each figure keeps where its own hands were drawn. When another part of the game draws him, or what he does with the ball changes (gets it, dribbles, pass wind-up, shot, lets go, other hand), each hand goes from there at `dribbleHandSpeed` (`skelCarryOn`, `skelCarry`, `skelKeep`); the old memories are dropped and the elbow bends on from how it was. Until the ball is where he holds or dribbles it his palms are on it, the far hand only when the ball is in front of him (`skelTake`). No limit on any elbow.
-**Files:** src/skeleton.js, tools/meet-sheet.js (marker set; `--catch 1`), tools/catch-arms.js (new), docs/movement-animation.md. Outside the Area: one argument each in src/five.js and src/help.js (they draw men too), src/tuning.js, src/panel.js, CLAUDE.md, docs/STATE.md.
-
-1. `node tools/regression.js --node --set catchArms=0`: same as baseline. On: same as baseline, browser and headless, so it was not re-recorded. The sum over every place and the ball is the same off and on in all four games (362570.679036, -107585.516603, 99900.888344, 327423.034374). `npm run check` exit 0, run before one last line in `skelCarry` (the arm's furthest reach counts the shoulder's stretch); after it I ran regression, pose-check, shot-live, gather-check and snapshot-check again: all pass.
-2. `node tools/catch-arms.js --secs 120` (2 minutes a game, seeds 1 and 2), off to on:
-
-| Game | Catches | Hand sent too far, men | Ball arm straight, pictures | Free arm straight, pictures | Same men dribbling later (ball, free) |
-|---|---|---|---|---|---|
-| 5v5 seed 1 | 51 | 0 to 0 | 2 to 1% | 1 to 1% | 5%, 3% |
-| 5v5 seed 2 | 49 | 2 to 0 | 3 to 2% | 3 to 2% | 2%, 0% |
-| 2v2 seed 1 | 49 | 6 to 0 | 2 to 2% | 11 to 2% | 5%, 1% |
-| 2v2 seed 2 | 41 | 6 to 0 | 5 to 2% | 13 to 2% | 5%, 1% |
-
-   Classic gait, 2v2 seed 1, 90 s (26 catches): too far 3 to 0. A person in free play (`--person`, 7 catches): 0 to 0.
-3. Men with a hand over its limit between two pictures, off to on: 34 to 1, 30 to 0, 36 to 0, 32 to 0; classic 21 to 1; a person 5 to 0. **Missed, strictly:** the two left are shots off the catch, 4% and 6% over (5v5 seed 1 at 80.53 s, classic at 46.05 s). The arm is at full reach and the shoulder carries it down as he bends. A hand counts as over only if it is too fast both to his body and to the floor: the dribble hand's own old limit is kept to the floor, so in a turning man it reads up to 1.7 in his body's frame, off and on alike.
-4. `mediator/evidence/m160-catches.jpg`: ten receptions, 5v5 seed 3, off above on, the last four shots off the catch. Looked at: the hands meet the ball at about 0.03 to 0.07 s and bring it in; in the third shot the elbow no longer flips over the ball; the shots end in the same pose. Once the ball is pushed down the dribble arm still reaches out ahead over it, as every dribble does. `npm run sheet`: three of the six sheets looked at, nothing odd. Not watched moving.
-
-**Proposals:** `tools/swing-sheet.js` and `tools/dribble-touch-sheet.js` leave the marker out too, so their pictures of the man on the ball are wrong in the same way. And until the ball arrives he holds his hands at his waist, not out toward it: that may be the rest of CJ's "remain perfectly still while receiving a pass".
+Born from: the review of M160 (its line 2, missed on other seeds)
+Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". M160 took arms that point across the court from 8% of catches to 4 in 933.
+Question it answers: is there any catch left where a hand is sent to a place that is not his?
+Could never produce: a change in play.
+Passes if: after a catch no arm sticks out stiff toward nothing, in any game.
+Spec: (1) The four: `node tools/catch-arms.js --secs 240 --list 80`, 5v5 seed 21 at 80.17 s (a shot off the catch) and 220.67 s, 2v2 seed 22 at 123.90 s, 2v2 seed 24 at 198.67 s. The free hand is sent 3 to 19 m away from 3 to 7 pictures after the catch, while he holds the ball, so after the old memories were dropped at the catch. First find where that place comes from, then mend it there. (2) `tools/swing-sheet.js` and `tools/dribble-touch-sheet.js` set the ball hand's marker before each picture, as `tools/meet-sheet.js` does since M160.
+Not allowed: a limit on how far a hand may be sent, or on the elbow, that hides the wrong place (Agent rule 16).
+Must not change: anything in play; the rest of M160.
+Switch: under `catchArms`, no new one; with it 0 the regression equals the baseline.
+Pass lines:
+1. `catchArms` 0 and 1: the regression equals the baseline both times. `npm run check` exit 0.
+2. `tools/catch-arms.js`, 4 minutes a game: 5v5 seeds 21 to 26 and 2v2 seeds 21 to 26: a hand sent more than 10 cm too far: 0.
+3. The four moments as strips, before and after, looked at.
+Reading rule: lines 1 and 2 exact. Stop condition: it comes from another part of the game than the drawing: say which, and stop.
+Expected in CJ's game: the odd stiff arm after a catch is gone.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
