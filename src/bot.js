@@ -196,6 +196,15 @@ function newsStep() {
   F.push({ t: simTime, m: players.filter(playerOn).map(q => { const t = fivePos(q), v = fiveVel(q); return { id: q.id, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; }) }); while (F.length > 2 && (F[1].t < simTime - 0.9 || F[0].t > simTime)) F.shift();
 }
 
+/* M149 (P.passRoom): ROOM COUNTS AS FAR AS SOMEBODY COULD TAKE IT AWAY. How far a man at m is short of being left alone for the T s until he has acted (the receiver: the ball's flight, his catch, his own decision; the handler: his decision), in m, 0 when he is: for each opponent
+   the ground he could cover toward him by then, from the way he is running and at his own top speed (botCover), and then within PASS_TIGHT of him, against how far off he is now; the
+   worst of them. Beyond that more room is worth nothing: 9 m and 5 m are the same to a man nobody can get to. */
+const PASS_TIGHT = 1.2;   // m: 'a man is on him' (the handler's own tight, passOptions)
+function passClear(m, men, T) {
+  let c = 0; for (const o of men) { const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz) || 1e-6; c = Math.min(c, d - PASS_TIGHT - botCover(o, dx / d, dz / d, T)); }
+  return c;
+}
+
 // The contest and block models read the defender's build from P (the bound guard's): the same sum with another man's.
 function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f(); const was = pickKeys(DEF_KEYS); for (const k of DEF_KEYS) if (k in q.kit.def) P[k] = q.kit.def[k]; try { return f(); } finally { Object.assign(P, was); } }
 
@@ -845,6 +854,9 @@ class Bot {
     if (L.ok) return false;
     this.keepsPass(CTX.off, pd.kind, 'lane'); return true;
   }
+  // M149: s from now until team-mate q could have the ball (it flies t s) and act on it: the passer's wait and the flight, or q's own reaction and decision time if that is
+  // longer (M145: it runs from the wind-up).
+  passActs(q, t) { const b = q.bot || this; return Math.max(passWait() + t, b.react + b.iq.readLag() + P.botDecide + b.iq.decideLag()); }
   // M90 (fiveFree): A PASS TO EACH OF THE FOUR TEAM-MATES, scored with the facts the 2v2 pass reads (is he open, does the ball get past the defenders,
   // a call), and what the pass gains: how much more room he has than the handler and how much better his shot is (P.passShot).
   passOptions(V, sv, clock) {
@@ -853,13 +865,15 @@ class Bot {
     // M95: both against the handler himself, up or down: what the pass gains. (2v2's flat 0.45 for moving the ball made each of two men the better option to the other:
     // 42% of passes came straight back within 2 s.)
     const mine = fiveShotOf(me, V.p, V.H, V.dDef), N = FIVE.read; N.n++;
+    const men = P.passRoom > 0 ? botFoes(me).map(o => ({ ...o, ...this.takes(o.q) })) : null, hold = men ? passClear(V.p, V.D || men, P.botDecide + iq.decideLag()) : 0;
     for (const q of players) {
       if (q === me || q.team !== me.team) continue;
       // M95: distance rules nobody out; whether the ball gets there decides, read from the pass's own flight against every defender (src/five.js)
       const m = fivePos(q), R = !fiveCanBind(q) ? { why: 'air' } : fivePassRead(q, foes, lm);
       if (R.why) { N.why[R.why] = (N.why[R.why] || 0) + 1; continue; }
       const gp = this.takes(guardOf(q)) || fivePos(guardOf(q)), gap = Math.hypot(gp.x - m.x, gp.z - m.z);
-      const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, share = 0.5 * Math.max(-1, Math.min(1, (gap - V.dDef) / 2));
+      const called = q.f.mate.calledT > simTime - 1.5 ? 0.5 : 0, room = men ? passClear(m, men, this.passActs(q, R.t)) - hold : gap - V.dDef;   // M149: each man's own time: the handler has it in his hands already
+      const share = 0.5 * Math.max(-1, Math.min(1, room / 2));
       const shot = P.passShot * (fiveShotOf(q, m, V.H, gap) - mine);
       out.push({ k: 'pass', to: q, how: R.kind, s: (K.passBase + tight + late + called + share + shot) * (this.w.pass ?? 1) * iq.passValue(), f: { open: 1, tight, late, called, share, shot } });
     }

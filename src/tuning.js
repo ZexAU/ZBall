@@ -464,6 +464,7 @@ const DEFAULTS = {
   offCrash: 1,           // M98: Shot up: crash the glass
   offBack: 0.6,          // M98: Shot up: get back
   passShot: 1,       // M90 (fiveFree): in a pass choice, how much the receiver's shot being better than the handler's counts, in expected points (M95: 1, the unit the handler's own shot is scored in; it was 0.35, a guess)
+  passRoom: 1,       // M149 (5v5 only, inside fiveFree): 1: in a pass choice, room counts only as far as an opponent could close it before the man has caught the ball and acted (passClear, src/bot.js); 0: 9 m of room beats 5 m though nobody is near either
   // M97 (5v5 only): what a defender off the ball weighs (src/offdef.js), all for training. Scores are about points: a man's open shot, what a beaten guard gives up.
   fiveDefFree: 1,       // 1: every 5v5 defender not on the ball chooses for himself (guard, help, switch, protect the rim, run back, box out); 0: as before. Inside fiveFree
   odGuard: 1, odHelp: 1.8, odSwitch: 1, odRim: 3, odBack: 1.6, odBox: 2.4,   // the weight of each option
