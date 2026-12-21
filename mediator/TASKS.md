@@ -473,7 +473,7 @@ Handed over: 21 Dec 2026, 11:45
 
 **Ready for review:** M159 (with its check M162, which may start), M168 (looks, no check). **Next after M159:** M161 and M170 still need their fresh look (rule 26) before they say start. Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167, M170 M171. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
-**Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** none yet. To measure against: M158's review without one took about 48 minutes.
+**Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** M162 (of M159), 21 Dec: about 15 minutes for both; it caught that square on and facing each bounce is no safer, that "went on" still meets a man one in five, and bodies overlapping for a moment. To measure against: M158's review without one took about 48 minutes.
 
 **Not sure of:**
 - Why bots that try other choices scored more last night (0.91 normal, 1.08 at a half). Part is the ring of passes M149 took out, part is that tries break the defence (0.012 points a try, 36 decisions a possession). How much each is, nobody has shown.
@@ -532,82 +532,6 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
-
-## M162: Check M159: do bots lose the ball into bodies less, and what do they do instead
-Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (25 writing, 35 running)        For: changes nothing in `src/`
-Owner: agent
-Result: done | With it on, bots bounce the ball into men about 37% less and lose a quarter fewer balls, mostly by turning their body in; but square on and facing a man each such bounce meets him as often as before, and "another way" still runs into him one time in six.
-Area: tools/check-m159.js (new, if it needs one)
-CJ: -
-Roadmap: as M159
-Born from: M159, its check (Mediator rule 18)
-Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". CJ, 18 Dec 20:30: "he picks up his dribble at full court".
-Question it answers: does what he sees agree with what happens, does he act on it, and is the ball lost less?
-Could never produce: a better choice for him; a number that he has to reach.
-Passes if: every line below has its number, from the commit M159 names and from games its builder did not use.
-Spec: `dribbleAway` off and on, ten games each of 5v5 and 2v2, seeds 11 to 20. 10-minute games, IQ 100, `explore` 0, the same seeds off and on. `node mediator/checks/dribble-lost.js` counts the losses (two settings go in one `--set`, with a comma); on seeds 11 to 16 the table in M158's verdict (archive) has the same games before M153 and now. What it does not count, count in a script of your own.
-Pass lines:
-1. What he saw (would meet, close, clear) against what happened, group by group: how often the ball met a man. By where the man was: square in front and facing him (CJ, 21 Dec 04:29: "they seem to bounce it on the defenders foot every time they're facing you"), to the side, behind.
-2. When he saw that it would meet: what he did (the other hand, body between, another way, slower, the pass, went on), and how often it met a man all the same, choice by choice. Swaps of hand or way and back within a second, a game. Ten of them watched as strips or stills.
-3. Off and on, a game: touches; balls lost, by what did it (off a body, poked); dribbles picked up, by choice or not; turnovers; points a possession; time to bring it over half way; how far up the floor he gets while protecting; how often he passes or backs off with a man near. One that moves by over a quarter: the reason, if you can find it.
-4. 5v5, per 100 possessions, dribbles that ended beyond 12 m from the rim he attacks: dead in his hands, and lost. Before M153 they were 28 and 10, now 2 and 26 (seeds 11 to 16). This is CJ's "he picks up his dribble at full court"; the Mediator judges it, and if it has not fallen the cause becomes a task before M159 is closed.
-Reading rule: the spread over games, pair by pair. Report it at once if he stops going at anybody, stands still with it, gives it up whenever a man is near, or swaps back and forth.
-Results (Agent): **tested: the src of 89541b1** (main had no change in `src/` since; I ran on main at cd893f7). Seeds 11 to 20, 10-minute games, IQ 100, `explore` 0, `dribbleAway` 0 and 1 on the same seeds: 40 games, every one played to the end. Nothing in `src/` changed.
-- **How.** `tools/check-m159.js` (new): one game a call, `--sum` makes the tables. Inside one game it counts what `mediator/checks/dribble-lost.js` counts (its code copied, so the same game), M159's own pushes from `tools/dribble-away.js` (its watcher copied), and the rest of line 3. It only wraps and calls through: 2v2 seed 11 gave dribble-lost.js's line to the digit, and off on seeds 11 to 16 gives M158's "both" column (turnovers 47.2 in 5v5, 35.2 in 2v2). Raw games: `mediator/evidence/m162-games.jsonl.gz`. `node tools/check-m159.js --size 5 --seed 11 [--set dribbleAway=0]`, then `--sum FILE`.
-- A push: the ball back at his hand while he drives, attacks or resets (as M159 counts). "Met a man": the ball touched a man before it was back in a hand. Where the man was (the man the bounce comes nearest, within 3 m): front (in his facing within 45 deg), behind (over 120 deg), side, and "square, facing" (in front, under 1.5 m, both square to each other: CJ's case). Spread: sd over the 10 games, and on minus off pair by pair.
-
-**Line 1.** Pushes, how many met a man, off / on:
-
-| saw | 5v5 off | 5v5 on | 2v2 off | 2v2 on |
-|---|---|---|---|---|
-| would meet | 159 of 631 (25%) | 77 of 713 (11%) | 169 of 538 (31%) | 54 of 480 (11%) |
-| close (under 0.3 m) | 140 of 669 (21%) | 103 of 672 (15%) | 98 of 551 (18%) | 62 of 572 (11%) |
-| clear | 374 of 5140 (7%) | 243 of 5423 (4%) | 233 of 4913 (5%) | 210 of 5334 (4%) |
-
-So what he sees agrees with what happens: off, a "would meet" bounce meets a man 4 to 6 times as often as a clear one. On, most balls that still meet a man came off pushes he saw as clear (5v5: 244 of 453 touches; would meet 78, close 103).
-By where the man was, "would meet" only (met / pushes), off / on: square and facing 9/27 (33%) / 7/25 (28%) in 5v5, 6/21 (29%) / 5/16 (31%) in 2v2: **in CJ's case seeing it changes little per push**; front 53/210 (25%) / 21/180 (12%) and 55/157 / 10/109; side 45/178 (25%) / 31/175 (18%) and 74/225 / 25/178; behind 19/59 / 8/157 (5%) and 21/66 / 8/109. The full table with close and clear: `--sum`.
-Touches a game by where the man met was, off / on (mean ± sd): 5v5 square and facing 8.4 ± 3.8 / 3.5 ± 1.7, front 25.1 ± 2.3 / 16.6 ± 3.6, side 31.5 ± 3.9 / 19.2 ± 6.8, behind 7.4 ± 2.8 / 6.0 ± 2.3. 2v2: 5.5 / 2.0, 13.3 / 8.2, 28.9 / 19.1, 8.6 / 6.6. The square-on touches fall by more than half, because he meets a man square on less often, not because each such bounce is safer.
-
-**Line 2.** When he saw it would meet, on (pushes, met a man all the same): 5v5: went on 168, 39 (23%); the other hand 36, 3 (8%); body between 348, 5 (1%); another way 155, 28 (18%); slower 6, 2. 2v2: went on 123, 23 (19%); the other hand 43, 2 (5%); body between 131, 2 (2%); another way 182, 26 (14%); slower 1, 1. Off every one went on: 25% (5v5) and 31% (2v2) met.
-So body between and the other hand work; **"another way" still meets a man one time in six, and "went on" with a bounce he saw would meet still meets one in five** (seen, and bounced into him all the same: the fault M159 is about, in about 4 a game in 5v5).
-The pass out of a dribble with a man within 1.5 m, a game: 5v5 82.2 ± 11.4 / 78.5 ± 8.2; 2v2 19.7 ± 5.4 / 18.0 ± 3.3 (no change). Hand changed twice within 1 s, a game: 5v5 10.9 ± 4.0 / 8.9 ± 5.0, 2v2 9.9 ± 3.5 / 10.1 ± 4.6. Way and back within 1 s: 0 / 0.6 ± 0.7 (5v5), 0 / 1.2 ± 1.4 (2v2).
-Watched as strips: ten pushes he saw would meet, 5v5 seed 13 in the browser (`tools/check-m159-sheet.js`), `mediator/evidence/m162-strips.jpg`, a frame every 1/30 s from the push. Stills, not watched moving. Slower (1): the man crosses behind him, nothing meets. Went on (2, 8, 9): in 8 and 9 the ball meets the man's leg (MET at +0.07 and +0.30), he dribbles on; in 2 it does not. Another way (3, 4, 5, 7): 3 dribbles off away from him; 4 goes toward the man and the ball meets his leg and comes loose; 5 passes; 7 the two are about 6 m apart (see odd). Body between (6, 10): he turns, the ball on his far side, nothing meets. The other hand: none in this game's first ten (seed 11's sheet had one, it went to the far hand cleanly).
-
-**Line 3.** A game, off / on (mean ± sd; on minus off pair by pair; in how many of 10 pairs on is lower). ** over a quarter.
-
-| | 5v5 off | 5v5 on | pairs | 2v2 off | 2v2 on | pairs |
-|---|---|---|---|---|---|---|
-| touches | 72.4 ± 6.6 | 45.3 ± 8.5 ** | −27.1 ± 12.8, 10 | 56.3 ± 7.4 | 35.9 ± 8.6 ** | −20.4 ± 9.7, 10 |
-| off a body, lost (other team or dead) | 29.9 ± 4.1 | 19.2 ± 4.5 ** | 9 | 20.1 ± 4.3 | 12.1 ± 3.6 ** | 10 |
-| off a body, his own again | 16.0 | 9.6 ** | 8 | 9.6 | 4.9 ** | 7 |
-| poked, lost | 14.8 ± 5.3 | 10.7 ± 3.1 ** | 7 | 19.6 ± 3.1 | 13.3 ± 2.4 ** | 10 |
-| poked, his own again | 10.3 | 9.2 | 5 | 11.7 | 8.1 ** | 8 |
-| picked up to finish (dunk, layup) | 38.9 | 35.6 | 5 | 44.1 | 39.2 | 7 |
-| picked up round a pass (kept the pass, or gathered then a pass) | 7.3 | 6.0 | 5 | 4.3 | 4.9 | 3 |
-| picked up not by choice | 0 | 0 | | 0 | 0 | |
-| turnovers | 45.8 ± 7.8 | 34.7 ± 6.5 | −11.1 ± 9.6, 8 | 34.2 ± 6.8 | 24.0 ± 5.6 ** | −10.2 ± 5.9, 10 |
-| steals | 40.3 | 29.6 ** | 9 | 27.6 | 20.3 ** | 8 |
-| possessions | 93.5 | 80.6 | 10 | 95.0 | 82.2 | 10 |
-| points a possession | 0.81 ± 0.11 | 0.86 ± 0.14 | +0.04 ± 0.21, 5 higher | 0.93 ± 0.10 | 1.10 ± 0.11 | +0.17 ± 0.12, 9 higher |
-| time to bring it over half way (s) | 4.62 ± 0.34 | 5.06 ± 0.31 | +0.44 ± 0.48 | 5.17 ± 0.44 | 5.72 ± 0.36 | +0.55 ± 0.63 |
-| protecting (s a game) | 85.1 | 103.3 | 0 lower | 73.2 | 77.9 | 3 |
-| up the floor while protecting, m a stretch | 0.50 | 0.42 | 9 | 0.51 | 0.37 ** | 10 |
-| up the floor while protecting, m a second | 1.34 | 1.04 | 10 | 1.17 | 0.86 ** | 10 |
-| dribbling with a man within 1.5 m (s) | 172 | 170 | 6 | 212 | 184 | 10 |
-| passes out of a dribble, a man within 1.5 m | 82.2 | 78.5 | 5 | 19.7 | 18.0 | 6 |
-| backs off (away from the rim over 1 m/s), a man within 1.5 m | 56.5 | 57.0 | 4 | 44.9 | 38.8 | 6 |
-| standing, share of the dribbling | 1.6% | 2.2% ** | 0 | 1.5% | 1.5% | 5 |
-
-"Picked up": every dribble to held, by the game's reason (`--sum` lists them). There is no forced pick-up in these games (none says "forced"); a dribble that comes off a man and is taken back goes loose first, so it is a catch, a live ball, and stands under "his own again".
-**Over a quarter, the reasons as far as I found them:** touches, balls lost off a body, steals: he bounces it into men less (line 1, line 2). Pokes fall too, though M159 does not weigh them: in 2v2 he spends 28 s a game less with a man within 1.5 m; in 5v5 he protects 18 s a game more (my reading: the body between hides the ball from the hand too; not shown). Up the floor while protecting falls a quarter in 2v2: body between turns him side-on or back to the rim, so he gains less ground a second (the same reading). Standing rises from 1.6% to 2.2% of the dribbling in 5v5: over a quarter, but small. Points a possession rise in 2v2 (+0.17, 9 of 10 pairs), hardly in 5v5. Possessions fall 13 to 14%: fewer turnovers, each one lasts longer.
-"Brought over half way": possessions that started in the back court; those that changed hands first: 5v5 193 / 108, 2v2 203 / 152 (all games).
-
-**Line 4.** 5v5, per 100 possessions, dribbles that ended beyond 12 m (dribble-lost.js's deadFar, lostFar), off / on: seeds 11 to 16: dead in his hands 1.6 / 1.9, lost 26.1 / 13.8. Seeds 11 to 20: 1.8 / 2.1, 26.6 / 15.8. (M158's count: before M153 28 and 10, now 2 and 26; off here matches "now".) Lost far out halves; dead far out stays about 2. Game by game in `--sum`.
-
-**Stop conditions: none seen.** He goes at men (front pushes as many on as off), standing stays 1.5 to 2.2%, he passes with a man near as often as before, swaps back and forth about once a game.
-**Odd, no line asks:** in the strips the two bodies pass into each other (rows 2, 6, 9): the dribbler and the man overlap by half a body for 0.1 to 0.2 s. And row 7: a man about 6 m off is the one the bounce "would meet"; I did not look into why.
-**Only counted, not watched moving:** all of it; the strips are stills. One IQ (100). 2v2 games used `mateOn` (as dribble-lost.js).
-Verdict (Mediator): -
 
 ## M169: His hands go out to the ball before it gets there
 Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only, so no check task

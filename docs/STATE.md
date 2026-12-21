@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- M162 (check of M159, Ready for review): 10 games a size off and on, seeds 11 to 20. Touches fall 37%, balls lost off a body 36 to 40%, turnovers 24 to 30%; lost dribbles beyond 12 m in 5v5 26.6 to 15.8 per 100 possessions, dead ones stay about 2. Square on and facing, a bounce he sees would meet still meets about 30%; "another way" meets 14 to 18%. Tables: mediator/TASKS.md M162; `tools/check-m159.js`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
