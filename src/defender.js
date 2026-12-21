@@ -593,6 +593,7 @@ function defContestModel(i) {
   return { c, near, front, high, effort, rating, closeout, closing: i.closing || 0, lean, dh, gap };
 }
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
+let shotContestAt = null;   // P5 (shotPhys): { x, z } where the man who made that contest stands, so the hand pushes the ball away from his side (src/shotphys.js shotHandInWay)
 
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
 // line: where the shooter's line to the basket starts (default: the release point; a dunk released over the rim passes its take-off spot)
@@ -614,17 +615,17 @@ function defContestOf(D, x, feetY, z, from, line) {
   const reacted = D.shotStart >= 0 && simTime - D.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!D.grounded || D.jumpAt >= 0) ? 'jump' : 'stand';
   const handY = feetY + defReach(), closing = (D.vx * dx + D.vz * dz) / d;   // m/s the defender is coming at the release
-  return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort };
+  return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort, x, z };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
 function defContestLive() { const r = defContestAt(plAnchor('shoot', playerBody.translation(), pl.yaw)); return r ? r.m.c : 0; }
 // CONTEST at release, before the aim is drawn. Logs every part. With shot stats on, the shot model reads shotContest;
 // with it off, contest x defContest comes off the shot quality (the aim spread), as before.
 function defContest(from, line) {
-  shotContest = 0; def.contestDh = null; HANDS.c = 0; HANDS.cBy = null;
+  shotContest = 0; shotContestAt = null; def.contestDh = null; HANDS.c = 0; HANDS.cBy = null;
   const r = defContestAt(from, line); if (!r) return;
   const { m, ang, effort } = r;
-  shotContest = m.c;
+  shotContest = m.c; shotContestAt = { x: r.x, z: r.z };
   HANDS.c = m.c; HANDS.cBy = (r.by || CTX.dfn || {}).id || null; HANDS.cDfn = r.dfn ? r.dfn.m.c : m.c; HANDS.cMen = r.men ?? (m.c >= 0.1 ? 1 : 0);   // for the record (src/stats.js)
   def.contestDh = (r.dfn || r).m.dh;   // the bound man's hand: the hand's distance from the release, for a hand foul (src/fouls.js foulOnTheArm)
   let tail = '';

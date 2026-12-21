@@ -1,0 +1,6 @@
+/home/user/m/d 2v2 early c0-0.4: 0% of 16 | early c0.4-1: 5% of 63 | green c0-0.4: 87% of 98 | green c0.4-1: 87% of 171 | late c0-0.4: 14% of 28 | late c0.4-1: 7% of 87 | layups c0.7+: 78% of 9
+/home/user/m/d 5v5 early c0-0.4: 0% of 6 | early c0.4-1: 0% of 2 | green c0-0.4: 85% of 33 | green c0.4-1: 78% of 18 | late c0-0.4: 36% of 14 | late c0.4-1: 30% of 10 | layups c0.7+: 64% of 11
+/home/user/m/g 2v2 early c0-0.4: 11% of 9 | early c0.4-1: 3% of 59 | green c0-0.4: 84% of 79 | green c0.4-1: 87% of 221 | late c0-0.4: 14% of 42 | late c0.4-1: 6% of 104 | layups c0.7+: 73% of 15
+/home/user/m/g 5v5 early c0-0.4: 0% of 12 | early c0.4-1: 20% of 5 | green c0-0.4: 86% of 94 | green c0.4-1: 63% of 19 | late c0-0.4: 6% of 33 | late c0.4-1: 20% of 10 | layups c0.7+: 33% of 3
+/home/user/m/g5 2v2 early c0-0.4: 0% of 4 | early c0.4-1: 0% of 45 | green c0-0.4: 58% of 66 | green c0.4-1: 53% of 203 | late c0-0.4: 8% of 24 | late c0.4-1: 10% of 93 | layups c0.7+: 86% of 7
+/home/user/m/g5 5v5 early c0-0.4: 7% of 15 | early c0.4-1: 0% of 1 | green c0-0.4: 71% of 68 | green c0.4-1: 57% of 30 | late c0-0.4: 4% of 26 | late c0.4-1: 19% of 21 | layups c0.7+: 75% of 24

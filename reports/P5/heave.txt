@@ -1,0 +1,4 @@
+7 m: 17 of 31 releases from -60 to +60 ms go in
+10 m: 8 of 31 releases from -60 to +60 ms go in
+14 m: 3 of 31 releases from -60 to +60 ms go in
+19 m: 3 of 31 releases from -60 to +60 ms go in
