@@ -220,6 +220,26 @@ Needs: nothing
 Write: `docs/research/overnight/F1-feel.md`, scripts in a folder `feel`
 The rules: your input decides what you attempt; an assist may bend an input a little, never replace it, never make a body faster or higher than it is, and has a slider that can be 0 (`docs/design-principles.md`). Find, sourced (makers' talks, GDC, papers, data-mined values): how sports games buffer a press, how long a move commits a player before a new input counts, how passes and steals are aimed with a stick (magnetism, target choice), how much delay players notice between press and movement. Read ZBall's own (`src/input.js`, `src/control.js`, `loop.js`: a press waits until a step has read it) and measure: from a press to the first visible change, for a pass, a shot, a crossover, a steal. End with what ZBall does that fits, what other games do better within the rules, and what they do that the rules forbid.
 
+**Added to the second batch (CJ, 21 Dec 11:40), as `ZBall-batch3-briefs.md`; options only, no checks:**
+
+### E1: How a player gets better, and older
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/E1-improve.md`, scripts in a folder `improve`
+CJ, 21 Dec 11:40: "research on those could give us examples of what improvement, injuries team chemistry could look like in technical detail, and we can just decide how we want to implement it based on that". Nothing is to be built yet: this is the menu he chooses from. (1) **People, sourced:** how much and how fast each thing in a body and a head improves with practice and with age, and falls later: shooting (makes and release spread over seasons and with practice volume), speed, quickness, vertical, strength, reaction and reading the game; peak ages by skill (aging curves from NBA data), how far a skill can move in one off-season, what limits it (height cannot change; how far strength and speed can). (2) **Games:** how NBA 2K MyCareer, Basketball GM, Football Manager, Madden franchise and others make players improve (by playing, by training, by points to spend, by age), what players loved and what felt like grinding or felt fake. (3) **Here:** ZBall's ratings are absolute and limited by height (`src/ratings.js`, `docs/physical-limits.md`, `docs/rating-budget.md`: a build costs points against a cap). Two to four ways it could work here, each in technical detail: what changes, by how much, when, from what, and how it keeps the rules (a rating is what a body can do; no dice where a body can decide; the same for people and bots). No recommendation unless asked: lay out the options.
+
+### J1: Injuries
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/J1-injuries.md`, scripts in a folder `injuries`
+CJ, 21 Dec 11:40 (as E1). (1) **People, sourced:** which injuries basketball players get, how often (per 1,000 minutes or per game), how long they are out, what raises the risk (minutes, back-to-back games, fatigue, landing, contact, age, body size), what a player can still do while he plays hurt and how a return goes. (2) **Games:** how sports games do injuries (a dice roll per play, a hidden "proneness", load models), how players feel about them, and the options games give to turn them off. (3) **Here:** the game has a fatigue model with a fast bar and a slow maximum (`docs/research/fatigue.md`, `src/fatigue.js`): read it. Two to four ways injuries could work here in technical detail, from none, to load that only lowers a body for a while, to real injuries; each says where it needs chance and whether it can be made a matter of load and contact instead, and what a player would see. Lay out the options; no recommendation unless asked.
+
+### K1: Team chemistry
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/K1-chemistry.md`, scripts in a folder `chemistry`
+CJ, 21 Dec 11:40 (as E1). (1) **People, sourced:** does playing together make a team better, and by how much (research on shared minutes, line-up continuity, roster turnover and results; passing and turnover effects of familiarity; what coaches say it is: knowing where a team-mate will be, timing, trust). Separate what is measured from what is believed. (2) **Games:** how NBA 2K, Football Manager, FIFA/FC, Madden and others model chemistry (a number that adds to ratings, links between players, morale), and what players thought. (3) **Here:** bots already read team-mates' plans (a pass goes where the man's own plan puts him: `src/teammate.js`, `meetPlan`; off-ball men choose for themselves: `src/offball.js`). Two to four ways chemistry could work here in technical detail, as something a player knows (how early a man reads his team-mate, how much he trusts a cut) rather than a bonus to ratings; each says what it changes, how it is learned, and what a player would see. Lay out the options; no recommendation unless asked.
+
 **Form** (the Mediator copies it; the name is letters, then a number, or CJ's console does not show it):
 
     ### H2: <the question>
