@@ -1,4 +1,123 @@
-Holds up with a warning: P2 (`passRead`, branch `p2-pass-read` at 67b936a) does what it says and breaks no rule outright, but the 2v2 rise in steals that the report calls "the biggest change on the court" does not come back on my seeds, the extra stolen passes mostly come without a read, and the read is told a few things a person could only guess.
+Holds up with a warning: the reworked P2 (`passRead` and `passReadAir`, branch `p2-pass-read` at dd02206) answers the first check. It now reads the floor a reaction late, can be fooled by a kept ball, and puts the helper's air chase on its own switch. Both switches off give `start` to the digit. But its one new number, the 30° cone, is a fixed constant and not a slider, the read still gets a few things live, and the fall in 5v5 stolen passes is real on my seeds but small and not on every seed.
+
+# Check of P2, second version (dd02206)
+
+1. **The read is as late as a person's now.** On seeds 11 to 14, the first defender sent for a pass goes 0.26 s after the wind-up began (median), which is 0.18 s after the release on a quick pass. Before the rework this was 0.11 s; with the switch off it is the release itself. Reads before the release: 15 of 610 passes in 5v5, and none of them ended in a steal. Wind-ups that ended with the ball kept fooled a reader 3 times in 43.
+2. **Both switches off is `start` exactly.** The regression check says "same as baseline", both with the switches off by default and with `--set passRead=0 --set passReadAir=0`. My seeds 11 to 14 with both off give the same tables as `start` to the digit.
+3. **Stolen passes in 5v5 fall on my seeds, but only a little.** In whole games, bad passes stolen go from 24 to 19, and all steals from 35.5 to 32.8 per 100 trips. In the staged count they go from 25 of 634 passes (3.9%) to 19 of 610 (3.1%). By seed it is mixed. Seeds 11 and 12 go *up* (5 to 8 staged; 7 to 8 in whole games). All of the fall is in seeds 13 and 14 (20 to 11 staged). So the claim holds, but it is not a fall on every seed.
+4. **Warning, the cone:** `PREAD_CONE = 30` is a `const` in `src/passread.js`. It is not in `src/tuning.js` and not in the panel. The report calls it a choice, which it is, but BRIEF.md says a chosen number must still be a slider.
+5. **Warning, what is still live:**
+   - The release frame, the receiver's place now, the target and the kind are gone. What is left is small and mostly said in the report: the pass speed and its exact flight.
+   - Not in the report: once the ball is in the air, the helper's chase (`passFlightPath`) cuts the path where the receiver can catch it *now* (`fiveActor(CTX.off)`), and it reads the ball where it is now. It does not read where either was a reaction ago. Every loose-ball chase in the game works this way, so this is the game's habit, not P2's alone.
+   - With `botCatchSee` off, `NEWS.floor` is empty and the read falls back to the live floor.
+   - Only a pass wind-up ever gives a sign, so a shot never fools a reader.
+
+Checked 21 Dec 2026, 04:15 to 04:40 UTC, by the P2 checker, on `start` (df647c3) and `p2-pass-read` (dd02206), `npm ci` in each. I counted, read code and ran one merged game. I watched nothing.
+
+## 1. Seeds 11 to 14, both switches off and on
+
+These come from `SEEDS="11 12 13 14" sh reports/measure/measure.sh`, from `main`. "Off" is the branch with `passRead: 0` and `passReadAir: 0` as defaults (a local edit). Its tables are identical to `start`'s.
+
+| 5v5 (G1) | Off (= `start`) | On |
+|---|---|---|
+| Scores | 38-41, 40-31, 46-32, 40-33 | 30-43, 43-35, 38-37, 34-38 |
+| Trips a team / 10 min | 40.1 | 38.9 |
+| Steals per 100 trips | 35.5 | 32.8 |
+| Turnovers per 100 trips | 42.1 | 39.2 |
+| Bad passes stolen (seeds 11 / 12 / 13 / 14) | 24 (6 / 1 / 5 / 12) | 19 (3 / 5 / 6 / 5) |
+| Blocks per 100 trips | 5.0 | 7.1 |
+| Shots, made | 205, 66% | 210, 64% |
+| Defender 2-4 ft / 4-6 ft / 6+ ft: shots, made | 120, 55% / 36, 69% / 49, 90% | 109, 51% / 51, 75% / 50, 82% |
+| Dunks made | 83% of 89 | 78% of 100 |
+| At the rim (<4 ft) made | 57% of 23 | 35% of 26 |
+| Passes / touches per trip | 2.58 / 3.80 | 2.61 / 3.95 |
+| Points per 100 trips | 93.8 | 95.8 |
+
+| 2v2 half court (G2) | Off (= `start`) | On |
+|---|---|---|
+| Possessions | 498 | 485 |
+| FG% | 43% | 45% |
+| Shots within 1 s of the check ball | 244 (47%), 27% in | 253 (48%), 31% in |
+| Threes: share / made | 76% / 46% | 78% / 46% |
+| Passes per possession | 0.18 | 0.22 |
+| Steals a team a game | 3.8 | 2.8 |
+| Turnovers a team a game | 6.3 | 5.1 |
+| Blocks a team a game | 2.6 | 3.8 |
+
+**Moves over a quarter:**
+- **Shots at the rim made (57% to 35%) and blocks (5.0 to 7.1 per 100 in 5v5; 2.6 to 3.8 a team in 2v2).** These go on 23 to 26 shots and 16 to 23 blocks. In the first check, the same counts went one way on seeds 11 to 14 and the other way on 15 to 18. I read them as spread, but I did not run a second seed set this time.
+- **2v2 steals (3.8 to 2.8, -26%).** The builder saw 2.1 to 3.1 on seeds 1 to 4 and 2.1 to 2.3 on 15 to 18. Seed by seed, `start` swings between 2.1 and 3.8. This is spread, and the report rightly says a change in 2v2 steals is not proven either way.
+
+## 2. The staged count (`node tools/pass-read.js`, the branch's new version)
+
+| | Passes | Defender sent | Sent before the release | First sent after the wind-up began / after the release | Stolen (after a read) | Wind-ups kept / a reader fooled | Stealer's distance to the line (median) |
+|---|---|---|---|---|---|---|---|
+| 5v5 seeds 11-14, off | 634 | 625 | 0 | 0.07 s / 0.00 s | 25 (0) | 51 / 0 | 1.12 and 1.28 m |
+| 5v5 seeds 11-14, on | 610 | 479 | 15 | 0.26 s / 0.18 s | 19 (0) | 43 / 3 | 2.13 and 1.85 m |
+| 2v2 seeds 11-14, off | 89 | 87 | 0 | 0.07 s / 0.00 s | 4 (0) | 3 / 0 | 1.37 m |
+| 2v2 seeds 11-14, `passReadAir` off | 113 | 95 | 0 | 0.26 s / 0.18 s | 2 (0) | 4 / 1 | 1.24 m |
+| 2v2 seeds 11-14, on | 108 | 93 | 1 | 0.26 s / 0.18 s | 6 (0) | 7 / 1 | 0.61 m |
+
+(5v5 was run as seeds 11-12 and 13-14, so it has two medians.)
+
+- **The timing matches the report:** 0.26 s after the wind-up began, 0.18 s after the release.
+- **The stealers are further from the line with the switch on** (about 2 m against 1.2 m). This fits the report's reason: fewer passes are thrown into a man who is sent at the release.
+- **Seeds 11 and 12 alone go up (5 to 8).** The fall is not on every seed.
+- **With the switch on, a fifth of 5v5 passes have no defender sent at all** (479 of 610, against 625 of 634 off). By the time he has seen the release, his look-ahead says he can't get there. That is the honest delay doing its job.
+- **2v2 matches the report's split:** the read alone barely moves stolen passes (4 to 2), and the helper's air chase is what adds them (2 to 6). Every stolen pass there came from a defender who was sent for it.
+
+## 3. The regression check
+
+```
+$ node tools/regression.js --node                                  # both switches off by default
+Headless sim: same as baseline: behaviour unchanged.
+$ node tools/regression.js --node --set passRead=0 --set passReadAir=0   # the branch as pushed
+Headless sim: same as baseline: behaviour unchanged.
+```
+
+## 4. The diff against the rules (`git diff start..p2-pass-read`)
+
+The same 10 files as before, now with `passReadAir` in `src/tuning.js` and `src/panel.js` too. Nothing is outside the piece.
+
+- **Dice:** no `Math.random`, no noise.
+- **Switches:** `passRead` and `passReadAir`, each with a panel line. `passReadAir` is read only with `passRead` on. Neither is shared with another piece.
+- **People and bots:** only bots are moved. The man on the ball is skipped when a person has the sticks. A person's pass and a bot's pass give the same sign.
+- **Numbers:** the lags are the game's own (`looseLag`), and so are the 2.3 m and 0.1 s. `PREAD_CONE` (30°) is the one new number: a choice, honestly called one, **but not a slider** (see the warning above). With `requestPass` the passer turns fully square to his man at once, so the cone only has to pick out the man he squared to, and at most counts move a little. It should still go into `P` with a panel line.
+- **What the bot learns, item by item:**
+  - **Gone:** the release frame (the ball is read as leaving now), the receiver's place now (`NEWS.floor`, one reaction ago, sampled at 30 Hz and kept 0.9 s, so a lag of up to 0.38 s at IQ 0 fits), the target (the team-mate nearest the facing of a reaction ago), and the kind (all read as a chest pass).
+  - **The fake is real:** a kept ball keeps the sign up for one reaction (`passShown`, the "kept" branch), then it drops.
+  - **Left:**
+    - the pass speed and its exact flight (in the report);
+    - the helper's live receiver and live ball once the ball is in the air (not in the report; the same as every loose-ball chase in the game);
+    - the live floor when `botCatchSee` is off (not in the report).
+  - **The onset:** the sign starts on the first frame of `ctl.pending`. What a person sees there is the passer squared up and the ball drawn in, so the onset is fair.
+
+## 5. How P2 reaches P1 (`defStartOf`)
+
+- **No copying.** `passReadActor` uses `typeof defOwnOn === 'function' && typeof defStartOf === 'function' && defOwnOn()`, and P1's code is not copied. On P2's branch alone the two names don't exist and the read uses `fiveActor`'s `P.defAccel` (30 m/s²), as the defender's run does there. That does not break: the regression check, the 8 games and the staged count above all ran on P2's branch alone. (An extra probe of mine that called `defOwnOn` by name failed there, which shows the guard is needed and works.)
+- **Merged with P1:** I merged P1's latest branch (b24c7a9, `defStartAccel` 7.0) into dd02206 locally. Git merged it with no conflict, and I ran one 5v5 game, seed 11. The read's first push was 7 m/s² (`passReadActor(q).accel` = `defStartOf(q)` = 7), and it made 60 reads in 141 s.
+- **One gap for whoever builds `all`:** in that merged game, `fiveActor` (the look-ahead every 5v5 loose-ball chase and the in-air pass chase use) still has 30 m/s². So a defender reads the wind-up with legs of 7 m/s² and, a moment later, decides whether to chase the ball in the air with legs of 30 m/s². That gap is P1's `fiveActor`, not P2's code, but it shows only once the two are together. Measure it on `all`.
+
+## 6. Against the reworked report
+
+- The table "What changed since the check" is accurate. I found each change in the code.
+- "In 5v5, fewer passes are stolen now": **holds on my seeds overall** (24 to 19 whole-game, 25 to 19 staged), **but not seed by seed**: 11 and 12 go up.
+- "2v2: the rise is the helper's air chase": holds (2 without it, 6 with it).
+- "One new number, a choice": true, but it is not a slider.
+- The report says "P1's branch has 12.5". That is out of date: P1 now has 7.0.
+- "Still given to him: the speed ... and its flight": true. It leaves out the helper's live receiver and ball in the air, and the live-floor fallback.
+
+## What would settle it
+
+- Put `PREAD_CONE` in `P` with a panel line.
+- Measure P1 and P2 together on `all`, and give `fiveActor` the defender's own first push there.
+- Watch some games: a lane jump, and a reader fooled by a kept ball.
+
+---
+
+# The first check (67b936a), kept for the record
+
+Its verdict then: Holds up with a warning: P2 (`passRead`, branch `p2-pass-read` at 67b936a) does what it says and breaks no rule outright, but the 2v2 rise in steals that the report calls "the biggest change on the court" does not come back on my seeds, the extra stolen passes mostly come without a read, and the read is told a few things a person could only guess.
 
 # Check of P2: defenders read a pass from what they can see
 
