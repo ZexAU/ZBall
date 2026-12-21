@@ -124,12 +124,14 @@ function ownBodyStep(p, g, dt, run, worth, ease = 3) {   // ease: how hard he sl
   else if (h.mode !== 'stance' && d < P.defSquareDist) h.mode = 'stance';
   else if (h.mode !== 'run' && d > P.defOpenDist && angDeg(a) > 60) h.mode = 'run';
   else if (!h.mode) h.mode = 'stance';
-  const cap0 = h.mode === 'run' ? top : top * stanceMult(a, P.defSide, P.defBack), cap = spr ? cap0 : fatRunCap(p, cap0);   // M79: a slide keeps its share of the top speed, up to the jog
+  const dfd = defOwnOn() && defIsDefending(p), own = moveReal() && (dfd || (defOwnOn() && P.offOwnBody > 0));   // P1: a defender's own body (src/movereal.js); offOwnBody: an attacker's too
+  const cap0 = h.mode === 'run' ? (own ? bodyTopOf(p) : top) : top * stanceMult(a, dfd ? defSlideOf(p) : P.defSide, P.defBack), cap = spr ? cap0 : fatRunCap(p, cap0);   // M79: a slide keeps its share of the top speed, up to the jog
   let tx = 0, tz = 0;
-  if (d > 0.15) { const sp = Math.min(cap, d * ease); tx = dx / d * sp; tz = dz / d * sp; }
+  if (d > 0.15) { const sp = Math.min(cap, d * ease, own ? Math.sqrt(2 * defBrakeOf(p) * (d - 0.15)) : 99); tx = dx / d * sp; tz = dz / d * sp; }   // P1: no faster than his braking can stop in
   h.wantX = tx; h.wantZ = tz;
   const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
-  if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt / el); h.vx += ex * q; h.vz += ez * q; }
+  if (own) ownBodyAccel(h, tx, tz, dt, defStartOf(p) * fatMul(p, 'accel'), bodyTopOf(p), defBrakeOf(p));   // P1: his own start and braking
+  else if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt / el); h.vx += ex * q; h.vz += ez * q; }
   const vs = Math.hypot(h.vx, h.vz);
   if (h.mode === 'run' && vs > 0.5) { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
   else h.yaw = ballYaw;
@@ -319,16 +321,18 @@ function stepHelp(dt) {
     // quickness, upright and facing where they run. R2 sprints. L2 is the stance: square to the ball, sliding and
     // backpedalling at the stance shares. (It used to be a jog at 4.5 m/s with a soft start, in a crouch.)
     const s = helpStick(inp), l2 = !!inp.protect && !inp.sprint;
-    const own = ownSpeedOn(), mine = ownTop(p), runCap = c => fatigueOn() && !inp.sprint ? fatRunCap(p, c) : c;   // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed); M79: without R2 at most your jog
-    h.cap = own ? runCap(mine) : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
+    const own = ownSpeedOn(), mine = ownTop(p), upright = defOwnOn() && moveReal() ? bodyTopOf(p) : mine, runCap = c => fatigueOn() && !inp.sprint ? fatRunCap(p, c) : c;   // M43: your own build's top speed (the old caps: the ball handler's sprint, defSpeed); M79: without R2 at most your jog
+    h.cap = own ? runCap(upright) : inp.sprint ? P.sprintSpeed : P.defSpeed;    // this step's top speed, for the bug log (src/buglog.js)
     if (s.m > 0.05) {
-      const dir = Math.atan2(s.x, s.z), cap = own ? runCap(mine * (l2 ? stanceMult(dir - h.yaw, P.defSide, P.defBack) : 1)) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, P.defSide, P.defBack) : 1), sp = cap * s.m;
+      const side = defOwnOn() ? defSlideOf(p) : P.defSide;   // P1: his own slide (src/movereal.js)
+      const dir = Math.atan2(s.x, s.z), cap = own ? runCap(l2 ? mine * stanceMult(dir - h.yaw, side, P.defBack) : upright) : inp.sprint ? P.sprintSpeed : P.defSpeed * (l2 ? dirMult(dir - h.yaw, side, P.defBack) : 1), sp = cap * s.m;
       h.cap = cap;
       tx = s.x / s.m * sp; tz = s.z / s.m * sp;
     }
     h.wantX = tx; h.wantZ = tz;
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
-    if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
+    if (defOwnOn() && moveReal() && !air) ownBodyAccel(h, tx, tz, dt, defStartOf(p) * fatMul(p, 'accel'), bodyTopOf(p), defBrakeOf(p));   // P1: his own start and braking, as a bot helper's
+    else if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
     const vs = Math.hypot(h.vx, h.vz);
     if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
     else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }

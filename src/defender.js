@@ -371,10 +371,10 @@ function stepDefender(dt) {
     if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
-    const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
+    const cap = P.ownSpeed > 0 ? (def.stance === 'open' ? (defOwnOn() && moveReal() ? bodyTopOf(CTX.dfn) : ownTop(CTX.dfn)) : ownTop(CTX.dfn) * stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
       : P.defSpeed * fatMul(CTX.dfn, 'speed') * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     def.cap = cap;                                      // for the bug log (src/buglog.js)
-    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
+    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? (defOwnOn() ? defBrakeOf(CTX.dfn) : P.realDecel * (1 + realQ(defRateOf(CTX.dfn)))) : defAccelOf(CTX.dfn)) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
     const sp0 = Math.hypot(def.vx, def.vz);
     if (!moveReal()) def.plantT = Math.max(0, (def.plantT || 0) - dt);   // Realistic movement keeps its own plant (src/movereal.js, below)
     if (!moveReal() && def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
@@ -386,10 +386,13 @@ function stepDefender(dt) {
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     const dvx0 = def.vx, dvz0 = def.vz, dwho = 'defender ' + ((CTX.dfn && CTX.dfn.id) || '');
-    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, realRateDef(), true);   // braking steps and a plant foot (src/movereal.js)
-    if (!dHeld && el > 0) { const k = Math.min(1, P.defAccel * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
-      def.vx += ex * k; def.vz += ez * k; }
-    if (!dHeld) realLimit(def, dvx0, dvz0, dt, realRateDef(), dwho);
+    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, defRateOf(CTX.dfn), true, defOwnOn() ? P.defBrake : 0);   // braking steps and a plant foot (src/movereal.js)
+    if (!dHeld && defOwnOn() && moveReal()) ownBodyAccel(def, def.wantX, def.wantZ, dt, defStartOf(CTX.dfn) * fatMul(CTX.dfn, 'accel'), bodyTopOf(CTX.dfn), defBrakeOf(CTX.dfn));   // P1: his own start and braking (src/movereal.js)
+    else {
+      if (!dHeld && el > 0) { const k = Math.min(1, defAccelOf(CTX.dfn) * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
+        def.vx += ex * k; def.vz += ez * k; }
+      if (!dHeld) realLimit(def, dvx0, dvz0, dt, defRateOf(CTX.dfn), dwho);
+    }
     def.vy = 0; def.riseG = 0;
   } else {
     if (moveReal()) { def.rp = null; def.plantT = 0; def.mvPh = 'air'; }   // a plant ends when the feet leave the floor
@@ -489,7 +492,7 @@ function defStickWorld(inp) {
 const defStanceOn = () => !!(def.input && def.input.protect && !def.input.sprint) && P.defStance > 0 && ctl.state !== 'free';
 // Share of top speed for a sideways slide: defSide; in the L2 stance, defStancePerim more (or less) of it per 49 points of
 // perimeter defence over (or under) 50, and never more than a run.
-const defSlideShare = () => def.stanceOn && defStanceOn() ? Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePerim * (Math.max(0, Math.min(99, P.defPerim)) - 50) / 49))) : P.defSide;
+const defSlideShare = () => defOwnOn() ? defSlideOf(CTX.dfn) : def.stanceOn && defStanceOn() ? Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePerim * (Math.max(0, Math.min(99, P.defPerim)) - 50) / 49))) : P.defSide;
 // The stance frame at t around the handler as seen: ang = the direction handler -> defender (null when on top of them).
 const defStanceAng = (t, seen) => Math.hypot(t.x - seen.x, t.z - seen.z) > 0.3 ? Math.atan2(t.x - seen.x, t.z - seen.z) : null;
 // A unit direction in the frame at ang, with the snap zones applied (inv: the other way, for defStanceInput).

@@ -538,7 +538,7 @@ const DEFAULTS = {
   botRimJump: 1,        // M48: 1 = a help bot protecting the rim jumps at a finish its own body can reach; 0 = it stays down (M47)
   botRimDepth: 1.5,     // M47: m in front of the rim on the ball's line where protecting the rim stands        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
   defSpeed: 5.5,        // m/s defender top speed
-  defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
+  defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler. P1 keeps it, as a choice: elite men run the 5-5 shuffle (5 m out, 5 m back) in 2.67 s (fast half, n=140, Leidersdorf et al. 2022, Sports 10:186), 3.7 m/s on average with a reversal, so their top is above that; 0.65 x 7.0 = 4.55 m/s
   defBack: 0.7,         // share of defender top speed backpedalling while square
   defOpenDist: 1.2,     // m from its guard spot in a direction its hips don't face: the defender opens up and runs
   defSquareDist: 0.6,   // m: back this close to the guard spot, it squares up again
@@ -558,6 +558,13 @@ const DEFAULTS = {
   defStanceRange: 4,    // m: the L2 stance frame holds within this of the ball handler; further out L2 runs in plain directions
   defStanceBeaten: 100, // degrees: more than this far round the handler from their line to the basket (level with them or behind), they have got by: the L2 stance lets go and you run, until you are back in front
   defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
+  defOwnBody: 1,        // P1: 1 = every defender, bot or person, on the ball or off it, speeds up (defStartAccel by his own quickness, falling to nothing at his own top speed), brakes and plants (defBrake by his own quickness) and slides (defSide, +-defStancePerim by his own perimeter defence) with his own body (src/movereal.js); 0 = everyone at defAccel, and the perimeter share only for a person in L2
+  defStartAccel: 7.0,   // P1: m/s² a quickness-75 body pushes at a standstill (force-velocity F0 per kg), falling in a line to 0 at his top speed. A CHOICE between sources: basketball men's F0 6.98 (pro, n 12) and 6.71 N/kg (semi-pro, n 16), Jiménez-Reyes et al. 2018, PeerJ 6:e5937, Table 2; radar peaks 7.3 to 7.7 m/s² (NBA/Euroleague, Cabarkapa 2024); CI7 and BRIEF.md 13:37. Not 12.5 from Vuong 2022's sideways first metre (1 m in 0.40 s, 22 team and racquet athletes): one study, not basketball players
+  defStartQuick: 0.1,   // P1: share of defStartAccel more (or less) per 24 points of quickness over (under) 75: 6.3 / 7.0 / 7.7 at 51 / 75 / 99 (CI7: the spread between levels in Jiménez-Reyes 2018, 6.7 to 7.7)
+  defBrake: 8.5,        // P1: m/s² the hardest a quickness-75 defender brakes (realQ scales it: about 6.0 at 50, 10.9 at 99). Harper et al. 2022 (Sports Med, PMC9474351, Table 1): peak -8.48 in a maximal 20 m stop, 38 team-sport players (the late-phase average -5.99 is the handler's realDecel); 505 peaks -9.6 to -11.0
+  bodyTop: 8.5,         // P1: m/s top speed upright of a speed-75 body that has P1's body (defenders; attackers off the ball with offOwnBody): the force-velocity V0 of basketball men, 8.56 (pro) and 8.53 (semi-pro), Jiménez-Reyes 2018, Table 2; CJ's choice 21 Dec 13:32 (8.0 / 8.5 / 9.0 at 50 / 75 / 99). A slide stays a share of the old sprint speed
+  bodyTopSpeed: 0.5,    // P1: m/s more (less) top speed per 24 points of speed over (under) 75
+  offOwnBody: 1,        // P1 sub-switch (needs defOwnBody): 1 = attackers off the ball (bots moved by ownBodyStep, src/help.js; 5v5 and 2v2 extras) start and brake with the same body as defenders; 0 = they keep defAccel 30 m/s² both ways. The ball handler and the 2v2 teammate's own code are not touched
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)

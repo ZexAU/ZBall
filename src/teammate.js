@@ -51,10 +51,13 @@ function meetVel(pl0, t) {
   const K = pl0.K; let i = 0; while (K[i + 1] && K[i + 1][0] <= t) i++;
   const a = K[i], b = K[i + 1], f = b ? (t - a[0]) / (b[0] - a[0]) : 0; return b ? { x: a[1] + (b[1] - a[1]) * f, z: a[2] + (b[2] - a[2]) * f } : { x: a[1], z: a[2] };
 }
+// P1 (offOwnBody): the bot off the ball moved by this file has the same body as every other body off the ball (src/movereal.js).
+const mateBodyOn = () => defOwnOn() && P.offOwnBody > 0 && moveReal();
 // The plan of receiver q for a pass of this kind, let go at b wait s from now, gone s after the passer began it (as of now), at this speed (a chest pass).
 function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
   const m = fivePos(q), v = fiveVel(q), v0 = { x: v.vx || 0, z: v.vz || 0 }, s0 = Math.hypot(v0.x, v0.z), tr = Math.max(0, P.meetReact - gone), g = P.gravity, y0 = 1.25;
-  const H = rules.on && rules.mode !== 'half' ? attacks(q.team) : rules.on ? HOOPS[0] : goalFor(m.x), top = ownTop(q), A = P.defAccel * fatMul(q, 'accel'), bx = b.x - m.x, bz = b.z - m.z, bd = Math.hypot(bx, bz) || 1, ux = bx / bd, uz = bz / bd;
+  const H = rules.on && rules.mode !== 'half' ? attacks(q.team) : rules.on ? HOOPS[0] : goalFor(m.x), top = mateBodyOn() ? bodyTopOf(q) : ownTop(q), A = (mateBodyOn() ? defStartOf(q) : P.defAccel) * fatMul(q, 'accel'),   // P1 (offOwnBody): planned with his own start and top speed (a constant push: the plan's own sum)
+    bx = b.x - m.x, bz = b.z - m.z, bd = Math.hypot(bx, bz) || 1, ux = bx / bd, uz = bz / bd;
   const tLob = (P.lobLift + Math.sqrt(Math.max(0, P.lobLift ** 2 - 2 * g * 0.75))) / g;   // a lob comes down to 2 m
   const flight = c => {                            // T: from the release to his hands; the ball's height on the way
     let T = 0.4, w = null, D = 1, a = 0;
@@ -114,7 +117,7 @@ function meetCover(f, q, t) { const d = Math.hypot(q.x - f.x, q.z - f.z) || 1, u
 function meetCommit(c) { mate.plan = { ...c, t0: simTime }; mate.replanSaid = false; }
 // One step of it: his speed, the hop, and where he faces: running on, along his run; going to the ball, at it; setting his feet, at the rim, as far round as still leaves the ball at his side.
 function meetStep(dt) {
-  let c = mate.plan, t = simTime - c.t0, q = meetAt(c, t + dt); const top = ownTop(CTX.off);
+  let c = mate.plan, t = simTime - c.t0, q = meetAt(c, t + dt); const top = mateBodyOn() ? bodyTopOf(CTX.off) : ownTop(CTX.off);
   if (P.matePlanCap > 0 && Math.hypot(q.x - mate.x, q.z - mate.z) / dt > top + 1e-6) {   // M72: held up by a body: the rest of the plan from where he is
     const w = meetVel(c, t); c = mate.plan = { ...c, x0: mate.x, z0: mate.z, K: [[0, w.x, w.z], ...c.K.filter(a => a[0] > t).map(a => [a[0] - t, a[1], a[2]])], hop: c.hop && { ...c.hop, at: c.hop.at - t }, tr: Math.max(0, c.tr - t), end: c.end - t, t0: simTime };
     if (!mate.replanSaid) { mate.replanSaid = true; log('MATE', CTX.off.name + ' was held up on his way to the ball: goes on from where he is'); }
@@ -161,6 +164,7 @@ function stepMate(dt) {
   const hasBall = ctl.state === 'mate';
   let chase = null;
   if (mate.receiving && mate.plan && mate.plan.K && simTime - mate.plan.t0 > mate.plan.end) { mate.receiving = false; mate.plan = null; }   // M146: it did not get to him: a loose ball like any other
+  const bv0 = { x: mate.vx, z: mate.vz }, bodyBot = mateBodyOn() && !mate.receiving && !offPadIn() && !netDrivesMate() && !(mate.jy > 0) && !(hasBall && mate.holdIntent === 'set');   // P1 (offOwnBody): see below
   if (mate.receiving && mate.plan && mate.plan.K) meetStep(dt);   // M146
   else if (mate.receiving && mate.plan) {              // follow the committed catch plan exactly
     let t = simTime - mate.plan.t0, q = matePlanAt(t + dt); const it = CATCH_INTENTS[mate.plan.intent];
@@ -219,6 +223,7 @@ function stepMate(dt) {
     }
     if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   }
+  if (bodyBot) { const w = { x: mate.vx, z: mate.vz }; mate.vx = bv0.x; mate.vz = bv0.z; ownBodyAccel(mate, w.x, w.z, dt, defStartOf(CTX.off) * fatMul(CTX.off, 'accel'), bodyTopOf(CTX.off), defBrakeOf(CTX.off)); }   // P1: the velocity a bot's step asked for is his wish; his own body (src/movereal.js) decides how much of it he gets this step, as a bot moved by ownBodyStep
   { const oi = offPadIn(); const bot = !oi && jumpAllOn() && CTX.off.ctrl === 'bot'; jumpStep(CTX.off, mate, bot ? null : !!(oi && oi.jump) && !mate.receiving, bot ? ownTakeoff(CTX.off) : P.jumpSpeed * fatJumpV(CTX.off), dt); }   // M127: a bot goes up for a ball he can reach   // Cross: a jump (a person off the ball had none). Outside the branches above, so gravity runs during a catch plan and under a bot too
   mateMove(dt);
 
@@ -482,8 +487,10 @@ const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'r
 // The left stick moves them (R2 sprints), Square calls for the ball: the ball handler's bot hears it (src/bot.js).
 function offPadStep(dt, inp) {
   const s = helpStick(inp), own = ownSpeedOn(), top = inp.sprint ? (own ? ownTop(CTX.off) : P.sprintSpeed) : (own ? ownJog(CTX.off) : P.jogSpeed);   // M43: their own build's speeds
-  const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
-  mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
+  const body = defOwnOn() && P.offOwnBody > 0 && moveReal() && !(mate.jy > 0), up = body && inp.sprint && own ? bodyTopOf(CTX.off) : top;   // P1 (offOwnBody): a person off the ball has the same body as a bot off the ball (src/movereal.js)
+  const tx = s.m > 0.05 ? s.x / s.m * up * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * up * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
+  if (body) ownBodyAccel(mate, tx, tz, dt, defStartOf(CTX.off) * fatMul(CTX.off, 'accel'), bodyTopOf(CTX.off), defBrakeOf(CTX.off));
+  else { mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k; }
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }
