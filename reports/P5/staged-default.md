@@ -19,9 +19,9 @@ Green for a rating: half width = meterGreenSize x meterFill / 2 x the rating fac
 | corner three | 50 | ±23 | -38 | +24 (with misses between) | 96% |
 | corner three | 75 | ±36 | -60 | +40 (with misses between) | 95% |
 | corner three | 99 | ±49 | -82 | +54 (with misses between) | 96% |
-| 8.5 m deep | 50 | ±23 | -32 | +108 (with misses between) | 83% |
-| 8.5 m deep | 75 | ±36 | -50 | +150 (with misses between) | 81% |
-| 8.5 m deep | 99 | ±49 | -70 | +150 (with misses between) | 80% |
+| 8.5 m deep | 50 | ±23 | -18 | +58 (with misses between) | 48% |
+| 8.5 m deep | 75 | ±36 | -14 | +98 (with misses between) | 46% |
+| 8.5 m deep | 99 | ±49 | -38 | +130 (with misses between) | 49% |
 
 ## 2. The hand: a release on the green centre, by contest (arc +2° and 1° aside at a full contest)
 
@@ -43,7 +43,7 @@ And with the release 20 ms early (rating 75; the hand rushes it x(1 + 0.25 x con
 | 6 m, 45° | in | in | in | in | in | in | in | in |
 | 7 m three | in | in | in | in | in | in | in | miss |
 | corner three | in | in | in | in | in | miss | miss | miss |
-| 8.5 m deep | in | in | miss | miss | miss | miss | miss | miss |
+| 8.5 m deep | miss | miss | miss | miss | miss | miss | miss | miss |
 
 And with the release 20 ms late (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
 
@@ -54,7 +54,7 @@ And with the release 20 ms late (rating 75; the hand rushes it x(1 + 0.25 x cont
 | 6 m, 45° | in | in | in | in | in | in | in | in |
 | 7 m three | in | in | in | in | in | in | miss | miss |
 | corner three | in | in | in | in | in | in | in | miss |
-| 8.5 m deep | in | in | in | in | in | miss | miss | miss |
+| 8.5 m deep | miss | miss | miss | miss | miss | miss | miss | miss |
 
 And with the release 50 ms late (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
 

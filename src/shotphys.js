@@ -84,10 +84,22 @@ function physLayupAim(from, f, rating) {
 }
 
 // The release with its errors: v is the perfect release (shotVelocity), e the errors from physShotAim or physLayupAim.
-// v was solved with the lift (e.arc) already. Speed scaled, the heading turned, then the carried body speed added. Pure.
+// A BODY'S RANGE: how many times further a mistimed release goes wrong when the shot needs a release speed of v m/s. Up to
+// shotPhysFormSpeed a jump shot keeps its form, and its precision does not change with distance (a real shooter's own release
+// speed varies about as much on threes as on free throws: Slegers, Lee & Wong 2021). Past it he can only reach the speed by
+// putting more of his body into it (released sooner, before the top of the jump, more jump and elbow: Okazaki & Rodacki 2012,
+// where going from 4.6 to 6.4 m raised the release speed 20% and its spread 24% and took accuracy from 62% to 37%), so the
+// error grows: x(1 + shotPhysFormFall x the share over). shotPhysFormSpeed 9.0 m/s is the measured three's release speed (8.71
+// m/s) plus two players' standard deviations (0.14 m/s): about the fastest shot-form release that was measured. The fall-off's
+// size is a choice: no study measured precision past the three. Pure.
+function shotPhysForm(v) { const f = P.shotPhysFormSpeed > 0 ? Math.max(0, v / P.shotPhysFormSpeed - 1) : 0; return 1 + P.shotPhysFormFall * f; }
+
+// v was solved with the lift (e.arc) already. Speed error (times the body's range at this speed), heading turned, then the carried
+// body speed added. Pure.
 function shotPhysRelease(v, e) {
   if (!e) return v;
-  const vh = Math.hypot(v.x, v.z) || 1e-6, s = Math.hypot(vh, v.y) * (1 + e.speed), th = Math.atan2(v.y, vh);
+  const vh = Math.hypot(v.x, v.z) || 1e-6, s0 = Math.hypot(vh, v.y), form = shotPhysForm(s0), s = s0 * (1 + e.speed * form), th = Math.atan2(v.y, vh);
+  e.form = form;
   const hd = Math.atan2(v.x, v.z) + e.side, h = s * Math.cos(th);
   const out = { x: Math.sin(hd) * h, y: s * Math.sin(th), z: Math.cos(hd) * h };
   if (e.carry) { out.x += e.carry.x; out.y += e.carry.y; out.z += e.carry.z; }
@@ -104,7 +116,7 @@ function shotPhysRelease(v, e) {
    that window. No dice: a guess, worked out the same way every time. sd: s, its timing spread around the green's centre. */
 function physShotGuess(dist, c, rating, sd) {
   const prec = shotPhysPrecision(rating), spread = 1 + P.shotPhysContestSpread * Math.max(0, Math.min(1, c || 0));
-  const sDepth = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * Math.max(0.001, sd) * spread / prec;
+  const sDepth = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * Math.max(0.001, sd) * spread / prec * shotPhysForm(physShotSpeed(dist));
   return Math.max(0.01, Math.min(0.99, botErf(P.shotPhysBotTol / (sDepth * Math.SQRT2))));
 }
 // A layup's guess: its error is fixed (the run it keeps, the rush a hand makes), so it is in when that error is inside the window,
@@ -114,4 +126,14 @@ function physLayupGuess(dist, c, rating, speed) {
   const err = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * P.shotPhysLayupRush * cc * spread / prec + Math.max(0, speed || 0) * P.shotPhysLayupCarry / prec * 0.35;   // the run's share over a 0.35 s flight
   const s = P.shotPhysBotTol / 4, z = (P.shotPhysBotTol - err) / s;
   return Math.max(0.01, Math.min(0.99, 0.5 * (1 + botErf(z / Math.SQRT2))));
+}
+
+// The release speed a jump shot from dist m needs (the game's own solver, from a 3.35 m release straight on), for the bots' guess:
+// worked out once per 0.25 m and kept.
+const PHYS_SPEED = new Map();
+function physShotSpeed(dist) {
+  const k = Math.round(Math.max(0.5, Math.min(30, dist)) * 4) / 4;
+  let v = PHYS_SPEED.get(k);
+  if (v === undefined) { const H = HOOPS[0]; v = shotVelocity({ x: H.x - H.s * k, y: 3.35, z: H.z }, { x: H.x + H.s * P.shotAimDepth, y: H.y, z: H.z }, { x: 0, y: 0, z: 0 }).speed; PHYS_SPEED.set(k, v); }
+  return v;
 }
