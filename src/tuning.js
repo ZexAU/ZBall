@@ -189,6 +189,7 @@ const DEFAULTS = {
   shotPhysBotGuess: 1,     // P5: 1 = a bot judges its shot by what the ball will do (physShotGuess), the same precision and form limit as the release; 0 = by the old make chance. On since ab77df5's form limit: with it, 5v5 bots no longer heave (reports/P5.md)
   shotPhysFeelPrior: 5,    // P5: how many shots' worth of weight a bot's aimed-for timing spread has against the releases it has felt (shotFeltSd). A choice
   shotPhysBotHope: 0.1,    // P5: a shooter believes his timing spread this share smaller than it is (players lean to "it's going in", D1). The direction is the brief's; the size is a choice
+  shotPhysBotTolLong: 0.15, // m: the same on the long side: a corner three at rating 75 goes in to +40 ms late (1.1% fast, 0.15 m long), measured from the game's own rim (tools/shot-phys.js section 1)
   shotPhysBotTol: 0.22,    // m: how far long or short of the aim a ball can land and still go in, as a bot judges its shot with shotPhys on. Measured from the game's own rim: the short edge of the make window, 4.5 to 8.5 m, rating 75 (tools/shot-phys.js section 1)
   rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
   rateMid: 75,

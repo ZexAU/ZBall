@@ -118,7 +118,8 @@ function shotPhysRelease(v, e) {
 function physShotGuess(dist, c, rating, sd) {
   const prec = shotPhysPrecision(rating), spread = 1 + P.shotPhysContestSpread * Math.max(0, Math.min(1, c || 0));
   const sDepth = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * Math.max(0.001, sd) * spread / prec * shotPhysForm(physShotSpeed(dist));
-  return Math.max(0.01, Math.min(0.99, botErf(P.shotPhysBotTol / (sDepth * Math.SQRT2))));
+  const ph = z => 0.5 * (1 + botErf(z / Math.SQRT2));   // the rim takes less long than short (shotPhysBotTolLong)
+  return Math.max(0.01, Math.min(0.99, ph(P.shotPhysBotTolLong / sDepth) - ph(-P.shotPhysBotTol / sDepth)));
 }
 /* HOW HIS RELEASES HAVE BEEN COMING OUT (CP5 second check): a shooter knows his own hands from his own shots, not from the
    number he aims for. Every jump shot's real timing error (s from the green's centre) is kept by shooter, and his guess reads the
