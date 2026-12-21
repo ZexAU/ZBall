@@ -1,0 +1,88 @@
+FOUND   2.2   I3   '7.3 to 7.7' @64: | Peak acceleration and braking in a 10 m sprint | max acceleration 7.3 to 7.7 m/s² (mean 3.4 to 3.5); max braking −5.6 to −6.9 m/s² (mean −3.2 to −4.0) | Cabar
+FOUND   2.2   I10  'Barrett' @107: - Simple visual reaction time (Barrett et al. 2020, *Scientific Reports*): elite women cricketers 249 ms (n 16), non-sporting women 312 ms (n 20), men cricketer
+FOUND   2.2   I3   'Vater' @62: | Defender's response to a cut / drive (time from the attacker's move to the defender's step onto a marker, so it includes the movement, not only the reaction) 
+FOUND   2.2   I6   '292' @52: | Hands ready (catch) | Simple and located-light reaction time | Players 292 ± 59 ms, non-players 286 ± 54 (no difference); located light 507 vs 464 ms (no diff
+FOUND   2.2   I2   '400' @40: | all | 640 | 22 (3.4%) | 400 | 14 (3.5%) | | |
+FOUND   2.2   I2   '39 to 71' @82: - **Catching gets worse as the ball gets faster [S7].** 12 skilled catchers, a real ball: 97.5% caught at 40 km/h (11 m/s), 74.2% at 60 km/h (16.7 m/s). The han
+FOUND   2.2   I1   '95 kg' @45: | 20 | **Body contact** (drive into a set man, bumping, the help meeting a driver) | `src/contact.js` `stepContact` :144; force `contactForce` :105 | weight, st
+FOUND   2.3   I11  '3.23' @40: | How fast men get up the floor | 3/4-court sprint (22.86 m): backcourt 3.23 ± 0.10 s, frontcourt 3.35 ± 0.13 s | García-Rubio et al. 2020, IJERPH 17:7355 | 723
+FOUND   2.3   I4   '0.79' @140: - **Standing reach** (same source): PG 8'1¾" (2.48 m), SF 8'8¼" (2.65 m), C 9'1¾" (2.79 m). Ours: `0.5 × height + 0.79 × wingspan` gives an average wing 2.62 m,
+FOUND   2.3   I6   '7.2' @88: | Hand speed (steals) | peak hand speed of a reach or swipe | 5.6 m/s | 6.3 m/s | 7.2 m/s | 75: junior boxers, 99: elite boxers (S-punch, punches as proxy); 50:
+FOUND   2.5   I1   'Math.random' @22: Dice = a draw of `Math.random` (or a Gaussian made from it) that decides the result. "Bot choice dice" (what a bot decides to do) are listed apart in section 2.
+FOUND   3.1   I6   '11.8' @47: | Pass speed (pass) | Radar or video on a chest (push) pass | Youth national players 11.8 m/s rested, 11.1 m/s tired; no adult elite study found | Ball speed, m
+FOUND   3.1   I6   '39.9' @48: | Pass mix and long passes (pass) | Match video; film of long passes | Chest 39.9 %, one-hand baseball 20.9 %, overhead 18.2 %, bounce 21 % of passes (150 top-l
+MISSING 3.1   I2   '19 %'
+FOUND   3.1   I6   'S-shafe' @48: | Pass mix and long passes (pass) | Match video; film of long passes | Chest 39.9 %, one-hand baseball 20.9 %, overhead 18.2 %, bounce 21 % of passes (150 top-l
+FOUND   3.2   I2   '97.5' @82: - **Catching gets worse as the ball gets faster [S7].** 12 skilled catchers, a real ball: 97.5% caught at 40 km/h (11 m/s), 74.2% at 60 km/h (16.7 m/s). The han
+FOUND   3.2   I2   '74.2' @82: - **Catching gets worse as the ball gets faster [S7].** 12 skilled catchers, a real ball: 97.5% caught at 40 km/h (11 m/s), 74.2% at 60 km/h (16.7 m/s). The han
+FOUND   3.2   I2   '15 ms' @83: - **The grasp window:** the hand has to close within about ±15 ms of the right moment at about 10 m/s (Alderson, Sully and Sheppard 1974, as cited in [S7]).
+FOUND   3.2   I6   '0.26' @81: | Hands (catch) | hands-ready time after the passer begins | 0.26 s | 0.20 s | 0.12 s | 50: S-rt-null, one sd of reaction slower (authored use of the sd); 75: C
+FOUND   3.2   I2   '54 of 618' @44: - **Caught under 0.2 s from the passer's start** (M170 would fumble these): 54 of 618 in 5v5, 18 of 385 in 2v2. That's the same order as M170's own count (20 of
+FOUND   3.3   I2   '0.6%' @97: - **Passes into a shot (SportVU, 2015-16, 15,479 assisted shots [S6]):** 1.3% turned over. That's 0.6% with an empty lane and 2.3% in a crowded one, almost 4 ti
+MISSING 3.3   I2   '14 to 22'
+FOUND   3.3   I3   '7,570' @67: | NBA turnovers by kind | in 734 games of 2018-19: bad pass 7,570; **lost ball 3,995** (5.4 a game, both teams); lost ball out of bounds 1,133 (1.5 a game); off
+FOUND   3.3   I2   '1 of 149' @7: 1. In our game a long pass is today the *safest* pass: in 8 games, 1 of 149 passes over 7 m was stolen, against 19 of 403 under 5 m. Mostly because bots only th
+FOUND   3.4   I3   'Esteves' @60: | How close an on-ball defender stands (1v1, half court) | starts at about 1 m; a defender who **stopped** the drive kept it between 0.5 and 1 m; in a drive tha
+FOUND   3.4   I3   'Hirata' @69: | What separates skilled dribblers | skilled players hold the ball longer in the hand, catch and release it lower, and use more shoulder rotation and forearm tu
+FOUND   3.4   I6   '6.4 to 7.8' @58: | Dribble speed (on ball) | Dribble deficit: sprint or cut with the ball minus without | Pro handball players lose 6.4 to 7.8 % (0.14 s over 10 m); basketball d
+FOUND   3.4   I3   '5.4' @67: | NBA turnovers by kind | in 734 games of 2018-19: bad pass 7,570; **lost ball 3,995** (5.4 a game, both teams); lost ball out of bounds 1,133 (1.5 a game); off
+FOUND   3.4   I3   '0.12 s' @24: | Bot's chosen swipe | `reachIn`, `src/bot.js:1378-1398` | dribble within `botStealRange` 1.3 m, not shielded, handler under 3.5 m/s, defender between handler a
+FOUND   3.5   I3   '0.38 to 0.48' @133: | 2 | Defender's reaction to the dribbler's move | defender: reaction time (a head rating, or IQ) | game-like response 0.38 to 0.48 s high-skilled, 0.50 to 0.63
+MISSING 3.5   I3   '44 %'
+FOUND   3.6   I11  'Hashizume' @121: | Crossover and inside-out by skill | skilled players kept speeding up through the cut and came in faster, which the authors say makes the change hard to read |
+MISSING 3.7   I4   '31 to 43'
+FOUND   3.8   I4   '29.3' @103: - NBA threes by nearest defender, 2022-23 (NBA tracking, quoted by Breakthrough Basketball, from `docs/shooting-stats.md`): 0-2 ft 29.3%, 2-4 ft 29.4%, 4-6 ft 3
+FOUND   3.8   I4   '6.4 points' @110:   - Inside the same shot location, a raised hand costs **6.4 points** and a second defender 4.2 points. Distance bands are coarse and the coding is by people an
+MISSING 3.8   I4   '56 %'
+FOUND   3.8   I6   'Slegers' @195: - **S-slegers**: Slegers, Lee & Wong 2021, J Sports Sci Med 20(3):508-515 (PMC8256521). 12 men (6 secondary, 6 college), 75 threes and 50 free throws each. Rele
+MISSING 3.8   I4   '1.37 to 1.39'
+MISSING 3.8   I4   '36 %'
+FOUND   3.8   I4   '1.76' @138: - **Ours:** 3.35 m for a 1.9 m man is about **1.76 × height**, far above the measured 1.35-1.47 × (2.57-2.79 m). Our jump shot hop is the full jump, `shotJumpSc
+MISSING 3.9   I11  '73 %'
+FOUND   3.9   I11  '177' @149: | **The point of no return** for a defender reacting to a shot | **187 ms** (video stopped) and **177 ms** (a fake played back) before the release, where a reac
+MISSING 3.10  I4   '5.5 %'
+FOUND   3.10  I4   '33 of 46' @7: 4. Our shooters let go about 0.6 m higher than measured people (3.35 m against about 2.7 m for a 1.9 m man). The same legs jump 1.08 m when shooting but 0.70 m 
+MISSING 3.11  I4   '62 %'
+MISSING 3.11  I4   '6.1 %'
+FOUND   3.11  I11  '1.08' @177: | Putbacks | 111.8 points per 100 (CTG, season not named); Synergy putbacks 1.084 (NBA and NCAA, about 2016-17) | CTG; Nylon Calculus 2017 | medium-high |
+FOUND   3.12  I4   '25.2' @53: | Offensive rebound share | 33% | 18% | 25.2% |
+MISSING 3.12  I4   '64 %'
+FOUND   3.14  I10  '8 to 10' @32: - Switching: the share of ball screens where a centre switches onto the handler was about 4% in 2013-14 and about 8 to 10% in the last four seasons; more in the
+MISSING 3.14  I11  '0.786'
+FOUND   3.15  I10  '26.6' @44: - Lucey et al. 2014 (SportVU, 2012-13, about 600 games, 19,386 threes): open threes (nearest defender 6 ft or more at release) about 40%, pressured about 32%; a
+FOUND   3.15  I10  'Lucey' @44: - Lucey et al. 2014 (SportVU, 2012-13, about 600 games, 19,386 threes): open threes (nearest defender 6 ft or more at release) about 40%, pressured about 32%; a
+MISSING 3.16  I11  '55 %'
+FOUND   3.16  I11  '398' @38: | Breaks in elite and lower Italian leagues | defined as a possession under 8 s; success 63.5% (elite), 59.7% (3rd division); advanced by dribble 74%; **a numbe
+MISSING 3.16  I11  '33 %'
+FOUND   3.17  I10  '78.0' @98: **World.** NBA 2024-25: 78.0% (SI, from NBA data). Under pressure: in the NBA the make rate fell 5 to 10% in the last 15 s of games, tied to score margin and ti
+MISSING 3.17  I10  '91 %'
+FOUND   3.18  I10  '1.39' @135: - Shooting under fatigue (Li et al. 2025, meta-analysis, 14 studies, 388 people): moderate physical fatigue SMD 0.67, severe 1.39 (worse with severe fatigue, th
+MISSING 3.18  I10  '0.83'
+FOUND   3.19  I12  '516,699' @33: | Lantis and Nesson 2021, *J. Sports Econ.* 22(6) (NBER w26510) | NBA play-by-play about 2005 to 2017: **516,699 free throws, 2,074,501 field goals** | Free thr
+FOUND   3.19  I12  '3.11' @45: | Toma 2017, *J. Sports Econ.* 18(6) | Over 2 million free throws 2002-2013, NBA, WNBA, NCAA | Final 30 s of a tight game: **NBA -3.11 points, WNBA -5.81**, NCA
+MISSING 3.19  I12  '34 %'
+FOUND   3.19  I12  '2,203' @72: - **Jump shots (the rolled shot), blocks left out, 2,203 shots:** after a make the same player in the same game made 58.4% (n 658), after a miss 57.0% (n 551); 
+FOUND   4.1   I6   '0.75' @85: | Release (shot) | catch to release | 0.75 s | 0.60 s | 0.40 s | 75: NBA average, 99: Curry (S-release-spalding); 50: authored | shooterRelease fill time (`src/
+FOUND   4.1   I6   '11.62' @90: | Quickness (takes in perimeter slide) | lane agility time | 11.62 s | 11.12 s | 9.97 s | the game's (brief 4, `docs/physical-limits.md` 4b) | accel and decel t
+FOUND   4.1   I6   '13.5' @83: | Passing | chest-pass ball speed, wind-up shortened in proportion | 10.5 m/s | 11.8 m/s | 13.5 m/s | 75: S-pass-fatigue rested; 50: below its tired 11.1 (autho
+FOUND   4.1   I6   '5.6' @88: | Hand speed (steals) | peak hand speed of a reach or swipe | 5.6 m/s | 6.3 m/s | 7.2 m/s | 75: junior boxers, 99: elite boxers (S-punch, punches as proxy); 50:
+FOUND   4.2   I8   '26' @3: *Brief I8 of the ZBall I briefs (21 Dec 2026). Desk research plus a read of the game at 15955a0 (`src/`, `docs/`). Nothing was run: this brief counts and compar
+FOUND   4.3   I5   'five times' @6: 3. Where others still break your rules: contests settled by a defence rating, not by where the hand is; badges that add percentages (in 2K tests, a steal badge 
+FOUND   4.3   I8   '48' @9: 3. Badges can work here without dice. A badge is a named, earned change to one body number in one situation, shown when it acts (an Interceptor starts for the l
+FOUND   4.4   I6   '1.3 hours' @154: How to price a new rating for real, once it is built: add it to `TESTS` in `tools/rating-value.js` as one side's build (not a global slider, as here), run it ov
+FOUND   4.4   I6   '25 to 40' @152: `ratings/price-new.js` reads today's weights from `src/tuning.js` and the "value used" column of `docs/rating-budget.md`, and checks that one more point at 75 c
+FOUND   4b    I9   '0.71' @61: | M1 game read, true floor (open 1 / shut 0) | 0.127 | 0.71 | 0.87 |
+FOUND   4b    I9   '0.079' @65: | M2 table: margin × pass length (train) | **0.079** | 0.72 | 0.88 |
+FOUND   4b    I9   '0.033' @66: | M3 short runs (694 with runs) | **0.033** | **0.92** | 0.92 |
+FOUND   4b    I9   '0.45' @70: - **The margin sorts passes well but says the wrong chance.** In meetPlan's ramp, a margin of −0.15 s (the defender just early) gives 0%. In the game, the fitte
+FOUND   4b    I9   '2.18' @70: - **The margin sorts passes well but says the wrong chance.** In meetPlan's ramp, a margin of −0.15 s (the defender just early) gives 0%. In the game, the fitte
+FOUND   4b    I9   '0.16 s' @8: 5. Your case, a long pass against a short one with a defender running at the lane: the sum shows a long pass losing the most (about 0.16 s for every extra 4 m).
+FOUND   4b    I9   '68 of 3,356' @150:   - A restored copy failed outright in 68 of 3,356 cases (26 passes, 33 dribbles, 9 shots). The error was `TypeError: Cannot read properties of undefined (readi
+MISSING 4b    I6   '0.12 points'
+FOUND   7.1   I3   '3.5 per 100' @121: - **NBA (B):** lost-ball turnovers, live and out of bounds, are 5.4 + 1.5 = 6.9 a game for both teams. At about 200 possessions a game (**guess** for 2018-19 pa
+FOUND   7.1   I3   '37 to 45' @120: - **Ours:** in 5v5, 21 to 25 dribbles a game go to the other team in 74 to 75 possessions, about **28 to 34 per 100 possessions**. Turnovers end **37 to 45%** o
+FOUND   7.1   I6   '44 %' @148: - Not checked: the 5v5 game turns the ball over on **44 % of possessions** at default settings (0.439 a possession), against 14.5 turnovers in about 99 possessi
+MISSING 7.1   I11  '8 %'
+FOUND   7.2   I4   '1.14' @46: | Points a possession | 0.97 | 1.13 | about 1.14 (no source checked here) |
+FOUND   7.2   I4   '0.97' @46: | Points a possession | 0.97 | 1.13 | about 1.14 (no source checked here) |
+MISSING 7.2   I1   '77 to 80'

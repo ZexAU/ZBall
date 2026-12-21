@@ -1,0 +1,28 @@
+22.86 m from still / with 0.5 m / 1.0 m head start
+6.98 8.3 [np.float64(3.9), np.float64(3.56), np.float64(3.44)] 5 m: 1.44
+7.5 8.5 [np.float64(3.78), np.float64(3.46), np.float64(3.35)] 5 m: 1.39
+7.7 9.0 [np.float64(3.66), np.float64(3.34), np.float64(3.22)] 5 m: 1.36
+12 8.0 [np.float64(3.52), np.float64(3.27), np.float64(3.19)] 5 m: 1.18
+16 9.0 [np.float64(3.1), np.float64(2.89), np.float64(2.82)] 5 m: 1.03
+head start for 3.23 / 3.35 s at 6.98 8.3 [2.72, 1.6]
+head start for 3.23 / 3.35 s at 7.5 8.5 [1.8, 0.98]
+head start for 3.23 / 3.35 s at 7.7 9.0 [0.97, 0.45]
+I7 bodies, frozen in lag (reproduces I7 Table A)
+  4 [np.float64(0.55), np.float64(0.52), np.float64(0.49)]
+  8 [np.float64(0.38), np.float64(0.35), np.float64(0.32)]
+  12 [np.float64(0.21), np.float64(0.18), np.float64(0.15)]
+  16 [np.float64(0.05), np.float64(0.01), np.float64(-0.02)]
+I7 bodies, keeps running in lag
+  4 [np.float64(0.43), np.float64(0.4), np.float64(0.38)]
+  8 [np.float64(0.26), np.float64(0.23), np.float64(0.21)]
+  12 [np.float64(0.09), np.float64(0.06), np.float64(0.04)]
+  16 [np.float64(-0.08), np.float64(-0.11), np.float64(-0.13)]
+F-V bodies, keeps running in lag
+  4 [np.float64(0.47), np.float64(0.45), np.float64(0.42)]
+  8 [np.float64(0.3), np.float64(0.28), np.float64(0.26)]
+  12 [np.float64(0.13), np.float64(0.11), np.float64(0.09)]
+  16 [np.float64(-0.04), np.float64(-0.06), np.float64(-0.08)]
+running at 0.0 m/s, pass 8 m: 50->99 gains 0.119 ; reading 0.10 s early gains 0.1 ; 0.30 s early 0.3
+running at 0.0 m/s, pass 16 m: 50->99 gains 0.119 ; reading 0.10 s early gains 0.1 ; 0.30 s early 0.3
+running at 3.0 m/s, pass 8 m: 50->99 gains 0.044 ; reading 0.10 s early gains 0.039 ; 0.30 s early 0.128
+running at 3.0 m/s, pass 16 m: 50->99 gains 0.044 ; reading 0.10 s early gains 0.039 ; 0.30 s early 0.128

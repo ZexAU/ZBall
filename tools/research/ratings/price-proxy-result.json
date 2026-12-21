@@ -1,0 +1,133 @@
+{
+  "games": 40,
+  "five": 20,
+  "minutes": 10,
+  "base": {
+    "plHeight": 1.9,
+    "plWingspan": 1.98,
+    "rateClose": 75,
+    "rateMid": 75,
+    "rateThree": 75,
+    "rateFree": 75,
+    "rateDunk": 75,
+    "rateHandle": 75,
+    "rateBlock": 50,
+    "ratePerim": 50,
+    "plWeight": 95,
+    "rateStrength": 60,
+    "jogSpeed": 4.5,
+    "sprintSpeed": 7,
+    "jumpSpeed": 4.6,
+    "accel": 38,
+    "decel": 50
+  },
+  "one": {
+    "pokeReach": [
+      {
+        "defPokeReach": 0.7
+      },
+      {
+        "defPokeReach": 0.9
+      }
+    ],
+    "pokeTime": [
+      {
+        "defPokeTime": 0.3
+      },
+      {
+        "defPokeTime": 0.2
+      }
+    ],
+    "react": [
+      {
+        "defReaction": 0.25
+      },
+      {
+        "defReaction": 0.15
+      }
+    ]
+  },
+  "fiveTests": {
+    "passSpeed": [
+      {
+        "passSpeed": 11
+      },
+      {
+        "passSpeed": 15
+      }
+    ]
+  },
+  "results": {
+    "one:base": {
+      "games": 40,
+      "ppp": 1.3506,
+      "tovPerPoss": 0.0693,
+      "pppSe": 0.0141,
+      "poss": 4992
+    },
+    "pokeReach:down": {
+      "games": 40,
+      "ppp": 1.3335,
+      "tovPerPoss": 0.0683,
+      "pppSe": 0.0131,
+      "poss": 5005
+    },
+    "pokeReach:up": {
+      "games": 40,
+      "ppp": 1.2874,
+      "tovPerPoss": 0.1069,
+      "pppSe": 0.0161,
+      "poss": 5227
+    },
+    "pokeTime:down": {
+      "games": 40,
+      "ppp": 1.3629,
+      "tovPerPoss": 0.0673,
+      "pppSe": 0.0138,
+      "poss": 5034
+    },
+    "pokeTime:up": {
+      "games": 40,
+      "ppp": 1.3476,
+      "tovPerPoss": 0.0681,
+      "pppSe": 0.0153,
+      "poss": 4966
+    },
+    "react:down": {
+      "games": 40,
+      "ppp": 1.374,
+      "tovPerPoss": 0.0631,
+      "pppSe": 0.0127,
+      "poss": 4979
+    },
+    "react:up": {
+      "games": 40,
+      "ppp": 1.3476,
+      "tovPerPoss": 0.0629,
+      "pppSe": 0.0168,
+      "poss": 4974
+    },
+    "five:base": {
+      "games": 20,
+      "ppp": 0.8905,
+      "tovPerPoss": 0.4391,
+      "pppSe": 0.0274,
+      "poss": 1635
+    },
+    "passSpeed:down": {
+      "games": 20,
+      "ppp": 0.8731,
+      "tovPerPoss": 0.4365,
+      "pppSe": 0.0289,
+      "poss": 1544
+    },
+    "passSpeed:up": {
+      "games": 20,
+      "ppp": 1.0107,
+      "tovPerPoss": 0.3851,
+      "pppSe": 0.0235,
+      "poss": 1584
+    }
+  },
+  "wallS": 2584.631
+}

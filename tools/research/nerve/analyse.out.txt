@@ -1,0 +1,15 @@
+games 120 shots 5981 free throws 0 with a make chance 3246
+
+1. Same player, same game, field goals with a chance (1097 sequences, 2149 shots that follow another)
+   pooled make rate after a make 53.8% (n 1069), after a miss 51.7% (n 1080)
+   mean chance p of the next shot: after a make 57.7%, after a miss 59.2%
+   made minus p: after a make -3.9 points, after a miss -7.5 points
+   per-sequence averaged difference (the GVT way): -28.9 points over 416 sequences with both
+
+2. Null (every shot redrawn from its own chance, 2000 times):
+   per-sequence averaged difference: null mean -32.9, middle 95% -37.2 to -28.6; real -28.9 (share of null at or above real: 0.035)
+   pooled difference: null mean -0.7, middle 95% -4.9 to 3.3; real 2.1 (share of null at or above real: 0.082)
+
+3. field goals with a chance: last 2 min, score within 5: 284 shots, made 58.8%, mean chance 58.8% | the rest: 2962, made 51.9%, mean chance 57.7%
+
+3. free throws: last 2 min, score within 5: 0 shots, made -, mean chance - | the rest: 0, made -, mean chance -

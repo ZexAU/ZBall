@@ -1,0 +1,15 @@
+No hot hand: n=100 shots, chance p=0.5, streak k=3, 200000 simulated shooters
+  average over shooters of the hit rate after 3 hits:   46.07%  (true chance 50.00%)
+  average over shooters of the hit rate after 3 misses: 53.96%
+  average difference (after hits minus after misses):     -7.89 points  (shooters with both: 199891)
+  pooled over all shooters' shots instead (no per-shooter average): after hits 50.03%, after misses 49.99%
+No hot hand: n=100 shots, chance p=0.75, streak k=3, 200000 simulated shooters
+  average over shooters of the hit rate after 3 hits:   73.94%  (true chance 75.00%)
+  average over shooters of the hit rate after 3 misses: 83.90%
+  average difference (after hits minus after misses):     -10.40 points  (shooters with both: 138864)
+  pooled over all shooters' shots instead (no per-shooter average): after hits 75.03%, after misses 74.94%
+No hot hand: n=10 shots, chance p=0.45, streak k=1, 200000 simulated shooters
+  average over shooters of the hit rate after 1 hits:   39.07%  (true chance 45.00%)
+  average over shooters of the hit rate after 1 misses: 49.90%
+  average difference (after hits minus after misses):     -11.07 points  (shooters with both: 198956)
+  pooled over all shooters' shots instead (no per-shooter average): after hits 44.98%, after misses 44.96%

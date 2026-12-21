@@ -254,6 +254,28 @@ CJ, 21 Dec 11:40 (as E1). (1) **People, sourced:** does playing together make a 
     Needs: H2
     Write: `docs/research/overnight/CH2-<word>.md`, scripts in `tools/research/<word>-check/`
 
+### I6: What ratings does a player need, and what is each in a body?
+Status: Done, reviewed 21 Dec 13:35: feeds I7. Three new ratings worth having (Passing, Release, Hands); Rebounding, Block and Perimeter defence are more number than body; reaction is not a body rating (finished 12:20, 21 Dec, Adelaide, director swarm 1, brought from CJ's PC by the Mediator)
+Needs: nothing
+Write: `docs/research/overnight/I6-ratings.md`, scripts in `tools/research/ratings/`
+Today's ratings are in `src/ratings.js` (shooting by range, finishing, handling, block, perimeter defence, rebounding, strength, height, wingspan, weight, speed, quickness, vertical), priced against a cap (`docs/rating-budget.md`) and limited by height (`docs/physical-limits.md`). No passing, steal, hands or vision rating exists.
+(1) For each skill that passing, catching, on-ball play, shots, contests and rebounds rest on (the lists in I2 to I4, read their briefs): how it is measured in real people (combine drills, tracking, lab studies), the spread from an ordinary to the best player, and what in a body it is (a time, a speed, a distance, an error).
+(2) A set of ratings that covers them, each 0 to 99 with 75 competent, each with what 50, 75 and 99 are in a body and its source; where two can be one; where one would do nothing.
+(3) How a new rating could be priced against the others (the method of `docs/rating-budget.md`, `tools/rating-value.js`).
+**End with:** the set, a table; what is new against today's; what is left without a source.
+
+### I12: Is there a hot hand, a clutch player, a man who keeps his nerve?
+Status: Done, reviewed 21 Dec 13:35: checked by CI12 (holds up): hot hand small in games, choking real (about 3 points off a free throw late and close); no make bonus; a bot heat check and a wider release under pressure are options for CJ (finished 12:52, 21 Dec, Adelaide, director swarm 1, brought from CJ's PC by the Mediator)
+Needs: nothing
+Write: `docs/research/overnight/I12-nerve.md`, scripts in a folder `nerve`
+Other games mostly do this with dice; this game must not (the rules above). First: does it exist? The research as it stands (the hot hand: Gilovich, Vallone and Tversky 1985, and the work since that found a bias in their method, Miller and Sanjurjo 2018, and what tracking data shows; clutch shooting and free throws under pressure; consistency between games), each with its size and how sure. Then, only for what holds up: what it is in a body or a head (a release that spreads more under pressure, a slower decision, a shorter look), and how it could be one without dice. Then what other games do and what players think of it (I5's way). End with: what exists, how big, what it could be here, and what would be dice in disguise.
+
+### CI12: Check I12: does what it says about nerve hold up?
+Status: Done, reviewed 21 Dec 13:35: I12 holds; bots lean slightly hot on layups (about 3 points), cause not tested; the wider release under pressure widens a random draw, CJ's call (finished 12:59, 21 Dec, Adelaide, director swarm 1, brought from CJ's PC by the Mediator)
+Needs: I12
+Write: `docs/research/overnight/CI12-check.md`, scripts in a folder `nerve-check`
+Find again yourself, before you read I12's scripts: the size of the hot hand after the correction for the bias, and how much free-throw making falls in the last minutes of close games, from sources of your own. Then read I12 and its sources (open five at random): does each say what I12 says? Of each result: holds up, holds up with a warning, or does not hold up.
+
 ## Parked
 
 ### W2: Blind watcher, 5v5 from positions (b)
@@ -320,18 +342,8 @@ CJ runs the I briefs in a project of their own that can start subagents, not in 
 - What annoys him: tuning until a number comes out; hidden dice or scripted outcomes ("scripted steals"); anything that is faster, higher or luckier than a body could be; a stat that does nothing; long answers in technical words; claims without a source; being asked technical questions (ask what he wants and sees, in plain words, with a recommendation).
 - The standing rules are in "The I briefs, together" above; the full text is `docs/design-principles.md` and `docs/DECISIONS.md` on `main`. When a finding pulls against them, say so plainly and leave the choice to CJ.
 
-### I6: What ratings does a player need, and what is each in a body?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I6-ratings.md`, scripts in `tools/research/ratings/`
-Today's ratings are in `src/ratings.js` (shooting by range, finishing, handling, block, perimeter defence, rebounding, strength, height, wingspan, weight, speed, quickness, vertical), priced against a cap (`docs/rating-budget.md`) and limited by height (`docs/physical-limits.md`). No passing, steal, hands or vision rating exists.
-(1) For each skill that passing, catching, on-ball play, shots, contests and rebounds rest on (the lists in I2 to I4, read their briefs): how it is measured in real people (combine drills, tracking, lab studies), the spread from an ordinary to the best player, and what in a body it is (a time, a speed, a distance, an error).
-(2) A set of ratings that covers them, each 0 to 99 with 75 competent, each with what 50, 75 and 99 are in a body and its source; where two can be one; where one would do nothing.
-(3) How a new rating could be priced against the others (the method of `docs/rating-budget.md`, `tools/rating-value.js`).
-**End with:** the set, a table; what is new against today's; what is left without a source.
-
 ### I7: The design brief: a model of every interaction, for a swarm to build
-Status: Open
+Status: Done, being revised after CI7 (written 13:04, 21 Dec, Adelaide; CI7: good enough to build from once its five fixes are in; the director is making them). Read 13:35; stays here until the revised copy is in
 Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10, I11, I12
 Write: `docs/research/overnight/I7-brief.md`
 Read the nine reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
@@ -349,22 +361,10 @@ It holds, at least:
 Keep the five lines for CJ first. Mark what is the reports' and what is yours. This brief decides what gets built: CI7 checks it before the Mediator writes a task.
 
 ### CI7: Check I7: does the design brief stand on what was found?
-Status: Open
+Status: Done (13:15, 21 Dec, Adelaide): I7 holds with five fixes, first the push off the mark (about 7 m/s², not 11 to 22; ours is 30). Read 13:35
 Needs: I7
 Write: `docs/research/overnight/CI7-check.md`, scripts in `tools/research/interact-check/`
 Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6 and I8 to I10; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
-
-### I12: Is there a hot hand, a clutch player, a man who keeps his nerve?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I12-nerve.md`, scripts in a folder `nerve`
-Other games mostly do this with dice; this game must not (the rules above). First: does it exist? The research as it stands (the hot hand: Gilovich, Vallone and Tversky 1985, and the work since that found a bias in their method, Miller and Sanjurjo 2018, and what tracking data shows; clutch shooting and free throws under pressure; consistency between games), each with its size and how sure. Then, only for what holds up: what it is in a body or a head (a release that spreads more under pressure, a slower decision, a shorter look), and how it could be one without dice. Then what other games do and what players think of it (I5's way). End with: what exists, how big, what it could be here, and what would be dice in disguise.
-
-### CI12: Check I12: does what it says about nerve hold up?
-Status: Open
-Needs: I12
-Write: `docs/research/overnight/CI12-check.md`, scripts in a folder `nerve-check`
-Find again yourself, before you read I12's scripts: the size of the hot hand after the correction for the bias, and how much free-throw making falls in the last minutes of close games, from sources of your own. Then read I12 and its sources (open five at random): does each say what I12 says? Of each result: holds up, holds up with a warning, or does not hold up.
 
 **The second batch (CJ, 21 Dec 11:37: "we can do 20 more if you can think of things to write for it"),** given to a second director chat as `ZBall-batch2-briefs.md`; its shared rules are in that file, as in "The I briefs, together".
 
