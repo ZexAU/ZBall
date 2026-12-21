@@ -620,6 +620,7 @@ const DEFAULTS = {
   defPokeForce: 3.5,    // m/s the poke sends the ball
   defPokeCooldown: 1.5, // s between pokes
   pokeFront: 1,         // M136 (every mode, bots and people): 1: nobody pokes a dribble that is behind him (more than reachBehind behind his middle, src/reach.js); 0: only the distance is asked
+  goaltend: 1,          // P6 (I11): 1 = a defender's hand or body that touches a shot wholly above the ring, on its way down or off the glass, before it touches the ring, while its path could still meet the ring: the basket counts (FIBA Art. 31.2.1, NBA Rule 11); a defender who catches it there, the same; a shooter's team-mate who catches it there, a violation. 0 = no rule
   handsAll: 1,          // M126 (2v2 and 5v5): 1: every defender on the floor can contest a shot (the strongest one counts), block it and poke a dribble, each with his own build and clock (src/defender.js HANDS); 0: only the man guarding the ball
   shotStick: 0.55,      // right stick tilt that starts a shot
   directorCam: 1,       // M110: 1 = while you watch bots the pad, mouse and keys fly a camera of its own and run the clock (freeze, step, slow motion; src/dircam.js); 0 = the game's camera, and the mouse's ball tools, as in play

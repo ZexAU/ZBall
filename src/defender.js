@@ -747,6 +747,7 @@ function defDeflect(b, c, e, swat, block, minD, arm, D = null, hr = defHandR()) 
     e = Math.max(0.05, e * (1 + 0.25 * Math.min(1, P.defSwatWrist / 18) * g()));   // a firm, tense hand rebounds the ball harder than a loose one
   }
   if (ny < 0 && b.y - P.ballRadius < 0.05) { const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; ny = 0; }   // never drive a floor ball into the floor
+  const gt = (block || track) && P.goaltend > 0 && goaltendDefTouch(b, ballBody.linvel(), man ? man.name : 'the defender');   // P6 (I11): judged before the touch moves the ball
   rulesTouch(man ? 'help' : 'def', man || null); if (man) man.d.def.touchT = simTime;
   const v = ballBody.linvel(), rvn = (v.x - D.vx) * nx + (v.y - D.vy) * ny + (v.z - D.vz) * nz;
   if (minD) ballBody.setTranslation({ x: c.x + nx * minD, y: Math.max(P.ballRadius, c.y + ny * minD), z: c.z + nz * minD }, true);
@@ -759,7 +760,7 @@ function defDeflect(b, c, e, swat, block, minD, arm, D = null, hr = defHandR()) 
     D.blockDone = true;
     const H = track ? track.h : goalFor(b.x), hx = H.x - b.x, hz = H.z - b.z, hl = Math.hypot(hx, hz) || 1, fwd = (nv.x * hx + nv.z * hz) / hl;
     log('DEFEND', 'BLOCK: ' + (man ? man.name + '\'s hand (not the man on the ball)' : 'the defender\'s hand') + ' met the ball ' + b.y.toFixed(2) + ' m high (' + (D.blockF > 0.6 ? 'a glancing tip' : D.blockF > 0.25 ? 'off the edge of the hand' : 'flush on the palm') + ', ' + Math.round((D.blockF || 0) * 100) + '% off centre), ' + ((man ? HANDS.n : D.sinceRel) / P.hz * 1000).toFixed(0) + ' ms after release: ' + before.toFixed(2) + ' -> ' + after.toFixed(2) + ' m/s, now ' + Math.abs(fwd).toFixed(2) + ' m/s ' + (fwd >= 0 ? 'toward' : 'away from') + ' the basket and ' + Math.abs(nv.y).toFixed(2) + ' m/s ' + (nv.y >= 0 ? 'up' : 'down'));
-    statsBlock(man || CTX.dfn);
+    if (!gt) statsBlock(man || CTX.dfn);   // P6: a goaltend is no block
     if (track && track.kind === 'shot') endShot(false, 'blocked');
   } else if (-rvn > 0.5) log('DEFEND', 'Ball hit the defender\'s body at ' + (-rvn).toFixed(2) + ' m/s');
 }

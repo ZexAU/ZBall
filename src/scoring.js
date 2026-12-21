@@ -20,6 +20,7 @@ function endShot(made, why) {
   if (t.kind === 'free' && !made && why === 'ball caught') { score.att--; log('SHOT', t.src + ' near the rim was caught: not counted'); return; }
   let type;
   if (why === 'blocked') type = 'Blocked';
+  else if (why === 'goaltending') type = 'Goaltending';
   else if (why === 'stuffed') type = 'Stuffed';
   else if (made) type = !t.rim && !t.board ? 'Swish' : t.board && t.boardFirst && !t.rim ? 'Bank shot' : t.board && t.boardFirst ? 'Bank off the rim' : t.rim > 2 ? 'Rattled in' : 'Rim in';
   else type = !t.rim && !t.board ? 'Airball' : t.rim && t.board ? 'Off the rim and board' : t.rim ? (t.rim > 2 ? 'Rattled out' : 'Off the rim') : 'Off the board';
@@ -27,7 +28,7 @@ function endShot(made, why) {
   const tag = t.kind === 'free' ? t.src + ': ' : '';
   log(made ? 'MAKE' : 'MISS', tag + type + ' from ' + t.dist.toFixed(1) + ' m' + (t.crossed ? ', entry angle ' + t.entry.toFixed(0) + '°, ' + t.cross.toFixed(2) + ' m off centre at the rim' : t.closest < 50 ? ', closest ' + t.closest.toFixed(2) + ' m from rim centre' : '') + ', rim touches ' + t.rim + (t.board ? ', hit board' : '') + (why ? ' (' + why + ')' : '') + ' | ' + score.makes + '/' + score.att);
   if (t.kind === 'shot') shotCallResult(made, why);   // M141: every shot of the game tells its call-out how it ended, whatever aimed it (a dunk by physics or a shot with no measured aim point plans nothing)
-  if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
+  if (t.planned !== undefined && t.planned !== made && why !== 'blocked' && why !== 'stuffed' && why !== 'ball caught' && why !== 'goaltending') log('WARN', 'Shot was rolled as a ' + (t.planned ? 'make' : 'miss') + ' but the physics ' + (made ? 'made' : 'missed') + ' it: the make map is out of date for this spot or tuning (run npm run calibrate)');
   toast(tag + (made ? type + '!' : type));
   fxShotEnd(t, made, type, why);                 // sound and callouts (src/fx.js); does nothing until frames are drawn
   rulesShotEnd(t, made, why);
@@ -88,18 +89,69 @@ function stepHoop(dt) {
       }
     }
     track.prevY = b.y; track.prevX = b.x; track.prevZ = b.z;
+    if (P.goaltend > 0 && ctl.state === 'free') track.pv = { x: v.x, y: v.y, z: v.z };   // P6: the ball's last free flight, for a catch
   } else {
   if (track.prevY >= RIM.y && b.y < RIM.y && v.y < 0 && q < RIM.R - RIM.tube) {
     track.crossed = true; track.cross = q; track.entry = Math.atan2(-v.y, Math.hypot(v.x, v.z)) * 180 / Math.PI;
   }
-  track.prevY = b.y;
+  track.prevY = b.y; if (P.goaltend > 0 && ctl.state === 'free') { track.prevX = b.x; track.prevZ = b.z; track.pv = { x: v.x, y: v.y, z: v.z }; }
   }
   if (track.crossed && b.y < RIM.y - 0.35 && q < RIM.R + 0.05) return endShot(true);
   if (track.crossed && b.y > RIM.y + 0.05) track.crossed = false;         // popped back out the top
   if (b.y - r < 0.05 && simTime - track.t0 > 0.3) return endShot(false, 'hit the floor');
-  if (ctl.state !== 'free') return endShot(false, 'ball caught');
+  if (ctl.state !== 'free') { if (P.goaltend > 0 && goaltendCatch()) return; return endShot(false, 'ball caught'); }
   if (simTime - track.t0 > 6) return endShot(false, 'timed out');
 }
+/* P6 (I11, switch goaltend): GOALTENDING, a rule checked from facts at the touch, never a roll. FIBA Art. 31.2.1: touching the ball while it is
+   wholly above the ring and on its way down, or after it has touched the backboard, is goaltending; the limits end once it touches the ring. NBA
+   Rule 11 adds "with a chance to score". So at a touch of a shot in flight: the ball wholly above the ring (its bottom over the ring's height),
+   coming down or already off the glass, no ring touch yet, and its own path from here, had nobody touched it, would come down to the ring
+   (through it or onto it: the rim then decides, so it had a chance). goaltendCould flies that path the way defBlockModel does (gravity and air
+   drag, the glass a flat bounce); it is a judgement of the ball's path, as a referee makes, not a full replay of the rim. Returns a reason or null. */
+function goaltendCould(b, v, H) {
+  const dt = 1 / P.hz, g = P.gravity, r = P.ballRadius, e = P.restitution * P.boardBounce;
+  let x = b.x, y = b.y, z = b.z, vx = v.x, vy = v.y, vz = v.z;
+  for (let k = 0; k < 3 * P.hz; k++) {
+    const sp = Math.hypot(vx, vy, vz), kd = -P.airDrag * sp / P.ballMass;
+    vx += kd * vx * dt; vy += (kd * vy - g) * dt; vz += kd * vz * dt;
+    const px = x, py = y, pz = z; x += vx * dt; y += vy * dt; z += vz * dt;
+    if (H.s * vx > 0 && H.s * x + r >= H.s * H.boardX && Math.abs(z) < BOARD.hw && y > BOARD.y0 && y < BOARD.y1) { x = H.boardX - H.s * r; vx = -vx * e; }   // off the glass
+    if (py >= H.y && y < H.y) { const f = (py - H.y) / (py - y), q = Math.hypot(px + (x - px) * f - H.x, pz + (z - pz) * f - H.z); return q < H.R + H.tube + r; }
+    if (y < H.y && vy < 0) return false;
+  }
+  return false;
+}
+function goaltendAt(b, v) {
+  const t = track;
+  if (!(P.goaltend > 0) || !t || t.kind !== 'shot' || t.rim) return null;
+  const H = t.h, r = P.ballRadius;
+  if (b.y - r <= H.y) return null;                                     // not wholly above the ring
+  if (!(v.y < 0 || t.board)) return null;                              // still going up, and not off the glass
+  if (!goaltendCould(b, v, H)) return null;                            // its path could not reach the ring
+  return 'the ball ' + (b.y - r - H.y).toFixed(2) + ' m above the ring, ' + (t.board ? 'off the glass' : 'coming down at ' + (-v.y).toFixed(2) + ' m/s') + ', no ring touch, its path to the ring';
+}
+// A defender's touch that is goaltending: the basket counts. Called before the touch changes the ball; the touch itself still happens.
+function goaltendDefTouch(b, v, who) {
+  const why = goaltendAt(b, v); if (!why) return false;
+  log('RULES', 'GOALTENDING: ' + who + ' touched it, ' + why + ': the basket counts');
+  if (typeof rulesSay === 'function' && rules.on) rulesSay('Goaltending: the basket counts', 'Goaltending');
+  endShot(true, 'goaltending');
+  return true;
+}
+
+// A shot caught out of the air where a touch is goaltending: by a defender, the basket counts; by the shooter's team, basket interference,
+// a violation (rules on). Judged on the ball's last free step, before the hands had it.
+function goaltendCatch() {
+  const t = track; if (!t || t.kind !== 'shot' || !t.pv || !rules.on || !t.rules || rules.phase !== 'live') return false;
+  const why = goaltendAt({ x: t.prevX, y: t.prevY, z: t.prevZ }, t.pv); if (!why) return false;
+  const by = CTX.att, team = by && by.team;
+  if (!team) return false;
+  if (team !== t.rules.team) { log('RULES', 'GOALTENDING: ' + (by.name || 'a defender') + ' caught it, ' + why + ': the basket counts'); rulesSay('Goaltending: the basket counts', 'Goaltending'); endShot(true, 'goaltending'); return true; }
+  log('RULES', 'BASKET INTERFERENCE: ' + (by.name || 'a team-mate') + ' caught his own team\'s shot, ' + why);
+  endShot(false, 'basket interference'); rulesViolation('basket interference', 'the shooter\'s team caught the shot above the ring on its way to the rim');
+  return true;
+}
+
 // mouse/admin test shot from a floor spot, at release height, with current shot settings
 function testShot(spot) {
   if (ctl.state !== 'free') setState('free', 'test shot');
