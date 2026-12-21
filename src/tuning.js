@@ -388,10 +388,11 @@ const DEFAULTS = {
   iqDecideLag: 0.25,    // s of extra decision time for a reads-0 bot
   iqDefLag: 0.2,        // s a defensive-IQ-0 bot sees the handler later than its reaction time
   iqCrashRead: 1,       // how much a reads-100 bot reads a shot in the air: crashes short shots and gets back after long ones, and crashes to the likely rebound spot (0: every bot crashes at its usual rate, at the rim)
-  crashRead: 1,         // P6 (CD1): 1 = after his shot a bot crashes the glass only if his body can get to the likely rebound spot in time (before the ball is down off the ring, crashLate) and no later than the nearest opponent can (by distance and each man's own top speed): no draw; 0 = a random draw at his crash rate
-  crashLate: 0.45,      // s a crasher still has once the ball reaches the ring: the fall of a ball off the ring from 3.05 m to about 2 m, sqrt(2 x 1.05 / 9.81) = 0.46 s (physics, a choice of hand height)
+  crashRead: 1,         // P6 (CD1): 1 = after his shot a bot crashes the glass if he would get to the likely rebound spot before any opponent, each starting when he could read the flight (reaction, decision, IQ flight read) and running with a real body's first push and top speed by his ratings: no draw, no margin; 0 = a random draw at his crash rate
   crashPush: 7.0,       // m/s² a quickness-75 body's first push from standing, for the crash-or-get-back race (CI7 "The first push": about 7, from force-velocity studies)
   crashPushPer: 0.0286, // m/s² per quickness point either side of 75 (CI7: 6.3 at 50, 7.7 at 99)
+  crashTop: 8.5,        // m/s a speed-75 body's top speed in the crash race (CI7, CJ 21 Dec 13:32: 8.0 / 8.5 / 9.0 at 50 / 75 / 99)
+  crashTopPer: 0.0204,  // m/s per speed point either side of 75
   iqOffBall: 1,         // spread of the random error an off-ball-movement-0 bot adds to each spot's score (a good spot scores about 2 to 3): it picks worse spots and cuts at the wrong time
   iqHelp: 1,            // how late a help-positioning-0 off-ball defender helps in 2v2: its help radius shrinks by half this and the handler must be this x 0.7 m past their defender
   iqCloseout: 0.6,      // m closer to a shooter than its guard spot a closeout-discipline-0 defender lunges when the handler is not driving

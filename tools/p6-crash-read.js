@@ -1,7 +1,7 @@
 // p6-crash-read.js: P6 (CD1), the staged case for the switch crashRead. Free play, the shooter and one defender. A shot goes up from 2, 4, 5.5
 // and 7 m in front of the rim (the game's own aim), the defender either 1 m in front of the shooter (a closeout) or 1.5 m off the rim (sagging),
-// and the shooter's choice is asked the way a bot asks it after his release: crashCanGet (src/bot.js), with his move starting 0.4 s after the
-// release (a reaction and a decision). Printed: crash or get back, and why. Run twice, the same answers: nothing is drawn.
+// and the shooter's choice is asked the way a bot asks it after his release: crashCanGet (src/bot.js); each man starts when he could read the
+// flight (crashSeeT) and runs with a real body's first push and top speed. Printed: crash or get back, and why. Run twice: nothing is drawn.
 //   node tools/p6-crash-read.js
 'use strict';
 const { createContext } = require('../sim/context');
@@ -17,7 +17,7 @@ const RUN = (d, defAt) => `(function () {
   // the likely rebound spot, as rebound() reads it with full reads (iqCrashRead 1, reboundPosition read 1)
   const dx = p0.x - H.x, dzz = p0.z - H.z, dd = Math.hypot(dx, dzz) || 1, ux = dx / dd, uz = dzz / dd, wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * dd));
   const to = { x: H.x + ux / wl * far, z: H.z - uz * 0.6 / wl * far };
-  const c = crashCanGet(to, H, simTime + 0.4);
+  const dd2 = defBody.translation(), c = crashCanGet(to, simTime + crashSeeT(CTX.att), [{ q: CTX.dfn, x: dd2.x, z: dd2.z }]);
   return JSON.stringify({ go: c.go, why: c.why, spot: Math.hypot(to.x - H.x, to.z - H.z).toFixed(1) });
 })()`;
 (async () => {

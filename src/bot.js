@@ -232,23 +232,26 @@ function passClear(m, men, T) {
 // The contest and block models read the defender's build from P (the bound guard's): the same sum with another man's.
 function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f(); const was = pickKeys(DEF_KEYS); for (const k of DEF_KEYS) if (k in q.kit.def) P[k] = q.kit.def[k]; try { return f(); } finally { Object.assign(P, was); } }
 
-/* P6 (CD1, switch crashRead): CRASH OR GET BACK, decided by the body and the read, not a draw. The shooter crashes the glass if his own body can get to
-   the likely rebound spot (to, from his read of the shot: src/bot.js rebound) both in time and in front: by the time the ball has reached the ring
-   plus crashLate (its fall off the ring to about hand height), and no later than the nearest opponent plus crashLate. Each man's time is his distance
-   at his own top speed (ownTop, src/help.js) from a standing start at his own first push (crashPush); the shooter's starts when he moves (go, his reaction and decision).
-   What he uses he can see: where the men are (fivePos, src/five.js) and where his own shot is. Returns { go, why }. */
-// A man's first push from standing (BRIEF 21 Dec 13:37, CI7 "The first push", force-velocity studies): about 7 m/s² at quickness 75, 6.3 at 50, 7.7 at 99.
-// His quickness is read from his kit's acceleration the way src/ratings.js reads it (75 + (accel - 38) x 2.4).
+/* P6 (CD1, switch crashRead): CRASH OR GET BACK, a read of the flight, not a draw. After his shot the shooter crashes the glass if he would get to
+   the likely rebound spot (his read of the shot, src/bot.js rebound) before any opponent would. Both sides start when they could see the flight
+   go up: each man's own reaction, decision time and flight read (crashSeeT: react + botDecide + IQ decision lag + (1 - flightRead) x iqReadLag;
+   a person who defends, the same with a full read). Both run with a body's real first push and top speed (BRIEF 21 Dec 13:37, CI7 "The first
+   push"; CJ's choice of top speed), each by his own ratings. No margin: whoever gets there first. The opponents are where he sees them (menSeen:
+   a reaction time late, carried on as they were moving). Returns { go, why }. */
+// first push from standing: about 7 m/s² at quickness 75, 6.3 at 50, 7.7 at 99 (CI7); quickness read from the kit's acceleration as src/ratings.js does
 function crashPush(q) { const a = !q || q === CTX.att ? P.accel : (q.kit && q.kit.off && q.kit.off.accel) || P.accel, rq = 75 + (a - 38) * 2.4; return Math.max(1, P.crashPush + (rq - 75) * P.crashPushPer); }
+// top speed: about 8.0 / 8.5 / 9.0 m/s at speed 50 / 75 / 99 (CI7, CJ 21 Dec 13:32); speed read from the kit's sprint speed as src/ratings.js does
+function crashTop(q) { const v = !q || q === CTX.att ? P.sprintSpeed : (q.kit && q.kit.off && q.kit.off.sprintSpeed) || P.sprintSpeed, rs = 75 + (v - 7.0) * SPEED_PTS; return Math.max(1, P.crashTop + (rs - 75) * P.crashTopPer); }
 function crashRunTime(d, v, A0) { const A = Math.max(0.1, A0), dA = v * v / (2 * A); return d < dA ? Math.sqrt(2 * d / A) : d / v + v / (2 * A); }
-function crashCanGet(to, H, go) {
-  const me = CTX.att, p = playerBody.translation(), b = ballBody.translation(), v = ballBody.linvel(), g = P.gravity;
-  const disc = v.y * v.y + 2 * g * (b.y - H.y), tRing = disc > 0 ? Math.max(0, (v.y + Math.sqrt(disc)) / g) : 0;   // its own shot reaches the ring's height on the way down
-  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), ownTop(me), crashPush(me));
+// how long after the release a man starts for the rebound: his reaction, his decision, and how late his IQ reads a ball in the air
+function crashSeeT(q) { const B = q && q.bot, iq = B && B.iq; return (B ? B.react : 0.18) + P.botDecide + (iq ? iq.decideLag() + (1 - iq.g.flightRead) * P.iqReadLag : 0); }
+function crashCanGet(to, go, seen) {
+  const me = CTX.att, p = playerBody.translation();
+  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), crashTop(me), crashPush(me));
   let tOpp = 1e9, who = null;
-  for (const q of players) if (playerOn(q) && q !== me && me && q.team !== me.team) { const t = fivePos(q), tt = crashRunTime(Math.hypot(to.x - t.x, to.z - t.z), ownTop(q), crashPush(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
-  const inTime = tMe <= tRing + P.crashLate, first = tMe <= tOpp + P.crashLate;
-  return { go: inTime && first, why: ' (there in ' + tMe.toFixed(2) + ' s; the ball at the ring in ' + tRing.toFixed(2) + ' s' + (who ? ', ' + (who.name || 'the nearest opponent') + ' there in ' + tOpp.toFixed(2) + ' s' : '') + (inTime ? first ? '' : ': beaten there' : ': too late') + ')' };
+  for (const o of seen) { const q = o.q; if (!q || !me || q.team === me.team) continue; const tt = crashSeeT(q) + crashRunTime(Math.hypot(to.x - o.x, to.z - o.z), crashTop(q), crashPush(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
+  const first = tMe <= tOpp;
+  return { go: first, why: ' (there in ' + tMe.toFixed(2) + ' s' + (who ? ', ' + (who.name || 'the nearest opponent') + ' in ' + tOpp.toFixed(2) + ' s' : '') + (first ? '' : ': beaten there') + ')' };
 }
 
 class Bot {
@@ -435,13 +438,13 @@ class Bot {
         const dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
         const rate = this.crashRate + sk * P.iqCrashRead * ((d < 4.5 ? 0.7 : 0.15) - this.crashRate);
         const draw = P.crashRead > 0 ? null : Math.random();   // P6: with crashRead on, no draw is taken (nor its place in the sequence)
-        this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
+        this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag() + (P.crashRead > 0 ? (1 - iq.g.flightRead) * P.iqReadLag : 0);   // P6: with crashRead on, his flight read sets how soon he reads it
         // the likely rebound: about 0.4 of the shot's distance out (1.5 to 3.5 m), mirrored toward the weak side
         const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sp * P.iqCrashRead;
         const rx = ux / wl * far, rz = -uz * 0.6 / wl * far, nx = ux * Math.min(d, this.crash), nz = uz * Math.min(d, this.crash);
         this.crashTo = { x: H.x + nx + (rx - nx) * k, z: H.z + nz + (rz - nz) * k };
         let why = '';
-        if (P.crashRead > 0) { const c = crashCanGet(this.crashTo, H, this.flightGo); this.crashing = c.go; why = c.why; }
+        if (P.crashRead > 0) { const c = crashCanGet(this.crashTo, this.flightGo, this.menSeen(this.view())); this.crashing = c.go; why = c.why; }
         else this.crashing = draw < rate;
         // getting back: half court, to the top of the key area; full court, to just past half court toward its own end
         this.backTo = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
