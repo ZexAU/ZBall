@@ -99,6 +99,8 @@ add(fSq, 'plantTime', 0, 0.3, 0.01, 'Plant time (s)', 'Feet down, braking only, 
   am('realKeep180', 0, 1, 0.01, 'Speed kept 180°', 'Share of speed carried out of a 180° turn.');
   am('realEntry90', 1, 9, 0.1, 'Fastest 90° approach (m/s)', 'Faster than this into a 90° cut takes braking steps first.');
   am('realTurnSpeed', 0.5, 6, 0.1, 'Reversal speed (m/s)', 'A reversal brakes to this before the plant.');
+  am('turnRateOn', 0, 1, 1, 'Facing turns at a body\'s rate (0/1)', 'P3. On: every body turns to face a new way no faster than Turn speed, by his own quickness, and a pass or shot turns you instead of snapping you round. Off: as before (a standing about-face in 0.18 s).');
+  am('turnTop', 90, 1440, 10, 'Turn speed (°/s)', 'The fastest a 75-quickness body turns its facing. 400: 180° in 0.45 s, the plant time of a 180° turn. A choice: no measured number exists.');
   am('realQuickPer', 0, 0.03, 0.001, 'Quickness effect', 'How much each quickness point over 75 sharpens braking and plants (and under 75 dulls them).');
 }
 add(fSq, 'controlDribbleHeight', 0.4, 1.2, 0.01, 'Control dribble height (m)', 'Hand height of the low dribble while square to a defender.');

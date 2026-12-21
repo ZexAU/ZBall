@@ -92,3 +92,52 @@ function realLimit(B, vx0, vz0, dt, rq, who) {
   if (par >= 0) B.stopLogged = false;
   B.vx = vx0 + ux * p2 + qx * k; B.vz = vz0 + uz * p2 + qz * k;
 }
+
+// P3 (P.turnRateOn): FACING TURNS AT A BODY'S RATE. Whatever code sets a body's facing in a step (the chase toward where he
+// runs, the square stance's hip turn, a pass or a shot squaring him up, a bot's own choice), the facing he really has moves
+// toward it no faster than turnTop degrees a second, scaled by his own quickness as a plant's contact time is (realPlantFor:
+// a 99 body 15% shorter, a 50 body 15% longer). It runs once a step for every body on the floor, at the end of the physics
+// step (turnStepAll, src/loop.js), so the same rule holds for people and bots. A facing asked for once (a shot's snap to the
+// rim) is kept as the aim (B.turnAim) and reached over the next steps. Finishes (dunk, layup, the gather and the rim grip)
+// are keyframed moves with their own timing and are left alone. Realistic movement only; off, nothing here runs.
+const turnOn = () => P.turnRateOn > 0 && moveReal();
+// °/s the fastest this body turns: turnTop for a 75 body, scaled like a plant's contact time by quickness rq
+const turnTopFor = rq => P.turnTop / Math.max(0.2, 1 - 0.5 * realQ(rq));
+// the quickness rating of whoever this is: the man on the ball and the on-ball defender as Realistic movement reads them;
+// anybody else from his own kit (his accel, the same scale as the rating: src/ratings.js), else a 75 body
+function turnRateOf(p) {
+  if (p === CTX.att) return realRateYou();
+  if (p === CTX.dfn) return realRateDef();
+  const a = p && p.kit && p.kit.off && p.kit.off.accel;
+  return a ? 75 + (a - 38) * 2.4 : 75;
+}
+// Ask body B to face yaw: with the switch on he turns to it over the next steps; off, at once (as before).
+function turnFace(B, yaw) { if (turnOn()) B.turnAim = yaw; else B.yaw = yaw; }
+// One step of the cap for body B (with .yaw), quickness rq.
+function turnBody(B, rq, dt) {
+  if (!B) return;
+  const at = B.turnAt; B.turnAt = simTime;
+  // first step, or not stepped for a while (a role change hands him a body that was idle, a reset): his facing is taken as it is
+  if (at === undefined || simTime - at > 1.5 * dt || B.turnYaw === undefined) { B.turnYaw = B.yaw; B.turnAim = null; return; }
+  if (B.yaw !== B.turnYaw) B.turnAim = B.yaw;   // set this step: that is where he wants to face now
+  if (B.turnAim === null || B.turnAim === undefined) { B.yaw = B.turnYaw; return; }
+  const most = turnTopFor(rq) * Math.PI / 180 * dt, d = Math.atan2(Math.sin(B.turnAim - B.turnYaw), Math.cos(B.turnAim - B.turnYaw));
+  B.yaw = B.turnYaw + Math.max(-most, Math.min(most, d)); B.turnYaw = B.yaw;
+  if (Math.abs(d) <= most) B.turnAim = null;
+}
+// Every body on the floor, once a step (src/loop.js, the last thing the step does before the bug log reads it).
+function turnStepAll(dt) {
+  if (!turnOn()) { pl.turnAim = null; return; }
+  const finishing = pl.finGather || pl.dunkGrip || (ctl.pending && ctl.pending.finish);
+  if (finishing) { pl.turnAt = simTime; pl.turnYaw = pl.yaw; pl.turnAim = null; }   // a finish is a keyframed move with its own turn
+  const seen = new Set();
+  for (const p of players) {
+    if (!playerOn(p)) continue;
+    const B = p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h;
+    if (!B || seen.has(B) || (B === pl && finishing)) continue;
+    seen.add(B); turnBody(B, turnRateOf(p), dt);
+  }
+  if (!seen.has(pl) && !finishing) turnBody(pl, realRateYou(), dt);   // free play: you, with or without a seat
+  if (typeof def !== 'undefined' && def.on && !seen.has(def)) turnBody(def, realRateDef(), dt);
+  if (typeof mate !== 'undefined' && P.mateOn && !seen.has(mate)) turnBody(mate, 75, dt);
+}

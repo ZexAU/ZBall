@@ -76,7 +76,8 @@ function requestShot(target, held) {
   if (typeof rulesNoShot === 'function' && rulesNoShot()) { if (rules.inbound.saidNoShot !== true) { rules.inbound.saidNoShot = true; log('RULES', 'No shot on a throw-in: pass it in'); } return; }   // M80
   const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
   const dir = { x: (H.x - pp0.x) / bl, z: (H.z - pp0.z) / bl };   // shots go at the basket on your half
-  pl.yaw = Math.atan2(dir.x, dir.z);
+  const yaw0 = pl.yaw, to = Math.atan2(dir.x, dir.z);
+  turnFace(pl, to);   // P3: with turnRateOn he turns to the rim at his own rate (src/movereal.js); off, at once
   const type = pickShotType(), T = SHOT_TYPES[type];
   const hop = T.jump === 'stick' ? P.jumpSpeed * Math.sqrt(P.shotJumpScale) : 0;   // sqrt: the scale is a share of jump HEIGHT
   const split = P.shotMode === 'split' && held;     // split mode: the stick never jumps, Cross does
@@ -91,6 +92,7 @@ function requestShot(target, held) {
   if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
   ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
+  if (turnOn()) ctl.pending.turnWait = Math.abs(Math.atan2(Math.sin(to - yaw0), Math.cos(to - yaw0))) * 180 / Math.PI / turnTopFor(realRateYou());   // P3: the ball goes no sooner than he faces the rim
   if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
   if (type === 'freeThrow') log('SHOT', 'Free throw: a set shot, feet stay on the floor (' + (P.shotMode === 'split' ? 'split' : 'stick') + ' mode)');
   if (T.lockFacing) pl.facingLock = true;

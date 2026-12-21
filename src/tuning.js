@@ -69,6 +69,12 @@ const DEFAULTS = {
   realEntry90: 5.0,     // m/s the fastest approach into a 90° cut: faster takes braking steps first (45°: 2.5x this)
   realTurnSpeed: 3.0,   // m/s a reversal brakes down to before its plant
   realQuickPer: 0.012,  // share better per quickness point over 75 (braking harder, plants shorter, entries faster)
+  turnRateOn: 1,        // P3 (switch): Realistic movement only. The facing of every body (you, the defender, the teammate, help, the 5v5 men) turns no faster
+                        // than turnTop, by the man's own quickness, and a pass or a shot turns the body instead of snapping it round in one step. 0: as before
+  turnTop: 400,         // °/s the fastest a 75-quickness body turns its facing. A CHOICE: nobody has measured an athlete's fastest about-face (B1, CB1).
+                        // 400 °/s is 180° in 0.45 s, the plant foot's contact time in a 180° turn (realTurn180; 0.42 to 0.52 s measured: Dos'Santos 2021,
+                        // Santoro 2021): the body faces the new way over that one foot. Elite dancers' pelvis in a pirouette, 360 to 375 °/s (Cullen, abstract), agrees.
+                        // Quickness scales it as it scales a plant's contact time (realQuickPer): 348 °/s at 50, 467 °/s at 99
   controlDribbleHeight: 0.9, // m hand height of the low control dribble while square
   controlDribbleForward: 0.25,// m in front of the body for the control dribble
   offArmShield: 0.05,   // m: the ball is shielded from a poke when the line from the defender to it passes this close to your body edge (-1 = off)

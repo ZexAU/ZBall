@@ -26,6 +26,7 @@ function stepPhysics(dt) {
   stepRules(dt);
   stepLooseHands(dt);            // M158: a dribble knocked loose: whose hand is at it first (src/dribble.js)
   stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
+  turnStepAll(dt);               // P3 (turnRateOn): every body's facing turns no faster than a body can (src/movereal.js)
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
