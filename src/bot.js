@@ -200,6 +200,28 @@ function botNearAt(o, m, H, top, T) {
   for (let i = 0; i < n; i++) guardStep(g, m.x, m.z, H, top, null, dt);
   return Math.hypot(g.x - m.x, g.z - m.z);
 }
+/* M172 (P.catchShootAll, inside catchShoot): EVERY MAN WHO CAN BE ON HIM AT THE RELEASE, not his guard alone. Where man o ({ x, z, vx, vz }, as the shooter sees him) can be T s from now,
+   how far from m. Who goes where: one who is coming at the shooter (faster than a man standing, CS_STILL, on a way that takes him within a hand's contest of him, P.defContestRange), and
+   one who is nearer the shooter than the man he guards (goes: the ball is his first), go for the shooter himself; the shooter's own guard otherwise to his place (guardStep's place);
+   anyone else goes on the way he is going. Each speeds up as the game's defender does (P.defAccel, from the first step: measured on the staged guard, tools/catch-shoot.js --staged --m172) up to his own top speed and brakes as a body must
+   (P.realDecel), so he is stopped where he gets to, never through the shooter (DEF_GAP). guard: o is the shooter's own guard. */
+const catchShootAllOn = () => catchShootOn() && P.catchShootAll > 0;
+const CS_STILL = 0.3;   // m/s: under this a man stands (the 'stood still' of tools/catch-shoot.js, M146): he has no way he is going
+function botManAt(o, m, H, top, T, guard, goes) {
+  const g = { x: o.x, z: o.z, vx: o.vx || 0, vz: o.vz || 0 }, sp = Math.hypot(g.vx, g.vz), rx = m.x - g.x, rz = m.z - g.z, n = Math.max(1, Math.round(T * 60)), dt = T / n;
+  const comes = goes || (sp > CS_STILL && (g.vx * rx + g.vz * rz) > 0 && Math.abs(g.vx * rz - g.vz * rx) / sp < P.defContestRange);
+  const hx = H.x - m.x, hz = H.z - m.z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), to = comes ? m : guard ? { x: m.x + hx / hd * gd, z: m.z + hz / hd * gd } : null;
+  for (let i = 0; i < n; i++) {
+    if (to) { const dx = to.x - g.x, dz = to.z - g.z, d = Math.hypot(dx, dz) || 1e-6, v = Math.min(top, Math.sqrt(2 * P.realDecel * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz;
+      const up = v > Math.hypot(g.vx, g.vz), lim = up ? P.defAccel : P.realDecel, u = Math.min(1, lim * dt / (Math.hypot(ax, az) || 1e-6)); g.vx += ax * u; g.vz += az * u; }
+    g.x += g.vx * dt; g.z += g.vz * dt; bodyStops(g, m.x, m.z);
+  }
+  return Math.hypot(g.x - m.x, g.z - m.z);
+}
+// M172: the man defender q guards, or null (5v5: the matchup, guardOf; 2v2: the helper guards the man off the ball, the guard the man on it).
+function botMarkOf(q) { if (fiveFreeOn()) return players.find(a => a.team !== q.team && playerOn(a) && guardOf(a) === q) || null; return q === CTX.dfn ? CTX.att : q === CTX.help ? CTX.off : null; }
+// M172: does man q go for a shooter at m, the ball his first: he is nearer m than the man he guards (who is not the shooter).
+function botGoes(q, at, m, shooter) { const a = botMarkOf(q); if (!a || a === shooter) return false; const t = fivePos(a); return Math.hypot(at.x - m.x, at.z - m.z) < Math.hypot(at.x - t.x, at.z - t.z); }
 /* M129 (P.botCatchSee): THE BALL IS NEWS. A bot that gets the ball (a catch, a steal, a rebound, a loose ball) needs his reaction time plus his decision time before
    the first thing he does with it, as for any other news. The clock starts when the ball set off to him: the last hand, body, rim or glass it came off. What it was in
    the air counts, he waits out what is left, and never under botCatchHands s after it is in his hands. NEWS keeps what that needs, read off the game before each input:
@@ -280,7 +302,7 @@ class Bot {
   }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null; this.eyes = null;
+    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.histO = null; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null; this.eyes = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -300,7 +322,7 @@ class Bot {
   offenceMove() {
     const now = simTime, st = ctl.state, inHand = st === 'held' || st === 'dribble';
     if (rules.on && rules.phase === 'ft') return this.freeThrow(inHand);
-    if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.thinkT = -1; return BOT_NEUTRAL; }
+    if (rules.on && rules.phase !== 'live') { this.choice = null; this.shot = null; this.hist = []; this.histO = null; this.thinkT = -1; return BOT_NEUTRAL; }
     if (rules.on && rules.inbound && rules.inbound.stage === 'hold' && inHand) return this.throwIn();   // M71
     if (catchSeeOn()) { const o = inHand && this.seeBall(now); if (o) return o; }   // M129
     // a new possession: size it up for a moment (reads the defender's stance) before the first decision
@@ -509,6 +531,7 @@ class Bot {
     const t = defBody.translation();
     const lag = this.react + this.iq.readLag();
     this.hist.push({ t: simTime, x: t.x, z: t.z }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
+    if (catchShootAllOn()) { const O = this.histO || (this.histO = []); O.push({ t: simTime, m: handsOthers().map(q => ({ id: q.id, x: q.h.x, z: q.h.z, vx: q.h.vx || 0, vz: q.h.vz || 0 })) }); while (O.length > 2 && O[1].t < simTime - lag) O.shift(); }   // M172: the others as late as he sees his guard
     const q = def.on ? this.takes(CTX.dfn, lag) || this.hist[0] : null;
     let dDef = 99, along = 0, side = 0;
     if (q) { const dx = q.x - p.x, dz = q.z - p.z; dDef = Math.hypot(dx, dz); along = dx * ux + dz * uz; side = -dx * uz + dz * ux; }
@@ -582,7 +605,21 @@ class Bot {
     const T = BOT_SHOT_HOLD(), t = q ? fivePos(q) : defBody.translation(), v = q ? fiveVel(q) : def;
     return botNearAt({ x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }, V.p, V.H || goalFor(V.p.x), ownTop(q || CTX.dfn), T);
   }
+  // M172: every man he sees (menSeen: as late as he sees them), each with r, how near he can be when the ball leaves the hand (botManAt).
+  // Each is read from where he was when he saw him (age s ago), over that time and the shot's hold, so he is never seen sooner than he is.
+  seenAtRelease(V) {
+    const T = BOT_SHOT_HOLD(), H = V.H || goalFor(V.p.x), G = CTX.att && fiveFreeOn() ? guardOf(CTX.att) : CTX.dfn, lag = this.react + this.iq.readLag();
+    let men;
+    if (V.D) { const age = simTime - this.hist5.s[0].t; men = V.D.map(o => ({ ...o, age })); }
+    else men = [...(def.on ? [CTX.dfn] : []), ...handsOthers()].map(q => { const s = this.takes(q, lag); if (s) return { q, ...s, age: lag };
+      if (q === CTX.dfn && V.q) { const h = this.hist[0]; return { q, x: V.q.x, z: V.q.z, vx: def.vx, vz: def.vz, age: h ? simTime - h.t : 0 }; }
+      const O = this.histO && this.histO[0], o = O && O.m.find(o => o.id === q.id); if (o) return { q, x: o.x, z: o.z, vx: o.vx, vz: o.vz, age: simTime - O.t };
+      const t = fivePos(q), v = fiveVel(q); return { q, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0, age: 0 }; });
+    return men.map(o => { const r = botManAt(o, V.p, H, ownTop(o.q), T + Math.max(0, o.age), o.q === CTX.dfn || o.q === G, botGoes(o.q, o, V.p, CTX.att)), a = Math.max(0, o.age);   // where he is now, as the read has him: for the contest's angle
+      return { ...o, r, x: o.x + o.vx * a, z: o.z + o.vz * a }; });
+  }
   nearAtRelease(V) {
+    if (catchShootAllOn()) return Math.min(99, ...this.seenAtRelease(V).map(o => o.r));
     if (V.D) return Math.min(99, ...V.D.map(o => o.d > 8 ? o.d : this.nearOf(V, o.q)));
     return def.on ? this.nearOf(V, null) : 99;
   }
@@ -592,6 +629,12 @@ class Bot {
     return Math.max(0, (def.vx * rx + def.vz * rz) / d);
   }
   contestHere(V, toward = 0) {
+    if (catchShootAllOn()) {   // M172: every man he sees, each as near as he can really be at the release, with his own build; only the guard jumps at a jump shot
+      let c = 0; for (const o of this.seenAtRelease(V)) { const dx = o.x - V.p.x, dz = o.z - V.p.z, d = Math.hypot(dx, dz) || 1e-6, dc = Math.min(d - this.k.contestLead, o.r); if (dc > P.defContestRange + 1) continue;
+        const ang = Math.acos(Math.max(-1, Math.min(1, (dx * V.ux + dz * V.uz) / d))) * 180 / Math.PI, effort = o.q === CTX.dfn && d <= P.defBlockRange ? 'jump' : 'stand';
+        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, dc), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
+      return c;
+    }
     if (!V.q) return 0;
     if (V.D) {   // M104: the worst of the five, each with his own build and his own closeout; only the guard jumps at a jump shot
       let c = 0; for (const o of V.D) { if (o.d > P.defContestRange + 2) continue;
@@ -611,10 +654,11 @@ class Bot {
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
   // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
   // timing/distance variations in which the ball's path meets the hand (a near miss counts part). 0 when there is no defender.
-  blockHere(V, toward = 0, man = null) {   // a dunk: dunkHere, below
+  blockHere(V, toward = 0, man = null, seen = null) {   // a dunk: dunkHere, below. seen (M172): the man as he sees him, with r (seenAtRelease)
     if (!def.on || !V.q || V.dRim <= P.layupRange) return 0;
+    if (catchShootAllOn() && !man) { let b = 0; for (const o of this.seenAtRelease(V)) if (o.r < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, 0, o.q, o))); return b; }   // M172: every man who can be near at the release
     if (V.D && !man) { let b = 0; for (const o of V.D) if (o.d < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, botToward(V, o.q), o.q))); return b; }   // M104: the worst of the five
-    const pp = playerBody.translation(), t = man ? fivePos(man) : defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
+    const pp = playerBody.translation(), t = seen || (man ? fivePos(man) : defBody.translation()), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
     // where the ball leaves the hand: the shooting pocket, plus the hop (a jump shot releases a share P.shotReleaseAt of the way up)
     const hv = P.jumpSpeed * Math.sqrt(P.shotJumpScale), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
     const from = { x: a.x, y: a.y + hv * ht - 0.5 * P.gravity * ht * ht, z: a.z };
@@ -624,7 +668,7 @@ class Bot {
     // there to it now, closing out by blockLead (a bot defender tracks the handler and arrives about a third of a metre nearer
     // by the release, further for a closeout it can already be seen making), facing as now
     const dx0 = t.x - a.x, dz0 = t.z - a.z, d00 = Math.hypot(dx0, dz0) || 1, ux = dx0 / d00, uz = dz0 / d00;
-    const dR = Math.max(DEF_GAP + 0.05, catchShootOn() ? Math.min(d00 - this.k.blockLead, d00 - (Math.hypot(t.x - pp.x, t.z - pp.z) - this.nearOf(V, man))) : d00 - this.k.blockLead - toward * 0.35), yaw = man && man !== CTX.dfn ? fiveVel(man).yaw : def.yaw, canJump = !man || man === CTX.dfn;   // the others never jump at a jump shot; M161: dR as near as he can really come (nearOf)
+    const dR = Math.max(DEF_GAP + 0.05, catchShootOn() ? Math.min(d00 - this.k.blockLead, d00 - (Math.hypot(t.x - pp.x, t.z - pp.z) - (seen ? seen.r : this.nearOf(V, man)))) : d00 - this.k.blockLead - toward * 0.35), yaw = man && man !== CTX.dfn ? fiveVel(man).yaw : def.yaw, canJump = !man || man === CTX.dfn;   // the others never jump at a jump shot; M161: dR as near as he can really come (nearOf)
     let sum = 0, n = 0;
     for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
       const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
@@ -729,8 +773,9 @@ class Bot {
     // and one closing out fast will be on you by the release: where it will be after the shot's hold time
     const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
     const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = catchShootOn() ? this.nearAtRelease(V) : V.D ? Math.min(99, ...V.D.map(o => { const t = fivePos(o.q); return Math.hypot(V.p.x - t.x, V.p.z - t.z) - botToward(V, o.q) * 0.45; })) : dNow - toward * 0.45;   // M104: the nearest of the five by then; M161: where each can really be
+    this.relSeen = { t: simTime, d: dRel };   // M172: what he read, for tools/catch-shoot.js (read only by tools)
     const blockSeen = iq.blockSeen(this.blockHere(V, this.closeout(V)));
-    const smother = iq.smother(dRel < K.smotherDist && V.dRim > P.layupRange ? K.smother : 1);
+    const smother = catchShootAllOn() ? 1 : iq.smother(dRel < K.smotherDist && V.dRim > P.layupRange ? K.smother : 1);   // M172: the man near the release is in the contest and the block already: counted once
     // shot IQ: a smart shooter doesn't force the shot it planned over a hand: the bonus fades with the contest it sees
     const kind = V.three ? 'three' : V.dRim < P.closeRange ? 'rim' : 'mid', fits = !this.plan || this.plan === kind ? 1 + K.planBonus * iq.planBonus(c, this.iqForce) : K.planMiss;
     // a long two (a step inside the arc) is the worst shot on the floor: worth stepping back for while the clock allows

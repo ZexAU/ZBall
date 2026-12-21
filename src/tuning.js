@@ -294,6 +294,7 @@ const DEFAULTS = {
   netDrag: 5,           // how strongly the net slows a ball dropping through
   rimFlex: 1,           // how much the rim visibly dips when hit
   mateIntent: 'auto',  // teammate catch intent: auto | continue | ease | set
+  catchShootAll: 1,    // M172 (inside catchShoot): 1 = the shooter reads every man who can be on him at the release (a man coming at him goes for him, braking; his guard to his place; the rest go on), as late as he sees them, and a man near the release counts once (no smother); 0 = M161 as it was
   catchShoot: 1,       // M161: 1 = a man running at a shooter is read where he can really be at the release (he brakes as a body must, to his place), and a receiver may stay put for a pass, feet set; 0 = as before (his speed now x 0.45 s off, as if he never braked)
   meetPass: 1,         // M146: 1 = a bot a pass is coming to runs on, steps to meet it or sets his feet for a shot, whichever is worth most; 0 = he goes on as he was (who stood, stands)
   meetReact: 0.2,      // s: ... from this long after the passer begins his wind-up (his reaction time)

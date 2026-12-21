@@ -10,6 +10,7 @@ read first, by role: the top of `CLAUDE.md`.
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **M174 (ready for review):** where drawn feet cross, measured (tool `tools/feet-cross.js`, sheets in `mediator/evidence/m174-*.png`); changes nothing in the game.
+- **M172** (Ready for review): a shooter reads every man who can be on him at the release, not only his guard; the smother is gone (`catchShootAll`). Results in `mediator/TASKS.md`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
@@ -73,6 +74,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | default (M158 Done, 21 Dec); every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
 | `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
 | `catchShoot` (Teammate > Catch and shoot read) | 0, 1 | 1 (M161) | testing (M161 Not done 21 Dec: stays on; M172 mends the read) (M161); bots only, every mode; 0 = a man running at a shooter is read at his speed x 0.45 s nearer (as if he never braked), no stay for a pass, the flight's time only charged; in `NIGHT_OFF` until its verdict |
+| `catchShootAll` (Teammate > Catch and shoot: every man) | 0, 1 | 1 (M172) | testing (M172); bots only, every mode, inside `catchShoot`; 0 = M161's read: only the men `viewAll` lists in 5v5 and the guard alone in 2v2, each moved as a guard to his place, and the `smother` on top of the contest and block. |
 | `dribbleAway` (Bot IQ > Bots dribble away from bodies) | 0, 1 | 1 (M159) | default (M159 Done 21 Dec); bots only, every mode, inside `dribbleTouch`; 0 = he bounces it where his run takes it, also into a man |
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |
 | `dunkWall` (Dunks and layups > Both hands up at a dunk) | 0, 1 | 1 (M139) | testing (M139); every mode, bots and people, inside `dunkBlock`; 0 = always one hand at a dunk |

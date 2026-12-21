@@ -86,6 +86,7 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
   }
   if (kind !== 'lob' && catchShootOn()) { const c = to('stay', 0, 0, P.realDecel); c.stay = true; C.push(c); }   // M161: stay: he stops (or stands) where he is, feet set, turned to the rim, no hop
   const R = q.kit && q.kit.off ? q : { kit: { off: P } }, bodies = players.filter(o => o !== q && playerOn(o) && !(o === CTX.dfn && !def.on)).map(o => ({ p: fivePos(o), v: fiveVel(o) }));
+  const csAll = catchShootAllOn(), gp = csAll ? fivePos(fiveFreeOn() ? guardOf(q) : CTX.help || guardOf(q)) : null, foeOf = f => players.find(o => o.team !== q.team && playerOn(o) && fivePos(o).x === f.x && fivePos(o).z === f.z) || f;   // M172: every man as botManAt reads him; his own guard goes to his place unless he is coming
   let best = null;
   for (const c of C) {
     const F = flight(c), T = F.T + wait, at = meetAt(c, T), w = meetVel(c, T), sp = Math.hypot(w.x, w.z), stop = sp / P.realDecel, e = { x: at.x + w.x * stop / 2, z: at.z + w.z * stop / 2 };
@@ -102,7 +103,7 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
     for (const o of bodies) for (let t = 0.1; t < T + 0.05; t += 0.1) { const i = meetAt(c, t), d = Math.hypot(i.x - o.p.x - (o.v.vx || 0) * t, i.z - o.p.z - (o.v.vz || 0) * t); if (d < 2 * PR + 0.05 && d < Math.hypot(m.x - o.p.x, m.z - o.p.z) - 0.05) { bad += 0.5; break; } }
     const turn = c.k === 'set' || c.k === 'stay' ? 0 : Math.abs(Math.atan2(Math.sin(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)), Math.cos(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)))) / Math.PI * 4 / P.turnRate;
     const ready = T + stop + turn, cs = catchShootOn(), rel = cs ? ready + Math.max(0.05, shooterRelease(q).fill * shooterRelease(q).at) : 0;   // M161: how near each can really be when the ball leaves his hand, braking as a body must (botNearAt)
-    const gap = foes.reduce((a, f) => Math.min(a, cs ? botNearAt(f, e, H, f.top, rel) : Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
+    const gap = foes.reduce((a, f) => Math.min(a, cs ? (csAll ? botManAt(f, e, H, f.top, rel, f.x === gp.x && f.z === gp.z, botGoes(foeOf(f), f, e, q)) : botNearAt(f, e, H, f.top, rel)) : Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
     if ((c.k === 'set' || c.k === 'stay') && !bad && shot < MEET.hold && C.some(o => o !== c && o.s > -1)) continue;   // nowhere to shoot from: no setting his feet for it
     const far = cs && shot > MEET.hold ? 0 : icArrive(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), H.x, H.z);   // M161: the way to the rim costs a possession that goes on, not a shot let go there
     c.s = bad > 0 ? -1 - bad : Math.max(0, Math.min(1, 0.5 + safe / (2 * MEET.sure))) * Math.max(shot, MEET.hold) - P.offWalk * (F.T + (cs ? stop + turn : 0) + far);   // M161: the time until he can let it go: the flight, and the stop and turn it leaves

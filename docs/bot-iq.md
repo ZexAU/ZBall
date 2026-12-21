@@ -175,6 +175,13 @@ on-ball bot's shot jump (`defenceMove`) already covers finishes. Only the on-bal
   reads the men the same way, to the moment his shot would leave the hand, may now also **stay** (stop or stand where he is, feet set, turned to the rim, no hop), charges the time until he can
   shoot (the flight, and the stop and turn a meet leaves) rather than the flight alone, and charges the way to the rim only when the possession, not his shot there, is what he is worth.
   `node tools/catch-shoot.js --staged` stages both; without `--staged` it reads every catch in bot games.
+- He sees every man who can be on him at the release, not only his guard (M172, `catchShootAll`, 1, inside `catchShoot`). `botManAt` (src/bot.js) reads each opponent from where
+  he last saw him (his `react` plus IQ read lag ago: `viewAll`'s five in 5v5, in 2v2 his guard and the helper kept as late, `histO`) over that time and the shot's hold: a man coming at the
+  shooter (faster than a man standing, 0.3 m/s, on a way that passes within `defContestRange` of him) or nearer the shooter than the man he guards goes for the shooter himself; his own guard
+  otherwise goes to his place; anyone else goes on the way he is going. Each speeds up at `defAccel` (as the game's defender does, measured staged) to his own top speed and brakes at
+  `realDecel`. The nearest at the release is the read (`seenAtRelease`, `nearAtRelease`); the contest and the block ask every man so read, each with his own build, and the receiver's plan
+  (`meetPlan`) reads the same way. The `smother` is gone with it: the man near the release is in the contest and the block already, so he counts once. With it off, M161's read.
+  `node tools/catch-shoot.js --staged --m172` stages a helper running at an open shooter, the same helper standing, and one too far.
 
 ## Kept apart from the rating budget
 
