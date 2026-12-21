@@ -1,4 +1,41 @@
-Holds up with a warning: the reworked P2 (`passRead` and `passReadAir`, branch `p2-pass-read` at dd02206) answers the first check. It now reads the floor a reaction late, can be fooled by a kept ball, and puts the helper's air chase on its own switch. Both switches off give `start` to the digit. But its one new number, the 30° cone, is a fixed constant and not a slider, the read still gets a few things live, and the fall in 5v5 stolen passes is real on my seeds but small and not on every seed.
+Holds up: P2 at 1c9fa5b (`passRead`, `passReadAir` and the slider `passReadCone`) mends both of the second check's warnings that were its own. The 30° cone is now a slider, and the 2v2 helper's chase in the air sees the ball and the receiver one reaction late. With both switches off, it is `start` to the digit, and on seeds 11 to 14 nothing is read sooner than a person could see it. Two small points remain that are not this piece's to fix alone: the read falls back to the live floor when `botCatchSee` is off, and with P1 merged, the in-air chase of every other defender still runs at 30 m/s² (P1's `fiveActor`).
+
+# Check of P2, third version (1c9fa5b)
+
+Checked 21 Dec 2026, 04:33 to 04:50 UTC. This was a short check: the diff since dd02206, the regression check, seeds 11 to 14 and the staged count. I counted and read code. I watched nothing.
+
+1. **The diff since dd02206** touches only `src/passread.js`, `src/tuning.js`, `src/panel.js`, `src/bugroots.js` (regenerated) and the report.
+   - **The cone:** `PREAD_CONE` is gone. `P.passReadCone` (30) is in `src/tuning.js`, and the panel has a 0 to 90° slider marked "a choice, not measured".
+   - **The helper in the air:** `passFlightPath(lag)` now keeps the ball's state each step of its flight (`PREAD.ball`). It flies the ball on from where it was one reaction ago (`icPath` from that state), and it takes the receiver from `NEWS.floor` one reaction ago, running on. I checked the time shifts by hand and they are right. With no record of the ball, it falls back to the ball now (a pass he wasn't watching). That should be rare, because the record starts at the first step of the flight.
+   - **No `Math.random`, no new number** apart from the record's length (120 steps, about 1 s, longer than any lag).
+2. **Switches off = `start`.** `node tools/regression.js --node` with both switches off by default, and `--set passRead=0 --set passReadAir=0` on the branch as pushed, both print "Headless sim: same as baseline: behaviour unchanged." Seeds 11 to 14 with both off give the same tables as `start` to the digit.
+3. **Seeds 11 to 14, switches on** (`measure.sh`):
+   - **5v5:** exactly as at dd02206, which is right, since nothing that 5v5 runs changed. Steals 35.5 → 32.8 per 100 trips. Bad passes stolen 24 → 19 (by seed: 6/3, 1/5, 5/6, 12/5). Points 93.8 → 95.8 per 100 trips.
+   - **2v2:** steals 3.8 → 2.4 a team a game, turnovers 6.3 → 4.3, FG% 43% → 44%. Shots within 1 s of the check ball: 244 (27% in) → 250 (24% in). Passes 0.18 → 0.23 a possession.
+   - The 2v2 steals and turnovers fall by more than a quarter. `start` itself gives 2.1 to 3.8 steals from one seed set to the next, and the builder saw 2v2 steals rise on seeds 1 to 4. So I read it as spread: 2v2 steals move with the seeds, not with this piece.
+4. **Staged count** (`tools/pass-read.js`, seeds 11 to 14):
+   - **2v2:** stolen passes 4 with both on, 2 with `passReadAir` off (dd02206: 6 and 2). The late-seeing helper adds 2 stolen passes, not 4. All 4 stealers had been sent for the ball and were guarding the receiver.
+   - **5v5:** unchanged from dd02206. 19 of 610 passes stolen, against 25 of 634 off. 15 reads before the release, none of them stolen. Kept wind-ups fooled a reader 3 times.
+   - A defender is first sent 0.26 s after the wind-up began and 0.18 s after the release (median), in both sizes.
+5. **Nothing read sooner than a person.**
+   - **What the read gets:**
+     - The wind-up: the passer's facing and the floor as they were one reaction ago.
+     - The release: seen one reaction late.
+     - The 2v2 helper's ball and receiver in the air: also one reaction late.
+     - Each defender's own decision: made from what he has seen, with no way to know the pass in advance.
+   - **Still given, both said in the report:**
+     - The speed and exact flight of a pass. A person judges these.
+     - With `botCatchSee` off, `NEWS.floor` is empty and the read uses the live floor. That switch is on by default. It is a fallback, but it is a leak when someone turns that switch off.
+   - The 5v5 men's in-air chase is the game's own loose-ball chase (`fiveChase`), unchanged except that it now waits for `passSeen`.
+6. **The report** (1c9fa5b) now gives this check's earlier word. It says the 5v5 fall is not on every seed, and it states the merge note (the in-air chase at 30 m/s² with P1) plainly. It matches what I measured.
+
+Why "holds up" and not "with a warning": every warning in the second check that was P2's own is mended. The cone is a slider, and the helper sees late. What is left is the `botCatchSee` fallback and P1's `fiveActor` after the merge. Both belong to the merge into `all` and to `SWITCHES.md`, not to this branch.
+
+---
+
+# The second check (dd02206), kept for the record
+
+Its verdict then: Holds up with a warning: the reworked P2 (`passRead` and `passReadAir`, branch `p2-pass-read` at dd02206) answers the first check. It now reads the floor a reaction late, can be fooled by a kept ball, and puts the helper's air chase on its own switch. Both switches off give `start` to the digit. But its one new number, the 30° cone, is a fixed constant and not a slider, the read still gets a few things live, and the fall in 5v5 stolen passes is real on my seeds but small and not on every seed.
 
 # Check of P2, second version (dd02206)
 
