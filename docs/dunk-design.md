@@ -37,7 +37,7 @@ peaks well over a long player's rim and comes straight down.
 
 **New:**
 
-- **A jump is only as high as the dunk from this spot needs.** The hand's path must reach the dunk point (over the rim, by
+- **The needed jump: as high as the dunk from this spot needs** (the floor of every dunk's jump; bots and, since M176, people ask for more, below). The hand's path must reach the dunk point (over the rim, by
   `dunkClear`). From the nearest spot, the top of the jump is the dunk. From further out, the jump is higher, so the hang time
   carries the body in, the top comes before the rim, and the ball goes down onto it.
   CJ, 15 Dec: "a jump from far out might be the players max vert which puts their arm way above the ring. this gives them a lot
@@ -62,7 +62,11 @@ peaks well over a long player's rim and comes straight down.
   economical way they dunk now").** The take-off spot is the same; the jump is the full one (`dunkJumpShare` 1), and the palm comes to the
   rim at the top, or at the first moment after it that works. The game flies the dunk ahead with its own code (`dunkFlies`: body, hand, the
   arm's swing) and takes the highest jump whose ball goes down through the ring, at most `dunkJumpLeeway` (0.10) under full; past that, the
-  jump the dunk needs. People's dunks keep the rule above. From the far edge the needed jump is already the full one. `node tools/dunk-jump.js`.
+  jump the dunk needs. From the far edge the needed jump is already the full one. `node tools/dunk-jump.js`.
+- **Your own dunk goes up as high as yours can, as the bots' do (M176, `dunkJumpMaxYou`, on; CJ, 22 Dec: "the task where you jump as high as
+  your player can during a dunk, rather than just skimming it").** A person's dunk (the pad, or an online friend's) takes the same
+  `dunkJumpHigh` with the same `dunkJumpShare` and `dunkJumpLeeway`; nothing else changes (the window, the take-off, the hand, blocks by contact).
+  Off: the needed jump, as before M176. `node tools/dunk-jump.js` plays the person with it off (must equal needed) and on (must equal a bot's high).
 
 Built numbers (T13, `node tools/dunk-window-check.js`, vertical 75, run straight in): 1.90 m / 2.00 wingspan 2.15 to 2.48 m at 6.5 m/s sprint, 2.46 to 2.85 m at 7.7; 2.10 / 2.20 1.85 to 2.99 m, 2.11 to 3.46 m; 2.25 / 2.50 1.37 to 3.35 m, 1.54 to 3.89 m. A run-in from outside takes off within 8 cm of the far edge.
 

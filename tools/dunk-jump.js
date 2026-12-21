@@ -1,5 +1,6 @@
 // dunk-jump.js: the jump a bot's dunk takes, scripted and open (M66). Builds x run-ups and take-off spots x angles, nobody else on the floor;
-// each is played twice, dunkJumpMax 0 (the jump the dunk needs) and 1 (as high as he can), and once as a person with it on (must equal 0).
+// each is played twice, dunkJumpMax 0 (the jump the dunk needs) and 1 (as high as he can), and twice as a person (M176): dunkJumpMaxYou 0
+// (must equal needed) and 1 with the bots' switch off (must equal high: the same jump as a bot's, by the person's own switch).
 //
 //   node tools/dunk-jump.js [--rows] [--set k=v,...] [--mirror 1]
 //
@@ -47,12 +48,12 @@ const RUN = `(function (build, max, ctrl, sets) {
   let bad = 0;
   console.log('Build      mode    dunks  share med/p10   rise med   palm over rim med   carry/run med   below the leeway   body touched   off med/max    made');
   for (const b of BUILDS) { const R = {};
-    for (const [m, max, ctrl] of [['needed', 0, 'bot'], ['high', 1, 'bot'], ['person', 1, 'pad']]) {
-      const g = await createContext({ seed: 7, settings: {} }), r = R[m] = JSON.parse(g.run(RUN)(b, max, ctrl, SET)), w = r.filter(x => x.share != null);
-      if (m === 'person') { const same = JSON.stringify(r.map(x => ({ ...x, got: 0 }))) === JSON.stringify(R.needed.map(x => ({ ...x, got: 0 }))); if (!same) bad++; console.log(b.padEnd(11) + 'person  ' + (same ? 'the same as needed, every dunk' : 'DIFFERS from needed')); continue; }
+    for (const [m, max, ctrl, you] of [['needed', 0, 'bot', 1], ['high', 1, 'bot', 0], ['you off', 1, 'pad', 0], ['you on', 0, 'pad', 1]]) {
+      const g = await createContext({ seed: 7, settings: {} }), r = R[m] = JSON.parse(g.run(RUN)(b, max, ctrl, { dunkJumpMaxYou: you, ...SET })), w = r.filter(x => x.share != null);
+      if (m === 'you off' || m === 'you on') { const to = m === 'you off' ? 'needed' : 'high', same = JSON.stringify(r) === JSON.stringify(R[to]); if (!same) bad++; console.log(b.padEnd(11) + m.padEnd(8) + (same ? 'the same as ' + to + ', every dunk' : 'DIFFERS from ' + to)); if (same || !args.includes('--rows')) continue; }
       console.log(b.padEnd(11) + m.padEnd(8) + String(r.length).padStart(4) + (q(w.map(x => x.share), .5).toFixed(2) + ' / ' + q(w.map(x => x.share), .1).toFixed(2)).padStart(15) + q(r.map(x => x.vert), .5).toFixed(2).padStart(10) + q(r.map(x => x.over), .5).toFixed(2).padStart(17) + q(w.map(x => x.carry / x.c), .5).toFixed(2).padStart(17) +
         String(m === 'high' ? r.filter(x => x.got === 'the needed jump').length : '-').padStart(16) + String(r.filter(x => x.hit).length).padStart(16) + (q(r.map(x => x.off), .5).toFixed(2) + ' / ' + q(r.map(x => x.off), 1).toFixed(2)).padStart(18) + (r.filter(x => x.made).length + '/' + r.length).padStart(9));
       if (args.includes('--rows')) for (const x of r) console.log('   ' + (x.run ? 'run ' : 'stand ') + x.at + ' m ' + x.ang + ' deg: off the floor ' + x.d.toFixed(2) + ' m out at ' + x.vy.toFixed(2) + ' m/s up, rise ' + x.vert.toFixed(2) + ' (' + (x.share || 0).toFixed(2) + '), feet top ' + x.top.toFixed(2) + ', ' + x.edge + ' ' + (x.got || '') + ', carry ' + x.carry.toFixed(1) + ' of ' + (x.c || 0).toFixed(1) + ', dunk at ' + (x.tA * 1000).toFixed(0) + ' ms (top ' + (x.tUp * 1000).toFixed(0) + '), palm ' + (x.over === null ? '-' : x.over.toFixed(2)) + ' over, let go ' + (x.off === null ? '-' : x.off.toFixed(2)) + ' off, ' + (x.hit ? 'TOUCHED, ' : '') + (x.made ? 'made' : 'MISSED'));
     } }
-  if (bad) { console.error('FAIL: a person\'s dunk changed'); process.exit(1); }
+  if (bad) { console.error('FAIL: a person\'s dunk is not the jump its switch asks for'); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });

@@ -207,6 +207,7 @@ const DEFAULTS = {
   dunkJumpScale: 0.65,  // dunk jump height as a share of your regular jump (the regular jump is arcade high)
   layupJumpScale: 0.55, // layup jump height as a share of your regular jump
   dunkJumpMax: 1,       // M66: 1 = a bot's dunk goes up as high as it can, as long as the dunk still works from there (finishing.js dunkJumpHigh); 0 = only as high as the dunk needs, as a person's does
+  dunkJumpMaxYou: 1,    // M176: 1 = your own dunk (and an online friend's) goes up as high as your player can, as a bot's does (same share and leeway); 0 = only as high as the dunk needs
   dunkJumpShare: 1,     // M66: how much of the way from the jump a dunk needs (0) to the bot's full one (1) it asks for
   dunkJumpLeeway: 0.1,  // M66: how far under that (share of the full jump's rise) it may go to make the dunk work; past it, the jump the dunk needs
   dunkRunLift: 0.2,     // m extra jump from a full-speed run at the rim (half of it on layups); only speed toward the rim counts

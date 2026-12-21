@@ -191,6 +191,9 @@ function dunkJump(w, d) {
    ring, and the arm's own swing from there (the same code the dunk is flown with: finishBallPath, dunkSwing) takes the ball down through the ring.
    If no moment works the jump is tried a little lower, down to dunkJumpLeeway under what it asked for; past that it is the needed jump. */
 const dunkByBot = () => !!(CTX.att && CTX.att.ctrl === 'bot');
+// M176 (dunkJumpMaxYou; CJ 22 Dec: "the task where you jump as high as your player can during a dunk, rather than just skimming it"): a person's
+// dunk (the pad, or an online friend's) goes through the same dunkJumpHigh, with the same share and leeway, as a bot's. Off: the needed jump, as before.
+const dunkGoesHigh = () => dunkByBot() ? P.dunkJumpMax > 0 : P.dunkJumpMaxYou > 0;
 function dunkJumpHigh(w, d, feet, at, H, j0, vMin = 0) {
   const ask = w.R + (w.vMax - w.R) * Math.min(1, Math.max(0, P.dunkJumpShare)), least = Math.max(j0.vert, ask - w.vMax * Math.min(1, Math.max(0, P.dunkJumpLeeway)));
   if (!(ask > j0.vert + 1e-6)) return { ...j0, high: { ask, got: 'the needed jump is the full one' } };
@@ -246,7 +249,7 @@ function finishPlan(kind) {
   const solid = P.boardSolid > 0, ang = solid && a.speed > 0.05 ? realAng(pl.vx, pl.vz, ux, uz) : 0, pt = solid ? finishPlant(a.speed, ang) : null;   // M131: what the plant foot can make of the way he is going
   if (solid && !dunk) return layupPlanReal(p, a, H, d, ux, uz, run, feet, pt);
   const w = dunk ? (solid ? dunkWindow(feet, a.speed, run, H, pt.max) : dunkWindow(feet, a.speed, run, H)) : null, j0 = w && w.ok ? dunkJump(w, d) : null;
-  const j = j0 && P.dunkJumpMax > 0 && dunkByBot() ? dunkJumpHigh(w, d, feet, { x: p.x, z: p.z, ux, uz }, H, j0, solid ? pt.min : 0) : j0;   // M66: a bot goes up as high as it can
+  const j = j0 && dunkGoesHigh() ? dunkJumpHigh(w, d, feet, { x: p.x, z: p.z, ux, uz }, H, j0, solid ? pt.min : 0) : j0;   // M66: a bot goes up as high as it can; M176: a person too
   const vert = j ? j.vert : finishJumpH() * (dunk ? P.dunkJumpScale : P.layupJumpScale) + P.dunkRunLift * run * (dunk ? 1 : 0.5);
   const vy = Math.sqrt(2 * g * Math.max(0.05, vert)), tUp = vy / g;
   const stand = dunk ? (j && j.stand ? j.stand : w.ok ? w.stand : finishStandoff(feet + vert, H)) : P.layupStandoff, need = Math.max(0, d - stand);

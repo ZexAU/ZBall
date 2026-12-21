@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **M174 (ready for review):** where drawn feet cross, measured (tool `tools/feet-cross.js`, sheets in `mediator/evidence/m174-*.png`); changes nothing in the game.
 - **M172** (Ready for review): a shooter reads every man who can be on him at the release, not only his guard; the smother is gone (`catchShootAll`). Results in `mediator/TASKS.md`.
+- **M176** (Ready for review): your own dunk goes up as high as your player can, as bots' do (`dunkJumpMaxYou`, on). Results in `mediator/TASKS.md`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
@@ -95,6 +96,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `takerFailsafe` (Rules > Fail-safe: next man takes it), with `takerStuck` 2 s | 0, 1 | 1 (M92) | testing (M92); 0 = a game waits for the named taker however long he is stuck |
 | `matePlanCap` (Player > Catch run at own speed) | 0, 1 | 1 (M72) | testing (M72); 0 = the teammate follows the committed catch plan exactly (a held-up teammate jumped back onto it in one step) |
 | `dunkJumpMax` (Dunks and layups > Bots dunk as high as they can), with `dunkJumpShare` 1 and `dunkJumpLeeway` 0.10 | 0, 1 | 1 (M66) | testing (M66); bots only; 0 = only as high as the dunk needs, as a person's does |
+| `dunkJumpMaxYou` (Dunks and layups > You dunk as high as you can), same `dunkJumpShare` and `dunkJumpLeeway` as the bots' | 0, 1 | 1 (M176) | testing (M176); a person's dunk (pad or online friend); 0 = only as high as the dunk needs |
 | `airKeep` (Player > Keep speed in the air) | 0, 1 | 1 (M63) | testing (M63); 0 = the air steers toward the stick's target at airControl, so letting go of the stick stops you mid-air |
 | `fatigueOn` (Fatigue (M77) folder, every number a slider) | 0, 1 | 1 (M77) | testing (M77); 0 = no bar, no maximum, no penalties, bots unchanged (the regression equals the baseline) |
 | Sandbox layer "Reach-aware feet" (`LY.reach`, `tools/anim-sandbox/`) | on, off | not in the game | testing (M22, stopped); off is the sandbox before M22 exactly |
