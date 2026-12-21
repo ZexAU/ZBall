@@ -4,7 +4,7 @@ Written by the ZBall Mediator, 21 Dec 2026, 13:20 (Adelaide), for CJ's director 
 
 ## What you have
 - **This repo, `ZexAU/ZBallSwarm`, and no other.** It is a copy of the game; ZBall itself is never touched. Its first commit (branch `start`, never committed to) is the game as CJ plays it today (ZBall main at ae294f0), without bug logs or pictures. The game's own notes, which say how every system works, are `docs/GAME-CLAUDE.md` (written for the ZBall chats: their workflow is not yours; this file is).
-- `research/`: 17 research reports written this morning on an older copy (15955a0); `research/real-game/` and `research/small-games/` hold the scripts G1 and G2 used to count games. Read the reports' first five lines first; open the rest where a piece needs it.
+- `research/` (on `main` only; from a builder branch read it with `git show main:research/<file>`): 17 research reports written this morning on an older copy (15955a0); `research/real-game/` and `research/small-games/` hold the scripts G1 and G2 used to count games. Read the reports' first five lines first; open the rest where a piece needs it.
 - Since 15955a0 the game changed: bots now keep the dribble away from bodies (M159, switch `dribbleAway`), and a caught arm no longer points across the court (M168). So the reports' steal and turnover counts are older than this code: measure again, never take them as targets.
 
 ## How the director runs it
