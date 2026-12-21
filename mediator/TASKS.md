@@ -72,7 +72,7 @@ branch: two chats writing it on different branches would conflict). Finished tas
 frozen. In older text, "Animation" and "/test/" mean main; a new switch is on by default and with it off the regression equals the baseline.
 
 1. Write every task in the Mediator chat, after reading `docs/DECISIONS.md`, `docs/review-lessons.md` and this file's history. **Why** quotes CJ's own
-   words with the date. A Spec that cannot be traced to his words or a recorded decision is not ready. If part of what he asked for is put off, that part gets its own task the same turn.
+   words with the date. A Spec that cannot be traced to his words or a recorded decision is not ready. **What a body can do is the same for a person and a bot** (CJ, 22 Dec 00:43, after M66 left his own dunks skimming: "in what case would a bot be applied a fix but not the player"): a task gives it to one only if CJ said so in so many words; "bots" in his words is not that. If part of what he asked for is put off, that part gets its own task the same turn.
 2. One problem per task, ending in something CJ can try within hours or in a number that decides a question. Diagnose before
    building: a new problem starts with a task that measures where it fails, from CJ's real play (bug logs, `tools/buglog.js`). That is a measure-only task for an Agent, never the Mediator's own work: it looks for about 10 minutes at most, then writes the task (CJ, 21 Dec 03:15).
 3. **Pass lines** are checkable (a count, a limit, a yes/no from a log, a number, a named file or a contact sheet) and judged
