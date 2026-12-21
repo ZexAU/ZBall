@@ -1,0 +1,43 @@
+{
+ "move": "movement-speeds",
+ "entry": "game",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "conte2020",
+  "S9"
+ ],
+ "note": "Speeds of the ways a player moves (M43). The dribble share is the nearest sourced value (children, Under-10, dominant hand); no adult table could be read. The shuffle times judge the stance's slide (tools/speed-table.js).",
+ "channels": {},
+ "scalars": {
+  "sprint20mNoBall": {
+   "unit": "s",
+   "value": 3.99,
+   "source": "conte2020",
+   "kind": "measured",
+   "note": "Under-10, Table 4"
+  },
+  "sprint20mDribble": {
+   "unit": "s",
+   "value": 4.54,
+   "source": "conte2020",
+   "kind": "measured",
+   "note": "Under-10, dominant hand, Table 4"
+  },
+  "dribbleShare": {
+   "unit": "share of top speed",
+   "value": 0.879,
+   "source": "conte2020",
+   "kind": "derived",
+   "note": "3.99 / 4.54 (mean speed over 20 m with the ball over without); total sample 4.11 / 4.83 = 0.851"
+  },
+  "shuffle22": {
+   "unit": "s",
+   "min": 1.23,
+   "max": 1.4,
+   "source": "S9",
+   "kind": "measured",
+   "note": "2-2 lateral shuffle, faster and slower national players' means (bands 1.2 to 1.45 with their SDs)"
+  }
+ }
+}

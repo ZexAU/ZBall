@@ -1,0 +1,6 @@
+const {createContext}=require('../../sim/context');(async()=>{const seed=+process.argv[2];const g=await createContext({seed,logMax:1e5,settings:{fiveOn:1,mateOn:true,defOn:true,rulesMode:'full',gameMinutes:10}});
+console.log(g.run(`(()=>{P.fiveOn=1;fiveWatch();__reseed();const D=window.__demo,pad={x:0,y:0,sprint:false,protect:false,rs:{x:0,y:0,m:0}},T={};let n=0;const add=k=>T[k]=(T[k]||0)+1;
+while(rules.phase!=='over'&&simTime<1200){D.play(12,pad);if(ctl.state!=='dribble'||rules.inbound||!CTX.att)continue;const bot=CTX.att.bot||homeBot,V=bot.view?bot.view():null;if(!V||V.dRim>14||V.dRim<2)continue;n++;
+let inl=0,unseen=0,far=0;for(const p of players){if(p.team===CTX.att.team)continue;const t=fivePos(p),dx=t.x-V.p.x,dz=t.z-V.p.z,al=dx*V.ux+dz*V.uz,sd=Math.abs(dx*V.uz-dz*V.ux);if(al>0.3&&al<V.dRim+0.5&&sd<0.9){inl++;if(p!==CTX.dfn&&p!==CTX.help)unseen++;else if(al>2.5)far++}}
+add(inl?'a body in the lane':'lane truly empty');if(inl){add(V.lane>0.6?'  read as open (>0.6)':V.lane>0.25?'  read half':'  read shut');if(unseen&&V.lane>0.6)add('  open, and one he never looks at is in it');if(far&&!unseen&&V.lane>0.6)add('  open, seen man but >2.5 m');const D1=bot.choice&&bot.choice.k==='drive';if(D1&&V.lane>0.6)add('  ... and he is driving')}}
+return n+' '+JSON.stringify(T,null,0)})()`))})();

@@ -1,0 +1,69 @@
+{
+ "move": "dribble-between",
+ "entry": "between",
+ "samples": 101,
+ "marks": {},
+ "sources": [
+  "COACH",
+  "fiba-ball"
+ ],
+ "channels": {},
+ "scalars": {
+  "handBallGap": {
+   "unit": "m",
+   "min": 0,
+   "max": 0.002,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "The palm is on the ball for the whole touch: the contact is a constraint, so any gap is a bug."
+  },
+  "maxContactAccel": {
+   "unit": "m/s2",
+   "min": 0,
+   "max": 210,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "Ball acceleration while in the hand: 210 m/s2 on 0.62 kg is 130 N, a hard but human push."
+  },
+  "minClearance": {
+   "unit": "m",
+   "min": -0.06,
+   "max": 9,
+   "source": "COACH",
+   "kind": "derived",
+   "note": "Ball against body capsules while in flight (torso 0.17, thighs 0.10, shanks 0.07, feet 0.05 radius); -6 cm tolerance: the capsules are rough and the combo still skims a thigh by up to 5.5 cm (known, listed as a follow-up)."
+  },
+  "dropBounce": {
+   "unit": "m",
+   "min": 1.035,
+   "max": 1.085,
+   "source": "fiba-ball",
+   "kind": "measured",
+   "note": "Bottom of the ball after a 1.80 m drop, from the model alone (no drag)."
+  },
+  "switchFlightTime": {
+   "unit": "s",
+   "min": 0.22,
+   "max": 0.36,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "Through the legs."
+  },
+  "betweenGap": {
+   "unit": "m",
+   "min": 0.12,
+   "max": 9,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "Distance from the bounce spot to the nearest ankle, at the bounce: the ball goes between the feet, not off a shoe."
+  },
+  "pelvisMin": {
+   "unit": "m",
+   "min": 0.72,
+   "max": 0.84,
+   "source": "COACH",
+   "kind": "authored",
+   "note": "Stride and sit."
+  }
+ }
+}

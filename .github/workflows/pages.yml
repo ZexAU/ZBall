@@ -1,0 +1,67 @@
+# Publishes the game to GitHub Pages: main at the root (the link CJ plays), the frozen `legacy` branch under /legacy/ (the
+# game as main was before 18 Dec, M57), the motion sandbox (tools/anim-sandbox/index.html) at /sandbox/ and, for old links,
+# /test/sandbox/; /test/ itself is a page that sends to the root (the Animation test build became main, M57).
+# Runs on a push to main; the 30-minute schedule is a fallback.
+# The page is the repo's own files (index.html, css, src), served as they are; no build step.
+name: Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+# Queue overlapping deploys instead of cancelling one mid-flight: cancelling left deploy-pages looking for an
+# artifact that its own run had already abandoned ("No artifacts named github-pages"), failing and emailing CJ.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect the site (main, at the root)
+        run: |
+          mkdir _site && cp -r index.html css src _site/
+          # Pages caches each file separately for ~10 min, so tag every asset with this commit: one consistent set per deploy.
+          sed -i -e "s#href=\"css/style.css\"#href=\"css/style.css?v=${GITHUB_SHA::8}\"#" -e "s#src=\"src/boot.js\"#src=\"src/boot.js?v=${GITHUB_SHA::8}\"#" _site/index.html
+          grep -c "?v=${GITHUB_SHA::8}" _site/index.html
+      - name: The motion sandbox (/sandbox/, and /test/sandbox/ for old links) and /test/ sending to the root
+        run: |
+          # One self-contained page (three.js from jsDelivr); copied as it is. Warns, does not fail, if it is missing.
+          if [ -f tools/anim-sandbox/index.html ]; then for d in sandbox test/sandbox; do mkdir -p _site/$d && cp tools/anim-sandbox/index.html _site/$d/; done; else echo "::warning::no tools/anim-sandbox/index.html"; fi
+          mkdir -p _site/test && printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><title>ZBall</title><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><p>The test build is now the main game: <a href="../">ZBall</a>.</p>' > _site/test/index.html
+      - uses: actions/checkout@v4
+        id: legacy
+        continue-on-error: true
+        with:
+          ref: legacy
+          path: _legacy
+      - name: Collect the old game (legacy, under /legacy/)
+        if: steps.legacy.outcome == 'success'
+        run: |
+          V=$(git -C _legacy rev-parse --short=8 HEAD)
+          mkdir _site/legacy && cp -r _legacy/index.html _legacy/css _legacy/src _site/legacy/
+          cd _site/legacy
+          sed -i -e "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#" -e "s#src=\"src/boot.js\"#src=\"src/boot.js?v=$V\"#" index.html
+          # A visible label and tab title so the old game is never mistaken for the current one.
+          sed -i -e "s#<title>#<title>LEGACY \xe2\x80\x93 #" -e "s#</body>#<div style=\"position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99999;background:\#555;color:\#fff;font:700 12px/1 sans-serif;letter-spacing:.08em;padding:4px 10px;border-radius:4px;pointer-events:none;opacity:.92\">LEGACY \xe2\x80\x93 the game before 18 Dec ($V)</div></body>#" index.html
+          grep -c "LEGACY" index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

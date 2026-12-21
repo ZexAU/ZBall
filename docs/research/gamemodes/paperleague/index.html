@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZBall Paper League</title>
+<meta name="claude:search" content="A basketball season simulator and research hub. Players appear as dots on a 2D half court with a live box score, and you can play seasons, inspect each player's ratings, tendencies, IQ and personality as they grow, and compare base rates. Dark charts and tables, like a sports analytics dashboard or a text-sim league manager.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121315; --surface: #1a1b1e; --surface-2: #222428; --line: #2e3136;
+    --text: #efefef; --text-2: #9c9c9c; --text-3: #6f7277;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --good: #0aac23; --warn: #d28e05; --bad: #eb6263;
+    --court: #1e2a22; --court-line: #3c5546;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .02em; }
+  header .sub { color: var(--text-2); font-size: 12px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { background: none; border: 1px solid transparent; color: var(--text-2); padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+  nav button.on { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+  .spacer { flex: 1; }
+  select, input, button.b { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font: inherit; }
+  button.b { cursor: pointer; }
+  button.b.primary { background: var(--s1); border-color: var(--s1); color: #fff; }
+  button.b:disabled { opacity: .5; cursor: default; }
+  main { padding: 16px 20px 40px; max-width: 1280px; margin: 0 auto; }
+  section { display: none; } section.on { display: block; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; }
+  .card h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-2); font-weight: 600; }
+  .muted { color: var(--text-2); } .small { font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 7px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--text-2); font-weight: 600; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.l, th.l { text-align: left; }
+  td.w { white-space: normal; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid var(--line); color: var(--text-2); }
+  .flag-bad { color: var(--bad); } .flag-warn { color: var(--warn); } .flag-ok { color: var(--good); }
+  canvas#court { background: var(--court); border-radius: 10px; width: 100%; display: block; }
+  .feed { height: 120px; overflow: auto; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+  .feed div:first-child { color: var(--text); }
+  .scoreline { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .scoreline .t { font-size: 13px; font-weight: 600; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .bar { height: 8px; background: var(--surface-2); border-radius: 4px; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 4px; }
+  .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text-2); }
+  .kv { display: grid; grid-template-columns: 170px 1fr 44px; gap: 4px 10px; align-items: center; font-size: 12px; }
+  .chart { position: relative; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; display: none; white-space: nowrap; z-index: 2; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); margin: 4px 0; }
+  .note { font-size: 12px; color: var(--text-2); border-left: 2px solid var(--line); padding-left: 10px; margin: 8px 0; }
+  .busy { color: var(--warn); font-size: 12px; }
+  input[type=range] { width: 140px; padding: 0; }
+  .knob { display: grid; grid-template-columns: 150px 150px 60px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ZBall Paper League</h1><div class="sub">Research simulator for the player model. Not the game.</div></div>
+  <nav id="nav">
+    <button data-t="watch" class="on">Watch a game</button>
+    <button data-t="league">League</button>
+    <button data-t="players">Players</button>
+    <button data-t="john">John A / John B</button>
+    <button data-t="results">Overnight results</button>
+    <button data-t="calib">Calibration</button>
+    <button data-t="about">About</button>
+  </nav>
+  <div class="spacer"></div>
+  <label class="small muted">Court
+    <select id="courtSel"><option value="full">Full court, 5v5, 12-min quarters</option><option value="half">Half court, 5v5, 5-min quarters</option></select>
+  </label>
+  <label class="small muted">Base rates
+    <select id="calibSel"><option value="real">Real (NBA 2024-25)</option><option value="game">ZBall game (measured)</option></select>
+  </label>
+  <span id="busy" class="busy"></span>
+</header>
+<main>
+
+<section id="watch" class="on">
+  <div class="row">
+    <div class="card" style="flex:1 1 760px">
+      <div class="row" style="align-items:center;margin-bottom:10px">
+        <select id="wHome"></select><span class="muted">vs</span><select id="wAway"></select>
+        <button class="b primary" id="wPlay">Play a game</button>
+        <button class="b" id="wPause">Pause</button>
+        <label class="small muted">Speed <select id="wSpeed"><option>1</option><option selected>4</option><option>16</option><option>64</option></select>x</label>
+        <button class="b" id="wEnd">Skip to end</button>
+      </div>
+      <div class="scoreline"><span class="t" id="sHome"></span><span id="sScore">0 - 0</span><span class="t" id="sAway"></span></div>
+      <div class="small muted" id="sClock">Press Play a game.</div>
+      <canvas id="court" width="620" height="560"></canvas>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div class="card" style="flex:1 1 520px">
+      <h2>Box score</h2>
+      <div id="box"></div>
+      <p class="note">Built from the event log as it plays: every shot, pass, rebound and turnover is an event, and the box score is counted from the events.</p>
+    </div>
+  </div>
+</section>
+
+<section id="league">
+  <div class="row" style="margin-bottom:12px;align-items:center">
+    <button class="b primary" id="lSeason">Play the season</button>
+    <button class="b" id="lNext" disabled>Next season (everyone ages)</button>
+    <button class="b" id="lNew">New league</button>
+    <span class="muted small" id="lInfo"></span>
+  </div>
+  <div class="row">
+    <div class="card" style="flex:1 1 460px"><h2>Standings</h2><div id="stand"></div></div>
+    <div class="card" style="flex:1 1 460px"><h2>Leaders (per game, this season)</h2><div id="leaders"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 600px">
+      <h2>How different the league's players play, by season</h2>
+      <p class="small muted">The crab check (training-diversity.md): the spread across players of each style measure, from what they did. Falling lines would mean everyone is converging on one way to play.</p>
+      <div class="legend" id="spreadLegend"></div>
+      <div class="chart" id="spreadChart"></div>
+    </div>
+  </div>
+</section>
+
+<section id="players">
+  <div class="row">
+    <div class="card" style="flex:1 1 520px">
+      <h2>Players</h2>
+      <div class="row small" style="margin-bottom:8px;align-items:center"><label>Team <select id="pTeam"><option value="">All</option></select></label><span class="muted">Click a player for his record.</span></div>
+      <div id="plist" style="max-height:640px;overflow:auto"></div>
+    </div>
+    <div class="card" style="flex:1 1 600px" id="pcard"><h2>Pick a player</h2></div>
+  </div>
+</section>
+
+<section id="john">
+  <div class="card">
+    <h2>John A and John B</h2>
+    <p class="small muted">One 19-year-old, copied twice. John A starts on a strong team, John B on a weak one, in the same league, for one season. Everything else about them is identical. growth.md's prediction: on the bad team his shooting tendencies rise first, his passing reads fade next, and his passing skill barely moves.</p>
+    <div class="row" style="align-items:center">
+      <label class="small">Seeds <input id="jSeeds" type="number" value="6" min="1" max="30" style="width:60px"></label>
+      <button class="b primary" id="jRun">Run</button>
+      <span class="small muted" id="jInfo"></span>
+    </div>
+  </div>
+  <div class="row" style="margin-top:16px" id="jCharts"></div>
+  <div class="card" style="margin-top:16px"><h2>End of season, change from the start, every seed</h2><div id="jTable"></div></div>
+</section>
+
+<section id="results">
+  <div class="card">
+    <div class="row" style="align-items:center"><h2 style="margin:0">Overnight results</h2><select id="rSel"></select><span class="small muted" id="rInfo"></span></div>
+    <p class="small muted" id="rNone" style="display:none">No results bundled yet. After a run: <code>node bundle.js runs/NAME</code>, then reload.</p>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>Value against overall rating</h2><p class="small muted">Each dot is a player (a sample of the pool): net points per 100 possessions with him on the floor, against his overall. The line is what his overall predicts; dots above it beat it.</p><div class="chart" id="rScatter"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>Who ends the possessions</h2><p class="small muted">Usage: the share of his team's possessions a player ends (shot, free throws or turnover) while on the floor, by overall rating. The line marks the NBA's highest, about 35%.</p><div id="rUsage"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>What each field is worth</h2><p class="small muted">Net points per 100 possessions for one standard deviation more of the field, all fields measured at once. Near zero means the field changes nothing in this engine.</p><div class="legend" id="rPriceLegend"></div><div id="rPrices"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>What goes with beating your overall</h2><p class="small muted">Correlation with how far a player beat (or missed) what his overall predicts. Box-score habits are results, so they show what winners do, not what makes them win.</p><div id="rResid"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card" style="flex:1 1 560px"><h2>The league against the real one</h2><p class="small muted">The weakness gates: where the run's league is far from the NBA, findings that lean on it are suspect.</p><div id="rGates"></div></div>
+    <div class="card" style="flex:1 1 420px"><h2>Top players</h2><div id="rTop" style="max-height:520px;overflow:auto"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px" id="rTeamsRow">
+    <div class="card" style="flex:1 1 560px"><h2>Teams that stay together: what wins beyond talent</h2><p class="small muted">Teams mode only. Each team's average margin a game against what its best five's overall predicts; the bars are the correlation of each team trait with winning beyond that. With this many teams, anything under about 0.03 is noise.</p><div id="rTeams"></div></div>
+  </div>
+</section>
+
+<section id="calib">
+  <div class="card">
+    <h2>Calibration: the real world, the ZBall game and the paper league</h2>
+    <p class="small muted">The game column is measured from ZBall's own headless games (bot against bot, rules on). The real column is the NBA, with sources in real.js. The paper league column is a season played on the base rates chosen at the top right. A flag means the game is far from the real world: a possible flaw in the game, for the Mediator. "Not comparable" means the game cannot show it yet (it plays 1 against 1).</p>
+    <div id="calibInfo" class="small muted"></div>
+    <div id="calibTable"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Knobs</h2>
+    <p class="small muted">Every design number in the engine (principle 7). Change one, then press Recalibrate: the zone make rates are re-solved against the chosen base rates and the table above is replayed.</p>
+    <div id="knobs"></div>
+    <button class="b primary" id="kApply" style="margin-top:8px">Recalibrate</button>
+  </div>
+</section>
+
+<section id="about">
+  <div class="card" style="max-width:820px">
+    <h2>What this is</h2>
+    <p>A research simulator for the player model in <code>docs/research/gamemodes/player-model-report.md</code>. Each player is a body plus four layers: ratings (how well he executes), tendencies (what he prefers), IQ (how well he reads and chooses) and personality (who he is), with growth from what he does in games. Each decision, his IQ narrows the options to those near the best he can see, his tendencies choose among them, his personality shifts both (a hot hand, tilt after misses), and his ratings and the base rates decide the result.</p>
+    <p>It never loads or changes the game. Its base rates come from either the real world (NBA 2024-25) or the ZBall game, measured from the game's own headless games, so it can run on the game's numbers and show where those differ from the real world.</p>
+    <h3>What is modelled</h3>
+    <p class="small" id="modelled"></p>
+    <h3>Not modelled yet</h3>
+    <p class="small muted">Most of the report's 38 ratings, 54 tendencies and 35 IQ fields; screens, cuts, post play and transition; full court; badges; scouting; contracts and careers; a draft and retirements; fouls out of the shooting act except a simple bonus trip. 5 against 5 on a half court with both teams attacking the same basket.</p>
+  </div>
+</section>
+</main>
+
+<script src="real.js"></script>
+<script src="calib-game.js"></script>
+<script src="engine.js"></script>
+<script src="results/index.js"></script>
+<script>(window.PL_RESULT_NAMES || []).forEach(n => document.write('<script src="results/' + encodeURIComponent(n) + '.js"><\/script>'));</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 1) => x == null || isNaN(x) ? '-' : (+x).toFixed(d);
+const pct = x => x == null ? '-' : (100 * x).toFixed(1) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const S = { calibWhich: 'real', court: 'full', C: null, L: null, watchGame: null };
+let busyN = 0;
+function busy(msg) { $('busy').textContent = msg || ''; }
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+// ---------- tabs ----------
+$('nav').addEventListener('click', e => {
+  const t = e.target.dataset && e.target.dataset.t; if (!t) return;
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.t === t);
+  for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === t);
+  if (t === 'players') renderPlayers();
+  if (t === 'calib' && !S.calibDone) renderCalib();
+  if (t === 'results') renderResults();
+});
+
+// ---------- calibration ----------
+function srcOf(w) { return w === 'game' && window.PL_GAME ? Object.assign({}, PL_REAL, PL_GAME) : PL_REAL; }
+async function calibrate() {
+  busy('Calibrating to ' + (S.calibWhich === 'game' ? 'the game' : 'the real world') + '...'); await tick();
+  const C = PL.makeCalib(srcOf(S.calibWhich));
+  await new Promise(res => { let i = 0; const step = () => { PL.autoCalibrate(C, { iters: 1, seeds: [4242, 4243], court: S.court }); i++; if (i < 5) { busy('Calibrating ' + i + '/5'); setTimeout(step, 0); } else res(); }; step(); });
+  S.C = C; busy(''); S.calibDone = false;
+}
+$('courtSel').addEventListener('change', async e => { S.court = e.target.value; await calibrate(); newLeague(); drawCourt(); if ($('calib').classList.contains('on')) renderCalib(); });
+$('calibSel').addEventListener('change', async e => { S.calibWhich = e.target.value; await calibrate(); newLeague(); if ($('calib').classList.contains('on')) renderCalib(); });
+
+// ---------- league ----------
+function newLeague() {
+  S.L = PL.makeLeague(Math.floor(Math.random() * 1e6)); S.spread = [];
+  fillTeamSelects(); renderStandings(); renderLeaders(); $('lNext').disabled = true; $('lSeason').disabled = false;
+  $('lInfo').textContent = 'Season ' + S.L.season + ', not played yet. 10 teams, 18 games, ' + (S.court === 'full' ? 'full court, 12-minute quarters.' : 'half court, 5-minute quarters.');
+  renderSpread();
+}
+function fillTeamSelects() {
+  const opts = S.L.teams.map((t, i) => '<option value="' + i + '">' + esc(t.name) + '</option>').join('');
+  $('wHome').innerHTML = opts; $('wAway').innerHTML = opts; $('wAway').value = 1;
+  $('pTeam').innerHTML = '<option value="">All</option>' + opts;
+}
+$('lNew').onclick = () => newLeague();
+$('lSeason').onclick = async () => {
+  $('lSeason').disabled = true; busy('Playing the season...'); await tick();
+  const L = S.L;
+  const run = PL.seasonRunner(L, { calib: S.C, court: S.court });
+  await new Promise(res => { const step = () => { const more = run.next(6); busy('Playing the season: game ' + run.played + ' of ' + run.total); if (more) setTimeout(step, 0); else res(); }; step(); });
+  busy(''); $('lNext').disabled = false;
+  S.spread.push({ season: L.season, ...PL.styleSpread(L, L.season) });
+  $('lInfo').textContent = 'Season ' + L.season + ' played.';
+  renderStandings(); renderLeaders(); renderSpread();
+};
+$('lNext').onclick = () => { PL.endSeason(S.L); $('lNext').disabled = true; $('lSeason').disabled = false; $('lInfo').textContent = 'Season ' + S.L.season + ', not played yet. Everyone is a year older.'; renderStandings(); renderLeaders(); };
+
+function renderStandings() {
+  const T = S.L.teams.slice().sort((a, b) => (b.w - b.l) - (a.w - a.l) || (b.pf - b.pa) - (a.pf - a.pa));
+  $('stand').innerHTML = '<table><tr><th class="l">Team</th><th>W</th><th>L</th><th>PF/g</th><th>PA/g</th><th>Avg rating</th></tr>' +
+    T.map(t => { const g = t.w + t.l || 1; const avg = t.players.slice().sort((a, b) => PL.overall(b) - PL.overall(a)).slice(0, 8).reduce((a, p) => a + PL.overall(p), 0) / 8;
+      return '<tr><td><span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + '</td><td>' + t.w + '</td><td>' + t.l + '</td><td>' + fmt(t.pf / g) + '</td><td>' + fmt(t.pa / g) + '</td><td>' + fmt(avg, 0) + '</td></tr>'; }).join('') + '</table>';
+}
+function seasonLine(p, season) {
+  const c = p.career.filter(x => x.season === season); const n = c.length || 1; const s = k => c.reduce((a, x) => a + x[k], 0);
+  return { gp: c.length, min: s('min') / n, pts: s('pts') / n, reb: (s('oreb') + s('dreb')) / n, ast: s('ast') / n, stl: s('stl') / n, fga: s('fga'), fgm: s('fgm'), tpa: s('tpa'), tpm: s('tpm') };
+}
+function renderLeaders() {
+  const L = S.L, all = [];
+  for (const t of L.teams) for (const p of t.players) { const l = seasonLine(p, L.season); if (l.gp) all.push({ p, t, l }); }
+  if (!all.length) { $('leaders').innerHTML = '<p class="muted small">Play the season to see leaders.</p>'; return; }
+  const top = (k, lab) => '<h3>' + lab + '</h3><table>' + all.slice().sort((a, b) => b.l[k] - a.l[k]).slice(0, 5).map(r => '<tr class="click" data-p="' + r.p.id + '"><td><span class="dot" style="background:' + r.t.color + '"></span>' + esc(r.p.name) + '</td><td>' + fmt(r.l[k]) + '</td></tr>').join('') + '</table>';
+  $('leaders').innerHTML = '<div class="row"><div style="flex:1">' + top('pts', 'Points') + top('ast', 'Assists') + '</div><div style="flex:1">' + top('reb', 'Rebounds') + top('stl', 'Steals') + '</div></div>';
+  $('leaders').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { showTab('players'); showPlayer(tr.dataset.p); });
+}
+function showTab(t) { for (const b of $('nav').children) if (b.dataset.t === t) b.click(); }
+function renderSpread() {
+  const keys = [['shoot', 'Shoot share', 'var(--s1)'], ['pass', 'Pass share', 'var(--s2)'], ['drive', 'Drive share', 'var(--s3)']];
+  $('spreadLegend').innerHTML = keys.map(k => '<span><span class="dot" style="background:' + k[2] + '"></span>' + k[1] + '</span>').join('');
+  if (!S.spread.length) { $('spreadChart').innerHTML = '<p class="muted small">Play seasons to fill this in.</p>'; return; }
+  lineChart($('spreadChart'), keys.map(k => ({ name: k[1], color: k[2], pts: S.spread.map(r => [r.season, r[k[0]]]) })), { xLabel: 'Season', yLabel: 'Spread across players (standard deviation)', yFmt: v => v.toFixed(3), xInt: true });
+}
+
+// ---------- players ----------
+$('pTeam').onchange = renderPlayers;
+function renderPlayers() {
+  const L = S.L, f = $('pTeam').value;
+  const rows = [];
+  L.teams.forEach((t, i) => { if (f !== '' && +f !== i) return; for (const p of t.players) rows.push({ p, t }); });
+  rows.sort((a, b) => PL.overall(b.p) - PL.overall(a.p));
+  $('plist').innerHTML = '<table><tr><th class="l">Player</th><th class="l">Team</th><th>Age</th><th>Height</th><th>Rating</th><th>IQ</th><th class="l">Personality</th><th>PPG</th></tr>' +
+    rows.map(({ p, t }) => { const l = seasonLine(p, L.season); return '<tr class="click" data-p="' + p.id + '"><td>' + esc(p.name) + '</td><td class="l"><span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + '</td><td>' + p.age + '</td><td>' + p.body.height.toFixed(2) + '</td><td>' + PL.overall(p) + '</td><td>' + PL.iqOverall(p) + '</td><td class="l">' + PL.label(p) + '</td><td>' + (l.gp ? fmt(l.pts) : '-') + '</td></tr>'; }).join('') + '</table>';
+  $('plist').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => showPlayer(tr.dataset.p));
+}
+function findPlayer(id) { for (const t of S.L.teams) for (const p of t.players) if (p.id === id) return { p, t }; return null; }
+const pretty = k => k.replace(/_/g, ' ');
+function showPlayer(id) {
+  const f = findPlayer(id); if (!f) return; const { p, t } = f;
+  const bars = (obj, keys, max, pot) => keys.map(k => { const v = obj[k]; const w = Math.max(0, Math.min(100, v / max * 100));
+    return '<span>' + pretty(k) + (pot && p.growth.hints[k] ? ' <span class="muted">(' + p.growth.hints[k] + ')</span>' : '') + '</span><div class="bar"><i style="width:' + w + '%"></i>' + (pot ? '<b style="left:' + (p.growth.potential[k] / max * 100) + '%" title="potential"></b>' : '') + '</div><span>' + (max === 1 ? v.toFixed(2) : Math.round(v)) + '</span>'; }).join('');
+  const l = seasonLine(p, S.L.season);
+  const why = p.hist.slice(-6).reverse().map(h => '<div>Game ' + (h.g + 1) + ', season ' + h.season + ': ' + (h.why.length ? esc(h.why.join('; ')) : 'no visible change') + '</div>').join('');
+  $('pcard').innerHTML = '<h2><span class="dot" style="background:' + t.color + '"></span>' + esc(p.name) + ' <span class="tag">' + PL.label(p) + '</span></h2>' +
+    '<div class="small muted">' + esc(t.name) + ', age ' + p.age + ', ' + p.body.height.toFixed(2) + ' m. Rating ' + PL.overall(p) + ', IQ ' + PL.iqOverall(p) + '. This season: ' + (l.gp ? fmt(l.pts) + ' pts, ' + fmt(l.reb) + ' reb, ' + fmt(l.ast) + ' ast in ' + fmt(l.min) + ' min over ' + l.gp + ' games' : 'not played') + '.</div>' +
+    '<div class="row" style="margin-top:6px"><div style="flex:1 1 280px"><h3>Ratings (bar to potential mark)</h3><div class="kv">' + bars(p.r, PL.RATINGS, 99, true) + '</div></div>' +
+    '<div style="flex:1 1 260px"><h3>Tendencies (0.5 = plays like the league)</h3><div class="kv">' + bars(p.t, PL.TENDENCIES, 1) + '</div><h3>IQ</h3><div class="kv">' + bars(p.iq, PL.IQ, 99) + '</div><h3>Personality (percentile)</h3><div class="kv">' + bars(p.p, PL.TRAITS.concat(PL.MOTIVES), 99) + '</div></div></div>' +
+    '<h3>Over his games</h3><div class="row small" style="align-items:center"><label>Show <select id="pKey">' +
+    [['t.three_point_rate', 'Tendency: three point rate'], ['t.pass_first', 'Tendency: pass first'], ['t.zone_rim', 'Tendency: drive (zone rim)'], ['t.hold_time', 'Tendency: hold time'], ['iq.pass_choice', 'IQ: pass choice'], ['iq.shot_selection', 'IQ: shot selection'], ['r.three_point', 'Rating: three point'], ['r.pass_accuracy', 'Rating: pass accuracy'], ['r.layup', 'Rating: layup'], ['pts', 'Points']].map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></label></div><div class="chart" id="pChart"></div>' +
+    '<h3>Why he changed (last games)</h3><div class="small muted">' + (why || 'No games yet.') + '</div>';
+  const draw = () => { const k = $('pKey').value.split('.'); const pts = p.hist.map((h, i) => [i + 1, k.length > 1 ? h[k[0]][k[1]] : h[k[0]]]);
+    if (!pts.length) { $('pChart').innerHTML = '<p class="muted small">No games yet.</p>'; return; }
+    lineChart($('pChart'), [{ name: p.name, color: 'var(--s1)', pts }], { xLabel: 'Game', yLabel: $('pKey').selectedOptions[0].text, xInt: true, yFmt: v => Math.abs(v) < 2 ? v.toFixed(2) : v.toFixed(1) }); };
+  $('pKey').onchange = draw; draw();
+}
+
+// ---------- line chart (SVG, hover crosshair + tooltip) ----------
+function lineChart(el, series, o = {}) {
+  const W = Math.max(320, el.clientWidth || 560), H = o.h || 220, m = { l: 48, r: 90, t: 10, b: 34 };
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0 === x1) { x0 -= 1; x1 += 1; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 || Math.abs(y1) * 0.1 || 1; const nonneg = y0 >= 0; y0 -= pad; y1 += pad; if (nonneg && y0 < 0) y0 = 0;
+  const span = y1 - y0, dec = span < 0.05 ? 3 : span < 0.5 ? 2 : span < 5 ? 1 : 0;
+  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => H - m.b - (y - y0) / (y1 - y0) * (H - m.t - m.b);
+  const yt = [0, 1, 2, 3, 4].map(i => y0 + (y1 - y0) * i / 4);
+  let svg = '<svg width="' + W + '" height="' + H + '" style="display:block">';
+  for (const v of yt) svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (m.l - 6) + '" y="' + (Y(v) + 4) + '" fill="var(--text-3)" font-size="11" text-anchor="end">' + v.toFixed(dec) + '</text>';
+  const xt = o.xInt ? Math.min(6, Math.round(x1 - x0)) : 6; for (let i = 0; i <= xt; i++) { const v = x0 + (x1 - x0) * i / xt; svg += '<text x="' + X(v) + '" y="' + (H - m.b + 15) + '" fill="var(--text-3)" font-size="11" text-anchor="middle">' + (o.xInt ? Math.round(v) : v.toFixed(1)) + '</text>'; }
+  svg += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" fill="var(--text-2)" font-size="11" text-anchor="middle">' + esc(o.xLabel || '') + '</text>';
+  for (const s of series) {
+    const d = s.pts.filter(p => p[1] != null).map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+    svg += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"/>';
+    if (s.pts.length <= 12) for (const p of s.pts) if (p[1] != null) svg += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4" fill="' + s.color + '" stroke="var(--surface)" stroke-width="2"/>';
+    const last = s.pts.filter(p => p[1] != null).slice(-1)[0];
+    if (last && series.length > 1) svg += '<text x="' + (X(last[0]) + 6) + '" y="' + (Y(last[1]) + 4) + '" fill="var(--text-2)" font-size="11">' + esc(s.name) + '</text>';
+  }
+  svg += '<line id="xh" x1="0" x2="0" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="var(--text-3)" stroke-width="1" style="display:none"/></svg>';
+  el.innerHTML = (o.yLabel ? '<div class="small muted">' + esc(o.yLabel) + '</div>' : '') + svg + '<div class="tip"></div>';
+  const svgEl = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = svgEl.querySelector('#xh');
+  svgEl.addEventListener('mousemove', e => {
+    const r = svgEl.getBoundingClientRect(), px = e.clientX - r.left;
+    const xv = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+    let rows = []; let gx = null;
+    for (const s of series) { let best = null; for (const p of s.pts) if (p[1] != null && (!best || Math.abs(p[0] - xv) < Math.abs(best[0] - xv))) best = p; if (best) { gx = best[0]; rows.push('<span class="dot" style="background:' + s.color + '"></span>' + esc(s.name) + ': ' + (o.yFmt ? o.yFmt(best[1]) : best[1].toFixed(2))); } }
+    if (gx == null) return;
+    xh.style.display = ''; xh.setAttribute('x1', X(gx)); xh.setAttribute('x2', X(gx));
+    tip.style.display = 'block'; tip.innerHTML = '<div>' + esc(o.xLabel || 'x') + ' ' + (o.xInt ? Math.round(gx) : gx.toFixed(2)) + '</div>' + rows.join('<br>');
+    tip.style.left = Math.min(X(gx) + 10, W - 180) + 'px'; tip.style.top = (m.t + 24) + 'px';
+  });
+  svgEl.addEventListener('mouseleave', () => { tip.style.display = 'none'; xh.style.display = 'none'; });
+}
+
+// ---------- watch a game ----------
+const cv = $('court'), cx = cv.getContext('2d');
+// Half court: the attacking half, hoop at 0,0, y out from the baseline. Full court: 28.65 m by 15.24 m, team 0 attacks
+// the right basket, team 1 the left; the engine works in the attacking team's frame, so a point maps by who has the ball.
+const HALF = { w: 15.24, top: 11.5, bot: -1.6 }, FULL = { len: 28.65, wid: 15.24, hoop: 14.325 - 1.575 };
+let isFull = () => S.court === 'full';
+function scale() { return isFull() ? cv.width / FULL.len : cv.width / HALF.w; }
+function toPx(x, y, off) {
+  const s = scale();
+  if (!isFull()) return [cv.width / 2 + x * s, (HALF.top - y) * s];
+  const dir = off === 1 ? -1 : 1;                       // team 0 attacks to the right
+  const X = dir * (FULL.hoop - y), Y = dir * x;
+  return [cv.width / 2 + X * s, cv.height / 2 + Y * s];
+}
+function drawCourt() {
+  cv.width = isFull() ? 900 : 620;
+  const s = scale(); cv.height = Math.round(isFull() ? FULL.wid * s : (HALF.top - HALF.bot) * s);
+  const css = getComputedStyle(document.body);
+  cx.fillStyle = css.getPropertyValue('--court'); cx.fillRect(0, 0, cv.width, cv.height);
+  cx.strokeStyle = css.getPropertyValue('--court-line'); cx.lineWidth = 2;
+  const ends = isFull() ? [0, 1] : [0];
+  if (isFull()) { cx.strokeRect(1, 1, cv.width - 2, cv.height - 2); cx.beginPath(); cx.moveTo(cv.width / 2, 0); cx.lineTo(cv.width / 2, cv.height); cx.stroke(); cx.beginPath(); cx.arc(cv.width / 2, cv.height / 2, 1.8 * s, 0, Math.PI * 2); cx.stroke(); }
+  for (const o of ends) {
+    const L = (x, y) => toPx(x, y, o);
+    const line = pts => { cx.beginPath(); pts.forEach((p, i) => { const q = L(p[0], p[1]); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.stroke(); };
+    if (!isFull()) line([[-7.62, -1.22], [7.62, -1.22]]);
+    line([[-2.45, -1.575], [-2.45, 4.2], [2.45, 4.2], [2.45, -1.575]]);
+    const arcPts = []; for (let a = -Math.acos(PL.CORNER_Y / PL.ARC) ; a <= Math.acos(PL.CORNER_Y / PL.ARC) + 1e-9; a += 0.05) arcPts.push([PL.ARC * Math.sin(a), PL.ARC * Math.cos(a)]);
+    line([[-PL.CORNER_X, -1.575], [-PL.CORNER_X, PL.CORNER_Y]].concat(arcPts).concat([[PL.CORNER_X, PL.CORNER_Y], [PL.CORNER_X, -1.575]]));
+    const ft = []; for (let a = -Math.PI / 2; a <= Math.PI / 2 + 1e-9; a += 0.1) ft.push([1.8 * Math.sin(a), 4.2 + 1.8 * Math.cos(a)]); line(ft);
+    const h = L(0, 0); cx.beginPath(); cx.arc(h[0], h[1], 0.23 * s, 0, Math.PI * 2); cx.strokeStyle = '#c97a3a'; cx.stroke(); cx.strokeStyle = css.getPropertyValue('--court-line');
+  }
+}
+const W = { frames: null, i: 0, t: 0, playing: false, game: null, last: 0, teams: null };
+$('wPlay').onclick = () => {
+  const h = +$('wHome').value, a = +$('wAway').value; if (h === a) { $('sClock').textContent = 'Pick two different teams.'; return; }
+  // a watched game is an exhibition: it is played on copies, so nobody grows from it
+  const H = JSON.parse(JSON.stringify(S.L.teams[h])), A = JSON.parse(JSON.stringify(S.L.teams[a]));
+  const g = PL.playGame(H, A, { seed: Math.floor(Math.random() * 1e9), calib: S.C, record: true, size: 5, court: S.court });
+  W.game = g; W.frames = g.frames; W.i = 0; W.t = 0; W.playing = true; W.teams = [H, A]; W.last = performance.now();
+  W.who = {}; for (const T of W.teams) for (const p of T.players) W.who[p.id] = { p, T };
+  $('sHome').innerHTML = '<span class="dot" style="background:' + H.color + '"></span>' + esc(H.name); $('sAway').innerHTML = esc(A.name) + ' <span class="dot" style="background:' + A.color + '"></span>';
+  $('feed').innerHTML = ''; requestAnimationFrame(loop);
+};
+$('wPause').onclick = () => { W.playing = !W.playing; $('wPause').textContent = W.playing ? 'Pause' : 'Resume'; W.last = performance.now(); if (W.playing) requestAnimationFrame(loop); };
+$('wEnd').onclick = () => { if (!W.frames) return; W.i = W.frames.length - 1; W.t = 0; render(); W.playing = false; };
+function loop(now) {
+  if (!W.playing || !W.frames) return;
+  const dt = (now - W.last) / 1000 * +$('wSpeed').value; W.last = now;
+  W.t += dt;
+  while (W.i < W.frames.length - 1) { const span = Math.max(0.6, W.frames[W.i + 1].t - W.frames[W.i].t); if (W.t < span) break; W.t -= span; W.i++; addFeed(W.frames[W.i]); }
+  render();
+  if (W.i >= W.frames.length - 1) { W.playing = false; return; }
+  requestAnimationFrame(loop);
+}
+function addFeed(f) { const d = document.createElement('div'); d.textContent = 'Q' + f.q + ' ' + clockStr(f.clock) + '  ' + f.txt; $('feed').prepend(d); }
+const clockStr = c => { c = Math.max(0, c); return Math.floor(c / 60) + ':' + String(Math.floor(c % 60)).padStart(2, '0'); };
+function render() {
+  drawCourt();
+  const F = W.frames, a = F[W.i], b = F[Math.min(W.i + 1, F.length - 1)];
+  const span = Math.max(0.6, b.t - a.t), k = Math.min(1, W.t / span), e = k * k * (3 - 2 * k);
+  const s = scale();
+  for (const id in b.pos) {
+    const pa = a.pos[id] || b.pos[id], pb = b.pos[id];
+    const qa = toPx(pa[0], pa[1], a.off), qb = toPx(pb[0], pb[1], b.off); const px = qa[0] + (qb[0] - qa[0]) * e, py = qa[1] + (qb[1] - qa[1]) * e;
+    const w = W.who[id]; if (!w) continue;
+    cx.beginPath(); cx.arc(px, py, 0.42 * s, 0, Math.PI * 2); cx.fillStyle = w.T.color; cx.fill();
+    cx.lineWidth = 2; cx.strokeStyle = '#121315'; cx.stroke();
+    cx.fillStyle = '#efefef'; cx.font = '11px system-ui'; cx.textAlign = 'center'; cx.fillText(w.p.name.split(' ')[1] || w.p.name, px, py - 0.55 * s);
+  }
+  const ba = a.ball || b.ball, bb = b.ball || a.ball;
+  if (ba && bb) { const qa = toPx(ba[0], ba[1], a.ball ? a.off : b.off), qb = toPx(bb[0], bb[1], b.ball ? b.off : a.off); const px = qa[0] + (qb[0] - qa[0]) * e, py = qa[1] + (qb[1] - qa[1]) * e; cx.beginPath(); cx.arc(px, py, 0.17 * s, 0, Math.PI * 2); cx.fillStyle = '#e8873a'; cx.fill(); }
+  const f = a;
+  $('sScore').textContent = f.score[0] + ' - ' + f.score[1];
+  $('sClock').textContent = 'Quarter ' + f.q + ', ' + clockStr(f.clock) + ' left. ' + (W.teams[f.off].name) + ' ball. ' + f.txt;
+  renderBox(f.t);
+}
+function renderBox(t) {
+  const g = W.game, B = {};
+  for (const T of W.teams) for (const p of T.players) B[p.id] = { pts: 0, fga: 0, fgm: 0, tpa: 0, tpm: 0, fta: 0, ftm: 0, reb: 0, ast: 0, stl: 0, tov: 0 };
+  for (const e of g.log) {
+    if (e.t > t) break;
+    const b = B[e.p];
+    if (e.type === 'shot') { b.fga++; if (e.zone === 'corner3' || e.zone === 'above3') b.tpa++; if (e.made) { b.fgm++; const v = (e.zone === 'corner3' || e.zone === 'above3') ? 3 : 2; b.pts += v; if (v === 3) b.tpm++; if (e.ast) B[e.ast].ast++; } }
+    else if (e.type === 'ft') { b.fta += e.n; b.ftm += e.m; b.pts += e.m; }
+    else if (e.type === 'oreb' || e.type === 'dreb') b.reb++;
+    else if (e.type === 'tov') { b.tov++; if (e.by) B[e.by].stl++; }
+  }
+  $('box').innerHTML = W.teams.map(T => '<h3><span class="dot" style="background:' + T.color + '"></span>' + esc(T.name) + '</h3><table><tr><th class="l">Player</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>TOV</th></tr>' +
+    T.players.map(p => { const b = B[p.id]; return '<tr><td>' + esc(p.name) + '</td><td>' + b.pts + '</td><td>' + b.fgm + '-' + b.fga + '</td><td>' + b.tpm + '-' + b.tpa + '</td><td>' + b.ftm + '-' + b.fta + '</td><td>' + b.reb + '</td><td>' + b.ast + '</td><td>' + b.stl + '</td><td>' + b.tov + '</td></tr>'; }).join('') + '</table>').join('');
+}
+
+// ---------- John A / John B ----------
+$('jRun').onclick = async () => {
+  const seeds = Math.max(1, Math.min(30, +$('jSeeds').value || 6)); $('jRun').disabled = true;
+  const runs = [];
+  for (let s = 1; s <= seeds; s++) { busy('John experiment, seed ' + s + ' of ' + seeds); await tick(); runs.push(PL.johnExperiment(s, S.C)); }
+  busy(''); $('jRun').disabled = false;
+  $('jInfo').textContent = seeds + ' seeds, one season each. Lines are the average over seeds; the table shows every seed, so you can see how much they differ.';
+  const avgSeries = (who, f) => { const n = runs[0][who].hist.length; const pts = []; for (let i = 0; i < n; i++) { let s = 0, c = 0; for (const r of runs) { const h = r[who].hist[i]; if (!h) continue; const v = f(h, r); if (v != null) { s += v; c++; } } pts.push([i + 1, c ? s / c : null]); } return pts; };
+  const roll = (who, k) => { // a measured share over the last 4 games
+    const n = runs[0][who].hist.length, pts = [];
+    for (let i = 0; i < n; i++) { let s = 0, c = 0; for (const r of runs) { const h = r[who].hist.slice(Math.max(0, i - 3), i + 1); const nn = h.reduce((a, x) => a + x.n, 0); if (nn) { s += h.reduce((a, x) => a + (x.dec[k] || 0), 0) / nn; c++; } } pts.push([i + 1, c ? s / c : null]); }
+    return pts; };
+  const charts = [
+    ['Shot share of his decisions (measured, last 4 games)', h => null, 'shoot'],
+    ['Pass share of his decisions (measured, last 4 games)', h => null, 'pass'],
+    ['Tendency: three point rate', h => h.t.three_point_rate],
+    ['Tendency: pass first', h => h.t.pass_first],
+    ['IQ: pass choice (passing reads)', h => h.iq.pass_choice],
+    ['Rating: pass accuracy (passing skill)', h => h.r.pass_accuracy],
+    ['Rating: mid range', h => h.r.mid_range],
+    ['Points per game', h => h.pts],
+  ];
+  $('jCharts').innerHTML = charts.map((c, i) => '<div class="card" style="flex:1 1 380px"><h2>' + c[0] + '</h2><div class="legend"><span><span class="dot" style="background:var(--s1)"></span>John A (strong team)</span><span><span class="dot" style="background:var(--s2)"></span>John B (weak team)</span></div><div class="chart" id="jc' + i + '"></div></div>').join('');
+  charts.forEach((c, i) => {
+    const A = c[2] ? roll('A', c[2]) : avgSeries('A', c[1]), B = c[2] ? roll('B', c[2]) : avgSeries('B', c[1]);
+    lineChart($('jc' + i), [{ name: 'John A', color: 'var(--s1)', pts: A }, { name: 'John B', color: 'var(--s2)', pts: B }], { xLabel: 'Game', xInt: true, h: 190, yFmt: v => Math.abs(v) < 2 ? v.toFixed(2) : v.toFixed(1) });
+  });
+  const d = (J, s, L, k) => J[L][k] - s[L][k];
+  $('jTable').innerHTML = '<table><tr><th class="l">Seed</th><th>PPG A</th><th>PPG B</th><th>Three rate tend. A</th><th>B</th><th>Pass first tend. A</th><th>B</th><th>Pass choice IQ A</th><th>B</th><th>Pass accuracy A</th><th>B</th><th>Mid range A</th><th>B</th></tr>' +
+    runs.map((r, i) => { const pp = J => J.hist.reduce((a, h) => a + h.pts, 0) / (J.hist.length || 1);
+      return '<tr><td>' + (i + 1) + '</td><td>' + fmt(pp(r.A)) + '</td><td>' + fmt(pp(r.B)) + '</td><td>' + fmt(d(r.A, r.start, 't', 'three_point_rate'), 2) + '</td><td>' + fmt(d(r.B, r.start, 't', 'three_point_rate'), 2) + '</td><td>' + fmt(d(r.A, r.start, 't', 'pass_first'), 2) + '</td><td>' + fmt(d(r.B, r.start, 't', 'pass_first'), 2) + '</td><td>' + fmt(d(r.A, r.start, 'iq', 'pass_choice')) + '</td><td>' + fmt(d(r.B, r.start, 'iq', 'pass_choice')) + '</td><td>' + fmt(d(r.A, r.start, 'r', 'pass_accuracy')) + '</td><td>' + fmt(d(r.B, r.start, 'r', 'pass_accuracy')) + '</td><td>' + fmt(d(r.A, r.start, 'r', 'mid_range')) + '</td><td>' + fmt(d(r.B, r.start, 'r', 'mid_range')) + '</td></tr>'; }).join('') + '</table>';
+};
+
+// ---------- calibration table ----------
+const CROWS = [
+  ['transition_share', 'Transition: share of possessions pushed before the defence is set', pct, 0.05, true],
+  ['three_rate', 'Three-point attempt rate (3PA / FGA)', pct, 0.08],
+  ['efg', 'Effective FG%', pct, 0.04],
+  ['ft_rate', 'Free throws per FGA (FTA / FGA)', v => fmt(v, 3), 0.08],
+  ['ft_pct', 'Free-throw %', pct, 0.06],
+  ['tov_rate', 'Turnovers per possession', pct, 0.04],
+  ['steal_share_of_tov', 'Share of turnovers that are steals', pct, 0.15],
+  ['oreb_rate', 'Offensive rebound rate', pct, 0.06],
+  ['pts_per_poss', 'Points per possession', v => fmt(v, 3), 0.1, true],
+  ['secs_per_poss', 'Seconds per possession', v => fmt(v, 1), 3, true],
+  ['assist_rate', 'Assists per made FG', pct, 0.1, true],
+];
+const ZROWS = ['rim', 'paint', 'short_mid', 'long_mid', 'corner3', 'above3'];
+const ZNAMES = { rim: 'Rim (0-3 ft, and every layup and dunk)', paint: 'Paint (3-10 ft)', short_mid: 'Short mid (10-16 ft)', long_mid: 'Long mid (16 ft to the arc)', corner3: 'Corner three', above3: 'Above-the-break three' };
+const BROWS = [['very_tight', 'Very tight (0-2 ft)'], ['tight', 'Tight (2-4 ft)'], ['open', 'Open (4-6 ft)'], ['wide_open', 'Wide open (6+ ft)']];
+async function renderCalib() {
+  busy('Playing a calibration season...'); await tick();
+  const L = PL.makeLeague(1);
+  const res = PL.playSeason(L, { calib: S.C, grow: false, keepLogs: true, keepBox: true, rounds: 1, court: S.court });
+  const n = PL.leagueNumbers(res, L), R = PL_REAL, G = window.PL_GAME || {};
+  busy(''); S.calibDone = true;
+  const flag = (g, r, tol, nc) => g == null || r == null ? '' : nc ? '<span class="tag">not comparable (1v1)</span>' : Math.abs(g - r) > tol * 2 ? '<span class="flag-bad">far off</span>' : Math.abs(g - r) > tol ? '<span class="flag-warn">off</span>' : '<span class="flag-ok">close</span>';
+  let h = '<h3>Whole game</h3><table><tr><th class="l">Measure</th><th>Real (NBA)</th><th>ZBall game</th><th class="l">Game vs real</th><th>Paper league</th></tr>';
+  for (const [k, lab, f, tol, nc] of CROWS) h += '<tr><td>' + lab + '</td><td>' + f(R[k]) + '</td><td>' + (G[k] != null ? f(G[k]) : '<span class="muted">-</span>') + '</td><td class="l">' + flag(G[k], R[k], tol, nc) + '</td><td>' + f(n[k]) + '</td></tr>';
+  h += '</table><h3>Off the ball (paper league only; the game cannot measure this yet)</h3><table><tr><th class="l">Measure</th><th>Paper league</th><th class="l">Real reference</th></tr>' +
+    '<tr><td>Metres an off-ball player moves per beat (about 3 s)</td><td>' + fmt(n.offball_m_per_beat, 2) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Share of off-ball beats spent holding his spot (with a small shift)</td><td>' + pct(n.offball_still_share) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Cuts per possession</td><td>' + fmt(n.cuts_per_poss, 2) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Cuts that lose the defender</td><td>' + pct(n.cut_lost_share) + '</td><td class="l w muted">no source yet</td></tr>' +
+    '<tr><td>Shots after a cut: share of shots, points per shot</td><td>' + pct((n.play_share || {}).cut) + ', ' + fmt((n.play_pts_per_shot || {}).cut, 2) + '</td><td class="l w">Cut play type: 6.8% of possessions, 1.29 points per possession (NBA 2024-25, report B.1.2; a different base)</td></tr>' +
+    '<tr><td>Catch-and-shoot after a pass: share of shots, points per shot</td><td>' + pct((n.play_share || {}).spot_up) + ', ' + fmt((n.play_pts_per_shot || {}).spot_up, 2) + '</td><td class="l w">Spot-up play type: 23.2% of possessions, 1.05 points per possession</td></tr>';
+  h += '</table><h3>Shots by zone: share of attempts, then make rate</h3><table><tr><th class="l">Zone</th><th>Real share</th><th>Game share</th><th>League share</th><th>Real FG%</th><th>Game FG%</th><th class="l">Game vs real</th><th>League FG%</th></tr>';
+  for (const z of ZROWS) h += '<tr><td>' + ZNAMES[z] + '</td><td>' + pct(R.zone_share[z]) + '</td><td>' + (G.zone_share ? pct(G.zone_share[z]) : '-') + '</td><td>' + pct(n.zone_share[z]) + '</td><td>' + pct(R.zone_fg[z]) + '</td><td>' + (G.zone_fg ? pct(G.zone_fg[z]) + ' <span class="muted small">(' + G.zone_n[z] + ')</span>' : '-') + '</td><td class="l">' + (G.zone_fg ? flag(G.zone_fg[z], R.zone_fg[z], 0.06) : '') + '</td><td>' + pct(n.zone_fg[z]) + '</td></tr>';
+  h += '</table><h3>Jump shots by closest defender: share, then make rate</h3><p class="small muted">Real make rates by band come from an unverified page (marked weak in real.js); use them for direction only.</p><table><tr><th class="l">Band</th><th>Real share (all FGA)</th><th>Game share (jumpers)</th><th>League share</th><th>Real 2P FG%</th><th>Real 3P FG%</th><th>Game FG% (jumpers)</th></tr>';
+  for (const [b, lab] of BROWS) h += '<tr><td>' + lab + '</td><td>' + pct(R.band_share[b]) + '</td><td>' + (G.band_share_jumpers ? pct(G.band_share_jumpers[b]) : '-') + '</td><td>' + pct(n.band_share[b]) + '</td><td>' + pct(R.band_fg_2[b]) + '</td><td>' + pct(R.band_fg_3[b]) + '</td><td>' + (G.band_fg_jumpers ? pct(G.band_fg_jumpers[b]) : '-') + '</td></tr>';
+  h += '</table>';
+  if (G.box_fga != null) h += '<h3>Game only: does the box score count every shot?</h3><p class="small">The game\'s rules box score counts <b>' + G.box_fga + '</b> field-goal attempts; its shot record holds <b>' + G.shot_fga + '</b> (' + pct(1 - G.box_fga / G.shot_fga) + ' are not in the box score). How shots ended, for the kinds that could be the missing ones (not confirmed): ' + esc(Object.entries(G.uncounted_hint || {}).map(([k, v]) => k + ' ' + v).join(', ')) + '. Three-point % in the box score: ' + pct(G.three_pct) + '; from the shot record: ' + pct(G.three_pct_shots) + '.</p>';
+  if (G.jumper_meter) h += '<h3>Game only: jump shots by shot meter result</h3><table><tr><th class="l">Meter</th><th>Share of jumpers</th><th>FG%</th><th>Of them, wide open</th></tr>' + Object.entries(G.jumper_meter).map(([k, v]) => '<tr><td>' + k + '</td><td>' + pct(v.share) + '</td><td>' + pct(v.fg) + '</td><td>' + v.wide_open_shots + '</td></tr>').join('') + '</table>';
+  $('calibTable').innerHTML = h;
+  $('calibInfo').innerHTML = 'Game numbers: ' + (G.games ? G.games + ' games, ' + G.shots + ' shots, measured ' + G.measured + ', mode ' + G.mode + ', ' + G.players_per_side + ' player a side.' : 'not loaded.') + ' Paper league: one season, 90 games, growth off, on the ' + (S.calibWhich === 'game' ? 'game' : 'real') + ' base rates.';
+}
+function renderKnobs() {
+  $('knobs').innerHTML = Object.keys(PL.knobs).map(k => { const v = PL.knobs[k], mx = Math.max(1, Math.abs(v) * 3), st = mx / 200;
+    return '<div class="knob"><span>' + k + '</span><input type="range" min="0" max="' + mx + '" step="' + st + '" value="' + v + '" data-k="' + k + '"><span id="kv_' + k + '">' + (+v).toFixed(3) + '</span></div>'; }).join('');
+  $('knobs').querySelectorAll('input').forEach(i => i.oninput = () => { PL.knobs[i.dataset.k] = +i.value; $('kv_' + i.dataset.k).textContent = (+i.value).toFixed(3); });
+}
+$('kApply').onclick = async () => { await calibrate(); renderCalib(); };
+
+// ---------- overnight results ----------
+const LAYER = { rating: ['Rating', 'var(--s1)'], tendency: ['Tendency', 'var(--s2)'], iq: ['IQ', 'var(--s3)'], personality: ['Personality', 'var(--text-3)'], body: ['Body', 'var(--text-3)'], stat: ['Habit (box score)', 'var(--text-3)'] };
+function renderResults() {
+  const R = window.PL_RESULTS || {}, names = Object.keys(R);
+  $('rNone').style.display = names.length ? 'none' : '';
+  if (!names.length) return;
+  if (!$('rSel').options.length) { $('rSel').innerHTML = names.map(n => '<option>' + esc(n) + '</option>').join(''); $('rSel').onchange = renderResults; }
+  const D = R[$('rSel').value], A = D.analysis, m = D.meta;
+  $('rInfo').textContent = (+m.played).toLocaleString() + ' games, ' + m.players.toLocaleString() + ' players, ' + m.mode + ', ' + m.court + ' court, ' + Math.round(m.gamesPerSec) + ' games a second for ' + (m.secs / 3600).toFixed(1) + ' hours. Noise per player ±' + A.meanSe.toFixed(2) + ' against a spread of ' + A.netSd.toFixed(1) + '.';
+  // scatter
+  const el = $('rScatter'), W = Math.max(320, el.clientWidth || 560), H = 320, mg = { l: 44, r: 12, t: 10, b: 34 };
+  const xs = D.sample.map(p => p.ovr), ys = D.sample.map(p => p.net);
+  const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2;
+  const X = x => mg.l + (x - x0) / (x1 - x0) * (W - mg.l - mg.r), Y = y => H - mg.b - (y - y0) / (y1 - y0) * (H - mg.t - mg.b);
+  let svg = '<svg width="' + W + '" height="' + H + '" style="display:block">';
+  for (let v = Math.ceil(y0 / 10) * 10; v <= y1; v += 10) svg += '<line x1="' + mg.l + '" x2="' + (W - mg.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (mg.l - 6) + '" y="' + (Y(v) + 4) + '" fill="var(--text-3)" font-size="11" text-anchor="end">' + v + '</text>';
+  for (let v = Math.ceil(x0 / 10) * 10; v <= x1; v += 10) svg += '<text x="' + X(v) + '" y="' + (H - mg.b + 15) + '" fill="var(--text-3)" font-size="11" text-anchor="middle">' + v + '</text>';
+  svg += '<text x="' + ((mg.l + W - mg.r) / 2) + '" y="' + (H - 3) + '" fill="var(--text-2)" font-size="11" text-anchor="middle">Overall rating</text>';
+  for (const p of D.sample) svg += '<circle cx="' + X(p.ovr).toFixed(1) + '" cy="' + Y(p.net).toFixed(1) + '" r="2.6" fill="var(--s1)" fill-opacity="0.45"/>';
+  svg += '<line x1="' + X(x0) + '" y1="' + Y(A.ovrFit.a + A.ovrFit.b * x0) + '" x2="' + X(x1) + '" y2="' + Y(A.ovrFit.a + A.ovrFit.b * x1) + '" stroke="var(--s2)" stroke-width="2"/>';
+  svg += '<circle id="rHi" r="5" fill="none" stroke="var(--text)" stroke-width="2" style="display:none"/></svg>';
+  el.innerHTML = '<div class="small muted">Net points per 100 possessions on the floor</div>' + svg + '<div class="tip"></div><div class="small muted">Overall predicts value with r = ' + A.ovrR.toFixed(2) + '; each overall point is worth ' + A.ovrFit.b.toFixed(2) + ' points per 100.</div>';
+  const sv = el.querySelector('svg'), tip = el.querySelector('.tip'), hi = sv.querySelector('#rHi');
+  sv.onmousemove = e => { const r = sv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let best = null, bd = 400;
+    for (const p of D.sample) { const d = (X(p.ovr) - px) ** 2 + (Y(p.net) - py) ** 2; if (d < bd) { bd = d; best = p; } }
+    if (!best) { tip.style.display = 'none'; hi.style.display = 'none'; return; }
+    hi.style.display = ''; hi.setAttribute('cx', X(best.ovr)); hi.setAttribute('cy', Y(best.net));
+    tip.style.display = 'block'; tip.innerHTML = '<b>' + esc(best.name) + '</b> (' + esc(best.label) + ')<br>Overall ' + best.ovr + ', IQ ' + best.iq + ', ' + best.h.toFixed(2) + ' m<br>Net ' + best.net.toFixed(1) + ' (overall predicts ' + (A.ovrFit.a + A.ovrFit.b * best.ovr).toFixed(1) + ')<br>Usage ' + best.use.toFixed(0) + '%, ' + best.pts.toFixed(0) + ' pts and ' + best.ast.toFixed(1) + ' ast per 100, ' + best.min.toFixed(0) + ' min';
+    tip.style.left = Math.min(X(best.ovr) + 12, W - 230) + 'px'; tip.style.top = Math.max(0, Y(best.net) - 20) + 'px'; };
+  sv.onmouseleave = () => { tip.style.display = 'none'; hi.style.display = 'none'; };
+  // usage by overall
+  const um = 100;
+  $('rUsage').innerHTML = '<table><tr><th class="l">Overall</th><th>Players</th><th class="l" style="width:45%">Usage</th><th>Min</th><th>Ast/100</th></tr>' + D.byOvr.map(b =>
+    '<tr><td>' + b.band + '-' + (b.band + 4) + '</td><td>' + b.n.toLocaleString() + '</td><td class="l"><div class="bar" style="height:12px"><i style="width:' + Math.min(100, b.use / um * 100) + '%"></i><b style="left:35%" title="NBA highest, about 35%"></b></div></td><td>' + b.min.toFixed(0) + '</td><td>' + b.ast.toFixed(1) + '</td></tr>').join('') + '</table><p class="small muted">Bar: 0 to 100%. Marker: 35%.</p>';
+  // prices
+  const pf = A.fields.filter(f => f.price != null).sort((a, b) => Math.abs(b.price) - Math.abs(a.price));
+  const pm = Math.max(...pf.map(f => Math.abs(f.price)));
+  $('rPriceLegend').innerHTML = ['rating', 'tendency', 'iq', 'personality'].map(k => '<span><span class="dot" style="background:' + LAYER[k][1] + '"></span>' + LAYER[k][0] + '</span>').join('');
+  $('rPrices').innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:3px 10px;align-items:center;font-size:12px">' + pf.map(f => {
+    const w = Math.abs(f.price) / pm * 50, left = f.price >= 0 ? 50 : 50 - w;
+    return '<span>' + esc(f.key.replace(/_/g, ' ')) + ' <span class="muted">' + LAYER[f.layer][0].toLowerCase() + '</span></span><div style="position:relative;height:10px;background:var(--surface-2);border-radius:3px"><i style="position:absolute;top:0;bottom:0;left:' + left + '%;width:' + w + '%;background:' + LAYER[f.layer][1] + ';border-radius:3px"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-3)"></b></div><span style="text-align:right">' + f.price.toFixed(2) + '</span>'; }).join('') + '</div>';
+  // residual correlates
+  const rf = A.fields.slice().sort((a, b) => Math.abs(b.r_resid) - Math.abs(a.r_resid)).slice(0, 18);
+  $('rResid').innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px;gap:3px 10px;align-items:center;font-size:12px">' + rf.map(f => {
+    const w = Math.abs(f.r_resid) * 100, left = f.r_resid >= 0 ? 50 : 50 - w / 2 * 1;
+    return '<span>' + esc(f.key.replace(/_/g, ' ')) + ' <span class="muted">' + LAYER[f.layer][0].toLowerCase() + '</span></span><div style="position:relative;height:10px;background:var(--surface-2);border-radius:3px"><i style="position:absolute;top:0;bottom:0;left:' + (f.r_resid >= 0 ? 50 : 50 - w / 2) + '%;width:' + (w / 2) + '%;background:' + LAYER[f.layer][1] + ';border-radius:3px"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-3)"></b></div><span style="text-align:right">' + f.r_resid.toFixed(2) + '</span>'; }).join('') + '</div><p class="small muted">Bars run from -1 to +1. Habits that are part of scoring (points, usage) are expected here.</p>';
+  // gates
+  const Lr = D.league, Rr = D.real;
+  const G = [['Points per possession', 'pts_per_poss', v => v.toFixed(3), 0.05], ['Effective FG%', 'efg', pct, 0.03], ['Three-point attempt rate', 'three_rate', pct, 0.05], ['Assists per made FG', 'assist_rate', pct, 0.1], ['Turnovers per possession', 'tov_rate', pct, 0.02], ['Offensive rebound rate', 'oreb_rate', pct, 0.03], ['Free throws per FGA', 'ft_rate', v => v.toFixed(3), 0.05], ['Transition share', 'transition_share', pct, 0.04], ['Seconds per possession', 'secs_per_poss', v => v.toFixed(1), 1.5]];
+  $('rGates').innerHTML = '<table><tr><th class="l">Measure</th><th>This run</th><th>NBA</th><th class="l">Gate</th></tr>' + G.map(([lab, k, f, tol]) => { const a = Lr[k], b = Rr[k]; const d = a == null || b == null ? null : Math.abs(a - b);
+    return '<tr><td>' + lab + '</td><td>' + (a == null ? '-' : f(a)) + '</td><td>' + (b == null ? '-' : f(b)) + '</td><td class="l">' + (d == null ? '' : d > 2 * tol ? '<span class="flag-bad">far off</span>' : d > tol ? '<span class="flag-warn">off</span>' : '<span class="flag-ok">close</span>') + '</td></tr>'; }).join('') + '</table>';
+  // teams
+  $('rTeamsRow').style.display = A.teams ? '' : 'none';
+  if (A.teams) {
+    const TN = { ovr5: 'Best five overall', shooters: 'Shooters in the best five (three-point 78+)', handlers: 'Ball handlers (handle 78+)', bigs: 'Rim protectors (rim contest 78+)', iq: 'Average IQ', pass_first: 'Average pass-first tendency', shoot_tend_spread: 'Mix of shooting styles', team_first: 'Average team-first personality' };
+    $('rTeams').innerHTML = '<p class="small">' + A.teams.n.toLocaleString() + ' teams. The best five\'s overall explains r = ' + A.teams.ovrR.toFixed(2) + ' of the margin; one point of it is worth ' + A.teams.ovrFit.b.toFixed(1) + ' points a game.</p><div style="display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 52px;gap:3px 10px;align-items:center;font-size:12px">' +
+      A.teams.features.filter(f => f.key !== 'ovr5').sort((a, b) => b.r_resid - a.r_resid).map(f => { const w = Math.abs(f.r_resid) * 100; return '<span>' + esc(TN[f.key] || f.key) + '</span><div style="position:relative;height:10px;background:var(--surface-2);border-radius:3px"><i style="position:absolute;top:0;bottom:0;left:' + (f.r_resid >= 0 ? 50 : 50 - w) + '%;width:' + w + '%;background:var(--s1);border-radius:3px"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--text-3)"></b></div><span style="text-align:right">' + f.r_resid.toFixed(3) + '</span>'; }).join('') + '</div><p class="small muted">Bars run from -0.5 to +0.5. In teams mode a player\'s own plus-minus is mostly his teammates\', so the player charts above are weak here; read the teams.</p>';
+  }
+  // top players
+  $('rTop').innerHTML = '<table><tr><th class="l">Player</th><th>Ovr</th><th>Net</th><th>Beat ovr by</th><th>Usage</th><th>3PA rate</th></tr>' + A.top.map(p => '<tr><td>' + esc(p.name) + ' <span class="tag">' + esc(p.label) + '</span></td><td>' + p.ovr + '</td><td>' + p.net.toFixed(1) + '</td><td>' + (p.net - p.exp).toFixed(1) + '</td><td>' + p.stats.usage_100.toFixed(0) + '%</td><td>' + pct(p.stats.three_rate) + '</td></tr>').join('') + '</table>';
+}
+
+// ---------- start ----------
+$('modelled').textContent = 'Ratings: ' + PL.RATINGS.join(', ') + '. Tendencies: ' + PL.TENDENCIES.join(', ') + '. IQ: ' + PL.IQ.join(', ') + '. Personality: ' + PL.TRAITS.concat(PL.MOTIVES).join(', ') + '. Keys follow the report (T.1).';
+(async () => { renderKnobs(); await calibrate(); newLeague(); drawCourt(); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+The summary of the night of 19 to 20 Dec 2026 (3,096 games of 5v5, main 68b7b30), as CJ's PC wrote it. What it means: mediator/TASKS.md, 'The night of 19 Dec, read'.
+
+commit 68b7b30 2026-12-20 03:36:57 +1030 | hours 8 | procs 8 (cores 24) | sizes 5 | seeds from 1, process i plays from + i + k x procs | builds average | explore levels by seed in turn (seed 1 first): 0, 0.2, 0.5, 0.5 | track: every 5v5 game, track/game-5v5-<seed>.tsv.gz (README.md there) | stats records: every game, stats\hunt-N.jsonl | logs: every game, gzipped, logs/ | disk estimate: 1.57 MB a game x about 353 games an hour x 8 h = 4.42 GB (limit 25 GB); of it the track (M106): 1.03 MB a 5v5 game, 6.19 GB at 6,000 games | finer rows (M137): 0.61 MB a game of the 1.57; every 5v5 game gets them, the night about 4.42 GB (limit 10 GB)
+
+Builds: average (every seat one build, overall 75 (75.22); 0 games with a seat that differs)
+  1.98 m, wingspan 2.088 m, 97 kg; mid 72, three 72, free 72, close 72, dunk 72, handle 72, block 48, perim 48, rebound 72, strength 58, speed 71.9, quick 72, vertical 72; sprint 6.9 m/s, take-off 4.482 m/s, accel 36.75 m/s²; bots: hand-tuned balanced, IQ 100
+
+## Is it real? (3096 games)
+Attempts: box 157324, shot record (every shot the log saw leave the hand, free throws out) 157354, difference 30 in 30 games (5v5 seed 1337; 5v5 seed 2425; 5v5 seed 74; 5v5 seed 858; 5v5 seed 1034; 5v5 seed 1106): EVERY RATE BELOW IS BIASED
+  by kind, shot record against the box-counted stats rows: jump shot 93775 / 87652, dunk 34207 / 40271, layup 29372 / 29401
+Identical runs (seed 1 of each size, twice): 1 pairs, no difference (score 5v5 37-16)
+
+### 5v5 (biased)
+- Plays in use (exp of the entropy of each team's first-choice mix): median 3.2, lowest 1.54, highest 5.92 (of 6192 team-games)
+- Shot mix of 157324 attempts: at the rim (dunks, layups, or within 0.91 m) 48.5% (NBA 22.6%, 0-3 ft, bbr-nba-2025); dunks 25.6% (NBA 6.1%, bbr-nba-2025); threes 30.6%; other twos 20.9%
+- Pace: 2.54 attempts per team per game minute (NBA 1.86: 7318 FGA a team-season / 82 / 48, bbr-nba-2025); 6.85 possessions and 7.00 points a game minute (both teams)
+- Possession length (sim seconds): median of games 8.96 s, under 5 s 27.9%
+- Usage: largest share of a team's attempts 69% (5v5 seed 2901 away4); largest share of a team's turnovers 83% (5v5 seed 2323 away4); an even split is 20% a seat (the placeholders never shoot: 50% for each of the two bots on a team)
+No sourced NBA figure in the repo, so not compared: three share, mid-range share, possessions and points a minute, possession length, usage.
+
+## Games
+5v5: 3096 games, 3096 reached the final horn, 0 frozen, 0 did not (2400 s cap), 0 threw
+
+## Choices: 3096 games (what the bots chose, from their log lines; kinds the code does not log are listed in docs/launcher.md)
+
+### By size
+- 5v5 (30960 seats): offence cuts after the pass 33%, pass 32%, attack 18%, drive 6%, cut back 4%, shoot 4%, hold 2%, no finish, keeps driving 1%, reset 0%; shots three 27%, layup 26%, dunk 24%, two 18%, finish dropped before the shot 4%; defence protect the rim 35%, leave the rim (to the ball) 34%, stay down at a finish 16%, reach in 9%, run back 6%, go up at a finish 0%; loose ball -; rebound spins round the box-out 100%
+  points per possession by first choice: pass 1.02 (93716), attack 1.06 (82491), (none logged) 0.00 (12161), drive 1.36 (10029), shoot 1.65 (5977), dunk 1.60 (3059), layup 1.23 (2821), hold 1.11 (1815), reset 1.55 (38)
+
+### By profile and IQ
+- balanced, IQ 100 (30960 seats): offence cuts after the pass 33%, pass 32%, attack 18%, drive 6%, cut back 4%, shoot 4%, hold 2%, no finish, keeps driving 1%, reset 0%; shots three 27%, layup 26%, dunk 24%, two 18%, finish dropped before the shot 4%; defence protect the rim 35%, leave the rim (to the ball) 34%, stay down at a finish 16%, reach in 9%, run back 6%, go up at a finish 0%; loose ball -; rebound spins round the box-out 100%
+  points per possession by first choice: pass 1.02 (93716), attack 1.06 (82491), drive 1.36 (10029), shoot 1.65 (5977), dunk 1.60 (3059), layup 1.23 (2821), hold 1.11 (1815), reset 1.55 (38)
+
+### Least varied seats
+- 5v5 seed 1501 away5 (balanced, IQ 100, 1.98 m): 7 kinds of 28, 133 choices, most used offence: pass 25%
+- 5v5 seed 2823 away5 (balanced, IQ 100, 1.98 m): 7 kinds of 28, 66 choices, most used defence: protect the rim 21%
+- 5v5 seed 1713 away1 (balanced, IQ 100, 1.98 m): 8 kinds of 28, 174 choices, most used offence: pass 21%
+
+### Most varied seats
+- 5v5 seed 599 home3 (balanced, IQ 100, 1.98 m): 23 kinds of 28, 118 choices, most used defence: stay down at a finish 10%
+- 5v5 seed 2143 away2 (balanced, IQ 100, 1.98 m): 22 kinds of 28, 76 choices, most used defence: protect the rim 12%
+- 5v5 seed 2972 away1 (balanced, IQ 100, 1.98 m): 22 kinds of 28, 94 choices, most used defence: stay down at a finish 13%
+
+### Never chosen by any bot: off the ball: call for it, loose ball: go, loose ball: let go, defence: leave the rim (to guarding), defence: help
+Possessions with no logged first choice (a quick shot, a steal or the clock first): 12161 of 212107
+
+## Choices made (CHOICE lines, one per bot choice; frozen games left out)
+
+### 5v5
+18849603 CHOICE lines in 3096 games; unreadable 0; before the first possession 0
+Points per possession: the team with the ball (a def choice: scored against the side that chose it). Open = in a choice's list, not chosen in that possession.
+| Choice | Times (share) | Top / drawn (the rest kept) | Offered | Seats (times) | Pts/poss chosen (poss) | Pts/poss open, not chosen (poss) | Chosen top | Chosen drawn |
+|---|---|---|---|---|---|---|---|---|
+| off move | 3221408 (17%) | 2123521 / 1097887 | 13970069 | away2 326460, away1 326158, away3 325416, away5 324150, away4 323086, home2 320635, home3 319712, home1 319501, home4 318517, home5 317773 | 1.03 (211296) | 0.50 (260) | 1.03 (207606) | 1.07 (163849) |
+| def move | 1730380 (9%) | 1184947 / 545433 | 11893480 | home1 174446, away2 174054, away3 173222, away1 173184, away4 172946, home5 172873, home2 172778, away5 172455, home3 172285, home4 172137 | 1.07 (200573) | 0.12 (8509) | 1.11 (190356) | 1.16 (143046) |
+| def lane | 1601180 (8%) | 1301600 / 299580 | 6623805 | home1 163203, away2 161736, home2 161577, home3 161091, home4 160447, home5 159593, away3 158843, away5 158638, away1 158425, away4 157627 | 1.02 (190522) | 1.01 (14402) | 1.02 (183003) | 1.09 (116827) |
+| ball attack | 1533090 (8%) | 691516 / 107317 | 3243001 | away1 167360, away2 162602, away4 159257, home1 157718, away3 157366, away5 150866, home2 149279, home3 148255, home4 141358, home5 139029 | 1.08 (151973) | 0.95 (54449) | 1.08 (139530) | 1.20 (80188) |
+| def sag | 1361094 (7%) | 1048674 / 312420 | 6935672 | home1 138743, home2 138467, away2 138018, home4 136699, home3 136633, home5 135221, away1 134840, away3 134573, away5 134344, away4 133556 | 1.04 (202135) | 0.72 (8627) | 1.05 (191054) | 1.13 (127753) |
+| def back | 1261749 (7%) | 940583 / 321166 | 6761228 | away3 129971, home2 127500, home3 127444, away4 127394, home4 126386, home1 125959, away1 125184, home5 124895, away5 123928, away2 123088 | 1.03 (199965) | 0.97 (8805) | 1.05 (188746) | 1.07 (132705) |
+| off stay | 1253201 (7%) | 1091415 / 161786 | 6214445 | away2 126683, away5 126443, away3 126290, away1 125931, away4 125818, home2 125460, home4 125077, home3 124919, home5 124490, home1 122090 | 1.05 (195995) | 0.74 (15577) | 1.05 (188042) | 1.16 (96170) |
+| ball drive | 1032880 (5%) | 365003 / 99465 | 3243001 | home1 113224, away1 104835, away4 104486, away2 102887, away3 102634, home2 102467, home3 102456, home4 100784, home5 100538, away5 98569 | 1.15 (132902) | 0.87 (73520) | 1.30 (98255) | 1.05 (79593) |
+| def guard | 731375 (4%) | 539186 / 192189 | 4228408 | home1 75009, home3 73949, home2 73832, home4 73368, home5 73081, away2 72874, away1 72663, away3 72512, away5 72312, away4 71775 | 1.09 (180780) | 0.70 (27131) | 1.10 (157680) | 1.16 (101477) |
+| off rest | 697998 (4%) | 455324 / 242674 | 6192600 | away2 70855, away1 70613, away5 70301, away4 70033, away3 69823, home2 69522, home1 69405, home4 69260, home5 69139, home3 69047 | 1.06 (188186) | 0.71 (23378) | 1.07 (159385) | 1.14 (114075) |
+| ball pass | 678688 (4%) | 596039 / 82649 | 4588199 | away1 74048, away2 71745, home1 71398, away3 69629, away4 68615, home2 68260, home3 65901, away5 64397, home4 62819, home5 61876 | 1.06 (161187) | 1.05 (40846) | 1.06 (149879) | 1.15 (56195) |
+| off come | 426138 (2%) | 315544 / 110594 | 1830230 | home2 43187, home1 43124, home4 43009, home5 42940, home3 42882, away2 42631, away1 42535, away5 42111, away3 42093, away4 41626 | 1.09 (137341) | 1.04 (26486) | 1.11 (113680) | 1.11 (70511) |
+| def rim | 415714 (2%) | 221303 / 194411 | 4909897 | away2 42557, away4 42170, away3 41959, away5 41705, away1 41508, home2 41369, home1 41348, home5 41340, home3 40971, home4 40787 | 1.17 (146025) | 0.72 (47366) | 1.17 (103944) | 1.19 (100372) |
+| def switch | 376657 (2%) | 227039 / 149618 | 5952463 | away2 38885, home1 38652, home2 38333, home3 37636, home4 37500, away3 37417, home5 37367, away1 37265, away4 37049, away5 36553 | 1.12 (162162) | 0.72 (39962) | 1.11 (127746) | 1.22 (87447) |
+| def leak | 358198 (2%) | 149677 / 208521 | 6861828 | home3 36474, away5 36386, away3 36207, home4 36206, away2 36073, away4 35740, home2 35694, home5 35512, home1 34964, away1 34942 | 1.24 (132380) | 0.64 (56825) | 1.29 (83174) | 1.28 (100031) |
+| off back | 334084 (2%) | 284802 / 49282 | 548336 | home2 34033, home3 33944, home4 33909, home5 33885, home1 33617, away4 33156, away5 33030, away2 33025, away3 32824, away1 32661 | 1.52 (98767) | 1.48 (3206) | 1.52 (94766) | 1.45 (37902) |
+| off cut | 308470 (2%) | 139198 / 169272 | 3266226 | away5 31400, away1 31226, away4 31142, home4 31031, home5 30956, home2 30878, away2 30832, home3 30579, away3 30392, home1 30034 | 1.10 (155013) | 0.85 (43934) | 1.09 (88384) | 1.14 (102382) |
+| off call | 307230 (2%) | 225295 / 81935 | 1599970 | away3 31695, away4 31673, away1 31647, away5 31070, away2 30973, home5 30467, home4 30059, home2 30047, home3 30009, home1 29590 | 1.19 (138744) | 0.77 (57357) | 1.23 (114587) | 1.19 (59870) |
+| def stay | 272158 (1%) | 0 / 272158 | 7634166 | home2 27587, home1 27408, home3 27398, away2 27233, home4 27229, home5 27228, away4 27071, away1 27058, away3 26990, away5 26956 | 1.18 (119851) | 0.82 (91707) | - (0) | 1.18 (119851) |
+| def help | 250987 (1%) | 205018 / 45969 | 1161128 | home1 26352, home3 25679, home2 25677, home5 25580, home4 24956, away2 24702, away1 24635, away5 24491, away3 24459, away4 24456 | 1.31 (105180) | 1.23 (35972) | 1.32 (93605) | 1.33 (35177) |
+| off crash | 214252 (1%) | 66382 / 147870 | 548336 | home4 21843, home1 21749, home5 21728, home3 21644, home2 21548, away1 21284, away5 21244, away2 21220, away3 21130, away4 20862 | 1.53 (87227) | 1.47 (14746) | 1.46 (49558) | 1.55 (70101) |
+| ball throwin | 139684 (1%) | 105561 / 34123 | 694345 | away1 14206, home1 14130, away4 14065, away2 14043, home3 13968, away5 13952, away3 13929, home2 13886, home5 13784, home4 13721 | 0.99 (128562) | - (0) | 1.01 (97684) | 0.94 (33509) |
+| ball hold | 112233 (1%) | 38382 / 18007 | 198652 | home1 12350, away1 11642, home3 11487, away2 11478, away4 11372, home2 11229, away3 11215, away5 10637, home4 10430, home5 10393 | 1.10 (28514) | 1.15 (30961) | 1.09 (24057) | 1.14 (13628) |
+| def glass | 95692 (1%) | 73558 / 22134 | 346570 | away2 9700, home3 9660, away3 9635, away4 9606, away1 9580, home1 9556, home2 9528, home4 9491, away5 9483, home5 9453 | 1.50 (56041) | 1.59 (35362) | 1.48 (45757) | 1.51 (19107) |
+| ball shoot | 89006 (0%) | 53711 / 35268 | 3446742 | home2 9017, home3 8987, away4 8963, away1 8956, home1 8953, away3 8952, home5 8952, home4 8922, away5 8671, away2 8633 | 1.63 (77716) | 0.70 (128721) | 1.75 (49741) | 1.44 (32695) |
+| def box | 45212 (0%) | 23459 / 21753 | 311444 | home4 4592, away5 4579, away1 4555, home3 4540, home5 4520, away2 4515, away3 4507, home1 4487, home2 4473, away4 4444 | 1.50 (34481) | 1.58 (51049) | 1.44 (20440) | 1.57 (18328) |
+| ball reset | 845 (0%) | 9 / 727 | 27113 | away3 111, away1 107, away5 101, away2 86, home3 80, away4 78, home1 73, home5 73, home2 68, home4 68 | 1.36 (729) | 1.19 (16277) | 1.56 (9) | 1.36 (720) |
+Offered but never chosen: none
+Where each choice goes: rows are metres from the centre line (both ends folded, so the bottom row is at the baskets' end), columns the court's width in 3 m bands (z -7.5 to 7.5)
+- off move:
+       0-2 m: 1970919702219481986720183
+       2-4 m: 3625761151755866190137060
+       4-6 m: 8316516364518616816543786460
+       6-8 m: 16335710834676405104563168125
+      8-10 m: 156821824568076582495159582
+     10-12 m: 118488636783396162139121338
+    12-14+ m: 162778863978163385392164450
+- def move:
+       0-2 m: 1846051628675375316619144
+       2-4 m: 2370761213803226175325358
+       4-6 m: 40846922101034089304542961
+       6-8 m: 6101674200695697432262829
+      8-10 m: 5214649511586204945553731
+     10-12 m: 3772233944381493354239048
+    12-14+ m: 2377420330195222008624106
+- def lane:
+       0-2 m: 16726777631202467945718178
+       2-4 m: 19585903571386139345820998
+       4-6 m: 25572925561299349414327327
+       6-8 m: 24902621511019706410026075
+      8-10 m: 1597740959729494157716360
+     10-12 m:  8922184881227518673 9320
+    12-14+ m:  3421 6502 1464 6417 3765
+- ball attack:
+       0-2 m: 1712641550470004105218562
+       2-4 m: 2105449994564085073922280
+       4-6 m: 2748970373717307095429279
+       6-8 m: 3652165343642566511438747
+      8-10 m: 3703257818554725840939222
+     10-12 m: 3884945652446644565441032
+    12-14+ m: 2889331251416193089431058
+- def sag:
+       0-2 m:  6607331605144934189 7089
+       2-4 m:  7946412896727742290 8450
+       4-6 m: 13502792331194298107014783
+       6-8 m: 25042913871043939216826784
+      8-10 m: 2658161327738275881927877
+     10-12 m: 1862731312179413107919416
+    12-14+ m:  7722 991111288 9523 8307
+- def back:
+       0-2 m: 15763623901053096511617152
+       2-4 m: 16092631091073776568617327
+       4-6 m: 16971586121064696090917872
+       6-8 m: 15712466761003134862415879
+      8-10 m: 1058031652840863337110917
+     10-12 m:  688416495 509516721 7203
+    12-14+ m:  3129 4566    0 4448 3244
+- off stay:
+       0-2 m:  7314102901191610435 7767
+       2-4 m: 1201024069315612463612099
+       4-6 m: 2982762181703106244031551
+       6-8 m: 6393338517253893705263753
+      8-10 m: 5463625989305202597056081
+     10-12 m: 3953525624376502559640923
+    12-14+ m: 5750936051663033647557289
+- ball drive:
+       0-2 m: 1747322067218982189117418
+       2-4 m: 1981328308306142839619912
+       4-6 m: 2559644034442264382626209
+       6-8 m: 3084945797426294587032325
+      8-10 m: 2534547574435864753226406
+     10-12 m: 1952135708288653476121199
+    12-14+ m: 1177820883277002049112380
+- def guard:
+       0-2 m:  1895111121791111469 2106
+       2-4 m:  2662180372956518877 2960
+       4-6 m:  8067435096255944392 8717
+       6-8 m: 1893744254393564321320223
+      8-10 m: 1951021726320502139820625
+     10-12 m: 1315815278472991575813449
+    12-14+ m:  8974 713428509 7451 9235
+- off rest:
+       0-2 m:  5803119491405911903 6168
+       2-4 m:  8224201302617020603 8714
+       4-6 m: 1489235126414413493315431
+       6-8 m: 2120627190248572656922473
+      8-10 m: 1884920989239212076919759
+     10-12 m: 1453617618273821771314869
+    12-14+ m: 1207514538499931471312433
+- ball pass:
+       0-2 m:  3558 6879 8609 6751 3810
+       2-4 m:  6500136411659313661 6663
+       4-6 m: 1375124808259142511814377
+       6-8 m: 2328921032185122057524400
+      8-10 m: 2362720895231662082224356
+     10-12 m: 2064819827235922022821735
+    12-14+ m: 3173922710518222288932191
+- off come:
+       0-2 m:  3963 3693 3854 3646 4054
+       2-4 m:  5032 6258 7561 6443 5123
+       4-6 m:  7241108561114110915 7536
+       6-8 m: 11765 9406 8720 927911861
+      8-10 m: 1293612189155001212513181
+     10-12 m: 1132715130224591544111663
+    12-14+ m: 1830330619365693127419075
+- def rim:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0  752    0    0
+     10-12 m:     02398922956528958    0
+    12-14+ m:     0202398922022991    0
+- def switch:
+       0-2 m:  3162 7345 9633 7473 3457
+       2-4 m:  5052142481886614573 4999
+       4-6 m: 1008221474230812154710584
+       6-8 m: 1551212370 98461187215235
+      8-10 m: 12064 8002 9650 795412402
+     10-12 m:  9002 6720 9996 675510086
+    12-14+ m:  8972 644512348 6455 9395
+- def leak:
+       0-2 m:  6907185952699818843 7262
+       2-4 m:  5881151402034814945 6212
+       4-6 m:  5211125151637712517 5651
+       6-8 m:  4946102861432510447 5119
+      8-10 m:  4241 885314228 9055 4145
+     10-12 m:  3377 755315762 7773 3465
+    12-14+ m:  3537 739418697 7715 3878
+- off back:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     08788515477691423    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0    0    0    0    0
+    12-14+ m:     0    0    0    0    0
+- off cut:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0   9915593  253    0
+     10-12 m:     02124910193824153    0
+    12-14+ m:     0269398837029876    0
+- off call:
+       0-2 m:  1097 2560 3446 2514 1196
+       2-4 m:  2874 7638 9958 7894 2849
+       4-6 m:  8429174841832617668 8828
+       6-8 m: 15270 9755 6715 939815801
+      8-10 m: 12363 6739 8832 670412424
+     10-12 m:  8218 643110012 6741 8562
+    12-14+ m:  9447 732816801 7454 9474
+- def stay:
+       0-2 m:  2048 819212896 8255 2248
+       2-4 m:  2397 898114200 9023 2589
+       4-6 m:  3143114971790211875 3420
+       6-8 m:  4558118251659611989 4742
+      8-10 m:  4238 952016032 9293 4479
+     10-12 m:  3181 708217430 7316 3213
+    12-14+ m:  1683 374810958 3848 1761
+- def help:
+       0-2 m:   197 2282 4669 2213  162
+       2-4 m:   231 3897 9085 3983  266
+       4-6 m:  1173100361758910444 1311
+       6-8 m:  32021011515444 9965 3509
+      8-10 m:  3341 715819614 7445 3459
+     10-12 m:  2514 802243891 8618 2586
+    12-14+ m:  1403 385124047 3866 1399
+- off crash:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0    0    0    0
+     10-12 m:     0    0165255 3906    0
+    12-14+ m:     0117361890514450    0
+- ball throwin:
+       0-2 m:  1011 1464  698 1411 1069
+       2-4 m:  1225 1564  726 1520 1249
+       4-6 m:  1291 1631  908 1658 1399
+       6-8 m:  1761 2240 1625 2252 1809
+      8-10 m:  2875 5972 4456 6070 3035
+     10-12 m:  482612646 902013286 5337
+    12-14+ m:  666412328 490912596 7153
+- ball hold:
+       0-2 m:  2775 4813 4674 4673 2799
+       2-4 m:  2750 4469 4984 4633 2873
+       4-6 m:  2577 5736 5465 5389 2666
+       6-8 m:  3129 4892 4714 4568 3004
+      8-10 m:  2052 3727 3785 3730 2255
+     10-12 m:  1414 2241 2575 2153 1647
+    12-14+ m:   631  959 1681 1074  726
+- def glass:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0    0   66    1    0
+     10-12 m:     0  88812060 1141    0
+    12-14+ m:     0 341373944 4179    0
+- ball shoot:
+       0-2 m:    76  285  354  274   87
+       2-4 m:   486 1453 1912 1525  563
+       4-6 m:  1678 4815 4672 4848 1869
+       6-8 m:  4277 3490 1629 3218 4354
+      8-10 m:  3835 2955 3271 2923 3853
+     10-12 m:  3604 2302 4937 2221 3760
+    12-14+ m:  2200 1630 5770 1679 2201
+- def box:
+       0-2 m:    86  576  977  518   85
+       2-4 m:   147  488  715  541  153
+       4-6 m:   286  928 1315  936  296
+       6-8 m:   690 1205 1223 1163  771
+      8-10 m:   918  997 1749 1016  936
+     10-12 m:   757 1327 8805 1299  774
+    12-14+ m:   691 1269 9415 1426  734
+- ball reset:
+       0-2 m:     0    0    0    0    0
+       2-4 m:     0    0    0    0    0
+       4-6 m:     0    0    0    0    0
+       6-8 m:     0    0    0    0    0
+      8-10 m:     0  108  261  133    0
+     10-12 m:     0   83   28   96    0
+    12-14+ m:     0   63    4   69    0
+
+## Trying other choices, 5v5: a column an explore level (0, 0.2, 0.5)
+| | Normal (0) | Trying 0.2 | Trying 0.5 |
+|---|---|---|---|
+| Games finished | 727 | 738 | 1631 |
+| Frozen games | 0 | 0 | 0 |
+| Games with an error | 0 | 0 | 0 |
+| Points a possession (possessions) | 0.906 (41429) | 0.986 (51562) | 1.078 (119116) |
+| Shots at 5% or less a game | 0.3 | 0.5 | 0.9 |
+| Choice | 0: times a game | 0: pts/poss (poss) | 0.2: times a game | 0.2: pts/poss (poss) | 0.2: favourite / drawn | 0.2: pts/poss drawn | 0.5: times a game | 0.5: pts/poss (poss) | 0.5: favourite / drawn | 0.5: pts/poss drawn |
+|---|---|---|---|---|---|---|---|---|---|---|
+| off move | 1102.7 | 0.91 (41288) | 1075.6 | 0.99 (51404) | 610950 / 182875 | 1.02 (46948) | 996.9 | 1.08 (118604) | 710919 / 915012 | 1.09 (116901) |
+| def move | 474.8 | 0.96 (38774) | 601.3 | 1.03 (48950) | 355590 / 88183 | 1.13 (37443) | 577.2 | 1.13 (112849) | 484156 / 457250 | 1.17 (105603) |
+| ball attack | 443.5 | 0.91 (34555) | 487.2 | 1.03 (39084) | 169396 / 23892 | 1.09 (19970) | 521.9 | 1.19 (78334) | 208655 / 83425 | 1.24 (60218) |
+| def lane | 659.1 | 0.91 (37492) | 581.8 | 0.99 (46590) | 375598 / 53787 | 1.05 (28790) | 424.7 | 1.08 (106440) | 446814 / 245793 | 1.10 (88037) |
+| ball drive | 165.4 | 1.21 (24115) | 306.5 | 1.12 (31766) | 93192 / 19749 | 0.96 (17222) | 420.8 | 1.14 (77021) | 154160 / 79716 | 1.08 (62371) |
+| def back | 443.7 | 0.92 (38911) | 437.8 | 1.00 (48693) | 267061 / 56002 | 1.01 (32512) | 377.8 | 1.08 (112361) | 350977 / 265164 | 1.08 (100193) |
+| def sag | 566.6 | 0.92 (40456) | 482.3 | 1.00 (49665) | 300304 / 55623 | 1.09 (31302) | 363.7 | 1.10 (112014) | 336417 / 256797 | 1.14 (96451) |
+| off stay | 512.9 | 0.92 (38485) | 444.4 | 1.01 (48010) | 299691 / 28292 | 1.09 (20816) | 338.6 | 1.11 (109500) | 418813 / 133494 | 1.18 (75354) |
+| off rest | 251.0 | 0.95 (37605) | 226.3 | 1.03 (45769) | 127838 / 39171 | 1.08 (25498) | 213.7 | 1.12 (104812) | 145009 / 203503 | 1.16 (88577) |
+| def guard | 304.7 | 0.95 (37633) | 255.2 | 1.05 (44800) | 154906 / 33395 | 1.11 (22701) | 197.1 | 1.15 (98347) | 162740 / 158794 | 1.17 (78776) |
+| def rim | 84.0 | 1.10 (23189) | 136.2 | 1.13 (35074) | 67875 / 32604 | 1.14 (22281) | 155.8 | 1.20 (87762) | 92364 / 161807 | 1.20 (78091) |
+| def leak | 61.0 | 1.07 (19259) | 93.1 | 1.22 (28960) | 36863 / 31850 | 1.25 (21509) | 150.3 | 1.28 (84161) | 68492 / 176671 | 1.30 (78522) |
+| def stay | 0.0 | - (0) | 59.6 | 1.14 (27484) | 0 / 43975 | 1.14 (27484) | 139.9 | 1.19 (92367) | 0 / 228183 | 1.19 (92367) |
+| ball pass | 397.7 | 0.90 (37504) | 240.0 | 1.01 (42618) | 160023 / 17074 | 1.04 (13046) | 130.3 | 1.16 (81065) | 146885 / 65575 | 1.18 (43149) |
+| def switch | 101.6 | 0.98 (33574) | 129.8 | 1.07 (40443) | 72345 / 23452 | 1.14 (17840) | 126.9 | 1.20 (88145) | 80857 / 126166 | 1.24 (69607) |
+| off come | 160.6 | 1.05 (28607) | 148.2 | 1.08 (33418) | 92237 / 17110 | 1.08 (13660) | 122.7 | 1.12 (75316) | 106576 / 93484 | 1.12 (56851) |
+| off cut | 77.4 | 1.00 (28555) | 95.3 | 1.06 (36590) | 40405 / 29902 | 1.09 (22458) | 111.5 | 1.15 (89868) | 42527 / 139370 | 1.16 (79924) |
+| off back | 102.0 | 1.36 (15894) | 122.4 | 1.51 (23771) | 85204 / 5103 | 1.31 (4713) | 104.0 | 1.57 (59102) | 125466 / 44179 | 1.47 (33189) |
+| off crash | 16.3 | 1.30 (8398) | 53.5 | 1.48 (19950) | 18253 / 21197 | 1.46 (14314) | 99.9 | 1.58 (58879) | 36295 / 126673 | 1.58 (55787) |
+| off call | 98.2 | 1.08 (28582) | 103.7 | 1.16 (33991) | 62021 / 14525 | 1.09 (11969) | 97.7 | 1.25 (76171) | 91860 / 67410 | 1.22 (47901) |
+| def help | 84.1 | 1.22 (21941) | 93.1 | 1.27 (26923) | 61656 / 7047 | 1.27 (6146) | 74.3 | 1.36 (56316) | 82248 / 38922 | 1.34 (29031) |
+| ball throwin | 37.1 | 0.88 (23338) | 44.9 | 0.96 (30348) | 28184 / 4982 | 0.86 (4932) | 48.8 | 1.03 (74876) | 50407 / 29141 | 0.96 (28577) |
+| ball hold | 14.6 | 0.99 (7502) | 31.3 | 1.09 (6704) | 9141 / 3213 | 1.07 (2794) | 48.1 | 1.15 (14308) | 18773 / 14794 | 1.16 (10834) |
+| def glass | 19.5 | 1.36 (7559) | 32.6 | 1.48 (12983) | 21928 / 2142 | 1.42 (2032) | 35.2 | 1.53 (35499) | 37433 / 19992 | 1.53 (17075) |
+| ball shoot | 17.0 | 1.48 (11440) | 27.3 | 1.63 (17905) | 13834 / 6290 | 1.34 (6069) | 34.7 | 1.67 (48371) | 27513 / 28978 | 1.46 (26626) |
+| def box | 5.4 | 1.30 (3400) | 12.7 | 1.44 (7304) | 7155 / 2194 | 1.50 (2067) | 19.6 | 1.55 (23777) | 12361 / 19559 | 1.57 (16261) |
+| ball reset | 0.0 | - (0) | 0.1 | 1.27 (93) | 6 / 88 | 1.25 (87) | 0.5 | 1.38 (636) | 3 / 639 | 1.38 (633) |
+A def choice: points scored AGAINST the side that chose it (lower is better for it). "Drawn" = tried in place of the favourite. One possession holds many choices, so its points count for each of them.
+At 0.2: new decisions with more than one option, and how many took another than the favourite: off 338175 of 1692704 (20.0%), def 430254 of 2151535 (20.0%), ball 70306 of 350149 (20.1%), throw-in 4982 of 24810 (20.1%)
+At 0.5: new decisions with more than one option, and how many took another than the favourite: off 1723125 of 3446551 (50.0%), def 2155098 of 4309957 (50.0%), ball 273127 of 546552 (50.0%), throw-in 29141 of 58092 (50.2%)
+
+## Fatigue at the shot (fatShots: the shooter's bar and maximum the step a shot or finish leaves the hand, free throws out; frozen games left out)
+- 5v5: 116418 shots and finishes (jumper 82189, layup 27625, set 3709, dunk 2895); bar at the release median 0.70, under half a bar 12.8% (14955); maximum median 1.00, lowest 0.30
+
+## Each seat's share of its team's attempts (field-goal attempts, the box; frozen games left out)
+- 5v5: away1 20% (15714), away2 20% (15238), away3 20% (15665), away4 20% (15791), away5 19% (15045), home1 20% (16285), home2 20% (15959), home3 20% (15956), home4 20% (15837), home5 20% (15834)
+
+## Throw-ins after a make (M81's count: lost = intercepted, out or a violation before a touch inside, or caught then out or a violation within 1.5 s; frozen games left out)
+- 5v5: 95533 makes, lost 6287 (6.6%): intercepted 2505, out or a violation before a touch inside 953, caught then out or a violation within 1.5 s 2829; kept after going out 488; reached a team-mate who kept it 1.5 s 88644; not passed in (the game's end) 114; steals within 1.5 s of the catch 3001 (not counted as lost)
+
+## Stalls: 452 in 411 games, 5330 s stalled
+Frozen games (ended after 120 s in one stall): 0
+- 53x, 597 s: loose | CHASE Red #: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 49 at 141.7 s (10.8 s); 5v5 seed 49 at 171.4 s (11.1 s); 5v5 seed 217 at 214.9 s (12.5 s); 5v5 seed 329 at 536.1 s (13.7 s); 5v5 seed 377 at 248.1 s (11.2 s); 5v5 seed 433 at 276.7 s (10.3 s); 5v5 seed 569 at 409.8 s (11.5 s); 5v5 seed 809 at 202.9 s (10.1 s); +45 more
+- 46x, 532 s: loose | CHASE Blue #: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 201 at 76.7 s (11.7 s); 5v5 seed 337 at 477.8 s (13.8 s); 5v5 seed 465 at 22.9 s (13.3 s); 5v5 seed 585 at 98.6 s (11.1 s); 5v5 seed 737 at 402.7 s (11.9 s); 5v5 seed 905 at 366.5 s (10.5 s); 5v5 seed 945 at 567.4 s (10.9 s); 5v5 seed 1353 at 377.5 s (10.5 s); +38 more
+- 34x, 389 s: loose | DEFEND Body overlap push: # m/s kept to # m/s
+    5v5 seed 745 at 223.5 s (12.2 s); 5v5 seed 1073 at 193.6 s (11 s); 5v5 seed 1745 at 295.2 s (12.4 s); 5v5 seed 2497 at 168 s (10.2 s); 5v5 seed 1570 at 538.6 s (12.2 s); 5v5 seed 947 at 303.6 s (10.8 s); 5v5 seed 1723 at 294.2 s (11.2 s); 5v5 seed 2179 at 316.1 s (10.2 s); +26 more
+- 26x, 296 s: loose | CHASE Defender: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 561 at 188.6 s (10.7 s); 5v5 seed 1473 at 194.5 s (10.4 s); 5v5 seed 1505 at 116.9 s (11.3 s); 5v5 seed 1737 at 601.4 s (10.1 s); 5v5 seed 2713 at 171 s (10.5 s); 5v5 seed 835 at 266 s (11.9 s); 5v5 seed 1195 at 279.4 s (11 s); 5v5 seed 1731 at 634.9 s (10.2 s); +18 more
+- 23x, 268 s: loose | CHASE Teammate: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 745 at 136.9 s (11.6 s); 5v5 seed 793 at 81.9 s (10.9 s); 5v5 seed 1497 at 36.1 s (10.7 s); 5v5 seed 1897 at 626 s (11.5 s); 5v5 seed 2129 at 521.4 s (10.3 s); 5v5 seed 2489 at 291.8 s (12.5 s); 5v5 seed 2697 at 404.7 s (10.7 s); 5v5 seed 2721 at 564.1 s (11.1 s); +15 more
+- 17x, 204 s: loose | CHASE You: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 329 at 646.8 s (12 s); 5v5 seed 609 at 156.9 s (14.3 s); 5v5 seed 993 at 144.4 s (14.4 s); 5v5 seed 1185 at 590.3 s (11.4 s); 5v5 seed 1473 at 390.7 s (12 s); 5v5 seed 1577 at 141.4 s (12.4 s); 5v5 seed 2025 at 328.5 s (10.1 s); 5v5 seed 2113 at 123.9 s (11.5 s); +9 more
+- 16x, 183 s: loose | DEFEND Ball hit the defender's body at # m/s
+    5v5 seed 201 at 326.1 s (11.3 s); 5v5 seed 2722 at 78.8 s (11 s); 5v5 seed 827 at 78.5 s (11.6 s); 5v5 seed 1059 at 328.2 s (13.6 s); 5v5 seed 1763 at 240 s (12.9 s); 5v5 seed 308 at 473.5 s (10.2 s); 5v5 seed 428 at 207.7 s (10.1 s); 5v5 seed 3228 at 639.3 s (11.4 s); +8 more
+- 16x, 191 s: loose | CHASE Defender #: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 1105 at 286 s (15 s); 5v5 seed 1537 at 395.9 s (11.9 s); 5v5 seed 1697 at 528 s (12.6 s); 5v5 seed 146 at 450.3 s (11.7 s); 5v5 seed 2842 at 432.5 s (12.3 s); 5v5 seed 2850 at 575 s (10.1 s); 5v5 seed 109 at 293 s (11.9 s); 5v5 seed 357 at 159.3 s (10.3 s); +8 more
+- 15x, 179 s: loose | CHASE Red #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 1 at 6.9 s (13.2 s); 5v5 seed 1081 at 351 s (16.5 s); 5v5 seed 1809 at 297.2 s (13.1 s); 5v5 seed 2041 at 255.4 s (10.9 s); 5v5 seed 2209 at 535.4 s (10.7 s); 5v5 seed 2545 at 161.8 s (12.6 s); 5v5 seed 1450 at 33 s (10.5 s); 5v5 seed 2674 at 611.6 s (12.6 s); +7 more
+- 15x, 172 s: loose | CHASE Blue #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 241 at 419.5 s (10.8 s); 5v5 seed 977 at 64.8 s (10.9 s); 5v5 seed 1337 at 22.7 s (10.5 s); 5v5 seed 1593 at 166.4 s (12 s); 5v5 seed 1882 at 442.8 s (10.4 s); 5v5 seed 2866 at 157.3 s (13.1 s); 5v5 seed 99 at 56 s (11 s); 5v5 seed 531 at 519.8 s (11.5 s); +7 more
+- 11x, 131 s: loose | CHASE Defender #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 193 at 90 s (14 s); 5v5 seed 513 at 157.1 s (10.6 s); 5v5 seed 1593 at 307 s (11.1 s); 5v5 seed 738 at 5.1 s (12.1 s); 5v5 seed 395 at 199.2 s (11 s); 5v5 seed 723 at 552.8 s (11.9 s); 5v5 seed 468 at 348.1 s (15.7 s); 5v5 seed 1044 at 388.6 s (11.8 s); +3 more
+- 11x, 143 s: held | CHASE Blue #: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 545 at 328.6 s (12 s); 5v5 seed 2745 at 537.4 s (11.8 s); 5v5 seed 898 at 240.5 s (23.6 s); 5v5 seed 2186 at 486.2 s (11.4 s); 5v5 seed 2426 at 295.8 s (11.2 s); 5v5 seed 1435 at 407.6 s (11.5 s); 5v5 seed 141 at 18.7 s (11 s); 5v5 seed 717 at 253.8 s (15.1 s); +3 more
+- 11x, 137 s: loose | DEFEND Hips open: # m from the guard spot, #° off its facing, turning to run
+    5v5 seed 2665 at 36 s (13 s); 5v5 seed 1042 at 493.5 s (10.4 s); 5v5 seed 2010 at 129.7 s (13.4 s); 5v5 seed 2090 at 571.1 s (12.7 s); 5v5 seed 1979 at 382.2 s (10.3 s); 5v5 seed 1196 at 621 s (11.6 s); 5v5 seed 1717 at 468.7 s (14 s); 5v5 seed 2381 at 117.4 s (15.5 s); +3 more
+- 8x, 98 s: loose | CHASE Teammate: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 1 at 421.1 s (11.7 s); 5v5 seed 2097 at 450.5 s (11.6 s); 5v5 seed 2553 at 40.4 s (11.6 s); 5v5 seed 74 at 154.7 s (14.1 s); 5v5 seed 981 at 164.2 s (11.5 s); 5v5 seed 1365 at 540.6 s (10.4 s); 5v5 seed 694 at 154.9 s (13.1 s); 5v5 seed 2007 at 111.6 s (13.7 s)
+- 8x, 95 s: held | CHASE Red #: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 337 at 283 s (14.1 s); 5v5 seed 1066 at 552.5 s (10.6 s); 5v5 seed 76 at 437.9 s (11 s); 5v5 seed 1316 at 555.5 s (11.6 s); 5v5 seed 261 at 312.2 s (13.7 s); 5v5 seed 2069 at 227.3 s (13.4 s); 5v5 seed 542 at 56.7 s (10.3 s); 5v5 seed 694 at 51.2 s (10.6 s)
+- 8x, 91 s: loose | DEFEND Blue # protects the rim (score # over stopping the ball #)
+    5v5 seed 1761 at 369.8 s (11.1 s); 5v5 seed 1458 at 533.1 s (11.5 s); 5v5 seed 2579 at 544.3 s (12.3 s); 5v5 seed 204 at 240.1 s (10.6 s); 5v5 seed 2212 at 83.6 s (13 s); 5v5 seed 3236 at 10.1 s (10.5 s); 5v5 seed 2189 at 239.7 s (11.3 s); 5v5 seed 135 at 248.8 s (10.9 s)
+- 7x, 79 s: loose | CHASE You: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 313 at 311.3 s (12.3 s); 5v5 seed 337 at 338.7 s (11.4 s); 5v5 seed 2729 at 533.1 s (11.1 s); 5v5 seed 466 at 292.5 s (11.8 s); 5v5 seed 219 at 218 s (11.2 s); 5v5 seed 452 at 586.5 s (10.8 s); 5v5 seed 797 at 150.4 s (10.1 s)
+- 7x, 91 s: loose | MATE Blocked by a body or wall at # m/s
+    5v5 seed 2737 at 55.4 s (15.6 s); 5v5 seed 1722 at 253.9 s (12.3 s); 5v5 seed 2250 at 237 s (10.9 s); 5v5 seed 460 at 172 s (14.8 s); 5v5 seed 2726 at 208.7 s (12.6 s); 5v5 seed 839 at 448.4 s (12.1 s); 5v5 seed 2023 at 567.3 s (12.4 s)
+- 7x, 81 s: loose | CHASE Defender: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 2730 at 135.7 s (12.9 s); 5v5 seed 2387 at 351.9 s (10.4 s); 5v5 seed 420 at 322.4 s (11.6 s); 5v5 seed 1020 at 118.1 s (10.3 s); 5v5 seed 893 at 76.6 s (12.2 s); 5v5 seed 1518 at 639.3 s (10.5 s); 5v5 seed 2088 at 391.6 s (13.4 s)
+- 5x, 59 s: held | CHASE Blue #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 2729 at 257.8 s (10.4 s); 5v5 seed 205 at 180.3 s (10.1 s); 5v5 seed 725 at 94.5 s (13.3 s); 5v5 seed 1389 at 4.7 s (14.3 s); 5v5 seed 174 at 30.8 s (11.4 s)
+- 5x, 58 s: loose | DEFEND Red # leaves the rim: back to the ball
+    5v5 seed 594 at 477.4 s (12.4 s); 5v5 seed 1210 at 610.7 s (11 s); 5v5 seed 891 at 75.6 s (11 s); 5v5 seed 564 at 554.9 s (12.3 s); 5v5 seed 2532 at 203 s (11.2 s)
+- 5x, 59 s: loose | DEFEND Blue # level with the ball: back to guarding
+    5v5 seed 1363 at 336.1 s (10.5 s); 5v5 seed 1715 at 436.9 s (11.1 s); 5v5 seed 2571 at 442.6 s (13.1 s); 5v5 seed 367 at 67.1 s (13.3 s); 5v5 seed 2568 at 406.5 s (11.2 s)
+- 4x, 48 s: loose | RULES Both feet down together at #, #: either foot can be the pivot. The foot you do not step with stays
+    5v5 seed 49 at 97.1 s (11.2 s); 5v5 seed 1873 at 494.9 s (11.5 s); 5v5 seed 1885 at 92.2 s (13.9 s); 5v5 seed 894 at 181 s (11.8 s)
+- 4x, 53 s: held | CHASE Defender: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 377 at 61.6 s (10.3 s); 5v5 seed 2660 at 324.9 s (13.9 s); 5v5 seed 982 at 437.6 s (11.2 s); 5v5 seed 472 at 6.3 s (17.7 s)
+- 4x, 56 s: held | DEFEND Hips open: # m from the guard spot, #° off its facing, turning to run
+    5v5 seed 2067 at 366.2 s (11.8 s); 5v5 seed 2247 at 58.6 s (12.8 s); 5v5 seed 2271 at 549 s (13 s); 5v5 seed 192 at 162.6 s (17.9 s)
+- 4x, 43 s: held | DEFEND Body overlap push: # m/s kept to # m/s
+    5v5 seed 2491 at 600.3 s (11.6 s); 5v5 seed 2571 at 493.1 s (10.4 s); 5v5 seed 1124 at 530.9 s (10.8 s); 5v5 seed 1189 at 276.5 s (10.1 s)
+- 4x, 46 s: loose | RULES After the made basket: the ball is dead under the basket. Blue # (blue, # m away) takes it, steps behind the end line (he may run along it) and 
+    5v5 seed 12 at 644.3 s (11.8 s); 5v5 seed 2821 at 577.7 s (11.7 s); 5v5 seed 2631 at 90.3 s (11.4 s); 5v5 seed 3232 at 454.7 s (10.6 s)
+- 3x, 33 s: loose | RULES After the made basket: the ball is dead under the basket. Red # (red, # m away) takes it, steps behind the end line (he may run along it) and pa
+    5v5 seed 273 at 550.9 s (11.8 s); 5v5 seed 1418 at 452.9 s (10.5 s); 5v5 seed 2462 at 336.1 s (11.1 s)
+- 3x, 34 s: loose | DEFEND Red # protects the rim (score # over stopping the ball #)
+    5v5 seed 1225 at 287.9 s (10.9 s); 5v5 seed 2858 at 649 s (10.5 s); 5v5 seed 2584 at 78.4 s (12.3 s)
+- 3x, 36 s: loose | RULES After the made basket: the ball is dead under the basket. Defender (red, # m away) takes it, steps behind the end line (he may run along it) and
+    5v5 seed 1505 at 265.5 s (13.8 s); 5v5 seed 580 at 352.1 s (11.8 s); 5v5 seed 1148 at 372.1 s (10.1 s)
+- 3x, 40 s: held | CHASE You: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 1953 at 65.9 s (10.4 s); 5v5 seed 2009 at 104.9 s (12.2 s); 5v5 seed 566 at 105.8 s (17.3 s)
+- 3x, 38 s: loose | DEFEND Blue # leaves the rim: back to the ball
+    5v5 seed 2105 at 139.4 s (11.6 s); 5v5 seed 2219 at 209.8 s (11.9 s); 5v5 seed 2611 at 127.4 s (14 s)
+- 3x, 37 s: loose | DEFEND Teammate leaves the rim: back to the ball
+    5v5 seed 2417 at 279.1 s (11.2 s); 5v5 seed 1234 at 73.9 s (12.6 s); 5v5 seed 2910 at 533.6 s (12.9 s)
+- 3x, 33 s: loose | BOT Red #: sprints (a loose ball)
+    5v5 seed 1396 at 73.3 s (11.6 s); 5v5 seed 2014 at 231.2 s (10.8 s); 5v5 seed 3255 at 225.1 s (10.7 s)
+- 3x, 35 s: loose | DEFEND Red # level with the ball: back to guarding
+    5v5 seed 2196 at 173.7 s (10.6 s); 5v5 seed 1614 at 245.8 s (12.9 s); 5v5 seed 2207 at 76.5 s (11 s)
+- 2x, 26 s: held | CHASE Teammate: loose ball, lets it go: the ball is dead before it can get there
+    5v5 seed 1033 at 228.2 s (11.1 s); 5v5 seed 573 at 259.5 s (14.5 s)
+- 2x, 21 s: loose | MATE Blue #: sprints
+    5v5 seed 1457 at 578 s (10.3 s); 5v5 seed 6 at 19.3 s (10.7 s)
+- 2x, 27 s: held | MATE Blocked by a body or wall at # m/s
+    5v5 seed 1905 at 32.1 s (13.1 s); 5v5 seed 1373 at 283.1 s (13.5 s)
+- 2x, 28 s: held | RULES Both feet down together at #, #: either foot can be the pivot. The foot you do not step with stays
+    5v5 seed 2153 at 389.7 s (12.3 s); 5v5 seed 2099 at 261.6 s (15.6 s)
+- 2x, 26 s: held | CHASE Teammate: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 1242 at 57.3 s (13 s); 5v5 seed 979 at 188.9 s (12.9 s)
+- 2x, 22 s: loose | DEFEND Defender # leaves the rim: back to the ball
+    5v5 seed 1715 at 120.4 s (11 s); 5v5 seed 215 at 117.9 s (10.5 s)
+- 2x, 23 s: held | DEFEND Red # leaves the rim: back to the ball
+    5v5 seed 2307 at 243 s (11.1 s); 5v5 seed 2656 at 193.8 s (12.1 s)
+- 2x, 29 s: loose | DEFEND Landed
+    5v5 seed 836 at 426 s (15.6 s); 5v5 seed 1630 at 525.8 s (13.5 s)
+- 2x, 23 s: loose | MATE Red #: sprints
+    5v5 seed 325 at 16.3 s (10.7 s); 5v5 seed 1614 at 477.9 s (11.8 s)
+- 2x, 22 s: loose | BOT Blue #: sprints (a loose ball)
+    5v5 seed 286 at 637.2 s (11.6 s); 5v5 seed 2968 at 408.9 s (10.6 s)
+- 2x, 22 s: loose | DEFEND You leaves the rim: back to the ball
+    5v5 seed 1280 at 537.9 s (11.3 s); 5v5 seed 1544 at 326.6 s (11.1 s)
+- 1x, 11 s: held | BOT Blue # bot: pass # (open #, tight #, late #, called #, share #, shot #) over hold #, shoot # at # m, defender # m, shot clock #
+    5v5 seed 25 at 387.4 s (11 s)
+- 1x, 11 s: loose | BOT Home bot: passes to the teammate and cuts
+    5v5 seed 209 at 155.1 s (11.4 s)
+- 1x, 11 s: loose | RULES Holding the ball: # s count starts, the defender # m away
+    5v5 seed 281 at 68.9 s (10.8 s)
+- 1x, 12 s: held | RULES Ball caught (defender caught it at # m/s, # m high, intent continue, # m from body): a live ball. push the stick to dribble, a light touch pivot
+    5v5 seed 313 at 365.8 s (11.5 s)
+- 1x, 11 s: held | BOT Red # bot: has the ball, acts in # s (it was # s on its way), carries on at # m/s
+    5v5 seed 505 at 427.7 s (10.7 s)
+- 1x, 12 s: held | CHASE Defender: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 537 at 454.6 s (12 s)
+- 1x, 13 s: loose | BOT Defender: sprints (the play is worth it)
+    5v5 seed 2313 at 277 s (12.7 s)
+- 1x, 12 s: held | CHASE Defender #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 2809 at 286 s (12.1 s)
+- 1x, 12 s: loose | DEFEND Squared up again # m from the guard spot
+    5v5 seed 2841 at 333.6 s (12.3 s)
+- 1x, 12 s: loose | BOT Red # bot: passes to the teammate and cuts
+    5v5 seed 202 at 544 s (11.5 s)
+- 1x, 12 s: loose | RULES After the made basket: the ball is dead under the basket. Defender # (red, # m away) takes it, steps behind the end line (he may run along it) a
+    5v5 seed 378 at 579.7 s (12.1 s)
+- 1x, 19 s: held | DEFEND Defender # protects the rim (score # over stopping the ball #)
+    5v5 seed 1138 at 449.3 s (18.5 s)
+- 1x, 11 s: loose | DEFEND Defender runs back: stands up and runs for the paint
+    5v5 seed 2298 at 429.4 s (11.2 s)
+- 1x, 19 s: held | BOT You: sprints (the play is worth it)
+    5v5 seed 91 at 343.8 s (18.6 s)
+- 1x, 11 s: loose | BOT Red #: sprints (the play is worth it)
+    5v5 seed 251 at 559.3 s (11.3 s)
+- 1x, 14 s: loose | DEFEND Defender # and Defender switch: Defender # takes Teammate, Defender takes Blue #
+    5v5 seed 1411 at 93.6 s (13.6 s)
+- 1x, 12 s: loose | DEFEND Teammate level with the ball: back to guarding
+    5v5 seed 3139 at 451.1 s (12.3 s)
+- 1x, 12 s: loose | DEFEND Blue # and Blue # switch: Blue # takes Defender #, Blue # takes Defender
+    5v5 seed 1372 at 517.6 s (11.5 s)
+- 1x, 16 s: held | CHASE You: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 2124 at 530.7 s (15.6 s)
+- 1x, 13 s: loose | RULES After the made basket: the ball is dead under the basket. Teammate (blue, # m away) takes it, steps behind the end line (he may run along it) an
+    5v5 seed 773 at 70.7 s (12.8 s)
+- 1x, 12 s: loose | BOT Home bot: pass # (open #, tight #, late #, called #, share #, shot #) over attack #, shoot # at # m, defender # m, shot clock #
+    5v5 seed 1341 at 533 s (11.5 s)
+- 1x, 10 s: loose | BOT Opponent: has the ball, acts in # s (it was # s on its way), carries on at # m/s
+    5v5 seed 1797 at 318 s (10.1 s)
+- 1x, 11 s: loose | MATE Red #: no sprint, runs at their jog
+    5v5 seed 2397 at 546.2 s (10.8 s)
+- 1x, 10 s: loose | DEFEND Defender and Defender # switch: Defender takes Blue #, Defender # takes Blue #
+    5v5 seed 2821 at 545.8 s (10.1 s)
+- 1x, 12 s: loose | DEFEND Defender leaves the rim: back to the ball
+    5v5 seed 2837 at 598.1 s (11.5 s)
+- 1x, 18 s: loose | DEFEND Red # and Defender # switch: Red # takes You, Defender # takes Blue #
+    5v5 seed 1750 at 106.2 s (17.6 s)
+- 1x, 11 s: loose | DEFEND Blue # runs back: stands up and runs for the paint
+    5v5 seed 1551 at 118.3 s (11.2 s)
+- 1x, 11 s: loose | DEFEND Blue # and Blue # switch: Blue # takes Red #, Blue # takes Red #
+    5v5 seed 3015 at 534 s (10.8 s)
+- 1x, 11 s: loose | MATE Teammate: sprints
+    5v5 seed 2056 at 533.2 s (10.9 s)
+- 1x, 12 s: loose | DEFEND Teammate and You switch: Teammate takes Defender #, You takes Red #
+    5v5 seed 2368 at 433.1 s (12.1 s)
+- 1x, 18 s: held | DEFEND Blue # protects the rim (score # over stopping the ball #)
+    5v5 seed 2392 at 180.5 s (18.4 s)
+- 1x, 11 s: held | CHASE Red #: loose ball, lets it go: an opponent is there # s sooner
+    5v5 seed 2408 at 558.4 s (11.1 s)
+
+## Errors: 0
+
+## WARN and ERROR log lines: 7 kinds
+- 2668x in 1784 games: WARN Shot was rolled as a make but the physics missed it: the make map is out of date for this spot or tuning (run npm run calibrate)
+    5v5 seed 9 at 357.38 s; 5v5 seed 17 at 374.25 s; 5v5 seed 33 at 173.45 s; 5v5 seed 57 at 586.77 s; 5v5 seed 65 at 469.77 s; 5v5 seed 81 at 82.13 s; 5v5 seed 105 at 60.22 s; 5v5 seed 121 at 325.87 s; +1776 more
+- 1772x in 1318 games: WARN No measured aim point for a make from # m, #°, # m high: using the spread aim instead
+    5v5 seed 1 at 315.82 s; 5v5 seed 17 at 28.06 s; 5v5 seed 33 at 338.88 s; 5v5 seed 49 at 512.17 s; 5v5 seed 129 at 206.01 s; 5v5 seed 201 at 67.18 s; 5v5 seed 217 at 192.7 s; 5v5 seed 233 at 577.82 s; +1310 more
+- 1109x in 935 games: WARN No measured aim point for a layup make from # m, # m high: aiming at the rim
+    5v5 seed 41 at 470.63 s; 5v5 seed 65 at 469.37 s; 5v5 seed 81 at 81.66 s; 5v5 seed 129 at 484.17 s; 5v5 seed 209 at 490.51 s; 5v5 seed 281 at 116.13 s; 5v5 seed 369 at 78.2 s; 5v5 seed 449 at 451.8 s; +927 more
+- 216x in 204 games: WARN No measured aim point for a layup miss from # m, # m high: aiming at the front rim
+    5v5 seed 81 at 608.02 s; 5v5 seed 137 at 469.22 s; 5v5 seed 169 at 323.47 s; 5v5 seed 177 at 36.15 s; 5v5 seed 225 at 203.11 s; 5v5 seed 353 at 606.94 s; 5v5 seed 361 at 274.45 s; 5v5 seed 769 at 400.28 s; +196 more
+- 138x in 132 games: WARN No measured aim point for a miss from # m, #°, # m high: using the spread aim instead
+    5v5 seed 41 at 417.59 s; 5v5 seed 129 at 136.83 s; 5v5 seed 561 at 359.33 s; 5v5 seed 1489 at 170.08 s; 5v5 seed 1761 at 321.82 s; 5v5 seed 1977 at 291.92 s; 5v5 seed 2185 at 359.88 s; 5v5 seed 410 at 258.84 s; +124 more
+- 136x in 134 games: WARN Shot was rolled as a miss but the physics made it: the make map is out of date for this spot or tuning (run npm run calibrate)
+    5v5 seed 209 at 483.55 s; 5v5 seed 385 at 245.3 s; 5v5 seed 481 at 539.57 s; 5v5 seed 2121 at 47.18 s; 5v5 seed 2289 at 326.19 s; 5v5 seed 2409 at 518.16 s; 5v5 seed 2849 at 317.06 s; 5v5 seed 26 at 214.62 s; +126 more
+- 2x in 1 games: WARN Bounce pass can only reach # m at the receiver with these settings (wanted #)
+    5v5 seed 1304 at 319.13 s
+
+## Placements over 0.5 m in one step: 1 in 1 games (1 in play, the rest at restarts), largest 0.51 m
+- 1x, largest 0.51 m: in play, no restart | role dfn | after: Throw-in touched in by you, # s after the ball went dead. Clocks start.
+    5v5 seed 1068 at 640.567 s away4 0.51 m (6.06 s after a make)
+
+Replay one: node tools/stall-find.js --sizes S --seeds N-N --out FILE.json (the stall's state and log lines are in the file).

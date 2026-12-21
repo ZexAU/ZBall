@@ -1,0 +1,447 @@
+{
+ "OR18": {
+  "type": "lab",
+  "authors": "Okazaki and Rodacki",
+  "year": 2018,
+  "title": "Basketball jump shot performed by adults and children",
+  "ref": "Human Movement 19(1) 71-79",
+  "doi": "10.5114/hm.2018.73615",
+  "subject": "adults, mean 1.86 m"
+ },
+ "C22": {
+  "type": "lab",
+  "authors": "Cabarkapa et al.",
+  "year": 2022,
+  "title": "Differences in Biomechanical Characteristics between Made and Missed Jump Shots in Male Basketball Players",
+  "ref": "Biomechanics 2(3) 352-360",
+  "doi": "10.3390/biomechanics2030028",
+  "subject": "male basketball players"
+ },
+ "COACH": {
+  "type": "coaching",
+  "authors": "coaching standard",
+  "year": null,
+  "title": "Coaching standard with no published number: a stand-in until a measured trajectory replaces it",
+  "ref": "none"
+ },
+ "hirata2011": {
+  "type": "lab",
+  "authors": "Hirata et al.",
+  "year": 2011,
+  "title": "Comparison of the hand-dribbling motion between skilled and unskilled subjects",
+  "ref": "ISBS Conference Proceedings (10 skilled and 30 unskilled men, VICON 250 Hz, 10 m dribble as fast as possible); gives contact time 0.39+-0.02 s skilled vs 0.28+-0.07 s unskilled and catch/release height 40.3/32.5 % vs 56.0/42.3 % of an unnamed reference, so only the ratio is used",
+  "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4779",
+  "subject": "university players vs unskilled men"
+ },
+ "fiba-ball": {
+  "type": "rules",
+  "authors": "FIBA",
+  "year": 2026,
+  "title": "FIBA Basketball Equipment, 2.4 (ball)",
+  "ref": "A 1.80 m drop (bottom of the ball) must bounce 1.035-1.085 m (bottom); see docs/ball-physics.md"
+ },
+ "cmu124_05": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 124 trial 05, Basketball Jump Shot (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh)",
+  "doi": null,
+  "subject": "one subject, height not recorded; licence: free for all uses"
+ },
+ "kipp2021": {
+  "type": "lab",
+  "authors": "Kipp, Krzyszkowski, Smith, Geiser and Kim",
+  "year": 2021,
+  "title": "Comparison of Countermovement and Preferred-Style Jump Biomechanics in Male Basketball Players",
+  "ref": "Applied Sciences 11(13) 6092 (8 male basketball players, 1.84 m, preferred-style jump = short approach run, double-leg take-off)",
+  "url": "https://mdpi-res.com/d_attachment/applsci/applsci-11-06092/article_deploy/applsci-11-06092.pdf",
+  "subject": "male basketball players"
+ },
+ "frontiers2025": {
+  "type": "lab",
+  "authors": "Frontiers in Sports and Active Living (authors not read; table 1 only)",
+  "year": 2025,
+  "title": "Two-foot running jumps with and without a basketball (21 basketball players, 1.81 m)",
+  "ref": "Front. Sports Act. Living, doi 10.3389/fspor.2025.1597058",
+  "url": "https://www.frontiersin.org/articles/10.3389/fspor.2025.1597058/full",
+  "subject": "15 male and 6 female basketball players"
+ },
+ "combine-frontiers": {
+  "type": "lab",
+  "authors": "see DOI",
+  "year": 2019,
+  "title": "Key Anthropometric and Physical Determinants for Different Playing Positions During National Basketball Association Draft Combine Test",
+  "ref": "Frontiers in Psychology 10:2359; NBA draft combines 2000-2018, 1,160 drafted and 2,450 undrafted players",
+  "doi": "10.3389/fpsyg.2019.02359",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6820507/",
+  "subject": "NBA draft combine players, five positions"
+ },
+ "slamdunk-combine": {
+  "type": "lab",
+  "authors": "see PMC page",
+  "year": null,
+  "title": "Anthropometric and physical fitness indicators in the combine draft between the finalist and the eliminated player in the national basketball association all-star slam dunk contest",
+  "ref": "PMC10906826; 16 finalists against 16 eliminated players",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10906826/",
+  "subject": "slam dunk contest players"
+ },
+ "combine-records": {
+  "type": "database",
+  "authors": "NBA.com combine data as listed by Topend Sports",
+  "year": 2025,
+  "title": "Fitness Test Results for the NBA Draft (Combine)",
+  "ref": "records per test, 2000-2025",
+  "url": "https://www.topendsports.com/sport/basketball/testing-draft-results.htm"
+ },
+ "wiki-combine": {
+  "type": "reference",
+  "authors": "Wikipedia",
+  "year": 2026,
+  "title": "NBA draft combine",
+  "ref": "height, weight, wingspan and reach extremes",
+  "url": "https://en.wikipedia.org/wiki/NBA_draft_combine"
+ },
+ "fiba-hoop": {
+  "type": "rules",
+  "authors": "FIBA",
+  "year": 2026,
+  "title": "Basketball Equipment: the ring 3.05 m above the floor",
+  "ref": "also cited in src/hoop.js"
+ },
+ "hoopsaddict-short": {
+  "type": "anecdote",
+  "authors": "Hoops Addict",
+  "year": null,
+  "title": "Shortest Dunkers to Ever Play in the NBA",
+  "ref": "lists Spud Webb 5 ft 7 in, 42 in vertical, no source named",
+  "url": "https://www.hoopsaddict.com/shortest-dunkers-to-ever-play-in-the-nba/"
+ },
+ "epley85": {
+  "type": "formula",
+  "authors": "Epley",
+  "year": 1985,
+  "title": "Poundage chart (one-rep max estimated from reps: 1RM = load x (1 + reps/30))",
+  "ref": "Boyd Epley, Lincoln, Nebraska, University of Nebraska; not fetched, formula from memory"
+ },
+ "brief4": {
+  "type": "research",
+  "authors": "ZBall research brief 4",
+  "year": 2026,
+  "title": "Athletic limits by height: quickness, strength, wingspan and reach spread, fatigue",
+  "ref": "research-briefs/brief-4-result.md in the project files; it cites its own sources S1 to S48; combine values read from a Hugging Face copy of the NBA.com table are marked DS and are unverified"
+ },
+ "monson2018": {
+  "type": "lab",
+  "authors": "Monson et al.",
+  "year": 2018,
+  "title": "Wingspan and height in NBA prospects and ANSUR II men",
+  "ref": "brief 4 source S16; 2,990 NBA-scouted men",
+  "url": "https://core.ac.uk/download/232707358.pdf",
+  "subject": "NBA prospects"
+ },
+ "sportemind-reach": {
+  "type": "reference",
+  "authors": "Sportemind",
+  "year": 2014,
+  "title": "Standing reach regression from the 2014 combine",
+  "ref": "brief 4 source S18; about 60 players",
+  "url": "https://sportemind.wordpress.com/2014/05/22/standing-reach/",
+  "subject": "combine players"
+ },
+ "thebarbell-bench": {
+  "type": "database",
+  "authors": "The Barbell and Topend Sports, NBA combine bench press",
+  "year": 2025,
+  "title": "NBA combine bench press, reps at 185 lb",
+  "ref": "brief 4 sources S4, S10, S11; heights marked DS come from a copy of the NBA.com table",
+  "url": "https://thebarbell.com/nba-combine-bench-press/"
+ },
+ "cmu06": {
+  "type": "capture",
+  "authors": "Carnegie Mellon University Graphics Lab",
+  "year": 2010,
+  "title": "Motion Capture Database, subject 06 trials 12 and 14, basketball crossover dribble (BVH conversion by cgspeed)",
+  "ref": "http://mocap.cs.cmu.edu/ (mirror github.com/Shriinivas/cmubvh, Sequence-001-009/06/Data/06_12.zip and 06_14.zip)",
+  "doi": null,
+  "subject": "one subject, about 1.8 m assumed (stature taken from the capture and scaled to 1.8 m); licence: free for all uses"
+ },
+ "teamrankings-tov-2026": {
+  "type": "league",
+  "authors": "TeamRankings",
+  "year": 2026,
+  "title": "NBA Team Turnovers per Possession",
+  "ref": "Most careless team of 2025-26: 16.3% of its possessions, as read by the Mediator (M89's Spec, 18 Dec 2026). Not re-read by the Agent: on 18 Dec 2026 a stored copy of the page showed columns 2026 and 2025 and, for 2026, highest Charlotte 17.8%, lowest Oklahoma City 12.1%; which season each column means was not confirmed",
+  "url": "https://www.teamrankings.com/nba/stat/turnovers-per-possession",
+  "subject": "NBA teams, season turnovers per possession"
+ },
+ "bbr-nba-2025": {
+  "type": "league",
+  "authors": "Basketball-Reference (Sports Reference)",
+  "year": 2025,
+  "title": "2024-25 NBA Season Summary: Team Shooting table (League Average row) and Totals table",
+  "ref": "League Average row, 30 teams, 82 games each: Dunks %FGA .061, dunks made 393 per team; Totals FGA 7318 per team; 0-3 ft %FGA .226, FG% .696. Read 16 Dec 2026",
+  "url": "https://www.basketball-reference.com/leagues/NBA_2025.html",
+  "subject": "NBA 2024-25 regular season, all teams"
+ },
+ "fiba-stats2024": {
+  "type": "fiba",
+  "authors": "FIBA",
+  "year": 2024,
+  "title": "FIBA Statisticians' Manual 2024, version 1.0, chapter 2 Field goals",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024.pdf",
+  "doi": null
+ },
+ "fiba-stats2018": {
+  "type": "fiba",
+  "authors": "FIBA",
+  "year": 2018,
+  "title": "FIBA Statisticians' Manual 2018, edition 1, Field goals",
+  "ref": "https://basketballact.com.au/wp-content/uploads/2021/06/FIBA_Stats_Manual_2018.pdf (a member federation's copy)",
+  "doi": null
+ },
+ "ncaa-stats": {
+  "type": "league",
+  "authors": "NCAA",
+  "year": null,
+  "title": "NCAA basketball statisticians' manual, Section 1 Field goals, Articles 1 and 4",
+  "ref": "https://static.csacsports.com/custompages/SID/Manuals/Basketball.pdf (a conference's copy); Article 4 also quoted at https://forum.officiating.com/559585-post1.html",
+  "doi": null
+ },
+ "conte2020": {
+  "type": "lab",
+  "authors": "Conte, Scanlan, Dalbo, Gang, Smith, Bietkis, Matulaitis",
+  "year": 2020,
+  "title": "Dribble Deficit quantifies dribbling speed independently of sprinting speed and differentiates between age categories in pre-adolescent basketball players",
+  "ref": "Biology of Sport 37(3) 261-267, Table 4 (mean +- SD, s): Under-10 (n=32) 20-m linear sprint 3.99 +- 0.29, dominant-hand dribble 4.54 +- 0.62; total (N=81) 4.11 / 4.83",
+  "doi": "10.5114/biolsport.2020.95637",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7433332",
+  "subject": "male basketball players aged 8 to 10 (the nearest sourced value found: the adult studies' tables were not readable)"
+ },
+ "S9": {
+  "type": "lab",
+  "authors": "(national basketball players, change-of-direction testing)",
+  "year": 2025,
+  "title": "Reliability and feasibility of change of direction testing in national basketball players",
+  "ref": "2-2 lateral shuffle (2 m out and back): 1.23 +- 0.05 s faster players, 1.40 +- 0.07 s slower; as cited in docs/research/movement-realism.md [S9]",
+  "url": "https://www.researchgate.net/publication/390669978",
+  "subject": "national-league basketball players"
+ },
+ "nba-rules-5-7-10": {
+  "type": "league",
+  "authors": "NBA",
+  "year": 2025,
+  "title": "NBA Official Rules 2025-26: Rule No. 5 (Scoring and Timing: Section V Stoppage of Timing Devices, Section VIII Time-In), Rule No. 7 (24-Second Clock), Rule No. 10 (Violations: throw-in 5 seconds, 8-second backcourt)",
+  "ref": "https://official.nba.com/rule-no-5-scoring-and-timing/ , https://official.nba.com/rule-no-7-24-second-clock/ , https://official.nba.com/rule-no-10-violations-and-penalties/ ; from CJ's research brief of 17 Dec 2026 17:55 (mediator/TASKS.md M41), Rule 5 re-read 17 Dec 2026",
+  "doi": null,
+  "subject": "NBA games: four 12-minute periods, 5-minute overtimes"
+ },
+ "fiba-obr-2024-art16": {
+  "type": "league",
+  "authors": "FIBA",
+  "year": 2024,
+  "title": "Official Basketball Rules 2024, Article 16 Goal: When made and its value (16.1.1, 16.1.2); with NBA Official Rules 2025-26 Rule No. 5 Section I(a)",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10.pdf ; https://official.nba.com/rule-no-5-scoring-and-timing/ ; checked 18 Dec 2026 (M53)",
+  "doi": null,
+  "subject": "when a goal is made"
+ },
+ "nba-dunkscore-2025": {
+  "type": "tracking",
+  "authors": "NBA Stats",
+  "year": 2025,
+  "title": "Breaking down 9 slams key to understanding Dunk Scores",
+  "ref": "https://www.nba.com/news/breaking-down-9-key-dunk-scores-2025 (api-hub.nba.com mirror)",
+  "subject": "NBA games, optical player tracking"
+ },
+ "M70-proposal": {
+  "type": "proposal",
+  "authors": "ZBall (Duet, M70)",
+  "year": 2026,
+  "title": "Proposal in docs/research/fatigue.md, not measured: the reason is in each number's note",
+  "ref": "docs/research/fatigue.md"
+ },
+ "dotesports-2k23": {
+  "type": "game",
+  "authors": "Kiril Stoilov, Dot Esports",
+  "year": 2022,
+  "title": "How does the NBA 2K23 stamina system work?",
+  "ref": "guide, 8 Sep 2022",
+  "url": "https://dotesports.com/general/news/how-does-the-nba-2k23-stamina-system-work"
+ },
+ "dbltap-2k23": {
+  "type": "game",
+  "authors": "Ralston Dacanay, Dbltap",
+  "year": 2022,
+  "title": "NBA 2K23 Stamina Explained",
+  "ref": "guide, 17 Sep 2022; cites the NBA 2K Tutes community tests for the linear Stamina rating",
+  "url": "https://www.dbltap.com/posts/nba-2k23-stamina-explained-01gd4azdpgpw"
+ },
+ "godisageek-2k23": {
+  "type": "game",
+  "authors": "Chris White, GodisaGeek (reporting 2K's Courtside Report)",
+  "year": 2022,
+  "title": "NBA 2K23 gameplay enhancements revealed in latest Courtside Report",
+  "ref": "news, 2 Aug 2022",
+  "url": "https://godisageek.com/2022/08/nba-2k23-gameplay-enhancements-revealed-in-latest-courtside-report/"
+ },
+ "hoopsgamers-2k23-sliders": {
+  "type": "game",
+  "authors": "Hoops Gamers staff",
+  "year": 2022,
+  "title": "NBA 2K23 gameplay sliders explained (Fatigue Rate, Stamina defaults 50)",
+  "ref": "guide, 9 Nov 2022",
+  "url": "https://hoopsgamers.com/nba-2k23-gameplay-sliders-explained-cpu-user-full-list-default-settings-difficulty-level-more"
+ },
+ "ludo-2k24": {
+  "type": "game",
+  "authors": "teroqim, Ludo.guide",
+  "year": 2026,
+  "title": "NBA 2K24: stamina management and fatigue",
+  "ref": "guide, May 2026",
+  "url": "https://www.ludo.guide/guide/nba-2k24/getting-started-core-mechanics/1-10-stamina-management-fatigue"
+ },
+ "magicgw-2k26": {
+  "type": "game",
+  "authors": "Fernando Diaz, Magic Game World",
+  "year": 2025,
+  "title": "NBA 2K26 Stamina and Fatigue Guide",
+  "ref": "guide, 13 Sep 2025",
+  "url": "https://www.magicgameworld.com/nba-2k26-stamina-fatigue-guide-outlast-everyone-on-the-court/"
+ },
+ "2klab-amped": {
+  "type": "game",
+  "authors": "NBA2KLab",
+  "year": null,
+  "title": "Amped badge (2K23): removes the shooting penalty below half stamina, not the slower release",
+  "ref": "badge page, undated",
+  "url": "https://www.nba2klab.com/badges-2k23/amped"
+ },
+ "nerdstash-2k21": {
+  "type": "game",
+  "authors": "The Nerd Stash, quoting Mike Wang (Visual Concepts), Next-Gen Courtside Report 2",
+  "year": 2020,
+  "title": "NBA 2K21 DualSense triggers convey energy and fatigue",
+  "ref": "news, 15 Oct 2020",
+  "url": "https://thenerdstash.com/nba-2k21-ps5s-dualsense-will-simulate-player-fatigue"
+ },
+ "os-forum-2k17": {
+  "type": "game",
+  "authors": "Operation Sports forum posters",
+  "year": 2017,
+  "title": "Stamina/energy/turbo in 2K (2K17 players' opinions, not mechanics)",
+  "ref": "forum thread, Jul 2017",
+  "url": "https://forums.operationsports.com/forums/forum/basketball/nba-2k-basketball/834406-stamina-energy-turbo-in-2k"
+ },
+ "bogdanis1995": {
+  "type": "lab",
+  "authors": "Bogdanis, Nevill, Boobis, Lakomy and Nevill",
+  "year": 1995,
+  "title": "Recovery of power output and muscle metabolites following 30 s of maximal sprint cycling in man",
+  "ref": "J Physiol 482(2) 467-480 (14 men; abstract read)",
+  "doi": "10.1113/jphysiol.1995.sp020533",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7714837/",
+  "subject": "active men"
+ },
+ "mendez2012": {
+  "type": "lab",
+  "authors": "Mendez-Villanueva, Edge, Suriano, Hamer and Bishop",
+  "year": 2012,
+  "title": "The recovery of repeated-sprint exercise is associated with PCr resynthesis, while muscle pH and EMG amplitude remain depressed",
+  "ref": "PLoS One 7(12) e51977 (8 men, 10 x 6 s cycle sprints, 30 s rest)",
+  "doi": "10.1371/journal.pone.0051977",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3524088",
+  "subject": "active men"
+ },
+ "rstmeta2023": {
+  "type": "review",
+  "authors": "Sports Medicine systematic review and meta-analysis (authors not read)",
+  "year": 2023,
+  "title": "Acute demands of repeated-sprint training in team sport athletes",
+  "ref": "Sports Med, doi 10.1007/s40279-023-01853-w; pooled sprint decrement",
+  "doi": "10.1007/s40279-023-01853-w",
+  "url": "https://link.springer.com/article/10.1007/s40279-023-01853-w",
+  "subject": "team-sport athletes"
+ },
+ "marcelino2016": {
+  "type": "lab",
+  "authors": "Marcelino, Aoki, Arruda, Freitas, Mendez-Villanueva and Moreira",
+  "year": 2016,
+  "title": "Does small-sided-games' court area influence metabolic, perceptual, and physical performance parameters of young elite basketball players?",
+  "ref": "Biol Sport 33(1) 37-42 (12 x 20 m, 20 s rest)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4786584",
+  "subject": "12 elite under-19 male basketball players"
+ },
+ "philipp2023": {
+  "type": "lab",
+  "authors": "Philipp, Cabarkapa, Eserhaut, Yu and Fry",
+  "year": 2023,
+  "title": "Repeat sprint fatigue and altered neuromuscular performance in recreationally trained basketball players",
+  "ref": "PLoS One 18(7) e0288736 (10 x 30 m shuttles, 30 s rest)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10351699",
+  "subject": "25 recreational basketball players, 1.83 m"
+ },
+ "brini2021": {
+  "type": "lab",
+  "authors": "Brini, Delextrat and Bouassida",
+  "year": 2021,
+  "title": "Variation in lower limb power and three point shot performance following repeated sprints: one vs. five changes of direction in male basketball players",
+  "ref": "J Hum Kinet 77 169-179",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8008293",
+  "subject": "16 male guards, 1.86 m"
+ },
+ "bourdas2024": {
+  "type": "lab",
+  "authors": "Bourdas, Travlos, Souglis, Gofas, Stavropoulos and Bakirtzoglou",
+  "year": 2024,
+  "title": "Basketball fatigue impact on kinematic parameters and 3-point shooting accuracy",
+  "ref": "Sports (Basel) 12(3) 63 (BEST circuit, about 90% HRmax)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10974731",
+  "subject": "38 high-level players"
+ },
+ "girard2011": {
+  "type": "review",
+  "authors": "Girard, Mendez-Villanueva and Bishop",
+  "year": 2011,
+  "title": "Repeated-sprint ability, part I: factors contributing to fatigue",
+  "ref": "Sports Med 41(8) 673-694 (abstract read)",
+  "doi": "10.2165/11590550-000000000-00000",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21780851/"
+ },
+ "ferioli2020": {
+  "type": "lab",
+  "authors": "Ferioli, Rampinini, Martin, Rucco, La Torre, Petway and Scanlan",
+  "year": 2020,
+  "title": "Influence of ball possession and playing position on the physical demands encountered during professional basketball games",
+  "ref": "Biol Sport 37(3) 269-276",
+  "doi": "10.5114/biolsport.2020.95638",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7433335",
+  "subject": "44 professional men, 10 games"
+ },
+ "throwin-fiba17-nba8": {
+  "type": "league",
+  "authors": "FIBA; NBA",
+  "year": 2024,
+  "title": "FIBA Official Basketball Rules 2024, Article 17 Throw-in; NBA Official Rules 2025-26, Rule No. 8 Out-of-Bounds and Throw-In",
+  "ref": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10.pdf ; https://official.nba.com/rule-no-8-out-of-bounds-and-throw-in ; checked 18 Dec 2026 (M71); Art. 17.3.1 (1 m along the line, straight back, the end-line exemption) and 17.2.7 (after a made basket: any place behind the end line, passes between team-mates behind it, 5 s from the first player out of bounds) checked 18 Dec 2026 (M80, M81)",
+  "doi": null,
+  "subject": "where a throw-in is taken, its 5 s, the thrower's limits and the end line after a score"
+ },
+ "lockie2015": {
+  "type": "lab",
+  "authors": "Lockie, Jalilvand, Callaghan, Jeffriess and Murphy",
+  "year": 2015,
+  "title": "Interaction Between Leg Muscle Performance and Sprint Acceleration Kinematics",
+  "ref": "Journal of Human Kinetics 49 (PMC4723183), step table read 20 Dec 2026",
+  "doi": "10.1515/hukin-2015-0109",
+  "subject": "28 male field sport athletes, 1.80 (0.06) m"
+ },
+ "core78635667": {
+  "type": "lab",
+  "authors": "not recorded",
+  "year": null,
+  "title": "Lay-up step lengths (core.ac.uk 78635667)",
+  "ref": "https://core.ac.uk/download/pdf/78635667.pdf, cited through the Spec of M147: not opened by the Agent (the site refused)",
+  "doi": null,
+  "subject": "1.80 m men, slow lay-up, small group"
+ }
+}
