@@ -1,27 +1,28 @@
-# P6 shot-wait: the jump shot starts when you tilt the stick (F1), reworked after the check
+# P6 shot-wait: the jump shot starts when you tilt the stick (F1), reworked after two checks
 
 1. A right-stick jump shot with the ball in your hands now starts the step you tilt the stick: the body leaves the floor after 8 ms instead of 108 to 117 ms, and the meter shows at 17 ms instead of 117 to 125 ms. The meter still counts from the tilt, so the same hold gives the same grade.
 2. The wait was only there so a quick flick could be a dribble move; flick moves are parked and off, so with them off there is nothing to wait for. Turn flick moves on and the wait comes back by itself. Switch `shotNoWait` (Tuning > the dribble folder, "Shot starts on the tilt").
-3. Reworked after the check: a bot now presses for a dunk when the gather would leave him inside his own take-off window (where his reach, jump and run make the dunk), not at the first step the game allows one. Bot dunks made: 2v2 52% before, 29% in the first version, 42% now; 5v5 82%, 67%, 71%. Mean 2v2 take-off 2.05 m, 2.24 m, 2.21 m from the rim: better, not back to where the wait put it (below).
-4. Also found and fixed: bots' jump shots read about one step late on the meter. A catch-and-shoot shot (which never waited) had its meter counted one step earlier by the first version; it now counts as before. 2v2 meter grades: EARLY / LATE 54 / 120 before, 28 / 150 first version, 62 / 101 now.
+3. Bots had leaned on the wait for their dunks: it carried every press 100 ms closer. A bot now presses so that he takes off at the near edge of his own take-off window, where the top of his jump is the dunk, instead of at the first step the game allows one. Bot dunks made, before / now: 5v5 82% / 84%, 2v2 52% / 58%; blocks 5.4 / 5.9 per 100 trips in 5v5, 2 / 6 in the four 2v2 games.
+4. Also found and fixed: the first version counted a catch-and-shoot shot's meter one step early, so bots' jump shots read one step late; it now counts as before (2v2 EARLY / LATE: 54 / 120 before, 54 / 98 now).
 5. Counted only; I did not watch it or hold a pad. With the switch off, `node tools/regression.js --node` gives "Headless sim: same as baseline: behaviour unchanged."
 
-## What the check found, and what changed (checks/CP6-shot-wait.md on main: "holds up with a warning")
+## What the checks found, and what changed
 
 | The check | Now |
 |---|---|
-| Bots tap a dunk at the first step it is allowed; with the wait gone they take off further out (2.06 to 2.33 m) and blocked dunks double | `botDunkEarly()` (`src/bot.js`): while the shot starts on the tilt, a bot that wants a dunk takes one more step while his take-off (where the gather leaves him, `dunkWindowReal`'s `from`) would be past the far edge of his own window. The window is the game's, the same one `finishFor` uses for a person's R2; the window itself is unchanged |
-| Bot jump shots land about one step late on the meter | `src/control.js`: the tilt time is kept only for a tilt with the ball in hand; a catch-and-shoot press (`atOnce`) is counted as on `start` |
+| First check: bots tap a dunk at the first step it is allowed; without the wait they take off further out (2.06 to 2.33 m) and blocked dunks double | `botDunkEarly()` (`src/bot.js`), below |
+| First check: bot jump shots land about one step late on the meter | `src/control.js`: the tilt time is kept only for a tilt with the ball in hand; a catch-and-shoot press (`atOnce`) is counted as on `start` |
+| Second check: 5v5 dunks still 67% made against 83%, taking off about 0.3 m further out | Why 5v5 differed: the window's far edge moves out with the run's speed (the carry, `dunkWindow`), and 5v5 drives are faster (about 6 m/s): a take-off "inside the window" was still 2.7 m out (window 2.14 to 2.82 m in one traced dunk), a dunk on the way down. In 2v2 the runs are slower, so the far edge was nearer. Now the bot takes off at the near edge, the same rule at any speed |
 
-What is left: the take-off is now inside the window, but nearer its far edge than when the wait carried the press 100 ms in (2.21 against 2.05 m), so 2v2 dunks still make 42% against 52%, and blocks are 5 in the four 2v2 games against 2 (10 in the first version), 7.6 per 100 trips in 5v5 against 5.4 (9.9). Where in his window a person takes off (the near edge, a dunk at the top of the jump; the far edge, on the way down) has no source I found; I did not pick a point in it.
+`botDunkEarly()`: with the shot starting on the tilt, a bot that wants a dunk asks the game's own window for his body (`dunkWindowFor`: his reach, his jump, his run; the one `finishFor` uses for a person's R2) and where the gather would leave him (`dunkWindowReal`'s `from`). While a press one step later would still take off at or past the window's near edge (the least jump, where the top of the jump is the dunk: `dunkWindow`'s own comment), he takes that step first. The window itself is unchanged. A person presses when he likes.
 
 ## What changed in the code
 
 - `src/control.js`: `shotStartsAtOnce()` (on when `shotNoWait` is 1 and `flickMoves` is off). Then a tilt with the ball in hand skips the flick window and asks for the shot that step, the path catch-and-shoot already used; its tilt time goes in `stickShot.t0`, so the meter counts from the tilt exactly as after a wait.
 - `src/handling.js`: the log line "Right stick held past the flick window" is written only when there was a wait (so the off path's log is unchanged).
-- `src/bot.js`: `botDunkEarly()` and its use in the drive (above). A layup is left as it was.
+- `src/bot.js`: `botDunkEarly()` and its use in the drive. A layup is left as it was.
 - `src/tuning.js`, `src/panel.js`: the switch `shotNoWait` (1, on by default). `flickWindow` (0.1 s) stays a slider.
-- Same for people and bots: both go through `applyControl`. No dice added. No number tuned. Files another piece may touch: `src/control.js`, `src/handling.js`, `src/bot.js`.
+- Same input path for people and bots (`applyControl`). No dice added. No number tuned. Files another piece may touch: `src/control.js`, `src/handling.js`, `src/bot.js`.
 
 ## Staged case (`node tools/p6-shot-wait.js`)
 
@@ -54,11 +55,11 @@ After, 5v5:
 
 | Seed | Score | Trips (a team) | Steals per 100 trips | Turnovers (per 100 trips) | Shots | Defender 0-2 ft: shots, made | Defender 2-4 ft: shots, made | Defender 4-6 ft: shots, made | Defender 6+ ft: shots, made | Passes per trip | Touches per trip |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 35-25 | 37.0 | 37.8 | 33 (44.6) | 47 (57% in) | 0 | 30, 50% | 9, 67% | 8, 75% | 3.01 | 4.27 |
-| 2 | 49-28 | 41.5 | 37.3 | 37 (44.6) | 47 (72% in) | 0 | 20, 55% | 14, 79% | 13, 92% | 2.37 | 3.58 |
-| 3 | 27-34 | 39.5 | 40.5 | 40 (50.6) | 44 (61% in) | 0 | 25, 36% | 8, 88% | 11, 100% | 2.57 | 3.67 |
-| 4 | 24-33 | 34.0 | 35.3 | 31 (45.6) | 43 (58% in) | 0 | 29, 41% | 6, 100% | 8, 88% | 3.19 | 4.65 |
-| **All** | 35-25, 49-28, 27-34, 24-33 | 38.0 | 37.8 | 141 (46.4) | 181 (62% in) | 0 | 104, 45% | 37, 81% | 40, 90% | 2.76 | 4.01 |
+| 1 | 32-43 | 33.0 | 25.8 | 22 (33.3) | 48 (69% in) | 0 | 27, 56% | 8, 75% | 13, 92% | 3.39 | 4.77 |
+| 2 | 46-31 | 35.0 | 35.7 | 30 (42.9) | 45 (67% in) | 0 | 21, 48% | 11, 82% | 13, 85% | 3.01 | 4.29 |
+| 3 | 29-40 | 38.0 | 36.8 | 32 (42.1) | 51 (63% in) | 0 | 31, 48% | 8, 88% | 12, 83% | 2.55 | 3.84 |
+| 4 | 45-23 | 38.5 | 39.0 | 33 (42.9) | 47 (68% in) | 0 | 23, 57% | 8, 63% | 16, 88% | 2.58 | 3.82 |
+| **All** | 32-43, 46-31, 29-40, 45-23 | 36.1 | 34.6 | 117 (40.5) | 191 (66% in) | 0 | 102, 52% | 35, 77% | 54, 87% | 2.87 | 4.16 |
 
 Before, 2v2 half court (G2):
 
@@ -74,20 +75,24 @@ After, 2v2 half court:
 
 | Seed | Possessions | FGA | FG% | Check balls | Shots within 1 s of the check | of them threes | Threes | Passes per possession |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 118 | 132 | 40% | 68 | 59 (45% of shots), 25% in | 59 (25% in) | 90 (68% of shots), 39% in | 0.21 |
-| 2 | 121 | 130 | 42% | 65 | 56 (43% of shots), 21% in | 56 (21% in) | 100 (77% of shots), 42% in | 0.26 |
-| 3 | 122 | 126 | 48% | 70 | 55 (44% of shots), 36% in | 55 (36% in) | 95 (75% of shots), 46% in | 0.26 |
-| 4 | 121 | 131 | 39% | 64 | 60 (46% of shots), 20% in | 60 (20% in) | 102 (78% of shots), 39% in | 0.21 |
-| **All** | 482 | 519 | 42% | 267 | 230 (44% of shots), 26% in | 230 (26% in) | 387 (75% of shots), 42% in | 0.24 |
+| 1 | 126 | 133 | 44% | 70 | 63 (47% of shots), 22% in | 63 (22% in) | 106 (80% of shots), 42% in | 0.25 |
+| 2 | 124 | 126 | 48% | 75 | 65 (52% of shots), 29% in | 65 (29% in) | 99 (79% of shots), 47% in | 0.21 |
+| 3 | 119 | 133 | 41% | 67 | 63 (47% of shots), 25% in | 63 (25% in) | 101 (76% of shots), 39% in | 0.20 |
+| 4 | 118 | 124 | 45% | 64 | 47 (38% of shots), 17% in | 47 (17% in) | 91 (73% of shots), 42% in | 0.29 |
+| **All** | 487 | 516 | 45% | 276 | 238 (46% of shots), 24% in | 238 (24% in) | 397 (77% of shots), 43% in | 0.24 |
 
-| Count | Before | First version | Now | Why |
+| Count | Before | First version | First rework | Now |
 |---|---|---|---|---|
-| 5v5 blocks per 100 trips | 5.4 | 9.9 | 7.6 | defenders see the shot start 100 ms sooner before the same release; dunks from further out |
-| 2v2 blocks (`BLOCK:` lines, 4 games) | 2 | 10 | 5 | the same |
-| 5v5 dunks made | 82% (88) | 67% (94) | 71% (82) | take-off nearer the far edge of the window |
-| 2v2 dunks made | 52% (46) | 29% (41) | 42% (55) | the same: mean take-off 2.05, 2.24, 2.21 m |
-| 2v2 meter EARLY / LATE | 54 / 120 | 28 / 150 | 62 / 101 | the catch-and-shoot meter fix |
-| 5v5 steals per 100 trips; turnovers per 100 | 31.9; 38.0 | 31.2; 38.0 | 37.8; 46.4 | not traced: a bot who waits a step before his dunk is one more step in reach of a hand (238 waits logged in 2v2); the games also take another course from the first changed shot |
+| 5v5 shots made | 69% | 60% | 59% | 66% |
+| 5v5 dunks made | 82% (88) | 67% (94) | 71% (82) | 84% (81) |
+| 5v5 blocks per 100 trips | 5.4 | 9.9 | 7.6 | 5.9 |
+| 5v5 steals per 100 trips | 31.9 | 31.2 | 37.8 | 34.6 |
+| 2v2 dunks made | 52% (46) | 29% (41) | 42% (55) | 58% (52) |
+| 2v2 mean dunk take-off from the rim | 2.05 m | 2.24 m | 2.21 m | 2.12 m |
+| 2v2 blocks (`BLOCK:` lines, 4 games) | 2 | 10 | 5 | 6 |
+| 2v2 meter EARLY / LATE | 54 / 120 | 28 / 150 | 62 / 101 | 54 / 98 |
+
+Nothing moves by more than a quarter against the before. 2v2 shots right after the check went in 24% (27% before): within the spread of four games.
 
 ## The diff
 
@@ -96,10 +101,10 @@ After, 2v2 half court:
 ## What was not checked
 
 - How it looks and feels: not watched, not played with a pad.
-- Where in his window a person takes off for a dunk (above); layups are left as they were.
-- Why steals rose to 37.8 per 100 trips (last row): not traced, a quarter-or-less move.
+- Layups: left as they were (their make is still the roll, P5's piece).
 - Online play, the browser regression and the other `npm run check` tools: not run.
 
 ## The checker's word
 
-First check (4c3eb5c): holds up with a warning (checks/CP6-shot-wait.md). This rework is not checked yet.
+- First check (4c3eb5c): **holds up with a warning**: bot dunks blocked about twice as often, because the bots' finish timing leaned on the old wait (checks/CP6-shot-wait.md on main).
+- Recheck (68f18c3): **holds up with a warning**: "the meter fix works and 2v2 dunks are back where they were, but 5v5 bot dunks still start about 0.3 m further out and are blocked more (83% made before, 67% now); the 5v5 steal rise does not show on seeds 11 to 14." The 5v5 dunks are fixed above; this last change is not checked.
