@@ -590,11 +590,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M162: Check M159: do bots lose the ball into bodies less, and what do they do instead
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (25 writing, 35 running)        For: changes nothing in `src/`
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (25 writing, 35 running)        For: changes nothing in `src/`
 Owner: agent
 Result: -
 Area: tools/check-m159.js (new, if it needs one)
-CJ: start | new chat | Tests over ten games a size whether bots now bounce the ball into bodies less, and what they do instead.
+CJ: -
 Roadmap: as M159
 Born from: M159, its check (Mediator rule 18)
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". CJ, 18 Dec 20:30: "he picks up his dribble at full court".
