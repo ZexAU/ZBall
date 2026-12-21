@@ -4,7 +4,7 @@
 //    the fastest facing change in one step (°/s), and how far the body went meanwhile. At quickness 50, 75 and 99.
 // 2. CB1's start: standing, the stick pushed full at 90° to where the body faces; time to 1 m, 5 m and 10 m, and any plant.
 // 3. A pass 135° off the facing (held ball, teammate behind): facing at the press, at the release, and the release time.
-// 4. A jump shot started with the back half turned to the basket (120° off): facing at the release.
+// 4. A jump shot started 120° off the rim, the stick let go at once (earliest release): facing at 0.2 s and at the release.
 // Only counts: nothing here is watched.
 'use strict';
 const { createContext } = require('../sim/context');
@@ -82,7 +82,7 @@ const PASS = (quick, off) => `(() => {
   console.log('| Quickness | off the pass at the press | ball leaves the hands | facing off the pass then |');
   console.log('|---|---|---|---|');
   for (const r of rows) console.log(r.pass && !r.pass.err ? `| ${r.q} | ${f(r.pass.off0, 0)}° | ${f(r.pass.release)} s | ${f(r.pass.offAtRelease, 0)}° |` : `| ${r.q} | error: ${r.pass && r.pass.err} |`);
-  console.log('\nJump shot started 120° off the rim (held ball, standing, released after 0.45 s of hold):\n');
+  console.log('\nJump shot started 120° off the rim (held ball, standing, the stick let go at once: the earliest release the game allows):\n');
   console.log('| Quickness | facing off the rim 0.2 s in | ball leaves the hands | facing off the rim then |');
   console.log('|---|---|---|---|');
   for (const r of rows) console.log(r.shot ? `| ${r.q} | ${f(r.shot.offAt02, 0)}° | ${f(r.shot.release)} s | ${f(r.shot.offAtRelease, 0)}° |` : `| ${r.q} | - |`);
