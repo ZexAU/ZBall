@@ -523,9 +523,6 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 
 ## Waiting on CJ, not a task
 
-### Research walk-through
-CJ: answer | mediator | The swarm pieces: one task at a time in my order (goaltending first), copied from the swarm's code, while you play the swarm build to veto any by feel. I recommend yes (A30).
-
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
@@ -559,6 +556,7 @@ Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:18 to 00:21, playing the swarm build: "feet get stuck on each other so often in this"; "two players getting tangled where their feet look identical for a time"; with a bug log: "lots of feet tangling at the end".
 Known (the Mediator, 5 minutes on the log): `mediator/buglogs/2026-12-22-0021-swarm-feet-tangle.json.gz`, 2v2 half court, 88 s, marks at 85.6, 86.2 and 87.4 s (log time 194.2 to 196.2). Built from `ZexAU/ZBallSwarm` branch `r1-shot-arm` (b86f981), published as a claude.ai artifact, so the file says "commit unknown". Sampled every 0.1 s, no two bodies' centres come closer than 0.61 m all game: the bodies do not run into each other; what crosses is what is drawn (legs and feet reaching past the body), not yet measured. M162 saw dribbler and man overlap by half a body for 0.1 to 0.2 s on main.
+Passes if: the tool finds a crossing staged on purpose and none between men kept apart; each of your three marks gets a plain reason why the feet met; and one table says how often it happens in today's game and in the swarm build, and which swarm piece makes it worse.
 Question it answers: when two men's feet look stuck together, what is really happening, how often, and is it the swarm build or the game we already have?
 Could never produce: a fix. It says where the drawn feet go wrong, so the next task mends the right thing.
 Spec: (1) A tool, `tools/feet-cross.js`, that reads the drawn feet and legs of every pair of men (from a replay of a bug log, `tools/buglog.js --replay`, which draws every foot, and from a headless game) and counts the times a foot of one man is within a foot's width of a foot or leg of another, or inside his body, with how long each lasts, the two men's states (stance, sprint, gather...), their speeds and the distance between their bodies' centres. (2) Run it on CJ's log (replayed with the code of `r1-shot-arm`, b86f981, cloned from `ZexAU/ZBallSwarm`, public), around his three marks and on the whole log. (3) Run it on main: two 2v2 and two 5v5 games, seeds 91 to 94, the same length as CJ's log; and on the swarm build with the same seeds. (4) For the worst three moments of CJ's log: a contact sheet (`--sheet`) and one plain sentence each on why the feet meet (a stride wider than the body, two men set side by side at less than two foot-lengths, a pose that does not follow its body, a man drawn where his body is not...). (5) Say which swarm switch, if any, makes it more frequent: the count with each of P1 (`defOwnBody`, `offOwnBody`) and P3 (`turnRateOn`) off in turn, the same seeds.
@@ -579,7 +577,7 @@ Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-shoot.js
-CJ: wait | - | Paused by you (21 Dec 17:39) until the research walk-through with the new Mediator.
+CJ: start | new chat | A shooter sees every man who can reach him by the release, not only his guard: open, he still shoots off the catch; with a helper flying at him, he drives or passes.
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M161 (Not done): its one follow-up (rule 16)
 Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". M161 brought catch and shoot back, but its check M163 (seeds 51 to 60): covered men shoot off the catch three times as often (5v5 11% to 32%), 114 of 208 with a man within 1 m at the release; the read put such a man 0.37 m further off on average and saw 50 of 114. It reads only his own guard, moved as a guard; the men who arrive are mostly a helper, or a guard who does not stop at his place. CJ's standing rule: "the stats and physics of the situation should make the result" (20 Dec 16:47); a bot is never told what it could not see.
