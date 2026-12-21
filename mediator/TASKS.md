@@ -368,6 +368,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
 - **Feet tangling (CJ, 22 Dec 00:18 to 00:21):** M174.
+- **Shots by physics, calibrated (CJ, 22 Dec 00:27; DECISIONS "Design and feel"):** with the swarm's P5 when its turn comes: the spread set so real rates come out, the % measured from it and checked, misses tuned by eye ("a 17% bad miss can't always mean brick city").
 - **The slow step into a shot is a special move, not every shot (CJ, 22 Dec 00:14 to 00:15, playing the swarm build):** "they really love their 1-2 slow step leading into shots"; "to be fair it's awesome, just not realistic that it's every shot. like giannis' special is through the chest, slow step then up. he's one of the only players in existence than can do it cause the athleticism and strength required. these guys do it like it's nothing". Wanted: kept, but rare, and only for bodies with the athleticism and strength for it. On main it was never seen, because the ball was lost before (CJ, 00:18), so main cannot tell whether it is a swarm piece or M147's strides: a measure-only task finds where it comes from.
 - **I7's answers (CJ, 21 Dec 18:28 to 23:47; DECISIONS "Design and feel" and "Bots and IQ"), each a task when its turn comes:** passes in a cone narrowed by Passing and widened by pressure, the rating also changing the ball; Quickness physical only, a passing-lane IQ; Rebound and Block kept as a player aide (sooner off the floor, hands drawn to the ball); bots see only what is in front of them; an Earlier badge; percentages only after the play, the log shot attempts only; catch or tip by the hand, one-hand interceptions rare; nerve and the heat check as personality and tendencies. The catch model goes into M170.
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
@@ -523,7 +524,7 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 ## Waiting on CJ, not a task
 
 ### Research walk-through
-CJ: answer | mediator | Shots: should the number decide (it rolls, the physics only shows it), or the physics decide (a spread on the release, set so real make rates come out, the number measured from it and checked)? I recommend the physics, calibrated (A29). Also open: the swarm pieces one task at a time (A30).
+CJ: answer | mediator | The swarm pieces: one task at a time in my order (goaltending first), copied from the swarm's code, while you play the swarm build to veto any by feel. I recommend yes (A30).
 
 ## Worth a look (never blocks)
 
