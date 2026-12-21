@@ -337,7 +337,7 @@ function stepHelp(dt) {
     return;
   }
   if (jumpMove(p, dt, air)) return;   // M127
-  const go = fiveFreeOn() ? fiveChase(p) : null;   // M91: a loose ball that is his to go for (src/five.js)
+  const go = fiveFreeOn() ? fiveChase(p) : passReadGo(p, true);   // P2 (passRead): in 2v2 he goes for a pass he has read (src/passread.js); M91: a loose ball that is his to go for (src/five.js)
   if (go) { h.rimFirst = h.runBack = h.helping = false; ownBodyStep(p, go, dt, true, true, 8); helpMove(p, dt); return; }
   if (offDefOn()) { offDefStep(p, dt); return; }   // M97: in 5v5 he chooses as the others do (src/offdef.js)
   if (ownSpeedOn()) {   // M43: own speed, stance or upright, and the run-back option (helpSpot is the guard option)
