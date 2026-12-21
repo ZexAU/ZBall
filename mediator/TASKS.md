@@ -367,7 +367,8 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 ## Asked for, not yet a task (Mediator)
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
-- **A rebound jump aide (CJ, 22 Dec 00:35):** "need a slight jumping aide when going for a rebound. if you're coming in at pace, you'll jump, get the rebound, then fly metres past the base line". Fits his Rebound aide (DECISIONS "Bots and IQ", 21 Dec 23:47) and the take-off rule of dunks (M131: the take-off keeps his way only as far as one plant foot can turn and slow him). Asked: which build, and a bug log; then a measure-only task.
+- **Square always to the team-mate (CJ, 22 Dec 00:37):** M175.
+- **A rebound jump aide (CJ, 22 Dec 00:35):** "need a slight jumping aide when going for a rebound. if you're coming in at pace, you'll jump, get the rebound, then fly metres past the base line". Fits his Rebound aide (DECISIONS "Bots and IQ", 21 Dec 23:47) and the take-off rule of dunks (M131: the take-off keeps his way only as far as one plant foot can turn and slow him). 00:37: the swarm build; "it's basically just give players a bit of a deceleration assist if they're jumping towards a lose ball towards the basket"; a bug log if he can. Then a measure-only task (in the swarm build bodies run faster at the top, 8.5 m/s).
 - **Feet tangling (CJ, 22 Dec 00:18 to 00:21):** M174.
 - **Shots by physics, calibrated (CJ, 22 Dec 00:27; DECISIONS "Design and feel"):** with the swarm's P5 when its turn comes: the spread set so real rates come out, the % measured from it and checked, misses tuned by eye ("a 17% bad miss can't always mean brick city").
 - **The slow step into a shot is a special move, not every shot (CJ, 22 Dec 00:14 to 00:15, playing the swarm build):** "they really love their 1-2 slow step leading into shots"; "to be fair it's awesome, just not realistic that it's every shot. like giannis' special is through the chest, slow step then up. he's one of the only players in existence than can do it cause the athleticism and strength required. these guys do it like it's nothing". Wanted: kept, but rare, and only for bodies with the athleticism and strength for it. On main it was never seen, because the ball was lost before (CJ, 00:18), so main cannot tell whether it is a swarm piece or M147's strides: a measure-only task finds where it comes from.
@@ -546,6 +547,34 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M175: Square always passes to your team-mate, never into empty space
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
+Owner: agent
+Result: -
+Area: src/passing.js, src/teammate.js, src/handling.js, README.md (controls)
+CJ: wait | - | Written; its fresh look comes first, then it says start.
+Roadmap: line 3, better UI and UX (controls).
+Born from: CJ's words.
+Why: CJ, 22 Dec 00:37: "square should never lose throw the ball anymore into space. it should always target your ally, in 2v2, square with any input passes to ally (so you dont throw it across the court to nothing)".
+Known: today Square throws where the stick points, or where he faces; only within `passAssist` (70 deg) of the team-mate does it go to him (`passTarget`, src/teammate.js), and never when he is under 1.5 m away. Outside that it flies `passRange` m into space (src/passing.js, `requestPass`, `passTo`).
+Question it answers: does Square always give the ball to my team-mate, whatever the stick says?
+Could never produce: a pass to an open spot (a lead into space for a cutter); a choice between team-mates (5v5 has no person playing yet).
+Passes if: with a team-mate on the floor, Square (chest), bounce and lob passes go to him whatever the stick or your facing says, also when he is right beside you; with no team-mate (1v1, or free play without one) Square throws nothing; bots pass as before.
+Spec: (1) A person's pass (Square, the bounce and lob buttons, a buffered pass done on the catch, a pass out of a shot, M130) always targets the team-mate when one is on the floor (`P.mateOn`), bot or online friend: the stick and facing no longer choose the direction, only the team-mate does. The lead on a moving man stays as today (M146's plan). (2) The 1.5 m limit goes for a person's pass: a pass to a man beside him is a hand-off to him. (3) With no team-mate on the floor, a person's pass button does nothing and logs it once ("No team-mate to pass to"); a throw-in with no team-mate is as today's rules have it. (4) Bots: unchanged. (5) The README's controls say it.
+Not allowed: changing how a bot passes; changing the pass speed, the lead or who can steal it.
+Must not change: anything a headless game does (no person presses Square there).
+Switch: `passAlwaysMate`, 1 by default; with it off the old cone (`passAssist`) works as today. Regression with it off equals the baseline; with it on equals it too (say so: bots only).
+Pass lines, before the push (about 5 minutes of running in all):
+1. `passAlwaysMate` 0 and 1: the regression equals the baseline both times. `npm run check` exit 0.
+2. Staged in 2v2 (a person with the ball, the team-mate at 6 m): Square with the stick pointing at him, at 90 deg, at 180 deg, and with no stick: each pass goes to him (the log's PASS line says "to target"); the same with him 1 m away; and a lob and a bounce pass at 180 deg. 1v1: Square throws nothing, and the log says why.
+3. One still or a strip of the 180 deg case: he turns to the team-mate and the ball goes to him.
+Reading rule: lines 1 and 2 exact. Stop condition: if a person's pass and a bot's pass share the path so that a bot's would change, stop and say where.
+Expected in CJ's game: in 2v2, Square with any stick goes to your team-mate; in 1v1 it does nothing.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M174: Two men's feet look the same: where drawn feet cross, how often, and why (measure only)
 Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (35 building, 10 running)        For: -
