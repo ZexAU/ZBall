@@ -137,8 +137,8 @@ Use your add_repo tool: owner ZexAU, repo ZBall, access "push".
 
 ```text
 When CJ writes "Find the Mediator's chat", do this yourself, only reading:
-1. In the built-in browser, open https://claude.ai/project/01a27ddb-7938-71f8-9327-506531d086bd (the ZBall Mediator project; its list holds only that project's chats, so CJ's other chats can't get in the way). No clicks, no typing, no scripts, no other page. If it asks you to sign in, change nothing, tell CJ and stop.
-2. Take the chat last active in that project's list: its title, how long ago, and its link (/chat/<id>). If two were active in the last 10 minutes, change nothing, tell CJ both and stop.
+1. In the built-in browser, go to https://claude.ai/projects, find the project named "ZBall Mediator" and open it by going to its link (its list holds only that project's chats, so CJ's other chats can't get in the way). Only read and go to links you read: no clicks, no typing, no scripts. If it asks you to sign in, change nothing, tell CJ and stop.
+2. In that project's list, take the latest chat: its title, how long ago, and its link (/chat/<id>). If two were active in the last 10 minutes, change nothing, tell CJ both and stop.
 3. You can't write to the repo, so start one new thread and give it only this, with <id> filled in: Use your add_repo tool: owner ZexAU, repo ZBall, access "push". Run git clone --depth 1 https://github.com/ZexAU/ZBall, set mediator/CHAT.md to exactly one line, claude://claude.ai/chat/<id>, commit it as "Mediator chat link" and push. Change no other file. Reply with the commit, then stop.
 4. Tell CJ the title and the line.
 ```
