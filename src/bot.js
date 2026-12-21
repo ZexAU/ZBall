@@ -1341,7 +1341,7 @@ class Bot {
     }
     const x = o.x + ux * near, z = o.z + uz * near, yaw = up > 0.02 ? vel.yaw : Math.atan2(me.x - x, me.z - z), grounded = !(fy > 0);
     return botAsDef(q, () => {
-      const c = defContestOf({ shotStart: 0, grounded, jumpAt: jumpIn >= 0 ? 0 : -1, vx: 0, vz: 0 }, x, fy, z, from, line).m.c; let b = 0;
+      const c = defContestOf({ shotStart: P.contestHand > 0 ? simTime - hold : 0, grounded, jumpAt: jumpIn >= 0 ? 0 : -1, vx: 0, vz: 0 }, x, fy, z, from, line).m.c; let b = 0;
       for (const e of [0, 0.25, -0.25]) { const k = defBlockModel({ from, v, shooter: me, def: { x: x - ux * e, z: z - uz * e, feetY: fy, vx: 0, vy, vz: 0, grounded, jumpIn, riseG: 0, yaw } }); b += (k.step > 0 ? 1 : Math.max(0, 1 - k.clear / this.k.blockMargin)) / 3; }
       return { c, b };
     });

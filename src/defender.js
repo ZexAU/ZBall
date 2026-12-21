@@ -595,14 +595,19 @@ function defContestModel(i) {
    read a shot blocker's jump uses), then the arm comes up from the ready position over armRaiseTime (ARM_RAISE, the
    drawn raise's own curve). How high and how far out the hand is comes from his body only: his feet (on the floor or
    in his jump, as they are), height, wingspan (standing reach, defReach) and the lean of a long arm (defLean).
-   contestHand(x, feetY, z, yaw, since) is pure: since = s from the shot's start to the moment asked (the release),
-   null = no shot seen. It gives { tip, k, read, a } with tip the fingertips {x, y, z}, k the raise 0..1, a the shoulder.
+   The raised arm reaches for the ball: from the shoulder, the arm's own length (shoulder to standing reach) pointed at
+   the ball, or the ball itself if it is nearer than that; a contest is a hand at the ball, not a block arm straight up.
+   contestHand(x, feetY, z, yaw, since, at) is pure: since = s from the shot's start to the moment asked (the release),
+   null = no shot seen; at = the ball (omit it for the straight-up block arm). It gives { tip, k, read, a } with tip the
+   fingertips {x, y, z}, k the raise 0..1, a the shoulder.
    The jump-shot flight (P5, shotPhys) can ask the same hand at any moment of the flight. */
 const contestRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
-function contestHand(x, feetY, z, yaw, since) {
+function contestHand(x, feetY, z, yaw, since, at) {
   const arm = defArmAt(x, feetY, z, yaw), read = contestRead(), up = since === null || since === undefined ? -1 : since - read;
   const k = up <= 0 ? 0 : moveAt(ARM_RAISE, 'k', up / Math.max(0.02, P.armRaiseTime));
-  return { tip: armRaiseTip(arm.a, arm.b, k), k, read, a: arm.a };
+  let b = arm.b;   // the raised arm: the block arm (straight up at standing reach), or, given the ball (at), the same arm reaching for it
+  if (at) { const L = Math.hypot(b.x - arm.a.x, b.y - arm.a.y, b.z - arm.a.z), ax = at.x - arm.a.x, ay = at.y - arm.a.y, az = at.z - arm.a.z, l = Math.hypot(ax, ay, az) || 1, r = Math.min(L, l) / l; b = { x: arm.a.x + ax * r, y: arm.a.y + ay * r, z: arm.a.z + az * r }; }
+  return { tip: armRaiseTip(arm.a, b, k), k, read, a: arm.a };
 }
 /* The contest from that hand: near x in front x hand height x closeout, the same straight lines and sliders as
    defContestModel, with no effort or rating part (a hand not up yet is low and short by itself; a jump lifts it).
@@ -639,7 +644,7 @@ function defContestOf(D, x, feetY, z, from, line) {
   const effort = !reacted ? 'late' : (!D.grounded || D.jumpAt >= 0) ? 'jump' : 'stand';
   const handY = feetY + defReach(), closing = (D.vx * dx + D.vz * dz) / d;   // m/s the defender is coming at the release
   if (P.contestHand > 0) {   // P4: his hand where it is now; facing as he faces (D.yaw), or at the ball when the caller gives none
-    const yaw = D.yaw ?? Math.atan2(dx, dz), since = D.shotStart >= 0 ? simTime - D.shotStart : null, h = contestHand(x, feetY, z, yaw, since);
+    const yaw = D.yaw ?? Math.atan2(dx, dz), since = D.shotStart >= 0 ? simTime - D.shotStart : null, h = contestHand(x, feetY, z, yaw, since, from);
     const dh = Math.hypot(from.x - h.tip.x, from.z - h.tip.z);
     return { m: defContestHandModel({ dh, ang, handY: h.tip.y, relY: from.y, closing, lean: d - dh, k: h.k, read: h.read }), ang, effort: h.k >= 1 ? 'up' : h.k > 0 ? 'rising' : 'down', hand: h };
   }
