@@ -37,6 +37,19 @@ Asked for by CJ, 21 Dec 10:53: "Can you write me a huge design brief for a new a
 **A number** has its source (paper, data set, page), who was measured, how many, and how sure. No source: say "none found", never a guess dressed as a number. Copy no long passages: numbers and your own words.
 Run the game only where your brief says so (rule 3: a fresh copy of main). Each I brief stops after 3 hours (rule 5).
 
+### Running the I briefs in one director chat (CJ, 21 Dec 11:17)
+CJ runs the I briefs in a project of their own that can start subagents, not in ZBall Research: "they'll be part of a separate director project, the thing that i hate cause it misses my design context, but i need it for the autonomous part to create subagents at will". So everything that chat needs is here; it reads nothing else first.
+**The director** (the chat CJ opens) does not research. It:
+1. Uses its add_repo tool (owner ZexAU, repo ZBall, access "push"), checks out the branch `overnight`, reads this file to the end of the I briefs, and claims the open ones (rule 2: Status `In progress (<time>)`, one push for all).
+2. Starts one subagent for each of I1 to I6 and I8 to I10, all at once. Each gets: the text of "The I briefs, together", "Design context" below, its own brief word for word, and the rules 3 to 6 and 8 of this file; and is told to write only its report and its scripts, as files, and to hand back a short summary. Subagents do not commit; the director commits and pushes each report as it comes back (rule 5: at least every 30 minutes), and sets its Status to `Done (<time>)`.
+3. When all nine are in, starts one subagent for I7 with the nine reports, then, when I7 is in, one more for CI7 that has seen nothing of I7's making (it is the second chat of Mediator rule 28: give it only CI7, the reports' file names and this file's rules). A subagent that cannot finish: rule 9, and the director goes on with the rest.
+4. Stops after 5 hours at most, pushes, and ends its reply to CJ with the five plain lines of I7 and of CI7. It writes no tasks and changes nothing on `main`.
+**Design context** (every subagent gets this):
+- ZBall is CJ's basketball game: a realistic feel (real ball, rim, bodies, reach) shown arcade style. He plays on PC with a controller. It is built by chats that work through the repo; a Mediator decides what gets built, after research like this.
+- What he wants from the game, in his words: "the stats and physics of the situation should make the result" (20 Dec 16:47); bots get abilities, not numbers to reach: "it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing" (20 Dec 21:46); "a night of exploring is better than a night of our opinions" (18 Dec 22:01).
+- What annoys him: tuning until a number comes out; hidden dice or scripted outcomes ("scripted steals"); anything that is faster, higher or luckier than a body could be; a stat that does nothing; long answers in technical words; claims without a source; being asked technical questions (ask what he wants and sees, in plain words, with a recommendation).
+- The standing rules are in "The I briefs, together" above; the full text is `docs/design-principles.md` and `docs/DECISIONS.md` on `main`. When a finding pulls against them, say so plainly and leave the choice to CJ.
+
 ### I1: What decides every interaction in the game today?
 Status: Open
 Needs: nothing
