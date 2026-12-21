@@ -109,4 +109,4 @@ Seeds 2, 3 and 4 of 2v2 are identical to the before. Seed 1 is identical up to 2
 
 ## The checker's word
 
-Not checked yet.
+**Holds up** (checks/CP6-goaltend.md on main, branch at d32fb6c): "a rule read from the ball's facts at the touch, no dice, the same for people and bots, identical to start with the switch off; it fired twice in my 8 games, both times correctly by FIBA's wording."
