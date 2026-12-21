@@ -523,6 +523,9 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 
 ## Waiting on CJ, not a task
 
+### I7 clarifications
+CJ: answer | mediator | Add the other chat's five clarifications to your I7 answers (bots judge reach from what can be seen; a human floor under IQ and badges; a rough sense of the floor but no reacting to what they can't see; pass figures kept only in the bug log)? I recommend yes (A31).
+
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
