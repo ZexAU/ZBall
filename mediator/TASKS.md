@@ -367,6 +367,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 ## Asked for, not yet a task (Mediator)
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
+- **Feet tangling (CJ, 22 Dec 00:18 to 00:21):** M174.
 - **The slow step into a shot is a special move, not every shot (CJ, 22 Dec 00:14 to 00:15, playing the swarm build):** "they really love their 1-2 slow step leading into shots"; "to be fair it's awesome, just not realistic that it's every shot. like giannis' special is through the chest, slow step then up. he's one of the only players in existence than can do it cause the athleticism and strength required. these guys do it like it's nothing". Wanted: kept, but rare, and only for bodies with the athleticism and strength for it. On main it was never seen, because the ball was lost before (CJ, 00:18), so main cannot tell whether it is a swarm piece or M147's strides: a measure-only task finds where it comes from.
 - **I7's answers (CJ, 21 Dec 18:28 to 23:47; DECISIONS "Design and feel" and "Bots and IQ"), each a task when its turn comes:** passes in a cone narrowed by Passing and widened by pressure, the rating also changing the ball; Quickness physical only, a passing-lane IQ; Rebound and Block kept as a player aide (sooner off the floor, hands drawn to the ball); bots see only what is in front of them; an Earlier badge; percentages only after the play, the log shot attempts only; catch or tip by the hand, one-hand interceptions rare; nerve and the heat check as personality and tendencies. The catch model goes into M170.
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
@@ -546,6 +547,31 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M174: Two men's feet look the same: where drawn feet cross, how often, and why (measure only)
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (35 building, 10 running)        For: -
+Owner: agent
+Result: -
+Area: tools/feet-cross.js (new)
+CJ: start | new chat | Measures, from your bug log of 00:21, where two men's drawn feet run into each other and why, in the swarm build and in today's game. Changes nothing.
+Roadmap: line 2, fix what learning reveals.
+Born from: CJ's words.
+Why: CJ, 22 Dec 00:18 to 00:21, playing the swarm build: "feet get stuck on each other so often in this"; "two players getting tangled where their feet look identical for a time"; with a bug log: "lots of feet tangling at the end".
+Known (the Mediator, 5 minutes on the log): `mediator/buglogs/2026-12-22-0021-swarm-feet-tangle.json.gz`, 2v2 half court, 88 s, marks at 85.6, 86.2 and 87.4 s (log time 194.2 to 196.2). Built from `ZexAU/ZBallSwarm` branch `r1-shot-arm` (b86f981), published as a claude.ai artifact, so the file says "commit unknown". Sampled every 0.1 s, no two bodies' centres come closer than 0.61 m all game: the bodies do not run into each other; what crosses is what is drawn (legs and feet reaching past the body), not yet measured. M162 saw dribbler and man overlap by half a body for 0.1 to 0.2 s on main.
+Question it answers: when two men's feet look stuck together, what is really happening, how often, and is it the swarm build or the game we already have?
+Could never produce: a fix. It says where the drawn feet go wrong, so the next task mends the right thing.
+Spec: (1) A tool, `tools/feet-cross.js`, that reads the drawn feet and legs of every pair of men (from a replay of a bug log, `tools/buglog.js --replay`, which draws every foot, and from a headless game) and counts the times a foot of one man is within a foot's width of a foot or leg of another, or inside his body, with how long each lasts, the two men's states (stance, sprint, gather...), their speeds and the distance between their bodies' centres. (2) Run it on CJ's log (replayed with the code of `r1-shot-arm`, b86f981, cloned from `ZexAU/ZBallSwarm`, public), around his three marks and on the whole log. (3) Run it on main: two 2v2 and two 5v5 games, seeds 91 to 94, the same length as CJ's log; and on the swarm build with the same seeds. (4) For the worst three moments of CJ's log: a contact sheet (`--sheet`) and one plain sentence each on why the feet meet (a stride wider than the body, two men set side by side at less than two foot-lengths, a pose that does not follow its body, a man drawn where his body is not...). (5) Say which swarm switch, if any, makes it more frequent: the count with each of P1 (`defOwnBody`, `offOwnBody`) and P3 (`turnRateOn`) off in turn, the same seeds.
+Not allowed: changing anything in `src/`, in either repo.
+Pass lines, before the push:
+1. The tool shows 0 crossings on two men kept 2 m apart, and finds a crossing staged on purpose (two men set 0.4 m apart, side by side, walking).
+2. CJ's three marks: each has its count, its moment, and its sentence; the contact sheets are attached and looked at.
+3. The table: crossings a minute and seconds of crossing a minute, main against the swarm build, 2v2 and 5v5, and the swarm build with P1 and P3 off in turn.
+Reading rule: the spread between seeds is given beside each number; a difference smaller than that spread is called no difference. Stop condition: if the replay of CJ's log drifts before his marks (the bug log's replay is known to drift after 18 to 48 s), say so, use the checkpoint nearest the marks, and go on with the seeded games.
+Expected in CJ's game: nothing changes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M172: He sees every man who can be on him at the release, not only his guard
 Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (50 building, 10 running)        For: had its fresh look 21 Dec 17:50
