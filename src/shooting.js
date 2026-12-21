@@ -102,9 +102,9 @@ function requestShot(target, held) {
   // R1 (shotNoWait): a right-stick shot that starts on the tilt. The meter counts from the tilt, as it always did; the shot's own clock (the drawn
   // shot, the ball's path, the release) and the hop were made for a take-off flickWindow after the tilt (the old wait), which puts a green release on
   // the way up. Taken off at the tilt, the same green came past the top of the hop and the drawn follow-through and landing were squeezed into the
-  // air left (the elbow flipping 0.85 s after the release). So the shot starts at once (the ball, the meter, the gather) and the legs load for
-  // that long before they leave the floor: hopIn, the shot's clock waiting with them (handling.js).
-  const hopIn = held && !split && pl.grounded && hop > 0 && stickShot.t0 != null && typeof shotStartsAtOnce === 'function' && shotStartsAtOnce() ? P.flickWindow : 0;
+  // air left (the elbow flipping 0.85 s after the release). So the shot starts at once (the ball, the meter, the gather) and the legs load before
+  // they leave the floor: hopIn, the shot's clock waiting with them (handling.js). How long: P.shotLoadTime, the capture's own dip to take-off (0.083 s).
+  const hopIn = held && !split && pl.grounded && hop > 0 && stickShot.t0 != null && typeof shotStartsAtOnce === 'function' && shotStartsAtOnce() ? P.shotLoadTime : 0;
   if (!split && pl.grounded && hop > 0 && !(hopIn > 0)) shotHop(hop);
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
   ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
