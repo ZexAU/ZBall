@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M174 (ready for review):** where drawn feet cross, measured (tool `tools/feet-cross.js`, sheets in `mediator/evidence/m174-*.png`); changes nothing in the game.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
