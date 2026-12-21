@@ -728,7 +728,8 @@ Pass lines:
 3. Off and on, a game: shots off the catch, with a man within 1 m; threes; drives; blocks; points a possession. One that moves by over a quarter: the reason.
 4. Ten shots off the catch and five open men who did not shoot, as strips, looked at.
 Reading rule: the spread over games. Report it at once if they still shoot over men who are there as often as with M161 alone.
-Results (Agent): -
+Results (Agent): tested commit 6a2a146 (M172's Ready for review), in a worktree; seeds 71 to 80, 10-minute games, IQ 100, `explore` 0, `catchShoot` 1, `catchShootAll` 0 (M161 alone) against 1. Tool: `tools/check-m172.js` (new): `tools/check-m161.js`'s game line for line plus three reads at each shot off the catch (the bot's own read, `relSeen`; whether the man really nearest at the release was his guard or another; the same at the shot's start). Its JSON is a superset, so `node tools/check-m161.js --sum DIR` (unchanged) reads it; shown the same: 2v2 seed 71 with `check-m161.js` and with `check-m172.js` gave identical catches and shots (95 catches, 47-50).
+- **Reported at once (reading rule), 01:35, 5v5 only so far: he shoots over a man who is there more often than with M161 alone, not less.** Shots off the catch with a man really within 1 m at the release: 128 (12.8 ± 3.3 a game, 9..18) -> 158 (15.8 ± 3.2, 11..21). Covered catches behind the arc shot within 1.5 s: 132 of 415 (32%) -> 165 of 352 (47%). He sees the man (of those within 1 m, read within 1 m: 45 of 128 -> 136 of 158) and shoots anyway. 2v2 and the strips follow.
 Verdict (Mediator): -
 
 ## M170: A pass that comes before his hands are up is fumbled
