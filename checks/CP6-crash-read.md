@@ -1,3 +1,61 @@
+Holds up with a warning (375feb6, the rework): it is now a read, not a threshold: both sides start by their own reaction, decision and flight read, no margin, and the answer follows where the men stand; but on threes the shooter loses the race by only 0.24 s (median), the size of things the race leaves out, such as the defender turning to face the rim.
+
+# Recheck of P6 crash-read after the rework (branch `p6-crash-read` at 375feb6)
+
+Checked 21 Dec 2026 by the checker, the same way as the first check below: seeds 11 to 14, switch on and switch off (`crashRead: 0`, a local edit), regression, `git diff start..p6-crash-read`, the builder's staged case, and every crash-or-back line in the four 2v2 logs (476 shots) recomputed and moved by fixed amounts. Counted only; not watched.
+
+## Switch off equals start
+
+Regression with the switch off: "Headless sim: same as baseline: behaviour unchanged." Seeds 11 to 14 with the switch off: both tables identical to `start`.
+
+## What the rework changed (from the diff), against the first check's points
+
+- **The same start for both sides.** Each opponent now starts by his own reaction, decision time, IQ decision lag and flight read (`crashSeeT`; a person who defends: 0.18 s reaction and a full read), as the shooter does (`flightGo`, which now also adds his flight-read lag). The shooter's own start keeps the old ±30% spread on the decision time (`Math.random` in `flightGo`, there before this piece; CD1 names it as a separate draw).
+- **No margin.** `crashLate` is gone: whoever gets there first.
+- **Real body numbers, sourced.** First push 7.0 m/s² (6.3 / 7.7 at quickness 50 / 99) and top speed 8.5 m/s (8.0 / 9.0) from BRIEF.md's 21 Dec 13:37 section (CI7, CJ's choice), each man by his own ratings, read from his kit the way `src/ratings.js` reads them (checked: `75 + (accel - 38) × 2.4` and `SPEED_PTS`). Four sliders, on the panel.
+- **What he sees.** Opponents are where he saw them (`menSeen`, a reaction time late, carried on as they moved), not live. In 2v2 the off-ball defenders in `menSeen` come from `handsOthers()` at their current spot, so only the man guarding him is seen late; a small leftover.
+- **`flightRead` does something again**: it sets how late each side reads the flight. The profile's `crashRate` is still not read with the switch on (the report says so).
+- No new dice, one switch, play code changed only in `src/bot.js`.
+
+## Is it a read now, or a threshold in another form?
+
+A read. Nothing in it is a number picked for the choice: the times are bodies and sourced numbers, the same sum for both sides, and the only test is "first". And the answer follows the men, not a constant: in the builder's staged case (which I ran again; same output) a shooter from 7 m crashes when his defender has closed out to 1 m in front of him (1.48 s against 1.64 s) and gets back when his defender sags off to the rim (1.48 s against 1.30 s). In play nobody crashes from three because the nearer man is nearly always the defender between him and the rim, which is a fact of where they stand.
+
+The warning is how close the race is, against what it leaves out. Shooter's time minus the nearest opponent's, from the logs (positive: the opponent is there first):
+
+| Shot from | Crashes | Gap: 25% / median / 75% |
+|---|---|---|
+| under 2 m | 10 of 43 | 0.00 / 0.07 / 0.14 s |
+| 2 to 4.5 m | 0 of 5 | 0.23 / 0.26 / 0.41 s |
+| 4.5 to 6.75 m | 1 of 23 | 0.15 / 0.33 / 0.37 s |
+| threes | 0 of 405 | 0.19 / 0.24 / 0.36 s |
+
+Moving every opponent's time by a fixed amount: 0.1 s later, 34 crashes (5 on threes); 0.2 s later, 173 (130 on threes); 0.3 s later, 338. 0.1 s sooner, 8; 0.2 s sooner, 4. The race leaves out things of that size: the defender guarding the shooter faces him, with his back to the rim, and must turn to run to the spot (B1's standing about-face is 0.18 s), while the shooter already faces the rim; both men may be in the air from the shot and the contest when the race starts; and the race uses 8.5 m/s and 7 m/s² while the bodies on this branch still run with the game's 7.0 m/s top speed and its own acceleration (until P1's numbers are in, the read and the body disagree, the same way for both sides). None of these is a fault of the rule; each could change how often a shooter follows his shot by a lot. Worth watching in play before it ships on.
+
+## Counts, seeds 11 to 14
+
+| | start | first version | rework (375feb6) |
+|---|---|---|---|
+| 2v2 shooter crashes | 110 of 486 | 20 of 477 | 11 of 476 |
+| 2v2 crashes under 2 m / threes | 38 of 57 / 56 of 394 | 16 of 50 / 0 of 395 | 10 of 43 / 0 of 405 |
+| Shooter's start after the release (mean) | | 0.37 s | 0.67 s |
+| 2v2 offensive rebounds (G2 summary) | 26%, 9.0 a team | 26%, 8.9 | 22%, 7.3 |
+| 5v5 offensive rebound share (G1) | 31.8% (21 of 66) | 26.6% (21 of 79) | 28.9% (22 of 76) |
+| 5v5 trips, steals per 100, turnovers per 100 | 40.1, 35.5, 42.1 | 40.3, 37.9, 44.1 | 38.8, 31.3, 39.0 |
+| 5v5 shots, made | 205, 66% | 197, 58% | 212, 60% |
+| 2v2 FGA, FG%, threes share | 523, 43%, 76% | 519, 44%, 77% | 507, 45%, 82% |
+| 2v2 passes per possession | 0.18 | 0.25 | 0.25 |
+
+Moved by more than a quarter: crashes (110 to 11, the piece itself) and 2v2 passes (0.18 to 0.25, not traced; the games take another course from the first changed choice). 2v2 offensive rebounds fell 26% to 22%. The builder's 12 of 480 on seeds 1 to 4 is matched here (11 of 476).
+
+## Verdict
+
+The first check's points are answered: no margin, the same start for both sides, sourced numbers, the opponents seen late, `flightRead` read. What remains is a warning, not a breach: the decision rests on a race that is lost on threes by about the time a defender needs to turn round, which the race does not count.
+
+---
+
+# First check (9324784)
+
 Does not hold up: the draw is gone, but what decides now is a footrace the opponent always starts early, with a 0.45 s margin borrowed from the ball's fall; change either choice and crashes go from 20 to 337 of 477 shots, so it is a hidden threshold, not a read of the body.
 
 # Check of P6 crash-read (switch `crashRead`, branch `p6-crash-read`)
