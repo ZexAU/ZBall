@@ -594,6 +594,33 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M177: Why he shoots into men who are there: the worth of each choice at the catch (measure only)
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/` pushed)        Size: 60 minutes (20 building, 40 running)        For: the follow-up of M172 (Not done); measuring, no check task
+Owner: agent
+Result: -
+Area: tools/catch-why.js (new)
+CJ: start | new chat | Measures why bots now shoot over men who are right on them, and why open men in 2v2 pass up the shot. Changes nothing.
+Roadmap: line 2, fix what learning reveals.
+Born from: M172's Results and M173 (one follow-up, allowed without CJ).
+Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated"; M172 was to give "an open man still lets it go off the catch; one a helper is flying at drives or passes instead of shooting over him". M173 (seeds 71 to 80, ten games a side): in 5v5 covered catches are shot 47% of the time against open ones 41%, shots over a man within 1 m 12.8 to 15.8 a game, and those covered shots still go in 44% (open 52%); in 2v2 open men shot 72% to 60%, with 25 of 134 reads seeing a man within 1 m who was really 2 m or more off. Strip `mediator/checks/m173/s71-shot-03-home5.jpg`: he shoots 7.6 m out as three men close round him, hands up.
+Known: M172 took the smother (x0.35) out of the shot's worth, so a man near the release counts only through the contest and the block (`contestHere`, `blockHere` in src/bot.js); M161's Results said the smother counted the same hand twice. Whether contest and block are too weak, or the worth of drive and pass too low, or the read wrong, nobody has measured.
+Question it answers: when he catches with a man there, what made shooting look best, and is that what really happens to such shots?
+Could never produce: a fix. It says which number is wrong, so the next task mends the right one.
+Passes if: one table says, for covered and for open catches, what each choice was worth to him at the catch and what really came of it; one says how far the make he expected is from the make that happened, by how near the man was; and the 2v2 men he saw who never came are traced one by one.
+Spec: (1) A tool, `tools/catch-why.js`, plays games (5v5 and 2v2, seeds 81 to 86, 10 minutes, IQ 100, `explore` 0, defaults on) and at every catch a bot decides on logs: each choice's worth as `decide` had it (shoot, drive, pass, stay, and any other), its parts for the shot (make, contest, block, the read nearest at the release), and what was chosen; then what really came of it (for a shot: the man really nearest at the release and in or out; for a drive or a pass: points of that possession). (2) Tables, covered (a man really within 1 m at the release, or for a choice not taken, at 0.6 s) and open, 5v5 and 2v2: the mean worth of each choice and how often each won; and for shots off the catch by the distance of the nearest man at the release (under 0.6 m, 0.6 to 1, 1 to 1.5, 1.5 to 2.5, over 2.5): the make he expected, the make that happened, how many. (3) The same games once more with the smother put back (x0.35, on M172's read) in a scratch copy of `src/` that is never committed, to say how much of the change it alone would undo. (4) The 2v2 reads that saw a man within 1 m who was really 2 m or more off at the release (M173: 25 of 134; find them again in seeds 81 to 86): each one, who he read, where that man was and how he was moving when read, where he really went, and whether a body could have got there (`defAccel`, `realDecel`, his top speed) or simply did not go.
+Not allowed: pushing any change in `src/`.
+Pass lines (about 40 minutes of running):
+1. The tool's read of a catch agrees with `tools/check-m172.js` on one game (seed 81, 2v2: the same catches and the same shots).
+2. Tables (2) and (3), with the spread over the six seeds beside each number.
+3. Table (4), one line a read, and how many could not have got there against did not go.
+4. One strip of a covered shot and one of an open man who did not shoot, with each choice's worth written on it, looked at.
+Reading rule: a difference smaller than the spread over seeds is called no difference. Stop condition: if line 1 does not agree, stop and say where they part.
+Expected in CJ's game: nothing changes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M175: Square always passes to your team-mate, never into empty space
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
 Owner: agent
