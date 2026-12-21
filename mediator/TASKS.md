@@ -576,11 +576,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M172: He sees every man who can be on him at the release, not only his guard
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (50 building, 10 running)        For: had its fresh look 21 Dec 17:50
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (50 building, 10 running)        For: had its fresh look 21 Dec 17:50
 Owner: agent
 Result: -
 Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-shoot.js
-CJ: start | new chat | A shooter sees every man who can reach him by the release, not only his guard: open, he still shoots off the catch; with a helper flying at him, he drives or passes.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M161 (Not done): its one follow-up (rule 16)
 Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". M161 brought catch and shoot back, but its check M163 (seeds 51 to 60): covered men shoot off the catch three times as often (5v5 11% to 32%), 114 of 208 with a man within 1 m at the release; the read put such a man 0.37 m further off on average and saw 50 of 114. It reads only his own guard, moved as a guard; the men who arrive are mostly a helper, or a guard who does not stop at his place. CJ's standing rule: "the stats and physics of the situation should make the result" (20 Dec 16:47); a bot is never told what it could not see.
