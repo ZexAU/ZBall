@@ -1,6 +1,54 @@
-Holds up with a warning: P3 (`turnRateOn`, slider `turnTop`, branch `p3-turn-rate` at 300339c) does what it says and breaks no rule, and off it is `start` to the digit. But the rise in steals is smaller on other seeds than the report says, and the report's cause for it (a slower dribbler shields less) is only partly shown. The cap is also applied at the end of each step, so the code inside a step still reads a facing a little ahead of the capped one.
+Holds up with a warning (fixed build 9f6c9d9, code 4eb88cc): the fixes do what they say, nothing breaks a rule, and switched off the game is `start` to the digit. The new cost in passes is real. The bot counts the same turn the game makes him take, to the millisecond. But the game makes every pass wait until the passer faces the receiver squarely, and nothing in the report shows a real passer needs that. That rule is a choice, and the report does not call it one.
 
-# Check of P3: facing turns at a body's rate
+# Check of P3 on the fixed build (9f6c9d9)
+
+1. **My seeds 11 to 14 give the builder's numbers for this build to the digit.** In 5v5, steals go from 35.5 to 38.9 per 100 trips. Turnovers go from 42.1 to 45.1 per 100 trips (135 to 144). Passes go from 2.58 to 2.26 a trip, and touches from 3.80 to 3.59. Pokes that knock the dribble loose go from 73 to 104. 2v2 half court does not move (passes 0.18 to 0.19 a possession, shots 523 to 529).
+2. **With the switch off, the game is `start` to the digit.** `node tools/regression.js --node --set turnRateOn=0` says "Headless sim: same as baseline: behaviour unchanged." A copy with the default set to 0 gives exactly the same G1 and G2 tables as `start` on seeds 11 to 14.
+3. **Both fixes from the first check are in, and they are sound.** The cap now runs right after each body's own step (`src/loop.js`), with a once-a-step budget (`TURN.tick`, `turnUsed`), so several calls never turn a body faster. The bots' dribble look-ahead (`turnPlan`, `src/bot.js`) and the 5v5 pass read (`passTurnTime`, `src/five.js`) use the same cap. The rules still hold: no dice, one rule for every body, and the only number is the 400 °/s slider.
+4. **The bot counts a turn the game really makes him take.** I logged every pass in a 5v5 game (seed 11): 210 passes. For each one I compared the turn time the pass read predicts with the wait the game then imposes (`turnWait`). They differ by 0.001 s on average, and by more than 0.05 s only once. So the bot is not told anything wrong. He passes less because a pass now really costs him about 0.2 s more. On average the ball leaves 0.30 s after the bot decides to pass (0.10 s on `start`).
+5. **Warning: the turn is counted in full, and that is a choice.** 102 of the 210 passes went more than 90° off the passer's facing. 156 of them were made from the square stance, where the hips face the rim, so most passes to a teammate need a big turn. The game lets no pass go until the passer faces the receiver fully (0° left at the release). A real passer throws push and side passes without squaring up. Nothing in the report or the research gives a number for how far off his facing a person can pass. The report presents the rule as simply how bodies work, which it is not. Letting the ball go within some angle of the receiver, on a slider, is how to make that cost a choice CJ can see and change. Until then, the fall in passes is as big as that unsourced rule makes it.
+
+Checked 21 Dec 2026 by the P3 checker, on `start` (df647c3) and `p3-turn-rate` (9f6c9d9), `npm ci` in each. I counted and read code. I watched no game.
+
+## Numbers on the fixed build: seeds 11 to 14
+
+| G1 5v5 | `start` | P3 off | First build (300339c) | Fixed build (9f6c9d9) |
+|---|---|---|---|---|
+| Trips a team | 40.1 | same | 40.4 | 39.9 |
+| Steals per 100 trips | 35.5 | same | 39.3 | 38.9 |
+| Turnovers (per 100 trips) | 135 (42.1) | same | 152 (47.1) | 144 (45.1) |
+| ... lost ball, stolen | 90 | same | 107 | 106 |
+| ... bad pass, stolen | 24 | same | 21 | 18 |
+| Pokes that knock the dribble loose | 73 | same | 101 | 104 |
+| Shots (made) | 205 (66%) | same | 185 (63%) | 195 (61%) |
+| Defender 2-4 / 4-6 / 6+ ft: shots | 120 / 36 / 49 | same | 107 / 33 / 45 | 117 / 46 / 32 |
+| Passes per trip | 2.58 | same | 2.40 | 2.26 |
+| Touches per trip | 3.80 | same | 3.72 | 3.59 |
+| Seconds per touch | 1.58 | same | 1.60 | 1.71 |
+| Points per 100 trips | 93.8 | same | 82.4 | 87.1 |
+
+Steals by seed, fixed build: 44.3, 42.2, 37.2, 31.6 (on `start`: 32.9, 38.9, 28.7, 41.9). 2v2 half court, fixed build: 485 possessions, 529 shots (43%), 243 shots within 1 s of the check ball (27% in), passes 0.19 a possession (on `start`: 498, 523, 244, 0.18).
+
+The passes in one game (seed 11, wrapped round `requestPass` and `passTo` from outside; no game file changed):
+
+| | `start` | Fixed build |
+|---|---|---|
+| Pass requests | 214 | 210 |
+| Off his facing: 0-45° / 45-90° / 90-135° / 135-180° | 64 / 52 / 47 / 51 | 64 / 44 / 59 / 43 |
+| From the square stance (hips to the rim) | 161 | 156 |
+| Ball out of his hands after the request, mean | 0.10 s | 0.30 s |
+| Turn wait, mean / predicted by the 5v5 pass read | 0 / - | 0.210 s / within 0.001 s |
+| Requests that ended in a pass | 205 | 185 |
+
+Moves over a quarter: pokes that knock the dribble loose rise 42% (73 to 104), the same as in the first build (see below). On these seeds, turnovers rise 7% and passes fall 12%. That is less than the builder's 25% and 26% on seeds 1 to 4. The cause is the one in point 4: fewer wide passes are worth their real 0.2 s.
+
+Not checked on the fixed build: seeds 15 to 18; the 2v2 pass read (`passActs` in `src/bot.js`), which still expects no turn, as the report says; `npm run check` and the online checks; how any of it looks.
+
+# The first check, on the first build (300339c)
+
+Verdict then: holds up with a warning. The steal rise was about half the size reported, and its cause only partly shown. The cap ran at the end of the step, so code inside the step read a facing ahead of the cap. The fixed build mends the second warning, and its report now states the first correctly.
+
+## The first check: facing turns at a body's rate
 
 1. **On seeds 11 to 14 the piece moves 5v5 the same way, but by less.** Steals go from 35.5 to 39.3 per 100 trips (+11%; builder: 31.9 to 38.4, +20%). Lost-ball steals go from 90 to 107 (+19%; builder +31%). Passes go from 2.58 to 2.40 a trip (builder: 2.84 to 2.41). On four more seeds (15 to 18), steals go from 37.2 to only 39.0. 2v2 half court does not move in any lasting way.
 2. **With the switch off, the game is `start` to the digit.** `node tools/regression.js --node --set turnRateOn=0` says "Headless sim: same as baseline: behaviour unchanged.", and so does a copy with the default set to 0. That copy gives exactly the same G1 and G2 tables as `start` on seeds 11 to 14.
