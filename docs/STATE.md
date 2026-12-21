@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M163** (check of M161, ten games each of 5v5 and 2v2 off and on, seeds 51 to 60): done; Results in `mediator/TASKS.md`, strips in `mediator/checks/m163/`. Ready for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
