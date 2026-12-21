@@ -1,6 +1,28 @@
-Holds up with a warning (fixed build 9f6c9d9, code 4eb88cc): the fixes do what they say, nothing breaks a rule, and switched off the game is `start` to the digit. The new cost in passes is real. The bot counts the same turn the game makes him take, to the millisecond. But the game makes every pass wait until the passer faces the receiver squarely, and nothing in the report shows a real passer needs that. That rule is a choice, and the report does not call it one.
+Holds up (third build 2e95fa3, code a7425b7). The pass rule is now a stated choice on a slider: a pass goes once the receiver is within `passTurnArms`, 45°, of the facing. It applies to people and bots alike, and the bot's pass read predicts the real wait exactly. Off, the game is `start` to the digit. What remains is the cost the report states plainly. Steals are up about 3 per 100 trips, and that rise is only partly explained. Passes are down about a tenth on my seeds.
 
-# Check of P3 on the fixed build (9f6c9d9)
+# Third check: a pass within 45° of the facing (2e95fa3)
+
+1. **The change is small and clean.** One function, `passTurnFor` (`src/movereal.js`), gives the turn time until the throw is within `passTurnArms` of the facing. `requestPass` uses it, and every pass goes through `requestPass`, so people and bots wait the same. The 5v5 pass read (`passTurnTime`) uses the same function. The new number is a slider (0 to 180°, Realistic movement folder), and it is called "a choice: no measured number" in both `src/tuning.js` and `src/panel.js`. There is no `Math.random`, and no number tuned to reach a count. No other file changed except the report.
+2. **Off, it is `start` to the digit.** `node tools/regression.js --node --set turnRateOn=0` and a copy with the default set to 0 both say "Headless sim: same as baseline: behaviour unchanged." The off copy's G1 and G2 tables on seeds 11 to 14 equal `start`'s exactly.
+3. **It does what it says.** I logged every pass in a 5v5 game (seed 11). The ball now leaves 0.165 s after the request on average, against 0.30 s on the second build and 0.10 s on `start`. The pass read's predicted wait equals the game's wait on every pass.
+4. **Seeds 11 to 14, 5v5:** steals 35.5 to 38.7 per 100 trips. Turnovers 42.1 to 44.8. Passes 2.58 to 2.31 a trip (2.26 on the second build). Touches 3.80 to 3.63. Pokes that knock the dribble loose 73 to 100. Shots 205 to 195 (66% to 64% in). 2v2 half court: passes 0.18 to 0.27 a possession, shots 523 to 523. That 2v2 pass rise is like the one on the first build, which seeds 15 to 18 showed to be seed noise. I did not rerun those seeds here.
+5. **What is left is stated, not hidden.** The steal rise of about +3 to +4 per 100 trips is real but smaller than the seed-to-seed spread, and its cause is only partly shown. Both the 45° and the 400 °/s are choices on sliders, so CJ can turn them while he plays. The 2v2 bots' pass read still expects no turn (the report says so).
+
+Checked 21 Dec 2026 by the P3 checker, on `start` (df647c3) and `p3-turn-rate` (2e95fa3), `npm ci` done. Counted and read code. I watched no game.
+
+| G1 5v5, seeds 11-14 | `start` | P3 off | Second build (9f6c9d9) | Third build (2e95fa3) |
+|---|---|---|---|---|
+| Trips a team | 40.1 | same | 39.9 | 41.0 |
+| Steals per 100 trips | 35.5 | same | 38.9 | 38.7 |
+| Turnovers (per 100 trips) | 135 (42.1) | same | 144 (45.1) | 147 (44.8) |
+| ... lost ball / bad pass, stolen | 90 / 24 | same | 106 / 18 | 101 / 26 |
+| Passes per trip | 2.58 | same | 2.26 | 2.31 |
+| Touches per trip | 3.80 | same | 3.59 | 3.63 |
+| Shots (made) | 205 (66%) | same | 195 (61%) | 195 (64%) |
+| Points per 100 trips | 93.8 | same | 87.1 | 83.2 |
+| Pass request to release, seed 11 (mean) | 0.10 s | - | 0.30 s | 0.165 s |
+
+# Second check on the fixed build (9f6c9d9)
 
 1. **My seeds 11 to 14 give the builder's numbers for this build to the digit.** In 5v5, steals go from 35.5 to 38.9 per 100 trips. Turnovers go from 42.1 to 45.1 per 100 trips (135 to 144). Passes go from 2.58 to 2.26 a trip, and touches from 3.80 to 3.59. Pokes that knock the dribble loose go from 73 to 104. 2v2 half court does not move (passes 0.18 to 0.19 a possession, shots 523 to 529).
 2. **With the switch off, the game is `start` to the digit.** `node tools/regression.js --node --set turnRateOn=0` says "Headless sim: same as baseline: behaviour unchanged." A copy with the default set to 0 gives exactly the same G1 and G2 tables as `start` on seeds 11 to 14.
