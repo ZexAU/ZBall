@@ -1,3 +1,21 @@
+Holds up with a warning (third version, 3f66dea): the person off the ball now gets the same body as a bot off the ball, with the switches off it is `start` to the digit, and it breaks no rule; the warnings that stay are the man with the ball's old body and the 2v2 bot team-mate's.
+
+# Check of P1, third version (`p1-def-body` at 3f66dea), short
+
+1. **The change is small and does what it says.** `src/teammate.js` `offPadStep` (a person playing the 2v2 player off the ball) now moves through the same `ownBodyAccel` with `defStartOf`, `bodyTopOf` and `defBrakeOf` as a bot off the ball. It does so only when `defOwnBody`, `offOwnBody` and Realistic movement are all on and he is on the floor. Nothing else in `src/` changed since c5ff5ee.
+2. **Switch off equals `start`.** `node tools/regression.js --node --set defOwnBody=0 --set offOwnBody=0` says "Headless sim: same as baseline: behaviour unchanged." Seeds 11 to 14 with `defOwnBody` 0 give exactly `start`'s G1 and G2 tables, and with it on exactly c5ff5ee's (steals 17.2 per 100 trips, 91 shots with nobody within 6 ft, as in the second check). No bot plays `offPadStep`, so bot-against-bot counts can't move.
+3. **The staged case holds, and a person matches a bot.** `node tools/off-body-case.js` gives, switch off: 4.42, 6.95 and 7.00 m/s at 0.1, 0.5 and 1.0 s; switch on: 0.67, 2.94 and 4.85 m/s, as the report says. I then ran the same full sprint through `offPadStep` (the person) and through `ownBodyAccel` with the same arguments the bot step (`ownBodyStep`) passes, in the same game: 2.938 m/s each after 0.5 s.
+4. **No rule breaks in the diff.** It adds no `Math.random`, no new number (it reuses P1's sliders) and no new switch. The jump keeps the old air-control step.
+5. **The warnings that stay, both named in the report:**
+   - The man with the ball still starts at 38 m/s², brakes at 6.0 and tops out at 7.0 m/s, against everyone else's 7 / 8.5 / 8.5. That is not BRIEF.md's first push. The builder leaves it to a piece of its own; part of the 5v5 open shots is that gap.
+   - The 2v2 **bot** team-mate (`src/teammate.js`, runs planned with `defAccel` 30) keeps the old body. A person in the same seat now has the real one. So in 2v2 the bot off the ball is now quicker off the mark than a person in his place. Before P1 it was the other way round (the person's stick reached about 44 m/s² in the first 0.1 s). That runs against "anything a bot can do, a person can do". It is behind `offOwnBody`, which is on by default. **Until P2 plans those runs with the new body, `offOwnBody` 0 is the fairer setting for 2v2 played by a person.**
+
+Checked 21 Dec 2026, 04:08 to 04:15 UTC, on 3f66dea with `npm ci`. Counted and read; no game watched.
+
+---
+
+# Check of the second version (c5ff5ee), kept for the record
+
 Holds up with a warning (second version, c5ff5ee): it fixes what the first check found and breaks no rule, but it moves the game more on seeds 11 to 14 than the report says (steals 35.5 to 17.2, points 94 to 133 per 100 trips), and its cause for the open shots is a reading, not shown: an older body for the attackers carries a good share of it.
 
 # Check of P1, second version (`p1-def-body` at c5ff5ee)
