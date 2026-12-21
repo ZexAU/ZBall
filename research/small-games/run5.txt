@@ -1,0 +1,2 @@
+5v5 full seed 2 fouls false score 39 - 38 poss 80 simTime 637 live s 637 wall 81.336 s
+5v5 full seed 1 fouls false score 40 - 51 poss 77 simTime 646 live s 646 wall 85.855 s

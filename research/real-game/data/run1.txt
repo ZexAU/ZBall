@@ -1,0 +1,1 @@
+seed 1 over 40-51 646 s sim 89 s wall {"explore":0,"oppIQ":100,"foulsOn":false,"teamSize":5,"fiveFree":1,"gameMinutes":10,"shotClock":24}
