@@ -121,7 +121,8 @@ const fiveVel = p => p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? 
 // hands (M130): a pass out of a shot: { wait (s to the release), from(p, dir) (where the ball leaves his hands), speed, up (where his feet rise or fall to by then, m) }. Only the chest pass: there is no other with his arms alone.
 function fivePassRead(q, foes, lm, spot = null, from = null, now = null, hands = null, gone = P.passWindup) {   // gone (M146): with now, s since he began it. now (M99): 'chest' or 'lob', the pass leaving his hands this moment: that one only, no wind-up to come. M98: spot: he stands there ({ x, z, vx, vz }) instead of where he is; from: thrown by a man there instead of by the handler
   // the ball leaves his hands a wind-up after he decides: he, the receiver and the defenders have all moved on by then
-  const wu = hands ? hands.wait : now ? 0 : (from ? P.passWindup : passWait()) + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y + (hands ? hands.up : 0), z: b0.z + bv.vz * wu };
+  const m0 = spot || fivePos(q), tw = hands || now || from ? 0 : passTurnTime(m0.x, m0.z);   // P3 (turnRateOn): he has to turn to him first (src/movereal.js)
+  const wu = hands ? hands.wait : now ? 0 : (from ? P.passWindup : Math.max(passWait(), tw)) + 1 / P.hz, b0 = from || playerBody.translation(), bv = from || pl, p = { x: b0.x + bv.vx * wu, y: from ? playerBody.translation().y : b0.y + (hands ? hands.up : 0), z: b0.z + bv.vz * wu };
   const m = spot || fivePos(q), mv = spot || fiveVel(q), at = t => ({ x: m.x + mv.vx * (t + wu), z: m.z + mv.vz * (t + wu) });
   if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
   if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead

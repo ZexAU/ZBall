@@ -44,7 +44,8 @@ const PASS_DRAW = 0.16;   // m the ball comes in from the hold (0.42 m out): aga
 function passTurn(pd, p) {
   if (pd.target === 'mate') { const l = Math.hypot(mate.x - p.x, mate.z - p.z) || 1; pd.dir = { x: (mate.x - p.x) / l, z: (mate.z - p.z) / l }; }
   const u = Math.min(1, pd.t / Math.max(1e-6, pd.wait - P.passWindup)), a = Math.atan2(pd.dir.x, pd.dir.z) - pd.yaw0;
-  pl.yaw = pd.yaw0 + Math.atan2(Math.sin(a), Math.cos(a)) * u * u * (3 - 2 * u);
+  if (turnOn()) pl.turnAim = Math.atan2(pd.dir.x, pd.dir.z);   // P3: he turns at his own rate (src/movereal.js; the cap ran in his step)
+  else pl.yaw = pd.yaw0 + Math.atan2(Math.sin(a), Math.cos(a)) * u * u * (3 - 2 * u);
   const h = plAnchor('hold', p, pl.yaw), k = PASS_DRAW * plScale() * (u < 1 ? Math.sin(Math.PI / 2 * u) : Math.max(0, 1 - (pd.t - pd.wait + P.passWindup) / P.passWindup));
   return { x: h.x - Math.sin(pl.yaw) * k, y: h.y, z: h.z - Math.cos(pl.yaw) * k };
 }

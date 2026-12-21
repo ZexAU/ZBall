@@ -94,12 +94,16 @@ function realLimit(B, vx0, vz0, dt, rq, who) {
 }
 
 // P3 (P.turnRateOn): FACING TURNS AT A BODY'S RATE. Whatever code sets a body's facing in a step (the chase toward where he
-// runs, the square stance's hip turn, a pass or a shot squaring him up, a bot's own choice), the facing he really has moves
-// toward it no faster than turnTop degrees a second, scaled by his own quickness as a plant's contact time is (realPlantFor:
-// a 99 body 15% shorter, a 50 body 15% longer). It runs once a step for every body on the floor, at the end of the physics
-// step (turnStepAll, src/loop.js), so the same rule holds for people and bots. A facing asked for once (a shot's snap to the
-// rim) is kept as the aim (B.turnAim) and reached over the next steps. Finishes (dunk, layup, the gather and the rim grip)
-// are keyframed moves with their own timing and are left alone. Realistic movement only; off, nothing here runs.
+// runs, the square stance's hip turn, a bot's own choice), the facing he really has moves toward it no faster than turnTop
+// degrees a second, scaled by his own quickness as a plant's contact time is (realPlantFor: a 99 body 15% shorter, a 50 body
+// 15% longer). The cap runs right after each body's own step (src/loop.js), so nothing later in the step sees a facing he has
+// not turned to yet, and once more at the end of the step for anything set later (a restart's placing); a body never turns
+// more than one step's worth in a step, however often it is called. A facing asked for once (a pass or shot squaring him up:
+// turnFace) is kept as his aim (B.turnAim) and reached over the next steps; the ball goes no sooner than he faces it (turnWait).
+// The bots' own look-ahead turns at the same rate (turnPlan, src/bot.js; passTurnTime, src/five.js). Finishes (dunk, layup,
+// the gather and the rim grip) are keyframed moves with their own timing and are left alone. Realistic movement only; off,
+// nothing here runs and the game is as it was.
+const TURN = { tick: 0 };   // physics steps so far: which step a body last turned in
 const turnOn = () => P.turnRateOn > 0 && moveReal();
 // °/s the fastest this body turns: turnTop for a 75 body, scaled like a plant's contact time by quickness rq
 const turnTopFor = rq => P.turnTop / Math.max(0.2, 1 - 0.5 * realQ(rq));
@@ -113,31 +117,49 @@ function turnRateOf(p) {
 }
 // Ask body B to face yaw: with the switch on he turns to it over the next steps; off, at once (as before).
 function turnFace(B, yaw) { if (turnOn()) B.turnAim = yaw; else B.yaw = yaw; }
-// One step of the cap for body B (with .yaw), quickness rq.
+// A plan's facing after one step of dt (the bots' look-ahead): from yaw0 toward yaw1, no faster than a body of quickness rq.
+function turnPlan(yaw0, yaw1, rq, dt) {
+  if (!turnOn()) return yaw1;
+  const most = turnTopFor(rq) * Math.PI / 180 * dt, d = Math.atan2(Math.sin(yaw1 - yaw0), Math.cos(yaw1 - yaw0));
+  return yaw0 + Math.max(-most, Math.min(most, d));
+}
+// s the man on the ball needs to face (x, z) from the facing he has: a pass there goes no sooner (requestPass, src/passing.js)
+function passTurnTime(x, z) {
+  if (!turnOn()) return 0;
+  const p = playerBody.translation(), a = Math.atan2(x - p.x, z - p.z) - pl.yaw;
+  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI / turnTopFor(realRateYou());
+}
+// The cap for body B (with .yaw), quickness rq: at most one step's turn in a step, whatever number of calls.
 function turnBody(B, rq, dt) {
   if (!B) return;
-  const at = B.turnAt; B.turnAt = simTime;
-  // first step, or not stepped for a while (a role change hands him a body that was idle, a reset): his facing is taken as it is
-  if (at === undefined || simTime - at > 1.5 * dt || B.turnYaw === undefined) { B.turnYaw = B.yaw; B.turnAim = null; return; }
-  if (B.yaw !== B.turnYaw) B.turnAim = B.yaw;   // set this step: that is where he wants to face now
+  const k = TURN.tick;
+  // first time, or not turned in the last step (a role change hands him a body that was idle, a reset): his facing is taken as it is
+  if (B.turnTick === undefined || B.turnTick < k - 1 || B.turnYaw === undefined) { B.turnTick = k; B.turnYaw = B.yaw; B.turnAim = null; B.turnUsed = 0; return; }
+  if (B.turnTick !== k) { B.turnTick = k; B.turnUsed = 0; }
+  if (B.yaw !== B.turnYaw) B.turnAim = B.yaw;   // set since he last turned: that is where he wants to face now
   if (B.turnAim === null || B.turnAim === undefined) { B.yaw = B.turnYaw; return; }
-  const most = turnTopFor(rq) * Math.PI / 180 * dt, d = Math.atan2(Math.sin(B.turnAim - B.turnYaw), Math.cos(B.turnAim - B.turnYaw));
-  B.yaw = B.turnYaw + Math.max(-most, Math.min(most, d)); B.turnYaw = B.yaw;
+  const most = Math.max(0, turnTopFor(rq) * Math.PI / 180 * dt - B.turnUsed), d = Math.atan2(Math.sin(B.turnAim - B.turnYaw), Math.cos(B.turnAim - B.turnYaw));
+  const m = Math.max(-most, Math.min(most, d));
+  B.yaw = B.turnYaw + m; B.turnYaw = B.yaw; B.turnUsed += Math.abs(m);
   if (Math.abs(d) <= most) B.turnAim = null;
 }
-// Every body on the floor, once a step (src/loop.js, the last thing the step does before the bug log reads it).
-function turnStepAll(dt) {
+// The bodies of one role (role: 'att' you or the man on the ball, 'dfn' his guard, 'off' the man off the ball, 'help', 'spot'
+// the 5v5 men in no role), or every body (no role). src/loop.js calls it after each role's own step and once at the end.
+function turnStepAll(dt, role) {
   if (!turnOn()) { pl.turnAim = null; return; }
   const finishing = pl.finGather || pl.dunkGrip || (ctl.pending && ctl.pending.finish);
-  if (finishing) { pl.turnAt = simTime; pl.turnYaw = pl.yaw; pl.turnAim = null; }   // a finish is a keyframed move with its own turn
+  if (finishing) { pl.turnTick = TURN.tick; pl.turnYaw = pl.yaw; pl.turnAim = null; }   // a finish is a keyframed move with its own turn
   const seen = new Set();
   for (const p of players) {
     if (!playerOn(p)) continue;
-    const B = p === CTX.att ? pl : p === CTX.dfn ? def : p === CTX.off ? mate : p.h;
-    if (!B || seen.has(B) || (B === pl && finishing)) continue;
-    seen.add(B); turnBody(B, turnRateOf(p), dt);
+    const r = p === CTX.att ? 'att' : p === CTX.dfn ? 'dfn' : p === CTX.off ? 'off' : p === CTX.help ? 'help' : 'spot';
+    const B = r === 'att' ? pl : r === 'dfn' ? def : r === 'off' ? mate : p.h;
+    if (!B || seen.has(B)) continue;
+    seen.add(B);
+    if ((role && r !== role) || (B === pl && finishing)) continue;
+    turnBody(B, turnRateOf(p), dt);
   }
-  if (!seen.has(pl) && !finishing) turnBody(pl, realRateYou(), dt);   // free play: you, with or without a seat
-  if (typeof def !== 'undefined' && def.on && !seen.has(def)) turnBody(def, realRateDef(), dt);
-  if (typeof mate !== 'undefined' && P.mateOn && !seen.has(mate)) turnBody(mate, 75, dt);
+  if ((!role || role === 'att') && !seen.has(pl) && !finishing) turnBody(pl, realRateYou(), dt);   // free play: you, with or without a seat
+  if ((!role || role === 'dfn') && typeof def !== 'undefined' && def.on && !seen.has(def)) turnBody(def, realRateDef(), dt);
+  if ((!role || role === 'off') && typeof mate !== 'undefined' && P.mateOn && !seen.has(mate)) turnBody(mate, 75, dt);
 }
