@@ -478,6 +478,7 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 - **Swarms are a one-off for now** (CJ, 15:48): "will see how we go on friday depending on how useful it ends up being". Costs: swarm 1 about 200 million tokens, swarm 2 about 160, swarm 3 about 299; every agent on Opus.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
+- M175 (22 Dec, 00:40): a quarter of a minute, 110,000 tokens. Caught: nothing said a far team-mate is reached (a pass flies `passRange` m); no line with the stick held for a move as Square is pressed. Both added. Not taken: the bounce and lob buttons and free play were not named (they are passes: a lob into space is the same complaint); the 1.5 m hand-off (a beside man is still "your ally"); a dead Square in 1v1 ("never ... into space"; told CJ). Right or wrong: open.
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: right on what it named (a brush is kept, pokes are counted apart), and it missed what sank the task: the wait inside `knockLoose` (it opens no code, so it could not see it).
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
@@ -549,25 +550,25 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M175: Square always passes to your team-mate, never into empty space
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
 Owner: agent
 Result: -
 Area: src/passing.js, src/teammate.js, src/handling.js, README.md (controls)
-CJ: wait | - | Written; its fresh look comes first, then it says start.
+CJ: start | new chat | Square, bounce and lob always go to your team-mate whatever the stick says, near or far; with no team-mate the button does nothing.
 Roadmap: line 3, better UI and UX (controls).
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:37: "square should never lose throw the ball anymore into space. it should always target your ally, in 2v2, square with any input passes to ally (so you dont throw it across the court to nothing)".
 Known: today Square throws where the stick points, or where he faces; only within `passAssist` (70 deg) of the team-mate does it go to him (`passTarget`, src/teammate.js), and never when he is under 1.5 m away. Outside that it flies `passRange` m into space (src/passing.js, `requestPass`, `passTo`).
 Question it answers: does Square always give the ball to my team-mate, whatever the stick says?
 Could never produce: a pass to an open spot (a lead into space for a cutter); a choice between team-mates (5v5 has no person playing yet).
-Passes if: with a team-mate on the floor, Square (chest), bounce and lob passes go to him whatever the stick or your facing says, also when he is right beside you; with no team-mate (1v1, or free play without one) Square throws nothing; bots pass as before.
+Passes if: with a team-mate on the floor, Square (chest), bounce and lob passes go to him whatever the stick or your facing says, also when he is right beside you or across the floor; with no team-mate (1v1, or free play without one) Square throws nothing; bots pass as before.
 Spec: (1) A person's pass (Square, the bounce and lob buttons, a buffered pass done on the catch, a pass out of a shot, M130) always targets the team-mate when one is on the floor (`P.mateOn`), bot or online friend: the stick and facing no longer choose the direction, only the team-mate does. The lead on a moving man stays as today (M146's plan). (2) The 1.5 m limit goes for a person's pass: a pass to a man beside him is a hand-off to him. (3) With no team-mate on the floor, a person's pass button does nothing and logs it once ("No team-mate to pass to"); a throw-in with no team-mate is as today's rules have it. (4) Bots: unchanged. (5) The README's controls say it.
 Not allowed: changing how a bot passes; changing the pass speed, the lead or who can steal it.
 Must not change: anything a headless game does (no person presses Square there).
 Switch: `passAlwaysMate`, 1 by default; with it off the old cone (`passAssist`) works as today. Regression with it off equals the baseline; with it on equals it too (say so: bots only).
 Pass lines, before the push (about 5 minutes of running in all):
 1. `passAlwaysMate` 0 and 1: the regression equals the baseline both times. `npm run check` exit 0.
-2. Staged in 2v2 (a person with the ball, the team-mate at 6 m): Square with the stick pointing at him, at 90 deg, at 180 deg, and with no stick: each pass goes to him (the log's PASS line says "to target"); the same with him 1 m away; and a lob and a bounce pass at 180 deg. 1v1: Square throws nothing, and the log says why.
+2. Staged in 2v2 (a person with the ball, the team-mate at 6 m): Square with the stick pointing at him, at 90 deg, at 180 deg, and with no stick: each pass goes to him (the log's PASS line says "to target"); the same with him 1 m away; a lob and a bounce pass at 180 deg; a chest pass to him 20 m away on a full court reaches him (not `passRange` short); and once while the stick is held for a move as Square is pressed. 1v1: Square throws nothing, and the log says why.
 3. One still or a strip of the 180 deg case: he turns to the team-mate and the ball goes to him.
 Reading rule: lines 1 and 2 exact. Stop condition: if a person's pass and a bot's pass share the path so that a bot's would change, stop and say where.
 Expected in CJ's game: in 2v2, Square with any stick goes to your team-mate; in 1v1 it does nothing.
