@@ -29,13 +29,17 @@ function botBodyCanDunk() {
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
   return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn + finStretch(a);
 }
-// P6 (F1, switch shotNoWait): a press now would start the gather now; would it leave him further out than the far edge of his own take-off
-// window (dunkWindowFor: his reach, his jump, his run)? Then a person would take one more step first. Only while the shot starts on the
+// P6 (F1, switch shotNoWait): a press now starts the gather now. His own take-off window (dunkWindowFor: his reach, his jump, his run) runs
+// from the near edge, where the top of his jump is the dunk, out to the far edge, where he dunks on the way down (and the faster he runs, the
+// further out it reaches). He takes off where his reach makes the dunk at the top of the jump: while a press one step later would still leave
+// him at or past the near edge, he takes that step first. Only while the shot starts on the
 // tilt: the old 100 ms wait carried every press that much closer. Read-only, the same numbers finishFor uses.
 function botDunkEarly() {
   if (!(typeof shotStartsAtOnce === 'function' && shotStartsAtOnce())) return false;
   const a = approach(), w = dunkWindowFor(a);
-  return w.ok && (w.from != null ? w.from : a.rimDist - finishGatherTravel(a)) > w.far;   // w.from: where the gather leaves him (dunkWindowReal)
+  if (!w.ok) return false;
+  const from = w.from != null ? w.from : a.rimDist - finishGatherTravel(a);   // w.from: where the gather leaves him (dunkWindowReal)
+  return from - Math.max(0, a.closing) * finGatherKeep() / P.hz >= w.near;   // a step later he would still take off at or past the near edge: wait
 }
 // M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
 // stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
