@@ -1,0 +1,15 @@
+s71-open-00-home2.jpg {"key":"open","t":4.5,"id":"home2","k":"meet","gap":1.93,"d":9.1,"act":null,"dr":true}
+s71-shot-01-home2.jpg {"key":"shot","t":7.5,"id":"home2","k":"set","gap":1.02,"d":7.4,"act":"shot","at":0.3333333333333333,"dr":false}
+s71-shot-02-away2.jpg {"key":"shot","t":35,"id":"away2","k":"set","gap":3.9,"d":8.5,"act":"shot","at":0.016666666666666666,"dr":false}
+s71-shot-03-home5.jpg {"key":"shot","t":46,"id":"home5","k":"set","gap":1.05,"d":7.6,"act":"shot","at":0.2833333333333333,"dr":false}
+s71-shot-04-home5.jpg {"key":"shot","t":86.2,"id":"home5","k":"stay","gap":1.35,"d":8,"act":"shot","at":0.016666666666666666,"dr":false}
+s71-shot-05-away2.jpg {"key":"shot","t":98.9,"id":"away2","k":"set","gap":1.82,"d":8.2,"act":"shot","at":0.31666666666666665,"dr":false}
+s71-shot-06-home5.jpg {"key":"shot","t":104.8,"id":"home5","k":"set","gap":1.35,"d":8.1,"act":"shot","at":1.0166666666666666,"dr":true}
+s71-shot-07-away5.jpg {"key":"shot","t":118,"id":"away5","k":"set","gap":1.08,"d":7.7,"act":"shot","at":0.23333333333333334,"dr":false}
+s71-shot-08-away1.jpg {"key":"shot","t":159.4,"id":"away1","k":"meet","gap":1.66,"d":8.7,"act":"shot","at":0.55,"dr":true}
+s71-shot-09-home1.jpg {"key":"shot","t":259.5,"id":"home1","k":"meet","gap":1.39,"d":7.5,"act":"shot","at":0.016666666666666666,"dr":false}
+s71-shot-10-home1.jpg {"key":"shot","t":287.1,"id":"home1","k":"set","gap":3.1,"d":7.4,"act":"shot","at":0.3333333333333333,"dr":false}
+s71-open-11-home4.jpg {"key":"open","t":356.2,"id":"home4","k":"run","gap":2.95,"d":9.3,"act":"gone","at":0.55,"dr":true}
+s72-open-00-away3.jpg {"key":"open","t":3.7,"id":"away3","k":"run","gap":4.16,"d":9.4,"act":null,"dr":true}
+s72-open-01-home1.jpg {"key":"open","t":49.3,"id":"home1","k":"run","gap":1.88,"d":8.4,"act":null,"dr":true}
+s72-open-02-away1.jpg {"key":"open","t":180.3,"id":"away1","k":"meet","gap":1.8,"d":8.2,"act":"gone","at":0.45,"dr":true}
