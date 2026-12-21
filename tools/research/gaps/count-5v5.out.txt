@@ -1,0 +1,39 @@
+5 games, 5v5, 49.5 game minutes
+possession start | n | pts/poss | with FGA | first FGA <8 s | pts/poss of those | mean s to first FGA
+the made basket                           167 1.04   74   19 1.89 11.8
+a steal                                   127 1.05   70   49 1.61 5.9
+a defensive rebound                        53 0.62   22    9 0.67 10.2
+out of bounds                              24 0.92   17    8 1.25 8.5
+the opening possession                      5 1.40    3    3 2.33 6.0
+# seconds (throw-in)                        2 1.50    1    1 3.00 3.6
+throw-in                                    2 0.00    1    1 0.00 2.7
+defender/attacker choices (logged choice changes):
+  off   move      6474  49.8%
+  def   move      3407  21.0%
+  def   lane      3193  19.7%
+  def   sag       3118  19.2%
+  ball  attack    2908  54.3%
+  off   stay      2334  17.9%
+  def   back      2309  14.2%
+  def   guard     1773  10.9%
+  off   rest      1395  10.7%
+  ball  drive     1235  23.0%
+  off   come      1082   8.3%
+  ball  pass       850  15.9%
+  def   help       686   4.2%
+  def   switch     672   4.1%
+  off   back       613   4.7%
+  off   call       583   4.5%
+  def   rim        536   3.3%
+  off   cut        419   3.2%
+  def   leak       368   2.3%
+  ball  throwin    244   4.6%
+  def   glass      119   0.7%
+  ball  shoot      112   2.1%
+  off   crash      112   0.9%
+  def   box         30   0.2%
+dribble moves started: {'crossover': 141, 'behind the back': 182, 'between the legs': 52, 'body-turn hand change': 5}
+rules: {'throw-in pass': 244, 'rebound secured in the hands': 145, 'steal': 127, 'violation: 5 seconds (throw-in)': 2, 'violation: throw-in': 2}
+misc: {'bot sprints (transition)': 60, 'bot sprints (loose ball)': 680, 'PASS lines naming a lob': 2, 'FGA within 3.5 s of own miss landing (putback-like)': 23, '  of those made': 11}
+blocks (height m, ms after release, moving down after): 8 over 3.05 m: 4 later than 300 ms: 0
+   [(2.38, 8, False), (2.57, 42, False), (2.92, 8, False), (3.03, 8, True), (3.16, 17, False), (3.2, 58, False), (3.28, 8, True), (3.32, 258, True)]

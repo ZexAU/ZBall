@@ -1,0 +1,1270 @@
+[
+ {
+  "name": "Pass (Square), ball held, standing",
+  "kind": "held",
+  "extra": 0,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "facing 135°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), ball held, standing",
+  "kind": "held",
+  "extra": 13,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "facing 135°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), ball held, standing",
+  "kind": "held",
+  "extra": 29,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "facing 135°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 2,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 30,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 2,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 35,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 2,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 40,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 2,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 45,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 50,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Pass (Square), dribbling, standing",
+  "kind": "dribble",
+  "extra": 55,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 90°",
+  "events": {
+   "pending chest": 1,
+   "ball >10 cm off baseline": 3,
+   "ball gone from hand (state free)": 10
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), ball held",
+  "kind": "held",
+  "extra": 0,
+  "state0": "held/jog",
+  "first": 14,
+  "firstWhat": "facing 102°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), ball held",
+  "kind": "held",
+  "extra": 13,
+  "state0": "held/jog",
+  "first": 14,
+  "firstWhat": "facing 102°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), ball held",
+  "kind": "held",
+  "extra": 29,
+  "state0": "held/jog",
+  "first": 14,
+  "firstWhat": "facing 102°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "ball >10 cm off baseline": 16,
+   "body >5 cm off baseline": 16,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "ball >10 cm off baseline": 16,
+   "body >5 cm off baseline": 16,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "ball >10 cm off baseline": 16,
+   "body >5 cm off baseline": 16,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "ball >10 cm off baseline": 16,
+   "body >5 cm off baseline": 16,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 30,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 35,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 19,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 40,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 19,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 45,
+  "state0": "dribble/jog",
+  "first": 14,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 14,
+   "airborne": 14,
+   "meter shown": 15,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 18,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 50,
+  "state0": "dribble/jog",
+  "first": 13,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 13,
+   "airborne": 13,
+   "meter shown": 14,
+   "body >5 cm off baseline": 15,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Shot (right stick up, held 0.5 s), dribbling",
+  "kind": "dribble",
+  "extra": 55,
+  "state0": "dribble/jog",
+  "first": 13,
+  "firstWhat": "facing 131°",
+  "events": {
+   "pending shot": 13,
+   "airborne": 13,
+   "meter shown": 14,
+   "body >5 cm off baseline": 15,
+   "ball >10 cm off baseline": 17,
+   "ball gone from hand (state free)": 61
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "move legs:wait": 14,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 28,
+   "move legs:carry": 51,
+   "move legs:cross": 60,
+   "move cross:wait": 122,
+   "move cross:carry": 175
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "move legs:wait": 14,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 27,
+   "move legs:carry": 46,
+   "move legs:cross": 55
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "move legs:wait": 14,
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 27,
+   "move legs:carry": 41,
+   "move legs:cross": 50,
+   "ball gone from hand (state free)": 154
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "move legs:wait": 14,
+   "body >5 cm off baseline": 17,
+   "move legs:carry": 36,
+   "ball >10 cm off baseline": 38,
+   "move legs:cross": 45,
+   "ball gone from hand (state free)": 135
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "move legs:wait": 14,
+   "body >5 cm off baseline": 17,
+   "move legs:carry": 31,
+   "ball >10 cm off baseline": 33,
+   "move legs:cross": 40
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 20,
+   "ball >10 cm off baseline": 28,
+   "ball hand changed": 35
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 30,
+  "state0": "dribble/square",
+  "first": 8,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "ball >10 cm off baseline": 23,
+   "body >5 cm off baseline": 28,
+   "ball hand changed": 30,
+   "move cross:wait": 151,
+   "move cross:carry": 153,
+   "move cross:cross": 162
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 35,
+  "state0": "dribble/square",
+  "first": 14,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "ball >10 cm off baseline": 18,
+   "ball hand changed": 25,
+   "body >5 cm off baseline": 33,
+   "move cross:wait": 161
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 40,
+  "state0": "dribble/square",
+  "first": 12,
+  "firstWhat": "ball 5.5 cm, body 0.6 cm",
+  "events": {
+   "ball >10 cm off baseline": 14,
+   "ball hand changed": 20,
+   "body >5 cm off baseline": 30,
+   "move cross:wait": 161
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 45,
+  "state0": "dribble/square",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "ball >10 cm off baseline": 9,
+   "ball hand changed": 15,
+   "body >5 cm off baseline": 26,
+   "move cross:wait": 154
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 50,
+  "state0": "dribble/square",
+  "first": 2,
+  "firstWhat": "ball 5.3 cm",
+  "events": {
+   "ball >10 cm off baseline": 4,
+   "ball hand changed": 10,
+   "body >5 cm off baseline": 27
+  }
+ },
+ {
+  "name": "Crossover: guarded, moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 55,
+  "state0": "dribble/square",
+  "first": 13,
+  "firstWhat": "body 0.7 cm",
+  "events": {
+   "body >5 cm off baseline": 24,
+   "ball >10 cm off baseline": 37,
+   "ball hand changed": 84,
+   "ball gone from hand (state free)": 103,
+   "ball gone from hand (state held)": 108
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move cross:carry": 55,
+   "ball hand changed": 64,
+   "move cross:cross": 64
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move cross:carry": 50,
+   "ball hand changed": 59,
+   "move cross:cross": 59
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move cross:carry": 45,
+   "ball hand changed": 54,
+   "move cross:cross": 54
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move cross:carry": 40,
+   "ball hand changed": 49,
+   "move cross:cross": 49
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move cross:carry": 36,
+   "ball hand changed": 45,
+   "move cross:cross": 45
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 23,
+   "move cross:carry": 31,
+   "ball hand changed": 40,
+   "move cross:cross": 40
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 30,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 23,
+   "move cross:carry": 26,
+   "ball hand changed": 35,
+   "move cross:cross": 35
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 35,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "move cross:carry": 21,
+   "ball >10 cm off baseline": 22,
+   "ball hand changed": 30,
+   "move cross:cross": 30
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 40,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "move cross:carry": 16,
+   "ball >10 cm off baseline": 17,
+   "ball hand changed": 25,
+   "move cross:cross": 25
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 45,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:carry": 13,
+   "ball >10 cm off baseline": 14,
+   "ball hand changed": 21,
+   "move cross:cross": 21
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 50,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "ball >10 cm off baseline": 13,
+   "body >5 cm off baseline": 13,
+   "move cross:carry": 13,
+   "ball hand changed": 21,
+   "move cross:cross": 21
+  }
+ },
+ {
+  "name": "Crossover, unguarded: moving right, stick turned 90 deg to up (away from the ball hand)",
+  "kind": "move",
+  "extra": 55,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 20,
+   "move cross:carry": 67,
+   "ball hand changed": 76,
+   "move cross:cross": 76
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 22,
+   "move cross:carry": 51,
+   "ball hand changed": 180,
+   "move cross:cross": 180
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 22,
+   "move cross:carry": 46,
+   "ball hand changed": 175,
+   "move cross:cross": 175
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 22,
+   "move cross:carry": 41,
+   "ball hand changed": 170,
+   "move cross:cross": 170
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 22,
+   "move cross:carry": 36,
+   "ball hand changed": 165,
+   "move cross:cross": 165
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move cross:wait": 13,
+   "ball >10 cm off baseline": 25,
+   "move cross:carry": 31,
+   "ball hand changed": 160,
+   "move cross:cross": 160
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 1,
+  "firstWhat": "facing 3°",
+  "events": {
+   "body >5 cm off baseline": 13,
+   "move legs:wait": 13,
+   "ball >10 cm off baseline": 24,
+   "move legs:carry": 26,
+   "move legs:cross": 35,
+   "move cross:wait": 97,
+   "move cross:carry": 146,
+   "ball hand changed": 155,
+   "move cross:cross": 155
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 30,
+  "state0": "dribble/square",
+  "first": 7,
+  "firstWhat": "body 0.5 cm",
+  "events": {
+   "move legs:wait": 13,
+   "body >5 cm off baseline": 15,
+   "move legs:carry": 21,
+   "ball >10 cm off baseline": 22,
+   "move legs:cross": 30,
+   "move cross:wait": 92,
+   "move cross:carry": 141,
+   "ball hand changed": 150,
+   "move cross:cross": 150
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 35,
+  "state0": "dribble/square",
+  "first": 8,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "move legs:wait": 13,
+   "body >5 cm off baseline": 15,
+   "move legs:carry": 16,
+   "ball >10 cm off baseline": 18,
+   "move legs:cross": 25,
+   "move cross:wait": 87,
+   "move cross:carry": 136,
+   "ball hand changed": 145,
+   "move cross:cross": 145
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 40,
+  "state0": "dribble/square",
+  "first": 8,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "move legs:carry": 12,
+   "ball >10 cm off baseline": 13,
+   "body >5 cm off baseline": 15,
+   "move legs:cross": 20,
+   "move cross:wait": 91,
+   "move cross:carry": 130,
+   "ball hand changed": 139,
+   "move cross:cross": 139
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 45,
+  "state0": "dribble/square",
+  "first": 7,
+  "firstWhat": "ball 5.5 cm, body 0.6 cm",
+  "events": {
+   "move legs:carry": 7,
+   "ball >10 cm off baseline": 8,
+   "body >5 cm off baseline": 15,
+   "move legs:cross": 15,
+   "move cross:wait": 96,
+   "move cross:carry": 125,
+   "ball hand changed": 134,
+   "move cross:cross": 134
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 50,
+  "state0": "dribble/square",
+  "first": 2,
+  "firstWhat": "ball 5.2 cm",
+  "events": {
+   "move legs:carry": 2,
+   "ball >10 cm off baseline": 4,
+   "move legs:cross": 10,
+   "body >5 cm off baseline": 16,
+   "move cross:wait": 98,
+   "move cross:carry": 118,
+   "ball hand changed": 127,
+   "move cross:cross": 127
+  }
+ },
+ {
+  "name": "Crossover, guarded: moving right, stick turned 90 deg to up",
+  "kind": "move",
+  "extra": 55,
+  "state0": "dribble/square",
+  "first": 9,
+  "firstWhat": "body 0.7 cm",
+  "events": {
+   "body >5 cm off baseline": 15,
+   "ball >10 cm off baseline": 27,
+   "move cross:wait": 98,
+   "move cross:carry": 113,
+   "ball hand changed": 122,
+   "move cross:cross": 122
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 0,
+  "state0": "dribble/jog",
+  "first": 5,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 15,
+   "ball >10 cm off baseline": 31
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 5,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 32
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 10,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 32
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 15,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 31
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 20,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 31
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 25,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 30
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 30,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 28
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 35,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 16,
+   "ball >10 cm off baseline": 25
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 40,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 24
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 45,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 23
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 50,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 25
+  }
+ },
+ {
+  "name": "Hand change, unguarded: moving right, stick flipped hard left",
+  "kind": "move",
+  "extra": 55,
+  "state0": "dribble/jog",
+  "first": 6,
+  "firstWhat": "ball 0.6 cm, body 0.6 cm",
+  "events": {
+   "body >5 cm off baseline": 17,
+   "ball >10 cm off baseline": 27
+  }
+ },
+ {
+  "name": "First move from a held ball: stick right",
+  "kind": "held",
+  "extra": 0,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.3 cm, facing 17°",
+  "events": {
+   "ball gone from hand (state dribble)": 1,
+   "ball >10 cm off baseline": 4,
+   "body >5 cm off baseline": 6
+  }
+ },
+ {
+  "name": "First move from a held ball: stick right",
+  "kind": "held",
+  "extra": 13,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.3 cm, facing 17°",
+  "events": {
+   "ball gone from hand (state dribble)": 1,
+   "ball >10 cm off baseline": 4,
+   "body >5 cm off baseline": 6
+  }
+ },
+ {
+  "name": "First move from a held ball: stick right",
+  "kind": "held",
+  "extra": 29,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.3 cm, facing 17°",
+  "events": {
+   "ball gone from hand (state dribble)": 1,
+   "ball >10 cm off baseline": 4,
+   "body >5 cm off baseline": 6
+  }
+ },
+ {
+  "name": "Jump (Cross), ball held",
+  "kind": "held",
+  "extra": 0,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.8 cm, body 3.8 cm",
+  "events": {
+   "airborne": 1,
+   "body >5 cm off baseline": 2,
+   "ball >10 cm off baseline": 3
+  }
+ },
+ {
+  "name": "Jump (Cross), ball held",
+  "kind": "held",
+  "extra": 13,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.8 cm, body 3.8 cm",
+  "events": {
+   "airborne": 1,
+   "body >5 cm off baseline": 2,
+   "ball >10 cm off baseline": 3
+  }
+ },
+ {
+  "name": "Jump (Cross), ball held",
+  "kind": "held",
+  "extra": 29,
+  "state0": "held/jog",
+  "first": 1,
+  "firstWhat": "ball 3.8 cm, body 3.8 cm",
+  "events": {
+   "airborne": 1,
+   "body >5 cm off baseline": 2,
+   "ball >10 cm off baseline": 3
+  }
+ },
+ {
+  "name": "Poke (right stick right, off the ball, teammate holding)",
+  "kind": "mate",
+  "extra": 0,
+  "state0": "mate/jog",
+  "first": 1,
+  "firstWhat": "hand reaching (poke w 0.08)",
+  "events": {
+   "poke hand on its way": 1,
+   "poke landed (judged)": 12
+  }
+ },
+ {
+  "name": "Poke (right stick right, off the ball, teammate holding)",
+  "kind": "mate",
+  "extra": 13,
+  "state0": "mate/jog",
+  "first": 1,
+  "firstWhat": "hand reaching (poke w 0.08)",
+  "events": {
+   "poke hand on its way": 1,
+   "poke landed (judged)": 12
+  }
+ },
+ {
+  "name": "Poke (right stick right, off the ball, teammate holding)",
+  "kind": "mate",
+  "extra": 29,
+  "state0": "mate/jog",
+  "first": 1,
+  "firstWhat": "hand reaching (poke w 0.08)",
+  "events": {
+   "poke hand on its way": 1,
+   "poke landed (judged)": 12
+  }
+ }
+]

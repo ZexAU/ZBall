@@ -1,0 +1,1 @@
+fouls seed 1 NOT OVER 31-27 2400 s sim 193 s wall events 1195 touches 200

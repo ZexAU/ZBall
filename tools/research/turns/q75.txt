@@ -1,0 +1,16 @@
+quickness 75 accel 38 turnRate 16 sprintTurn 0.5
+{"name":"stand full-stick 45","v0":0,"face10":0.1,"face2":0.2,"move10":0.017,"half":0.067,"to3":0.083,"peakYawRate":674,"brake":0,"plant":0,"drift":1.14}
+{"name":"stand full-stick 90","v0":0,"face10":0.142,"face2":0.242,"move10":0.017,"half":0.067,"to3":0.083,"peakYawRate":1348,"brake":0,"plant":0,"drift":1.14}
+{"name":"stand full-stick 135","v0":0,"face10":0.167,"face2":0.267,"move10":0.017,"half":0.067,"to3":0.083,"peakYawRate":2022,"brake":0,"plant":0.8,"drift":1.13}
+{"name":"stand full-stick 180","v0":0,"face10":0.183,"face2":0.283,"move10":0.017,"half":0.067,"to3":0.083,"peakYawRate":2696,"brake":0,"plant":0,"drift":1.13}
+{"name":"stand light-stick(0.15) 90","v0":0,"face10":0.142,"face2":0.242,"move10":0.025,"half":0.017,"to3":null,"peakYawRate":1348,"brake":0,"plant":0,"drift":0.2}
+{"name":"stand light-stick(0.15) 180","v0":0,"face10":0.183,"face2":0.283,"move10":0.067,"half":0.017,"to3":null,"peakYawRate":2696,"brake":0,"plant":0,"drift":0.19}
+{"name":"jog 45","v0":4.5,"face10":0.225,"face2":0.325,"move10":0.158,"half":0.008,"to3":0.008,"peakYawRate":274,"brake":0,"plant":0.208,"drift":1.19}
+{"name":"jog 90","v0":4.5,"face10":0.325,"face2":0.425,"move10":0.233,"half":0.292,"to3":0.308,"peakYawRate":516,"brake":0,"plant":0.275,"drift":0.74}
+{"name":"jog 135","v0":4.5,"face10":0.683,"face2":0.783,"move10":0.567,"half":0.667,"to3":0.683,"peakYawRate":870,"brake":0.25,"plant":0.367,"drift":1.11}
+{"name":"jog 180","v0":4.5,"face10":0.858,"face2":0.958,"move10":0.717,"half":0.767,"to3":0.783,"peakYawRate":2696,"brake":0.25,"plant":0.45,"drift":1.12}
+{"name":"sprint 45","v0":7,"face10":0.308,"face2":0.508,"move10":0.158,"half":0.008,"to3":0.008,"peakYawRate":338,"brake":0,"plant":0.658,"drift":1.78}
+{"name":"sprint 90","v0":7,"face10":0.783,"face2":0.992,"move10":0.567,"half":0.65,"to3":0.633,"peakYawRate":383,"brake":0.333,"plant":0.275,"drift":1.88}
+{"name":"sprint 135","v0":7,"face10":1.25,"face2":1.45,"move10":0.983,"half":1.117,"to3":1.1,"peakYawRate":606,"brake":0.667,"plant":0.367,"drift":1.88}
+{"name":"sprint 180","v0":7,"face10":1.458,"face2":1.658,"move10":1.133,"half":1.217,"to3":1.2,"peakYawRate":1393,"brake":0.667,"plant":0.45,"drift":1.88}
+{"name":"sprint start 10 m","t_jog44":0.117,"t5":0.833,"t10":1.55}

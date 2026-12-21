@@ -1,0 +1,106 @@
+{
+ "P": {
+  "botDecide": 0.2,
+  "iqReadLag": 0.3,
+  "iqDecideLag": 0.25,
+  "iqDefLag": 0.2,
+  "defReaction": 0.2
+ },
+ "rows": [
+  {
+   "level": "Rookie",
+   "iq": 25,
+   "seeOff": 0.405,
+   "seeDef": 0.33,
+   "decideMean": 0.388,
+   "decideRange": [
+    0.328,
+    0.448
+   ],
+   "seePlusDecideOff": 0.792,
+   "contestSeen": 0.55,
+   "clockX": 1.6,
+   "noiseSd": 0.262,
+   "d1_seeOff": 0.405,
+   "d1_seeDef": 0.33,
+   "d1_decide": 0.388,
+   "matchD1": true
+  },
+  {
+   "level": "Pro",
+   "iq": 50,
+   "seeOff": 0.33,
+   "seeDef": 0.28,
+   "decideMean": 0.325,
+   "decideRange": [
+    0.265,
+    0.385
+   ],
+   "seePlusDecideOff": 0.655,
+   "contestSeen": 0.7,
+   "clockX": 1.333,
+   "noiseSd": 0.175,
+   "d1_seeOff": 0.33,
+   "d1_seeDef": 0.28,
+   "d1_decide": 0.325,
+   "matchD1": true
+  },
+  {
+   "level": "All-Star",
+   "iq": 70,
+   "seeOff": 0.27,
+   "seeDef": 0.24,
+   "decideMean": 0.275,
+   "decideRange": [
+    0.215,
+    0.335
+   ],
+   "seePlusDecideOff": 0.545,
+   "contestSeen": 0.82,
+   "clockX": 1.176,
+   "noiseSd": 0.105,
+   "d1_seeOff": 0.27,
+   "d1_seeDef": 0.24,
+   "d1_decide": 0.275,
+   "matchD1": true
+  },
+  {
+   "level": "Superstar",
+   "iq": 85,
+   "seeOff": 0.225,
+   "seeDef": 0.21,
+   "decideMean": 0.238,
+   "decideRange": [
+    0.177,
+    0.297
+   ],
+   "seePlusDecideOff": 0.463,
+   "contestSeen": 0.91,
+   "clockX": 1.081,
+   "noiseSd": 0.053,
+   "d1_seeOff": 0.225,
+   "d1_seeDef": 0.21,
+   "d1_decide": 0.238,
+   "matchD1": true
+  },
+  {
+   "level": "Hall of Fame",
+   "iq": 100,
+   "seeOff": 0.18,
+   "seeDef": 0.18,
+   "decideMean": 0.2,
+   "decideRange": [
+    0.14,
+    0.26
+   ],
+   "seePlusDecideOff": 0.38,
+   "contestSeen": 1,
+   "clockX": 1,
+   "noiseSd": 0,
+   "d1_seeOff": 0.18,
+   "d1_seeDef": 0.18,
+   "d1_decide": 0.2,
+   "matchD1": true
+  }
+ ]
+}

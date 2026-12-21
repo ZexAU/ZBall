@@ -1,0 +1,48 @@
+[
+ {
+  "saveRng": false,
+  "stepMs": {
+   "median": 0.36,
+   "mean": 0.815
+  },
+  "captureMs": 13.4,
+  "captureKB": 355,
+  "restoreMs": 22.4,
+  "replayNStepsMs": 17.1,
+  "N": 36,
+  "same": 27,
+  "different": 3,
+  "maxDeviationMetres": 0.7706,
+  "ctlStateIfDifferent": [
+   {
+    "a": "free",
+    "b": "free"
+   },
+   {
+    "a": "free",
+    "b": "free"
+   }
+  ]
+ },
+ {
+  "saveRng": true,
+  "stepMs": {
+   "median": 0.329,
+   "mean": 0.467
+  },
+  "captureMs": 10,
+  "captureKB": 363,
+  "restoreMs": 17.5,
+  "replayNStepsMs": 17.2,
+  "N": 36,
+  "same": 29,
+  "different": 1,
+  "maxDeviationMetres": 0.1078,
+  "ctlStateIfDifferent": [
+   {
+    "a": "held",
+    "b": "held"
+   }
+  ]
+ }
+]

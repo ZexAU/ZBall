@@ -1,0 +1,54 @@
+{
+ "host": {
+  "secs": 20,
+  "guests": 1,
+  "ctl": "home1:pad away1:remote home2:bot away2:bot",
+  "byKind": {
+   "snap": {
+    "perSec": 22,
+    "meanBytes": 3794,
+    "maxBytes": 17051,
+    "kbitPerSec": 667
+   },
+   "ping": {
+    "perSec": 1,
+    "meanBytes": 34,
+    "maxBytes": 35,
+    "kbitPerSec": 0
+   },
+   "lobby": {
+    "perSec": 0.3,
+    "meanBytes": 366,
+    "maxBytes": 366,
+    "kbitPerSec": 1
+   },
+   "pong": {
+    "perSec": 0.8,
+    "meanBytes": 33,
+    "maxBytes": 35,
+    "kbitPerSec": 0
+   }
+  },
+  "uploadKbitPerSecTotal": 669,
+  "perGuestKbit": [
+   669
+  ],
+  "inputsReceivedPerSec": 4.7,
+  "inputMeanBytes": 104,
+  "downloadKbitPerSec": 4,
+  "hostTickMs": {
+   "median": 0.2,
+   "p95": 0.3
+  },
+  "snapsSent": 440
+ },
+ "guests": [
+  {
+   "me": "away1",
+   "snapsDrawnPerSec": null,
+   "n": 440,
+   "gapMedianMs": 49.6,
+   "gapP95Ms": 51.3
+  }
+ ]
+}

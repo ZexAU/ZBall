@@ -1,0 +1,7 @@
+react 0.2 seed 1 {"passes":152,"own":143,"lost":5,"dead":4,"kept":4,"poss":77,"pts":91,"tov":27,"meetReact":0.2}
+react 0.2 seed 2 {"passes":156,"own":150,"lost":3,"dead":3,"kept":8,"poss":80,"pts":77,"tov":34,"meetReact":0.2}
+react 0.2 seed 3 {"passes":170,"own":160,"lost":6,"dead":4,"kept":9,"poss":67,"pts":68,"tov":26,"meetReact":0.2}
+react 0.2 seed 4 {"passes":163,"own":153,"lost":3,"dead":7,"kept":7,"poss":71,"pts":75,"tov":25,"meetReact":0.2}
+react 0.2 seed 5 {"passes":153,"own":141,"lost":5,"dead":7,"kept":13,"poss":85,"pts":60,"tov":39,"meetReact":0.2}
+react 0.2 seed 6 {"passes":152,"own":142,"lost":5,"dead":5,"kept":10,"poss":86,"pts":79,"tov":38,"meetReact":0.2}
+TOTAL react 0.2 {"passes":946,"own":889,"lost":27,"dead":30,"kept":51,"poss":466,"pts":450,"tov":189} lost 2.9% of passes pts/poss 0.966 tov/poss 0.406

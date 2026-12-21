@@ -1,0 +1,25 @@
+roles host linked, guest linked
+
+[1v1 team, idle] 132 snapshots in 5.9 s = 22.2 /s; bytes median 2654, p10 2650, p90 2657, max 2727, mean 2658
+  -> 59.0 kB/s per guest (JSON text, before SCTP/DTLS/UDP/IP headers); dom 0% of bytes, settings P 0%
+  mean bytes per state object in o: pl 252, ctl 209, stance 115, mate 249, def 442, pdef 129, ballState 91, score 30, stickShot 49, roles 13
+  mean bytes per top-level key: o 1670, lg 689, d 58, b 34, c 28, p 25, ft 24, t 17, k 6, h 6, m 6, dom 4, sc 4, n 3, ps 1, ra 1
+  largest snapshot keys: k,ps,ra,n,t,h,m,b,p,d,o,c,ft,sc,dom,lg
+  guest input messages: 200 recent, bytes median 104
+
+[host own player, stick down -> first drawn movement > 5 mm] n=8: median 27 ms, min 18, max 29; frame median 16.8 ms
+  each: 18 22 28 25 29 27 27 19
+
+[guest own player, stick down -> first drawn movement > 5 mm] n=8: median 62 ms, min 53, max 80; frame median 16.7 ms; the host's own copy moved after median 29 ms
+  each: 66/32 53/19 62/29 56/21 58/25 60/26 80/30 65/30
+
+2v2 on: true
+
+[2v2 team, game running] 132 snapshots in 6.0 s = 22.2 /s; bytes median 3501, p10 3412, p90 3517, max 3689, mean 3488
+  -> 77.4 kB/s per guest (JSON text, before SCTP/DTLS/UDP/IP headers); dom 0% of bytes, settings P 0%
+  mean bytes per state object in o: pl 305, ctl 209, stance 149, mate 427, def 458, pdef 129, ballState 91, score 30, stickShot 49, roles 13
+  mean bytes per top-level key: o 1951, lg 786, hl 398, p 59, d 58, b 34, c 33, ft 31, t 17, k 6, h 6, m 6, dom 4, n 4, sc 4, ps 1, ra 1, fx 1
+  largest snapshot keys: k,ps,ra,n,t,h,m,b,p,d,o,c,hl,ft,sc,dom,lg,fx
+  guest input messages: 200 recent, bytes median 104
+
+page errors: {"host":["Failed to load resource: net::ERR_FAILED"],"guest":["Failed to load resource: net::ERR_FAILED"]}

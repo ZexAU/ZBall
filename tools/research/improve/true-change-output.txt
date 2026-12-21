@@ -1,0 +1,8 @@
+FT% ages 19-23 (>= 150 attempts both seasons): n 567, mean change 0.6 pts, observed sd 5.0, luck sd 3.7, true-change sd 3.5 pts; up 5+ pts: 14%
+FT% ages 24-28 (>= 150 attempts both seasons): n 884, mean change 0.0 pts, observed sd 4.8, luck sd 3.5, true-change sd 3.3 pts; up 5+ pts: 13%
+FT% ages 29-40 (>= 150 attempts both seasons): n 429, mean change -0.0 pts, observed sd 4.9, luck sd 3.5, true-change sd 3.5 pts; up 5+ pts: 9%
+FT% ages 19-40 (>= 150 attempts both seasons): n 1880, mean change 0.2 pts, observed sd 4.9, luck sd 3.5, true-change sd 3.4 pts; up 5+ pts: 12%
+3P% ages 19-23 (>= 200 attempts both seasons): n 405, mean change -0.1 pts, observed sd 4.0, luck sd 3.8, true-change sd 1.1 pts; up 5+ pts: 11%
+3P% ages 24-28 (>= 200 attempts both seasons): n 800, mean change -0.2 pts, observed sd 3.7, luck sd 3.8, true-change sd 0.0 pts; up 5+ pts: 9%
+3P% ages 29-40 (>= 200 attempts both seasons): n 529, mean change -0.3 pts, observed sd 3.8, luck sd 3.8, true-change sd 0.0 pts; up 5+ pts: 9%
+3P% ages 19-40 (>= 200 attempts both seasons): n 1734, mean change -0.2 pts, observed sd 3.8, luck sd 3.8, true-change sd 0.0 pts; up 5+ pts: 9%

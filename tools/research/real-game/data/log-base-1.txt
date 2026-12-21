@@ -1,0 +1,1 @@
+base seed 1 over 40-51 646 s sim 99 s wall events 1994 touches 309

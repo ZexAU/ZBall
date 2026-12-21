@@ -1,0 +1,60 @@
+{
+ "size": 1,
+ "seed": 1,
+ "simMinutes": 2,
+ "snapshots": 3600,
+ "snapBytes": {
+  "mean": 3731,
+  "median": 3789,
+  "p95": 4379,
+  "max": 16141,
+  "min": 32
+ },
+ "withSettings": {
+  "count": 24,
+  "mean": 15541
+ },
+ "kbitPerSecPerGuest_at30Hz": 895,
+ "shareByPart": {
+  "o": 3122,
+  "o.def": 1255,
+  "o.pl": 591,
+  "o.ctl": 506,
+  "o.mate": 195,
+  "o.stance": 159,
+  "b": 133,
+  "o.pdef": 125,
+  "o.ballState": 113,
+  "sc": 112,
+  "P": 70,
+  "d": 55,
+  "p": 53,
+  "o.stickShot": 48,
+  "ft": 32,
+  "o.score": 30,
+  "c": 27,
+  "t": 17
+ },
+ "stepMs": {
+  "mean": 0.195,
+  "p95": 0.425,
+  "p99": 1.347,
+  "max": 37.69
+ },
+ "inputBytes": 197,
+ "inputKbitAt60": 94.6,
+ "rollback": {
+  "captureMs": {
+   "median": 7.9,
+   "max": 12.3
+  },
+  "captureKB": 258,
+  "restoreMs": {
+   "median": 12.1,
+   "max": 25.2
+  },
+  "replay24stepsSame": 7,
+  "replay24stepsDifferent": 3,
+  "maxDeviationMetres": 0.0137
+ }
+}

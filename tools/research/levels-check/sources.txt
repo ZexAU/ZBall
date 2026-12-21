@@ -1,0 +1,47 @@
+Dot Esports 2024, NBA 2K25 difficulty modes
+Operation Sports forum, 2K difficulty vs sliders (CPU block 92 vs 78)
+FIFPlay, FC 26 difficulty levels
+EA Able, Madden NFL 23 CPU skill sliders page
+EA forum, NHL community manager reply
+Push Square, MLB The Show difficulty guide
+Halopedia, Halo Legendary difficulty
+Tommy Thompson, Game Developer 2020, The Last of Us AI
+GameSpot 2020, The Last of Us Part II stealth difficulty
+TStarBots paper, arXiv 1809.07193
+DeepMind blog 30 Oct 2019, AlphaStar Grandmaster
+AI Impacts 2019, AlphaStar APM critique
+Gran Turismo Sophy, Nature 2022
+Maia chess, KDD 2020, arXiv 2006.01855
+Famitsu report on Capcom CEDEC 2024, Street Fighter 6 CPU
+Soren Johnson, Game Developer 2009, AI cheating
+Kotaku 2017, Mario Kart rubber-banding
+Kotaku 2019, Street Fighter II input reading
+Push Square 2023, SF6 hardest CPU
+Mick West, Game Developer 2009, Intelligent Mistakes
+Rabin, Game AI Pro 2 (2015), Agent Reaction Time
+Khoo et al. 2002, AAAI spring symposium
+Bungie, Halo AI, GDC 2002
+Vater 2024, Scientific Reports 10.1038/s41598-024-53706-9
+Lockie et al. 2014, IJSPP 10.1123/ijspp.2013-0324
+Thomson, Watt, Liukkonen 2008, PMS 10.2466/pms.107.3.893-900
+Yu, Zhu, Gai 2025, PMS 10.1177/00315125251394789
+Rosch, Schultz, Honer 2021, IJERPH 10.3390/ijerph18052331
+Project file brief-4-result.md line 870
+Aglioti et al. 2008, Nat Neurosci 10.1038/nn.2182
+Junge-Bornholt et al. 2025, PLoS One 10.1371/journal.pone.0330545
+Jin, Ge, Fan 2023, Sci Rep 10.1038/s41598-023-28754-2
+Guo, Wang 2025, Front Psychol 10.3389/fpsyg.2025.1710450
+Luis Del Campo et al. 2021, PMS 10.1177/00315125211022915
+Gilovich, Vallone, Tversky 1985, Cogn Psychol 17:295
+Attali 2013, Psychol Sci 24(7):1151
+Skinner 2012, PLoS One, shot selection
+Meyer et al. 2022, JSEP 10.1123/jsep.2021-0149
+Camponogara et al. 2017, JEP:HPP 10.1037/xhp0000316
+Boer et al. 2026, Psych Sport Exerc 10.1016/j.psychsport.2026.103083
+Gorman, Abernethy, Farrow 2011, Mem Cogn 10.3758/s13421-010-0067-7
+Gorman, Abernethy, Farrow 2018, APP 10.3758/s13414-017-1429-z
+Vickers 1996, JEP:HPP 10.1037//0096-1523.22.2.342
+Mann et al. 2007, JSEP 10.1123/jsep.29.4.457
+Goldsberry 2014, Grantland, How rebounds work
+Northwestern student analytics blog 2018
+Basketball-Reference league per-100 page

@@ -1,0 +1,130 @@
+{
+ "team1v1": {
+  "label": "1v1 team, idle",
+  "n": 135,
+  "rate": 22.690601607472534,
+  "median": 2657,
+  "p90": 2660,
+  "max": 2729,
+  "mean": 2661.2,
+  "kBps": 60.384228997805906
+ },
+ "hostOwn": {
+  "who": "host",
+  "n": 8,
+  "median": 30.10009765625,
+  "min": 20.60009765625,
+  "max": 34,
+  "hostMovedMedian": null,
+  "all": [
+   {
+    "ms": 28.5,
+    "hostMoved": null,
+    "frameMs": 16.5
+   },
+   {
+    "ms": 24.39990234375,
+    "hostMoved": null,
+    "frameMs": 16.599853515625
+   },
+   {
+    "ms": 27.599853515625,
+    "hostMoved": null,
+    "frameMs": 16.800048828125
+   },
+   {
+    "ms": 34,
+    "hostMoved": null,
+    "frameMs": 16.60009765625
+   },
+   {
+    "ms": 30.10009765625,
+    "hostMoved": null,
+    "frameMs": 16.800048828125
+   },
+   {
+    "ms": 32.10009765625,
+    "hostMoved": null,
+    "frameMs": 16.60009765625
+   },
+   {
+    "ms": 32.10009765625,
+    "hostMoved": null,
+    "frameMs": 16.60009765625
+   },
+   {
+    "ms": 20.60009765625,
+    "hostMoved": null,
+    "frameMs": 16.7001953125
+   }
+  ]
+ },
+ "guestOwn": {
+  "who": "guest",
+  "n": 8,
+  "median": 65.199951171875,
+  "min": 52,
+  "max": 82.39990234375,
+  "hostMovedMedian": 30.39990234375,
+  "all": [
+   {
+    "ms": 68.5,
+    "hostMoved": 18.10009765625,
+    "frameMs": 16.800048828125
+   },
+   {
+    "ms": 65.900146484375,
+    "hostMoved": 32.60009765625,
+    "frameMs": 16.7998046875
+   },
+   {
+    "ms": 65.199951171875,
+    "hostMoved": 31.60009765625,
+    "frameMs": 16.800048828125
+   },
+   {
+    "ms": 58,
+    "hostMoved": 24.10009765625,
+    "frameMs": 16.699951171875
+   },
+   {
+    "ms": 53.900146484375,
+    "hostMoved": 19.500244140625,
+    "frameMs": 16.800048828125
+   },
+   {
+    "ms": 52,
+    "hostMoved": 18.60009765625,
+    "frameMs": 16.5
+   },
+   {
+    "ms": 82.39990234375,
+    "hostMoved": 30.39990234375,
+    "frameMs": 16.7998046875
+   },
+   {
+    "ms": 64.400146484375,
+    "hostMoved": 31.2001953125,
+    "frameMs": 16.599853515625
+   }
+  ]
+ },
+ "two2v2": {
+  "label": "2v2 team, game running",
+  "n": 133,
+  "rate": 22.166666666666668,
+  "median": 4140,
+  "p90": 4218,
+  "max": 4332,
+  "mean": 4137.706766917293,
+  "kBps": 91.71916666666667
+ },
+ "errors": {
+  "host": [
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "guest": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+Scales (rating 50 / 75 / 99): speed m/s 6.2 / 7 / 7.76 ; accel m/s2 27.58 / 38 / 48 ; take-off m/s 3.615 / 4.6 / 5.546
+Strength: one-rep max kg at 60 / 99: 112 / 158.2
+Ceilings by height (speed, quickness, vertical, strength):
+  1.75 m: 99, 97, 99, 67
+  1.85 m: 99, 99, 99, 86
+  1.95 m: 99, 99, 99, 99
+  2.05 m: 92, 99, 96, 99
+  2.15 m: 85, 87, 93, 82
+  2.25 m: 78, 70, 89, 82
+
+Real change -> rating points (from Balanced 75; strength from 60):
+   -12.2  sprint speed -5.5% (a decade of masters ageing, Korhonen 2003, ages 40-88)
+    -1.2  sprint speed -0.55% (one year at that rate)
+     2.2  sprint speed +1% (none found for trained adults; marker only)
+     5.0  jump height +8.7% (plyometric training, CMJ, Markovic 2007 meta, mostly non-elite)
+     2.7  jump height +4.7% (squat jump, same meta)
+    -6.0  jump height -10% (anaerobic power -7 to -14% a decade, Bagley 2019, ages 37-90; height taken as falling at the same %: a guess)
+    29.3  bench 1RM +31% (a college career, NCAA D-III football, Hoffman 2011, n 289)
+    17.0  bench 1RM +18% (4 years, D-I linemen, Jacobson 2013)
+    32.1  bench 1RM +34% (4 years, D-I skill players, same)
+
+per point: speed 0.0317 m/s, take-off 0.0394 m/s (dunk jump at 75: 0.901 m, at 99: 1.219 m), strength 1.18 kg of 1RM

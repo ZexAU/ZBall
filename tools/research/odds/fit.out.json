@@ -1,0 +1,464 @@
+{
+ "pass": {
+  "cases": 1389,
+  "outcomes": {
+   "own": 1240,
+   "lost": 101,
+   "dead": 48
+  },
+  "train": 680,
+  "test": 709,
+  "fitted": {
+   "a": 2.184,
+   "b": 2.374,
+   "sigmaSeconds": 0.764
+  },
+  "allTest": [
+   {
+    "way": "base rate (train)",
+    "n": 709,
+    "brier": 0.087,
+    "auc": 0.5,
+    "meanForecast": 0.881,
+    "rate": 0.904
+   },
+   {
+    "way": "M1 game read, true floor: open 1 / shut 0",
+    "n": 709,
+    "brier": 0.127,
+    "auc": 0.706,
+    "meanForecast": 0.873,
+    "rate": 0.904
+   },
+   {
+    "way": "M1 game read, as the bot sees it (lag, IQ)",
+    "n": 709,
+    "brier": 0.169,
+    "auc": 0.571,
+    "meanForecast": 0.879,
+    "rate": 0.904
+   },
+   {
+    "way": "M1 margin, meetPlan's ramp 0.5 + safe / 0.3",
+    "n": 709,
+    "brier": 0.219,
+    "auc": 0.747,
+    "meanForecast": 0.655,
+    "rate": 0.904
+   },
+   {
+    "way": "M2 margin, logistic fitted on train",
+    "n": 709,
+    "brier": 0.084,
+    "auc": 0.744,
+    "meanForecast": 0.88,
+    "rate": 0.904
+   },
+   {
+    "way": "M2 table: margin x distance (train)",
+    "n": 709,
+    "brier": 0.079,
+    "auc": 0.721,
+    "meanForecast": 0.883,
+    "rate": 0.904
+   },
+   {
+    "way": "M3 short runs of the real game (cases with runs)",
+    "n": 694,
+    "brier": 0.033,
+    "auc": 0.916,
+    "meanForecast": 0.916,
+    "rate": 0.905
+   },
+   {
+    "way": "  M1 game read, same cases",
+    "n": 694,
+    "brier": 0.128,
+    "auc": 0.699,
+    "meanForecast": 0.875,
+    "rate": 0.905
+   },
+   {
+    "way": "  M2 table, same cases",
+    "n": 694,
+    "brier": 0.08,
+    "auc": 0.714,
+    "meanForecast": 0.884,
+    "rate": 0.905
+   }
+  ],
+  "runningAtLane": {
+   "n": 316,
+   "ways": [
+    {
+     "way": "base rate (train)",
+     "n": 316,
+     "brier": 0.106,
+     "auc": 0.5,
+     "meanForecast": 0.881,
+     "rate": 0.88
+    },
+    {
+     "way": "M1 game read, true floor: open 1 / shut 0",
+     "n": 316,
+     "brier": 0.149,
+     "auc": 0.7,
+     "meanForecast": 0.851,
+     "rate": 0.88
+    },
+    {
+     "way": "M1 game read, as the bot sees it (lag, IQ)",
+     "n": 316,
+     "brier": 0.184,
+     "auc": 0.555,
+     "meanForecast": 0.886,
+     "rate": 0.88
+    },
+    {
+     "way": "M1 margin, meetPlan's ramp 0.5 + safe / 0.3",
+     "n": 316,
+     "brier": 0.261,
+     "auc": 0.709,
+     "meanForecast": 0.591,
+     "rate": 0.88
+    },
+    {
+     "way": "M2 margin, logistic fitted on train",
+     "n": 316,
+     "brier": 0.108,
+     "auc": 0.705,
+     "meanForecast": 0.864,
+     "rate": 0.88
+    },
+    {
+     "way": "M2 table: margin x distance (train)",
+     "n": 316,
+     "brier": 0.099,
+     "auc": 0.707,
+     "meanForecast": 0.871,
+     "rate": 0.88
+    },
+    {
+     "way": "M3 short runs of the real game (cases with runs)",
+     "n": 310,
+     "brier": 0.047,
+     "auc": 0.905,
+     "meanForecast": 0.889,
+     "rate": 0.881
+    },
+    {
+     "way": "  M1 game read, same cases",
+     "n": 310,
+     "brier": 0.148,
+     "auc": 0.694,
+     "meanForecast": 0.855,
+     "rate": 0.881
+    },
+    {
+     "way": "  M2 table, same cases",
+     "n": 310,
+     "brier": 0.099,
+     "auc": 0.699,
+     "meanForecast": 0.872,
+     "rate": 0.881
+    }
+   ]
+  },
+  "runs": {
+   "cases": 1363,
+   "allRunsMatchTruth": 1264,
+   "runsDisagreeAmongThemselves": 75,
+   "failedRestore": 26
+  },
+  "byIq": [
+   {
+    "iq": 100,
+    "n": 487,
+    "rate": 0.951,
+    "seenOpenButLost": 18,
+    "godShutButCaught": 18
+   },
+   {
+    "iq": 40,
+    "n": 222,
+    "rate": 0.802,
+    "seenOpenButLost": 33,
+    "godShutButCaught": 38
+   }
+  ],
+  "tableCells": [
+   {
+    "cell": "1|1",
+    "n": 19,
+    "rate": 0.789
+   },
+   {
+    "cell": "2|0",
+    "n": 125,
+    "rate": 0.92
+   },
+   {
+    "cell": "3|0",
+    "n": 128,
+    "rate": 0.945
+   },
+   {
+    "cell": "0|1",
+    "n": 42,
+    "rate": 0.714
+   },
+   {
+    "cell": "0|0",
+    "n": 57,
+    "rate": 0.684
+   },
+   {
+    "cell": "2|1",
+    "n": 22,
+    "rate": 0.909
+   },
+   {
+    "cell": "4|0",
+    "n": 33,
+    "rate": 0.97
+   },
+   {
+    "cell": "3|1",
+    "n": 47,
+    "rate": 0.979
+   },
+   {
+    "cell": "1|0",
+    "n": 71,
+    "rate": 0.873
+   },
+   {
+    "cell": "4|1",
+    "n": 30,
+    "rate": 1
+   },
+   {
+    "cell": "5|2",
+    "n": 8,
+    "rate": 1
+   },
+   {
+    "cell": "3|2",
+    "n": 23,
+    "rate": 0.87
+   },
+   {
+    "cell": "4|2",
+    "n": 21,
+    "rate": 0.952
+   },
+   {
+    "cell": "5|1",
+    "n": 9,
+    "rate": 1
+   },
+   {
+    "cell": "1|2",
+    "n": 12,
+    "rate": 0.833
+   },
+   {
+    "cell": "5|0",
+    "n": 7,
+    "rate": 0.857
+   },
+   {
+    "cell": "0|2",
+    "n": 18,
+    "rate": 0.556
+   },
+   {
+    "cell": "2|2",
+    "n": 8,
+    "rate": 0.75
+   }
+  ],
+  "ms": {
+   "m1": 1.512,
+   "capture": 36.022,
+   "restore": 36.641,
+   "run": 77.708
+  }
+ },
+ "dribble": {
+  "cases": 1589,
+  "met": 190,
+  "lost": 100,
+  "train": 796,
+  "test": 793,
+  "refit": {
+   "a": -1.531,
+   "b": -0.83
+  },
+  "gameTable": {
+   "a": -1.2,
+   "b": -1.4
+  },
+  "allTest": [
+   {
+    "way": "base rate (train)",
+    "n": 793,
+    "brier": 0.109,
+    "auc": 0.5,
+    "meanForecast": 0.114,
+    "rate": 0.125
+   },
+   {
+    "way": "M1 look-ahead (aheadOf): meets 1 / clear 0",
+    "n": 793,
+    "brier": 0.185,
+    "auc": 0.543,
+    "meanForecast": 0.106,
+    "rate": 0.125
+   },
+   {
+    "way": "M2 the game's own fitted table (bounceMeets)",
+    "n": 793,
+    "brier": 0.108,
+    "auc": 0.611,
+    "meanForecast": 0.114,
+    "rate": 0.125
+   },
+   {
+    "way": "M2 logistic on the gap, refitted on train",
+    "n": 793,
+    "brier": 0.107,
+    "auc": 0.611,
+    "meanForecast": 0.111,
+    "rate": 0.125
+   },
+   {
+    "way": "M2 table: gap x defender distance (train)",
+    "n": 793,
+    "brier": 0.108,
+    "auc": 0.6,
+    "meanForecast": 0.111,
+    "rate": 0.125
+   },
+   {
+    "way": "M3 short runs of the real game (cases with runs)",
+    "n": 776,
+    "brier": 0.09,
+    "auc": 0.668,
+    "meanForecast": 0.053,
+    "rate": 0.124
+   },
+   {
+    "way": "  M2 bounceMeets, same cases",
+    "n": 776,
+    "brier": 0.107,
+    "auc": 0.617,
+    "meanForecast": 0.114,
+    "rate": 0.124
+   }
+  ],
+  "runs": {
+   "cases": 1556,
+   "allRunsMatchTruth": 1374,
+   "runsDisagree": 63,
+   "failedRestore": 33
+  },
+  "ms": {
+   "m1": 0.958,
+   "capture": 33.818,
+   "restore": 31.932,
+   "run": 213.446
+  }
+ },
+ "shot": {
+  "cases": 378,
+  "train": 187,
+  "test": 191,
+  "contestAtRelease": {
+   "allTest": {
+    "base (train mean contest)": {
+     "n": 191,
+     "mae": 0.236,
+     "bias": -0.008
+    },
+    "M1 the bot's contest read, true floor": {
+     "n": 191,
+     "mae": 0.134,
+     "bias": -0.04
+    },
+    "M1 as the bot sees it (IQ)": {
+     "n": 191,
+     "mae": 0.143,
+     "bias": -0.08
+    },
+    "M2 table: defender distance x closing speed (train)": {
+     "n": 191,
+     "mae": 0.186,
+     "bias": 0.008
+    },
+    "M3 short runs (cases with runs)": {
+     "n": 180,
+     "mae": 0.051,
+     "bias": 0.007
+    },
+    "  M1 same cases": {
+     "n": 180,
+     "mae": 0.131,
+     "bias": -0.033
+    }
+   },
+   "closeouts": {
+    "n": 95,
+    "base (train mean contest)": {
+     "n": 95,
+     "mae": 0.231,
+     "bias": 0.021
+    },
+    "M1 the bot's contest read, true floor": {
+     "n": 95,
+     "mae": 0.136,
+     "bias": -0.043
+    },
+    "M1 as the bot sees it (IQ)": {
+     "n": 95,
+     "mae": 0.148,
+     "bias": -0.084
+    },
+    "M2 table: defender distance x closing speed (train)": {
+     "n": 95,
+     "mae": 0.177,
+     "bias": -0.018
+    },
+    "M3 short runs (cases with runs)": {
+     "n": 87,
+     "mae": 0.062,
+     "bias": 0.01
+    },
+    "  M1 same cases": {
+     "n": 87,
+     "mae": 0.133,
+     "bias": -0.035
+    }
+   }
+  },
+  "makeBrier": {
+   "n": 188,
+   "rate": 0.574,
+   "the chance the game rolled (the floor: dice)": 0.175,
+   "M1 bot read, on the green": 0.271,
+   "open shot chance (no contest)": 0.369
+  },
+  "runs": {
+   "cases": 369,
+   "contestSameInAllRuns": 184,
+   "runsMatchTruthContest": 72,
+   "failedRestore": 9
+  },
+  "ms": {
+   "m1": 0.522,
+   "capture": 35.158,
+   "restore": 36.421,
+   "run": 101.445
+  }
+ }
+}

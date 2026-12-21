@@ -1,0 +1,6 @@
+N = 47
+#25: Lockie et al. 2014, IJSPP 10.1123/ijspp.2013-0324
+#22: Khoo et al. 2002, AAAI spring symposium
+#38: Meyer et al. 2022, JSEP 10.1123/jsep.2021-0149
+#41: Gorman, Abernethy, Farrow 2011, Mem Cogn 10.3758/s13421-010-0067-7
+#12: AI Impacts 2019, AlphaStar APM critique
