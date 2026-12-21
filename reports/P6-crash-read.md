@@ -1,42 +1,53 @@
-# P6 crash-read: crash the glass or get back by body and read (CD1)
+# P6 crash-read: crash the glass or get back by the read of the flight (CD1), reworked after the check
 
-1. After his own shot a bot no longer draws a random number to choose between following it in and getting back. He follows it in only if his own body can get to where the rebound is likely to land in time (by when the ball has reached the ring plus 0.45 s, the time a ball off the ring takes to fall to hand height), and no later than the nearest opponent can (plus the same 0.45 s). Each man's time is his distance at his own top speed.
-2. The same shot with the same men in the same places now always gets the same choice (staged case below, run twice).
-3. Bots crash far less: in the four 2v2 games, 8 of 479 shots against 100 of 482 before; 409 times he got back because a defender would be at the spot first, 62 because he would be too late. Under 2 m from the rim he still crashes about one shot in seven (7 of 52; before 24 of 44). This is the biggest change and it is the rule's "no later than the nearest opponent" part: I did not tune it, and it is the one to look at if CJ wants more crashing (the slider `crashLate` widens it).
-4. Offensive rebounds barely moved in 2v2 (29% to 30%), and fell in 5v5 (31.5% to 24.6% of rebounds); in 5v5 only the shooter's choice is this code (team-mates off the ball choose their own way, `src/offball.js`). With the switch on, the profile's `crashRate` (share of shots a bot follows in) is no longer read.
+1. After his own shot a bot no longer draws a random number to choose between following it in and getting back. He follows it in when he would get to the likely rebound spot before any opponent would: whoever gets there first, no margin.
+2. Both sides start when they could read the shot in the air, each by his own reaction, decision time and IQ flight read (`flightRead`, which the first version left doing nothing). Both run with a real body's first push (about 7 m/s² at quickness 75; 6.3 at 50, 7.7 at 99) and top speed (8.0 / 8.5 / 9.0 m/s at speed 50 / 75 / 99), from BRIEF.md's 21 Dec 13:37 section (CI7, and CJ's choice of top speed). The opponents are where he sees them: a reaction time late (`menSeen`), not live.
+3. Bots crash little: 12 of 480 shots in the four 2v2 games (before, the draw: 100 of 482). Under 2 m from the rim he crashes 11 of 30; from a three, never, because a defender nearer the rim always gets there first. Offensive rebounds: 2v2 29% to 23%, 5v5 31.5% to 27.0% of rebounds.
+4. With the switch on, the profile's `crashRate` (the share of shots a bot follows in) is no longer read: the read replaces it.
 5. Counted and staged only; I did not watch it. With the switch off, `node tools/regression.js --node` gives "Headless sim: same as baseline: behaviour unchanged." Switch `crashRead` (Tuning > the bots' IQ folder).
+
+## What the check found, and what changed (checks/CP6-crash-read.md on main: "does not hold up")
+
+| The check | Now |
+|---|---|
+| The opponent started at the release, with no reaction or decision | every man starts at `crashSeeT`: his own reaction (`react`, 0.18 s for a person who defends), `botDecide`, his IQ decision lag and `(1 - flightRead) × iqReadLag`; the shooter's own start (`flightGo`) gets the same flight-read term |
+| `crashLate` (0.45 s), sourced for the ball's fall, used as the margin of a footrace | removed, with the "in time" test that used it: whoever is there first, no margin |
+| The bot read every opponent live | `menSeen(view())`: where each was a reaction time ago, carried on as he was moving (the bot's other reads already work this way) |
+| `flightRead` and `crashRate` stopped doing anything | `flightRead` sets how soon each man reads the flight; `crashRate` is replaced (point 4) |
+| BRIEF.md's new section | the race uses the real first push and top speed by each man's own quickness and speed ratings (sliders `crashPush`, `crashPushPer`, `crashTop`, `crashTopPer`) |
+
+The game's bodies still run at today's top speed (7.0 m/s); the race uses the real numbers as BRIEF.md asks, the same for both sides. When the merge raises top speed (CJ's choice), the race and the bodies agree.
 
 ## What changed in the code
 
-- `src/bot.js`: `crashRunTime(d, v)` (time to cover d metres from a standing start at top speed v, speeding up at `sprintAccel`) and `crashCanGet(to, H, go)`: the shooter's time to the rebound spot (from when he moves, his reaction and decision `flightGo`, at his own top speed `ownTop`), the time his shot needs to reach the ring's height coming down (from the ball's height and speed), and the nearest opponent's time to the same spot (from where each opponent is, `fivePos`, at each one's own top speed). In `rebound()`, with `crashRead` on, `this.crashing = crashCanGet(...).go`, and the log line says why ("there in 0.76 s; the ball at the ring in 0.78 s, Defender there in 0.36 s"). With it off, the old draw, taken at the same place in the random sequence.
-- What he uses he can see: where the men are when the shot goes up, and his own shot. The rebound spot is still his read of the shot (`iqCrashRead`, `reboundPosition`), as before.
-- `src/tuning.js`, `src/panel.js`: `crashRead` (1, on by default) and `crashLate` (0.45 s). `crashLate`'s source: physics, the fall of a ball off the ring from 3.05 m to about 2 m, √(2 × 1.05 / 9.81) = 0.46 s; the 2 m hand height is my choice.
-- Left as it was: the ±30% random spread on his decision time (`flightGo`, `P.botDecide × (0.7 + 0.6 × random)`). CD1 names it as a separate draw, shared with every bot decision; it is not this piece.
-- No `Math.random` added (one taken out when the switch is on). Files another piece may touch: `src/bot.js` (P2 `passRead` likely).
+- `src/bot.js`: `crashPush(q)`, `crashTop(q)` (first push and top speed by his ratings, read from his kit as `src/ratings.js` reads them), `crashRunTime(d, v, a)` (from standing), `crashSeeT(q)` (when he starts), `crashCanGet(to, go, seen)`. In `rebound()` with the switch on: `this.crashing = crashCanGet(this.crashTo, this.flightGo, this.menSeen(this.view())).go`, and the log says why ("there in 1.36 s, Defender 2 in 1.53 s"). With it off, the old draw, taken at the same place in the random sequence.
+- `src/tuning.js`, `src/panel.js`: `crashRead` (on), `crashPush` 7.0, `crashPushPer` 0.0286, `crashTop` 8.5, `crashTopPer` 0.0204.
+- Left as it was: the ±30% random spread on the shooter's decision time (`flightGo`), shared with every bot decision; CD1 names it as a separate draw.
+- No `Math.random` added (one taken out with the switch on). Files another piece may touch: `src/bot.js`.
 
 ## Staged case (`node tools/p6-crash-read.js`)
 
-The shooter 2, 4, 5.5 and 7 m in front of the rim, his defender either closing out 1 m in front of him or sagging 1.5 m off the rim; the shot goes up as the game aims it and his choice is asked as a bot asks it, moving 0.4 s after the release. Run twice with the same seed: the same answers.
+The shooter 2, 4, 5.5 and 7 m in front of the rim, his defender either closing out 1 m in front of him or sagging 1.5 m off the rim; the shot goes up as the game aims it; both are people here (no bot), so each starts at 0.18 + 0.2 s. Run twice with the same seed: the same answers.
 
 ```
 run 1
-  shot from 2   m, defender closing out, rebound spot 1.5 m off the rim: CRASHES (there in 0.76 s; the ball at the ring in 0.78 s, Defender there in 0.36 s)
-  shot from 4   m, defender closing out, rebound spot 1.6 m off the rim: gets back (there in 1.13 s; the ball at the ring in 1.07 s, Defender there in 0.56 s: beaten there)
-  shot from 5.5 m, defender closing out, rebound spot 2.2 m off the rim: gets back (there in 1.26 s; the ball at the ring in 1.22 s, Defender there in 0.72 s: beaten there)
-  shot from 7   m, defender closing out, rebound spot 2.8 m off the rim: gets back (there in 1.39 s; the ball at the ring in 1.34 s, Defender there in 0.85 s: beaten there)
-  shot from 2   m, defender sagging   , rebound spot 1.5 m off the rim: gets back (there in 0.76 s; the ball at the ring in 0.78 s, Defender there in 0.29 s: beaten there)
-  shot from 4   m, defender sagging   , rebound spot 1.6 m off the rim: gets back (there in 1.13 s; the ball at the ring in 1.07 s, Defender there in 0.28 s: beaten there)
-  shot from 5.5 m, defender sagging   , rebound spot 2.2 m off the rim: gets back (there in 1.26 s; the ball at the ring in 1.22 s, Defender there in 0.42 s: beaten there)
-  shot from 7   m, defender sagging   , rebound spot 2.8 m off the rim: gets back (there in 1.39 s; the ball at the ring in 1.34 s, Defender there in 0.55 s: beaten there)
+  shot from 2   m, defender closing out, rebound spot 1.5 m off the rim: CRASHES (there in 0.79 s, Defender in 1.08 s)
+  shot from 4   m, defender closing out, rebound spot 1.6 m off the rim: CRASHES (there in 1.21 s, Defender in 1.32 s)
+  shot from 5.5 m, defender closing out, rebound spot 2.2 m off the rim: CRASHES (there in 1.35 s, Defender in 1.49 s)
+  shot from 7   m, defender closing out, rebound spot 2.8 m off the rim: CRASHES (there in 1.48 s, Defender in 1.64 s)
+  shot from 2   m, defender sagging   , rebound spot 1.5 m off the rim: CRASHES (there in 0.79 s, Defender in 1.01 s)
+  shot from 4   m, defender sagging   , rebound spot 1.6 m off the rim: gets back (there in 1.21 s, Defender in 1.00 s: beaten there)
+  shot from 5.5 m, defender sagging   , rebound spot 2.2 m off the rim: gets back (there in 1.35 s, Defender in 1.15 s: beaten there)
+  shot from 7   m, defender sagging   , rebound spot 2.8 m off the rim: gets back (there in 1.48 s, Defender in 1.30 s: beaten there)
 run 2
-  shot from 2   m, defender closing out, rebound spot 1.5 m off the rim: CRASHES (there in 0.76 s; the ball at the ring in 0.78 s, Defender there in 0.36 s)
-  shot from 4   m, defender closing out, rebound spot 1.6 m off the rim: gets back (there in 1.13 s; the ball at the ring in 1.07 s, Defender there in 0.56 s: beaten there)
-  shot from 5.5 m, defender closing out, rebound spot 2.2 m off the rim: gets back (there in 1.26 s; the ball at the ring in 1.22 s, Defender there in 0.72 s: beaten there)
-  shot from 7   m, defender closing out, rebound spot 2.8 m off the rim: gets back (there in 1.39 s; the ball at the ring in 1.34 s, Defender there in 0.85 s: beaten there)
-  shot from 2   m, defender sagging   , rebound spot 1.5 m off the rim: gets back (there in 0.76 s; the ball at the ring in 0.78 s, Defender there in 0.29 s: beaten there)
-  shot from 4   m, defender sagging   , rebound spot 1.6 m off the rim: gets back (there in 1.13 s; the ball at the ring in 1.07 s, Defender there in 0.28 s: beaten there)
-  shot from 5.5 m, defender sagging   , rebound spot 2.2 m off the rim: gets back (there in 1.26 s; the ball at the ring in 1.22 s, Defender there in 0.42 s: beaten there)
-  shot from 7   m, defender sagging   , rebound spot 2.8 m off the rim: gets back (there in 1.39 s; the ball at the ring in 1.34 s, Defender there in 0.55 s: beaten there)
+  shot from 2   m, defender closing out, rebound spot 1.5 m off the rim: CRASHES (there in 0.79 s, Defender in 1.08 s)
+  shot from 4   m, defender closing out, rebound spot 1.6 m off the rim: CRASHES (there in 1.21 s, Defender in 1.32 s)
+  shot from 5.5 m, defender closing out, rebound spot 2.2 m off the rim: CRASHES (there in 1.35 s, Defender in 1.49 s)
+  shot from 7   m, defender closing out, rebound spot 2.8 m off the rim: CRASHES (there in 1.48 s, Defender in 1.64 s)
+  shot from 2   m, defender sagging   , rebound spot 1.5 m off the rim: CRASHES (there in 0.79 s, Defender in 1.01 s)
+  shot from 4   m, defender sagging   , rebound spot 1.6 m off the rim: gets back (there in 1.21 s, Defender in 1.00 s: beaten there)
+  shot from 5.5 m, defender sagging   , rebound spot 2.2 m off the rim: gets back (there in 1.35 s, Defender in 1.15 s: beaten there)
+  shot from 7   m, defender sagging   , rebound spot 2.8 m off the rim: gets back (there in 1.48 s, Defender in 1.30 s: beaten there)
 ```
 
 ## Counts: before (`start`, = `reports/before.md` on main) and after (this branch, switch on), seeds 1 to 4
@@ -55,11 +66,11 @@ After, 5v5:
 
 | Seed | Score | Trips (a team) | Steals per 100 trips | Turnovers (per 100 trips) | Shots | Defender 0-2 ft: shots, made | Defender 2-4 ft: shots, made | Defender 4-6 ft: shots, made | Defender 6+ ft: shots, made | Passes per trip | Touches per trip |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 47-20 | 38.0 | 35.5 | 32 (42.1) | 49 (59% in) | 0 | 31, 48% | 9, 78% | 9, 78% | 2.51 | 3.89 |
-| 2 | 40-34 | 40.0 | 38.8 | 35 (43.8) | 51 (61% in) | 0 | 22, 32% | 8, 75% | 21, 86% | 2.50 | 3.76 |
-| 3 | 27-42 | 42.5 | 34.1 | 40 (47.1) | 46 (67% in) | 0 | 27, 48% | 8, 100% | 11, 91% | 2.59 | 3.76 |
-| 4 | 40-29 | 42.5 | 37.6 | 37 (43.5) | 51 (63% in) | 0 | 25, 48% | 10, 60% | 16, 88% | 2.46 | 3.59 |
-| **All** | 47-20, 40-34, 27-42, 40-29 | 40.8 | 36.5 | 144 (44.2) | 197 (62% in) | 0 | 105, 45% | 35, 77% | 57, 86% | 2.52 | 3.75 |
+| 1 | 45-28 | 43.0 | 31.4 | 33 (38.4) | 58 (55% in) | 0 | 33, 33% | 7, 57% | 18, 94% | 2.19 | 3.31 |
+| 2 | 45-36 | 38.0 | 36.8 | 29 (38.2) | 55 (65% in) | 0 | 27, 52% | 12, 67% | 16, 88% | 2.68 | 4.14 |
+| 3 | 44-37 | 38.5 | 32.5 | 27 (35.1) | 52 (73% in) | 0 | 30, 63% | 9, 78% | 13, 92% | 2.52 | 3.75 |
+| 4 | 29-35 | 43.0 | 45.3 | 41 (47.7) | 49 (55% in) | 0 | 24, 33% | 15, 67% | 10, 90% | 2.21 | 3.53 |
+| **All** | 45-28, 45-36, 44-37, 29-35 | 40.6 | 36.6 | 130 (40.0) | 214 (62% in) | 0 | 114, 46% | 43, 67% | 57, 91% | 2.39 | 3.67 |
 
 Before, 2v2 half court (G2):
 
@@ -75,34 +86,35 @@ After, 2v2 half court:
 
 | Seed | Possessions | FGA | FG% | Check balls | Shots within 1 s of the check | of them threes | Threes | Passes per possession |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 106 | 129 | 42% | 60 | 54 (42% of shots), 28% in | 54 (28% in) | 102 (79% of shots), 45% in | 0.43 |
-| 2 | 122 | 133 | 50% | 79 | 69 (52% of shots), 32% in | 69 (32% in) | 103 (77% of shots), 46% in | 0.16 |
-| 3 | 121 | 134 | 47% | 75 | 65 (49% of shots), 32% in | 65 (32% in) | 103 (77% of shots), 47% in | 0.23 |
-| 4 | 122 | 130 | 41% | 65 | 56 (43% of shots), 23% in | 56 (23% in) | 101 (78% of shots), 42% in | 0.28 |
-| **All** | 471 | 526 | 45% | 279 | 244 (46% of shots), 29% in | 244 (29% in) | 409 (78% of shots), 45% in | 0.27 |
+| 1 | 122 | 126 | 52% | 75 | 66 (52% of shots), 30% in | 66 (30% in) | 113 (90% of shots), 51% in | 0.25 |
+| 2 | 123 | 130 | 45% | 73 | 62 (48% of shots), 31% in | 62 (31% in) | 104 (80% of shots), 46% in | 0.24 |
+| 3 | 127 | 125 | 44% | 75 | 64 (51% of shots), 31% in | 64 (31% in) | 98 (78% of shots), 45% in | 0.20 |
+| 4 | 119 | 133 | 44% | 76 | 69 (52% of shots), 28% in | 69 (28% in) | 110 (83% of shots), 43% in | 0.18 |
+| **All** | 491 | 514 | 46% | 299 | 261 (51% of shots), 30% in | 261 (30% in) | 425 (83% of shots), 46% in | 0.21 |
 
-The shooter's choice in the 2v2 logs ("shot up from ... m: crashes / gets back"), by distance from the rim:
+The shooter's choice in the 2v2 logs, by distance from the rim:
 
-| Shot from | Before: crashes of shots | After: crashes of shots |
+| Shot from | Before (the draw): crashes | After: crashes |
 |---|---|---|
-| under 2 m | 24 of 44 | 7 of 52 |
-| 2 to 4.5 m | 13 of 15 | 1 of 10 |
-| 4.5 to 6.75 m | 1 of 20 | 0 of 15 |
-| 6.75 m and out | 62 of 403 | 0 of 402 |
+| under 2 m | 24 of 44 | 11 of 30 |
+| 2 to 4.5 m | 13 of 15 | 0 of 16 |
+| 4.5 to 6.75 m | 1 of 20 | 1 of 16 |
+| 6.75 m and out | 62 of 403 | 0 of 418 |
 
-What moved by more than a quarter: the crash count itself (the point of the piece, reason in line 3). Elsewhere: 5v5 offensive rebound share 31.5% to 24.6% (a fifth), turnovers 38.0 to 44.2 per 100 trips and trips 36.9 to 40.8 a team (the games take a different course from the first shot on, because one random draw a shot is gone; and a shooter who gets back is not at the rim for the loose ball). 2v2 passes a trip 0.23 to 0.27, made up of one game (seed 1: 0.43); I did not find why that game passes more.
+Moved by more than a quarter: the crash count (the piece itself: a defender near the rim reads the shot as soon as the shooter does and has less ground to cover). 2v2 offensive rebounds fell by about a fifth (29% to 23%). The 5v5 tables move within a quarter (the games take another course from the first shot on, since one random draw a shot is gone).
 
 ## The diff
 
-`git diff start..p6-crash-read`: `src/bot.js` (+23 -2), `src/tuning.js` (+2), `src/panel.js` (+2), `tools/p6-crash-read.js` (new, the staged case), this report.
+`git diff start..p6-crash-read`: `src/bot.js`, `src/tuning.js`, `src/panel.js`, `tools/p6-crash-read.js` (new, the staged case), this report.
 
 ## What was not checked
 
 - How it looks: not watched.
-- Whether real players crash at these rates: no number found for how often a shooter follows his own shot in. The rule's "first there" part is a judgement, not a measured fact; with it bots almost never crash against a defender who sags.
-- A person's own crash is his own stick, so "the same for people and bots" holds; a bot team-mate off the ball (`src/offball.js`) is not this code.
+- A shooter in the air cannot run until he lands, nor can a defender who jumped to contest: the race starts both from the ground at their read time. Landing is left out for both sides.
+- Whether real shooters crash at these rates: no number found for how often a shooter follows his own shot in.
+- How sensitive it is: with no margin left, the sliders that move it are the sourced ones (first push, top speed, reaction, read lag); I did not sweep them.
 - The browser regression and the other `npm run check` tools: not run.
 
 ## The checker's word
 
-Not checked yet.
+First check (9324784): does not hold up (checks/CP6-crash-read.md). This rework is not checked yet.
