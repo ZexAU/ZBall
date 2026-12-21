@@ -482,8 +482,10 @@ const offPadIn = () => twoOn() && (CTX.off.ctrl === 'pad' || CTX.off.ctrl === 'r
 // The left stick moves them (R2 sprints), Square calls for the ball: the ball handler's bot hears it (src/bot.js).
 function offPadStep(dt, inp) {
   const s = helpStick(inp), own = ownSpeedOn(), top = inp.sprint ? (own ? ownTop(CTX.off) : P.sprintSpeed) : (own ? ownJog(CTX.off) : P.jogSpeed);   // M43: their own build's speeds
-  const tx = s.m > 0.05 ? s.x / s.m * top * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * top * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
-  mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k;
+  const body = defOwnOn() && P.offOwnBody > 0 && moveReal() && !(mate.jy > 0), up = body && inp.sprint && own ? bodyTopOf(CTX.off) : top;   // P1 (offOwnBody): a person off the ball has the same body as a bot off the ball (src/movereal.js)
+  const tx = s.m > 0.05 ? s.x / s.m * up * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * up * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
+  if (body) ownBodyAccel(mate, tx, tz, dt, defStartOf(CTX.off) * fatMul(CTX.off, 'accel'), bodyTopOf(CTX.off), defBrakeOf(CTX.off));
+  else { mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k; }
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }
