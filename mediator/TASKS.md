@@ -517,6 +517,9 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 
 ## Waiting on CJ, not a task
 
+### Research walk-through
+CJ: answer | mediator | I7 question 1 of 11: can a pass go off its aim? (a) never, (b) a fixed lean you can see, set by rating and situation, the same every time, (c) a random wobble. I recommend (b): precision without dice.
+
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
