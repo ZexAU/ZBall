@@ -163,7 +163,7 @@ const BOUNCE_MEETS = [-1.2, 1.4], BOUNCE_LOST = 0.6, bounceMeets = gap => 1 / (1
 // M90: expected points of q's own jump shot or finish from m, on the green, with the contest his guard's distance makes (none past 2.5 m).
 function fiveShotOf(q, m, H, gap) {
   const k = q.kit.off, dist = Math.hypot(m.x - H.x, m.z - H.z), three = isThreeSpot(m, H);
-  if (P.shotPhys) { const r = three ? k.rateThree : dist < P.closeRange ? k.rateClose : k.rateMid; return (three ? 3 : 2) * physShotGuess(dist, 0.6 * Math.max(0, 1 - gap / 2.5), r, P.botTiming); }   // P5: what the ball will do
+  if (P.shotPhys && P.shotPhysBotGuess) { const r = three ? k.rateThree : dist < P.closeRange ? k.rateClose : k.rateMid; return (three ? 3 : 2) * physShotGuess(dist, 0.6 * Math.max(0, 1 - gap / 2.5), r, P.botTiming); }   // P5: what the ball will do
   return (three ? 3 : 2) * makeChance({ dist, three, ratings: { close: k.rateClose, mid: k.rateMid, three: k.rateThree }, contest: 0.6 * Math.max(0, 1 - gap / 2.5), meter: { result: 'green' } }, P).p;
 }
 // M100 (P.explore, 5v5 only; 0: nothing here runs and no random number is taken): TRY ANOTHER CHOICE THAN THE FAVOURITE. Asked once for each new decision, by every 5v5 bot that picks from
@@ -680,7 +680,7 @@ class Bot {
   shotValue(dist, three, c, of = null) {   // of (M130): a team-mate's ratings, with his own hands' timing
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
     const R = shooterRelease(pl), rt = of || this.iq.ratings(shooterRatings(pl));
-    if (P.shotPhys) {   // P5: the share of its own releases (its own timing spread, as it knows it) the ball would take in from here, over this hand
+    if (P.shotPhys && P.shotPhysBotGuess) {   // P5: the share of its own releases (its own timing spread, as it knows it) the ball would take in from here, over this hand
       const sd = Math.max(0.005, this.iq.timingSd(this.iq.execSd(this.timingSd))), r = three ? rt.three : dist < P.closeRange ? rt.close : rt.mid, p = physShotGuess(dist, c, r, sd);
       return { ep: (three ? 3 : 2) * p, p, pGreen: null, c };
     }
@@ -1332,7 +1332,7 @@ class Bot {
     let c = 0, b = 0;
     for (const o of men) { if (Math.hypot(o.x - from.x, o.z - from.z) > P.defContestRange + 3) continue; const r = this.handThen(o, from, v, left, hold, line, me); c = Math.max(c, r.c); b = Math.max(b, r.b); }
     c = iq.contest(c); b = iq.blockSeen(b);
-    if (f && P.shotPhys) { const H0 = f.H, dl = Math.hypot(from.x - H0.x, from.z - H0.z); return say('layup', 2, c => physLayupGuess(dl, c, iq.ratings(shooterRatings(pl)).close, f.speed), c, b); }   // P5
+    if (f && P.shotPhys && P.shotPhysBotGuess) { const H0 = f.H, dl = Math.hypot(from.x - H0.x, from.z - H0.z); return say('layup', 2, c => physLayupGuess(dl, c, iq.ratings(shooterRatings(pl)).close, f.speed), c, b); }   // P5
     if (f) return say('layup', 2, c => finishChance({ kind: 'layup', rating: iq.ratings(shooterRatings(pl)).close, short: f.short, contest: c, speed: f.speed, fall: f.fall }, P).p, c, b);
     const feet = shotFeet(), three = isThreeSpot(feet, H); return say('shot', 1, c => this.shotValue(Math.hypot(feet.x - H.x, feet.z - H.z), three, c).ep, c, b);
   }
