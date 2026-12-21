@@ -56,6 +56,7 @@ function physShotAim(from) {
   const H = goalFor(from.x), feet = shotFeet(), rr = shotRangeRating(pl, feet, H);
   const dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
   const prec = shotPhysPrecision(rr.rating), tErr = ns && ns.off !== undefined ? ns.off : 0;   // s from the green's centre, + late
+  if (ns && ns.off !== undefined) shotFeelAdd(typeof CTX !== 'undefined' && CTX.att ? CTX.att.id : 'home1', tErr);   // he feels how his own release came out
   const meter = ns && ns.meter ? ns.meter : { result: 'green', bad: 0 };
   const hand = shotHandInWay(from, H);
   const carry = ns && ns.drift ? P.shotPhysDriftCarry : 0;
@@ -118,6 +119,18 @@ function physShotGuess(dist, c, rating, sd) {
   const prec = shotPhysPrecision(rating), spread = 1 + P.shotPhysContestSpread * Math.max(0, Math.min(1, c || 0));
   const sDepth = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * Math.max(0.001, sd) * spread / prec * shotPhysForm(physShotSpeed(dist));
   return Math.max(0.01, Math.min(0.99, botErf(P.shotPhysBotTol / (sDepth * Math.SQRT2))));
+}
+/* HOW HIS RELEASES HAVE BEEN COMING OUT (CP5 second check): a shooter knows his own hands from his own shots, not from the
+   number he aims for. Every jump shot's real timing error (s from the green's centre) is kept by shooter, and his guess reads the
+   spread of those, started from what he aims for (its weight: shotPhysFeelPrior shots). The bots' measured hold spread in games
+   is 0.048 s against the 0.03 s they aim with (seeds 1-4, 5v5), so the aim alone overrates a green. shotPhysBotHope: a shooter
+   believes his spread a little smaller than it is (players lean to "it's going in", D1); its size is a choice. No dice. */
+const SHOT_FEEL = new Map();
+function shotFeelAdd(id, e) { const f = SHOT_FEEL.get(id) || { n: 0, ss: 0 }; f.n++; f.ss += e * e; SHOT_FEEL.set(id, f); }
+function shotFeltSd(id, sd0) {
+  const f = SHOT_FEEL.get(id), n0 = Math.max(0, P.shotPhysFeelPrior);
+  const sd = f && f.n ? Math.sqrt((n0 * sd0 * sd0 + f.ss) / (n0 + f.n)) : sd0;
+  return sd * (1 - Math.max(0, Math.min(0.9, P.shotPhysBotHope)));
 }
 // A layup's guess: its error is fixed (the run it keeps, the rush a hand makes), so it is in when that error is inside the window,
 // read with the bot's uncertainty about where the hand will be (shotPhysBotTol / 4 either way).

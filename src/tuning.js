@@ -187,6 +187,8 @@ const DEFAULTS = {
   shotPhysFormSpeed: 9.0,  // m/s: the fastest release a jump shot keeps its form (and its precision) to. Measured three: 8.71 m/s, players' SD 0.14 (Slegers, Lee & Wong 2021); this is that plus two SDs. A shot from 7.5 m needs about 9.1, 8.5 m 9.7, 10 m 10.6, 19 m 16.1 (the game's solver)
   shotPhysFormFall: 10,     // past that speed a mistimed release goes x(1 + this x the share over) wrong: 10% over doubles it. A choice: the direction is measured (Okazaki & Rodacki 2012: 20% more speed, 24% more spread, accuracy 62% -> 37%), the size past the three is not
   shotPhysBotGuess: 1,     // P5: 1 = a bot judges its shot by what the ball will do (physShotGuess), the same precision and form limit as the release; 0 = by the old make chance. On since ab77df5's form limit: with it, 5v5 bots no longer heave (reports/P5.md)
+  shotPhysFeelPrior: 5,    // P5: how many shots' worth of weight a bot's aimed-for timing spread has against the releases it has felt (shotFeltSd). A choice
+  shotPhysBotHope: 0.1,    // P5: a shooter believes his timing spread this share smaller than it is (players lean to "it's going in", D1). The direction is the brief's; the size is a choice
   shotPhysBotTol: 0.22,    // m: how far long or short of the aim a ball can land and still go in, as a bot judges its shot with shotPhys on. Measured from the game's own rim: the short edge of the make window, 4.5 to 8.5 m, rating 75 (tools/shot-phys.js section 1)
   rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
   rateMid: 75,

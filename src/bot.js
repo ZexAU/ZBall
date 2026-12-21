@@ -163,7 +163,7 @@ const BOUNCE_MEETS = [-1.2, 1.4], BOUNCE_LOST = 0.6, bounceMeets = gap => 1 / (1
 // M90: expected points of q's own jump shot or finish from m, on the green, with the contest his guard's distance makes (none past 2.5 m).
 function fiveShotOf(q, m, H, gap) {
   const k = q.kit.off, dist = Math.hypot(m.x - H.x, m.z - H.z), three = isThreeSpot(m, H);
-  if (P.shotPhys && P.shotPhysBotGuess) { const r = three ? k.rateThree : dist < P.closeRange ? k.rateClose : k.rateMid; return (three ? 3 : 2) * physShotGuess(dist, 0.6 * Math.max(0, 1 - gap / 2.5), r, P.botTiming); }   // P5: what the ball will do
+  if (P.shotPhys && P.shotPhysBotGuess) { const r = three ? k.rateThree : dist < P.closeRange ? k.rateClose : k.rateMid; return (three ? 3 : 2) * physShotGuess(dist, 0.6 * Math.max(0, 1 - gap / 2.5), r, shotFeltSd(q.id, P.botTiming)); }   // P5: what the ball will do
   return (three ? 3 : 2) * makeChance({ dist, three, ratings: { close: k.rateClose, mid: k.rateMid, three: k.rateThree }, contest: 0.6 * Math.max(0, 1 - gap / 2.5), meter: { result: 'green' } }, P).p;
 }
 // M100 (P.explore, 5v5 only; 0: nothing here runs and no random number is taken): TRY ANOTHER CHOICE THAN THE FAVOURITE. Asked once for each new decision, by every 5v5 bot that picks from
@@ -681,7 +681,7 @@ class Bot {
     // what it believes about its own shooting (IQ: low shot IQ overrates itself)
     const R = shooterRelease(pl), rt = of || this.iq.ratings(shooterRatings(pl));
     if (P.shotPhys && P.shotPhysBotGuess) {   // P5: the share of its own releases (its own timing spread, as it knows it) the ball would take in from here, over this hand
-      const sd = Math.max(0.005, this.iq.timingSd(this.iq.execSd(this.timingSd))), r = three ? rt.three : dist < P.closeRange ? rt.close : rt.mid, p = physShotGuess(dist, c, r, sd);
+      const sd = Math.max(0.005, this.iq.timingSd(shotFeltSd(of ? null : CTX.att ? CTX.att.id : 'home1', this.iq.execSd(this.timingSd)))), r = three ? rt.three : dist < P.closeRange ? rt.close : rt.mid, p = physShotGuess(dist, c, r, sd);
       return { ep: (three ? 3 : 2) * p, p, pGreen: null, c };
     }
     const ch = makeChance({ dist, three, ratings: rt, contest: c, meter: { result: 'green' } }, P).p;
