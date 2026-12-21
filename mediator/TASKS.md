@@ -641,11 +641,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M163: Check M161: do open men shoot off the catch, and covered men not
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
 Owner: agent
 Result: -
 Area: tools/check-m161.js (new, if it needs one)
-CJ: start | new chat | Ten games each of 5v5 and 2v2, off and on: do open men shoot off the catch, covered men not, and is the closeout read right?
+CJ: -
 Roadmap: as M161
 Born from: M161, its check (Mediator rule 18)
 Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated".
