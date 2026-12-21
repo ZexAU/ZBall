@@ -11,9 +11,9 @@
 // every jump or set shot's contest and nearest defender as recorded: the weight applies to jump shots only) a shot with the nearest defender under 4 ft (1.22 m) carries a mean
 // contest of TIGHT, one over 6 ft (1.83 m) a mean of OPEN. So the measured cost spans TIGHT - OPEN contest units, and the
 // weight of a full contest (1.0) is that cost divided by the span: matching the measurement, not a count. Pass the two means
-// (--tight 0.485 --open 0.161) to print it; the same span sizes the off-green weight from a 50% base.
+// (--tight 0.436 --open 0.159) to print it; the same span sizes the off-green weight from a 50% base.
 //
-//   node tools/contest-size.js [--tight 0.485 --open 0.161]
+//   node tools/contest-size.js [--tight 0.436 --open 0.159]
 'use strict';
 const path = require('path');
 const { createContext } = require(path.join(__dirname, '..', 'sim', 'context'));
@@ -39,7 +39,7 @@ const JS = `(() => {
     ws.push(o); console.log('| ' + o.d + ' m | ' + o.ang + '° | ' + o.h + ' m | ' + (o.s * 100).toFixed(1) + ' / ' + (o.s * 60).toFixed(1) + ' | ' + pc(o.pc) + ' | ' + o.w.toFixed(2) + ' |');
   }
   const three = ws.filter(o => o.d >= 6.75 && o.d <= 7.5), mean = a => a.reduce((x, o) => x + o.w, 0) / a.length;
-  const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : null; }, tight = arg('--tight') ?? 0.485, open = arg('--open') ?? 0.161, span = tight - open;
+  const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : null; }, tight = arg('--tight') ?? 0.436, open = arg('--open') ?? 0.159, span = tight - open;
   console.log('\nThe paper\'s tight group (under 4 ft) carries contest ' + tight + ' in our games, its open group (over 6 ft) ' + open + ': a span of ' + span.toFixed(3) + '.');
   console.log('Weight of a full contest on a green, threes: ' + (mean(three) / span).toFixed(2) + ' log-odds (the measured cost ' + mean(three).toFixed(2) + ' over the span).');
   console.log('\nMean log-odds, threes (6.75 and 7.5 m): ' + mean(three).toFixed(2) + ' (range ' + Math.min(...three.map(o => o.w)).toFixed(2) + ' to ' + Math.max(...three.map(o => o.w)).toFixed(2) + '); all cells 4.5 m and out: ' + mean(ws).toFixed(2));
