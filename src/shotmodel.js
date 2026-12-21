@@ -118,7 +118,8 @@ function makeChance(shot, cfg) {
   if (!shot.three && C.twoDistScale) { const s = C.twoDistScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.twoRef)); if (s > 0) { x += s; parts.push({ why: 'two from ' + shot.dist.toFixed(1) + ' m', logit: s }); } }
   const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
   const m = shot.meter || { result: 'green' }, onGreen = m.result === 'green';
-  if (contest > 0) { const s = (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
+  // P4 (contestHand): a full contest's cost is the measured one, a 25% wider spread deep and 17% across (tools/contest-size.js)
+  if (contest > 0) { const s = (C.contestHand > 0 ? (onGreen ? C.contestHandGreen : C.contestHandOff) : onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
   if (!onGreen) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
   if (shot.drift) { const s = C.driftLogitPerMs * shot.drift; x += s; parts.push({ why: 'drift ' + shot.drift.toFixed(2) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));

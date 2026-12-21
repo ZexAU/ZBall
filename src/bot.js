@@ -623,15 +623,19 @@ class Bot {
     if (V.D) {   // M104: the worst of the five, each with his own build and his own closeout; only the guard jumps at a jump shot
       let c = 0; for (const o of V.D) { if (o.d > P.defContestRange + 2) continue;
         const ang = Math.acos(Math.max(-1, Math.min(1, o.along / Math.max(0.01, o.d)))) * 180 / Math.PI, effort = o.q === CTX.dfn && o.d <= P.defBlockRange ? 'jump' : 'stand';
-        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
+        const dd = Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35);
+        c = Math.max(c, botAsDef(o.q, () => P.contestHand > 0 ? contestHandGuess(dd, ang, this.relY(), this.holdGuess(), effort === 'jump').c : defContestModel({ d: dd, ang, handY: defReach(), relY: this.relY(), effort }).c)); }
       return c;
     }
     const relY = playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3;
     const ang = Math.acos(Math.max(-1, Math.min(1, V.along / Math.max(0.01, V.dDef)))) * 180 / Math.PI;
     const effort = V.dDef <= P.defBlockRange ? 'jump' : 'stand';
     // it closes out while the shot loads: expect it about 0.7 m nearer than now (measured against the logged contests)
-    return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35), ang, handY: defReach(), relY, effort }).c;
+    const dd = Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35);
+    if (P.contestHand > 0) return botAsDef(V.q, () => contestHandGuess(dd, ang, relY, this.holdGuess(), effort === 'jump').c);   // P4: the hand, as it can be by the release
+    return defContestModel({ d: dd, ang, handY: defReach(), relY, effort }).c;
   }
+  holdGuess() { const R = shooterRelease(pl); return Math.max(0.05, R.fill * R.at); }   // P4: s from a shot's start to its release, the green's centre
   // BLOCK READ (issue #195): would this shot be blocked? Asks the real block model (src/defender.js defBlockModel) with the
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
   // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
@@ -641,7 +645,7 @@ class Bot {
     if (V.D && !man) { let b = 0; for (const o of V.D) if (o.d < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, botToward(V, o.q), o.q))); return b; }   // M104: the worst of the five
     const pp = playerBody.translation(), t = man ? fivePos(man) : defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
     // where the ball leaves the hand: the shooting pocket, plus the hop (a jump shot releases a share P.shotReleaseAt of the way up)
-    const hv = P.jumpSpeed * Math.sqrt(P.shotJumpScale), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
+    const hv = shotHopSpeed(), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
     const from = { x: a.x, y: a.y + hv * ht - 0.5 * P.gravity * ht * ht, z: a.z };
     // the planned aim (rim centre, a hair long): not basketAim, which draws the shot's random spread and eats the meter's result
     const H = goalFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1, aim = { x: H.x + hx / hl * P.shotAimDepth, y: H.y, z: H.z + hz / hl * P.shotAimDepth }, v = shotVelocity(from, aim, { x: 0, y: 0, z: 0 }).v;
@@ -654,7 +658,7 @@ class Bot {
     for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
       const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
       const jumps = canJump && (P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d00 <= P.defBlockRange * this.k.blockReach));
-      const jIn = jumps ? P.defReaction + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
+      const jIn = jumps ? contestJumpLag() + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
       let fy = 0, dvy = 0, gr = true, vx = 0, vz = 0;
       if (jumps && jIn < 0) { const tau = -jIn; dvy = defTakeoff() - P.gravity * tau; fy = defTakeoff() * tau - 0.5 * P.gravity * tau * tau; gr = fy <= 0; if (gr) { fy = 0; dvy = 0; } else { vx = -ux * P.defLunge; vz = -uz * P.defLunge; } }
       const b = defBlockModel({ from, v, shooter: { x: a.x, z: a.z }, def: { x: a.x + ux * d, z: a.z + uz * d, feetY: fy, vx, vy: dvy, vz, grounded: gr, jumpIn: jumps && jIn >= 0 ? jIn : -1, riseG: 0, yaw } });
@@ -1395,11 +1399,11 @@ class Bot {
     const rise = (h, w, t) => { const a = w > 0 ? Math.min(t, w / g) : 0, y = h + w * a - 0.5 * g * a * a, e = t - a, z = (w > 0 ? 0 : w); fy = y + z * e - 0.5 * g * P.fallMultiplier * e * e; vy = e > 0 ? z - g * P.fallMultiplier * e : w - g * a; if (fy <= 0) { fy = 0; vy = 0; } };
     if (up > 0.02) rise(up, (q === CTX.dfn ? def.vy : roleMotion(q).vy) || 0, left);
     else if (q === CTX.dfn && d <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never') {   // his guard goes up at it a reaction after it began (as in blockHere)
-      const t = left - Math.max(0, P.defReaction - (hold - left)); if (t >= 0) rise(0, jumpSpeedOf(q), t); else jumpIn = -t;
+      const t = left - Math.max(0, contestJumpLag() - (hold - left)); if (t >= 0) rise(0, jumpSpeedOf(q), t); else jumpIn = -t;
     }
     const x = o.x + ux * near, z = o.z + uz * near, yaw = up > 0.02 ? vel.yaw : Math.atan2(me.x - x, me.z - z), grounded = !(fy > 0);
     return botAsDef(q, () => {
-      const c = defContestOf({ shotStart: 0, grounded, jumpAt: jumpIn >= 0 ? 0 : -1, vx: 0, vz: 0 }, x, fy, z, from, line).m.c; let b = 0;
+      const c = defContestOf({ shotStart: P.contestHand > 0 ? simTime - hold : 0, grounded, jumpAt: jumpIn >= 0 ? 0 : -1, vx: 0, vz: 0 }, x, fy, z, from, line).m.c; let b = 0;
       for (const e of [0, 0.25, -0.25]) { const k = defBlockModel({ from, v, shooter: me, def: { x: x - ux * e, z: z - uz * e, feetY: fy, vx: 0, vy, vz: 0, grounded, jumpIn, riseG: 0, yaw } }); b += (k.step > 0 ? 1 : Math.max(0, 1 - k.clear / this.k.blockMargin)) / 3; }
       return { c, b };
     });
@@ -1506,7 +1510,7 @@ class Bot {
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {
-      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never' ? pd.start + lag : -1; }
+      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never' ? pd.start + contestJumpLag(lag) : -1; }   // P4: his own reaction (plus IQ lag), then his rating's read
       if (this.jumpAt >= 0 && simTime >= this.jumpAt) { this.jumpAt = -1; out.jump = true; }
     }
     if (jumpAllOn() && def.grounded && ballJumpNow(CTX.dfn)) out.jump = true;   // M127: he goes up for a loose ball as anybody does (src/help.js)

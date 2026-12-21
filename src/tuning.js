@@ -624,6 +624,10 @@ const DEFAULTS = {
   defContestHandFade: 0.8, // m the ball can be above the hand before it counts only defContestLowHand
   defContestStand: 0.8,  // contest counted for a defender who stays down with a hand up (jumping = 1)
   defContestLate: 0.3,  // contest counted when the shot is released before the defender has reacted
+  contestHand: 1,       // P4: 1 = a shot's contest is where the defender's hand really is at the release (his read by rating, the arm's raise, his body's reach and jump); 0 = the old product with effort and a rating multiplier
+  contestHandGreen: -3.38, // P4 (with contestHand): log-odds a full contest (1.0) takes off a green jump shot. Measured: the game's make map with the aim spread 25% wider deep and 17% across costs -0.94 at a 95% green (Daly-Grafstein and Bornn 2019: 56% and 38% more variance, nearest defender under 4 ft against over 6 ft); in our games jump shots in those two groups carry contests of 0.436 and 0.159 (seeds 1 to 8, two runs pooled: the span does not hold still within the groups' noise, 0.23 to 0.32 between runs; reports/P4.md), so the cost spans 0.278 of a contest: -0.94 / 0.278 (tools/contest-size.js). Replaces contestGreenLogit (-5.0, not measured)
+  contestHandOff: -1.73,  // the same for a release outside the green: -0.48 at a 50% base over the same 0.278 span (tools/contest-size.js); replaces contestLogitMax x contestOffGreen (-2.46)
+  shotHopBody: 0,       // P4 (with contestHand), OFF by default: the jump-shot animation is timed for the 1.08 m hop (tools/mocap/shot-live.js fails 2 EXIT checks with it on) and the hop belongs with P5. 1 = a jump shot hops the shooter's own standing vertical (kitVertical, 0.70 m for the default legs; combine standing vertical 0.71-0.77 m) instead of the 1.08 m Cross jump; 0 = the Cross jump
   defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
   defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)
   defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands

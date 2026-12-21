@@ -72,6 +72,15 @@ function capShotDrift(why, quiet) {
   pl.vx = f * ux - l * uz; pl.vz = f * uz + l * ux;
   if (!quiet) log('PLAYER', 'Drift capped (' + why + '): ' + Math.hypot(f0, l0).toFixed(2) + ' -> ' + Math.hypot(f, l).toFixed(2) + ' m/s (' + (f >= 0 ? 'toward ' : 'away ') + Math.abs(f).toFixed(2) + ', side ' + Math.abs(l).toFixed(2) + ')');
 }
+/* JUMP-SHOT HOP (P4, with contestHand and shotHopBody both on): one body, one jump. The Cross jump (jumpSpeed 4.6 m/s)
+   rises 1.08 m, while the same legs defend with 0.70 m (kitVertical, src/players.js) and the draft combine's standing
+   vertical is 0.71 to 0.77 m (DraftExpress averages; docs/physical-limits.md). So a jump shot leaves the floor at the
+   take-off of the shooter's own standing vertical (kitVertical of his jumpSpeed), times shotJumpScale as before.
+   Off: the Cross jump, as before. Returns the take-off speed in m/s. */
+function shotHopSpeed() {
+  if (P.contestHand > 0 && P.shotHopBody > 0) return Math.sqrt(2 * P.gravity * kitVertical(P) * P.shotJumpScale);
+  return P.jumpSpeed * Math.sqrt(P.shotJumpScale);
+}
 function requestShot(target, held) {
   if (typeof rulesNoShot === 'function' && rulesNoShot()) { if (rules.inbound.saidNoShot !== true) { rules.inbound.saidNoShot = true; log('RULES', 'No shot on a throw-in: pass it in'); } return; }   // M80
   const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
@@ -79,7 +88,7 @@ function requestShot(target, held) {
   const yaw0 = pl.yaw, to = Math.atan2(dir.x, dir.z);
   turnFace(pl, to);   // P3: with turnRateOn he turns to the rim at his own rate (src/movereal.js); off, at once
   const type = pickShotType(), T = SHOT_TYPES[type];
-  const hop = T.jump === 'stick' ? P.jumpSpeed * Math.sqrt(P.shotJumpScale) : 0;   // sqrt: the scale is a share of jump HEIGHT
+  const hop = T.jump === 'stick' ? shotHopSpeed() : 0;   // sqrt: the scale is a share of jump HEIGHT
   const split = P.shotMode === 'split' && held;     // split mode: the stick never jumps, Cross does
   // gather: a shot turns running speed into a mostly vertical jump; only shotCarry of it drifts on
   // Momentum is decided at take-off. Split mode: a shot started within gatherWindow of take-off counts as part of
@@ -254,7 +263,7 @@ function shotAnim() {
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;
 }
-function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) + fatRelease(CTX.att) : 0.24; }   // M77: a tired jump shot is slower to release (src/fatigue.js)
+function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = shotHopSpeed(); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) + fatRelease(CTX.att) : 0.24; }   // M77: a tired jump shot is slower to release (src/fatigue.js)
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
 // the shooter's form, timing and defence; the physics after release stays real.
