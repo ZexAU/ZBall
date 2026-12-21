@@ -1,0 +1,69 @@
+{
+ "2v2 half": {
+  "games": 4,
+  "scores": "105-113, 109-128, 87-111, 123-100",
+  "gameSecs": "656.5",
+  "liveSecs": "488.5",
+  "possPerTeam": "69.3",
+  "ptsPerTeam": "109.5",
+  "ppp": "1.58",
+  "possLenMean": "4.7",
+  "possLenMed": "4.0",
+  "overHalfMean": "-",
+  "overHalfMed": "-",
+  "overHalfN": 0,
+  "fgaPerTeam": "70.3",
+  "fgPct": "55%",
+  "tpaShare": "83%",
+  "tpPct": "54%",
+  "twoPct": "61%",
+  "zones": {
+   "3 above break": "81% of shots, 54% in (457)",
+   "mid (3-5 m)": "1% of shots, 86% in (7)",
+   "rim (<1.25 m)": "4% of shots, 46% in (24)",
+   "short (1.25-3 m)": "10% of shots, 63% in (56)",
+   "long 2 (5 m-arc)": "1% of shots, 71% in (7)",
+   "3 corner": "2% of shots, 64% in (11)"
+  },
+  "kinds": {
+   "jumper": "88%, 55% in (495)",
+   "layup": "6%, 71% in (31)",
+   "dunk": "6%, 58% in (31)",
+   "set": "1%, 20% in (5)"
+  },
+  "nearest": {
+   "0-0.6 m (very tight)": "2% of shots, 38% in (13)",
+   "0.6-1.2 m (tight)": "60% of shots, 46% in (335)",
+   "1.2-1.8 m (open)": "15% of shots, 62% in (87)",
+   "1.8 m+ (wide open)": "23% of shots, 77% in (127)"
+  },
+  "catchShoot": "C&S 53 (72%), pull-up 104 (75%), no dribble not off a catch 325 (46%)",
+  "tovPerTeam": "6.5",
+  "tovPct": "9%",
+  "tovKinds": "steal 2.1, out 4.4, shot clock 0.0, violation 0.0, foul 0.0",
+  "stlPerTeam": "2.1",
+  "blkPerTeam": "1.9",
+  "orebPct": "24%",
+  "orebPerTeam": "7.3",
+  "drebPerTeam": "23.4",
+  "ftaPerFga": "0.00",
+  "pfPerTeam": "0.0",
+  "passPerPoss": "0.17",
+  "dribPerPoss": "2.0",
+  "touchPerPoss": "1.26",
+  "touchMean": "1.3",
+  "touchMed": "0.5",
+  "transition": "possessions after a defensive rebound or steal 25.5 a team-game, 1.66 a possession; shot within 6 s 141 (69%), scoring 2.17 a possession",
+  "driveDecisions": "15.5",
+  "passDecisions": "8.8",
+  "shootDecisions": "67.0",
+  "topShooterShare": "85%",
+  "ends": {
+   "the made basket": "56%",
+   "a defensive rebound": "34%",
+   "out of bounds": "6%",
+   "a steal": "3%",
+   "game over": "1%"
+  }
+ }
+}

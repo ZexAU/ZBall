@@ -48,9 +48,11 @@ const SETS = (() => { const i = process.argv.indexOf('--set'), o = {}; if (i < 0
     const cs = [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1];
     L.push('| spot | ' + cs.map(c => 'c ' + c).join(' | ') + ' |', '|---|' + cs.map(() => '---:').join('|') + '|');
     for (const [d, ang, h, name] of spots) L.push('| ' + name + ' | ' + cs.map(c => fire(d, ang, h, { speed: 0, arc: c * P.shotPhysContestArc * Math.PI / 180, side: c * P.shotPhysContestSide * Math.PI / 180, carry: null }) ? 'in' : 'miss').join(' | ') + ' |');
-    L.push('', 'And with the release 20 ms late (rating 75), by contest:', '');
-    L.push('| spot | ' + cs.map(c => 'c ' + c).join(' | ') + ' |', '|---|' + cs.map(() => '---:').join('|') + '|');
-    for (const [d, ang, h, name] of spots) L.push('| ' + name + ' | ' + cs.map(c => fire(d, ang, h, { speed: P.shotPhysTimeSpeed * 0.02, arc: c * P.shotPhysContestArc * Math.PI / 180, side: c * P.shotPhysContestSide * Math.PI / 180, carry: null }) ? 'in' : 'miss').join(' | ') + ' |');
+    for (const ms of [-20, 20, 50]) {
+      L.push('', 'And with the release ' + Math.abs(ms) + ' ms ' + (ms < 0 ? 'early' : 'late') + ' (rating 75; the hand rushes it x(1 + ' + P.shotPhysContestSpread + ' x contest)), by contest:', '');
+      L.push('| spot | ' + cs.map(c => 'c ' + c).join(' | ') + ' |', '|---|' + cs.map(() => '---:').join('|') + '|');
+      for (const [d, ang, h, name] of spots) L.push('| ' + name + ' | ' + cs.map(c => fire(d, ang, h, { speed: P.shotPhysTimeSpeed * ms / 1000 * (1 + P.shotPhysContestSpread * c), arc: c * P.shotPhysContestArc * Math.PI / 180, side: c * P.shotPhysContestSide * Math.PI / 180, carry: null }) ? 'in' : 'miss').join(' | ') + ' |');
+    }
     return L.join('\\n');
   })()`);
   console.log(out);
