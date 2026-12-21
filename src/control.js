@@ -6,6 +6,9 @@
 'use strict';
 
 let lastPassTap = -1e9;
+// P6 (F1, switch shotNoWait): the flick window is there only so a quick flick can be a dribble move; with flick moves off there is
+// nothing to tell apart, so the shot starts on the tilt, the same step a pass or a jump would answer. The same for a person and a bot.
+const shotStartsAtOnce = () => P.shotNoWait > 0 && !P.flickMoves;
 // inp: the controller's input for this step. now: a clock in ms for the double-tap (the game's own time; the wall clock with inputPerStep 0).
 function applyControl(inp, now) {
   frameInput = inp;
@@ -14,7 +17,7 @@ function applyControl(inp, now) {
   // right stick shot: tilt past the threshold to load the shot, let go to release it
   const rs = inp.rs || { x: 0, y: 0, m: 0 };
   // SHOT DELAY: with the ball in hand, a right stick tilt waits flickWindow before the shot starts; the meter counts from
-  // the tilt, so the grade is hold time only. With flick moves on (parked, off by default), a tilt that comes back
+  // the tilt, so the grade is hold time only (with flick moves off and shotNoWait on there is no wait). With flick moves on (parked, off by default), a tilt that comes back
   // within the window is a dribble move instead. Without the ball (catch and shoot) the shot starts at once; so it does for a bot who made up his mind while the ball flew (atOnce, M145, src/bot.js).
   const fl = stickShot.flick, inHand = ctl.state === 'dribble' || ctl.state === 'held';
   if (fl) {
@@ -31,8 +34,8 @@ function applyControl(inp, now) {
   } else if (ctl.state === 'mate' && !stickShot.held) {
     pdefInput(rs);                                   // off the ball: up raises your arm, left or right pokes (pdefense.js)
   } else if (!stickShot.held && rs.m > P.shotStick) {
-    if (inHand && !ctl.pending && P.flickWindow > 0 && !inp.atOnce) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
-    else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = null; handleInput.stickShot = true; }
+    if (inHand && !ctl.pending && P.flickWindow > 0 && !inp.atOnce && !shotStartsAtOnce()) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
+    else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = inHand && !ctl.pending && !inp.atOnce && shotStartsAtOnce() ? simTime : null; handleInput.stickShot = true; }   // P6: the meter counts from this step's tilt, as it does after a wait
   }
   else if (stickShot.held && rs.m > P.shotStick) { stickShot.x = rs.x; stickShot.y = rs.y; }
   else if (stickShot.held && rs.m < 0.25) { stickShot.held = false; }

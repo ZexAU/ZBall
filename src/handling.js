@@ -337,7 +337,7 @@ function stepBallControl(dt) {
     if (fin) { stickShot.t0 = null; return requestFinish(fin); }
     requestShot(null, true);
     // a right-stick hold that outlasted the flick window: the meter counts from the first tilt, so the grade depends on hold time only
-    if (stickShot.t0 != null && ctl.pending) { ctl.pending.start = stickShot.t0; log('SHOT', 'Right stick held past the flick window: shot starts ' + ((simTime - stickShot.t0) * 1000).toFixed(0) + ' ms after the tilt, meter counted from the tilt'); }
+    if (stickShot.t0 != null && ctl.pending) { ctl.pending.start = stickShot.t0; if (simTime - stickShot.t0 > 1.5 / P.hz) log('SHOT', 'Right stick held past the flick window: shot starts ' + ((simTime - stickShot.t0) * 1000).toFixed(0) + ' ms after the tilt, meter counted from the tilt'); }
     stickShot.t0 = null;
     return;
   }
