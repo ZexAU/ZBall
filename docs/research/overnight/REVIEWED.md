@@ -369,7 +369,7 @@ Find again yourself, before you read I12's scripts: the size of the hot hand aft
 **The second batch (CJ, 21 Dec 11:37: "we can do 20 more if you can think of things to write for it"),** given to a second director chat as `ZBall-batch2-briefs.md`; its shared rules are in that file, as in "The I briefs, together".
 
 ### X1: Build what the research found, in a copy of the game (swarm 3)
-Status: Open
+Status: In progress (13:23, 21 Dec, Adelaide: six builders started by the director)
 Needs: nothing (CJ, 21 Dec 13:13 and 13:15: build it in a copy and see, rather than one task at a time; started before I7 and CI7 on his word)
 Write: in the repo `ZexAU/ZBallSwarm` (made by CJ 13:19, set up by the Mediator: `main` holds BRIEF.md and the research, `start` the game at ae294f0; a branch a piece, `reports/`, `checks/`, `all` at the end). The Mediator reads it there; nothing reaches ZBall except as a task
 The brief, word for word: `X1-build-brief.md` beside this file. Given to the director as `ZBall-build-brief.md`, with `ZBall-code-ae294f0.zip` and `ZBall-research-reports.zip` (on CJ's PC, `C:\Games\Claude\ZBall\stall-runs\swarm3\`). Its checker runs inside it (step 4 of the brief). Pieces P1 to P6; nothing from it reaches the game except as a task, copied from its code.
