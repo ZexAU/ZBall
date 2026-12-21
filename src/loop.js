@@ -2,14 +2,15 @@
 'use strict';
 
 function stepPhysics(dt) {
+  TURN.tick++;                   // P3: a new step for the facing cap (src/movereal.js)
   stepContact(dt);               // bodies that touch: how they push each other this step (src/contact.js)
-  stepPlayer(dt);
+  stepPlayer(dt); turnStepAll(dt, 'att');   // P3 (turnRateOn): each body's facing is capped right after his own step (src/movereal.js)
   stepReach(dt);                 // who is reaching for the ball, and where their hands are going (src/reach.js)
   stepBallControl(dt);
-  stepMate(dt);
-  stepDefender(dt);
-  stepHelp(dt);                  // 2v2: the off-ball defender (src/help.js)
-  fivePlaceholderStep(dt);       // 5v5: the six extra seats' placeholder (src/five.js); nothing outside 5v5
+  stepMate(dt); turnStepAll(dt, 'off');
+  stepDefender(dt); turnStepAll(dt, 'dfn');
+  stepHelp(dt); turnStepAll(dt, 'help');   // 2v2: the off-ball defender (src/help.js)
+  fivePlaceholderStep(dt); turnStepAll(dt, 'spot');   // 5v5: the six extra seats' placeholder (src/five.js); nothing outside 5v5
   stepPdef(dt);
   stepMouse();
   ballAirForces(dt);
@@ -26,6 +27,7 @@ function stepPhysics(dt) {
   stepRules(dt);
   stepLooseHands(dt);            // M158: a dribble knocked loose: whose hand is at it first (src/dribble.js)
   stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
+  turnStepAll(dt);               // P3: anything that set a facing later in the step (a restart's placing): still no faster than a body turns
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 

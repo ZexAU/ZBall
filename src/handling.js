@@ -314,7 +314,8 @@ function stepBallControl(dt) {
       const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
     } else { const q = pd0.wait ? passTurn(pd0, p) : plAnchor('hold', p, pl.yaw); springTo(q, 40); }
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : pd0.wait || P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
+    // P3 (turnRateOn): a shot or pass goes no sooner than he faces it (turnWait, src/movereal.js)
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? (pd0.turnWait && simTime - pd0.start < pd0.turnWait ? 1e10 : shotReleaseTime(ctl.pending)) : Math.max(pd0.wait || P.passWindup, pd0.turnWait || 0))) { const pd = ctl.pending; ctl.pending = null;
       if (pd.kind !== 'shot' && (fiveKeepsPass(pd) || (pd.wait && CTX.att.bot && CTX.att.bot.keeps2(pd)))) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots); M145 (2v2, off a catch)
       passTo(pd.kind, pd.target, pd.dir, null, pd.kind === 'shot' ? undefined : pd.t); }
     return;

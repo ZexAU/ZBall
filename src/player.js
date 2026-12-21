@@ -199,6 +199,8 @@ function stepPlayer(dt) {
     let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
   }
+  // P3 (turnRateOn): a pass on its way turns him to the throw at his own rate (src/movereal.js), not back to where he runs
+  if (turnOn() && pend && pend.kind !== 'shot' && pend.dir) { pl.yaw = yaw0; pl.turnAim = Math.atan2(pend.dir.x, pend.dir.z); }
   // a turn on the pivot foot swings the body round it (next step, above), at the speed of a step. A shot or a pass
   // squares the shoulders as it always does: the feet stay where they are.
   if (pivoting && !ctl.pending) pl.yaw = pivotTurnCap(yaw0, pl.yaw, dt);

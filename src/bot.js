@@ -962,12 +962,14 @@ class Bot {
     for (let t = 0; t < (touch ? 1.2 : 0.6); t += dt) {
       const sp = legsStep(me, legs, wx, wz, top, mode, S, mine, q, dt);
       me.x += me.vx * dt; me.z += me.vz * dt; guard(me.x, me.z, steps() ? b : null);
+      const yawWas = me.yaw;
       if (mode === 'square') me.yaw = hipTurn(me.yaw, Math.atan2(H.x - me.x, H.z - me.z), sp, dt);
       else {
         let to = Math.hypot(me.vx, me.vz) > 0.25 ? Math.atan2(me.vx, me.vz) : me.yaw;
         if (protect) to = turnedFrom(g.x - me.x, g.z - me.z, stance.hand);
         const d = to - me.yaw; me.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-S.turn() * dt));
       }
+      me.yaw = turnPlan(yawWas, me.yaw, realRateYou(), dt);   // P3 (turnRateOn): he plans with the turn his body has (src/movereal.js)
       // the ball: carried to the dribble hand, pushed so that it comes back up to it, bent toward it on the way down
       const h = hand(), rise = Math.max(0.05, h.y - r);
       if (!v) {
@@ -1063,8 +1065,10 @@ class Bot {
       const shut = () => { const cx = b.x - g.x, cz = b.z - g.z, u = Math.max(0, Math.min(1, ((me.x - g.x) * cx + (me.z - g.z) * cz) / (cx * cx + cz * cz || 1e-9))); return (o.protect || P.offArmShield >= 0) && Math.hypot(g.x + cx * u - me.x, g.z + cz * u - me.z) < PR + (o.protect ? P.protectShield : P.offArmShield); };
       step(g && P.botSteal > 0 && Math.hypot(me.vx, me.vz) <= P.botStealMaxSpeed && (g.x - me.x) * (H.x - me.x) + (g.z - me.z) * (H.z - me.z) > 0 && Math.hypot(b.x - g.x, b.z - g.z) <= P.botStealRange && !shut() ? b : null);   // the guard steps in at a ball that is out on his side (reachIn)
       const sp = Math.hypot(me.vx, me.vz);
+      const yawWas = me.yaw;
       if (sq) me.yaw = hipTurn(me.yaw, rim, sp, dt);
       else { let to = sp > 0.25 ? Math.atan2(me.vx, me.vz) : me.yaw; if (o.protect && g) to = turnedFrom(g.x - me.x, g.z - me.z, hand); const d = to - me.yaw; me.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-S.turn() * dt)); }
+      me.yaw = turnPlan(yawWas, me.yaw, realRateYou(), dt);   // P3 (turnRateOn): the turn his body has (src/movereal.js)
       // the ball: in the hand, pushed, steered to where the hand will be, and up to it again (stepBallControl, dribblePush)
       const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), h = { x: me.x + (-fz * A.side + fx * A.fwd) * sc, y: V.p.y - PLFEET + A.up * sc, z: me.z + (fx * A.side + fz * A.fwd) * sc }, rise = Math.max(0.05, h.y - r); t1 += dt;
       if (phase === 'hand') {
