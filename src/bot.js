@@ -595,7 +595,7 @@ class Bot {
     if (V.D && !man) { let b = 0; for (const o of V.D) if (o.d < 3.5) b = Math.max(b, botAsDef(o.q, () => this.blockHere(V, botToward(V, o.q), o.q))); return b; }   // M104: the worst of the five
     const pp = playerBody.translation(), t = man ? fivePos(man) : defBody.translation(), R = shooterRelease(pl), hold = Math.max(0.05, R.fill * R.at);
     // where the ball leaves the hand: the shooting pocket, plus the hop (a jump shot releases a share P.shotReleaseAt of the way up)
-    const hv = P.jumpSpeed * Math.sqrt(P.shotJumpScale), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
+    const hv = shotHopSpeed(), ht = P.shotReleaseAt * hv / P.gravity, a = plAnchor('shoot', pp, pl.yaw);
     const from = { x: a.x, y: a.y + hv * ht - 0.5 * P.gravity * ht * ht, z: a.z };
     // the planned aim (rim centre, a hair long): not basketAim, which draws the shot's random spread and eats the meter's result
     const H = goalFor(from.x), hx = H.x - from.x, hz = H.z - from.z, hl = Math.hypot(hx, hz) || 1, aim = { x: H.x + hx / hl * P.shotAimDepth, y: H.y, z: H.z + hz / hl * P.shotAimDepth }, v = shotVelocity(from, aim, { x: 0, y: 0, z: 0 }).v;
