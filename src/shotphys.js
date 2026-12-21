@@ -13,7 +13,9 @@
    2. THE HAND IN THE WAY (every shot but a dunk). A shooter with a hand in front of him lifts the ball over it: the release
       angle goes up by shotPhysContestArc degrees at a full contest, at the same speed, so the ball lands shorter and comes in
       steeper (what tracked NBA threes do under a hand: Daly-Grafstein & Bornn 2019), and it is pushed away from the hand's
-      side by shotPhysContestSide degrees. How much hand there is comes from shotHandInWay() below: today it reads the game's
+      side by shotPhysContestSide degrees. And he is rushed: his timing error goes 1 + shotPhysContestSpread x contest times
+      further into the ball (tight threes spread 56% more in depth than open ones, the same paper). The lifted arc
+      still shortens a late release, so a little late under a hand can drop in: the ball does what it does. How much hand there is comes from shotHandInWay() below: today it reads the game's
       contest number at the release (defender.js defContest). P4 (contestHand) makes the contest the real hand; it feeds this
       same function, and nothing else here needs to change.
    3. MOVING (a moving shot, and a layup or finish). A body's own speed goes into the ball unless the shooter takes it out.
@@ -51,14 +53,15 @@ function physShotAim(from) {
   const meter = ns && ns.meter ? ns.meter : { result: 'green', bad: 0 };
   const hand = shotHandInWay(from, H);
   const carry = ns && ns.drift ? P.shotPhysDriftCarry : 0;
-  const phys = { speed: P.shotPhysTimeSpeed * tErr / prec, arc: hand.arc, side: hand.side, carry: carry ? { x: pl.vx * carry, y: 0, z: pl.vz * carry } : null,
+  const spread = 1 + P.shotPhysContestSpread * hand.c;   // under a hand the same mistimed release goes further wrong
+  const phys = { speed: P.shotPhysTimeSpeed * tErr / prec * spread, arc: hand.arc, side: hand.side, carry: carry ? { x: pl.vx * carry, y: 0, z: pl.vz * carry } : null,
     tErr, prec, contest: hand.c, rating: rr.rating, range: rr.range };
   const why = [];
   if (Math.abs(tErr) > 0.0005) why.push((tErr > 0 ? 'late ' : 'early ') + Math.round(Math.abs(tErr) * 1000) + ' ms');
   if (hand.c > 0.02) why.push('hand ' + hand.c.toFixed(2));
   if (carry) why.push('drift ' + Math.hypot(pl.vx, pl.vz).toFixed(1) + ' m/s');
   shotCall = { p: null, timing: meter.result === 'green' ? 'Green' : meter.result === 'early' ? 'Early' : meter.result === 'late' ? 'Late' : 'Shot', why: why.length ? ' · ' + why.join(' · ') : '', result: null, until: Infinity };
-  log('SHOT', 'By physics (no roll, the rim decides), ' + (rr.three ? 'three' : rr.range) + ' from ' + rr.d.toFixed(1) + ' m: released ' + (tErr >= 0 ? '+' : '') + Math.round(tErr * 1000) + ' ms from the green centre, ' + rr.range + ' rating ' + rr.rating + ' (precision x' + prec.toFixed(2) + ') = speed ' + (phys.speed >= 0 ? '+' : '') + (phys.speed * 100).toFixed(1) + '%' + (hand.c > 0 ? ', hand in the way ' + hand.c.toFixed(2) + ': arc +' + (hand.arc * 180 / Math.PI).toFixed(1) + '°, ' + (hand.side * 180 / Math.PI).toFixed(1) + '° aside' : '') + (carry ? ', moving shot keeps ' + Math.round(carry * 100) + '% of ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s drift' : ''));
+  log('SHOT', 'By physics (no roll, the rim decides), ' + (rr.three ? 'three' : rr.range) + ' from ' + rr.d.toFixed(1) + ' m: released ' + (tErr >= 0 ? '+' : '') + Math.round(tErr * 1000) + ' ms from the green centre, ' + rr.range + ' rating ' + rr.rating + ' (precision x' + prec.toFixed(2) + ')' + (hand.c > 0 ? ' x' + spread.toFixed(2) + ' rushed' : '') + ' = speed ' + (phys.speed >= 0 ? '+' : '') + (phys.speed * 100).toFixed(1) + '%' + (hand.c > 0 ? ', hand in the way ' + hand.c.toFixed(2) + ': arc +' + (hand.arc * 180 / Math.PI).toFixed(1) + '°, ' + (hand.side * 180 / Math.PI).toFixed(1) + '° aside' : '') + (carry ? ', moving shot keeps ' + Math.round(carry * 100) + '% of ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s drift' : ''));
   return { x: H.x + ux * P.shotAimDepth, y: H.y, z: H.z + uz * P.shotAimDepth, long: P.shotAimDepth, side: 0, h: H, phys };
 }
 
