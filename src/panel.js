@@ -237,6 +237,12 @@ add(fH, 'netDrag', 0, 20, 0.1, 'Net drag', 'How much the net slows a ball droppi
 add(fH, 'rimFlex', 0, 3, 0.05, 'Rim flex (visual)', 'How much the rim dips when hit.');
 const fST = gui.addFolder('Shot stats');
 fST.add(P, 'shotStats').name('Shot stats on').onFinishChange(v => { log('TUNE', 'Shot stats: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: every shot rolls its make chance (range, rating, meter, contest, drift) and the aim is picked so the real flight does what was rolled. Off: the older system, where the meter quality spreads the aim.';
+add(fST, 'shotPhys', 0, 1, 1, 'Shots by physics (0/1)', 'P5. On: no make roll for a jump shot, set shot, free throw or layup. Your release flies: how far you let go from the green centre makes it too soft (early, short) or too hard (late, long), a hand in your face makes you lift it over and pushes it aside, and speed you keep stays in the ball. The rim decides. Off: the chance is rolled and the aim picked to match, as before.');
+add(fST, 'shotPhysTimeSpeed', 0, 1, 0.01, 'Physics: timing to speed', 'Share of the release speed gained (late) or lost (early) per second off the green centre, for a competent shooter. Your range rating divides it: the same factor that widens your green. Bigger = shooting is harder.');
+add(fST, 'shotPhysContestArc', 0, 15, 0.1, 'Physics: hand lifts the arc (°)', 'Degrees a full contest lifts your release angle (same speed, so the ball lands shorter and comes in steeper).');
+add(fST, 'shotPhysContestSide', 0, 10, 0.1, 'Physics: hand pushes aside (°)', 'Degrees a full contest turns the ball away from the side the defender is on.');
+add(fST, 'shotPhysDriftCarry', 0, 1, 0.01, 'Physics: moving shot carry', 'Share of your drift that stays in the ball on a moving shot (split mode, started after the gather window).');
+add(fST, 'shotPhysLayupCarry', 0, 1, 0.01, 'Physics: layup run carry', 'Share of a layup\'s run over the layup speed limit (and of a fall, on an alley-oop) that stays in the ball, for a competent close rating; a better rating keeps less.');
 add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under ' + DEFAULTS.closeRange + ' m. 75 is competent: an open green goes in 95%. Also widens or narrows your green.');
 add(fST, 'rateMid', 0, 99, 1, 'Your mid-range rating', 'Your shooting rating from ' + DEFAULTS.closeRange + ' m to the three-point line.');
 add(fST, 'rateThree', 0, 99, 1, 'Your three rating', 'Your shooting rating behind the three-point line.');

@@ -175,6 +175,13 @@ const DEFAULTS = {
   shotQuality: 0.7,     // 1 = every shot goes exactly where aimed; lower spreads the aim for real misses (shot stats off, test shots)
   // SHOT STATS (src/shotmodel.js, docs/shooting-stats.md): roll the make chance first, then aim to deliver it
   shotStats: true,      // off = the older system: meter quality spreads the aim and a contest takes quality off
+  // P5 SHOTS BY PHYSICS (src/shotphys.js): no make roll for a jump shot, set shot, free throw or layup. The release's own errors fly, the rim decides.
+  shotPhys: 1,          // P5: 1 = no roll: the meter's timing error is a real error in the release speed, a hand in the way lifts and pushes the ball, a moving body's speed stays in it, and the rim decides; 0 = the make chance is rolled and the aim picked to match (shotStats), as before
+  shotPhysTimeSpeed: 0.25, // share of release speed per second the release is off the green's centre (late = harder, long; early = softer, short), for a competent (75) rating. A choice, no measured number: 0.25 makes a competent, open, set three from 7 m go in on 95% of its green (CJ's open-green anchor, 13 Dec); 0.5 makes it about 55% (tools/shot-phys.js)
+  shotPhysContestArc: 2,   // degrees the shooter lifts the ball's release angle at a full contest (same speed: shorter, steeper in); a choice: the direction is measured (Daly-Grafstein & Bornn 2019, Rojas 2000), the size is not
+  shotPhysContestSide: 1,  // degrees a full contest pushes the ball away from the contesting man's side; a choice (tight threes spread 38% more side to side, Daly-Grafstein & Bornn 2019)
+  shotPhysDriftCarry: 0.3,  // share of a moving shot's drift (split mode, after the gather window) that stays in the ball; a choice
+  shotPhysLayupCarry: 0.3,  // share of a layup's run over layupSpeedFree (and of a fall at the catch) that stays in the ball, at a competent close rating; a choice
   rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
   rateMid: 75,
   rateThree: 75,

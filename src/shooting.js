@@ -143,7 +143,7 @@ function gradeMeter(m, how) {
   const q = Math.max(0, (err === 0 ? 1 : 0.85 * (1 - bad)) - vpen - dpen);    // green = perfect aim, outside fades fast
   const bias = err === 0 ? 0 : Math.sign(off) * bad * P.meterMiss;
   const result = err === 0 ? 'green' : off < 0 ? 'early' : 'late';
-  nextShot = { q, bias, meter: { result, bad }, drift: moving ? drift : 0 };
+  nextShot = { q, bias, meter: { result, bad }, drift: moving ? drift : 0, off: off * R.fill };   // off: s from the green's centre, + late (P5 shotPhys)
   if (ctl.pending && shotTypeOf(ctl.pending).resolve) ctl.pending.shotType = pl.grounded ? 'set' : 'jumper';
   log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + (ctl.pending ? shotTypeOf(ctl.pending) : SHOT_TYPES[pl.grounded ? 'set' : 'jumper']).label + ', released ' + airTiming());
   meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
