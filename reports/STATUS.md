@@ -100,3 +100,13 @@ The zip is `git archive` of `all` (no `.git`, no `node_modules`: the game loads 
 - Where the leg load comes from: not the old wait moved to the legs. It is its own slider, `shotLoadTime` (src/tuning.js, panel "Shot leg load (s)"), default 0.083 s: the jump shot capture's own dip to take-off (src/shotref.js marks: dip 3.0333 s, off 3.1167 s), the same recording the drawn shot is. With it both checks pass; 0 puts the hop back at the tilt (and the failures back).
 - Drawn: while the legs load the hips sink (src/anim.js, `shotLoad`) to 0.12 H, where the take-off's own dip (loadDrop) starts, so the take-off goes on from it instead of starting low out of a standing pose. Both checks pass with it.
 - With `shotNoWait` off, `regression.js --node --set shotNoWait=0` is again identical to `all` after all of the above; `test-settings.js check` passes.
+- 5v5 count, seeds 1 to 4, 10-minute games (`node sim/cli.js --rules full --team-size 5 --matches 4 --seed 1`), `shotNoWait` on in both, `all` against this branch:
+
+  | | all | r1-shot-arm |
+  |---|---|---|
+  | shots made / taken | 178 / 238 (74.8%) | 188 / 244 (77.0%) |
+  | threes | 38 / 67 (56.7%) | 39 / 63 (61.9%) |
+  | points per trip, home / away | 1.459 / 1.230 | 1.507 / 1.437 |
+  | turnovers (steals), home + away | 76 (54) | 60 (42) |
+
+  Four games only, so a direction at most: shots go up a little and steals down (the shooter goes up 83 ms after the tilt now, as with the old wait, so his release is no longer past the top of his hop). These games are bots alone; make rates are far above any real game's on `all` as well.
