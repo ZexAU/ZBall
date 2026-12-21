@@ -553,11 +553,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M176: Your own dunk goes up as high as your player can, as bots' do
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:44; a person's dunk only; no check task (no person dunks in a headless game, so nothing a long run could count changes; its lines cover it)
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:44; a person's dunk only; no check task (no person dunks in a headless game, so nothing a long run could count changes; its lines cover it)
 Owner: agent
 Result: -
 Area: src/finishing.js, docs/dunk-design.md
-CJ: start | new chat | Your own dunks go up as high as your player can jump, as the bots' already do, instead of just skimming the rim.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:38: "and the jump any height still doesnt work"; 00:41: "the task where you jump as high as your player can during a dunk, rather than just skimming it". M66 (Done 19 Dec) did it for bots only: its Spec said "Human dunks unchanged (CJ's word was bots)" (CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it"; and "only as high as required isn't a very common trait for high flyers").
