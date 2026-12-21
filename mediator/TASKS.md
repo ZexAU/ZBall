@@ -369,6 +369,8 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
 - **After M156 (20 Dec; not CJ's words):** four more checks run on the classic look nobody plays: `shot-compare`, `traj-check`, `dribble-scale-check`, `crossover-hand-check`. His yes was for the jump shot only; M156 moved one in 18 minutes and found a real fault by it (Done 20 Dec): ask him for the rest once that fault is mended.
 - **From the I briefs of swarm 1 (21 Dec, not CJ's words; they feed I7, which decides, so no task before CI7 is Done unless CJ says):** (a) a defender's quickness is never read: every guard and off-ball man speeds up and stops alike (`P.defAccel` 30 m/s², about four times a body, I2; I1, I3); (b) a jump shot lets go about 0.6 m higher than measured people, and the same legs jump 1.08 m shooting against 0.70 m defending, so jump shots are hardly ever blocked and dunks take most blocks (I4); (c) a contest costs a three about 25 points against about 9 in the NBA, and the block or perimeter rating does more than the body (I4); (d) defenders switch men about twice a possession in 5v5 with no screens (I10); (e) fouls exist only round the ball, and free throws are a roll, 9 in 10 in (I10); (f) no screens at all (I10); (g) a person defending has no swipe a bot has (`reachIn`, I1).
+- **Left over from M159 (21 Dec, verdict; not CJ's words, its follow-up needs his yes):** (a) square on and facing a man, each bounce he sees would meet still meets him about as often as before (28 to 31%): he meets the case less, the bounce is no safer; (b) "went on" with a bounce seen to meet still meets a man one time in five (about 4 a game in 5v5), "another way" one in six; (c) most balls that still meet a man came off bounces seen as clear; (d) M162: dribbler and man overlap by half a body for 0.1 to 0.2 s (3 of 10 strips); (e) `dribbleAway` is still in `NIGHT_OFF` of `tools/stall-find.js`, to come out with the next task that touches that file.
+- **From M168 (21 Dec):** `tools/swing-sheet.js` without `--shots` stops with an error (before M168 too).
 - **A building swarm (CJ, 21 Dec 13:13):** "my concern there is similar misses in the past with research and tasks, in that we'd be applying its conclusions how we interpret them, which may not end up in the correct results. so my proposal was let them loose on the copy code and actually implement it in their sandbox and see the results. that way we can get a swarm to do the busy implementation work instead of us doing it 1 by 1 and catching issues slowly." CJ, 13:15: start now, not after CI7 ("we could swarm implement it and say thats not right and just get them to work on bits again"). Brief X1 written 13:20 (`REVIEWED.md` "With the director", branch `overnight`); files for the director on his PC, `stall-runs\swarm3\`. It runs in its own repo, `ZexAU/ZBallSwarm` (CJ made it 13:19; the Mediator has push access and set it up: `start` is the game at ae294f0, `main` the brief and research). Read its results there.
 - **From swarm 2 and I9, I11 (21 Dec, not CJ's words):** (a) a jump shot waits 117 ms before anything shows, for a flick move that is switched off (F1); (b) a pass or shot turns the body 90 to 135 deg in one 8 ms step (F1); (c) a quickness-99 body starting sideways from standing takes a 0.17 s plant and is slower to 10 m than a 50 (CB1); a standing about-face takes 0.18 s, the slide 4.6 m/s, 3 m/s in under 0.1 s (B1, held up by CB1: too fast, by how much has no source): with M123; (d) whether a bot crashes the boards or gets back is a random draw at every level, and the ±30% on decision time lets a Rookie decide faster than a Pro (CD1); a bot knows its own make chance exactly (D1); (e) no goaltending: a block on the way down above the rim counted (I11); no outlet look after a rebound (I11); (f) with fouls on, a game froze at a free throw in G1 and in G2; (g) defenders start for a pass only once it is thrown, so the lane sum is wrong (I9); (h) in 5v5 a steal ends one trip in three, open shots go in 89% (G1); full-court 1v1 is mostly a coast-to-coast dunk, 2v2 half court two 1v1s (G2).
 - **Left over from M150 (21 Dec, not CJ's words), before the sim learns anything:** (a) a learner must be able to choose to pass out of a shot (today it happens by the odds), and to throw while in the air; (b) what is still off: its verdict, line 3; look again after the next batch of games.
@@ -530,66 +532,6 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
-
-## M159: A bot keeps his dribble away from a man's body
-Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec; may run beside the review of M160
-Owner: agent
-Result: mostly | Bots see when the next bounce would hit a man and turn, change hand, go round or pass, and lose about half as many balls into bodies; but they also turn off a man still 2 m away when they walk at him, one time in five.
-Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dribble-touch.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: -
-Roadmap: line 2, fix what learning reveals
-Born from: the review of M153 (Not done); CJ's words
-Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". Until M153 a dribbled ball went through bodies, so nothing in a bot minds one. Now it bounces off them 44 times a game in 5v5 and is lost. M158's review (21 Dec): all of the rise in turnovers is the ball run into bodies, none of it who picks it up. CJ, 18 Dec 20:30: "he picks up his dribble at full court". CJ, 21 Dec 04:29, after watching: "i can easily see the turnover rate though. they seem to bounce it on the defenders foot every time they're facing you". CJ, 20 Dec, the same evening: "or are you just proposing we add that into what they're capable of doing": yes, an ability, with no number to reach.
-Question it answers: does he see that this bounce would hit the man, and have something else to do?
-Could never produce: a set number of balls lost.
-Passes if: while he dribbles he sees whether his next bounce would meet a man, and has real choices then: the other hand, his body between, another way, slower, or the pass. Which one is his own choice, by what each is worth to him.
-Spec: (1) The question he asks before he starts a dribble (`bounceDies`, M102, M153) he also asks while he dribbles, at each push, about every defender near, with the men as he sees them and as late as he sees them. (2) Its answer goes into what each choice is worth to him (the way he goes, the dribble hand or a move that changes it, protect, the pass), beside the rest. (3) When the man is worth going at and the ball may be touched, he may still go.
-Not allowed: a distance he must keep, a bonus or a penalty, tuning until some number of balls comes out (Agent rule 16).
-Must not change: how basketball IQ blurs what he reads; the dribble itself; a person's dribble; what the ball does at a touch (M153) and who gets it (M158).
-Switch: `dribbleAway`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
-Pass lines, before the push (Agent, about 5 minutes of running in all):
-1. `dribbleAway` 0: the regression equals the baseline. `npm run check` exit 0.
-2. Staged, CJ's case first: he faces a man who stands square in front of him, close, a bot and then a person's man: twenty dribbles on the spot and twenty going at him, off and on, how many land on the man's foot or leg. Then a man on his right as he dribbles right: he changes hand, shields it or goes another way; the same man two metres off: he goes on as before. Two men, one each side, and a free team-mate. Show what each choice was worth: the one worth most is the one he takes.
-3. Two games each of 5v5 and 2v2: the pushes in three groups by what he saw (would meet, close, clear), and how many of each met a man. For "would meet" also what he did (the other hand, body between, another way, slower, the pass, went on), and how often the ball met a man all the same, choice by choice, off and on: seeing it and bouncing it into his legs anyway is the fault this task is about. And how often he changes hand or way and back again within a second.
-Its check: M162
-Reading rule: the spread over games. Stop condition: he stops going at anybody, stands still with it, gives it up whenever a man is near, or swaps back and forth: stop and show it.
-Expected in CJ's game: with a man close, bots put the ball in the far hand, turn their body in or go round, instead of bouncing it into his legs.
-Results (Agent): **commit to be tested: 89541b1.** Seeds used here: 1, 2 and 3 (2v2), 1 and 2 (5v5), 3 for the strips.
-- **What it is** (`src/bot.js`). `aheadOf`: the next bounce run ahead, till the ball is back in a hand, with every man within 6 m as late as he sees them. `away`: asked twice a dribble (the ball off the floor, the ball back at the hand); if the way he means to go costs more than `hysteresis`, he weighs eight ways with L2 or without, half speed and standing. Each is worth his choice's own score from where it leaves him, times the chance he keeps the ball, less `blockLoss` if not. `bodyCost`: the same price on the drive, the spot and the reset against a pass or a shot. No distance, bonus or timer. The other hand comes with the way he goes, as for a person: a bot has no stick for a hand change alone (flick moves are off in the game).
-- **Two numbers in it are measured, not chosen** (`BOUNCE_MEETS`, `BOUNCE_LOST`). His own run and the ball he has right to about 0.1 m; a man near him is 0.35 m (middle case) from where he takes him to be already as the ball leaves the hand. I tried ten pictures of where a man goes; the two in use (M102's for the guard, "runs on as he was" for the others) were the best. So it is a chance: a bounce seen 0.2 to 1 m inside a man met him 33 to 35% of the time, at 0 to 0.2 m 17 to 23%, at 0.7 to 1.2 m 4 to 7%. `node tools/dribble-away.js --games --fit --set dribbleAway=0` (3 games of 2v2, 2 of 5v5). A ball that met a man was lost 53% (2v2) and 66% (5v5); 0.6 is in.
-- **Line 1, met.** `dribbleAway` 0: the regression equals the baseline from before; a whole 2v2 game (seed 1, `dribble-lost.js`) is the same to the digit (5v5 off was not compared that way). `npm run check` exit 0, before the rebase onto M168 (drawn only); after it the regression again, browser and headless, and off against main's old baseline: equal. New baseline recorded with it on.
-- **Line 2, not all met** (`node tools/dribble-away.js`, `--list`; it exits 1 on the last case here). Off / on, balls that met him; in every case the way he took was the one worth most, and the numbers are printed.
-  - Square in front, he dribbles on the spot, a person or a bot: 0 of 80 / 0 of 80. Standing in front of him the ball does not meet him; going at him does.
-  - Square in front, he goes at him, 20 starts: a person 10 of 50 dribbles (5 lost) / 0 of 60; a bot 9 of 57 (2 lost) / 0 of 60. On: the other hand 20 times on the person, body between 20 times on the bot. E.g. body between 0.95 (1.11 m clear), went on 0.86 (0.28 m).
-  - A man on his right, 1.05 m off, as he dribbles right: 25 in 30 / 9 in 30, none lost either way; body between 4, the other hand 5, another way 1.
-  - The same man 2 m off: dribbling on the spot he goes on as before, 5 of 5. **Walking at him: 4 of 5 go on, one turns his body in (0.91 against 0.97, a hair over the hysteresis). At half a jog at him none goes on:** that next bounce comes 0.16 m from the man. Not tuned away.
-  - Two men and a free team-mate, his own choice: 0 / 0 met; on, the pass 5 of 10 (1.70 against 0.66 for the spot), slower 3, another way 1, the other hand 1. Off, all ten stood shielding nearly the whole 3 s.
-- **Line 3.** Two games each, off / on. Pushes by what he saw, the way he meant to go; how many met a man:
-
-| | 2v2 off | 2v2 on | 5v5 off | 5v5 on |
-|---|---|---|---|---|
-| would meet | 34 of 94 (36%) | 11 of 112 (10%) | 51 of 138 (37%) | 17 of 133 (13%) |
-| close (under 0.3 m) | 14 of 93 | 7 of 109 | 27 of 143 | 14 of 128 |
-| clear | 44 of 1002 | 29 of 1070 | 64 of 1001 | 55 of 1036 |
-| balls that met a man / lost | 100 / 54 | 49 / 25 | 158 / 105 | 91 / 60 |
-| poked | 50 | 30 | 47 | 30 |
-| turnovers | 66 | 46 | 99 | 61 |
-| possessions; points each | 191; 0.98 | 170; 1.21 | 204; 0.89 | 157; 1.07 |
-| passes | 304 | 285 | 402 | 412 |
-| hand changed twice within 1 s | 15 | 16 | 28 | 22 |
-| way and back within 1 s | 0 | 5 | 0 | 1 |
-| standing, share of the dribbling | 2% | 1% | 2% | 2% |
-
-  (The 5v5 off column was sorted just before the last change, which reads a man who stands as standing; on one seed that moved a handful of looks between the groups. The game itself is the same.)
-  "Would meet", on, what he did (met a man): 2v2: went on 23 (2), the other hand 17 (0), body between 26 (0), another way 46 (9). 5v5: went on 30 (8), the other hand 5 (3), body between 68 (1), another way 29 (5), slower 1 (0). Passes out of a dribble with a man in its way: 52 and 157 (counted when the price was on an option as he let go, not shown to be because of it).
-- **Over a quarter:** turnovers, touches and pokes fall; the pokes are not weighed, they fall because he shields more (my reading). 5v5 possessions 204 to 157, just under: fewer turnovers, so each lasts longer (my reading, the dribbling time is the same).
-- **Still wrong, or not known.** Most balls that still meet a man now come from bounces he saw as clear (55 of 91 in 5v5): the man went where nobody could see yet. "Another way" is the weak one (9 of 46, 5 of 29). The chance was measured on the same seeds as these games: M162's are the fair test. Two games say little about points. Full IQ (100) only.
-- **Looked at:** six strips of 5v5 at the moment he chooses, `mediator/evidence/m159-away.jpg`: in rows 1 and 5 he turns his back and the ball comes down on the far side; rows 2 and 3 he goes away from him; row 4 he passes; row 6 the two are out of the picture. Not watched at full speed.
-- **Files:** `src/bot.js` (M102's `bounceDies` shares `guardStep`, `legsStep`, `turnedFrom` with it now; nothing in it changed), `src/tuning.js`, `src/panel.js`, `src/bugroots.js` (generated), `tools/dribble-away.js` (new, in place of adding to `dribble-touch.js`), `tools/stall-find.js` (`NIGHT_OFF`), `tools/baseline.txt`, `CLAUDE.md`, `docs/bot-iq.md`, `docs/STATE.md`.
-- Proposed, not built: the timed poke in the same question, once M155 has made it a hand.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
 
 ## M162: Check M159: do bots lose the ball into bodies less, and what do they do instead
 Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (25 writing, 35 running)        For: changes nothing in `src/`

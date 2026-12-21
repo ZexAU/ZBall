@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- M159 (`dribbleAway`, on; bots, every mode): a bot who dribbles sees whether his next bounce would meet a man and turns his body in, changes hand, goes round or passes. Of the bounces he saw would meet a man, 10 to 13% still did (36% before). Trust: two games a size, staged cases, six strips looked at; he also turns off a man 2 m away when he walks at him. Long tests: M162.
 - M162 (check of M159, Ready for review): 10 games a size off and on, seeds 11 to 20. Touches fall 37%, balls lost off a body 36 to 40%, turnovers 24 to 30%; lost dribbles beyond 12 m in 5v5 26.6 to 15.8 per 100 possessions, dead ones stay about 2. Square on and facing, a bounce he sees would meet still meets about 30%; "another way" meets 14 to 18%. Tables: mediator/TASKS.md M162; `tools/check-m159.js`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
@@ -71,7 +70,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | default (M158 Done, 21 Dec); every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
 | `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
-| `dribbleAway` (Bot IQ > Bots dribble away from bodies) | 0, 1 | 1 (M159) | testing (M159; off in the night's games, `NIGHT_OFF`, until its verdict); bots only, every mode, inside `dribbleTouch`; 0 = he bounces it where his run takes it, also into a man |
+| `dribbleAway` (Bot IQ > Bots dribble away from bodies) | 0, 1 | 1 (M159) | default (M159 Done 21 Dec); bots only, every mode, inside `dribbleTouch`; 0 = he bounces it where his run takes it, also into a man |
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |
 | `dunkWall` (Dunks and layups > Both hands up at a dunk) | 0, 1 | 1 (M139) | testing (M139); every mode, bots and people, inside `dunkBlock`; 0 = always one hand at a dunk |
 | `passFromShot` (Dribble and passing > Pass out of a shot), with `passArms` 0.62 (measured on overarm throwers, not chest passes) | 0, 1 | 1 (M130) | testing (M130); every mode, bots and people; 0 = a shot or finish once begun goes on |
