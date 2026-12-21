@@ -109,6 +109,7 @@ add(fSq, 'handSwitchAngle', 5, 90, 1, 'Cross over past (°)', 'How far toward th
 add(fSq, 'handSwitchTime', 0, 0.5, 0.01, 'Cross over after (s)', 'How long you have to keep moving that way before the crossover starts. Higher ignores more stick wobble.');
 add(fSq, 'flickWindow', 0, 0.3, 0.01, 'Shot delay (s)', 'A right stick shot starts this long after the tilt. The meter counts from the tilt, so green timing does not change.');
 fSq.add(P, 'flickMoves').name('Flick moves (parked)').onFinishChange(v => { log('TUNE', 'Flick moves: ' + v); save(); }).domElement.title = 'Parked: right stick flicks as dribble moves (in-and-out, crossover, between the legs, behind the back, hesitation). Off: the right stick only shoots.';
+add(fSq, 'shotNoWait', 0, 1, 1, 'Shot starts on the tilt (0/1)', 'P6 (F1). On: with flick moves off, a right stick shot with the ball in hand starts the step you tilt the stick; the meter still counts from the tilt. Off: it waits the Shot delay first, a wait kept for the parked flick moves.');
 add(fSq, 'moveLow', 0.4, 1.1, 0.01, 'Move hand height (m)', 'How low the hand carries the ball through crossovers, between the legs and in-and-outs.');
 add(fSq, 'crossCost', 0, 0.8, 0.01, 'Crossover speed loss', 'Share of top speed lost during a crossover.');
 add(fSq, 'legsCost', 0, 0.8, 0.01, 'Between the legs speed loss', 'Share of top speed lost during a between-the-legs.');

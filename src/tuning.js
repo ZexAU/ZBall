@@ -75,6 +75,7 @@ const DEFAULTS = {
   // DRIBBLE MOVES: right stick flicks
   flickWindow: 0.1,     // s a right-stick shot waits before it starts (the meter counts from the tilt); with flick moves on, a tilt back within this is a move
   flickMoves: false,    // parked: right stick flicks as dribble moves (off: the right stick only shoots)
+  shotNoWait: 1,        // P6 (F1): 1 = with flick moves off there is nothing to wait for, so a right-stick tilt with the ball in hand starts the shot at once (the body answers the stick the step it moves, as a pass or a jump does); 0 = it waits flickWindow first
   autoHand: true,       // the ball goes to the hand on the side you move to, crossing over when you change sides
   handSwitchAngle: 35,  // ° the stick must point past your facing (square) or turn from your line (jogging) toward the other side
   handSwitchTime: 0.1,  // s it must stay there before the crossover starts: small wobbles never switch hands
