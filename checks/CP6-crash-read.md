@@ -1,3 +1,36 @@
+Holds up with a warning (48a66ae, the turn added): still a read, and offensive rebounds are back near start's (2v2 27% against 26%, 5v5 30.5% against 31.8%), but the race is now even closer: on threes the shooter loses by 0.14 s (median), and moving the opponent's time by 0.1 s either way gives 8 or 170 crashes of 475.
+
+# Third check of P6 crash-read (48a66ae)
+
+Checked 21 Dec 2026, a short check: seeds 11 to 14 with the switch on, regression with the switch off ("Headless sim: same as baseline: behaviour unchanged."), and the diff from 375feb6. I did not measure the switch off on seeds 11 to 14 again this time (the change is all inside the switched code, and the two earlier off runs equalled start). Counted only.
+
+## The diff
+
+`crashTurnT`: before he runs, each man (shooter and opponents alike) turns from where his body faces to the rebound spot at the game's own `turnRate`, counted done within `crashFaceTol` (10°, a new slider). 10° is chosen so the game's standing about-face comes out at B1's and CB1's measured 0.18 s (ln(180/10) / 16): a fit to a measured number, said plainly in the slider's text. No dice, nothing else changed. One leftover: the facing it reads (`def.yaw`, `q.h.yaw`) is each man's facing now, while his position is the one seen a reaction time late (`menSeen`); small.
+
+## Counts, seeds 11 to 14 (2v2 from the logs, 475 shots)
+
+| | start | rework (375feb6) | with the turn (48a66ae) |
+|---|---|---|---|
+| Shooter crashes | 110 of 486 | 11 of 476 | 24 of 475 |
+| Under 2 m / 2 to 4.5 m / 4.5 to 6.75 m / threes | 38 of 57 / 14 of 22 / 2 of 13 / 56 of 394 | 10 of 43 / 0 of 5 / 1 of 23 / 0 of 405 | 14 of 46 / 5 of 10 / 3 of 21 / 2 of 398 |
+| Gap on threes (shooter minus opponent): 25% / median / 75% | | 0.19 / 0.24 / 0.36 s | 0.08 / 0.14 / 0.26 s |
+| Opponent 0.1 s sooner / 0.1 s later | | 8 / 34 | 8 / 170 |
+| Opponent 0.2 s later | | 173 | 321 |
+| 2v2 offensive rebounds | 26%, 9.0 a team | 22%, 7.3 | 27%, 9.0 |
+| 5v5 offensive rebound share | 31.8% | 28.9% | 30.5% (25 of 82) |
+| 5v5 trips, steals per 100, turnovers per 100 | 40.1, 35.5, 42.1 | 38.8, 31.3, 39.0 | 39.3, 32.8, 39.2 |
+| 5v5 shots, made | 205, 66% | 212, 60% | 218, 59% |
+| 2v2 FGA, FG%, passes per possession | 523, 43%, 0.18 | 507, 45%, 0.25 | 519, 46%, 0.25 |
+
+## Verdict
+
+The turn was the biggest thing the race left out, and adding it at the game's own rate is right; crashing is now rare but not gone, and the rebounds it leads to are back near today's. The warning stays because so many threes are now within 0.1 s of the other answer: small things the race still does not count (both men in the air from the shot and the contest when it starts; the race's 8.5 m/s against the bodies' 7.0 m/s until P1 is in) or a change of `crashFaceTol` will move the crash count a lot. Worth watching in play.
+
+---
+
+# Earlier verdict line
+
 Holds up with a warning (375feb6, the rework): it is now a read, not a threshold: both sides start by their own reaction, decision and flight read, no margin, and the answer follows where the men stand; but on threes the shooter loses the race by only 0.24 s (median), the size of things the race leaves out, such as the defender turning to face the rim.
 
 # Recheck of P6 crash-read after the rework (branch `p6-crash-read` at 375feb6)

@@ -1,3 +1,37 @@
+Holds up with a warning (01ff1ba, take-off at the near edge): 5v5 bot dunks are nearly back (77% made against 83% on start, from 2.00 m against 2.06 m), the meter is still right, but on my seeds 2v2 dunks got worse (25% made against 42%, 24 blocked against 13) though they now leave from where they did on start.
+
+# Third check of P6 shot-wait (01ff1ba)
+
+Checked 21 Dec 2026, a short check: seeds 11 to 14 with the switch on, regression with the switch off ("Headless sim: same as baseline: behaviour unchanged."), and the diff from 68f18c3. I did not measure the switch off on seeds 11 to 14 again (the change is inside the switched code; the earlier off runs equalled start). Counted only.
+
+## The diff
+
+`botDunkEarly` now holds the press while one more step would still leave him at or past the near edge of his own take-off window (where the top of his jump is the dunk), at any speed, instead of only past the far edge. His own body's numbers, read-only; no dice; bots only.
+
+## Counts, seeds 11 to 14
+
+| | start | rework (68f18c3) | near edge (01ff1ba) |
+|---|---|---|---|
+| 5v5 dunks: shots, made, mean distance, blocked | 89, 83%, 2.06 m, 12 | 78, 67%, 2.36 m, 19 | 84, 77%, 2.00 m, 15 |
+| 5v5 blocks per 100 trips | 5.0 | 8.7 | 6.6 |
+| 5v5 steals per 100 trips; turnovers per 100 | 35.5; 42.1 | 34.4; 38.8 | 32.6; 38.5 |
+| 5v5 shots, made | 205, 66% | 208, 59% | 202, 66% |
+| 2v2 dunks: shots, made, mean distance, blocked | 38, 42%, 2.01 m, 13 | 45, 40%, 2.06 m, 14 | 44, 25%, 2.07 m, 24 |
+| 2v2 dunk press: distance from the rim; hand to rim centre at the release (log) | 4.60 m; 0.34 m | 5.19 m; 0.22 m | 4.97 m; 0.37 m |
+| 2v2 dunks met by a hand and stopped (log) | 13 | 12 | 23 |
+| 2v2 steps a bot held off a dunk press (log) | 0 | 173 | 631 |
+| 2v2 FGA, FG%, passes per possession | 523, 43%, 0.18 | 516, 47%, 0.30 | 500, 42%, 0.30 |
+| 2v2 passes out of a shot (log) | 21 | 50 | 55 |
+| Bot jump shots: meter minus planned hold (mean) | 5.1 ms | 5.7 ms | 6.9 ms |
+
+## What it shows
+
+In 5v5 the near-edge take-off works: dunks are back to nearly today's distance and make rate, blocks down from 8.7 to 6.6 per 100 trips. In 2v2 the dunker's take-off and hand are where they were on start (0.37 m from the rim centre at the release against 0.34 m), yet twice as many dunks are met by a hand (23 against 13). Not traced in the time I had; the likely place is the holding itself: bots now hold off the press for 631 steps in the four games against 173 before, so in a half court with a help defender close, the hand may get there while he takes those steps. Four 2v2 games are few, so this could be partly how these games went; it should be looked at before the switch is on by default. The steals in 5v5 do not rise (32.6 against 35.5). The meter stays where start has it.
+
+---
+
+# Earlier verdict line
+
 Holds up with a warning (68f18c3, the rework): the meter fix works and 2v2 dunks are back where they were, but 5v5 bot dunks still start about 0.3 m further out and are blocked more (83% made before, 67% now); the 5v5 steal rise does not show on seeds 11 to 14.
 
 # Recheck of P6 shot-wait after the rework (branch `p6-shot-wait` at 68f18c3)
