@@ -1,3 +1,41 @@
+**f2deaab: holds up with a warning.** As it ships (`shotPhysBotGuess` off), the game on seeds 11 to 14 is identical, shot for shot, to e220785 with the guess off. The shot physics holds up as in the second round, and the switches off still equal `start`. The bots' guess is safer off: on its own it still rates jump shots at 81% in 2v2 where they go in 54% (5v5: 77% against 64%), and it still brings 5v5 to 144 points per 100 trips and 2v2 to 0.08 passes a possession.
+
+# Third round (f2deaab), checked 21 Dec 2026, 04:20 to 04:35 UTC
+
+- **The switches off equal `start`.** `node tools/regression.js --node --set shotPhys=0` prints "same as baseline", and so does the same with `shotPhysBotGuess=1`.
+- **The defaults (`shotPhys` on, guess off) are unchanged from e220785.** My counts on seeds 11 to 14 match my e220785 "guess off" run to the shot: 5v5 95 points per 100 trips, 2.64 passes a trip, 33.8 steals per 100 trips; 2v2 0.21 passes a possession, threes 58%. The new code only records each shooter's release errors (`shotFeelAdd`), and nothing reads them while the guess is off. Everything in "e220785" below about the physics still stands, including the finding that a well-timed shot barely feels a hand (2v2 greens: 88% open, 91% under a hand).
+- **The guess, switched on alone:**
+
+| | Defaults (guess off) | Guess on |
+|---|---:|---:|
+| 5v5 points per 100 trips | 95 | **144** |
+| 5v5 steals per 100 trips | 33.8 | 18.2 |
+| 5v5 passes per trip | 2.64 | 2.16 |
+| 5v5 shots (defender 6+ ft) | 203 (49) | 288 (135) |
+| 2v2 passes per possession | 0.21 | **0.08** |
+
+- **Does its estimate match the ball? No, not on these seeds.** I worked out `physShotGuess` for every jump shot taken with the guess on. I used the shot's own distance and contest, rating 75, and the spread the bots' releases really came out with (31 ms: the 522 "released ... ms from the green centre" lines in my e220785 2v2 logs), less the 10% `shotPhysBotHope`.
+
+| Jump shots, guess on | n | Made | Guess |
+|---|---:|---:|---:|
+| 2v2, all | 509 | 54% | 81% |
+| 2v2, 6-7.6 m, contest under 0.4 | 94 | 59% | 85% |
+| 2v2, 6-7.6 m, contest 0.4+ | 353 | 53% | 78% |
+| 2v2, under 6 m | 44 | 57% | 98% |
+| 5v5, all | 162 | 64% | 77% |
+| 5v5, 6-7.6 m, contest 0.4+ | 18 | 44% | 82% |
+| 5v5, 7.6+ m, contest under 0.4 | 49 | 65% | 59% |
+
+  The timing spread is not what is wrong: the real releases spread about 31 ms, which a 0.15 / 0.22 m window should mostly forgive. The ball misses for reasons the guess leaves out. Off-green releases almost never go in (early 6%, late 11 to 12% in 2v2), the side push and the jump's own release do their part, and shots under 6 m go in 53 to 59% where the guess says 98%. The report's "matched to the real make rate" did not hold on my seeds. The builder's own conclusion stands either way: with the guess on, bots all but stop passing.
+- **Does it use only what a bot could know? Yes, with one small stretch.** A bot reads its own felt releases (`shotFeltSd`, its own shots, weighted against the timing it aims for: `shotPhysFeelPrior` 5, a choice), believes them 10% better than they are (`shotPhysBotHope`, D1's direction, a stated size), and reads the hand through IQ, as before. For a team-mate's shot it reads that team-mate's exact release errors in ms (`shotFeltSd(q.id, …)`). A person sees a team-mate's makes and misses, not his timing in ms. That is a small stretch, and harmless while the guess is off. The window sizes, 0.22 m short and 0.15 m long, are measured on the game's own rim with the staged tool. `SHOT_FEEL` is never cleared between games in a session.
+- **No new rule problems.** No `Math.random`, and no new shared switch. The new sliders `shotPhysFeelPrior`, `shotPhysBotHope` and `shotPhysBotTolLong` are each labelled as a choice or a measurement.
+
+**Before `all`:** keep `shotPhysBotGuess` off, as it ships. If it is to be turned on later, make its guess come from the shot log by distance and contest, or have it read the same make windows the staged tool measures, including off-green releases and short shots. A guess built from the timing spread alone over-rates jump shots by 13 to 27 points on my seeds.
+
+# Second round (e220785)
+
+The first line of the second round said:
+
 **e220785: holds up with a warning.** The shot physics itself now holds up: a hand never helps a late shot, a hand reaches a layup, and the 0.28 comes from a source through one stated mapping. But the new bots' guess (`shotPhysBotGuess`, on by default) has bots believe an open 7 m three goes in 87 to 94% of the time. It goes in 54%. That guess alone brings 5v5 to 140 points per 100 trips (94 with the switch off) and 2v2 to 0.06 passes a possession (0.18 off). Ship `shotPhysBotGuess` off, or fix the guess, before it goes into `all`.
 
 # CP5: check of P5, shots by physics (switch `shotPhys`, branch `p5-shot-phys`)
