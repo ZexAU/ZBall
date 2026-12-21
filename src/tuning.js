@@ -393,6 +393,7 @@ const DEFAULTS = {
   crashPushPer: 0.0286, // m/s² per quickness point either side of 75 (CI7: 6.3 at 50, 7.7 at 99)
   crashTop: 8.5,        // m/s a speed-75 body's top speed in the crash race (CI7, CJ 21 Dec 13:32: 8.0 / 8.5 / 9.0 at 50 / 75 / 99)
   crashTopPer: 0.0204,  // m/s per speed point either side of 75
+  crashFaceTol: 10,     // ° off the line that counts as facing the rebound spot in the crash race: with turnRate 16 it gives the game's own measured about-face, 0.18 s (B1, CB1)
   iqOffBall: 1,         // spread of the random error an off-ball-movement-0 bot adds to each spot's score (a good spot scores about 2 to 3): it picks worse spots and cuts at the wrong time
   iqHelp: 1,            // how late a help-positioning-0 off-ball defender helps in 2v2: its help radius shrinks by half this and the handler must be this x 0.7 m past their defender
   iqCloseout: 0.6,      // m closer to a shooter than its guard spot a closeout-discipline-0 defender lunges when the handler is not driving

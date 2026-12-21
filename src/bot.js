@@ -235,7 +235,7 @@ function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f();
 /* P6 (CD1, switch crashRead): CRASH OR GET BACK, a read of the flight, not a draw. After his shot the shooter crashes the glass if he would get to
    the likely rebound spot (his read of the shot, src/bot.js rebound) before any opponent would. Both sides start when they could see the flight
    go up: each man's own reaction, decision time and flight read (crashSeeT: react + botDecide + IQ decision lag + (1 - flightRead) x iqReadLag;
-   a person who defends, the same with a full read). Both run with a body's real first push and top speed (BRIEF 21 Dec 13:37, CI7 "The first
+   a person who defends, the same with a full read). Each first turns from where his body faces (crashTurnT), then both run with a body's real first push and top speed (BRIEF 21 Dec 13:37, CI7 "The first
    push"; CJ's choice of top speed), each by his own ratings. No margin: whoever gets there first. The opponents are where he sees them (menSeen:
    a reaction time late, carried on as they were moving). Returns { go, why }. */
 // first push from standing: about 7 m/s² at quickness 75, 6.3 at 50, 7.7 at 99 (CI7); quickness read from the kit's acceleration as src/ratings.js does
@@ -245,11 +245,19 @@ function crashTop(q) { const v = !q || q === CTX.att ? P.sprintSpeed : (q.kit &&
 function crashRunTime(d, v, A0) { const A = Math.max(0.1, A0), dA = v * v / (2 * A); return d < dA ? Math.sqrt(2 * d / A) : d / v + v / (2 * A); }
 // how long after the release a man starts for the rebound: his reaction, his decision, and how late his IQ reads a ball in the air
 function crashSeeT(q) { const B = q && q.bot, iq = B && B.iq; return (B ? B.react : 0.18) + P.botDecide + (iq ? iq.decideLag() + (1 - iq.g.flightRead) * P.iqReadLag : 0); }
+// The turn before the run: from where his body faces to the spot, at the game's own turn rate (P.turnRate, an exponential approach). "Facing it"
+// is within crashFaceTol of the line: with 10° the game's own standing about-face takes 0.18 s, as B1 and CB1 measured it (ln(180/10) / 16).
+function crashYaw(q) { return !q || q === CTX.att ? pl.yaw : q === CTX.dfn ? def.yaw : q === CTX.off ? mate.yaw : q.h.yaw; }
+function crashTurnT(yaw, fx, fz, tx, tz) {
+  let d = Math.atan2(tx - fx, tz - fz) - yaw; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+  const tol = Math.max(0.01, P.crashFaceTol * Math.PI / 180);
+  return d <= tol ? 0 : Math.log(d / tol) / Math.max(0.1, P.turnRate);
+}
 function crashCanGet(to, go, seen) {
   const me = CTX.att, p = playerBody.translation();
-  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), crashTop(me), crashPush(me));
+  const tMe = Math.max(0, go - simTime) + crashTurnT(crashYaw(me), p.x, p.z, to.x, to.z) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), crashTop(me), crashPush(me));
   let tOpp = 1e9, who = null;
-  for (const o of seen) { const q = o.q; if (!q || !me || q.team === me.team) continue; const tt = crashSeeT(q) + crashRunTime(Math.hypot(to.x - o.x, to.z - o.z), crashTop(q), crashPush(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
+  for (const o of seen) { const q = o.q; if (!q || !me || q.team === me.team) continue; const tt = crashSeeT(q) + crashTurnT(crashYaw(q), o.x, o.z, to.x, to.z) + crashRunTime(Math.hypot(to.x - o.x, to.z - o.z), crashTop(q), crashPush(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
   const first = tMe <= tOpp;
   return { go: first, why: ' (there in ' + tMe.toFixed(2) + ' s' + (who ? ', ' + (who.name || 'the nearest opponent') + ' in ' + tOpp.toFixed(2) + ' s' : '') + (first ? '' : ': beaten there') + ')' };
 }
