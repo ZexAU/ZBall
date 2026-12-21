@@ -235,15 +235,18 @@ function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f();
 /* P6 (CD1, switch crashRead): CRASH OR GET BACK, decided by the body and the read, not a draw. The shooter crashes the glass if his own body can get to
    the likely rebound spot (to, from his read of the shot: src/bot.js rebound) both in time and in front: by the time the ball has reached the ring
    plus crashLate (its fall off the ring to about hand height), and no later than the nearest opponent plus crashLate. Each man's time is his distance
-   at his own top speed (ownTop, src/help.js) from a standing start (P.sprintAccel); the shooter's starts when he moves (go, his reaction and decision).
+   at his own top speed (ownTop, src/help.js) from a standing start at his own first push (crashPush); the shooter's starts when he moves (go, his reaction and decision).
    What he uses he can see: where the men are (fivePos, src/five.js) and where his own shot is. Returns { go, why }. */
-function crashRunTime(d, v) { const A = Math.max(0.1, P.sprintAccel), dA = v * v / (2 * A); return d < dA ? Math.sqrt(2 * d / A) : d / v + v / (2 * A); }
+// A man's first push from standing (BRIEF 21 Dec 13:37, CI7 "The first push", force-velocity studies): about 7 m/s² at quickness 75, 6.3 at 50, 7.7 at 99.
+// His quickness is read from his kit's acceleration the way src/ratings.js reads it (75 + (accel - 38) x 2.4).
+function crashPush(q) { const a = !q || q === CTX.att ? P.accel : (q.kit && q.kit.off && q.kit.off.accel) || P.accel, rq = 75 + (a - 38) * 2.4; return Math.max(1, P.crashPush + (rq - 75) * P.crashPushPer); }
+function crashRunTime(d, v, A0) { const A = Math.max(0.1, A0), dA = v * v / (2 * A); return d < dA ? Math.sqrt(2 * d / A) : d / v + v / (2 * A); }
 function crashCanGet(to, H, go) {
   const me = CTX.att, p = playerBody.translation(), b = ballBody.translation(), v = ballBody.linvel(), g = P.gravity;
   const disc = v.y * v.y + 2 * g * (b.y - H.y), tRing = disc > 0 ? Math.max(0, (v.y + Math.sqrt(disc)) / g) : 0;   // its own shot reaches the ring's height on the way down
-  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), ownTop(me));
+  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), ownTop(me), crashPush(me));
   let tOpp = 1e9, who = null;
-  for (const q of players) if (playerOn(q) && q !== me && me && q.team !== me.team) { const t = fivePos(q), tt = crashRunTime(Math.hypot(to.x - t.x, to.z - t.z), ownTop(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
+  for (const q of players) if (playerOn(q) && q !== me && me && q.team !== me.team) { const t = fivePos(q), tt = crashRunTime(Math.hypot(to.x - t.x, to.z - t.z), ownTop(q), crashPush(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
   const inTime = tMe <= tRing + P.crashLate, first = tMe <= tOpp + P.crashLate;
   return { go: inTime && first, why: ' (there in ' + tMe.toFixed(2) + ' s; the ball at the ring in ' + tRing.toFixed(2) + ' s' + (who ? ', ' + (who.name || 'the nearest opponent') + ' there in ' + tOpp.toFixed(2) + ' s' : '') + (inTime ? first ? '' : ': beaten there' : ': too late') + ')' };
 }
