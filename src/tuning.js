@@ -538,7 +538,7 @@ const DEFAULTS = {
   botRimJump: 1,        // M48: 1 = a help bot protecting the rim jumps at a finish its own body can reach; 0 = it stays down (M47)
   botRimDepth: 1.5,     // M47: m in front of the rim on the ball's line where protecting the rim stands        // M43: weight of a defender bot's run-back option against guarding (worth 1); 0 = never runs back
   defSpeed: 5.5,        // m/s defender top speed
-  defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler
+  defSide: 0.65,        // share of defender top speed sliding sideways while square to the ball handler. P1 keeps it, as a choice: elite men run the 5-5 shuffle (5 m out, 5 m back) in 2.67 s (fast half, n=140, Leidersdorf et al. 2022, Sports 10:186), 3.7 m/s on average with a reversal, so their top is above that; 0.65 x 7.0 = 4.55 m/s
   defBack: 0.7,         // share of defender top speed backpedalling while square
   defOpenDist: 1.2,     // m from its guard spot in a direction its hips don't face: the defender opens up and runs
   defSquareDist: 0.6,   // m: back this close to the guard spot, it squares up again
@@ -558,6 +558,8 @@ const DEFAULTS = {
   defStanceRange: 4,    // m: the L2 stance frame holds within this of the ball handler; further out L2 runs in plain directions
   defStanceBeaten: 100, // degrees: more than this far round the handler from their line to the basket (level with them or behind), they have got by: the L2 stance lets go and you run, until you are back in front
   defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
+  defOwnBody: 1,        // P1: 1 = every defender, bot or person, on the ball or off it, speeds up (defStartAccel by his own quickness), brakes and plants (realDecel by his own quickness) and slides (defSide, +-defStancePerim by his own perimeter defence) with his own body (src/movereal.js); 0 = everyone at defAccel, and the perimeter share only for a person in L2
+  defStartAccel: 12.5,  // P1: m/s² a quickness-75 defender speeds up. A CHOICE from the best number found: 1 m in 0.40 s after the reaction for the fastest sideways start (jab step), 22 team and racquet athletes (Vuong et al. 2022, J Hum Kinet 85:13, Table 2: 0.25 m 0.14 s, 1 m 0.40 s): 2 x 1 m / 0.40² = 12.5. Quickness scales it as the square of the lane agility time (src/ratings.js): 10.2 at 50, 15.6 at 99
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)

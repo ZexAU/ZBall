@@ -17,6 +17,24 @@ const realQ = rq => Math.max(-0.4, Math.min(0.4, ((rq || 75) - 75) * P.realQuick
 // the quickness rating of the player on offence (P.accel) and of the defender (P.defAccel, scaled to the same 38 = 75)
 const realRateYou = () => 75 + (P.accel - 38) * 2.4;
 const realRateDef = () => 75 + (P.defAccel * 38 / 30 - 38) * 2.4;
+// P1 (switch defOwnBody): A DEFENDER'S OWN BODY. With it on, every defender (bot or person, on the ball or off it) speeds up,
+// brakes, plants and slides from his own ratings, the way the man with the ball already does, instead of the one P.defAccel
+// (30 m/s²) and P.defSide for everybody:
+//  - speeding up: P.defStartAccel (12.5 m/s² at quickness 75; sourced in src/tuning.js), scaled by his own quickness the way
+//    the game defines quickness (linear in lane agility time, src/ratings.js): the rate goes as (lane time at 75 / his)².
+//  - braking, plants and the speed he may arrive at: P.realDecel and the plant table through realQ of his own quickness.
+//  - sliding: P.defSide of his own top speed, plus or minus P.defStancePerim per 49 points of his own perimeter defence
+//    (with or without L2, bot or person; before, only a person holding L2 got the perimeter share).
+// Quickness lives in each player's kit as accel (the rating's face: 38 m/s² = 75), the same number the ball handler uses.
+const defOwnOn = () => P.defOwnBody > 0;
+const defIsDefending = p => !!p && p.team !== (rules.on ? roles.pl : 'home');   // the team without the ball (src/five.js uses the same test)
+const quickOf = p => { const a = !p || p === CTX.att ? P.accel : (p.kit && p.kit.off && p.kit.off.accel) || DEFAULTS.accel; return 75 + (a - 38) * 2.4; };
+const perimOf = p => { if (p === CTX.dfn) return P.defPerim; const d = p && p.kit && p.kit.def; return d && d.defPerim != null ? d.defPerim : DEFAULTS.defPerim; };
+function defStartOf(p) { const lane = LANE75 - (quickOf(p) - 75) * LANE_PER_PT; return P.defStartAccel * (LANE75 / Math.max(0.5 * LANE75, lane)) ** 2; }
+const defSlideOf = p => Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePerim * (Math.max(0, Math.min(99, perimOf(p))) - 50) / 49)));
+// What the bound on-ball defender (src/defender.js) uses: his own (P1 on) or the shared values (P1 off, as before).
+const defAccelOf = p => defOwnOn() ? defStartOf(p) : P.defAccel;
+const defRateOf = p => defOwnOn() ? quickOf(p) : realRateDef();
 const realLerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 // The plant for a change of direction of ang degrees, for a body q better than 75: contact time (s), share of speed
 // kept into the new direction, and the fastest approach the plant can take (faster brakes first: the penultimate steps).

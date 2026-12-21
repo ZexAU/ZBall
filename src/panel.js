@@ -362,6 +362,8 @@ add(fDef, 'defSpeed', 0, 10, 0.1, 'Top speed (m/s)', 'Defender top speed. Yours 
 add(fDef, 'defAccel', 1, 150, 1, 'Acceleration', 'How fast the defender speeds up and stops (m/s²).');
 add(fDef, 'defSag', 0, 2.5, 0.05, 'Cushion against drives (m)', 'Extra room the defender gives for each 4 m/s you drive at the basket, so a sprint drive does not go straight past. 0 = stands on the guard spot.');
 add(fDef, 'defSide', 0.2, 1, 0.01, 'Slide speed share', 'Share of top speed the defender keeps sliding sideways while square to you.');
+add(fDef, 'defOwnBody', 0, 1, 1, 'P1: own body (0/1)', 'P1. On: every defender, bot or person, speeds up by his own quickness (Start below), brakes and plants by his own quickness, and slides at the slide share of his own top speed, more or less by his own perimeter defence. Off: everyone at the one Acceleration above, and perimeter only for a person in L2.');
+add(fDef, 'defStartAccel', 2, 40, 0.5, 'P1: start (m/s², at quickness 75)', 'P1. How fast a quickness-75 defender speeds up. 12.5 = 1 m in 0.40 s, the fastest sideways start measured (Vuong 2022). His own quickness scales it: 10.2 at 50, 15.6 at 99.');
 add(fDef, 'defBack', 0.2, 1, 0.01, 'Backpedal speed share', 'Share of top speed the defender keeps backpedalling while square to you.');
 add(fDef, 'defOpenDist', 0.3, 4, 0.05, 'Opens up past (m)', 'This far from its guard spot, in a direction its hips do not face, the defender turns and runs at full speed.');
 add(fDef, 'defSquareDist', 0.1, 3, 0.05, 'Squares up within (m)', 'Back this close to its guard spot, the defender squares up and slides again.');
