@@ -45,8 +45,14 @@ function passSeen(p) {
   return !s || p.team === s.team || simTime - s.t0 >= looseLag(p);
 }
 // What his body can do, as the loose-ball look-ahead counts it (src/five.js fiveActor), started now: his reaction is already spent
-// before he has seen it (passSeen), so the look-ahead's own 0.1 s start lag is not charged twice. P1 (defOwnBody) changes the body here.
-function passReadActor(p) { const a = fiveActor(p); return { ...a, lag: Math.max(0, a.lag - 0.1) }; }
+// before he has seen it (passSeen), so the look-ahead's own 0.1 s start lag is not charged twice.
+// His first push is his body's: with P1 (defOwnBody, branch p1-def-body) that is defStartOf(p) in src/movereal.js, the same number his run
+// uses (BRIEF, 21 Dec 13:37: about 7 m/s² at 75, 6.3 / 7.7 at 50 / 99). Without P1 his run speeds up at P.defAccel, and so does this read:
+// a read faster or slower than the legs that run it would send him to the wrong place.
+function passReadActor(p) {
+  const a = fiveActor(p), own = typeof defOwnOn === 'function' && typeof defStartOf === 'function' && defOwnOn();
+  return { ...a, accel: own ? defStartOf(p) : a.accel, lag: Math.max(0, a.lag - 0.1) };
+}
 
 // The pass as a defender reads it from the wind-up: the ball's path from its release (times from now), and when the receiver has it.
 function passReadPath(pd) {
