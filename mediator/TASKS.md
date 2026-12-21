@@ -367,6 +367,8 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 ## Asked for, not yet a task (Mediator)
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
+- **Your own dunk as high as you can (CJ, 22 Dec 00:38 to 00:41):** M176.
+- **Swarm build, P5 (CJ, 22 Dec 00:41):** "physics wont let you get the hsot in if you move a lot during the wind up. ie. jump in a direction, hold the stick to shoot, green it, it'll fall short almost every time". With P5 when its turn comes: a green release on the move must allow for the body's own way (passes already aim off for it, src/passing.js 144).
 - **Square always to the team-mate (CJ, 22 Dec 00:37):** M175.
 - **A rebound jump aide (CJ, 22 Dec 00:35):** "need a slight jumping aide when going for a rebound. if you're coming in at pace, you'll jump, get the rebound, then fly metres past the base line". Fits his Rebound aide (DECISIONS "Bots and IQ", 21 Dec 23:47) and the take-off rule of dunks (M131: the take-off keeps his way only as far as one plant foot can turn and slow him). 00:37: the swarm build; "it's basically just give players a bit of a deceleration assist if they're jumping towards a lose ball towards the basket"; a bug log if he can. Then a measure-only task (in the swarm build bodies run faster at the top, 8.5 m/s).
 - **Feet tangling (CJ, 22 Dec 00:18 to 00:21):** M174.
@@ -548,6 +550,33 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 - M117 and M115: the hoop's base behind the wall, only the arm over the floor fades.
 
 ## Open tasks
+
+## M176: Your own dunk goes up as high as your player can, as bots' do
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: a person's dunk only; no check task (no person dunks in a headless game, so nothing a long run could count changes; its lines cover it)
+Owner: agent
+Result: -
+Area: src/finishing.js, docs/dunk-design.md
+CJ: start | new chat | Your own dunks go up as high as your player can jump, as the bots' already do, instead of just skimming the rim.
+Roadmap: line 2, fix what learning reveals.
+Born from: CJ's words.
+Why: CJ, 22 Dec 00:38: "and the jump any height still doesnt work"; 00:41: "the task where you jump as high as your player can during a dunk, rather than just skimming it". M66 (Done 19 Dec) did it for bots only: its Spec said "Human dunks unchanged (CJ's word was bots)" (CJ, 18 Dec 02:37: "allow bots to jump as high as they can for dunks, removing the economical way they dunk now. eventually it will be a scale, for now and for testing, make it up to highest with a bit of leeway as long as the shot allows it"; and "only as high as required isn't a very common trait for high flyers").
+Known: src/finishing.js 249: `dunkJumpHigh` runs only when `dunkByBot()`; a person's dunk takes the jump it needs (`docs/dunk-design.md`: "A jump is only as high as the dunk from this spot needs").
+Question it answers: when I dunk, does my player go up as high as he can, as the bots do?
+Could never produce: a jump higher than the player's own vertical and run allow; a choice of height by how long a button is held (not asked).
+Passes if: your dunk takes your player's full jump whenever the dunk still works from there, with the same leeway as a bot's, and otherwise the jump it needs, as today; bots dunk as before.
+Spec: (1) The person's dunk goes through `dunkJumpHigh` as a bot's does, with the same sliders (`dunkJumpShare`, `dunkJumpLeeway`), and an online friend's dunk the same. (2) Nothing else in a person's dunk changes: when he can dunk (the window), how he takes off, the hand, blocks by contact. (3) `docs/dunk-design.md` and the panel's words ("as yours") say it.
+Not allowed: a body higher than its vertical; changing a bot's dunk.
+Switch: `dunkJumpMaxYou`, 1 by default; with it off a person's dunk is as today. Regression off and on equals the baseline (no person dunks there; say so).
+Pass lines, before the push (about 5 minutes of running in all):
+1. `dunkJumpMaxYou` 0 and 1: the regression equals the baseline both times. `npm run check` exit 0; `npm run check:dunk` exit 0.
+2. Staged, a person's dunk with two builds (a high flyer and a big man) from close and from the far edge of the window, switch off and on: the jump used as a share of his full jump, the hand's height over the rim at the top, made or not. On: the share is at least 0.9 where the dunk works, as M66's bots.
+3. A strip of one, off and on side by side, looked at: he goes up high and comes down through the rim.
+Reading rule: lines 1 and 2 exact. Stop condition: if the full jump makes a person's dunk fail where it worked before (more than one staged dunk of the eight), stop and say where the ball meets the rim.
+Expected in CJ's game: your dunks go up high and come down through the rim, as the bots' do.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
 
 ## M175: Square always passes to your team-mate, never into empty space
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
