@@ -367,3 +367,9 @@ Write: `docs/research/overnight/CI12-check.md`, scripts in a folder `nerve-check
 Find again yourself, before you read I12's scripts: the size of the hot hand after the correction for the bias, and how much free-throw making falls in the last minutes of close games, from sources of your own. Then read I12 and its sources (open five at random): does each say what I12 says? Of each result: holds up, holds up with a warning, or does not hold up.
 
 **The second batch (CJ, 21 Dec 11:37: "we can do 20 more if you can think of things to write for it"),** given to a second director chat as `ZBall-batch2-briefs.md`; its shared rules are in that file, as in "The I briefs, together".
+
+### X1: Build what the research found, in a copy of the game (swarm 3)
+Status: Open
+Needs: nothing (CJ, 21 Dec 13:13 and 13:15: build it in a copy and see, rather than one task at a time; started before I7 and CI7 on his word)
+Write: reports, diffs and a game zip, back to CJ as files (or a repo of its own, never ZBall); the Mediator brings them to `docs/research/overnight/X1-*` and reads them
+The brief, word for word: `X1-build-brief.md` beside this file. Given to the director as `ZBall-build-brief.md`, with `ZBall-code-ae294f0.zip` and `ZBall-research-reports.zip` (on CJ's PC, `C:\Games\Claude\ZBall\stall-runs\swarm3\`). Its checker runs inside it (step 4 of the brief). Pieces P1 to P6; nothing from it reaches the game except as a task, copied from its code.
