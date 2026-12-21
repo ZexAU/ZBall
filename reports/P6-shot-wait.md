@@ -107,4 +107,9 @@ Nothing moves by more than a quarter against the before. 2v2 shots right after t
 ## The checker's word
 
 - First check (4c3eb5c): **holds up with a warning**: bot dunks blocked about twice as often, because the bots' finish timing leaned on the old wait (checks/CP6-shot-wait.md on main).
-- Recheck (68f18c3): **holds up with a warning**: "the meter fix works and 2v2 dunks are back where they were, but 5v5 bot dunks still start about 0.3 m further out and are blocked more (83% made before, 67% now); the 5v5 steal rise does not show on seeds 11 to 14." The 5v5 dunks are fixed above; this last change is not checked.
+- Recheck (68f18c3): **holds up with a warning**: "the meter fix works and 2v2 dunks are back where they were, but 5v5 bot dunks still start about 0.3 m further out and are blocked more (83% made before, 67% now); the 5v5 steal rise does not show on seeds 11 to 14." The 5v5 dunks are fixed above.
+- Third check (01ff1ba): **holds up with a warning**: "5v5 bot dunks are nearly back (77% made against 83% on start, from 2.00 m against 2.06 m), the meter is still right, but on my seeds 2v2 dunks got worse (25% made against 42%, 24 blocked against 13) though they now leave from where they did on start."
+
+## Open points (P6 is finished; no more code changes)
+
+- **2v2 dunks on seeds 11 to 14:** 25% made against 42% on start (24 blocked against 13), though they take off from where they did on start. On my seeds 1 to 4 they were 58% against 52%. Not traced; the likely cause is the bot's longer hold-off before the press (he waits a step at a time for the near edge), which gives the help defender time to arrive. A bot that also weighed who is coming would be the next piece, not a change to the window.
