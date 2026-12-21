@@ -267,6 +267,7 @@ function shotTimeline(pd) {
 // (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
 function shotAnim() {
   const pd = ctl.pending, lr = ctl.lastRelease;
+  if (pd && pd.kind === 'shot' && !pd.finish && pd.hopIn > 0) return null;   // R1: the legs load for the hop on the tilt: drawn as he stood, as the old wait drew him
   if (pd && pd.kind === 'shot' && !pd.finish) { const rt = Math.max(0.05, shotRefTime(pd)); return { u: Math.min(1.6, pd.t / rt), uc: pd.t / Math.max(0.05, pd.move ? pd.move.marks.catapult : rt), rel: -1, jump: !pl.grounded }; }   // uc: the share of the way to full extension (1 where the arm is out: the release, or where the green starts)
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;

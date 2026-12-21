@@ -314,7 +314,8 @@ function stepBallControl(dt) {
         gradeMeter(mg != null ? mg : m, !stickShot.held ? (mg != null ? 'released (friend\'s own hold time)' : 'released') : 'held too long');
       }
     }
-    if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
+    if (pd0.kind === 'shot' && pd0.hopIn > 0) springTo(shotStart(pd0, p, pl.yaw), 40);   // R1: the legs load: the ball stays where the shot takes it from; the shot's move (its clock and marks) starts with the hop
+    else if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
       const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
     } else { const q = pd0.wait ? passTurn(pd0, p) : plAnchor('hold', p, pl.yaw); springTo(q, 40); }
