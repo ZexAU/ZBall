@@ -1,6 +1,57 @@
-Holds up with a warning (second round, fe71de1, code c31fcee): no rule broken and `start` to the digit with the switch off, and turning the measured spread into a log-odds cost is honest arithmetic, not tuning. But that cost is set against the wrong end of the contest scale, so tight shots get about half of what the paper measured. The 0.12 s read that now times a 99 bot's jump has no source. With the defaults, 5v5 scores 165 points per 100 trips and 2v2 1.96 a possession.
+Holds up with a warning (third round, 6ef3e4e, code 06a9cbf). It breaks no rule, it is `start` to the digit with the switch off, and no defender, bot or person, now sees a shot sooner than a reaction. But the contest weight's span was measured on all shots, dunks included, while the weight applies only to jump shots: on jump shots the span is about half as wide. On my seeds 5v5 scores 130 points per 100 trips, not the builder's "close to start".
 
 # Check of P4: the contest is the hand, not the rating
+
+1. **The reaction rule holds, for people and bots alike.** The arm starts up at `contestRead()` = `defReaction` (0.2 s) + `contestReadAfter()` (0.16 s at rating 0, down to 0 at 99), whoever drives the defender. A game bot jumps at its own `react` (0.18 s) + its IQ lag + the same `contestReadAfter()`. The free-play defender jumps at `defReaction` + the same, and a person presses Cross. So even a 99 bot leaves 0.18 s after the shot starts, not 0.12 s as in round 2. The 0.16 s is `blockReadSlow − blockReadFast`, still an unmeasured choice on two sliders; it is now an extra delay on top of a reaction, not a reaction faster than a person's.
+2. **The weight's arithmetic is honest, but it is measured on the wrong shots.** `contest-size.js` reruns to −0.94 (the paper's widening through our make map) ÷ span 0.435 = −2.16. I get the same span from all shots on my seeds: under 4 ft 0.553 against over 6 ft 0.141 (span 0.41). But the weight only touches jump shots (finishes keep their own), and the paper's groups are threes. On jump shots the span is 0.225 (0.355 against 0.130), and on threes 0.264. That gives −3.6 to −4.2, not −2.16. Dunks and layups, which carry high contests close in, widen the all-shot span.
+3. **The span moves with the weight.** Under round 2's −0.94 the jump-shot span on these seeds was 0.45; under −2.16 it is 0.23. The bots pick their shots by the contest's price, so the means the weight is read from change when the weight changes. One pass, on seeds 1 to 4, does not settle it. This is not tuning to a count (no count is aimed at), but the number rests on the bots' own choices and on small groups (33 tight jump shots in four games). Measure the span on jump shots over seeds 1 to 14 at the weight it gives, and say if it does not hold still.
+4. **5v5 is not close to `start` on seeds 11 to 14.** 93.8 to 129.5 points per 100 trips (+38%); every seed is higher (114, 138, 147, 121 against 104, 99, 90, 85). Steals fall from 35.5 to 24.6 per 100 trips, and FG% rises from 65.9% to 75.1%. The builder's seeds 1 to 4 gave 105 to 111. Either the seeds differ that much, or the builder's run is the lucky one. A move of more than a quarter on the checker's seeds should not go in as "close to start".
+5. **The 2v2 shift: the builder is right about the level, not about the cause of the change.** On my seeds, 2v2 goes from 1.28 to 1.62 points a possession, and shots within 1 s of the check from 47% to 62% of shots (27% in to 52% in). Jump shots with a contest of 0.8 or more went in 13% under the old weights (same branch, `contestHandGreen` −5 and `contestHandOff` −2.46: 1.08 a possession), and 43% now (greens 59%). So the *change* is the contest weight: −5.0 to −2.16. The *level*, a green with a hand on the ball going in 59% against the NBA's 29% for a very tight three, comes from the open green at 95% (`greenOpen`), which a measured widening of a tight spread cannot bring down. So both are true: the weight lets the old shot model's 95% show, and the fix for the level belongs to P5 or the shot model. The bots' green share is 53% in 2v2 and 67% in 5v5 (start 60% and 57%); the report's corrected numbers are about right.
+
+Checked 21 Dec 2026, 04:30 UTC, by the P4 checker, on `p4-contest-hand` at 6ef3e4e (code 06a9cbf). I counted, ran the tools and read code. I watched no game.
+
+## Seeds 11 to 14
+
+`SEEDS="11 12 13 14" sh reports/measure/measure.sh`, on `start`, the branch as it is ("default": `contestHand` 1, −2.16 / −1.10, `shotHopBody` 0), the branch with `contestHand: 0` ("off"), and the branch with the old weights −5 / −2.46 ("old weights"). The last two are local edits, not committed. Jump-shot rows come from G1's and G2's shot records (`kind`, `meter`, `contest`, `nearDef`, `made`).
+
+| 5v5 | start | default | old weights | off |
+|---|---:|---:|---:|---:|
+| Points per 100 trips | 93.8 | **129.5** | 80.4 | 93.8 |
+| By seed | 104, 99, 90, 85 | 114, 138, 147, 121 | | same |
+| FG% | 65.9% | 75.1% | 58.8% | same |
+| Threes: share, made | 26.8%, 53% | 28.0%, 64% | 12.3%, 52% | same |
+| Steals per 100 trips | 35.5 | 24.6 | 40.2 | 35.5 |
+| Jump shots; green share, greens made | 74; 57%, 69% | 96; 67%, 70% | 43; 63%, 52% | same |
+| Mean contest, jump shots under 4 ft / over 6 ft | 0.48 / 0.11 | 0.36 / 0.13 | 0.57 / 0.15 | same |
+
+| 2v2 | start | default | old weights | off |
+|---|---:|---:|---:|---:|
+| Points per possession | 1.28 | **1.62** | 1.08 | 1.28 |
+| Shots within 1 s of the check | 244 (47%), 27% in | 347 (62%), 52% in | 189 (41%), 20% in | same |
+| Threes: share, made | 76%, 46% | 81%, 58% | 63%, 36% | same |
+| Jump shots, contest 0.8+: n, made, greens made | 0 | 233, 43%, 59% | 104, 13%, 18% | same |
+| Steals a team | 3.8 | 2.4 | 4.4 | same |
+
+The span, from G1's shot records (nearest defender under 4 ft against over 6 ft, mean contest):
+
+| shots | default (−2.16) | round 2 (−0.94) |
+|---|---|---|
+| all FGA | 0.553 − 0.141 = 0.412 | 0.623 − 0.148 = 0.475 |
+| jump shots | 0.355 − 0.130 = **0.225** | 0.557 − 0.105 = 0.452 |
+| threes | 0.403 − 0.139 = 0.264 | 0.592 − 0.101 = 0.491 |
+
+## Checks
+
+- Off: `node tools/regression.js --node --set contestHand=0` and `--set contestHand=0,shotHopBody=0`: "same as baseline". With `contestHand: 0`, the seeds give `start`'s tables exactly.
+- `gen-bugroots --check`: current. `contest-size.js` reruns to the report's −0.94 and −2.16.
+- Diff since round 2: `src/defender.js` (`contestReadAfter`, `contestJumpLag(see)`, `contestRead`), `src/bot.js` (one line, the game bot's jump), the two weights in `src/tuning.js` / `src/panel.js`, `tools/contest-size.js` (the span), `tools/contest-hand.js`, `src/bugroots.js`. No `Math.random`, nothing outside the piece.
+
+## The checker's word
+
+Holds up with a warning. The hand and the reaction rule are right and fair to people and bots. The weight is derived the right way in principle (the paper's groups as our games contest them), but from the wrong shots and from one pass, and on the checker's seeds the default 5v5 scores 38% more than `start`. Before `all`: measure the span on jump shots at the weight it gives, over more seeds, and tell CJ the open green (95%) still sets how often a contested shot goes in.
+
+
+## Round 2 (fe71de1), kept for the record
 
 1. **The scoring jump reproduces, and it is the new contest weight that sets it loose.** On seeds 11 to 14, 5v5 points per 100 trips go from 93.8 (`start`) to 164.8 (builder, seeds 1 to 4: 105 to 152). Threes go from 26.8% to 49.1% of shots, made 77%. Steals fall from 35.5 to 16.8 per 100 trips. In 2v2, points per possession go from 1.28 to 1.96, and 69% of shots come within 1 s of the check ball (63% in). The same branch with only the two weights put back to the old −5.0 and −2.46 scores 83.2. So the whole rise comes from the weight.
 2. **The builder's cause holds in substance, but one number is wrong.** 105 of 145 jump shots now have no defender within 6 ft, and an open green goes in 89% (mean chance 0.86). That is the open green (`greenOpen` 95%), not the contest. But bots hit the green on **70%** of their jump shots, not 89% (start: 57%; the builder's own table says 68%). 89% is how often a green goes in. I4's point 4, which the report cites for the 89%, is about release height.
