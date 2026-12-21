@@ -12,7 +12,6 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 - **M174 (ready for review):** where drawn feet cross, measured (tool `tools/feet-cross.js`, sheets in `mediator/evidence/m174-*.png`); changes nothing in the game.
 - **M172** (Ready for review): a shooter reads every man who can be on him at the release, not only his guard; the smother is gone (`catchShootAll`). Results in `mediator/TASKS.md`.
 - **M173** (Ready for review): the check of M172, ten games a side: he sees the man who arrives, but shoots over him more in 5v5, not less. Results in `mediator/TASKS.md`, strips in `mediator/checks/m173/`.
-- **M176** (Ready for review): your own dunk goes up as high as your player can, as bots' do (`dunkJumpMaxYou`, on). Results in `mediator/TASKS.md`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
