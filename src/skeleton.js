@@ -190,12 +190,13 @@ function skelPose(f) {
    pointed there at full length until it had caught up. So each man's figure keeps where its hands were drawn, whoever drew them, in his body's frame (rig.arms: t, who, act, L, R the palms, pL, pR which way the elbows bend).
    When another part of the game takes over drawing him, what that part remembered is forgotten; then, and each time what he does with the ball changes (he gets it, dribbles, winds up a pass, starts a shot, lets it go, has it in the other hand), each hand
    goes from where it is to where it is wanted at a hand's speed (dribbleHandSpeed), and once it is there it is let go. Nothing in play reads it. skelCarryOn is asked before a figure is posed: who draws him, act: what he does with the ball. */
-function skelCarryOn(rig, who, act, hold) {   // hold: the ball is in his hands, and it is no shot or finish (those have their own arms)
+function skelCarryOn(rig, who, act, hold, out) {   // out (M169): his hands are out for a pass: limited every picture, not only after a change   // hold: the ball is in his hands, and it is no shot or finish (those have their own arms)
   if (!(P.catchArms > 0 && P.dribbleHandSpeed > 0)) return null;
   let m = rig.arms; const dt = m ? simTime - m.t : -1;
   if (!m || dt < 0 || dt > 0.1) m = rig.arms = { t: simTime, dt: 0, who, act, L: null, R: null, pL: null, pR: null, goL: false, goR: false, swap: true };   // not drawn just before: nothing to start from
   else { m.dt = dt; if (m.who !== who) m.swap = true; if (m.who !== who || m.act !== act || hold) m.goL = m.goR = true; if (hold && (m.who !== who || !m.hold)) m.take = true; m.hold = hold; m.who = who; m.act = act; m.t = simTime; }
   if (m.swap) { m.swap = false; rig.swap = null; m.fresh = true; }
+  if (out) m.goL = m.goR = true;
   return m;
 }
 // HE TAKES THE BALL IN: from the catch until the ball is where he holds or dribbles it (the game brings it there, at 10 m/s at most), his palms are on the ball, either side of it, not already at that place with the ball still
@@ -218,6 +219,55 @@ function skelCarry(f, n, T, S, k) {
 function skelKeep(f, J) {
   const m = f.carry, o = _v(f.x, f.feetY, f.z); m.fresh = false;
   for (const n of ['L', 'R']) { const S = J['sh' + n], ax = vnorm(vsub(J['palm' + n], S)), e = vsub(J['elbow' + n], S), q = vsub(e, vmul(ax, vdot(e, ax))); m[n] = skelToBody(f, vsub(J['palm' + n], o)); if (vlen(q) > 1e-3) m['p' + n] = skelToBody(f, vnorm(q)); }
+}
+/* M169 (P.catchHandsOut): HE SEES THE PASS COMING AND PUTS HIS HANDS OUT. The man a pass is for (the team-mate it is thrown to, or you, when the team-mate throws it to you) goes on with his arms as they were
+   until P.meetReact s after the passer begins (the first picture of his wind-up; the same clock as his feet, M146). Then both palms go out toward where the ball will reach him, either side of it, as far
+   out as he comfortably takes it (SKEL_OUT.reach of his arm, the elbows bent), no lower than his chest (SKEL_OUT.low x his height), at a hand's speed (M160's carry: never from anywhere but where they were drawn). Where the ball will reach him: before the
+   release, toward the passer's hands at the height that kind of pass arrives; after it, the ball's own flight (gravity and the floor's bounce) to where it first comes within SKEL_OUT.near of him, as he
+   runs. Nothing in play reads it. At the catch M160 takes over from where the hands are. */
+const SKEL_OUT = { reach: 0.72, low: 0.64, near: 0.55, side: 80, t0: -9, id: null, kind: 'chest' };
+const skelOutOn = () => P.catchHandsOut > 0 && P.catchArms > 0 && P.dribbleHandSpeed > 0;
+// The pass now coming to q (or wound up for him): { t0: when the passer began, kind, held: still in the passer's hands } or null.
+function skelOutPass(q) {
+  if (!skelOutOn() || !q) return null;
+  const pd = ctl.pending, R = SKEL_OUT;
+  if (q === CTX.off && P.mateOn && pd && !pd.finish && pd.kind !== 'shot' && pd.target === 'mate' && (ctl.state === 'held' || ctl.state === 'dribble')) {
+    const t0 = simTime - pd.t; if (R.id !== q.id || Math.abs(R.t0 - t0) > 0.02 || !R.held) { R.t0 = t0; R.id = q.id; } R.kind = pd.kind; R.held = true;   // (a pass out of a shot waits with t at 0 till the ball is in his hands)
+    return { t0: R.t0, kind: pd.kind, held: true };
+  }
+  if (q === CTX.off && P.mateOn && mate.receiving && ctl.state === 'free') {
+    if (R.id !== q.id || !(R.t0 <= mate.recvT + 1e-6) || mate.recvT - R.t0 > 1.5) { R.t0 = mate.recvT - P.passWindup; R.id = q.id; R.kind = (ctl.lastRelease && ctl.lastRelease.kind) || 'chest'; }   // the wind-up was not drawn: as long as an ordinary one
+    R.held = false; return { t0: R.t0, kind: R.kind, held: false };
+  }
+  if (q === CTX.att && ctl.state === 'free' && ctl.incoming && !ctl.incoming.oop) return { t0: ctl.incoming.t, kind: 'chest', held: false };   // the team-mate's pass to you (src/teammate.js mateThrow): it leaves his hands at once
+  return null;
+}
+// His two palm targets (world), or null while he has not seen it yet. x, feetY, z, yaw, H, W: his body as drawn; vx, vz: his speed.
+function skelOut(o, x, feetY, z, yaw, H, W, vx, vz) {
+  if (!o || simTime < o.t0 + P.meetReact) return null;
+  const k = skelBuild(H, W), C0 = _v(x, feetY + k.shY, z), b = ballMesh.position, g = P.gravity, r = P.ballRadius;
+  let at;
+  if (o.held) at = _v(b.x, o.kind === 'bounce' ? P.bounceArrive : o.kind === 'lob' ? 2 : 1.2, b.z);   // where that kind of pass arrives (src/passing.js passTo, src/teammate.js meetPlan)
+  else {   // the ball's own flight, against where he will be
+    const v = ballBody.linvel(), p = _v(b.x, b.y, b.z), w = _v(v.x, v.y, v.z), dt = 1 / 120; let best = null, bd = Infinity, u = 0;
+    for (let i = 0; i <= 240; i++, u += dt) {
+      const d = Math.hypot(p.x - x - vx * u, p.z - z - vz * u);
+      if (d < bd) { bd = d; best = _v(p.x - vx * u, p.y, p.z - vz * u); }
+      if (d <= SKEL_OUT.near) break;
+      w.y -= g * dt; p.x += w.x * dt; p.y += w.y * dt; p.z += w.z * dt;
+      if (p.y < r && w.y < 0) { p.y = r; w.y = -w.y * P.restitution; }
+    }
+    at = best;
+  }
+  // which way, from the middle of his shoulders: never further round from his front than SKEL_OUT.side
+  let dx = at.x - C0.x, dz = at.z - C0.z; const dh = Math.hypot(dx, dz) || 1e-6, fa = Math.atan2(dx, dz), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), most = SKEL_OUT.side * Math.PI / 180;
+  const a = yaw + Math.max(-most, Math.min(most, wrap(fa - yaw))); dx = Math.sin(a) * dh; dz = Math.cos(a) * dh;
+  const y = Math.max(at.y, feetY + SKEL_OUT.low * H), dir = vnorm(_v(dx, y - C0.y, dz)), reach = SKEL_OUT.reach * (k.upper + k.fore + k.hand * 0.5);   // no lower than his chest: a low ball is met there and M160 brings the hands down to it
+  const rx = -Math.cos(a), rz = Math.sin(a), o2 = r * 0.95, bx = -Math.cos(yaw), bz = Math.sin(yaw);   // rx, rz: his right across the ball's way (as skelTake's); bx, bz: his body's right
+  const at2 = (d, s) => { const C = vadd(C0, vmul(dir, d)); return _v(C.x + s * rx * o2, C.y, C.z + s * rz * o2); }, far = d => Math.max(...[-1, 1].map(s => vlen(vsub(at2(d, s), _v(C0.x + s * bx * k.shHalf, C0.y, C0.z + s * bz * k.shHalf)))));
+  let d = Math.min(reach, Math.max(0.3, vlen(vsub(_v(at.x, y, at.z), C0))));
+  for (let i = 0; i < 12 && d > 0.15 && far(d) > reach; i++) d -= 0.03;   // the ball off to his side: the hand across his body is no further from its own shoulder either
+  return { L: at2(d, -1), R: at2(d, 1) };
 }
 const SKEL_BONES = [
   ['pelvis', 'chest'], ['chest', 'neck'], ['shL', 'shR'], ['hipL', 'hipR'],
@@ -366,8 +416,10 @@ function drawSkeletons(pp, pyaw) {
     if (!pdef.armUp) armRaiseK('you', false);
     const busy = ctl.state === 'held' || ctl.state === 'dribble' || ctl.pending || (ctl.state === 'free' && ctl.lastRelease && simTime - ctl.lastRelease.t < Math.max(P.followThrough, P.dunkPhysics > 0 && ctl.lastRelease.finish === 'dunk' ? 0 : P.dunkHang)) || !!(P.dunkPhysics > 0 && pl.dunkGrip);   // M55: the hang is the grip
     const inFlight = !!(ctl.recv && ctl.move && ctl.move.phase === 'cross' && ctl.state === 'dribble');   // the ball is between the hands: neither palm has it, so the marker is not drawn on one (it sweeps across on its own, src/handling.js) and the two arms keep their own targets
-    const carry = skelCarryOn(r, 'you', ctl.state + ' ' + (ctl.pending ? ctl.pending.finish || ctl.pending.kind : ''), (ctl.state === 'held' || ctl.state === 'dribble') && !(ctl.pending && (ctl.pending.finish || ctl.pending.kind === 'shot')));   // before skelHandSwap: it forgets what that remembers of the last time he had the ball
+    const op = !extra && ctl.state === 'free' && !ctl.pending ? skelOutPass(CTX.att) : null, out = skelOut(op, pp.x, feetY, pp.z, pyaw, H, W, pl.vx, pl.vz);   // M169: the team-mate's pass to you
+    const carry = skelCarryOn(r, 'you', ctl.state + ' ' + (ctl.pending ? ctl.pending.finish || ctl.pending.kind : '') + (out ? ' out' : ''), (ctl.state === 'held' || ctl.state === 'dribble') && !(ctl.pending && (ctl.pending.finish || ctl.pending.kind === 'shot')), !!op);   // before skelHandSwap: it forgets what that remembers of the last time he had the ball
     const hands = skelHands('you', pp.x, pp.z, pyaw, busy && !inFlight ? handMesh.position : null, stance.hand, extra);
+    if (out) { hands.L = out.L; hands.R = out.R; }   // M169
     if (ctl.state === 'held' || ctl.state === 'dribble') { if (!ctl.pending && !ctl.recv && (ctl.state === 'held' || ctl.phase === 'hand')) skelTake(carry, hands, pp, pyaw, handMesh.position); else if (carry) carry.take = false; }
     skelHandSwap(r, hands, inFlight, carry && (n => carry[n] && vadd(_v(pp.x, feetY, pp.z), skelToWorld({ yaw: pyaw }, carry[n]))));
     if (carry && hands.mark !== carry.mark) { carry.goL = carry.goR = true; carry.mark = hands.mark; }   // the ball went over to his other hand (the shooting hand, in a shot off the catch)
@@ -384,8 +436,11 @@ function drawSkeletons(pp, pyaw) {
   skel.mate.g.visible = P.mateOn;
   if (P.mateOn) {
     const m = mateGroup.position, yaw = mateGroup.rotation.y, { h: H, ws: W } = bodySize(CTX.off), r = skel.mate;   // the off-ball player's own build
-    const hasBall = ctl.state === 'mate' || mate.receiving;
-    const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null), carry = skelCarryOn(r, 'mate', hasBall ? 'ball' : '', ctl.state === 'mate');
+    const op = skelOutPass(CTX.off), out = skelOut(op, m.x, m.y - FEET, m.z, yaw, H, W, mate.vx, mate.vz);   // M169
+    const hasBall = ctl.state === 'mate' || (mate.receiving && !op);   // M169: till he has seen it his arms are as they were; then they are out (not at his waist)
+    const hands = skelHands('mate', m.x, m.z, yaw, hasBall ? mateHand.position : null, 1, null);
+    if (out) { hands.L = out.L; hands.R = out.R; }
+    const carry = skelCarryOn(r, 'mate', out ? 'out' : hasBall ? 'ball' : '', ctl.state === 'mate', !!op);   // from the passer's beginning on, every picture at a hand's speed (a high ball's reach too)
     if (ctl.state === 'mate') skelTake(carry, hands, m, yaw, mateHand.position);
     mateHand.visible = hasBall && !(typeof sbOn === 'function' && sbOn());
     skelGait(r, m.x, m.z, H);

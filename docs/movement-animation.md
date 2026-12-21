@@ -730,6 +730,14 @@ M160 and showed straight arms the game never drew (`swing-sheet.js` and `dribble
 M168: the hand that waits for a hand change (`ctl.recv`, a place on the floor) counts only while that hand change is on (`skelSwapOn`). One cut short used to leave it behind, and the man held the ball, dunked or caught a later
 pass with that arm out to where the old crossover had been. And where the ball goes over to the other hand, the hands are eased (`skelHandSwap`) from where they were drawn, not from where they had been wanted.
 
+M169 (`catchHandsOut`, needs `catchArms`): the man a pass is for sees it coming. Until `meetReact` (0.2 s) after the passer begins (the first picture of the wind-up; the team-mate's pass to you, its release)
+his arms go on as they were; then both palms go out toward where the ball will reach him, either side of it (`skelOut` in `src/skeleton.js`): before the release toward the passer's hands at the height that kind
+of pass arrives, after it along the ball's own flight (gravity and the floor's bounce) to where it first comes within 0.55 m of him as he runs. As far out as he comfortably takes it (0.72 of his arm), no lower than
+his chest (0.64 of his height), never more than 80 degrees round from his front, and the hand across his body no further from its own shoulder than that either. From the passer's beginning to the catch his hands
+move at a hand's speed every picture (M160's carry), and at the catch M160 takes over from where they are. The planted gait's own pose no longer puts the catching hand at the hold while the ball flies
+(`src/anim.js`, the team-mate's `ballHand`). Drawn only. `node tools/catch-arms.js --pass` counts it, `node tools/catch-out-sheet.js OUT` draws off above on. Not done: a loose ball he goes for (no passer, and
+several parts of the game draw the men who go for one).
+
 ## Keyframed moves (src/moves.js) and the dunk
 
 A **move** is a set of named tracks (cubic Hermite keyframes `{t, v, m}`: time, value, slope) plus named marks (events).

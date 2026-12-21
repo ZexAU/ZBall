@@ -11,6 +11,8 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
+- **M169** (`catchHandsOut`, on; drawn only): the man a pass is for puts both hands out toward the ball 0.2 s after the passer begins, at a hand's speed; ready for the Mediator's review.
+
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).
@@ -67,6 +69,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
+| `catchHandsOut` (Dribble > Hands out for a pass) | 0, 1 | 1 (M169) | testing (M169); every mode, the man a pass is for, bots and people; drawn only, needs `catchArms`; 0 = his hands wait at his waist until the ball is there |
 | `looseHands` (Rules > Loose dribble: first hand has it) | 0, 1 | 1 (M158) | default (M158 Done, 21 Dec); every mode, bots and people; 0 = the man who lost his dribble may not touch it for 0.9 s, and a man of the other team has it for being within 0.75 m |
 | `dribbleRoom` (Bot IQ > Bots look before they dribble) | 0, 1 | 1 (M102) | testing (M102); bots only, every mode with the rules on; 0 = a bot starts his dribble at once, also into the man on him. |
 | `dribbleAway` (Bot IQ > Bots dribble away from bodies) | 0, 1 | 1 (M159) | default (M159 Done 21 Dec); bots only, every mode, inside `dribbleTouch`; 0 = he bounces it where his run takes it, also into a man |

@@ -106,7 +106,7 @@ function animDrive(who, a, hp) {   // hp: for 'help', the help seat to drive (5v
     const has = ctl.state === 'mate';
     return { o: v3(mateGroup.position.x, mate.jy, mateGroup.position.z), yaw: mateGroup.rotation.y, vx: mate.vx, vz: mate.vz, vy: mate.jy > 0 ? mate.jvy : 0, grounded: !(mate.jy > 0), H: bodySize(CTX.off).h, slideMax: 0, open: false,
       crouch: 0, sprint: false, planted: false, shotDip: false, ball: has ? 'held' : null, hand: 1,
-      ballHand: has || mate.receiving ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };
+      ballHand: has || (mate.receiving && !(typeof skelOutOn === 'function' && skelOutOn())) ? v3(mateHand.position.x, mateHand.position.y, mateHand.position.z) : null };   // M169: with his hands out for the pass (src/skeleton.js skelOut) they are not at his waist first
   }
   if (who === 'help') {   // 2v2: the help defender, guarding the off-ball attacker. A light athletic stance, not the on-ball defender's deep one.
     const hs = hp || CTX.help, h = hs.h;
