@@ -298,6 +298,10 @@ function stepBallControl(dt) {
   if (ctl.state === 'mate') { if (inp.pass) callForBall(); else if (inp.lob && P.oopOn) callForOop(); else { const want = bufferedAction(inp); if (want) bufferInput(want); } return; }
   if (ctl.pending) {                              // wind-up: bring the ball to the chest, then release
     ctl.pending.t += dt;
+    if (ctl.pending.hopIn > 0) {                  // R1: a shot on the tilt: the legs load, the shot's clock waits for the take-off (src/shooting.js requestShot)
+      const pdh = ctl.pending; pdh.t -= dt; pdh.hopIn -= dt;
+      if (pdh.hopIn <= 1e-9) { pdh.hopIn = 0; if (pl.grounded) { shotHop(pdh.hop); capShotDrift('shot'); pl.capJump = true; } }
+    }
     if (ctl.pending.fromShot) { stepShotPass(dt); return; }   // M130
     if (ctl.pending.finish) return stepFinish();     // a dunk or layup in the air (src/finishing.js)
     const pd0 = ctl.pending;
