@@ -27,11 +27,11 @@ Setting up (only once you have a brief that needs to run the game): a fresh copy
 
 Only briefs still to do, or not yet read by the Mediator, stand here. Reviewed and parked ones are in `REVIEWED.md` beside this file (its Status lines count for "Needs").
 
-**The I briefs (21 Dec):** I1 to I6 may run side by side, a chat each; then I7; then CI7.
+**The I briefs (21 Dec):** I1 to I6 and I8 to I10 may run side by side, a chat each; then I7; then CI7.
 
 ### The I briefs, together (read this before your own)
 Asked for by CJ, 21 Dec 10:53: "Can you write me a huge design brief for a new autonomous project that will calculate our stats and potential interactions, like my passing one. Make it as detailed as you think it might be for a swarm of agents to get it close to where we might be able to either use it, or base ours on ... write a brief for a swarm to write the brief." His passing one, 21 Dec 04:50: "Calculate the passers rating, the distance, nearby traffic, their hands and steal rating, the receivers position, speed, hands, etc etc. Lots of variables should be considered when we actually get into the meat of the project, the part where we spend an entire day working out tiny details." (`mediator/TASKS.md` on main, "Plan: passing as a skill".)
-**What the I briefs make:** I1 to I6 run side by side, one chat each, and gather; I7 writes from them the design brief for a later project of its own (a swarm of agents that builds the model); CI7 checks I7. Nothing here is built into the game.
+**What the I briefs make:** I1 to I6 and I8 to I10 run side by side, one chat each, and gather; I7 writes from them the design brief for a later project of its own (a swarm of agents that builds the model); CI7 checks I7. Nothing here is built into the game.
 **What "an interaction" is:** any moment where two or more men, or a man and the ball, contest something: a pass and its catch, a steal of a pass, a dribble against a defender (poke, reach, body, blow-by, shield), a drive and the help, a shot and its contest, a block, a finish at the rim, a rebound and the box-out, a post-up, a screen, a loose ball, a foul. For each: what decides it in the world, and what can decide it in ours.
 **The rules of this game, which every I brief keeps** (`docs/design-principles.md`, `docs/DECISIONS.md` on main; quote what you lean on): no dice where a body can decide: a rating sets what a body can do (how fast, how far, how soon, how precise), and the physics and the timing settle the outcome; outcomes predictable, the same input gives the same result; the ball is lost only through another player's action (a pass never held may be fumbled, M170); real numbers with a source, every one a slider; bots get abilities, never numbers to reach; it is the same for people and bots. A proposal that needs a dice roll says so plainly and why nothing physical can do it.
 **A number** has its source (paper, data set, page), who was measured, how many, and how sure. No source: say "none found", never a guess dressed as a number. Copy no long passages: numbers and your own words.
@@ -48,7 +48,7 @@ Read `src/` on main, not the docs alone. For every interaction (the list in "The
 Status: Open
 Needs: nothing
 Write: `docs/research/overnight/I2-passing.md`, scripts in `tools/research/passing/`
-CJ's list is the start: the passer's rating, the distance, the traffic near him, the defenders' hands and steal rating, the receiver's place, speed and hands. Find more.
+CJ's list is the start: the passer's rating, the distance, the traffic near him, the defenders' hands and steal rating, the receiver's place, speed and hands. Find more. CJ, 21 Dec 11:15, the case to answer in full: "a long pass has worse odds than a short pass, do we just trust our physics to do the job? how do you add in an opponent that is moving fast towards the passing lane with high ball handling vs low ball handlings, or even badges that intercept". So for a defender going for a lane: when he starts (does he read the passer's eyes and shoulders, and how early), how fast he gets there, how far and how fast his hand reaches, how well he gets a hand on it rather than a deflection; and for the passer what makes his ball harder to reach (speed, release time, disguise, aim).
 (1) **The world, sourced:** pass speeds by kind (chest, bounce, overhead, one hand, lob, skip), release times and wind-ups, how accuracy falls with distance, speed and pressure; how long a catcher needs (reaction, hands up; M169 and M170 use 0.2 s from the passer's start), what makes a ball fumbled; how far and how fast a defender's hand reaches into a lane; deflection and interception rates by pass length and kind (tracking data: deflections, passes, potential assists); what separates good passers (vision, timing, the pass that leads a man); passes thrown under contest and off the dribble.
 (2) **Ours, as it is:** every pass flies at one speed (`passSpeed`) and goes where it is aimed; read `passTo`, `meetPlan` (`src/teammate.js`), `passClear` (`src/bot.js`).
 **End with:** each variable, what in a body or a rating it would be, how big its effect is in the world, and what it could change in our game without dice (the ball's speed, its aim error, how early it must go, how near a hand gets). Which are worth most. No design of ratings: that is I6 and I7.
@@ -88,16 +88,35 @@ Today's ratings are in `src/ratings.js` (shooting by range, finishing, handling,
 (3) How a new rating could be priced against the others (the method of `docs/rating-budget.md`, `tools/rating-value.js`).
 **End with:** the set, a table; what is new against today's; what is left without a source.
 
+### I8: Every stat and badge there is, compared
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/I8-catalogue.md`
+CJ, 21 Dec 11:15: "did you make it thorough enough to discuss and compare every potential stat we could have?" A catalogue of every player rating, attribute, badge, trait and tendency in the games of I5 (NBA 2K's ratings and badges by edition, NBA Live, Basketball GM, Hoop Land, Football Manager, Madden, FIFA/FC, others you find), and the stats real scouting and tracking keep. One row each: what it claims to do, how that game uses it (if known: the source), what it is in a body or a head (a time, a speed, a distance, an error, a choice), and for us: keep, merge with another (which), or drop, and why. **Badges get a section of their own:** how each game makes them work, and how a badge would work here without dice: a named, earned change to one ability in one situation (an "interceptor" who starts for a lane sooner, or whose hand gets further), never a percentage. Say where a stat or badge cannot be made physical. End with the short list, grouped as I6 would group it, and what it costs to have many against few (what CJ must balance, what a player can understand).
+
+### I9: How the odds are worked out before the play happens
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/I9-odds.md`, scripts in `tools/research/odds/`
+CJ, 21 Dec 11:15: "so how do you calculate the scenario from that ... do we just trust our physics to do the job?" The physics settles what happens; but a bot must know beforehand what a pass, a drive or a shot is likely to give, and so may a person (a pass lane shown, as other games do). Find out how to get that number from our own physics: (1) worked out in closed form from bodies and times (the time the ball needs against the time a hand needs to get there, as `passClear`, `bounceDies` and `meetPlan` do now: read them); (2) tables made beforehand by running the game's own physics over many staged cases; (3) short runs of the real physics at the moment of choice. For each, on three cases (a pass past a man running at the lane, a dribble beside a defender, a shot against a closeout): how near it comes to what then happens in the game (stage a few hundred of each in a fresh copy of main), how long it takes, how it keeps the same game for people and bots, and where basketball IQ blurs what a bot sees. And how robotics and sports science forecast reach and interception (time-to-contact). End with which fits which interaction.
+
+### I10: Off the ball and in the head
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/I10-offball.md`, scripts in `tools/research/offball/`
+What I2 to I4 leave out. (1) **Off the ball,** sourced as in I2: screens (setting, fighting through, switching), cuts and getting open, spacing, help defence and rotations, closeouts, charges taken, fouls drawn and given, free throws. (2) **The head:** reading the play (anticipation, how early a defender knows), vision (what a passer sees and how soon), decisions under pressure, consistency and nerve, stamina and its effect late in a game. What in each is a body, what a choice (a bot's IQ, `docs/iq-spec.md` on main, already has 22 parts: read it), and what can be measured in people. (3) **Ability or tendency:** what a man can do against what he chooses to do; how other games keep the two apart. End as I2 does: each variable, what owns it, its size in the world, what it could change in ours without dice.
+
 ### I7: The design brief: a model of every interaction, for a swarm to build
 Status: Open
-Needs: I1, I2, I3, I4, I5, I6
+Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10
 Write: `docs/research/overnight/I7-brief.md`
-Read the six reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
+Read the nine reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
 It holds, at least:
 1. **The goal in CJ's words,** and what the model is for: to say, for any moment, what each man can do and what would happen, from ratings, bodies, places and timing; for bots to choose by; for tuning ratings; for CJ to see why something happened.
 2. **The rules it keeps** (from "The I briefs, together"), and how each interaction then works without dice: what the rating sets in a body, what the physics settles. Where I1 found dice today, what replaces them.
 3. **Every interaction**, one section each: the variables (from I2 to I4), each with its source and size, the ratings (from I6) that own them, what it takes in and gives out, how it is tested (a number from the world it must come near), and what in today's code it touches (I1).
-4. **The ratings,** as I6 set them, with what changes from today and in which order.
+4. **The ratings and badges,** as I6 and I8 set them: every candidate from I8 with keep, merge or drop and why, so CJ can compare them all; what changes from today and in which order.
+4b. **How the odds are known before a play** (I9), for bots, for what a person is shown, and for tuning; CJ's case worked through in full: a long pass against a short one, past a defender running at the lane, with high and low ratings, with and without an intercepting badge.
 5. **The architecture,** two or three ways with their cost: a library inside the game (`src/`), a separate model fed by the game's state (the fast court, `tools/court/`, is one), a calculator only for bots and tuning. How it stays the same game in the browser and in Node. How a person sees it (what is shown before he acts: I5).
 6. **The work, cut for a swarm:** packages that can run side by side, each with its inputs, its outputs, its tests and what it must not touch; the order of what depends on what; what one agent must check of another's.
 7. **How it is judged:** numbers from the world each interaction must come near, games that must stay good (points a possession, turnovers, the shot mix), what CJ looks at.
@@ -109,7 +128,7 @@ Keep the five lines for CJ first. Mark what is the reports' and what is yours. T
 Status: Open
 Needs: I7
 Write: `docs/research/overnight/CI7-check.md`, scripts in `tools/research/interact-check/`
-Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
+Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6 and I8 to I10; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
 
 **Form** (the Mediator copies it; the name is letters, then a number, or CJ's console does not show it):
 
