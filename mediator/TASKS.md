@@ -488,8 +488,6 @@ Handed over: 21 Dec 2026, 11:45
 - More than two heavy programs at once on the two cores and a browser page does not open within 60 s: that is the machine, not a fault (M157's review). The dashboard calls "Not done" "sent back".
 - CJ's PC as a workshop: in the device shell four games at once run in about two minutes, in calls under 180 s; whatever is started there dies with the call. Take the code there as a .tgz through `stall-runs/`. Big folders: pack, then stage (`stall-runs/to delete` is the place for what can go; he empties it himself, quickly).
 - In the workspace a program needs `run_in_background`; the launcher's test wants the browser playwright asks for, so link its folder to the one that is there.
-- Two messages that came through him today were meant for another project (BOTBREAK, the console's chat): if a message names something the repo does not have, look, and say so.
-- His other project BOTBREAK copies how we work, and its Mediator has rules of its own there; nothing of it is ours to change.
 
 **Data on his PC:** `stall-runs/2026-12-19` whole (4.7 GB, the "before" for M149, and the games M150 was made from and judged on), `2026-12-18` lists and stats (0.4 GB). Once the next night is read, the logs and tracks of 19 Dec may go to `to delete`.
 

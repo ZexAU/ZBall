@@ -360,3 +360,25 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 | The checker gate: a fresh separate checker writes Done or Not done per pass line before gameplay, physics, AI or animation work merges | Checker on request; CJ's game is the final check (Part B) | 16 Dec |
 | Prefer a fresh thread for a new topic | One long-running chat (Part B) | 16 Dec |
 
+## DECISIONS Part E, is it in the code? (moved 21 Dec; new rows go here)
+
+Each decision that changes the game, whether it is built, and how that was checked. A row is added when a decision is built
+or checked; "claimed" means a chat said so without a check anyone can repeat.
+
+| Decision | In the code? | How it was checked |
+|---|---|---|
+| Realistic movement, Arcade kept unchanged (T36) | Step 1 only, on `Animation` (d44ead5), default on /test/: stops, curves, plants (the Agent's own model, not the sandbox's). CJ, 16 Dec: "correct concept, wildly misses the feel mark" | `node tools/move-drill.js`; Arcade: regression run identical to the old baseline except the settings line |
+| The sandbox's whole character behind the Gait switch, /test/ planted by default (T30) | On `Animation`, not on main | `npm run check:pose` both gaits; CJ's bug log replayed and measured (16 Dec) |
+| Switch rule (Part B) | Rule only; the register is in `docs/STATE.md` | - |
+| A miss that lands on top of the rim is a brick and clanks (CJ, 19 Dec 03:54) | Yes, M121, inside `brickMissOnly` (on) | `node tools/brick-count.js --seeds 1-2`: 23 of 23 misses from 3 m or more that touch the rim clank once, shots that went in 0. Counted, not listened to |
+| A dunk whose arms never reach the rim makes no brick sound (CJ, 19 Dec 14:58) | Yes, M133, `dunkCueTouch` (on) | `node tools/brick-count.js --seeds 1-2`: 25 of 25 dunks that touched the ring slam, 0 of 13 that did not, 0 at any other time. Counted, not listened to |
+| 5v5 defenders off the ball are free: any point on the floor, no list of moves (CJ, 19 Dec 01:18) | Yes, M105, `fiveDefOpen` (on) | `node tools/offdef-check.js --seeds 1-2`: within 1 m of one of the old six answers 68.3 to 15.7% of the time. Counted; not watched in motion |
+| A man a pass is coming to does not stand still (CJ, 20 Dec 00:22: "they remain perefctly still while receiving a pass, so it looks extremely rigid") | Yes, M146, `meetPass` (on) | `node tools/meet-check.js`, two 5v5 games: still through the second half of the flight 60% to 2% of catches. CJ has not played it |
+| He decides while the ball flies, no pause after the catch (CJ, 20 Dec 00:22) | Yes, M145, `botFlightThink` (on) | `node tools/catch-still.js`, two 5v5 games: still for over 0.1 s after a catch 375 of 602 to 0 of 603. CJ has not played it |
+| Bots act too fast to follow: having the ball is news that takes time (CJ, 19 Dec 14:14) | Yes, M129, `botCatchSee` (on) | `python3 mediator/checks/first-move.py` on two 5v5 games: first moves under 0.2 s 849 to 1, and that one is a poke that took the ball off him. CJ has not played it |
+| A dunk or layup gathers with two long strides, sized by the player's legs and speed (CJ, 20 Dec 00:22) | Yes, M147, `finStride` (on) | `node tools/stride-press.js`: nine bodies and speeds, each stride within 10% of the measured one. CJ has not played it |
+
+## From the handoff of 21 Dec (moved)
+
+- Two messages that came through him today were meant for another project (BOTBREAK, the console's chat): if a message names something the repo does not have, look, and say so.
+- His other project BOTBREAK copies how we work, and its Mediator has rules of its own there; nothing of it is ours to change.
