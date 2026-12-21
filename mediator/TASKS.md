@@ -470,6 +470,8 @@ Handed over: 21 Dec 2026, 11:45
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: right on what it named (a brush is kept, pokes are counted apart), and it missed what sank the task: the wait inside `knockLoose` (it opens no code, so it could not see it).
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
+- M170 (21 Dec, 17:52): a quarter of a minute, 111,000 tokens. Caught: "a soft bounce" was a feel choice where the physics should decide; a man with his back to the passer not covered; no stop line for 2v2; an ordinary short pass to poor hands could be fumbled (asked of CJ). Rejected: "add it as a decision" (DECISIONS has it), the bots knowing the rule and the stat (CJ: "add it as a decision"; turnovers must count). Right or wrong: open.
+- M172 (21 Dec, 17:50): a quarter of a minute, 111,000 tokens. Caught: no line showed open catch-and-shoot survives or how often he stays; a read that expects every helper to come could kill open shots again. Both changed line 3. Rejected: two games too few (its check has ten); the tool fix and taking out the smother not asked for (both found in M161's review, needed for the counts and for "counts once"). Right or wrong: open.
 - M161 (21 Dec, 14:40): a quarter of a minute, 110,000 tokens. Caught: CJ's "a rule that they have to be moving" was never asked to be found; nothing tied it to his 1 to 3%; no line counted feet set in real games or shots over a real closeout. Those three changed the task. Rejected: that the closeout misread was not asked for (DECISIONS: "an open man judges rightly how open he is"). Right or wrong: open.
 - M159 (21 Dec, 03:02): a quarter of a minute, 109,000 tokens. Caught: it tested that he sees the man, not that he does anything about it; swapping back and forth, and giving it up whenever a man is near, could have passed; losses were not split by cause. All changed the task. Right or wrong: open.
 
@@ -537,12 +539,62 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M172: He sees every man who can be on him at the release, not only his guard
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (50 building, 10 running)        For: had its fresh look 21 Dec 17:50
+Owner: agent
+Result: -
+Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-shoot.js
+CJ: start | new chat | A man about to catch reads every defender who could reach him by the release, not only his own, so he stops shooting over helpers.
+Roadmap: line 2, fix what learning reveals
+Born from: the review of M161 (Not done): its one follow-up (rule 16)
+Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". M161 brought catch and shoot back, but its check M163 (seeds 51 to 60): covered men shoot off the catch three times as often (5v5 11% to 32%), 114 of 208 with a man within 1 m at the release; the read put such a man 0.37 m further off on average and saw 50 of 114. It reads only his own guard, moved as a guard; the men who arrive are mostly a helper, or a guard who does not stop at his place. CJ's standing rule: "the stats and physics of the situation should make the result" (20 Dec 16:47); a bot is never told what it could not see.
+Question it answers: when he decides to shoot off the catch, does he see the man who will be on him?
+Could never produce: a set share of shots off the catch; a contest that costs more (how much a hand costs a shot is CJ's shooting choice, A7, not this task).
+Passes if: as he catches it, he reads every man who could get to him by the time the ball leaves his hand, as late as he sees them, and a man who will be there counts once, through the contest and the block.
+Spec: (1) `botNearAt` (src/bot.js, M161) asks every opponent within reach, not his guard alone: each one from where he is and how he is moving, as late as the shooter sees him (`react`, IQ lag), at his own top speed and braking (`realDecel`), going for the shooter if that is what a man would do; the nearest at the release is the one that counts. The same read wherever M161 put it (`decide`'s `dRel`, `contestHere`, `blockHere`, `meetPlan`). (2) `smother` (0.35) counts the same hand as the contest and block a second time (M161's Results): take it out of the shot's worth, so a man near the release is counted once. (3) `tools/catch-shoot.js` counts a pass under way as a shot (its line 25): count only `pending.kind === 'shot'`, as `tools/check-m161.js` does.
+Not allowed: a bonus or penalty for shooting, a distance he must keep, tuning until a share comes out (Agent rule 16).
+Must not change: how IQ blurs what he reads; the shot itself and what a contest costs it; a person's shot; M161's stay choice.
+Switch: `catchShootAll`, 1 by default, inside `catchShoot`; with it off the regression equals the baseline.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. `catchShootAll` 0: the regression equals the baseline. `npm run check` exit 0.
+2. Staged: an open man behind the arc, his guard 3 m off; a helper 4 m away runs at him; then the same helper standing still; then a helper too far to get there. Read at the release beside where the nearest man really was, and the choice he takes and what each was worth.
+3. Two games each of 5v5 and 2v2 (seeds 61 and 62), off and on: read against real at the release, all shots and those with a man really within 1 m; shots off the catch with a man within 1 m; open men behind the arc who shot within 1.5 s (M163's line 1: it must not fall back toward "essentially eliminated"); catches made standing still, and how often he chose to stay; open looks turned down for a helper who then never came.
+Its check: M173
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: he stops shooting off the catch altogether, or the read sees men who could not have got there: stop and show it.
+Expected in CJ's game: an open man still lets it go off the catch; one a helper is flying at drives or passes instead of shooting over him.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M173: Check M172: does he see the man who arrives, and shoot over men less
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (15 writing, 45 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m172.js (new, if it needs one)
+CJ: wait | - | After M172 is built.
+Roadmap: as M172
+Born from: M172, its check (Mediator rule 18)
+Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated".
+Question it answers: does he see the man who will be on him, and is catch and shoot there when it is the right play, and only then?
+Could never produce: a set share of shots off the catch.
+Passes if: every line below has its number, from the commit M172 names and from games its builder did not use.
+Spec: `catchShootAll` off and on (`catchShoot` on), ten games each of 5v5 and 2v2, seeds 71 to 80, 10-minute games, IQ 100, `explore` 0. `tools/check-m161.js` counts what M163 counted; run it unchanged so the tables compare.
+Pass lines:
+1. M163's line 1 table: catches behind the arc, open and covered, how many shot within 1.5 s, and made.
+2. The read against the man at the release: all shots, a man closing at 2 m/s or more, a man really within 1 m: how often the read saw him, and who he was (his guard, a helper).
+3. Off and on, a game: shots off the catch, with a man within 1 m; threes; drives; blocks; points a possession. One that moves by over a quarter: the reason.
+4. Ten shots off the catch and five open men who did not shoot, as strips, looked at.
+Reading rule: the spread over games. Report it at once if they still shoot over men who are there as often as with M161 alone.
+Results (Agent): -
+Verdict (Mediator): -
+
 ## M170: A pass that comes before his hands are up is fumbled
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 17:52
 Owner: agent
 Result: -
 Area: src/teammate.js, src/handling.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/fumble.js (new), tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M161 and M169 are closed: the same files.
+CJ: wait | - | After M172, which shares its files.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 21 Dec 04:41: "hands out with reaction time, not snapping to the ball. so 200ms, he puts his hands out. under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease. add it as a decision and one of our first gameplay skill adjustments in days". 04:50, on the rule that only another player takes the ball off you: "Yes because you never had possession, so you can't "lose" it by fumbling".
@@ -550,16 +602,16 @@ Known: from the passer's beginning (0.07 s wind-up, then the flight) to the catc
 Question it answers: does a hard pass from too near cost something, and do better hands help?
 Could never produce: a set number of fumbles.
 Passes if: a pass that reaches a man sooner than his hands can be up comes off them and is loose for anybody; with time enough he catches it as today; a man with better handles needs less time; the same for you and for bots.
-Spec: (1) His hands' time, from the moment the passer begins: 0.20 s at handles 75, shorter above, longer below: 0.15 s at 99 and 0.25 s at 50 to begin with (the Mediator's numbers, inside the 150 to 300 ms of people; sliders). It is read from the man's own kit (M144). (2) The ball gets there sooner: it comes off his hands, with the way and speed that it has and a soft bounce, and is loose; who gets it then is M158's. There later: caught. No dice, nothing in between. (3) Every pass to a team-mate, throw-ins and passes out of a shot too, in every mode. A loose ball, a rebound and a steal are no passes. (4) A bot who weighs a pass knows this, as he knows the rest of the pass (a man he would throw it too hard at is worth less), through the same time; a person gets no help. (5) Stats: a fumble is the passer's team's turnover if the others get it, with a count of its own.
+Spec: (1) His hands' time, from the moment the passer begins: 0.20 s at handles 75, shorter above, longer below: 0.15 s at 99 and 0.25 s at 50 to begin with (the Mediator's numbers, inside the 150 to 300 ms of people; sliders). It is read from the man's own kit (M144). (2) The ball gets there sooner: it comes off his hands as the physics makes it (its own way and speed against his hands), and is loose; who gets it then is M158's. There later: caught. No dice, nothing in between. (3) Every pass to a team-mate, throw-ins and passes out of a shot too, in every mode. A loose ball, a rebound and a steal are no passes. (4) A bot who weighs a pass knows this, as he knows the rest of the pass (a man he would throw it too hard at is worth less), through the same time; a person gets no help. (5) Stats: a fumble is the passer's team's turnover if the others get it, with a count of its own.
 Not allowed: a chance, a share to reach, a minimum distance for a pass (Agent rule 16).
 Must not change: what happens to a pass that comes in time; the pass's speed; who may steal it.
 Switch: `fumbles`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
 Pass lines, before the push (Agent, about 5 minutes of running in all):
 1. `fumbles` 0: the regression equals the baseline. `npm run check` exit 0.
-2. Staged: the same pass from 1, 1.5, 2, 3 and 5 m to a man with handles 50, 75 and 99, a bot and a person's man: when it arrives, his hands' time, caught or not. Every one by the rule.
+2. Staged: the same pass from 1, 1.5, 2, 3 and 5 m to a man with handles 50, 75 and 99, a bot and a person's man: when it arrives, his hands' time, caught or not. Every one by the rule. And once to a man with his back to the passer: say what happens (his hands' time runs from the passer's beginning; a man who cannot see it is the "what a player can see" plan's, not this task's).
 3. Two games each of 5v5 and 2v2: how many are fumbled, from how far, who has it then. Three as strips, looked at: you see why he did not hold it.
 Its check: M171
-Reading rule: lines 1 and 2 exact. Stop condition: more than one pass in ten is fumbled in 5v5 although bots know the rule: stop and say why.
+Reading rule: lines 1 and 2 exact. Stop condition: more than one pass in ten is fumbled in 5v5 or in 2v2 although bots know the rule: stop and say why.
 Expected in CJ's game: fire it at a man standing next to you and it bounces off his hands; an ordinary pass is caught as before.
 Results (Agent): -
 Verdict (Mediator): -
