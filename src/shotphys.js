@@ -15,8 +15,8 @@
    2. THE HAND IN THE WAY (every shot but a dunk). A shooter with a hand in front of him shoots over it: his release angle
       goes up by shotPhysContestArc degrees at a full contest, and he still aims at the rim (the solver reaches the same
       point with the steeper arc), so the hand alone never makes a shot shorter or longer. He is rushed: his timing error
-      goes 1 + shotPhysContestSpread x contest times further into the ball (tight threes spread 56% more in depth than open
-      ones: Daly-Grafstein & Bornn 2019), and the ball is pushed away from the hand's side by shotPhysContestSide degrees.
+      goes 1 + shotPhysContestSpread x contest times further into the ball (tight threes have 56% more variance in depth than
+      open ones, about 25% more spread: Daly-Grafstein & Bornn 2019, read as CI7 fix 4 says), and the ball is pushed away from the hand's side by shotPhysContestSide degrees.
       So a hand only ever makes a mistimed release worse. How much hand there is comes from shotHandInWay() below: today it
       reads the game's contest number at the release (defender.js defContest). P4 (contestHand) makes the contest the real
       hand; it feeds this same function, and nothing else here needs to change.
