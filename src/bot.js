@@ -190,6 +190,16 @@ const botFoes = me => players.filter(q => playerOn(q) && q.team !== me.team).map
 const botToward = (V, q) => { const t = fivePos(q), v = fiveVel(q), rx = V.p.x - t.x, rz = V.p.z - t.z; return Math.max(0, ((v.vx || 0) * rx + (v.vz || 0) * rz) / (Math.hypot(rx, rz) || 1)); };   // m/s he is coming at the handler now (closeout, for any of them)
 // How far defender o gets along (ux, uz) in t s: a 0.1 s start, then his own acceleration up to his own top speed (icArrive's numbers, the other way round).
 function botCover(o, ux, uz, t) { const V = ownTop(o.q), A = P.defAccel, u = Math.min(V, o.vx * ux + o.vz * uz), s = Math.max(0, t - 0.1), t1 = (V - u) / A; return Math.max(0, s < t1 ? u * s + 0.5 * A * s * s : (u + V) / 2 * t1 + V * (s - t1)); }
+/* M161 (P.catchShoot): HOW NEAR A MAN CAN REALLY BE when the ball leaves the hand, T s from now. He goes as the game moves a guard (guardStep): to his place between the shooter
+   at m and the rim H, P.defGuard off, at his own top speed, and he changes his way no faster than a body brakes (P.realDecel), so he is stopped when he gets there; one who comes
+   too fast to stop goes on braking and is where that leaves him, never through the shooter (DEF_GAP). o: { x, z, vx, vz }, top: his top speed. Returns how far from m he is then. */
+const catchShootOn = () => P.catchShoot > 0;
+const BOT_SHOT_HOLD = () => { const R = shooterRelease(pl); return Math.max(0.05, R.fill * R.at); };   // s from the start of a jump shot to the release, as blockHere has it
+function botNearAt(o, m, H, top, T) {
+  const g = { x: o.x, z: o.z, vx: o.vx || 0, vz: o.vz || 0 }, n = Math.max(1, Math.round(T * 60)), dt = T / n;
+  for (let i = 0; i < n; i++) guardStep(g, m.x, m.z, H, top, null, dt);
+  return Math.hypot(g.x - m.x, g.z - m.z);
+}
 /* M129 (P.botCatchSee): THE BALL IS NEWS. A bot that gets the ball (a catch, a steal, a rebound, a loose ball) needs his reaction time plus his decision time before
    the first thing he does with it, as for any other news. The clock starts when the ball set off to him: the last hand, body, rim or glass it came off. What it was in
    the air counts, he waits out what is left, and never under botCatchHands s after it is in his hands. NEWS keeps what that needs, read off the game before each input:
@@ -567,6 +577,15 @@ class Bot {
   relY() { return playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3; }
   // The contest a shot from here would draw, through the defender's own contest model (src/defender.js).
   // How fast the defender is coming at you right now (m/s), read off its body: a closeout eats the open look.
+  // M161: how near each man can really be when the ball leaves the hand (botNearAt), the nearest of them; nearOf: one man's, by his body (null: the guard).
+  nearOf(V, q) {
+    const T = BOT_SHOT_HOLD(), t = q ? fivePos(q) : defBody.translation(), v = q ? fiveVel(q) : def;
+    return botNearAt({ x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }, V.p, V.H || goalFor(V.p.x), ownTop(q || CTX.dfn), T);
+  }
+  nearAtRelease(V) {
+    if (V.D) return Math.min(99, ...V.D.map(o => o.d > 8 ? o.d : this.nearOf(V, o.q)));
+    return def.on ? this.nearOf(V, null) : 99;
+  }
   closeout(V) {
     if (!def.on) return 0;
     const t = defBody.translation(), rx = V.p.x - t.x, rz = V.p.z - t.z, d = Math.hypot(rx, rz) || 1;
@@ -577,14 +596,16 @@ class Bot {
     if (V.D) {   // M104: the worst of the five, each with his own build and his own closeout; only the guard jumps at a jump shot
       let c = 0; for (const o of V.D) { if (o.d > P.defContestRange + 2) continue;
         const ang = Math.acos(Math.max(-1, Math.min(1, o.along / Math.max(0.01, o.d)))) * 180 / Math.PI, effort = o.q === CTX.dfn && o.d <= P.defBlockRange ? 'jump' : 'stand';
-        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
+        const dc = catchShootOn() ? Math.min(o.d - this.k.contestLead, this.nearOf(V, o.q)) : o.d - this.k.contestLead - botToward(V, o.q) * 0.35;   // M161: a closeout as far as he can really come, braking
+        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, dc), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
       return c;
     }
     const relY = playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3;
     const ang = Math.acos(Math.max(-1, Math.min(1, V.along / Math.max(0.01, V.dDef)))) * 180 / Math.PI;
     const effort = V.dDef <= P.defBlockRange ? 'jump' : 'stand';
     // it closes out while the shot loads: expect it about 0.7 m nearer than now (measured against the logged contests)
-    return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35), ang, handY: defReach(), relY, effort }).c;
+    const dc = catchShootOn() && def.on ? Math.min(V.dDef - this.k.contestLead, this.nearOf(V, null)) : V.dDef - this.k.contestLead - toward * 0.35;   // M161, as above
+    return defContestModel({ d: Math.max(DEF_GAP + 0.1, dc), ang, handY: defReach(), relY, effort }).c;
   }
   // BLOCK READ (issue #195): would this shot be blocked? Asks the real block model (src/defender.js defBlockModel) with the
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
@@ -603,7 +624,7 @@ class Bot {
     // there to it now, closing out by blockLead (a bot defender tracks the handler and arrives about a third of a metre nearer
     // by the release, further for a closeout it can already be seen making), facing as now
     const dx0 = t.x - a.x, dz0 = t.z - a.z, d00 = Math.hypot(dx0, dz0) || 1, ux = dx0 / d00, uz = dz0 / d00;
-    const dR = Math.max(DEF_GAP + 0.05, d00 - this.k.blockLead - toward * 0.35), yaw = man && man !== CTX.dfn ? fiveVel(man).yaw : def.yaw, canJump = !man || man === CTX.dfn;   // the others never jump at a jump shot
+    const dR = Math.max(DEF_GAP + 0.05, catchShootOn() ? Math.min(d00 - this.k.blockLead, d00 - (Math.hypot(t.x - pp.x, t.z - pp.z) - this.nearOf(V, man))) : d00 - this.k.blockLead - toward * 0.35), yaw = man && man !== CTX.dfn ? fiveVel(man).yaw : def.yaw, canJump = !man || man === CTX.dfn;   // the others never jump at a jump shot; M161: dR as near as he can really come (nearOf)
     let sum = 0, n = 0;
     for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
       const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
@@ -707,7 +728,7 @@ class Bot {
     // a defender right on you blocks a jumper (its hand is over the release): read off the body in front of you, now
     // and one closing out fast will be on you by the release: where it will be after the shot's hold time
     const tn = defBody.translation(), rx = V.p.x - tn.x, rz = V.p.z - tn.z, dNow = def.on ? Math.hypot(rx, rz) : 99;
-    const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = V.D ? Math.min(99, ...V.D.map(o => { const t = fivePos(o.q); return Math.hypot(V.p.x - t.x, V.p.z - t.z) - botToward(V, o.q) * 0.45; })) : dNow - toward * 0.45;   // M104: the nearest of the five by then
+    const toward = def.on && dNow > 0.01 ? Math.max(0, (def.vx * rx + def.vz * rz) / dNow) : 0, dRel = catchShootOn() ? this.nearAtRelease(V) : V.D ? Math.min(99, ...V.D.map(o => { const t = fivePos(o.q); return Math.hypot(V.p.x - t.x, V.p.z - t.z) - botToward(V, o.q) * 0.45; })) : dNow - toward * 0.45;   // M104: the nearest of the five by then; M161: where each can really be
     const blockSeen = iq.blockSeen(this.blockHere(V, this.closeout(V)));
     const smother = iq.smother(dRel < K.smotherDist && V.dRim > P.layupRange ? K.smother : 1);
     // shot IQ: a smart shooter doesn't force the shot it planned over a hand: the bonus fades with the contest it sees

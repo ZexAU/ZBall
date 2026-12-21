@@ -84,6 +84,7 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
     }
     C.push(c);
   }
+  if (kind !== 'lob' && catchShootOn()) { const c = to('stay', 0, 0, P.realDecel); c.stay = true; C.push(c); }   // M161: stay: he stops (or stands) where he is, feet set, turned to the rim, no hop
   const R = q.kit && q.kit.off ? q : { kit: { off: P } }, bodies = players.filter(o => o !== q && playerOn(o) && !(o === CTX.dfn && !def.on)).map(o => ({ p: fivePos(o), v: fiveVel(o) }));
   let best = null;
   for (const c of C) {
@@ -99,14 +100,16 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
     }
     let bad = F.miss; if (rules.on) { if (isOut(at.x, at.z, 0.1)) bad += 1; if (isOut(e.x, e.z, 0.1)) bad += 1; }
     for (const o of bodies) for (let t = 0.1; t < T + 0.05; t += 0.1) { const i = meetAt(c, t), d = Math.hypot(i.x - o.p.x - (o.v.vx || 0) * t, i.z - o.p.z - (o.v.vz || 0) * t); if (d < 2 * PR + 0.05 && d < Math.hypot(m.x - o.p.x, m.z - o.p.z) - 0.05) { bad += 0.5; break; } }
-    const turn = c.k === 'set' ? 0 : Math.abs(Math.atan2(Math.sin(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)), Math.cos(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)))) / Math.PI * 4 / P.turnRate;
-    const ready = T + stop + turn, gap = foes.reduce((a, f) => Math.min(a, Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
-    if (c.k === 'set' && !bad && shot < MEET.hold && C.some(o => o !== c && o.s > -1)) continue;   // nowhere to shoot from: no setting his feet for it
-    const far = icArrive(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), H.x, H.z);
-    c.s = bad > 0 ? -1 - bad : Math.max(0, Math.min(1, 0.5 + safe / (2 * MEET.sure))) * Math.max(shot, MEET.hold) - P.offWalk * (F.T + far);
+    const turn = c.k === 'set' || c.k === 'stay' ? 0 : Math.abs(Math.atan2(Math.sin(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)), Math.cos(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)))) / Math.PI * 4 / P.turnRate;
+    const ready = T + stop + turn, cs = catchShootOn(), rel = cs ? ready + Math.max(0.05, shooterRelease(q).fill * shooterRelease(q).at) : 0;   // M161: how near each can really be when the ball leaves his hand, braking as a body must (botNearAt)
+    const gap = foes.reduce((a, f) => Math.min(a, cs ? botNearAt(f, e, H, f.top, rel) : Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
+    if ((c.k === 'set' || c.k === 'stay') && !bad && shot < MEET.hold && C.some(o => o !== c && o.s > -1)) continue;   // nowhere to shoot from: no setting his feet for it
+    const far = cs && shot > MEET.hold ? 0 : icArrive(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), H.x, H.z);   // M161: the way to the rim costs a possession that goes on, not a shot let go there
+    c.s = bad > 0 ? -1 - bad : Math.max(0, Math.min(1, 0.5 + safe / (2 * MEET.sure))) * Math.max(shot, MEET.hold) - P.offWalk * (F.T + (cs ? stop + turn : 0) + far);   // M161: the time until he can let it go: the flight, and the stop and turn it leaves
+    c.gap = gap; c.shot = shot; c.far = far; c.safe = safe;
     c.T = T; if (!best || c.s > best.s) best = c;
   }
-  best.intent = best.k === 'set' ? 'set' : 'continue'; best.H = { x: H.x, z: H.z }; best.tr = tr; best.end = best.T + MEET.over;
+  meetPlan.last = C; best.intent = best.k === 'set' || best.k === 'stay' ? 'set' : 'continue'; best.H = { x: H.x, z: H.z }; best.tr = tr; best.end = best.T + MEET.over;
   return best;
 }
 // How far a defender gets toward a point in t s: 0.1 s to start, his own acceleration, his own top speed (botCover's sum for an icActor).
@@ -125,7 +128,7 @@ function meetStep(dt) {
   if (c.k === 'run') { if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz); return; }
   if (t < c.tr) return;
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), b = ballBody.translation(), yb = Math.atan2(b.x - mate.x, b.z - mate.z), most = MEET.side * Math.PI / 180;
-  const yaw = c.k === 'set' ? yb + Math.max(-most, Math.min(most, wrap(Math.atan2(c.H.x - mate.x, c.H.z - mate.z) - yb))) : yb;
+  const yaw = c.k === 'set' || c.k === 'stay' ? yb + Math.max(-most, Math.min(most, wrap(Math.atan2(c.H.x - mate.x, c.H.z - mate.z) - yb))) : yb;
   mate.yaw += wrap(yaw - mate.yaw) * (1 - Math.exp(-P.turnRate * dt));
 }
 // The off-ball teammate's state. src/players.js binds mate (and the body and meshes below) to whichever player is off
