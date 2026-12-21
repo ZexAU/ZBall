@@ -456,8 +456,8 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
-Taken over: 21 Dec 2026, 11:52
-Handed over: 21 Dec 2026, 18:05
+Taken over: 21 Dec 2026, 17:43
+Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 
 `docs/STATE.md` "Now" holds only what waits for a review (rule 8). The Status lines here and the archive decide. The handoff before this one: `mediator/HISTORY.md`, "Handoff of 21 Dec 11:45".
 
@@ -516,9 +516,6 @@ Handed over: 21 Dec 2026, 18:05
 Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parked, backlog, owed (from the handoffs of 18 and 19 Dec)".
 
 ## Waiting on CJ, not a task
-
-### New Mediator
-CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
