@@ -63,6 +63,11 @@ const defRateOf = p => defOwnOn() ? quickOf(p) : realRateDef();
 // (grounded, not shooting, pivoting, gathering or protecting): those keep their own code.
 const ballOwnOn = () => P.ballOwnBody > 0 && moveReal();
 const ballTopOf = () => bodyTopOf(CTX.att) / fatMul(CTX.att, 'speed');   // the sprint's top before fatigue (player.js applies fatMul to a sprint)
+// R3: what the bots' look-aheads (icActor in src/bot.js, src/intercept.js) take for the handler. icActor speeds up at one
+// constant rate, so under ballOwnBody it gets his first push (defStartOf, 7 m/s² at 75, an upper bound: the real push falls
+// with speed) and his own top (bodyTopOf); off, exactly the old P.accel and the caller's top.
+const ballAccelPred = () => ballOwnOn() ? defStartOf(CTX.att) : P.accel;
+const ballTopPred = old => ballOwnOn() ? bodyTopOf(CTX.att) * old / Math.max(1e-6, ownTop(CTX.att)) : old;   // keeps the caller's dribble share
 function ballBodyAccel(B, tx, tz, dt) { ownBodyAccel(B, tx, tz, dt, defStartOf(CTX.att) * fatMul(CTX.att, 'accel'), bodyTopOf(CTX.att), defBrakeOf(CTX.att)); }
 const realLerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 // The plant for a change of direction of ang degrees, for a body q better than 75: contact time (s), share of speed
