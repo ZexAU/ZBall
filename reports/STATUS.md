@@ -92,3 +92,4 @@ Per-seed tables: `reports/all-measure/` (`all-*` the final `all` at 570c206, `mi
 
 ## Playing the zip on your PC
 The zip is `git archive` of `all` (no `.git`, no `node_modules`: the game loads Three.js, Rapier and lil-gui from a CDN, and the launcher needs no packages). Unzip it, then either double-click `ZBall.cmd` (the launcher's Update button won't work, as the folder is not a git checkout; to skip the update on start, run `ZBall.cmd --no-update`) and press Play, or run `npm run serve` in the folder and open http://localhost:8080. You need Node.js and an internet connection (for the CDN). The switches are in the tuning panel (`reports/SWITCHES.md`).
+- **R2 (r2-measure, 05:51 UTC):** all seven runs done on seeds 11-14, 5v5 and 2v2 half court: default and each of defOwnBody, passRead, turnRateOn, contestHand, shotPhys, crashRead off alone. Write-up in reports/R2.md. Not run: repeats, more seeds, pieces off in pairs.
