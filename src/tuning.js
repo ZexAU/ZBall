@@ -394,6 +394,7 @@ const DEFAULTS = {
   iqPace: 0.4,          // spread (expected points) of the tempo error a pace-0 bot draws each possession: it rushes some possessions and stalls others, whatever the defence does
   iqFoulRoom: 1,        // how much of botFoulRoom a foul-discipline-0 bot gives away (1: none left, it walks into the other body; 0: every bot keeps full room)
   passRead: 1,          // P2 (src/passread.js): 1: a bot defender sees a pass from the first frame of the passer's wind-up, his own reaction later (looseLag), and goes for the lane then if his body can get there first; a pass in the air is seen no sooner either. 0: as before (he goes only once it has left the hands, at once)
+  passReadAir: 1,       // P2 (src/passread.js), with passRead on: 1: 2v2's helper also goes for a pass in the air he has seen (before, nothing sent him after a pass: he took only a ball that flew into his hands); 0: he reads the wind-up only
   interceptOn: 1,       // bots look ahead before chasing a loose ball: predict it and run only if they can get there before it is dead and before an opponent (src/intercept.js; 0: they chase every loose ball)
   interceptNoise: 0.4,  // how far a look-ahead-0 bot misjudges its own speed and the opponents' (a share of it, random each chase; 0 at look-ahead 100)
   interceptMargin: 0.35, // s: it still goes for a ball an opponent reaches this much sooner (a contest, not a lost cause)
