@@ -160,8 +160,7 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - look: `M<n>: looks right, go on.` answer: `M<n>: ` and what he types. review: `Review M<n>.`, or `Review M<n> and M<k>.` for a build and its check.
 
 22. **When a task's chat may be deleted.** (CJ, 19 Dec 13:14: the dashboard will move "an agent chat to a "to delete" state ... archiving as a system doesn't work properly. so that part will need your approval".) Approved, read from the repo with no new field: **a chat may go once its task stands in `mediator/TASKS-archive.md` on `main`**, Done or Not done, because the verdict is in and rework is a new task in a new chat. Never before: not at Ready for review, not while Waiting for CJ, not between stages. CJ deletes it himself; the dashboard only shows it. Chats of the old system (main, second, third) go when CJ says so; the Mediator's, the Checker's and the research chats are not covered.
-   **A research brief** (CJ, 19 Dec 16:38: "the research still says needs a review"): his dashboard shows every brief that says Done in `QUEUE.md` (branch `overnight`) as waiting for a review. So the moment the Mediator has reviewed one, it moves it to `REVIEWED.md` beside it; one that has a second brief checking it waits for that (rule 28).
-   **A brief that says `Stuck (<time>, <why>)`** (CJ, 20 Dec 14:21: "A research chat that can't finish pushes what it has, sets that, and stops, so a problem never lives only in the chat. You set it back to Open once it's sorted"; `QUEUE.md` rule 9): the Mediator reads what it left, sorts it out and sets it back to Open. His console alerts him to it. Agent tasks do not have this word: they use Ready for review with `Result: error`.
+   **A research topic** (since 22 Dec, rule 28): the console shows a topic whose checker is Done as waiting for a review until the line `Read by the Mediator: <date, time>` stands under its heading in `QUEUE.md` (branch `lab`). A job that says `Stuck: <why>` is the Mediator's to sort out, then `python3 job.py free <job>` sets it Open again.
 
 23. **Reviewed means finished.** (The Checker's note, CJ's yes to it with the Mediator's changes, 19 Dec 13:42: "i agree with your changes, can you write it back to the checker to lock in the decision".)
    - **His yes comes at the start**, on the "Passes if". Opening a task's chat is that yes; the dashboard shows the line above the button. So "Passes if" is in plain words before a task says `start`.
@@ -195,11 +194,11 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - Each check goes under "Checks" at the end of `docs/review-lessons.md`: the date, the tasks it judged, each finding, and the Mediator's answer: fixed, made task M<n>, or rejected, with the reason.
    - Every finding is answered the same turn, and marked right or wrong once that is known.
 
-28. **Research that decides what gets built is checked by a second chat first.** (Agreed by CJ, 21 Dec 03:15.)
-   - The Mediator writes the second brief with the first, in `QUEUE.md` (branch `overnight`): its name is C and the first one's name, so CH2 checks H2. Letters, then a number, or his console does not show it. `Needs:` names the first.
-   - The checker rebuilds the two or three most important numbers with code of its own before it reads the researcher's scripts; then it looks for mistakes in them; and says of each result: holds up, holds up with a warning, or does not hold up (`QUEUE.md` rule 10).
-   - No task is written from the first brief until its check is Done. Then the Mediator reads both and moves both to `REVIEWED.md`.
-   - A brief that decides nothing gets no checker.
+28. **Research runs on the branch `lab`, by the ZBall Director.** (CJ, 22 Dec 01:30, on moving to the way of part 1 of "Connecting a project to the agent console": "yes, it's exactly the same as swarm, just however part 2 sets it up. i noticed that swarm never asks me for permissions, but chat research will ping me with 50 website requests (which can't be automated, we tried)".) The old briefs on `overnight` and this rule's old text: `mediator/HISTORY.md`, "Research, before 22 Dec".
+   - A research question becomes a topic on `lab`: a brief in `briefs/NN-name.md` (CJ's words with the date; Known; Find out, numbered; Read: the files of main it may open), and a topic in `QUEUE.md` with a researcher row and a checker row (`NN-researcher`, `NN-checker`, Needs `NN-researcher`). A job only CJ can do, such as a run on his own computer, goes under "Waiting on CJ, not a task" instead, not in the queue. Nothing that decides what gets built goes in a brief: it would steer the thread.
+   - CJ gives the director its go from the console (the entry `### ZBall Director` under "Waiting on CJ, not a task"); the director starts one thread per ready job and never sees findings. No research runs as a chat CJ opens by hand.
+   - Whenever the Mediator pulls, it looks at `QUEUE.md` on `lab`. When a topic's checker is Done, it reads `results/NN-check.md` (and the data and conclusion), tells CJ what it means, updates the tasks that wait for it, and adds directly under the topic's heading the line `Read by the Mediator: <date, time>`, word for word, because the console moves the answer to Reviewed when it sees it. No findings in `QUEUE.md`: every thread sees it.
+   - Nothing is built from a research answer until its check is Done. If the check found a real problem, ask CJ whether to run the topic again.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
@@ -367,7 +366,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 ## Asked for, not yet a task (Mediator)
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
-- **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. Asked CJ (01:32) whether to move ZBall to it.
+- **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. CJ, 01:30: yes. Done 22 Dec: `lab` set up (13c4b32), rules 22 and 28 rewritten (old text in HISTORY), the director's first message in `docs/PROJECT-INSTRUCTIONS.md`, two entries under "Waiting on CJ, not a task".
 - **From M174 (22 Dec, Done; the follow-up of CJ's feet tangling, one allowed without him, but it changes the look: feel check first):** (a) a drawn ankle reaches up to 0.53 of a man's height from his hips in every game, far past a real stride, and puts each man's feet inside the other when bodies touch; (b) after the check-ball reset the drawn feet stay away from the body for about 0.6 s; (c) the swarm build's replay crashes when restored from a later checkpoint (`helpMove`). **From M176 (22 Dec):** `npm run check:dunk` fails on main ("RIM steered along the rim: 2 of 128", air dunks of the big man; there before M176) and `dunk-window-check.js` crashes outside `npm run check`'s settings: mend or retire those two lines.
 - **Your own dunk as high as you can (CJ, 22 Dec 00:38 to 00:41):** M176.
 - **Swarm build, P5 (CJ, 22 Dec 00:41):** "physics wont let you get the hsot in if you move a lot during the wind up. ie. jump in a direction, hold the stick to shoot, green it, it'll fall short almost every time". With P5 when its turn comes: a green release on the move must allow for the body's own way (passes already aim off for it, src/passing.js 144).
@@ -530,6 +529,45 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parked, backlog, owed (from the handoffs of 18 and 19 Dec)".
 
 ## Waiting on CJ, not a task
+
+### ZBall Director
+CJ: wait | - | Once the first research topic is queued: make a Claude Code project named "ZBall Director" and start it with the text below as its first message.
+
+~~~
+You are the director for ZBall research. You run the research queue on the branch lab of https://github.com/ZexAU/ZBall exactly as CJ would by hand: one new thread per job, in place of each chat he would open. You do no research yourself.
+
+1. You can't read the repo yourself. To see the queue, start a thread and give it only this: Use your add_repo tool: owner ZexAU, repo ZBall, access "push". Run git clone --single-branch --branch lab https://github.com/ZexAU/ZBall lab, then cd lab and python3 job.py list, and reply with exactly what it prints and nothing else.
+2. For each job it lists as ready, start one new thread and give it, word for word, everything between the two lines of dashes below, with JOB replaced by the job's name. Add nothing and leave nothing out.
+3. Never tell one thread anything another thread found, and never pass on results, numbers or opinions, even in summary. If a thread asks you a question, don't answer it from anything you have seen: tell it to push what it has and use job.py stuck.
+4. Start a job only when job.py says it is ready, so a checker never starts before its researcher is done. Jobs that are ready at the same time may run side by side.
+5. If a thread stops without running done, have a thread run python3 job.py free JOB in the same way as step 1, so it can start again, and say so in your report.
+6. When nothing is ready and nothing is running, report to CJ in a few lines: which jobs finished, which are stuck and why (in the words job.py gave), and which are waiting. No findings.
+7. When CJ writes "Check the queue again and run what's ready, as in my first message.", do steps 1 to 6 again.
+
+------
+You are a researcher for ZBall. You do one research job in this thread, then stop.
+Repo: https://github.com/ZexAU/ZBall. First use your add_repo tool: owner ZexAU, repo ZBall, access "push". Use the branch lab only: git clone --single-branch --branch lab https://github.com/ZexAU/ZBall lab
+1. Read HANDBOOK.md. It has your role's rules.
+2. Run: python3 job.py take JOB. It marks it taken and lists the only files you may read.
+3. Do that job. Save results in results/ and scripts in work/, and push as you go.
+4. Run: python3 job.py done JOB. Say in one line that it's saved, without the findings, and stop.
+If you need an answer from CJ, push what you have, then run: python3 job.py stuck JOB "the whole question", with no findings in it. He reads the console, not this thread.
+Don't change the project. Don't do a second job.
+The repo is the only record. This thread will be deleted, so anything not pushed is lost.
+If you can't clone or push, say what is blocked before you start.
+Write in plain words.
+
+Do job JOB only.
+Use your add_repo tool: owner ZexAU, repo ZBall, access "push".
+------
+~~~
+
+### Console: ZBall's research queue
+CJ: start | console | Paste this into the console's chat, so it reads ZBall's research from the new branch.
+
+~~~
+ZBall's research queue has moved. Research queue: lab, QUEUE.md, jobs, run by the director "ZBall Director". The old queue (branch overnight, QUEUE.md and REVIEWED.md) is retired: nothing new goes there.
+~~~
 
 ## Worth a look (never blocks)
 
