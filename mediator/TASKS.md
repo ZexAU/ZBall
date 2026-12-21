@@ -554,7 +554,7 @@ Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/passing.js, src/teammate.js, src/handling.js, README.md (controls)
-CJ: start | new chat | Square, bounce and lob always go to your team-mate whatever the stick says, near or far; with no team-mate the button does nothing.
+CJ: wait | - | After M172, which shares src/teammate.js.
 Roadmap: line 3, better UI and UX (controls).
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:37: "square should never lose throw the ball anymore into space. it should always target your ally, in 2v2, square with any input passes to ally (so you dont throw it across the court to nothing)".
