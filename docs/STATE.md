@@ -10,6 +10,7 @@ read first, by role: the top of `CLAUDE.md`.
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **M161** (`catchShoot`, on; bots, every mode): a man running at a shooter is read where he can really be when the ball leaves the hand (braking to his place, as the game's guard does), not his speed x 0.45 s as if he never braked; and a man a pass is coming to may stay put, feet set. Ready for the Mediator's review; its check is M163.
+- **M163** (check of M161, ten games each of 5v5 and 2v2 off and on, seeds 51 to 60): done; Results in `mediator/TASKS.md`, strips in `mediator/checks/m163/`. Ready for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 - **M169** (`catchHandsOut`, on; drawn only): the man a pass is for puts both hands out toward the ball 0.2 s after the passer begins, at a hand's speed; ready for the Mediator's review.

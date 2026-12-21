@@ -643,9 +643,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M163: Check M161: do open men shoot off the catch, and covered men not
-Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
+Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (20 writing, 40 running)        For: changes nothing in `src/`
 Owner: agent
-Result: -
+Result: done | In 5v5 open men now shoot off the catch nearly twice as often (23% to 43%), but covered men three times as often (11% to 32%), and over half those shots go up with a man within 1 m; the new read is no nearer than the old except for men closing hard; 2v2 barely moves.
 Area: tools/check-m161.js (new, if it needs one)
 CJ: -
 Roadmap: as M161
@@ -662,7 +662,51 @@ Pass lines:
 4. Off and on, a game: shots off the catch, blocks, threes, drives, passes lost, points a possession. One that moves by over a quarter: the reason, if you can find it.
 5. Ten catch-and-shoots and five that he turned down although open, as strips, looked at.
 Reading rule: the spread over games. Report it at once if they shoot over men who are there.
-Results (Agent): -
+Results (Agent): checked 21 Dec, 16:05 to 17:10, on **75dc69f** (the commit M161 names), in a worktree; seeds 51 to 60 (M161 used 41 and 42). Tools: `tools/check-m161.js` (one game as JSON; `--sum DIR` prints the tables below) and `tools/check-m161-sheet.js` (line 5's strips), both new, commit 105cc69; nothing in `src/` changed. Each game: `node tools/check-m161.js --size 5|2 --seed N [--set catchShoot=0]`, 10 minutes, IQ 100, `explore` 0, the same seeds off and on. "Behind the arc": `isThreeSpot` and under 9.5 m, as `mediator/checks/catch-shoot.js`; "open": nobody within 1.8 m at the catch; "shot": a jump shot begun within 1.5 s of the catch (after a dribble too).
+- **A fault in M161's own tool, found first:** `tools/catch-shoot.js` counts any `ctl.pending` as a shot, and a pass under way is one too. In a 2v2 game (seed 51) it gave 58 "shots off the catch" where 16 were shots, so M161's line 4 table counts passes among its shots. Mine counts only `pending.kind === 'shot'`; every one of those then matched a shot in the stats record.
+- **Line 1, catches behind the arc** (all ten games; per game in brackets):
+  | | 5v5 off | 5v5 on | 2v2 off | 2v2 on |
+  |---|---|---|---|---|
+  | open, shot within 1.5 s | 30 of 130 (23%; 2 to 4 a game) | 66 of 154 (43%; 5 to 9) | 130 of 178 (73%) | 117 of 167 (70%) |
+  | ... went in | 15 (50%) | 32 (48%) | 97 (75%) | 85 (73%) |
+  | covered, shot within 1.5 s | 54 of 499 (11%; 3 to 7) | 111 of 345 (32%; 5 to 15) | 0 of 7 | 2 of 4 |
+  | ... went in | 24 (44%) | 53 (48%) | - | 2 |
+  | other jump shots, threes / twos, in | 41, 49% / 37, 49% | 81, 36% / 53, 49% | 76, 80% / 74, 64% | 121, 69% / 99, 60% |
+  In 5v5 open men shoot off the catch nearly twice as often, but **covered men three times as often**: with it on, of 177 shots off a catch behind the arc 111 are by covered men. 2v2 hardly moves (open men there already shot 73%).
+- **Line 2, the read against the man at the release** (mean miss in m; the reading 0.48 s after the shot began, as M161's tool; reads under 0.6 m taken as 0.6):
+  | | 5v5 off | 5v5 on | 2v2 off | 2v2 on |
+  |---|---|---|---|---|
+  | all shots off the catch: old / new | 0.30 / 0.34 (99) | 0.38 / 0.43 (208) | 0.69 / 0.68 (150) | 0.74 / 0.76 (152) |
+  | man closing at 2 m/s or more: old / new | 0.31 / 0.26 (28) | 0.51 / 0.45 (88) | 0.76 / 0.74 (79) | 0.88 / 0.89 (80) |
+  | slower: old / new | 0.30 / 0.37 (71) | 0.27 / 0.41 (120) | 0.62 / 0.62 | 0.59 / 0.62 |
+  | per game, new, low to high | 0.21 to 0.52 | 0.24 to 0.63 | 0.55 to 0.82 | 0.59 to 0.87 |
+  The new read is nearer only for men closing hard in 5v5 (by 0.05 to 0.06 m); for the rest it is further off than the old, and over all shots it is no better than the old in any of the four. Where a man really was within 1 m at the release, the new read put him on average 0.37 m further away in 5v5 on (old: 0.04 m nearer), 0.88 m further in 2v2 on: of 114 such shots in 5v5 on, it read 50 as within 1 m. Men who get there are mostly not the one the read follows (a helper, or a guard who does not stop at his 1.3 m place); I counted this, I did not trace each one.
+- **Shots over men who are there** (reported to CJ in chat at once, 21 Dec): a man within 1 m at the release, 5v5: off 46 of 99 shots off the catch (2 to 7 a game), on **114 of 208** (5 to 16 a game); 2v2: 18 of 150 and 19 of 152. With it on, 29 of the 114 were open at the catch. Odd, and not mine to mend: in 5v5 those shots go in about as often as the free ones (on: threes within 1 m 49 of 110, 45%; 1 m or more 47 of 94, 50%), so a man that near costs little; in 2v2 he costs a lot (9 of 19 against 102 of 133).
+- **Line 3, how he went to the ball** (passes meant for that way; what came of the catches; "points": his team's from the catch to the next possession):
+  | 5v5 off / on | passes | caught | lost | stood still | shot | drove | passed on | points |
+  |---|---|---|---|---|---|---|---|---|
+  | run | 259 / 216 | 237 / 202 | 15 / 9 | 0 / 0 | 15 / 39 | 201 / 144 | 80 / 48 | 1.02 / 1.09 |
+  | meet | 731 / 731 | 697 / 703 | 28 / 24 | 16 / 15 | 14 / 53 | 619 / 604 | 185 / 158 | 0.97 / 1.09 |
+  | set (hop) | 564 / 317 | 539 / 294 | 14 / 18 | 138 / 59 | 70 / 84 | 387 / 169 | 172 / 73 | 1.19 / 1.24 |
+  | stay | 0 / 80 | 0 / 74 | 0 / 3 | 0 / 68 | 0 / 32 | 0 / 36 | 0 / 18 | - / 1.34 |
+  | 2v2 off / on | passes | caught | lost | stood still | shot | drove | passed on | points |
+  | run | 374 / 351 | 350 / 338 | 15 / 7 | 0 / 0 | 8 / 13 | 272 / 254 | 137 / 148 | 1.31 / 1.04 |
+  | meet | 569 / 511 | 544 / 484 | 11 / 14 | 17 / 10 | 18 / 8 | 374 / 334 | 267 / 250 | 1.20 / 1.14 |
+  | set (hop) | 194 / 191 | 191 / 183 | 2 / 6 | 3 / 13 | 124 / 100 | 62 / 70 | 21 / 32 | 1.92 / 1.83 |
+  | stay | 0 / 41 | 0 / 40 | 0 / 1 | 0 / 33 | 0 / 31 | 0 / 7 | 0 / 5 | - / 1.88 |
+  ("drove" and "passed on" overlap: a man who dribbles and then passes is in both.) Stood still for the catch, all catches: 5v5 10% off, 11% on; 2v2 2% off, 5% on. Stay was chosen for 74 of 1273 catches in 5v5 and 40 of 1046 in 2v2, and those catches scored the most of any way (1.34 and 1.88 a catch).
+- **Line 4, a game** (mean ± spread over the ten, low to high in brackets):
+  | | 5v5 off | 5v5 on | 2v2 off | 2v2 on |
+  |---|---|---|---|---|
+  | shots off the catch | 9.9 ± 2.6 | **20.8 ± 3.0** | 15.0 ± 3.9 | 15.2 ± 3.9 |
+  | blocks | 6.6 ± 2.2 | 5.2 ± 2.3 | 11.8 ± 4.0 | **8.7 ± 2.1** |
+  | threes tried / in | 11.1 / 5.9 | **25.4 / 11.4** | 20.6 / 16.6 | 24.8 / 17.9 |
+  | drives (bot choices) | 80.2 ± 4.7 | **60.0 ± 10.7** | 151.6 | 150.2 |
+  | passes / lost (to the other team) | 155 / 5.7 | 135 / 5.4 | 114 / 2.8 | 110 / 2.8 |
+  | points a possession | 0.86 ± 0.12 (0.68 to 1.09) | 0.94 ± 0.13 (0.74 to 1.15) | 1.07 ± 0.14 | 1.15 ± 0.15 |
+  Over a quarter: 5v5 shots off the catch x2.1 and threes x2.3 (the stay choice plus the mended read; covered men shoot too, line 1); 5v5 drives -25% (shots take their place: dunks 257 to 186 over ten games); 2v2 blocks -26% (dunks 273 to 209, and most blocks are of dunks: 103 to 78). Points a possession rose by less than the spread.
+- **Line 5, strips, looked at** (`mediator/checks/m163/`, 5v5 on, seeds 51 and 52, drawn in the page; the caption's "open by" is the nearest man at the catch): ten shots off a catch behind the arc and five open men who did not shoot. Of the ten shots only two were open at the catch (s51-shot-04, 2.2 m, and shot-06, 4.2 m after a dribble); in s51-shot-03 he catches with a man 0.6 m off, hand up, and shoots a three over him; shot-02 likewise (0.9 m); shot-07 dribbles into four men and shoots from the paint. Of the five turned down, four look right: a man closes from 2.1 to 0.6 m within 0.3 s (s52-open-01), or the lane opens and he drives to an empty rim (s52-open-03); s52-open-00 (2.6 m, 8.4 m out, nobody within 1.9 m for 0.3 s, then dribbles into the help) looked like a shot he left.
+- **Not done or not checked:** the strips are one game each, the counts are not watched; strips only for 5v5; raw game files not kept (the tool and the seeds give them again, about 40 minutes for all forty games on two cores); I did not trace which man the read followed against the one who arrived.
 Verdict (Mediator): -
 
 ## M170: A pass that comes before his hands are up is fumbled
