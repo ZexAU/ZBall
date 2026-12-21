@@ -583,6 +583,7 @@ const DEFAULTS = {
   defContestHandFade: 0.8, // m the ball can be above the hand before it counts only defContestLowHand
   defContestStand: 0.8,  // contest counted for a defender who stays down with a hand up (jumping = 1)
   defContestLate: 0.3,  // contest counted when the shot is released before the defender has reacted
+  contestHand: 1,       // P4: 1 = a shot's contest is where the defender's hand really is at the release (his read by rating, the arm's raise, his body's reach and jump); 0 = the old product with effort and a rating multiplier
   defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
   defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)
   defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands

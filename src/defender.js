@@ -589,6 +589,33 @@ function defContestModel(i) {
   const c = Math.max(0, Math.min(1, near * front * high * effort * rating * closeout));
   return { c, near, front, high, effort, rating, closeout, closing: i.closing || 0, lean, dh, gap };
 }
+/* CONTEST HAND (P4, switch contestHand): the contest is where the defender's hand really is against the ball at the
+   release, not a rating. The rating only sets how soon the hand starts up: he reads the shot contestRead() after its
+   motion starts (blockReadSlow at the better of block and perimeter defence 0, down to blockReadFast at 99: the same
+   read a shot blocker's jump uses), then the arm comes up from the ready position over armRaiseTime (ARM_RAISE, the
+   drawn raise's own curve). How high and how far out the hand is comes from his body only: his feet (on the floor or
+   in his jump, as they are), height, wingspan (standing reach, defReach) and the lean of a long arm (defLean).
+   contestHand(x, feetY, z, yaw, since) is pure: since = s from the shot's start to the moment asked (the release),
+   null = no shot seen. It gives { tip, k, read, a } with tip the fingertips {x, y, z}, k the raise 0..1, a the shoulder.
+   The jump-shot flight (P5, shotPhys) can ask the same hand at any moment of the flight. */
+const contestRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
+function contestHand(x, feetY, z, yaw, since) {
+  const arm = defArmAt(x, feetY, z, yaw), read = contestRead(), up = since === null || since === undefined ? -1 : since - read;
+  const k = up <= 0 ? 0 : moveAt(ARM_RAISE, 'k', up / Math.max(0.02, P.armRaiseTime));
+  return { tip: armRaiseTip(arm.a, arm.b, k), k, read, a: arm.a };
+}
+/* The contest from that hand: near x in front x hand height x closeout, the same straight lines and sliders as
+   defContestModel, with no effort or rating part (a hand not up yet is low and short by itself; a jump lifts it).
+   in: { dh (m, the fingertips to the release point on the floor), ang, handY (the fingertips' height), relY, closing }
+   out: the shape defContestModel gives (effort and rating read 1), so the log and the record read it the same way. */
+function defContestHandModel(i) {
+  const lin = (x, full, none) => Math.max(0, Math.min(1, (none - x) / ((none - full) || 1e-6)));
+  const near = lin(i.dh, P.defContestClose, P.defContestRange), front = lin(i.ang, P.defContestAngle / 2, P.defContestAngle);
+  const gap = i.relY - i.handY, high = gap <= 0 ? 1 : 1 - (1 - P.defContestLowHand) * Math.min(1, gap / Math.max(0.01, P.defContestHandFade));
+  const close = Math.max(0, Math.min(1, (i.closing || 0) / Math.max(0.1, P.presenceCloseFull))), closeout = 1 + P.presenceCloseout * close;
+  const c = Math.max(0, Math.min(1, near * front * high * closeout));
+  return { c, near, front, high, effort: 1, rating: 1, closeout, closing: i.closing || 0, lean: i.lean ?? 0, dh: i.dh, gap, hand: true, k: i.k, read: i.read };
+}
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.
@@ -611,6 +638,11 @@ function defContestOf(D, x, feetY, z, from, line) {
   const reacted = D.shotStart >= 0 && simTime - D.shotStart >= P.defReaction;
   const effort = !reacted ? 'late' : (!D.grounded || D.jumpAt >= 0) ? 'jump' : 'stand';
   const handY = feetY + defReach(), closing = (D.vx * dx + D.vz * dz) / d;   // m/s the defender is coming at the release
+  if (P.contestHand > 0) {   // P4: his hand where it is now; facing as he faces (D.yaw), or at the ball when the caller gives none
+    const yaw = D.yaw ?? Math.atan2(dx, dz), since = D.shotStart >= 0 ? simTime - D.shotStart : null, h = contestHand(x, feetY, z, yaw, since);
+    const dh = Math.hypot(from.x - h.tip.x, from.z - h.tip.z);
+    return { m: defContestHandModel({ dh, ang, handY: h.tip.y, relY: from.y, closing, lean: d - dh, k: h.k, read: h.read }), ang, effort: h.k >= 1 ? 'up' : h.k > 0 ? 'rising' : 'down', hand: h };
+  }
   return { m: defContestModel({ d, ang, handY, relY: from.y, effort, closing }), ang, effort };
 }
 // Contest right now from the shooting hand: shrinks the shooter's green while the meter fills.
@@ -631,6 +663,11 @@ function defContest(from, line) {
     tail = ' | quality ' + base.toFixed(2) + ' - ' + cut.toFixed(2) + ' = ' + q.toFixed(2);
   }
   const pc = x => Math.round(x * 100) + '%';
+  if (m.hand) {   // P4: the hand's own numbers
+    const sayH = () => log('DEFEND', 'Contest ' + m.c.toFixed(2) + ' (the hand): fingertips ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the fingertips ' + pc(m.high) + ', arm ' + Math.round(m.k * 100) + '% up (read ' + (m.read * 1000).toFixed(0) + ' ms after the shot starts, rating ' + Math.max(P.defBlock, P.defPerim) + ')' + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + tail + (r.men === undefined ? '' : ', by ' + (r.by ? r.by.name + ' (the man on the ball: ' + r.dfn.m.c.toFixed(2) + ')' : CTX.dfn.name) + (r.men > 1 ? ', ' + r.men + ' men near' : '')));
+    if (r.by) botAsDef(r.by, sayH); else sayH();
+    return;
+  }
   const say = () => log('DEFEND', 'Contest ' + m.c.toFixed(2) + ': hand ' + m.dh.toFixed(2) + ' m from the release ' + pc(m.near) + ', ' + ang.toFixed(0) + '° off the line ' + pc(m.front) + ', ball ' + (m.gap > 0 ? m.gap.toFixed(2) + ' m above' : (-m.gap).toFixed(2) + ' m below') + ' the hand ' + pc(m.high) + ', ' + (effort === 'jump' ? 'jumping' : effort === 'stand' ? 'staying down' : 'not reacted yet') + ' ' + pc(m.effort) + ', rating ' + Math.max(P.defBlock, P.defPerim) + ' ' + pc(m.rating) + (m.closeout > 1 ? ', closing out at ' + m.closing.toFixed(1) + ' m/s +' + pc(m.closeout - 1) : '') + (Math.abs(m.lean - P.defArmLean) > 0.005 ? ', length: hand ' + m.lean.toFixed(2) + ' m out' : '') + tail + (r.men === undefined ? '' : ', by ' + (r.by ? r.by.name + ' (the man on the ball: ' + r.dfn.m.c.toFixed(2) + ')' : CTX.dfn.name) + (r.men > 1 ? ', ' + r.men + ' men near' : '')));
   if (r.by) botAsDef(r.by, say); else say();
 }
