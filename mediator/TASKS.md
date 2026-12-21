@@ -550,11 +550,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M174: Two men's feet look the same: where drawn feet cross, how often, and why (measure only)
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (35 building, 10 running)        For: -
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 45 minutes (35 building, 10 running)        For: -
 Owner: agent
 Result: -
 Area: tools/feet-cross.js (new)
-CJ: start | new chat | Measures, from your bug log of 00:21, where two men's drawn feet run into each other and why, in the swarm build and in today's game. Changes nothing.
+CJ: -
 Roadmap: line 2, fix what learning reveals.
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:18 to 00:21, playing the swarm build: "feet get stuck on each other so often in this"; "two players getting tangled where their feet look identical for a time"; with a bug log: "lots of feet tangling at the end".
