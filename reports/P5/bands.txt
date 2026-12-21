@@ -1,0 +1,6 @@
+before 2v2 early c0-0.4: 27% of 11 | early c0.4-1: 26% of 43 | green c0-0.4: 89% of 99 | green c0.4-1: 35% of 181 | late c0-0.4: 60% of 42 | late c0.4-1: 19% of 78 | layups c0.7+: 25% of 8
+before 5v5 early c0-0.4: 40% of 5 | early c0.4-1: 0% of 3 | green c0-0.4: 81% of 36 | green c0.4-1: 33% of 24 | late c0-0.4: 78% of 9 | late c0.4-1: 57% of 7 | layups c0.7+: 18% of 11
+final 2v2 early c0-0.4: 27% of 15 | early c0.4-1: 2% of 56 | green c0-0.4: 98% of 89 | green c0.4-1: 94% of 199 | late c0-0.4: 10% of 29 | late c0.4-1: 8% of 97 | layups c0.7+: 44% of 9
+final 5v5 early c0-0.4: 0% of 8 | early c0.4-1: 0% of 5 | green c0-0.4: 94% of 36 | green c0.4-1: 86% of 21 | late c0-0.4: 22% of 9 | late c0.4-1: 25% of 12 | layups c0.7+: 63% of 8
+finalh 2v2 early c0-0.4: 8% of 12 | early c0.4-1: 0% of 50 | green c0-0.4: 68% of 117 | green c0.4-1: 57% of 152 | late c0-0.4: 12% of 43 | late c0.4-1: 9% of 67 | layups c0.7+: 80% of 10
+finalh 5v5 early c0-0.4: 0% of 9 | early c0.4-1: 0% of 3 | green c0-0.4: 75% of 20 | green c0.4-1: 43% of 14 | late c0-0.4: 9% of 11 | late c0.4-1: 0% of 7 | layups c0.7+: 67% of 12

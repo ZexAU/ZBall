@@ -1,0 +1,4 @@
+const fs=require('fs');for(const w of process.argv.slice(2)){for(const [k,re,dir] of [['2v2',/^2v2-half-s\d\.json$/,'small-games/results'],['5v5',/^base-seed\d+\.json$/,'real-game/data']]){const d=w+'/'+dir;const S=fs.readdirSync(d).filter(f=>re.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(d+'/'+f)).shots).filter(s=>!s.ft&&(s.kind==='jumper'||s.kind==='set'));
+const row=[];for(const m of ['early','green','late'])for(const [a,b] of [[0,0.4],[0.4,2]]){const X=S.filter(s=>s.meter===m&&(s.contest||0)>=a&&(s.contest||0)<b);row.push(m+' c'+a+'-'+(b>1?'1':b)+': '+(X.length?Math.round(100*X.filter(s=>s.made).length/X.length)+'% of '+X.length:'-'))}
+const L=fs.readdirSync(d).filter(f=>re.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(d+'/'+f)).shots).filter(s=>s.kind==='layup');const lh=L.filter(s=>s.contest>=0.7);
+console.log(w,k,row.join(' | '),'| layups c0.7+: '+(lh.length?Math.round(100*lh.filter(s=>s.made).length/lh.length)+'% of '+lh.length:'-'))}}

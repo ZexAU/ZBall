@@ -34,34 +34,34 @@ Green for a rating: half width = meterGreenSize x meterFill / 2 x the rating fac
 | corner three | in | in | in | in | in | in | in | in |
 | 8.5 m deep | in | in | in | in | in | in | in | miss |
 
-And with the release 20 ms early (rating 75; the hand rushes it x(1 + 0.56 x contest)), by contest:
+And with the release 20 ms early (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
 
 | spot | c 0 | c 0.2 | c 0.4 | c 0.5 | c 0.6 | c 0.7 | c 0.8 | c 1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1.5 m (close) | in | in | in | in | in | in | in | in |
 | 4.5 m | in | in | in | in | in | in | in | in |
-| 6 m, 45° | in | in | in | in | in | in | miss | miss |
-| 7 m three | in | in | in | in | miss | in | miss | miss |
-| corner three | in | in | in | in | miss | miss | miss | miss |
-| 8.5 m deep | in | in | in | miss | miss | miss | miss | miss |
+| 6 m, 45° | in | in | in | in | in | in | in | in |
+| 7 m three | in | in | in | in | in | in | in | miss |
+| corner three | in | in | in | in | in | miss | miss | miss |
+| 8.5 m deep | in | in | miss | miss | miss | miss | miss | miss |
 
-And with the release 20 ms late (rating 75; the hand rushes it x(1 + 0.56 x contest)), by contest:
+And with the release 20 ms late (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
 
 | spot | c 0 | c 0.2 | c 0.4 | c 0.5 | c 0.6 | c 0.7 | c 0.8 | c 1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1.5 m (close) | in | in | in | in | in | in | in | in |
 | 4.5 m | in | in | in | in | in | in | in | in |
-| 6 m, 45° | in | in | in | in | in | in | in | miss |
+| 6 m, 45° | in | in | in | in | in | in | in | in |
 | 7 m three | in | in | in | in | in | in | miss | miss |
-| corner three | in | in | in | in | in | miss | in | miss |
-| 8.5 m deep | in | in | in | in | miss | miss | miss | miss |
+| corner three | in | in | in | in | in | in | in | miss |
+| 8.5 m deep | in | in | in | in | in | miss | miss | miss |
 
-And with the release 50 ms late (rating 75; the hand rushes it x(1 + 0.56 x contest)), by contest:
+And with the release 50 ms late (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
 
 | spot | c 0 | c 0.2 | c 0.4 | c 0.5 | c 0.6 | c 0.7 | c 0.8 | c 1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1.5 m (close) | in | in | in | in | in | in | in | in |
-| 4.5 m | in | in | miss | miss | miss | miss | miss | miss |
+| 4.5 m | in | in | in | miss | in | miss | miss | miss |
 | 6 m, 45° | miss | miss | miss | miss | miss | miss | miss | miss |
 | 7 m three | miss | miss | miss | miss | miss | miss | miss | miss |
 | corner three | miss | miss | miss | miss | miss | miss | miss | miss |
@@ -69,12 +69,12 @@ And with the release 50 ms late (rating 75; the hand rushes it x(1 + 0.56 x cont
 
 ## 3. A layup (0.8 m out, let go 3.0 m high): how fast the run, how hard the hand, by close rating
 
-A run of r m/s keeps shotPhysLayupCarry (0.06) x r / precision in the ball; a hand c lets it go shotPhysLayupRush (0.079 s) x c early, rushed x(1 + 0.56 c), and 2° steeper and 1° aside at c 1.
+A run of r m/s keeps shotPhysLayupCarry (0.06) x r / precision in the ball; a hand c lets it go shotPhysLayupRush (0.079 s) x c early, rushed x(1 + 0.25 c), and 2° steeper and 1° aside at c 1.
 
 | rating, contest | 0 m/s | 2 m/s | 4 m/s | 6 m/s | 8 m/s |
 |---|---:|---:|---:|---:|---:|
 | 50, c 0 | in | in | in | in | miss |
-| 50, c 0.4 | in | in | in | in | in |
+| 50, c 0.4 | in | in | in | in | miss |
 | 50, c 0.7 | in | in | in | in | in |
 | 50, c 1 | in | in | in | in | in |
 | 75, c 0 | in | in | in | in | in |
