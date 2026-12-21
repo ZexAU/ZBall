@@ -545,6 +545,8 @@ function rulesDefSecure() {
 // can: `bot` is the Bot whose anticipation sets how well it judges that (none: the scripted defender, which judges it exactly).
 const defIcSt = {};
 function rulesDefChase(bot) {
+  const rd = !def.ghost ? passReadGo(CTX.dfn) : null; if (rd) return rd;   // P2 (passRead, src/passread.js): a pass read from the passer's wind-up
+  if (!passSeen(CTX.dfn)) return null;   // P2: a pass in the air he has not seen yet
   if (!rules.on || rules.phase !== 'live' || ctl.state !== 'free' || mouse.drag || def.ghost || rulesMakeKeepOff('def') || !looseSeen(CTX.dfn)) return null;
   if (track && track.kind === 'shot' && !track.rim && !track.board) return null;
   if (P.interceptOn > 0) {
