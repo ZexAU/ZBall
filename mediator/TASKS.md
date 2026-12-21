@@ -562,11 +562,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M161: An open man shoots off the catch when that is his best play
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 14:40
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 14:40
 Owner: agent
 Result: -
 Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | An open man who catches it sees how open he really is and shoots when that's best; he may also wait for the pass with his feet set.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words (21 Dec 01:04); his yes to the task: "yes task, if you can explain what it would achieve", 21 Dec 01:30
 Why: CJ, 21 Dec 01:04: "M146 said that standing still catching a pass fell to 1-3%. that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated". In 2v2 it lives: open behind the arc (nobody within 1.8 m) he shoots within 1.5 s in 51 of 64 catches. In 5v5 in 9 of 31 (`node mediator/checks/catch-shoot.js`, seeds 41 to 44 and 41 to 42).
