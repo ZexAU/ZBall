@@ -621,6 +621,16 @@ function defContestHandModel(i) {
   const c = Math.max(0, Math.min(1, near * front * high * closeout));
   return { c, near, front, high, effort: 1, rating: 1, closeout, closing: i.closing || 0, lean: i.lean ?? 0, dh: i.dh, gap, hand: true, k: i.k, read: i.read };
 }
+// A forecast of the same hand, for a bot weighing a shot before it is taken (bot.js contestHere): the defender d m from the
+// shooter, ang° off his line to the basket, a release relY m high t s after the shot starts. A defender who jumps leaves
+// defReaction after the start, as the bot defender does. His build is in P (botAsDef). The same contestHand and model as at
+// the release, on a staged floor: shooter at the origin, the basket along +x.
+function contestHandGuess(d, ang, relY, t, jump) {
+  const a = ang * Math.PI / 180, x = d * Math.cos(a), z = d * Math.sin(a), v0 = defTakeoff(), tj = Math.max(0, t - P.defReaction);
+  const feetY = jump ? Math.max(0, v0 * tj - 0.5 * P.gravity * tj * tj) : 0, from = { x: 0, y: relY, z: 0 };
+  const h = contestHand(x, feetY, z, Math.atan2(-x, -z), t, from);
+  return defContestHandModel({ dh: Math.hypot(h.tip.x, h.tip.z), ang, handY: h.tip.y, relY, closing: 0 });
+}
 let shotContest = 0;   // contest of the last released shot, 0..1: what the shot model reads
 
 // CONTEST at a release point: the live defender's numbers through the contest model. null when there is no defender.

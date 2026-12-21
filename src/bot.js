@@ -577,15 +577,19 @@ class Bot {
     if (V.D) {   // M104: the worst of the five, each with his own build and his own closeout; only the guard jumps at a jump shot
       let c = 0; for (const o of V.D) { if (o.d > P.defContestRange + 2) continue;
         const ang = Math.acos(Math.max(-1, Math.min(1, o.along / Math.max(0.01, o.d)))) * 180 / Math.PI, effort = o.q === CTX.dfn && o.d <= P.defBlockRange ? 'jump' : 'stand';
-        c = Math.max(c, botAsDef(o.q, () => defContestModel({ d: Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35), ang, handY: defReach(), relY: this.relY(), effort }).c)); }
+        const dd = Math.max(DEF_GAP + 0.1, o.d - this.k.contestLead - botToward(V, o.q) * 0.35);
+        c = Math.max(c, botAsDef(o.q, () => P.contestHand > 0 ? contestHandGuess(dd, ang, this.relY(), this.holdGuess(), effort === 'jump').c : defContestModel({ d: dd, ang, handY: defReach(), relY: this.relY(), effort }).c)); }
       return c;
     }
     const relY = playerBody.translation().y - PLFEET + 0.5 * P.plHeight + 0.79 * P.plWingspan + 0.3;
     const ang = Math.acos(Math.max(-1, Math.min(1, V.along / Math.max(0.01, V.dDef)))) * 180 / Math.PI;
     const effort = V.dDef <= P.defBlockRange ? 'jump' : 'stand';
     // it closes out while the shot loads: expect it about 0.7 m nearer than now (measured against the logged contests)
-    return defContestModel({ d: Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35), ang, handY: defReach(), relY, effort }).c;
+    const dd = Math.max(DEF_GAP + 0.1, V.dDef - this.k.contestLead - toward * 0.35);
+    if (P.contestHand > 0) return botAsDef(V.q, () => contestHandGuess(dd, ang, relY, this.holdGuess(), effort === 'jump').c);   // P4: the hand, as it can be by the release
+    return defContestModel({ d: dd, ang, handY: defReach(), relY, effort }).c;
   }
+  holdGuess() { const R = shooterRelease(pl); return Math.max(0.05, R.fill * R.at); }   // P4: s from a shot's start to its release, the green's centre
   // BLOCK READ (issue #195): would this shot be blocked? Asks the real block model (src/defender.js defBlockModel) with the
   // defender's own height, reach, vertical and block rating, from where it expects the defender to be at the release and
   // whether it jumps (it jumps defReaction after the shot starts when inside defBlockRange). Returns 0..1: the share of a few
