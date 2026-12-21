@@ -538,7 +538,7 @@ Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/skeleton.js, src/tuning.js, src/panel.js, tools/catch-arms.js, docs/movement-animation.md
-CJ: wait | - | After M168 is closed: the same file.
+CJ: start | new chat | His hands go out to the pass about 200 ms after it is thrown, at a hand's speed, and the ball lands in them.
 Roadmap: line 2, fix what learning reveals
 Born from: the review of M160; CJ's words
 Why: CJ, 20 Dec 00:22: "also they remain perefctly still while receiving a pass, so it looks extremely rigid". CJ, 21 Dec 04:41, on putting the hands out: "yup agree. hands out with reaction time, not snapping to the ball. so 200ms, he puts his hands out". Today they wait at his waist until the ball is there.
