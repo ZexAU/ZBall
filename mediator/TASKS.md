@@ -507,7 +507,7 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 
 **Offered to CJ, not to be pushed:** the movement plan (M123), a private repo, the waiting list's online check (he should not play online before it). New on 21 Dec: the BOTBREAK brief on online play was given in chat only (nothing to keep).
 
-**How CJ likes it** (beyond the rules): short answers, the finding first; he starts chats himself and trusts the wording; no folders or files to open, read results off his PC; say plainly when an estimate was wrong. He is often doing several things at once: take what you can off his list instead of asking again. He leans on a chat that knows him and lets it run for days, and asked to be pushed to change it. He plays at night. The long runs on his PC stay calm: 8 at once, 80 degrees was fine, 95 was not. He played on the main link while the swarms ran; he pastes text for other chats himself, so give it ready to paste.
+**How CJ likes it** (beyond the rules): he expects research to settle what it can and hand him only real choices (21 Dec 18:28, on I7's twelve questions: "this sort of stuff i was hoping to clear out and lock down in the research"): a research brief ends with the few questions only he can answer, the rest decided on its recommendation. short answers, the finding first; he starts chats himself and trusts the wording; no folders or files to open, read results off his PC; say plainly when an estimate was wrong. He is often doing several things at once: take what you can off his list instead of asking again. He leans on a chat that knows him and lets it run for days, and asked to be pushed to change it. He plays at night. The long runs on his PC stay calm: 8 at once, 80 degrees was fine, 95 was not. He played on the main link while the swarms ran; he pastes text for other chats himself, so give it ready to paste.
 
 **Reviewing, what works:** a worktree in /tmp with `node_modules` linked from the clone; `CHROMIUM_PATH` set to the headless shell under `/opt/pw-browsers/`. Off-check of a switch: the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`), then `node tools/regression.js --node --set <switch>=0`. The regression has no 5v5 in it. The long runs are the check tasks' since 21 Dec (rule 18). Verdicts with `mediator/checks/verdict.py`, the time from `date`. Commit as "ZBall Mediator", straight to main. Never run a tool with `--help` to see its options: `stall-hunt.js` starts a whole night.
 
@@ -518,7 +518,7 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 ## Waiting on CJ, not a task
 
 ### Research walk-through
-CJ: answer | mediator | I7 question 1 of 11: can a pass go off its aim? (a) never, (b) a fixed lean you can see, set by rating and situation, the same every time, (c) a random wobble. I recommend (b): precision without dice.
+CJ: answer | mediator | I7's other ten questions: may I settle them on the brief's recommendations (all listed in DECISIONS A26), and you name only any you want to decide yourself? I recommend yes.
 
 ## Worth a look (never blocks)
 
