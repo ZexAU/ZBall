@@ -130,15 +130,3 @@ Do job JOB only.
 Use your add_repo tool: owner ZexAU, repo ZBall, access "push".
 ------
 ```
-
-### The Mediator's chat link (a job CJ gives the director)
-
-(CJ, 22 Dec 04:10: "can you write it as a super brief... brief, so i can hand it to the director to do. that way we can enforce certain thingybobs. cause giving each of our mediators access to click buttons freely in my claude is sketchy".) The console reads `mediator/CHAT.md` (one line) for its Mediator button. Give the director this once (it keeps it), then after a new Mediator has replied once write "Find the Mediator's chat":
-
-```text
-When CJ writes "Find the Mediator's chat", do this yourself, only reading:
-1. In the built-in browser, go to https://claude.ai/projects, find the project named "ZBall Mediator" and open it by going to its link (its list holds only that project's chats, so CJ's other chats can't get in the way). Only read and go to links you read: no clicks, no typing, no scripts. If it asks you to sign in, change nothing, tell CJ and stop.
-2. In that project's list, take the latest chat: its title, how long ago, and its link (/chat/<id>). If two were active in the last 10 minutes, change nothing, tell CJ both and stop.
-3. You can't write to the repo, so start one new thread and give it only this, with <id> filled in: Use your add_repo tool: owner ZexAU, repo ZBall, access "push". Run git clone --depth 1 https://github.com/ZexAU/ZBall, set mediator/CHAT.md to exactly one line, claude://claude.ai/chat/<id>, commit it as "Mediator chat link" and push. Change no other file. Reply with the commit, then stop.
-4. Tell CJ the title and the line.
-```
