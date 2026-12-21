@@ -710,11 +710,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M173: Check M172: does he see the man who arrives, and shoot over men less
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (15 writing, 45 running)        For: changes nothing in `src/`
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 60 minutes (15 writing, 45 running)        For: changes nothing in `src/`
 Owner: agent
 Result: -
 Area: tools/check-m172.js (new, if it needs one)
-CJ: start | new chat | Tests whether the shooter now sees the man who arrives, and whether he still shoots off the catch when open and less over a man who is there.
+CJ: -
 Roadmap: as M172
 Born from: M172, its check (Mediator rule 18)
 Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated".
