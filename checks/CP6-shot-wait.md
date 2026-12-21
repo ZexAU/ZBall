@@ -1,3 +1,58 @@
+Holds up with a warning (68f18c3, the rework): the meter fix works and 2v2 dunks are back where they were, but 5v5 bot dunks still start about 0.3 m further out and are blocked more (83% made before, 67% now); the 5v5 steal rise does not show on seeds 11 to 14.
+
+# Recheck of P6 shot-wait after the rework (branch `p6-shot-wait` at 68f18c3)
+
+Checked 21 Dec 2026 by the checker, the same way as the first check below: seeds 11 to 14, switch on and switch off (`shotNoWait: 0`, a local edit), regression, `git diff start..p6-shot-wait`, and the 5v5 games played again with the log on (the same scores as the measured games) to trace steals and dunks. Counted only; not watched.
+
+## Switch off equals start
+
+Regression with the switch off: "Headless sim: same as baseline: behaviour unchanged." Seeds 11 to 14 with the switch off: both tables identical to `start`.
+
+## What the rework changed (from the diff)
+
+- `src/bot.js`: `botDunkEarly()`. While the shot starts on the tilt, a bot holds off its dunk press if the gather would leave him past the far edge of his own take-off window (`dunkWindowFor`, the numbers `finishFor` already uses). It reads only his own body; no dice, no new number. Bots only: a person judges the step by eye, as before.
+- `src/control.js`: a catch-and-shoot shot (`atOnce`) no longer gets its meter start from the tilt, so it counts as it did before.
+- Nothing else; no rule of BRIEF.md broken.
+
+## Counts, seeds 11 to 14
+
+| | start (= switch off) | first version | rework (68f18c3) |
+|---|---|---|---|
+| 5v5 steals per 100 trips | 35.5 | 39.7 | 34.4 |
+| 5v5 turnovers per 100 trips | 42.1 | 46.7 | 38.8 |
+| 5v5 shots, made | 205, 66% | 181, 58% | 208, 59% |
+| 5v5 blocks per 100 trips | 5.0 | 8.9 | 8.7 |
+| 5v5 dunks: shots, made, mean distance, blocked | 89, 83%, 2.06 m, 12 | 78, 65%, 2.33 m, 23 | 78, 67%, 2.36 m, 19 |
+| 5v5 jumpers: shots, made | 74, 54% | 67, 55% | 80, 64% |
+| 5v5 passes / touches per trip | 2.58 / 3.80 | 2.67 / 3.88 | 2.81 / 4.13 |
+| 2v2 FGA, FG% | 523, 43% | 522, 42% | 516, 47% |
+| 2v2 shots within 1 s of the check, made | 244, 27% | 227, 25% | 254, 32% |
+| 2v2 dunks: shots, made, mean distance, blocked | 38, 42%, 2.01 m, 13 | 40, 15%, 2.30 m, 26 | 45, 40%, 2.06 m, 14 |
+| 2v2 passes per possession | 0.18 | 0.28 | 0.30 |
+| 2v2 passes out of a shot (log) | 21 | 36 | 50 |
+| Bot jump shots: meter minus planned hold (mean) | 5.1 ms | 11.0 ms | 5.7 ms |
+| Meter EARLY / GREEN / LATE | 58 / 265 / 117 | 41 / 250 / 152 | 61 / 261 / 120 |
+
+## The 5v5 steals (the builder's 31.9 to 37.8 on seeds 1 to 4)
+
+Not on my seeds: 35.5 per 100 trips on start, 34.4 with the rework (114 steals against 103, counted again from the 5v5 logs). The builder's idea that a bot waiting a step before his dunk is one more step in reach of a hand does not show either: of the 103 steals, 2 came within a second of a bot holding off a dunk press. On these seeds the rise is not there; on seeds 1 to 4 it is most likely how those games went after the first changed shot. Nothing in the diff touches the dribble, the poke or a pass.
+
+## 5v5 dunks did not come back
+
+In 2v2 the rework works: dunks 40% made against 42% on start, blocked 14 against 13, mean distance 2.06 m against 2.01 m. In 5v5 it barely helps: 67% made against 83%, blocked 19 against 12, distance 2.36 m against 2.06 m. In 5v5 seed 11 replayed with the log, the dunk press comes 5.27 m from the rim on average (start: 4.85 m, with the wait carrying it on) at about 6 m/s, and the dunker's hand is 0.22 m from the rim centre at the release (start: 0.04 m). So in 5v5 the window check still lets the press come early: the bot's own window says yes, the body then ends up short. I did not find why 5v5 differs from 2v2 (faster runs into the gather is the likely place to look). Until it is found, the switch on makes 5v5 bot dunks clearly worse than today.
+
+## The 2v2 passes (0.18 to 0.30 a possession)
+
+Traced: a pass out of a shot (M130) is open only while the shot is under way (`shotPassOpen`, src/handling.js: `ctl.pending` must be a shot). With the shot starting at the tilt, that stretch is 100 ms longer before the same release, so a bot sees more hands in time and passes out more: 21 passes out of a shot on start, 50 now, most of them out of jumpers and threes (9 to 33). That is the same for a person, and follows from the piece; it is a change to know of, not a fault.
+
+## Verdict
+
+The piece is still clean and the two fixes are real (the meter is back to start's, 2v2 dunks are back). The warning stays for 5v5 dunks, and now also says: more passes out of shots, which is the piece doing what it says.
+
+---
+
+# First check (4c3eb5c)
+
 Holds up with a warning: the piece is clean and does what it says, but with it on, bot dunks get blocked about twice as often, because the bots' finish timing (and the game's dunk window, for people too) leaned on the old 100 ms wait.
 
 # Check of P6 shot-wait (switch `shotNoWait`, branch `p6-shot-wait`)
