@@ -1,0 +1,69 @@
+{
+ "2v2 half": {
+  "games": 4,
+  "scores": "88-83, 55-93, 70-75, 66-78",
+  "gameSecs": "634.5",
+  "liveSecs": "506.8",
+  "possPerTeam": "54.6",
+  "ptsPerTeam": "76.0",
+  "ppp": "1.39",
+  "possLenMean": "5.8",
+  "possLenMed": "5.1",
+  "overHalfMean": "-",
+  "overHalfMed": "-",
+  "overHalfN": 0,
+  "fgaPerTeam": "57.4",
+  "fgPct": "52%",
+  "tpaShare": "66%",
+  "tpPct": "42%",
+  "twoPct": "69%",
+  "zones": {
+   "short (1.25-3 m)": "26% of shots, 75% in (120)",
+   "3 above break": "64% of shots, 42% in (295)",
+   "3 corner": "2% of shots, 43% in (7)",
+   "rim (<1.25 m)": "4% of shots, 59% in (17)",
+   "long 2 (5 m-arc)": "1% of shots, 75% in (4)",
+   "mid (3-5 m)": "3% of shots, 38% in (16)"
+  },
+  "kinds": {
+   "layup": "11%, 84% in (50)",
+   "jumper": "71%, 43% in (325)",
+   "dunk": "17%, 69% in (80)",
+   "set": "1%, 0% in (4)"
+  },
+  "nearest": {
+   "0-0.6 m (very tight)": "5% of shots, 76% in (21)",
+   "0.6-1.2 m (tight)": "59% of shots, 46% in (269)",
+   "1.2-1.8 m (open)": "17% of shots, 51% in (78)",
+   "1.8 m+ (wide open)": "20% of shots, 64% in (91)"
+  },
+  "catchShoot": "C&S 58 (62%), pull-up 61 (57%), no dribble not off a catch 197 (31%)",
+  "tovPerTeam": "3.8",
+  "tovPct": "7%",
+  "tovKinds": "steal 2.8, out 1.0, shot clock 0.0, violation 0.0, foul 0.0",
+  "stlPerTeam": "2.8",
+  "blkPerTeam": "3.9",
+  "orebPct": "24%",
+  "orebPerTeam": "6.0",
+  "drebPerTeam": "19.4",
+  "ftaPerFga": "0.00",
+  "pfPerTeam": "0.0",
+  "passPerPoss": "0.37",
+  "dribPerPoss": "3.3",
+  "touchPerPoss": "1.54",
+  "touchMean": "1.6",
+  "touchMed": "0.6",
+  "transition": "possessions after a defensive rebound or steal 22.1 a team-game, 1.62 a possession; shot within 6 s 130 (73%), scoring 1.81 a possession",
+  "driveDecisions": "33.9",
+  "passDecisions": "14.3",
+  "shootDecisions": "46.5",
+  "topShooterShare": "72%",
+  "ends": {
+   "the made basket": "55%",
+   "a defensive rebound": "35%",
+   "a steal": "5%",
+   "out of bounds": "4%",
+   "game over": "1%"
+  }
+ }
+}
