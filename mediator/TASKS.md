@@ -456,12 +456,12 @@ CJ's requests, in his words, until each becomes a task or he drops it. Finished,
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
 Taken over: 21 Dec 2026, 01:31
-Handed over: -
+Handed over: 21 Dec 2026, 11:45
 
 `docs/STATE.md` "Now" holds only what waits for a review (rule 8). The Status lines here and the archive decide.
 
 **In the middle of:**
-- **The loose ball, still the one thing that is live and worse than before.** M158 is Done: a hand decides who gets it. Bots still lose it about twice as often as before M153, all of it from running the ball into bodies (its verdict). M159 is to mend that and may start. Its check, M162, counts it against the table in M158's verdict. CJ can set `dribbleTouch` to 0 in the panel meanwhile.
+- **The loose ball, still the one thing that is live and worse than before.** M158 is Done: a hand decides who gets it. Bots still lose it about twice as often as before M153, all of it from running the ball into bodies (its verdict). M159 is built (Ready for review); its check M162 may start, and counts it against the table in M158's verdict and CJ's case: "they seem to bounce it on the defenders foot every time they're facing you" (21 Dec 04:29). Review them together. CJ can set `dribbleTouch` to 0 in the panel meanwhile.
 - **The order:** M159, then M161 (CJ asked for it 21 Dec; its fresh look first), then M155 (its fresh look first), M154 (had it), M111; one at a time, they share src/bot.js or the panel.
 - **Then about 2 hours of games by day** (some 700; CJ starts them: the ZBall window, Play games, Calm), not a whole night only to have one (CJ, 20 Dec 22:04). They give the sim its numbers again (M150's way: one half for the numbers, the mirror on the other) and check M149 and M102 over many games. What was expected of them before M153 is in `mediator/HISTORY.md`: write it anew. `python3 mediator/checks/night-read.py <folder> <seeds>` and `backcourt-passes.py` read them.
 
@@ -471,7 +471,7 @@ Handed over: -
 - M158 (21 Dec 00:09): a quarter of a minute, 109,000 tokens. Caught: nothing said what a person does who stands beside the ball; no poke was staged; pokes and touches were not counted apart; that the ball comes loose as often as before was nowhere said. All four changed the task. Right or wrong: right: the staged poke on a person showed that without his 0.2 s every poke came straight back.
 - M159 (21 Dec, 03:02): a quarter of a minute, 109,000 tokens. Caught: it tested that he sees the man, not that he does anything about it; swapping back and forth, and giving it up whenever a man is near, could have passed; losses were not split by cause. All changed the task. Right or wrong: open.
 
-**Being built:** M159 (since 21 Dec, 04:30). **May start:** M168 (no file in common with it). Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167, M170 M171. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
+**Ready for review:** M159 (with its check M162, which may start), M168 (looks, no check). **Next after M159:** M161 and M170 still need their fresh look (rule 26) before they say start. Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167, M170 M171. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
 **Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** none yet. To measure against: M158's review without one took about 48 minutes.
 
@@ -484,6 +484,9 @@ Handed over: -
 - Nothing of M148 has run on Windows.
 
 **Only this chat knew:**
+- **Research swarms, 21 Dec from 11:30, in CJ's own director project, outside ZBall:** it has no access to the repo (CJ: "air tight would just be giving me the files"); it got files made from `QUEUE.md` on `overnight` and the code at 15955a0 (`docs/PROJECT-INSTRUCTIONS.md`, Director). Swarm 1: I1 to I6, I8 to I12, then I7 (the design brief of a model of every interaction, his passing idea) and CI7, CI12. Swarm 2: G1, G2, B1, D1, U1, N1, F1, E1, J1, K1, with CB1, CD1, CN1. Their reports come back to CJ as files; on "Read the I briefs" or "Read the second batch": put them on `overnight` under their "Write:" names, set the Status lines, read them, move them to `REVIEWED.md` (rule 22, 28). No task from I7, B1, D1, N1 or I12 before its check is Done. E1, J1, K1 are options for CJ to choose from, no task until he chooses. A progress page the director made: https://claude.ai/artifact/6uPRuVN3NFu68HaEvWQHvQ (read only; the files count). Its early finding: a poke lands at 0.26 s whatever the ratings, which is M155.
+- **The Checker** has not judged M148, M151, M152, M156, M157 (CJ may ask it).
+- CJ, 21 Dec 11:37: he has usage to spend today; he would rather have work worth doing than be told there is none.
 - CJ, 21 Dec 02:07, as the Mediator traced the causes of M160 and M161 for half an hour: "feels like you're doing work that should've been a task". Tracing a cause is the Agent's: look for a few minutes at most, then write the task with finding the cause as its first step.
 - A count in a review that moves by more than a quarter wants a reason before Done. M105's own games had fallen from 85 possessions to 61 and the verdict only wrote it down: that was the ring of passes.
 - For a review of the sim: `pip install --break-system-packages torch`; pack the seeds on CJ's PC into `stall-runs/to delete`, at most 400 MB a file and 500 MB a call, stage, unpack. The mirror on 350 games takes 11 minutes on two cores, `check.py` about 8 to 15.
@@ -518,6 +521,9 @@ nobody wrote. Bodies, rules and IQ stay the limits. One strategy eating the rest
 **Owed, not yet written as tasks** (each from CJ's words in DECISIONS, when its turn comes): the speed jump after the dunk release (M55); the ball off the palm in the slam (M59); any nearby defender challenges a dunk and help defenders jump at the gather (he now respects the hands of all five, M104, but only his own guard's count: next in line of these); blocks by contact (T24, T25 drafts); the one-step jitter of 0.1 to 0.2 m in open play (M51); the on-ball defender never sprints by choice (M79); shadow fouls (an idea; fouls stay off).
 
 ## Waiting on CJ, not a task
+
+### New Mediator
+CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
