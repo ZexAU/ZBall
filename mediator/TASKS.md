@@ -523,7 +523,7 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 ## Waiting on CJ, not a task
 
 ### Research walk-through
-CJ: answer | mediator | Two open: shots (I now recommend rolling the % and then letting the rim make or miss it for real, A29 (c)); and the swarm pieces, one task at a time in my order while you play the swarm build to veto (A30).
+CJ: answer | mediator | Shots: should the number decide (it rolls, the physics only shows it), or the physics decide (a spread on the release, set so real make rates come out, the number measured from it and checked)? I recommend the physics, calibrated (A29). Also open: the swarm pieces one task at a time (A30).
 
 ## Worth a look (never blocks)
 
