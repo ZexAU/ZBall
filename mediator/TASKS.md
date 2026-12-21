@@ -464,6 +464,7 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 **In the middle of:**
 - **CJ paused the tasks (21 Dec 17:39) to walk through the research with the new Mediator first.** Nothing is being built and nothing waits for a review. M172 is written and had its fresh look; its CJ line says wait for that walk-through. When he says go on: M172 (and its check M173), then M170 (fumbles, after M172: shared files; A24 is its open question), then M155, M154, M111 (all share `src/bot.js`; M155 and M154 had or need their fresh look, see "For:").
 - **The research to walk through, in this order (CJ: "walk through the research"):**
+  0. **Walk-through so far (21 Dec, 23:45):** I7 questions 2 to 10 and 12 answered (DECISIONS Part B, "Bots and IQ"); question 1 reopened (A27); the other chat's catch model to review with CJ (A28).
   1. **I7, the design brief** (`docs/research/overnight/I7-brief.md` on `overnight`; revised after CI7, all five fixes in): a model of every interaction as a race between ball and body, no dice. **Its section 8 has 12 choices for CJ; question 11 is answered** (DECISIONS: real get-going, top speed raised, 13:32). Ask the rest one at a time, most important first: 1 (can a pass go off its aim: recommend a fixed lean you can see), 2 (what a person sees before passing: recommend the reach of the hands), 3 (reaction a rating or the head: recommend a small part inside Quickness, reading in IQ), then 4 to 10, 12. Record each in DECISIONS the same turn.
   2. **The build swarm X1, in `ZexAU/ZBallSwarm`** (its own repo; the Mediator has push access with add_repo, owner ZexAU, repo ZBallSwarm). `start` is the game at ae294f0; `all` has every piece behind its switch (`reports/SWITCHES.md`, `reports/STATUS.md`): P1 defender's own body (`defOwnBody`), P2 read the pass from the wind-up (`passRead`), P3 turns at a body's rate (`turnRateOn`), P4 the contest is the hand (`contestHand`), P5 shots by physics, no roll (`shotPhys`), P6 shot starts on the tilt (`shotNoWait`), goaltending (`goaltend`), crash or get back by the read (`crashRead`). Every checker said holds up (some with a warning). The Mediator's sanity pass (16:05): every switch off equals `start` to the digit; with all on 20 of 22 checks pass and `shotNoWait` broke the shot-arm checks. **Round 2 (16:06 to 16:22, branches from `all`):** `r1-shot-arm` mends that (both checks pass; the hips sink as the legs load, `src/anim.js`); `r2-measure` (`reports/R2.md`): P1 is the biggest single piece (5v5 points a trip 1.45 with it, 1.15 without), P4 second, and in opposite directions in 5v5 and 2v2; `r3-ball-body` (`ballOwnBody`, first cut, no checker): the man with the ball gets P1's body too. With everything on 5v5 scores about 30% more than today and open shots go in about 90%. **Nobody has played any of it.** CJ said he would play `all` with everything on first, then one piece at a time if it falls apart. Two of his calls are open there: how hard shooting is (`shotPhysTimeSpeed` 0.28; at 0.5 threes go in 35 to 42%), and whether the ball handler's body (R3) goes in. A piece he likes becomes a task in ZBall, copied from its code.
   3. The second batch's options for CJ, no hurry: E1 (getting better and older), J1 (injuries), K1 (chemistry), U1 (showing why it happened). The Mediator recommended U1 first.
@@ -518,7 +519,7 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 ## Waiting on CJ, not a task
 
 ### Research walk-through
-CJ: answer | mediator | I7's other ten questions: may I settle them on the brief's recommendations (all listed in DECISIONS A26), and you name only any you want to decide yourself? I recommend yes.
+CJ: answer | mediator | Passing without luck: the miss worked out from the situation (on the move, off balance, a hand in the lane, leading a runner), same situation same miss, the rating shrinking it, plus the rating changing how quick and hard the ball is. I recommend that over the cone (DECISIONS A27).
 
 ## Worth a look (never blocks)
 
@@ -594,7 +595,7 @@ Results (Agent): -
 Verdict (Mediator): -
 
 ## M170: A pass that comes before his hands are up is fumbled
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 17:52
+Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 17:52; before handing over, rewrite with CJ's answers to A24 and A28 (late catch, where he looks) and I7 question 7
 Owner: agent
 Result: -
 Area: src/teammate.js, src/handling.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/fumble.js (new), tools/stall-find.js (`NIGHT_OFF`)
