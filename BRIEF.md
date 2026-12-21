@@ -50,3 +50,10 @@ Not in this run: M155 (the poke as a hand) is being built in the real game alrea
 
 ## What CJ gets back
 In `reports/P<n>.md`, for each piece: the first five lines in plain words (what changed on the court, most important first), then the numbers before and after, the staged case, the diff, what was not checked, and the checker's word. At the end: the branch `all`, its zip, `reports/SWITCHES.md` and `reports/STATUS.md`.
+
+## Added 21 Dec 13:37, after the builders started: read before you settle any number (the Mediator)
+The design brief I7 and its check CI7 are now in `research/` (with I6, I12, CI12). I7 is being revised; CI7's fixes stand already:
+- **P1, and every race:** a real first push from standing is about **7 m/s²** (6.3 / 7.0 / 7.7 for ratings 50 / 75 / 99), top speed about **8.0 / 8.5 / 9.0 m/s** (CI7, "The first push", from force-velocity studies). Not 11 to 22 m/s² from combine times, which I7 says in places. Today's `defAccel` is 30. With the real number, breaks may get slower: report it, don't hide it; top speed is a separate slider.
+- **P4:** size the contest from the measurement, not to hit "9 points": CI7 fix 4 says the paper's 56 % and 38 % are a spread of aim, about +25 % and +17 %.
+- If your piece needs the hands-ready times of a catch: 0.25 / 0.20 / 0.15 s at handles 50 / 75 / 99 (the real game's task M170), not I7's.
+- Change only the functions your piece names in its report; a builder that needs another's code says so, it does not copy it. Merging into `all` is the director's, at the end.
