@@ -601,10 +601,11 @@ function defContestModel(i) {
    null = no shot seen; at = the ball (omit it for the straight-up block arm). It gives { tip, k, read, a } with tip the
    fingertips {x, y, z}, k the raise 0..1, a the shoulder.
    The jump-shot flight (P5, shotPhys) can ask the same hand at any moment of the flight. */
-// P4: a bot defender jumps at a shot once he has both seen it start (his reaction, see: defReaction, or a bot's own react + IQ
-// lag) and read it (contestRead, by his rating): the later of the two. So a low rating leaves later and his hand is lower when
-// the ball goes; a high one leaves as soon as he can see it. A person still jumps with Cross.
-const contestJumpLag = (see = P.defReaction) => P.contestHand > 0 ? Math.max(see, contestRead()) : see;
+// P4: a bot defender jumps at a shot when he has read it (contestRead, by his rating: 0.28 s at 0 to 0.12 s at 99, an elite
+// reader of the gather), the same moment his arm starts up, plus a bot's IQ lag (extra: low defensive IQ reads late). This
+// replaces the fixed reaction (defReaction, or a bot's react 0.18 s) for the shot jump only. So the rating sets how soon he
+// leaves, and how high his hand is when the ball goes. A person still jumps with Cross. Off: the reaction, as before.
+const contestJumpLag = (old = P.defReaction, extra = 0) => P.contestHand > 0 ? contestRead() + extra : old;
 const contestRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
 function contestHand(x, feetY, z, yaw, since, at) {
   const arm = defArmAt(x, feetY, z, yaw), read = contestRead(), up = since === null || since === undefined ? -1 : since - read;

@@ -1452,7 +1452,7 @@ class Bot {
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {
-      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never' ? pd.start + contestJumpLag(lag) : -1; }   // P4: and once his rating has read it
+      if (this.seenShot !== pd.start) { this.seenShot = pd.start; this.jumpAt = Math.hypot(p.x - t.x, p.z - t.z) <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never' ? pd.start + contestJumpLag(lag, this.iq.defLag()) : -1; }   // P4: when his rating has read it (plus his IQ lag)
       if (this.jumpAt >= 0 && simTime >= this.jumpAt) { this.jumpAt = -1; out.jump = true; }
     }
     if (jumpAllOn() && def.grounded && ballJumpNow(CTX.dfn)) out.jump = true;   // M127: he goes up for a loose ball as anybody does (src/help.js)
