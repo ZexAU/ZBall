@@ -126,9 +126,10 @@ function turnPlan(yaw0, yaw1, rq, dt) {
 // s the man on the ball needs to face (x, z) from the facing he has: a pass there goes no sooner (requestPass, src/passing.js)
 function passTurnTime(x, z) {
   if (!turnOn()) return 0;
-  const p = playerBody.translation(), a = Math.atan2(x - p.x, z - p.z) - pl.yaw;
-  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI / turnTopFor(realRateYou());
+  const p = playerBody.translation(); return passTurnFor(Math.atan2(x - p.x, z - p.z) - pl.yaw);
 }
+// s to turn a angle (radians) off the facing until a pass can go: the arms throw within passTurnArms degrees of it
+function passTurnFor(a) { return Math.max(0, Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI - P.passTurnArms) / turnTopFor(realRateYou()); }
 // The cap for body B (with .yaw), quickness rq: at most one step's turn in a step, whatever number of calls.
 function turnBody(B, rq, dt) {
   if (!B) return;

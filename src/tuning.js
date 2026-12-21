@@ -71,6 +71,8 @@ const DEFAULTS = {
   realQuickPer: 0.012,  // share better per quickness point over 75 (braking harder, plants shorter, entries faster)
   turnRateOn: 1,        // P3 (switch): Realistic movement only. The facing of every body (you, the defender, the teammate, help, the 5v5 men) turns no faster
                         // than turnTop, by the man's own quickness, and a pass or a shot turns the body instead of snapping it round in one step. 0: as before
+  passTurnArms: 45,     // P3: ° a pass can go off the facing without the body turning further (the arms throw across or to the side). A CHOICE: no source
+                        // gives a number; side and push passes go well off the facing, so not 0. The body still turns on to the pass after the ball goes
   turnTop: 400,         // °/s the fastest a 75-quickness body turns its facing. A CHOICE: nobody has measured an athlete's fastest about-face (B1, CB1).
                         // 400 °/s is 180° in 0.45 s, the plant foot's contact time in a 180° turn (realTurn180; 0.42 to 0.52 s measured: Dos'Santos 2021,
                         // Santoro 2021): the body faces the new way over that one foot. Elite dancers' pelvis in a pirouette, 360 to 375 °/s (Cullen, abstract), agrees.

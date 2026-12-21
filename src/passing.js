@@ -32,8 +32,8 @@ function requestPass(kind, target) {
   const wait = passWait(), yaw0 = pl.yaw, to = Math.atan2(dir.x, dir.z);
   turnFace(pl, to);                             // square the body to the pass (P3, turnRateOn: at his own rate, src/movereal.js)
   ctl.pending = { kind, target: target || null, dir, t: 0 };
-  // P3: the ball is drawn in while he turns, and goes once he faces the throw: no sooner than the wind-up, no sooner than the turn
-  if (turnOn()) ctl.pending.turnWait = Math.abs(Math.atan2(Math.sin(to - yaw0), Math.cos(to - yaw0))) * 180 / Math.PI / turnTopFor(realRateYou());
+  // P3: the ball is drawn in while he turns, and goes once the throw is within passTurnArms of his facing: no sooner than the wind-up
+  if (turnOn()) ctl.pending.turnWait = passTurnFor(to - yaw0);   // until the throw is within passTurnArms of his facing
   if (wait > P.passWindup) { Object.assign(ctl.pending, { wait, yaw0 }); pl.yaw = yaw0; }   // M145: a bot's pass straight off a catch: the ball needs its time in his hands, and he turns to the throw in it (passTurn)
   ballBody.setGravityScale(0, true);
 }
