@@ -222,26 +222,7 @@ files in this repo (path, section), PR numbers, or issue numbers.
 
 ## Part D: archive (replaced answers)
 
-| Old answer | Replaced by | Date |
-|---|---|---|
-| The long tests come after the push and are the Mediator's own, in its review; a task's size counts the minutes its tests run (19 Dec 02:00) | A check task in a chat of its own (Part B) | 21 Dec |
-| A chat may start itself with CJ's yes quoted, dated, in the task's "Passes if" (19 Dec 13:54: "i think that's a safe compromise"); Agent and Mediator chats on a schedule to be tried on 19 Dec (18 Dec 23:48: "we can test it tomorrow, sure"); A21, how many a day and in which hours | No chat starts itself (Part B) | 20 Dec |
-| The claude.ai play link as a second copy, republished from main after each merge | One play link, GitHub Pages (Part B) | 20 Dec |
-| Merge your own PR to `main` once the required checks pass; the `Animation` branch only after CJ has checked it in live games | Work goes straight to `main` (Part B) | 20 Dec |
-| Every thread reads `CLAUDE.md`, this file and the spec for its area first | Read first by role (Part B) | 20 Dec |
-| Standing building chats, main, second and third, each with its own area (the third: "can we utilise a third chat", 19 Dec 01:18) | One chat per task (Part B) | 19 Dec |
-| New switches off by default on main and on only in the test builds (the sandbox and /test/) | One build, main, with new switches on (Part B) | 18 Dec |
-| "Archetypes are soft bounds that cost fitness" (logged as CJ's, 13 Dec) | Withdrawn: never CJ's; no presets, per-player tendencies (Part B) | 17 Dec |
-| Option B, rating relative to height (physical-limits first recommendation C, CJ's B direction) | Ratings absolute, height caps (Part B) | 14 Dec |
-| Stride gait as a gait option (PR 215) | Classic walk only (Part B) | 14 Dec |
-| Circle starts a dribble on a caught ball; the stick and R2 alone never do (PR 191) | Movement starts the dribble (Part B) | 15 Dec |
-| Watch Bots as a main menu entry | No entry; background game behind the menu (Part B) | 14 Dec |
-| Control, protect and move dribbles lower than the jog dribble | Normal height in every state (Part B) | 14 Dec |
-| One on one: one chat works with CJ directly, writes and revises its own tasks in `mediator/TASKS-archive.md`, a checker only on request | Two chats, Mediator and Agent (Part B) | 16 Dec |
-| The director system: a coordinator turned CJ's words into tasks and each request ran in a new thread (and, after 16 Dec, a new project with no coordinator) | One on one (Part B) | 16 Dec |
-| The task gate: work starts only from a coordinator-written task; the builder never edits Spec or Pass lines after starting | Tasks are a record the working chat writes and may revise (Part B) | 16 Dec |
-| The checker gate: a fresh separate checker writes Done or Not done per pass line before gameplay, physics, AI or animation work merges | Checker on request; CJ's game is the final check (Part B) | 16 Dec |
-| Prefer a fresh thread for a new topic | One long-running chat (Part B) | 16 Dec |
+In `mediator/HISTORY.md` (moved 21 Dec): "DECISIONS Part D, replaced answers". A new replaced answer goes there.
 
 ## Part E: is it in the code?
 
