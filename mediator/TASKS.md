@@ -349,6 +349,7 @@ An exact copy is not the aim: the game rewritten for the card would have to be r
 
 CJ, 21 Dec 04:50: "And we need some gamify stuff for passing. Calculate the passers rating, the distance, nearby traffic, their hands and steal rating, the receivers position, speed, hands, etc etc. Lots of variables should be considered when we actually get into the meat of the project, the part where we spend an entire day working out tiny details."
 
+- **The research for it (CJ, 21 Dec 10:53: "write a brief for a swarm to write the brief"):** briefs I1 to I6, then I7 (the design brief), then CI7 its check, on `overnight`. No task from I7 before CI7 is Done (rule 28).
 - **When:** a day of its own with CJ, once the foundations hold (balls off bodies, steals by hand, dunk risk, movement). Nothing is built from this before that day. M170 (the fumble) is its first stone.
 - **What there is to start from:** nobody has a passing rating or a steal rating: Playmaking holds only ball handling, Defence only perimeter, block and rebound. Every pass flies at one speed (13 m/s) and goes where it is aimed; the only things that decide it are the plan of the man it is for (M146) and a hand in its way.
 - **His list:** the passer's rating; the distance; the traffic near him; the defenders' hands and steal rating; the receiver's place, speed and hands.
