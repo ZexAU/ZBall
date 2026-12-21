@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M174 (ready for review):** where drawn feet cross, measured (tool `tools/feet-cross.js`, sheets in `mediator/evidence/m174-*.png`); changes nothing in the game.
 - **M172** (Ready for review): a shooter reads every man who can be on him at the release, not only his guard; the smother is gone (`catchShootAll`). Results in `mediator/TASKS.md`.
 - **M173** (Ready for review): the check of M172, ten games a side: he sees the man who arrives, but shoots over him more in 5v5, not less. Results in `mediator/TASKS.md`, strips in `mediator/checks/m173/`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
