@@ -18,19 +18,38 @@ const realQ = rq => Math.max(-0.4, Math.min(0.4, ((rq || 75) - 75) * P.realQuick
 const realRateYou = () => 75 + (P.accel - 38) * 2.4;
 const realRateDef = () => 75 + (P.defAccel * 38 / 30 - 38) * 2.4;
 // P1 (switch defOwnBody): A DEFENDER'S OWN BODY. With it on, every defender (bot or person, on the ball or off it) speeds up,
-// brakes, plants and slides from his own ratings, the way the man with the ball already does, instead of the one P.defAccel
-// (30 m/s²) and P.defSide for everybody:
-//  - speeding up: P.defStartAccel (12.5 m/s² at quickness 75; sourced in src/tuning.js), scaled by his own quickness the way
-//    the game defines quickness (linear in lane agility time, src/ratings.js): the rate goes as (lane time at 75 / his)².
-//  - braking, plants and the speed he may arrive at: P.realDecel and the plant table through realQ of his own quickness.
+// brakes, plants and slides from his own ratings, instead of the one P.defAccel (30 m/s²) and P.defSide for everybody
+// (sources in src/tuning.js):
+//  - speeding up (ownBodyAccel): a force-velocity body. His push along the run is P.defStartAccel (7 m/s² at quickness 75,
+//    6.3 at 50, 7.7 at 99, P.defStartQuick) at a standstill and falls in a straight line to nothing at his own top speed.
+//  - braking, plants and the speed he may arrive at: P.defBrake (8.5 m/s² at 75) through realQ of his own quickness, the
+//    handler's plant table; sideways in a curve no more than grip (P.realGrip), as the handler.
 //  - sliding: P.defSide of his own top speed, plus or minus P.defStancePerim per 49 points of his own perimeter defence
 //    (with or without L2, bot or person; before, only a person holding L2 got the perimeter share).
+// Sub-switch P.offOwnBody: attackers off the ball (bots moved by ownBodyStep, src/help.js) get the same start and braking.
 // Quickness lives in each player's kit as accel (the rating's face: 38 m/s² = 75), the same number the ball handler uses.
 const defOwnOn = () => P.defOwnBody > 0;
 const defIsDefending = p => !!p && p.team !== (rules.on ? roles.pl : 'home');   // the team without the ball (src/five.js uses the same test)
 const quickOf = p => { const a = !p || p === CTX.att ? P.accel : (p.kit && p.kit.off && p.kit.off.accel) || DEFAULTS.accel; return 75 + (a - 38) * 2.4; };
 const perimOf = p => { if (p === CTX.dfn) return P.defPerim; const d = p && p.kit && p.kit.def; return d && d.defPerim != null ? d.defPerim : DEFAULTS.defPerim; };
-function defStartOf(p) { const lane = LANE75 - (quickOf(p) - 75) * LANE_PER_PT; return P.defStartAccel * (LANE75 / Math.max(0.5 * LANE75, lane)) ** 2; }
+const defStartOf = p => P.defStartAccel * Math.max(0.2, 1 + P.defStartQuick * (quickOf(p) - 75) / 24);
+// His top speed running upright (P1, BRIEF 13:37, CJ's choice 13:32): about 8.0 / 8.5 / 9.0 m/s at speed 50 / 75 / 99, the V0 of
+// the same force-velocity studies (bodyTop, bodyTopSpeed); a slide keeps its share of his old sprint (defSide x ownTop, 4.55 m/s at 75).
+const speedOf = p => { const s = !p || p === CTX.att ? P.sprintSpeed : (p.kit && p.kit.off && p.kit.off.sprintSpeed) || P.sprintSpeed; return 75 + (s - 7.0) * SPEED_PTS; };
+const bodyTopOf = p => Math.max(1, P.bodyTop + P.bodyTopSpeed * (speedOf(p) - 75) / 24) * fatMul(p, 'speed');
+const defBrakeOf = p => P.defBrake * (1 + realQ(quickOf(p)));
+// One step of a body toward the velocity (tx, tz): along the run it speeds up by at most a0 x (1 - speed / top), the
+// force-velocity line, and brakes by at most D; across the run it turns by at most grip (from a standstill, by a0).
+function ownBodyAccel(B, tx, tz, dt, a0, top, D) {
+  const sp = Math.hypot(B.vx, B.vz), ex = tx - B.vx, ez = tz - B.vz, el = Math.hypot(ex, ez);
+  if (el < 1e-9) return;
+  const moving = sp > 0.3, ux = moving ? B.vx / sp : ex / el, uz = moving ? B.vz / sp : ez / el;
+  const up = a0 * Math.max(0, 1 - sp / Math.max(0.1, top));
+  let par = ex * ux + ez * uz; const qx = ex - par * ux, qz = ez - par * uz, ql = Math.hypot(qx, qz);
+  par = par >= 0 ? Math.min(par, up * dt) : Math.max(par, -D * dt);
+  const side = (moving ? P.realGrip : up) * dt, k = ql > side ? side / ql : 1;
+  B.vx += ux * par + qx * k; B.vz += uz * par + qz * k;
+}
 const defSlideOf = p => Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePerim * (Math.max(0, Math.min(99, perimOf(p))) - 50) / 49)));
 // What the bound on-ball defender (src/defender.js) uses: his own (P1 on) or the shared values (P1 off, as before).
 const defAccelOf = p => defOwnOn() ? defStartOf(p) : P.defAccel;
@@ -47,9 +66,9 @@ function realPlantFor(ang, q) {
 const realAng = (ax, az, bx, bz) => { let d = Math.atan2(ax, az) - Math.atan2(bx, bz); d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) * 180 / Math.PI; };
 // One step of the plant logic for body B (vx, vz) with the target velocity (tx, tz) the stick asks for. who: a name for
 // the log. Returns true while a plant or its braking steps hold the body (the caller then does not steer it this step).
-function realStep(B, who, tx, tz, dt, rq, grounded) {
+function realStep(B, who, tx, tz, dt, rq, grounded, base) {   // base: the braking at 75 (P1: P.defBrake for a defender; default P.realDecel)
   if (!moveReal()) return false;
-  const q = realQ(rq), D = P.realDecel * (1 + q), sp = Math.hypot(B.vx, B.vz), tl = Math.hypot(tx, tz);
+  const q = realQ(rq), D = (base || P.realDecel) * (1 + q), sp = Math.hypot(B.vx, B.vz), tl = Math.hypot(tx, tz);
   if (!grounded) { if (B.rp) { log('MOVE', who + ': plant ended by leaving the floor'); B.rp = null; } B.mvPh = 'air'; B.plantT = 0; return false; }
   let R = B.rp;
   if (R && simTime - R.at > 0.1) { B.rp = R = null; }   // not stepped for a while (a teleport, a reset, a menu): a plant does not carry over

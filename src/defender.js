@@ -371,10 +371,10 @@ function stepDefender(dt) {
     if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
-    const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
+    const cap = P.ownSpeed > 0 ? (def.stance === 'open' ? (defOwnOn() && moveReal() ? bodyTopOf(CTX.dfn) : ownTop(CTX.dfn)) : ownTop(CTX.dfn) * stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
       : P.defSpeed * fatMul(CTX.dfn, 'speed') * (def.stance === 'open' ? 1 : dirMult(a, defSlideShare(), P.defBack));
     def.cap = cap;                                      // for the bug log (src/buglog.js)
-    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? P.realDecel * (1 + realQ(defRateOf(CTX.dfn))) : defAccelOf(CTX.dfn)) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
+    let want = sw ? cap * sw.m : d > 0.02 ? Math.min(cap, Math.sqrt(2 * (moveReal() ? (defOwnOn() ? defBrakeOf(CTX.dfn) : P.realDecel * (1 + realQ(defRateOf(CTX.dfn)))) : defAccelOf(CTX.dfn)) * d)) : 0;   // arriving: no faster than it can stop (Realistic: a body's braking)
     const sp0 = Math.hypot(def.vx, def.vz);
     if (!moveReal()) def.plantT = Math.max(0, (def.plantT || 0) - dt);   // Realistic movement keeps its own plant (src/movereal.js, below)
     if (!moveReal() && def.plantT <= 0 && P.plantTime > 0 && sp0 > P.plantSpeed && want > 0.5 && angDeg(Math.atan2(dx, dz) - Math.atan2(def.vx, def.vz)) > P.plantAngle) {
@@ -386,10 +386,13 @@ function stepDefender(dt) {
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     const dvx0 = def.vx, dvz0 = def.vz, dwho = 'defender ' + ((CTX.dfn && CTX.dfn.id) || '');
-    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, defRateOf(CTX.dfn), true);   // braking steps and a plant foot (src/movereal.js)
-    if (!dHeld && el > 0) { const k = Math.min(1, defAccelOf(CTX.dfn) * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
-      def.vx += ex * k; def.vz += ez * k; }
-    if (!dHeld) realLimit(def, dvx0, dvz0, dt, defRateOf(CTX.dfn), dwho);
+    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, defRateOf(CTX.dfn), true, defOwnOn() ? P.defBrake : 0);   // braking steps and a plant foot (src/movereal.js)
+    if (!dHeld && defOwnOn() && moveReal()) ownBodyAccel(def, def.wantX, def.wantZ, dt, defStartOf(CTX.dfn) * fatMul(CTX.dfn, 'accel'), bodyTopOf(CTX.dfn), defBrakeOf(CTX.dfn));   // P1: his own start and braking (src/movereal.js)
+    else {
+      if (!dHeld && el > 0) { const k = Math.min(1, defAccelOf(CTX.dfn) * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
+        def.vx += ex * k; def.vz += ez * k; }
+      if (!dHeld) realLimit(def, dvx0, dvz0, dt, defRateOf(CTX.dfn), dwho);
+    }
     def.vy = 0; def.riseG = 0;
   } else {
     if (moveReal()) { def.rp = null; def.plantT = 0; def.mvPh = 'air'; }   // a plant ends when the feet leave the floor
