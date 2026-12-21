@@ -1,6 +1,40 @@
-Holds up with a warning (third round, 6ef3e4e, code 06a9cbf). It breaks no rule, it is `start` to the digit with the switch off, and no defender, bot or person, now sees a shot sooner than a reaction. But the contest weight's span was measured on all shots, dunks included, while the weight applies only to jump shots: on jump shots the span is about half as wide. On my seeds 5v5 scores 130 points per 100 trips, not the builder's "close to start".
+Holds up with a warning (final, 1d3a7fa, code 5531d42): no rule broken, `start` to the digit with the switch off, and the pooled weight (−3.38) is shown in full and is not aimed at a count. On seeds 11 to 14, 5v5 now scores 100 points per 100 trips (start 94) and 2v2 1.33 a possession (start 1.28). The warnings that stand: the weight rests on a span that four passes could not settle; 5v5 threes halve; and the open green (95%) still sets how often a contested shot goes in.
 
 # Check of P4: the contest is the hand, not the rating
+
+1. **The counts are close to `start` now, except threes.** 5v5: 93.8 to 100.0 points per 100 trips (by seed 77, 127, 100, 99 against 104, 99, 90, 85). Steals go from 35.5 to 32.7 per 100 trips and FG% from 65.9% to 68.3%. But threes fall from 26.8% to 12.9% of shots (made 59%), and jump shots from 74 to 52. 2v2: 1.28 to 1.33 a possession; shots within 1 s of the check from 47% to 44% of shots (27% in to 38% in); passes 0.18 to 0.31 a possession.
+2. **The pooling is honest, but it is a choice inside the noise.** The report gives all four passes (spans 0.316, 0.324, 0.231, 0.352) and my round-3 span (0.225), and pools passes 1 and 2: span 0.278, weight −3.38. Pooling all four passes, by shot count, gives a span of about 0.31 and a weight of about −3.0. On this branch my seeds give 0.331 on jump and set shots (19 tight shots against 23 open: weight −2.84), and 0.16 on threes alone (11 against 11, too few to read). So the honest number is "about −3, give or take 0.6". −3.38 sits inside that and was not picked to reach a count. Why passes 1 and 2 were pooled and not all four is not said; the report should say it, or pool all four.
+3. **Switches off equal `start`.** `node tools/regression.js --node --set contestHand=0`: "same as baseline". With `contestHand: 0`, every table on seeds 11 to 14 equals `start`. `shotHopBody` stays 0 by default.
+4. **Nothing else changed since round 3:** the diff since 6ef3e4e is the two weights in `src/tuning.js` and `src/panel.js`, and the span in `tools/contest-size.js`. The reaction rule checked in round 3 (every defender sees a shot a reaction after it starts, and his rating adds 0 to 0.16 s) stands as it was.
+5. **Why threes halve (more than a quarter).** A hand at the ball now costs a green −3.38 × contest (95% to about 40% at a full contest, a 75 shooter). The bots weigh every jumper with that hand (`contestHere`), so they take fewer and drive more. That is the weight working as set, not a new fault. But read against the NBA's 41% of shots from three, it shows the bots' shot choice is still steered by a contest that the open green makes all-or-nothing: open greens go in 81%, and greens with a defender under 4 ft go in 89% on 9 shots.
+
+Checked 21 Dec 2026, 04:58 UTC, by the P4 checker, on `p4-contest-hand` at 1d3a7fa (code 5531d42). I counted and read code. I watched no game.
+
+| 5v5, seeds 11 to 14 | start | final (default) | off |
+|---|---:|---:|---:|
+| Points per 100 trips | 93.8 | 100.0 | 93.8 |
+| By seed | 104, 99, 90, 85 | 77, 127, 100, 99 | same |
+| FG% | 65.9% | 68.3% | same |
+| Threes: share, made | 26.8%, 53% | 12.9%, 59% | same |
+| Steals / blocks per 100 trips | 35.5 / 5.0 | 32.7 / 6.4 | same |
+| Jump shots; green share, greens made | 74; 57%, 69% | 52; 62%, 78% | same |
+| Jump shots under 4 ft / over 6 ft: n, mean contest | 46, 0.48 / 14, 0.11 | 19, 0.60 / 22, 0.28 | same |
+
+| 2v2, seeds 11 to 14 | start | final (default) | off |
+|---|---:|---:|---:|
+| Points per possession | 1.28 | 1.33 | 1.28 |
+| FG% | 43% | 46% | same |
+| Shots within 1 s of the check | 244 (47%), 27% in | 221 (44%), 38% in | same |
+| Threes: share, made | 76%, 46% | 66%, 48% | same |
+| Jump shots, contest 0.8+: n, made, greens made | 0 | 155, 32%, 43% | same |
+| Steals a team / passes per possession | 3.8 / 0.18 | 3.5 / 0.31 | same |
+
+## The checker's word
+
+Holds up with a warning. Merge `contestHand` (on) with `contestHandGreen` −3.38 and `contestHandOff` −1.73, and `shotHopBody` off. Tell CJ three things: the contest's weight is "about −3, give or take", from a span that 40 to 50 shots a group cannot pin down; 5v5 threes halve; and how often a contested shot goes in is still set by the 95% open green, which is P5's or the shot model's.
+
+
+## Round 3 (6ef3e4e), kept for the record
 
 1. **The reaction rule holds, for people and bots alike.** The arm starts up at `contestRead()` = `defReaction` (0.2 s) + `contestReadAfter()` (0.16 s at rating 0, down to 0 at 99), whoever drives the defender. A game bot jumps at its own `react` (0.18 s) + its IQ lag + the same `contestReadAfter()`. The free-play defender jumps at `defReaction` + the same, and a person presses Cross. So even a 99 bot leaves 0.18 s after the shot starts, not 0.12 s as in round 2. The 0.16 s is `blockReadSlow − blockReadFast`, still an unmeasured choice on two sliders; it is now an extra delay on top of a reaction, not a reaction faster than a person's.
 2. **The weight's arithmetic is honest, but it is measured on the wrong shots.** `contest-size.js` reruns to −0.94 (the paper's widening through our make map) ÷ span 0.435 = −2.16. I get the same span from all shots on my seeds: under 4 ft 0.553 against over 6 ft 0.141 (span 0.41). But the weight only touches jump shots (finishes keep their own), and the paper's groups are threes. On jump shots the span is 0.225 (0.355 against 0.130), and on threes 0.264. That gives −3.6 to −4.2, not −2.16. Dunks and layups, which carry high contests close in, widen the all-shot span.
