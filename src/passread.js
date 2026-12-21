@@ -9,7 +9,7 @@
 //   2. He sees everything his own reaction late (looseLag, src/dribble.js: a bot's react plus his IQ's read lag; P.defReaction for the man a
 //      person plays): the sign, the release and the pass in the air. Not a moment sooner.
 //   3. What he reads from the sign is only what was on the floor his reaction ago (NEWS.floor, the same record a bot on the ball acts on, M145):
-//      the passer's facing then, the team-mate he was squared to (the nearest to that line, within PREAD_CONE), where that man was and how he
+//      the passer's facing then, the team-mate he was squared to (the nearest to that line, within P.passReadCone), where that man was and how he
 //      was running. He does not know when the ball will leave the hands, so he reads it as leaving now, from where the passer was; nor that it
 //      will leave at all: a wind-up that ends with the passer keeping the ball (M99's look again) has fooled him exactly as it would fool a
 //      person, and he goes back to what he was doing a reaction after the sign stops.
@@ -23,10 +23,9 @@
 // (passReadActor, the one place), and the run is the run he already has (ownBodyStep, the defender's step).
 'use strict';
 
-const PREAD = { t0: -9, seenAt: -9, team: null, yaw: [], at: -1, go: {}, said: {} };
+const PREAD = { t0: -9, seenAt: -9, team: null, yaw: [], ball: [], at: -1, go: {}, said: {} };
 const passReadOn = () => P.passRead > 0;
 const PREAD_KINDS = ['chest', 'bounce', 'lob'];
-const PREAD_CONE = 30;   // degrees: the team-mate a passer is squared to is the one nearest his facing, and no further off it than this (a choice: a wind-up turns the body square to its man, src/passing.js requestPass)
 
 // The pass being wound up this step, or null: a chest, bounce or lob pass to a team-mate, in a live game.
 function passWinding() {
@@ -46,6 +45,8 @@ function passShown(lag = 0) {
     PREAD.seenAt = simTime; PREAD.team = CTX.att.team; return { t0, team: PREAD.team, pd };
   }
   if (ctl.state === 'free' && PASS_SOURCES.includes(loose.src)) {
+    const B = PREAD.ball; if (!B.length || B[0].lt !== loose.t) B.length = 0;
+    if (!B.length || B[B.length - 1].t !== simTime) { const b = ballBody.translation(), v = ballBody.linvel(), w = ballBody.angvel(); B.push({ t: simTime, lt: loose.t, b: { x: b.x, y: b.y, z: b.z }, v: { x: v.x, y: v.y, z: v.z }, w: { x: w.x, y: w.y, z: w.z } }); if (B.length > 120) B.shift(); }   // the ball in the air, step by step: what a defender sees a reaction later
     const wound = PREAD.seenAt >= loose.t - 2 / P.hz && PREAD.t0 <= loose.t;   // the wind-up ran up to this release
     if (simTime - loose.t < lag && wound) return { t0: PREAD.t0, team: PREAD.team, pd: 'sign' };   // he still sees the wind-up: the release is news he has not had yet
     return { t0: wound ? PREAD.t0 : loose.t, team: wound ? PREAD.team : roles.pl, pd: null };
@@ -85,7 +86,7 @@ function passReadPath(lag) {
   let y = null; for (const o of PREAD.yaw) if (o.t <= simTime - lag + 1e-9) y = o;
   if (!y) return null;
   const F0 = passFloor(lag), me = F0[y.id]; if (!me) return null;
-  let to = null, best = PREAD_CONE * Math.PI / 180;
+  let to = null, best = P.passReadCone * Math.PI / 180;
   for (const q of players) {
     const o = F0[q.id]; if (!o || q.id === y.id || q.team !== PREAD.team || !playerOn(q)) continue;
     const a = Math.atan2(o.x - me.x, o.z - me.z) - y.yaw, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
@@ -99,11 +100,16 @@ function passReadPath(lag) {
   if (tr === null) tr = F.s[F.s.length - 1].t;
   return { s: F.s.filter(s => s.t >= P.defPassGrace && s.t <= tr), deadAt: null, rimAt: null };
 }
-// In the air (2v2's helper, who has no loose-ball chase of his own: P.passReadAir): the live ball's path from now, past the grace, until the
-// receiver can have it. He reaches this only once he has seen the release (passShown with his lag), so it is the ball he sees.
-function passFlightPath() {
-  const path = icPath(), tr = icIntercept(fiveActor(CTX.off), path), from = P.defPassGrace - (simTime - loose.t);
-  return { s: path.s.filter(s => s.t >= from && (!tr || s.t <= tr.t)), deadAt: path.deadAt, rimAt: path.rimAt };
+// In the air (2v2's helper, who has no loose-ball chase of his own: P.passReadAir): the ball as he saw it his lag ago, flown on from there
+// (icPath from that state), and the receiver as he saw him then, running on: times from now, past the grace, until the receiver can have it.
+// He reaches this only once he has seen the release (passShown with his lag). With no record of the ball (a pass he was not watching), the ball now.
+function passFlightPath(lag) {
+  let o = null; for (const s of PREAD.ball) if (s.lt === loose.t && s.t <= simTime - lag + 1e-9) o = o && o.t > s.t ? o : s;
+  const age = o ? simTime - o.t : 0, path = o ? icPath(P.interceptHorizon, { b: o.b, v: o.v, w: o.w, mu: P.ballFriction }) : icPath();
+  const r = passFloor(lag)[CTX.off.id], from = P.defPassGrace - (simTime - loose.t);
+  const S = path.s.map(s => ({ ...s, t: s.t - age })).filter(s => s.t >= Math.max(0, from));
+  let end = S.length; if (r) for (let i = 0; i < S.length; i++) { const s = S[i], t = s.t + age; if (s.y < 2.3 && Math.hypot(s.x - r.x - r.vx * (t + (lag - age)), s.z - r.z - r.vz * (t + (lag - age))) < P.mateCatch) { end = i + 1; break; } }
+  return { s: S.slice(0, end), deadAt: path.deadAt === null ? null : path.deadAt - age, rimAt: path.rimAt === null ? null : path.rimAt - age };
 }
 
 // Where bot defender p goes for the pass he has read: { x, z }, or null. Read once a step for every defender: the soonest goes.
@@ -119,7 +125,7 @@ function passReadGo(p, air = false) {
       const lag = looseLag(q), s = passShown(lag);
       if (!s || q.team === s.team || simTime - s.t0 < lag) continue;   // not seen yet
       const inAir = !s.pd; if (inAir && !(q === CTX.help && !fiveFreeOn() && P.passReadAir > 0)) continue;   // in the air: the others have their own chase
-      const k = (inAir ? 'air' : '') + lag.toFixed(4), path = paths[k] !== undefined ? paths[k] : (paths[k] = inAir ? passFlightPath() : passReadPath(lag));
+      const k = (inAir ? 'air' : '') + lag.toFixed(4), path = paths[k] !== undefined ? paths[k] : (paths[k] = inAir ? passFlightPath(lag) : passReadPath(lag));
       const hit = path && path.s.length ? icIntercept(passReadActor(q), path) : null;
       if (hit && (!best || hit.t < best.hit.t)) best = { q, hit, inAir };
     }
