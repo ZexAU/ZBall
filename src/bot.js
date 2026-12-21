@@ -232,6 +232,22 @@ function passClear(m, men, T) {
 // The contest and block models read the defender's build from P (the bound guard's): the same sum with another man's.
 function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f(); const was = pickKeys(DEF_KEYS); for (const k of DEF_KEYS) if (k in q.kit.def) P[k] = q.kit.def[k]; try { return f(); } finally { Object.assign(P, was); } }
 
+/* P6 (CD1, switch crashRead): CRASH OR GET BACK, decided by the body and the read, not a draw. The shooter crashes the glass if his own body can get to
+   the likely rebound spot (to, from his read of the shot: src/bot.js rebound) both in time and in front: by the time the ball has reached the ring
+   plus crashLate (its fall off the ring to about hand height), and no later than the nearest opponent plus crashLate. Each man's time is his distance
+   at his own top speed (ownTop, src/help.js) from a standing start (P.sprintAccel); the shooter's starts when he moves (go, his reaction and decision).
+   What he uses he can see: where the men are (fivePos, src/five.js) and where his own shot is. Returns { go, why }. */
+function crashRunTime(d, v) { const A = Math.max(0.1, P.sprintAccel), dA = v * v / (2 * A); return d < dA ? Math.sqrt(2 * d / A) : d / v + v / (2 * A); }
+function crashCanGet(to, H, go) {
+  const me = CTX.att, p = playerBody.translation(), b = ballBody.translation(), v = ballBody.linvel(), g = P.gravity;
+  const disc = v.y * v.y + 2 * g * (b.y - H.y), tRing = disc > 0 ? Math.max(0, (v.y + Math.sqrt(disc)) / g) : 0;   // its own shot reaches the ring's height on the way down
+  const tMe = Math.max(0, go - simTime) + crashRunTime(Math.hypot(to.x - p.x, to.z - p.z), ownTop(me));
+  let tOpp = 1e9, who = null;
+  for (const q of players) if (playerOn(q) && q !== me && me && q.team !== me.team) { const t = fivePos(q), tt = crashRunTime(Math.hypot(to.x - t.x, to.z - t.z), ownTop(q)); if (tt < tOpp) { tOpp = tt; who = q; } }
+  const inTime = tMe <= tRing + P.crashLate, first = tMe <= tOpp + P.crashLate;
+  return { go: inTime && first, why: ' (there in ' + tMe.toFixed(2) + ' s; the ball at the ring in ' + tRing.toFixed(2) + ' s' + (who ? ', ' + (who.name || 'the nearest opponent') + ' there in ' + tOpp.toFixed(2) + ' s' : '') + (inTime ? first ? '' : ': beaten there' : ': too late') + ')' };
+}
+
 class Bot {
   // name: for the log. timingSd: s, the spread of its shot hold time around the green's centre (default: the botTiming slider; 0.045 is the sim's
   // default shooter). react: s behind the play on defence and in reading the defender. style: a BOT_STYLES key.
@@ -415,15 +431,18 @@ class Bot {
         this.crashT = tr;
         const dx = p.x - H.x, dz = p.z - H.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
         const rate = this.crashRate + sk * P.iqCrashRead * ((d < 4.5 ? 0.7 : 0.15) - this.crashRate);
-        this.crashing = Math.random() < rate;
+        const draw = P.crashRead > 0 ? null : Math.random();   // P6: with crashRead on, no draw is taken (nor its place in the sequence)
         this.flightGo = tr.t0 + this.react + P.botDecide * (0.7 + 0.6 * Math.random()) + iq.decideLag();
         // the likely rebound: about 0.4 of the shot's distance out (1.5 to 3.5 m), mirrored toward the weak side
         const wl = Math.hypot(ux, uz * 0.6) || 1, far = Math.max(1.5, Math.min(3.5, 0.4 * d)), k = sp * P.iqCrashRead;
         const rx = ux / wl * far, rz = -uz * 0.6 / wl * far, nx = ux * Math.min(d, this.crash), nz = uz * Math.min(d, this.crash);
         this.crashTo = { x: H.x + nx + (rx - nx) * k, z: H.z + nz + (rz - nz) * k };
+        let why = '';
+        if (P.crashRead > 0) { const c = crashCanGet(this.crashTo, H, this.flightGo); this.crashing = c.go; why = c.why; }
+        else this.crashing = draw < rate;
         // getting back: half court, to the top of the key area; full court, to just past half court toward its own end
         this.backTo = rules.on && rules.mode === 'full' ? { x: -H.s * 2, z: p.z * 0.5 } : { x: H.x - (H.s || 1) * 7.2, z: p.z * 0.3 };
-        log('BOT', this.name + ': shot up from ' + d.toFixed(1) + ' m: ' + (this.crashing ? 'crashes the glass to ' + Math.hypot(this.crashTo.x - H.x, this.crashTo.z - H.z).toFixed(1) + ' m off the rim' : 'gets back') + ', moving in ' + ((this.flightGo - simTime) * 1000).toFixed(0) + ' ms');
+        log('BOT', this.name + ': shot up from ' + d.toFixed(1) + ' m: ' + (this.crashing ? 'crashes the glass to ' + Math.hypot(this.crashTo.x - H.x, this.crashTo.z - H.z).toFixed(1) + ' m off the rim' : 'gets back') + why + ', moving in ' + ((this.flightGo - simTime) * 1000).toFixed(0) + ' ms');
       }
       if (simTime < this.flightGo) return BOT_NEUTRAL;
       if (!this.crashing) {
