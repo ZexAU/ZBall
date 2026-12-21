@@ -2,7 +2,7 @@
 // The shooter (1.9 m) faces the basket from the three-point line; the defender (the default wing, 1.98 m, 2.06 m span,
 // 0.70 m jump) stands between him and the rim, facing him, the body distance below. The shot starts at t = 0 and
 // leaves the hand shotReleaseTime() later (the game's jump shot: 1.08 m hop, released at 0.85 of the rise), or at
-// 0.24 s for a set shot. A jumping defender leaves when he has read the shot (contestJumpLag: defReaction with the switch off, his read by rating with it on, as the bot does), with the game's
+// 0.24 s for a set shot. A jumping defender leaves when he has seen the shot (defReaction, a person's reaction) and then read it (contestJumpLag: plus 0.16 s at rating 0 down to nothing at 99 with the switch on, as the bot does), with the game's
 // lunge. At the release the game's own defContestOf is asked, once with the switch off and once on, and the result is
 // run through the game's makeChance for a green three by a 75 shooter. Pure reads: nothing is played.
 //

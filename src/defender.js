@@ -590,9 +590,9 @@ function defContestModel(i) {
   return { c, near, front, high, effort, rating, closeout, closing: i.closing || 0, lean, dh, gap };
 }
 /* CONTEST HAND (P4, switch contestHand): the contest is where the defender's hand really is against the ball at the
-   release, not a rating. The rating only sets how soon the hand starts up: he reads the shot contestRead() after its
-   motion starts (blockReadSlow at the better of block and perimeter defence 0, down to blockReadFast at 99: the same
-   read a shot blocker's jump uses), then the arm comes up from the ready position over armRaiseTime (ARM_RAISE, the
+   release, not a rating. The rating only sets how soon the hand starts up: he sees the shot a person's reaction after its
+   motion starts (defReaction) and reads it contestReadAfter() later (0.16 s at the better of block and perimeter defence
+   0, nothing at 99), together contestRead(), then the arm comes up from the ready position over armRaiseTime (ARM_RAISE, the
    drawn raise's own curve). How high and how far out the hand is comes from his body only: his feet (on the floor or
    in his jump, as they are), height, wingspan (standing reach, defReach) and the lean of a long arm (defLean).
    The raised arm reaches for the ball: from the shoulder, the arm's own length (shoulder to standing reach) pointed at
@@ -601,12 +601,14 @@ function defContestModel(i) {
    null = no shot seen; at = the ball (omit it for the straight-up block arm). It gives { tip, k, read, a } with tip the
    fingertips {x, y, z}, k the raise 0..1, a the shoulder.
    The jump-shot flight (P5, shotPhys) can ask the same hand at any moment of the flight. */
-// P4: a bot defender jumps at a shot when he has read it (contestRead, by his rating: 0.28 s at 0 to 0.12 s at 99, an elite
-// reader of the gather), the same moment his arm starts up, plus a bot's IQ lag (extra: low defensive IQ reads late). This
-// replaces the fixed reaction (defReaction, or a bot's react 0.18 s) for the shot jump only. So the rating sets how soon he
-// leaves, and how high his hand is when the ball goes. A person still jumps with Cross. Off: the reaction, as before.
-const contestJumpLag = (old = P.defReaction, extra = 0) => P.contestHand > 0 ? contestRead() + extra : old;
-const contestRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
+// P4: a defender jumps at a shot, and his arm starts up, when he has seen it and read it. Seeing comes first and is a
+// person's own reaction (see: defReaction, 0.2 s, for the free-play defender; a bot's react, 0.18 s, plus its IQ lag, in
+// games), so no bot sees a shot start sooner than a person could. The rating then sets how much longer the read takes on
+// top (contestReadAfter): blockReadSlow - blockReadFast (0.16 s) at the better of block and perimeter defence 0, down to
+// nothing at 99, an elite reader of the gather who goes the moment he sees it. Off: the reaction alone, as before.
+const contestReadAfter = () => (P.blockReadSlow - P.blockReadFast) * (1 - Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99);
+const contestJumpLag = (see = P.defReaction) => see + (P.contestHand > 0 ? contestReadAfter() : 0);
+const contestRead = () => P.defReaction + contestReadAfter();
 function contestHand(x, feetY, z, yaw, since, at) {
   const arm = defArmAt(x, feetY, z, yaw), read = contestRead(), up = since === null || since === undefined ? -1 : since - read;
   const k = up <= 0 ? 0 : moveAt(ARM_RAISE, 'k', up / Math.max(0.02, P.armRaiseTime));
