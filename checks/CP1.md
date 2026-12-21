@@ -1,3 +1,91 @@
+Holds up with a warning (second version, c5ff5ee): it fixes what the first check found and breaks no rule, but it moves the game more on seeds 11 to 14 than the report says (steals 35.5 to 17.2, points 94 to 133 per 100 trips), and its cause for the open shots is a reading, not shown: an older body for the attackers carries a good share of it.
+
+# Check of P1, second version (`p1-def-body` at c5ff5ee)
+
+1. **The first check's four warnings are answered.** The start is 7 m/s² (6.3 to 7.7 by quickness), from basketball players' force-velocity profiles, as BRIEF.md asks. Braking is 8.5 m/s², the measured peak. Attackers off the ball get the same body behind the sub-switch `offOwnBody`. Both panel labels are fixed. Both sources are copied right.
+2. **With the switches off, it is `start` to the digit.** The regression check says "same as baseline", and seeds 11 to 14 give exactly `start`'s tables.
+3. **The rules hold.** It adds no `Math.random`. A person defending gets the same body as a bot defender. Every new number has a source and a slider, and `offOwnBody` only acts with `defOwnBody` on.
+4. **Warning, how much it moves:** on seeds 11 to 14 in 5v5, steals fall from 35.5 to 17.2 per 100 trips (−52%; the builder's seeds gave −33%). Points rise from 94 to 133 per 100 trips (+42%). Shots with nobody within 6 ft go from 49 to 91. The ball takes 10% longer to cross half way (4.8 s to 5.3 s), where the report says breaks are not slower.
+5. **Warning, the cause:** the report says the attackers' old body explains "only a small part" of the extra room, and the defenders' real start most of it. On my seeds, putting attackers off the ball back on the old body gives 118 open shots instead of 91. Setting the start back to 12.5 m/s² still leaves 79 open shots and 118 points. So neither one part carries most of it. Also, the man with the ball (and a person's own player) still starts at 38 m/s², brakes at 6 and tops out at 7.0 m/s, while the defenders and the bot attackers get 7 / 8.5 / 8.5. A person cutting off the ball now starts five times as hard as a bot cutting. The report says the handler is not done; it does not say a person off the ball is not done either.
+
+Checked 21 Dec 2026, 03:50 to 04:10 UTC, by the P1 checker, on `p1-def-body` at c5ff5ee with `npm ci`. I counted and read code. I watched no game.
+
+## 1. Seeds 11 to 14 (5v5, G1)
+
+The same `reports/measure/measure.sh`, `SEEDS="11 12 13 14"`. The "switch off" run is the branch with `defOwnBody: 0` as the default (a local edit). The two splits are local edits to one default each, not committed.
+
+| | `start` | Switch off | **c5ff5ee (on)** | Split: start at 12.5 | Split: `offOwnBody` 0 |
+|---|---|---|---|---|---|
+| Score by seed | 38-41, 40-31, 46-32, 40-33 | same | 44-42, 49-47, 53-48, 53-44 | 44-37, 51-43, 42-38, 40-41 | 55-46, 60-52, 50-46, 47-43 |
+| Trips a team | 40.1 | same | 35.6 | 35.5 | 35.8 |
+| Steals per 100 trips | 35.5 | same | **17.2** (by seed 16.9, 21.6, 13.7, 16.4) | 24.6 | 14.3 |
+| Turnovers (per 100 trips) | 135 (42.1) | same | 61 (**21.4**) | 81 (28.5) | 56 (19.6) |
+| Shots | 205 (66% in) | same | 245 (66% in) | 220 (65% in) | 263 (64% in) |
+| 2-4 ft: shots, made | 120, 55% | same | 94, 37% | 87, 47% | 98, 38% |
+| 4-6 ft: shots, made | 36, 69% | same | 60, 80% | 54, 56% | 47, 62% |
+| 6+ ft: shots, made | 49, 90% | same | **91, 87%** | 79, 92% | 118, 87% |
+| Threes' share, made | 26.8%, 52.7% | same | 35.9%, 59.1% | 35.5%, 59.0% | 36.9%, 62.9% |
+| Points per 100 trips | 93.8 | same | **133.3** | 118.3 | 139.5 |
+| Ball over half way, mean / median s | 4.8 / 4.3 | same | 5.3 / 4.2 | 5.3 / 4.5 | 5.3 / 4.6 |
+| Possession, game clock, mean s | 7.5 | same | 8.5 | | |
+| Passes / touches per trip | 2.58 / 3.80 | same | 2.56 / 3.74 | 2.71 / 4.07 | 2.66 / 3.91 |
+
+G2, 2v2 half court: `start` and switch off 498 possessions, 523 FGA at 43%, 244 shots within 1 s of the check ball (27% in), threes 76% of shots, 0.18 passes. c5ff5ee: 464, 517 at 46%, 259 (26% in), threes 81%, 0.18 passes. 2v2 barely moves, as the report says.
+
+What this says:
+- **It moves the same way as on the builder's seeds, but more.** Every one of my seeds has fewer steals with the switch on (14 to 22) than any seed off (29 to 42). The fall is −52% here against −33% there. Points go from 94 to 133 here, from 105 to 137 there.
+- **The cause of the open shots.** The report puts most of it on the defenders' real start, and only a small part on the attackers' old body (123 against 111 on its seeds). On mine the attackers' old body is a much bigger share: 118 against 91. A quicker start (12.5) takes open shots only from 91 to 79 and points from 133 to 118. So the extra room comes from the defenders' new body as a whole (the push that fades near top speed, braking, the arrival cap, the slide) and from the gap to the attackers, in shares that four-game sets can't settle. "Most of it is the defenders' real start" is a reading, not something the counts show.
+- **Breaks:** 4.8 s to 5.3 s on average to cross half way (+10%), so slightly slower here. The medians barely move (4.3 against 4.2).
+- **The 2-4 ft make rate fell from 55% to 37%.** The shot is still a roll (P5), so this is the roll reading different situations, not P1 changing a shot. It is worth knowing before comparing make rates.
+
+## 2. The regression check, switches off
+
+```
+$ node tools/regression.js --node --set defOwnBody=0 --set offOwnBody=0
+Headless sim: same as baseline: behaviour unchanged.
+$ (defOwnBody: 0 as the default) node tools/regression.js --node
+Headless sim: same as baseline: behaviour unchanged.
+```
+
+`offOwnBody` is read only through `own = moveReal() && (dfd || (defOwnOn() && P.offOwnBody > 0))` (`src/help.js` `ownBodyStep`), so it does nothing with `defOwnBody` off. Each piece has its own switch; the sub-switch belongs to P1.
+
+## 3. The diff against the rules (`git diff start..c5ff5ee`)
+
+The diff touches `src/movereal.js` (+41: the formulas and `ownBodyAccel`, plus an optional braking base on `realStep` that defaults to `realDecel`, so the handler is unchanged), `src/defender.js` (~10 lines), `src/help.js` (~10 lines), `src/tuning.js` (7 settings) and `src/panel.js` (7 sliders, 2 relabelled). It also adds the two tool scripts and the report.
+
+| Rule | Finding |
+|---|---|
+| No `Math.random`, no dice | **Holds.** No added line has `Math.random`. |
+| Not tuned to a count | **Holds.** 7.0, 8.5 and 8.5 are taken from the sources. The report does not move them to hit a number. |
+| No hidden bonus or timer | **Holds.** `ownBodyAccel` is a plain force-velocity step: the push falls in a line to zero at top speed; braking is capped at D and the sideways push at grip. |
+| Bots told nothing they could not see | **Holds.** No reading changes. |
+| People and bots the same | **Holds for defending.** A person in `stepHelp` and a bot in `ownBodyStep` both use `ownBodyAccel` with `defStartOf`, `bodyTopOf` and `defBrakeOf`. The bound defender, bot or person, goes through `stepDefender`. **Warning for attacking:** `offOwnBody` gives the new body to bots moved by `ownBodyStep` only. The body moved by `src/player.js` (the man with the ball, and a person's own player when he is off the ball) keeps 38 m/s², braking 6 and top speed 7.0. So a bot cutter now starts at 7 m/s² and a person cutter at 38. Before P1 they also differed (30 with no braking limit against 38 with 6). P1 does not create the difference, but it swaps which side has the edge, and the report names only the handler. |
+| One body, one source | **Warning.** Defenders brake at Harper's *peak* (8.5) and the handler at the same table's *late-phase average* (6.0). The same person brakes 40% harder defending than attacking. That is fine as a step, but the merge should settle it with the handler's body (as the report proposes). |
+| Sliders, sources | **Holds.** All 7 new settings are sliders with sources in `src/tuning.js`. |
+| Arcade movement | Small: with `moveModel` 'arcade' (not the default), the bound defender uses `defStartOf` (7 m/s²) as a constant rate, while bots off the ball keep 30 (`own` needs `moveReal()`). The report says arcade keeps the old step. It does for help bots, not for the bound defender. |
+
+## 4. The sources
+
+- **Jiménez-Reyes et al. 2018, PeerJ 6:e5937, Table 2** (opened, peerj.com/articles/5937): basketball men, horizontal profile. High level (n 12): F0 6.98 ± 1.06 N/kg, V0 8.56 ± 0.40 m/s. Medium level (n 16): 6.71 ± 0.72 and 8.53 ± 0.49. Women, medium level (n 17): 6.32 and 7.19. **Copied right.** One thing to know: these are 30 to 40 m forward sprints from a crouched, staggered stance, timed by radar. They are not a sideways start, nor a standing defensive one, as the report itself says. The spread by quickness (6.3 / 7.7) is a choice; the men's levels differ by only 0.27.
+- **Harper et al. 2022, Sports Med (PMC9474351), Table 1:** peak −8.48 m/s² in a 20 m maximal stop (38 team-sport players); the 505 test's peaks are −9.60 and −11.02. **Copied right** (I checked this in the first check). 10.9 at quickness 99 lies within the 505 peaks.
+- **Cabarkapa 2024** (radar peaks 7.3 to 7.7): not opened.
+
+## 5. Staged cases
+
+Not rerun for this version. The report's tables are consistent with the formulas. A force-velocity body with a0 7 and top 8.5 covers 2.71 m in the first second worked out by hand, and the game's 2.80 matches that. One thing the report shows but does not flag: with the slower start, a slide never reaches Perimeter 99's higher cap in the drill (4.54 m/s at Perimeter 50 and 99 alike). Perimeter now barely shows in short slides.
+
+## Verdict (second version)
+
+**Holds up with a warning.** The code is clean, small and behind its switch. It gives `start` exactly when off, uses the brief's numbers with their sources, and gives a person defending the same body as a bot. Before it goes into `all`, CJ should know:
+
+1. It changes 5v5 a lot: steals halve and points per 100 trips rise by a third to two fifths, on both sets of seeds. Watch a game before trusting it.
+2. The man with the ball and a person's own player off the ball keep the old body, which is far quicker off the mark. Part of the open shots is that gap, not realism. Giving them `ownBodyAccel` is the obvious next step, and it should be done before reading the counts as realism.
+3. The report's cause line ("most of it is the defenders' real start") is not shown by the counts.
+
+---
+
+# First check (version 390d286), kept for the record
+
 Holds up with a warning: P1 (`defOwnBody`, branch `p1-def-body` at 390d286) does what it says and breaks no rule, but its start number goes against the brief's 7 m/s², its 6 m/s² braking is an average and not the hardest a body brakes, and the report overstates how much of the fall in steals comes from that braking.
 
 # Check of P1: a defender's body from his own ratings
