@@ -29,6 +29,14 @@ function botBodyCanDunk() {
   const a = approach(), w = dunkWindowFor(a), left = a.rimDist - finishGatherTravel(a);
   return w.ok && left - w.far <= Math.max(0, a.closing) * P.finRunIn + finStretch(a);
 }
+// P6 (F1, switch shotNoWait): a press now would start the gather now; would it leave him further out than the far edge of his own take-off
+// window (dunkWindowFor: his reach, his jump, his run)? Then a person would take one more step first. Only while the shot starts on the
+// tilt: the old 100 ms wait carried every press that much closer. Read-only, the same numbers finishFor uses.
+function botDunkEarly() {
+  if (!(typeof shotStartsAtOnce === 'function' && shotStartsAtOnce())) return false;
+  const a = approach(), w = dunkWindowFor(a);
+  return w.ok && (w.from != null ? w.from : a.rimDist - finishGatherTravel(a)) > w.far;   // w.from: where the gather leaves him (dunkWindowReal)
+}
 // M44 (botFinishAsk on): the game's own finish check (src/finishing.js finishFor) for a press now, with R2 held or not: what the shot
 // stick would give a person standing where the bot is. A bot taps for a layup or dunk only when this says it will get one.
 // M77 FATIGUE (src/fatigue.js): a bot reads its own bar and maximum. A sprint that would stack a deep drain (the last one was
@@ -1171,7 +1179,10 @@ class Bot {
       const dunk = P.finishOn && this.iq.dunk(P.rateDunk) >= this.k.dunkRating && V.dRim - finishGatherTravel(V) <= P.dunkRange - 0.4 && V.closing > 1.5 && (!(P.botDunkAsk > 0) || botBodyCanDunk()) && this.dunkWorth(V);   // M128: and only one he believes no hand stops
       if (P.finishOn && (dunk || (V.dRim - finishGatherTravel(V) <= P.layupRange - 0.4 && V.closing >= P.layupMinClosing + 0.3))) {
         // M44 (botFinishAsk on): only when the game would give a finish for a press now; otherwise keep driving (it decides again)
-        if (!(P.botFinishAsk > 0) || botFinishFor(dunk) || (dunk && botFinishFor(false))) return this.startShot(V, dunk);
+        // P6 (shotNoWait): with the shot starting on the tilt, a dunk is pressed when the gather would leave him inside his own take-off
+        // window (where his reach makes the dunk), not at the first step the game would allow one (from out past it, stretching on the way down)
+        if (dunk && botDunkEarly()) { if (this.earlySaid !== simTime) log('BOT', this.name + ': dunk: a step more before the press, his take-off would be past his window'); this.earlySaid = simTime; }
+        else if (!(P.botFinishAsk > 0) || botFinishFor(dunk) || (dunk && botFinishFor(false))) return this.startShot(V, dunk);
         if (this.askLog !== simTime) { this.askLog = simTime; if (!this.askSaid) log('BOT', this.name + ': no finish from here (' + (pl.grounded ? 'not in range or behind the rim' : 'in the air') + '): keeps driving'); this.askSaid = true; }
       } else this.askSaid = false;
       if (!P.finishOn && V.dRim < 2.2) return this.startShot(V, false);

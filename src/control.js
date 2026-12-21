@@ -35,7 +35,7 @@ function applyControl(inp, now) {
     pdefInput(rs);                                   // off the ball: up raises your arm, left or right pokes (pdefense.js)
   } else if (!stickShot.held && rs.m > P.shotStick) {
     if (inHand && !ctl.pending && P.flickWindow > 0 && !inp.atOnce && !shotStartsAtOnce()) stickShot.flick = { t0: simTime, x: rs.x, y: rs.y, m: rs.m };
-    else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = inHand && !ctl.pending && shotStartsAtOnce() ? simTime : null; handleInput.stickShot = true; }   // P6: the meter counts from this step's tilt, as it does after a wait
+    else { stickShot.held = true; stickShot.x = rs.x; stickShot.y = rs.y; stickShot.t0 = inHand && !ctl.pending && !inp.atOnce && shotStartsAtOnce() ? simTime : null; handleInput.stickShot = true; }   // P6: the meter counts from this step's tilt, as it does after a wait
   }
   else if (stickShot.held && rs.m > P.shotStick) { stickShot.x = rs.x; stickShot.y = rs.y; }
   else if (stickShot.held && rs.m < 0.25) { stickShot.held = false; }
