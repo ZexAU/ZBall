@@ -577,13 +577,14 @@ function decideFinish(pd, at) {
 function decideLayupPhys(pd, from, rating) {
   const f = pd.plan, H = f.H, aim = physLayupAim(from, f, rating), e = aim.phys;
   const out = { made: null, phys: true, contest: shotContest, from, aim, how: 'laid up (no roll, the rim decides)' };
-  out.v = shotPhysRelease(shotVelocity(from, aim, { x: 0, y: 0, z: 0 }).v, e);
+  out.v = shotPhysRelease(shotVelocity(from, aim, { x: 0, y: 0, z: 0 }, e.arc).v, e);
   pd.out = out;
   const why = [];
+  if (e.tErr < -0.0005) why.push('rushed ' + Math.round(-e.tErr * 1000) + ' ms');
   if (e.carry) why.push('run ' + Math.hypot(e.carry.x, e.carry.y, e.carry.z).toFixed(2) + ' m/s in the ball');
   if (e.contest > 0.02) why.push('hand ' + e.contest.toFixed(2));
   shotCall = { p: null, timing: 'Layup', why: why.length ? ' · ' + why.join(' · ') : '', result: null, until: Infinity };
-  log('FINISH', 'Layup by physics (no roll, the rim decides): close rating ' + rating + ' (precision x' + e.prec.toFixed(2) + '), take-off ' + (f.speed || 0).toFixed(1) + ' m/s' + (e.carry ? ', keeps ' + e.carry.x.toFixed(2) + ', ' + e.carry.y.toFixed(2) + ', ' + e.carry.z.toFixed(2) + ' m/s of the run and fall' : '') + (e.contest > 0 ? ', hand in the way ' + e.contest.toFixed(2) + ': arc +' + (e.arc * 180 / Math.PI).toFixed(1) + '°, ' + (e.side * 180 / Math.PI).toFixed(1) + '° aside' : '') + ', let go ' + from.y.toFixed(2) + ' m high');
+  log('FINISH', 'Layup by physics (no roll, the rim decides): close rating ' + rating + ' (precision x' + e.prec.toFixed(2) + '), take-off ' + (f.speed || 0).toFixed(1) + ' m/s' + (e.carry ? ', keeps ' + e.carry.x.toFixed(2) + ', ' + e.carry.y.toFixed(2) + ', ' + e.carry.z.toFixed(2) + ' m/s of the run and fall' : '') + (e.contest > 0 ? ', hand in the way ' + e.contest.toFixed(2) + ': let go ' + Math.round(-e.tErr * 1000) + ' ms early (speed ' + (e.speed * 100).toFixed(1) + '%), arc +' + (e.arc * 180 / Math.PI).toFixed(1) + '°, ' + (e.side * 180 / Math.PI).toFixed(1) + '° aside' : '') + ', let go ' + from.y.toFixed(2) + ' m high');
   launchFinish(pd);
 }
 

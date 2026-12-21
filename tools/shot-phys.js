@@ -19,7 +19,8 @@ const SETS = (() => { const i = process.argv.indexOf('--set'), o = {}; if (i < 0
       if (ctl.state !== 'free') setState('free', 'staged');
       ctl.cooldown = 1e9; mate.cooldown = 1e9;
       ballBody.setTranslation(from, true); ballBody.setGravityScale(1, true);
-      const v = shotPhysRelease(shotVelocity(from, aim, { x: 0, y: 0, z: 0 }).v, e);
+      if (e.run) e = { ...e, carry: { x: -ox * e.run, y: 0, z: -oz * e.run } };   // a layup's run, toward the rim
+      const v = shotPhysRelease(shotVelocity(from, aim, { x: 0, y: 0, z: 0 }, e.arc || 0).v, e);
       ballBody.setLinvel(v, true);
       const vh = Math.hypot(v.x, v.z) || 1;
       ballBody.setAngvel({ x: -(v.z / vh) * P.shotSpin, y: 0, z: (v.x / vh) * P.shotSpin }, true);
@@ -52,6 +53,14 @@ const SETS = (() => { const i = process.argv.indexOf('--set'), o = {}; if (i < 0
       L.push('', 'And with the release ' + Math.abs(ms) + ' ms ' + (ms < 0 ? 'early' : 'late') + ' (rating 75; the hand rushes it x(1 + ' + P.shotPhysContestSpread + ' x contest)), by contest:', '');
       L.push('| spot | ' + cs.map(c => 'c ' + c).join(' | ') + ' |', '|---|' + cs.map(() => '---:').join('|') + '|');
       for (const [d, ang, h, name] of spots) L.push('| ' + name + ' | ' + cs.map(c => fire(d, ang, h, { speed: P.shotPhysTimeSpeed * ms / 1000 * (1 + P.shotPhysContestSpread * c), arc: c * P.shotPhysContestArc * Math.PI / 180, side: c * P.shotPhysContestSide * Math.PI / 180, carry: null }) ? 'in' : 'miss').join(' | ') + ' |');
+    }
+    L.push('', '## 3. A layup (0.8 m out, let go 3.0 m high): how fast the run, how hard the hand, by close rating', '');
+    L.push('A run of r m/s keeps shotPhysLayupCarry (' + P.shotPhysLayupCarry + ') x r / precision in the ball; a hand c lets it go shotPhysLayupRush (' + P.shotPhysLayupRush + ' s) x c early, rushed x(1 + ' + P.shotPhysContestSpread + ' c), and ' + P.shotPhysContestArc + '° steeper and ' + P.shotPhysContestSide + '° aside at c 1.', '');
+    const runs = [0, 2, 4, 6, 8];
+    L.push('| rating, contest | ' + runs.map(r => r + ' m/s').join(' | ') + ' |', '|---|' + runs.map(() => '---:').join('|') + '|');
+    for (const r of [50, 75, 99]) for (const c of [0, 0.4, 0.7, 1]) {
+      const prec = shotPhysPrecision(r), sp = 1 + P.shotPhysContestSpread * c;
+      L.push('| ' + r + ', c ' + c + ' | ' + runs.map(run => fire(0.8, 0, 3.0, { speed: P.shotPhysTimeSpeed * (-P.shotPhysLayupRush * c) / prec * sp, arc: c * P.shotPhysContestArc * Math.PI / 180, side: c * P.shotPhysContestSide * Math.PI / 180, run: run * P.shotPhysLayupCarry / prec }) ? 'in' : 'miss').join(' | ') + ' |');
     }
     return L.join('\\n');
   })()`);

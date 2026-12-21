@@ -129,7 +129,7 @@ function passTo(kind, target, dir, hands = null, gone = P.passWindup) {   // gon
     const si = { x: pl.vx * P.shotInherit, y: 0, z: pl.vz * P.shotInherit };
     defContest(from);                              // the defender's contest at release, read before the aim is drawn
     aim = target || (P.shotPhys ? physShotAim(from) : P.shotStats ? modelShotAim(from) : basketAim(from));   // P5 shotPhys: no roll (src/shotphys.js)
-    const sv = shotVelocity(from, aim, si);
+    const sv = shotVelocity(from, aim, si, aim.phys ? aim.phys.arc : 0);
     v = aim.phys ? shotPhysRelease(sv.v, aim.phys) : sv.v; speed = sv.speed; angle = sv.angle; spin = P.shotSpin;
   } else if (kind === 'lob') {
     speed = Math.hypot(P.lobSpeed, P.lobLift); angle = Math.atan2(P.lobLift, P.lobSpeed); spin = P.lobBackspin;

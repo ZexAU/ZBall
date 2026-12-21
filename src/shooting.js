@@ -303,9 +303,9 @@ function shotAngleFor(D, dy) {
   return Math.min(th, 80 * Math.PI / 180);
 }
 let aimFromY = 2.4;
-function shotVelocity(from, aim, inh) {
+function shotVelocity(from, aim, inh, lift = 0) {   // lift (rad, P5 shotPhys): a steeper release over a hand, still solved to reach the aim
   aimFromY = from.y;
-  const g = P.gravity, th = shotAngleFor(Math.hypot(aim.x - from.x, aim.z - from.z), aim.y - from.y);
+  const g = P.gravity, th = Math.min(80 * Math.PI / 180, shotAngleFor(Math.hypot(aim.x - from.x, aim.z - from.z), aim.y - from.y) + lift);
   let ax = aim.x, az = aim.z, spd = 8, D = 0;
   for (let i = 0; i < 2; i++) {
     D = Math.hypot(ax - from.x, az - from.z);

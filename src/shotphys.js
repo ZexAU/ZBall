@@ -7,21 +7,27 @@
    The errors, every one a slider, each from something the player can see or did:
    1. TIMING (jump shots, set shots, free throws). How far the release was from the centre of the green, in seconds, makes
       the release speed wrong by that much: late is too hard (long), early too soft (short). shotPhysTimeSpeed is the share
-      of speed lost or gained per second off. The shooter's range rating sets how precise he is: the same factor that widens
-      his green (shotmodel.js greenWindow, without the contest) divides his error. So the green on the meter shows where his
-      release still goes in, and a better shooter's late release is less late in the ball.
-   2. THE HAND IN THE WAY (every shot but a dunk). A shooter with a hand in front of him lifts the ball over it: the release
-      angle goes up by shotPhysContestArc degrees at a full contest, at the same speed, so the ball lands shorter and comes in
-      steeper (what tracked NBA threes do under a hand: Daly-Grafstein & Bornn 2019), and it is pushed away from the hand's
-      side by shotPhysContestSide degrees. And he is rushed: his timing error goes 1 + shotPhysContestSpread x contest times
-      further into the ball (tight threes spread 56% more in depth than open ones, the same paper). The lifted arc
-      still shortens a late release, so a little late under a hand can drop in: the ball does what it does. How much hand there is comes from shotHandInWay() below: today it reads the game's
-      contest number at the release (defender.js defContest). P4 (contestHand) makes the contest the real hand; it feeds this
-      same function, and nothing else here needs to change.
-   3. MOVING (a moving shot, and a layup or finish). A body's own speed goes into the ball unless the shooter takes it out.
-      A moving shot (split mode, started after the gather window) keeps shotPhysDriftCarry of the drift in the ball; a layup
-      keeps shotPhysLayupCarry of the run over layupSpeedFree (and of a fall, on an alley-oop lay-in), divided by the close
-      rating's precision.
+      of speed lost or gained per second off. Its size is a choice of how the meter maps onto a measured body: a competent
+      shooter's release at the edge of his green is one standard deviation of a real shooter's own release speed off
+      (0.089 m/s of 8.71 m/s on threes, 1.0%: Slegers, Lee & Wong 2021); the green's half width at 75 is 36 ms, so 0.28 per s.
+      The shooter's range rating sets how precise he is: the same factor that widens his green (shotmodel.js greenWindow,
+      without the contest) divides his error.
+   2. THE HAND IN THE WAY (every shot but a dunk). A shooter with a hand in front of him shoots over it: his release angle
+      goes up by shotPhysContestArc degrees at a full contest, and he still aims at the rim (the solver reaches the same
+      point with the steeper arc), so the hand alone never makes a shot shorter or longer. He is rushed: his timing error
+      goes 1 + shotPhysContestSpread x contest times further into the ball (tight threes spread 56% more in depth than open
+      ones: Daly-Grafstein & Bornn 2019), and the ball is pushed away from the hand's side by shotPhysContestSide degrees.
+      So a hand only ever makes a mistimed release worse. How much hand there is comes from shotHandInWay() below: today it
+      reads the game's contest number at the release (defender.js defContest). P4 (contestHand) makes the contest the real
+      hand; it feeds this same function, and nothing else here needs to change.
+   3. A LAYUP has no meter: the game times its release at the top of the finish. Under a hand the finisher lets go sooner
+      than he would: shotPhysLayupRush seconds at a full contest (contested shots are let go faster: 79 ms in van Maarseveen
+      & Oudejans 2018, the one lab number for a contest against no contest), and that early release is an early release
+      like any other (shotPhysTimeSpeed, rushed by the spread, divided by his close rating's precision): soft and short.
+   4. MOVING. A body's own speed goes into the ball unless the shooter takes it out. A moving shot (split mode, started
+      after the gather window) keeps shotPhysDriftCarry of the drift in the ball; a layup keeps shotPhysLayupCarry of its
+      whole run in (and of a fall, on an alley-oop lay-in), divided by the close rating's precision: a better finisher
+      takes more of it out.
    The same for people and bots: a bot's meter timing is its own drawn hold (bot.js startShot, as before), and from there
    it is the same release and the same ball. No Math.random here. */
 
@@ -30,7 +36,7 @@ function shotPhysPrecision(rating) { return Math.max(0.05, greenWindow(1, rating
 
 // THE HAND IN THE WAY: the hook P4's hand feeds. in: from (the release point), H (the hoop). out: { c, arc, side } with c 0..1
 // (how much of the ball's line the hand takes), arc the angle (rad) the shooter lifts the ball by, side the angle (rad) it is
-// pushed by, + to the shooter's left. Today c is the contest number at this release (shotContest, defender.js defContest) and
+// pushed by, + to the shooter's left. arc is solved for (shotVelocity's lift): the ball still goes to the aim, only steeper. Today c is the contest number at this release (shotContest, defender.js defContest) and
 // the side is the side of the line to the basket the contesting man stands on (shotContestAt).
 function shotHandInWay(from, H) {
   const c = Math.max(0, Math.min(1, shotContest || 0));
@@ -70,17 +76,18 @@ function physShotAim(from) {
 function physLayupAim(from, f, rating) {
   const H = f.H, dx = H.x - from.x, dz = H.z - from.z, d = Math.hypot(dx, dz), ux = d > 1e-3 ? dx / d : f.ux, uz = d > 1e-3 ? dz / d : f.uz;
   const prec = shotPhysPrecision(rating), hand = shotHandInWay(from, H);
-  const over = Math.max(0, (f.speed || 0) - P.layupSpeedFree), k = P.shotPhysLayupCarry / prec;
-  const carry = { x: f.ux * over * k, y: -Math.max(0, f.fall || 0) * k, z: f.uz * over * k };
-  const phys = { speed: 0, arc: hand.arc, side: hand.side, carry: over > 0 || f.fall > 0 ? carry : null, tErr: 0, prec, contest: hand.c, rating, range: 'close' };
+  const run = Math.max(0, f.speed || 0), k = P.shotPhysLayupCarry / prec, fall = Math.max(0, f.fall || 0);
+  const carry = { x: f.ux * run * k, y: -fall * k, z: f.uz * run * k };
+  const tErr = -P.shotPhysLayupRush * hand.c, spread = 1 + P.shotPhysContestSpread * hand.c;   // rushed: let go early, s
+  const phys = { speed: P.shotPhysTimeSpeed * tErr / prec * spread, arc: hand.arc, side: hand.side, carry: run > 0 || fall > 0 ? carry : null, tErr, prec, contest: hand.c, rating, range: 'close' };
   return { x: H.x + ux * P.shotAimDepth, y: H.y, z: H.z + uz * P.shotAimDepth, long: P.shotAimDepth, side: 0, h: H, phys };
 }
 
 // The release with its errors: v is the perfect release (shotVelocity), e the errors from physShotAim or physLayupAim.
-// Speed scaled, the angle lifted at the same speed, the heading turned, then the carried body speed added. Pure.
+// v was solved with the lift (e.arc) already. Speed scaled, the heading turned, then the carried body speed added. Pure.
 function shotPhysRelease(v, e) {
   if (!e) return v;
-  const vh = Math.hypot(v.x, v.z) || 1e-6, s = Math.hypot(vh, v.y) * (1 + e.speed), th = Math.atan2(v.y, vh) + e.arc;
+  const vh = Math.hypot(v.x, v.z) || 1e-6, s = Math.hypot(vh, v.y) * (1 + e.speed), th = Math.atan2(v.y, vh);
   const hd = Math.atan2(v.x, v.z) + e.side, h = s * Math.cos(th);
   const out = { x: Math.sin(hd) * h, y: s * Math.sin(th), z: Math.cos(hd) * h };
   if (e.carry) { out.x += e.carry.x; out.y += e.carry.y; out.z += e.carry.z; }
