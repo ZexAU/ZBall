@@ -583,9 +583,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M161: An open man shoots off the catch when that is his best play
-Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 14:40
+Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: had its fresh look 21 Dec 14:40
 Owner: agent
-Result: -
+Result: done | A man running at the shooter is now read where he can really get to (within 0.1 m staged, where the old read was 0.5 to 1 m short), and a receiver can stay with his feet set; whether open men shoot more in 5v5 two games cannot say: that is M163's.
 Area: src/bot.js, src/teammate.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -645,7 +645,7 @@ Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: tools/check-m161.js (new, if it needs one)
-CJ: wait | - | After M161 is built.
+CJ: start | new chat | Ten games each of 5v5 and 2v2, off and on: do open men shoot off the catch, covered men not, and is the closeout read right?
 Roadmap: as M161
 Born from: M161, its check (Mediator rule 18)
 Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated".
