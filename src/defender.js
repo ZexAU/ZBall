@@ -333,7 +333,7 @@ function stepDefender(dt) {
     const pp = playerBody.translation(), d = Math.hypot(pp.x - t.x, pp.z - t.z);
     const jumps = P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d <= P.defBlockRange);
     if (def.input) log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: the controller decides the jump (Cross)');
-    else if (jumps && def.grounded) { def.jumpAt = simTime + P.defReaction; log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away (jumps within ' + P.defBlockRange.toFixed(2) + ' m): jumping in ' + (P.defReaction * 1000).toFixed(0) + ' ms'); }
+    else if (jumps && def.grounded) { def.jumpAt = simTime + contestJumpLag(); log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away (jumps within ' + P.defBlockRange.toFixed(2) + ' m): jumping in ' + (contestJumpLag() * 1000).toFixed(0) + ' ms'); }
     else log('DEFEND', 'Shot seen ' + d.toFixed(2) + ' m away: ' + (!def.grounded ? 'already in the air' : P.defJumps === 'never' ? 'set to never jump, hand up to contest' : 'too far to jump (' + P.defBlockRange.toFixed(2) + ' m), hand up to contest'));
   }
   if (def.input && def.input.jump && def.grounded && def.jumpAt < 0 && def.vy <= 0) { def.jumpAt = simTime; log('DEFEND', 'Jump pressed (Cross)'); }
@@ -601,6 +601,9 @@ function defContestModel(i) {
    null = no shot seen; at = the ball (omit it for the straight-up block arm). It gives { tip, k, read, a } with tip the
    fingertips {x, y, z}, k the raise 0..1, a the shoulder.
    The jump-shot flight (P5, shotPhys) can ask the same hand at any moment of the flight. */
+// P4: a bot defender jumps at a shot when he has read it (contestRead, by his rating), not a fixed defReaction after it starts:
+// the rating sets how soon he leaves, so how high his hand is when the ball goes. A person still jumps with Cross.
+const contestJumpLag = () => P.contestHand > 0 ? contestRead() : P.defReaction;
 const contestRead = () => P.blockReadSlow - (P.blockReadSlow - P.blockReadFast) * Math.max(0, Math.min(99, Math.max(P.defBlock, P.defPerim))) / 99;
 function contestHand(x, feetY, z, yaw, since, at) {
   const arm = defArmAt(x, feetY, z, yaw), read = contestRead(), up = since === null || since === undefined ? -1 : since - read;
@@ -623,10 +626,10 @@ function defContestHandModel(i) {
 }
 // A forecast of the same hand, for a bot weighing a shot before it is taken (bot.js contestHere): the defender d m from the
 // shooter, ang° off his line to the basket, a release relY m high t s after the shot starts. A defender who jumps leaves
-// defReaction after the start, as the bot defender does. His build is in P (botAsDef). The same contestHand and model as at
+// contestJumpLag() after the start, as the bot defender does. His build is in P (botAsDef). The same contestHand and model as at
 // the release, on a staged floor: shooter at the origin, the basket along +x.
 function contestHandGuess(d, ang, relY, t, jump) {
-  const a = ang * Math.PI / 180, x = d * Math.cos(a), z = d * Math.sin(a), v0 = defTakeoff(), tj = Math.max(0, t - P.defReaction);
+  const a = ang * Math.PI / 180, x = d * Math.cos(a), z = d * Math.sin(a), v0 = defTakeoff(), tj = Math.max(0, t - contestJumpLag());
   const feetY = jump ? Math.max(0, v0 * tj - 0.5 * P.gravity * tj * tj) : 0, from = { x: 0, y: relY, z: 0 };
   const h = contestHand(x, feetY, z, Math.atan2(-x, -z), t, from);
   return defContestHandModel({ dh: Math.hypot(h.tip.x, h.tip.z), ang, handY: h.tip.y, relY, closing: 0 });

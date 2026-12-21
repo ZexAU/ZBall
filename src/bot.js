@@ -612,7 +612,7 @@ class Bot {
     for (const [dd, dt] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.07], [0, -0.07]]) {
       const d = Math.max(DEF_GAP + 0.05, dR + dd);   // it jumps if the shot starts inside its block range, read off where it stands now
       const jumps = canJump && (P.defJumps === 'always' || (P.defJumps === 'auto' && P.defBlockRange > 0 && d00 <= P.defBlockRange * this.k.blockReach));
-      const jIn = jumps ? P.defReaction + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
+      const jIn = jumps ? contestJumpLag() + dt - hold : -1;   // s from the release to the take-off (negative: already in the air)
       let fy = 0, dvy = 0, gr = true, vx = 0, vz = 0;
       if (jumps && jIn < 0) { const tau = -jIn; dvy = defTakeoff() - P.gravity * tau; fy = defTakeoff() * tau - 0.5 * P.gravity * tau * tau; gr = fy <= 0; if (gr) { fy = 0; dvy = 0; } else { vx = -ux * P.defLunge; vz = -uz * P.defLunge; } }
       const b = defBlockModel({ from, v, shooter: { x: a.x, z: a.z }, def: { x: a.x + ux * d, z: a.z + uz * d, feetY: fy, vx, vy: dvy, vz, grounded: gr, jumpIn: jumps && jIn >= 0 ? jIn : -1, riseG: 0, yaw } });
@@ -1341,7 +1341,7 @@ class Bot {
     const rise = (h, w, t) => { const a = w > 0 ? Math.min(t, w / g) : 0, y = h + w * a - 0.5 * g * a * a, e = t - a, z = (w > 0 ? 0 : w); fy = y + z * e - 0.5 * g * P.fallMultiplier * e * e; vy = e > 0 ? z - g * P.fallMultiplier * e : w - g * a; if (fy <= 0) { fy = 0; vy = 0; } };
     if (up > 0.02) rise(up, (q === CTX.dfn ? def.vy : roleMotion(q).vy) || 0, left);
     else if (q === CTX.dfn && d <= P.defBlockRange * this.k.blockReach && P.defJumps !== 'never') {   // his guard goes up at it a reaction after it began (as in blockHere)
-      const t = left - Math.max(0, P.defReaction - (hold - left)); if (t >= 0) rise(0, jumpSpeedOf(q), t); else jumpIn = -t;
+      const t = left - Math.max(0, contestJumpLag() - (hold - left)); if (t >= 0) rise(0, jumpSpeedOf(q), t); else jumpIn = -t;
     }
     const x = o.x + ux * near, z = o.z + uz * near, yaw = up > 0.02 ? vel.yaw : Math.atan2(me.x - x, me.z - z), grounded = !(fy > 0);
     return botAsDef(q, () => {

@@ -586,7 +586,7 @@ const DEFAULTS = {
   contestHand: 1,       // P4: 1 = a shot's contest is where the defender's hand really is at the release (his read by rating, the arm's raise, his body's reach and jump); 0 = the old product with effort and a rating multiplier
   contestHandGreen: -0.94, // P4 (with contestHand): log-odds a full contest (1.0) takes off a green jump shot: the game's make map with the aim spread 25% wider deep and 17% across (Daly-Grafstein and Bornn 2019: 56% and 38% more variance, nearest defender under 4 ft against over 6 ft; tools/contest-size.js, threes, 95% open green). Replaces contestGreenLogit (-5.0, not measured)
   contestHandOff: -0.48,  // the same for a release outside the green (tools/contest-size.js at a 50% base); replaces contestLogitMax x contestOffGreen (-2.46)
-  shotHopBody: 1,       // P4 (with contestHand): 1 = a jump shot hops the shooter's own standing vertical (kitVertical, 0.70 m for the default legs; combine standing vertical 0.71-0.77 m) instead of the 1.08 m Cross jump; 0 = the Cross jump
+  shotHopBody: 0,       // P4 (with contestHand), OFF by default: the jump-shot animation is timed for the 1.08 m hop (tools/mocap/shot-live.js fails 2 EXIT checks with it on) and the hop belongs with P5. 1 = a jump shot hops the shooter's own standing vertical (kitVertical, 0.70 m for the default legs; combine standing vertical 0.71-0.77 m) instead of the 1.08 m Cross jump; 0 = the Cross jump
   defContestAngle: 100, // °: a defender within half of this off the line from shooter to basket contests fully, fading to none at this angle
   defPokeReach: 0.8,    // m from the defender's centre a dribble can be poked (0 = no pokes)
   defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands
