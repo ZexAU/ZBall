@@ -1,6 +1,87 @@
-Holds up with a warning: P4 (`contestHand` and `shotHopBody`, branch `p4-contest-hand` at 65a6bc9) breaks no rule and is `start` to the digit with both switches off, but a hand on the ball now costs a green three far more than the real game does, `shotHopBody` alone makes the big 2v2 moves (check-ball threes gone, steals up 2.5 times) and breaks the live shot drawing check, and on a jump shot the Block and Perimeter ratings now do almost nothing.
+Holds up with a warning (second round, fe71de1, code c31fcee): no rule broken and `start` to the digit with the switch off, and turning the measured spread into a log-odds cost is honest arithmetic, not tuning. But that cost is set against the wrong end of the contest scale, so tight shots get about half of what the paper measured. The 0.12 s read that now times a 99 bot's jump has no source. With the defaults, 5v5 scores 165 points per 100 trips and 2v2 1.96 a possession.
 
 # Check of P4: the contest is the hand, not the rating
+
+1. **The scoring jump reproduces, and it is the new contest weight that sets it loose.** On seeds 11 to 14, 5v5 points per 100 trips go from 93.8 (`start`) to 164.8 (builder, seeds 1 to 4: 105 to 152). Threes go from 26.8% to 49.1% of shots, made 77%. Steals fall from 35.5 to 16.8 per 100 trips. In 2v2, points per possession go from 1.28 to 1.96, and 69% of shots come within 1 s of the check ball (63% in). The same branch with only the two weights put back to the old −5.0 and −2.46 scores 83.2. So the whole rise comes from the weight.
+2. **The builder's cause holds in substance, but one number is wrong.** 105 of 145 jump shots now have no defender within 6 ft, and an open green goes in 89% (mean chance 0.86). That is the open green (`greenOpen` 95%), not the contest. But bots hit the green on **70%** of their jump shots, not 89% (start: 57%; the builder's own table says 68%). 89% is how often a green goes in. I4's point 4, which the report cites for the 89%, is about release height.
+3. **`tools/contest-size.js` is not tuned to a count, but it puts the cost at the wrong contest value.** The arithmetic holds and reruns to −0.94: spreads √1.56 = 1.25 and √1.38 = 1.17 wider, read through the game's own make map from a 95% green. But the paper compares *nearest defender under 4 ft* with *over 6 ft*, and the code charges that gap at *contest 1.0* against *contest 0*. In our games, jump shots under 4 ft carry a mean contest of 0.56, and those over 6 ft carry 0.11. So the gap the paper measured costs 0.45 × 0.94 ≈ 0.42 log-odds here, under half of its measured size. To charge the measured gap between those two groups, the weight would be about 0.94 / 0.45 ≈ −2.1. That is a matching of definitions, read off the game's own contests, not a count to reach. Even then, tight shots are only about 40 of 145, so this does not undo point 1.
+4. **The read time by rating is a stated choice on a slider, not a source, and it now does more.** `blockReadSlow` 0.28 s and `blockReadFast` 0.12 s are existing sliders. I found no measurement of either in `docs/` or `research/`. This round adds that a bot defender *jumps* at that moment (`contestJumpLag`), and at IQ 100 his IQ lag is 0. A 99 bot leaves 0.12 s after the shot starts (before: `react` 0.18 s), and a 50 leaves at 0.20 s. A person defending still jumps with Cross, on his own reaction; the report puts that at 0.2 to 0.25 s for a plain visual reaction. The arm is the same for both, but the 99 bot's jump comes sooner than a person can react. That goes against "a bot sees as late as a person would", unless the 0.12 s is sourced as reading the gather before the shot starts.
+5. **Everything else holds.** With the switch off, the regression says "same as baseline" (`--set contestHand=0`, and `contestHand=0,shotHopBody=0`), and my seeds give `start`'s tables exactly. No `Math.random`, no dice. The two new weights are sliders and are only read with `contestHand` on. `shotHopBody` is now off by default, and the live shot check passes (`tools/mocap/shot-live.js`: "Live shot check passed"). The staged case reruns to the report's table.
+
+Checked 21 Dec 2026 by the P4 checker, on `p4-contest-hand` at fe71de1 (code c31fcee), against `start`, `npm ci` once. I counted, ran the tools and read code. I watched no game.
+
+## 1. Seeds 11 to 14
+
+Command: `SEEDS="11 12 13 14" sh reports/measure/measure.sh <checkout> <out>` from `main`. The checkouts are: `start`; the branch as it is ("default": `contestHand` 1, `shotHopBody` 0); the branch with `contestHand: 0` ("off"); and the branch with `contestHandGreen: -5, contestHandOff: -2.46` ("old weights"). The last two are local edits of the defaults, not committed. The jump-shot columns come from the shot records in G1's data (`shots[]`: `kind`, `meter`, `contest`, `nearDef`, `chance`, `made`).
+
+**G1, 5v5**
+
+| | start | default | old weights | off |
+|---|---:|---:|---:|---:|
+| Scores | 38-41, 40-31, 46-32, 40-33 | 70-60, 61-73, 61-69, 64-71 | 32-24, 35-28, 25-39, 37-28 | same as start |
+| Points per 100 trips | 93.8 | **164.8** | 83.2 | 93.8 |
+| FG% / eFG% | 65.9% / 72.9% | 76.5% / 95.5% | 63.0% / 68.0% | same |
+| Threes: share of FGA, made | 26.8%, 53% | 49.1%, 77% | 13.8%, 72% | same |
+| Jump shots | 74 | 145 | 42 | same |
+| Jump shots on a green: share, made | 57%, 69% | **70%, 89%** | 69%, 72% | same |
+| Jump shots, nearest under 4 ft: n, mean contest, greens made | 46, 0.48, 65% | 17, 0.56, 6 of 6 | 16, 0.51, 44% | same |
+| 4 to 6 ft | 14, 0.32, 63% | 23, 0.44, 87% | 5, 0.35, 75% | same |
+| over 6 ft | 14, 0.11, 88% | **105**, 0.11, 89% | 21, 0.27, 88% | same |
+| Steals per 100 trips | 35.5 | 16.8 | 35.9 | 35.5 |
+| Turnovers per 100 trips | 42.1 | 19.9 | 44.0 | 42.1 |
+| Blocks per 100 trips | 5.0 | 4.7 | 6.7 | 5.0 |
+| Dribbles per trip | 8.74 | 7.12 | 9.51 | same |
+| Passes / touches per trip | 2.58 / 3.80 | 2.40 / 3.61 | 2.96 / 4.26 | same |
+
+**G2, 2v2 half court**
+
+| | start | default | old weights | off |
+|---|---:|---:|---:|---:|
+| Points per possession | 1.28 | **1.96** | 1.08 | same as start |
+| FG% | 43% | 64% | 40% | same |
+| Threes: share of shots, made | 76%, 46% | 89%, 67% | 59%, 37% | same |
+| Shots within 1 s of the check ball | 244 (47%), 27% in | 412 (69%), 63% in | 180 (38%), 18% in | same |
+| Steals a team | 3.8 | 2.0 | 4.0 | same |
+| Passes per possession | 0.18 | 0.08 | 0.47 | same |
+
+### Counts that moved by more than a quarter, and why
+
+- **Points (5v5 +76%, 2v2 +53%), threes, makes on a green (69% to 89%).** The "old weights" column holds everything of this round except the two weights, and it lands where round 1 did (83.2). So the rise is the weight. Within it, most of the points come from open shots: 105 of 145 jumpers have nobody within 6 ft, and a green there goes in 89%. With a cheap contest, the bot's shot read (`contestHere`) prices every jumper high, so it shoots early and from three. The extra open shots follow from that, as the builder says.
+- **Steals (5v5 −53%, 2v2 −47%), turnovers, dribbles, passes.** The ball is shot before it is dribbled into the poke: dribbles a trip 8.7 to 7.1, and 69% of 2v2 shots within a second of the check. No new steal rule is involved.
+- **Check-ball threes in 2v2, 27% in to 63% in,** with the guard 0.6 to 1.2 m away. A hand in the face now costs a green about 7 points (95% to 88%), and a 75 shooter's green rate is high. This is the plainest sign, in play, that the contest is now too cheap at the tight end (point 3), on top of the high open green.
+
+## 2. `tools/contest-size.js`, line by line
+
+- The paper's ratio is used as it is: variance +56% deep and +38% across, so spreads ×1.25 and ×1.17. That is what CI7 fix 4 says.
+- `spreadForChance` finds the open spread that gives `greenOpen` (95%) at each map cell, and `chanceFromMap` reads the chance with the wider spread. The difference in log-odds is the cost. Rerun: threes −0.94 (−0.99 to −0.88); every cell from 4.5 m, −0.90. Nothing is fitted to a game count, and the report says plainly that the "about 9 points" match was not tuned for.
+- **The fault is where it is applied.** `makeChance` multiplies the weight by the shot's contest (0 to 1). The paper's two groups are defined by the nearest defender's distance, not by a hand on the ball. In the game the two groups sit at 0.56 and 0.11 (default, 5v5 jump shots; 2v2 is the same story). Charging −0.94 between contest 1 and 0 gives the measured groups 0.42 apart. Either size the weight so that the gap *between those two groups* is −0.94 (≈ −2.1 per unit of contest), or say plainly that a hand on the ball is a different thing from "under 4 ft".
+- The base of 95% is the game's `greenOpen`, not a real shooter's 39%. Widening a tight spread costs fewer points than widening a real one. That is consistent (the same widening on our own spread), but it means the contest cannot bring makes down to real numbers while the open green stays at 95%. The builder is right to hand that to P5 or the shot model.
+- `contestRatingGrow` (×1.1 at 75) still multiplies the new weight. That is not P4's, but it is a rating multiplier on the contest's cost.
+
+## 3. The read time and the bot's jump
+
+- `contestRead()` = `blockReadSlow` − (`blockReadSlow` − `blockReadFast`) × max(block, perimeter) / 99: 0.28 s at 0, 0.20 s at 50, 0.12 s at 99. These are existing sliders with notes ("a slow reaction", "an elite shot blocker reading the gather") but I found no measurement behind them. The report says "with their own notes", not "sourced". So it is a choice on a slider; it should say so in those words.
+- New this round: `contestJumpLag(lag, iq.defLag())` sets the bot defender's jump. In games it is `contestRead() + defLag` (`src/bot.js:1455`); for the 1v1 defender it is `contestRead()` (`src/defender.js:336`); and the bots' forecasts use the same (`blockHere`, `contestHere`, the block read). At IQ 100, `defLag` is 0 (`g = 1 − trait/100`), so a 99 jumps at 0.12 s, against 0.18 s before.
+- A person defending jumps when he presses Cross. Nothing here is unfair in the code, since both arms rise at the same read. But a 99 bot's jump now leaves sooner than the 0.2 to 0.25 s visual reaction the report itself gives. That is a bot doing what a person could not, unless the 0.12 s is sourced as anticipation. Few blocks hang on it (blocks 5.0 to 4.7 per 100 trips), so it is a warning, not a fault in the counts.
+
+## 4. Regression, checks, diff
+
+- Off: `node tools/regression.js --node --set contestHand=0` and `--set contestHand=0,shotHopBody=0`: "same as baseline: behaviour unchanged". Seeds 11 to 14 with `contestHand: 0`: every table equals `start`.
+- `tools/mocap/shot-live.js` with the defaults: passes. `gen-bugroots --check`: current.
+- Diff since round 1: `src/shotmodel.js` (one line, the two weights under the switch), `src/defender.js` (`contestJumpLag`; the 1v1 defender's jump), `src/bot.js` (three jump times), `src/tuning.js` / `src/panel.js` (two sliders; `shotHopBody` 0), `tools/contest-size.js` (new), `tools/contest-hand.js`, `src/bugroots.js` (regenerated). No `Math.random`, nothing outside the piece. `src/shotmodel.js` is the shot model P5 replaces; the report names it.
+- Still standing from round 1: on jump shots a defender who stays down gets nothing from his rating; a hand that is down still counts 0.55 (`defContestLowHand`); the hand ignores facing. The report now states the first one.
+
+## The checker's word
+
+Holds up with a warning. `contestHand` does what it says and breaks no rule. The jump on the read is the right idea, but its 0.12 s needs a source or a plainer "choice" label. Before CJ plays it on in `all`, the director should know three things:
+- the default game scores 165 points per 100 trips (5v5) and 1.96 a possession (2v2);
+- the contest's weight charges the measured tight-against-open gap at about half its size (about −2.1 per unit would match the paper's groups);
+- the open green at 95% carries most of the scoring and belongs to P5 or the shot model.
+
+Either merge it with `contestHand` on and P5's flown shot together, or keep the old weights (`contestHandGreen` −5, `contestHandOff` −2.46: not measured, but they score like round 1) until P5 lands, and say which in `reports/SWITCHES.md`.
+
+
+## Round 1 (65a6bc9), kept for the record
 
 1. **On seeds 11 to 14 the piece moves the game the same way as on the builder's seeds, but 5v5 scoring falls less.** 5v5 points per 100 trips go from 93.8 to 83.2 (builder, seeds 1 to 4: 105 to 75). Threes fall from 26.8% to 13.8% of shots, jump shots from 74 to 41, steals rise from 35.5 to 41.9 per 100 trips. In 2v2, shots in the first second after the check ball fall from 244 (47% of shots) to 16 (4%), points per possession from 1.28 to 1.05, and steals rise from 3.8 to 9.3 a team.
 2. **With both switches off, the game is `start` to the digit.** The regression check says "same as baseline" (with `--set` and with the defaults edited to 0), and seeds 11 to 14 give exactly the tables of `start`.
