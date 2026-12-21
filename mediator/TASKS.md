@@ -480,6 +480,7 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 - **Swarms are a one-off for now** (CJ, 15:48): "will see how we go on friday depending on how useful it ends up being". Costs: swarm 1 about 200 million tokens, swarm 2 about 160, swarm 3 about 299; every agent on Opus.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
+- M176 (22 Dec, 00:44): a quarter of a minute, 110,000 tokens. Caught: nothing checked that the bots' version itself goes high (CJ: "still doesnt work"); no count of how often a real approach falls back to skimming; the clearance had no number to read; his own body not among the builds. All in line 3. Not taken: the online friend's dunk (one rule for every person). Right or wrong: open.
 - M175 (22 Dec, 00:40): a quarter of a minute, 110,000 tokens. Caught: nothing said a far team-mate is reached (a pass flies `passRange` m); no line with the stick held for a move as Square is pressed. Both added. Not taken: the bounce and lob buttons and free play were not named (they are passes: a lob into space is the same complaint); the 1.5 m hand-off (a beside man is still "your ally"); a dead Square in 1v1 ("never ... into space"; told CJ). Right or wrong: open.
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: right on what it named (a brush is kept, pokes are counted apart), and it missed what sank the task: the wait inside `knockLoose` (it opens no code, so it could not see it).
 - M154 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: "swarmed" was not staged; the layup's own risk was not asked for; it could pass with nothing different on court; nothing in it learns. All four changed the task. Right or wrong: open.
@@ -552,7 +553,7 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M176: Your own dunk goes up as high as your player can, as bots' do
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: a person's dunk only; no check task (no person dunks in a headless game, so nothing a long run could count changes; its lines cover it)
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:44; a person's dunk only; no check task (no person dunks in a headless game, so nothing a long run could count changes; its lines cover it)
 Owner: agent
 Result: -
 Area: src/finishing.js, docs/dunk-design.md
@@ -570,7 +571,8 @@ Switch: `dunkJumpMaxYou`, 1 by default; with it off a person's dunk is as today.
 Pass lines, before the push (about 5 minutes of running in all):
 1. `dunkJumpMaxYou` 0 and 1: the regression equals the baseline both times. `npm run check` exit 0; `npm run check:dunk` exit 0.
 2. Staged, a person's dunk with two builds (a high flyer and a big man) from close and from the far edge of the window, switch off and on: the jump used as a share of his full jump, the hand's height over the rim at the top, made or not. On: the share is at least 0.9 where the dunk works, as M66's bots.
-3. A strip of one, off and on side by side, looked at: he goes up high and comes down through the rim.
+3. A sweep like `npm run check:dunk`'s, on: from every approach spot it tries, with a person's dunk and the builds of line 2 plus the body CJ plays (2.21 m in his log of 22 Dec): how often the full jump is taken and how often it falls back to the needed jump, and the hand's height over the rim at the top (median, 10th percentile). And the same three numbers for bots' dunks in one seeded 2v2 game, as they are today, so it is known whether the bots' own dunks go high (CJ: "still doesnt work").
+4. A strip of one, off and on side by side, looked at: he goes up high and comes down through the rim.
 Reading rule: lines 1 and 2 exact. Stop condition: if the full jump makes a person's dunk fail where it worked before (more than one staged dunk of the eight), stop and say where the ball meets the rim.
 Expected in CJ's game: your dunks go up high and come down through the rim, as the bots' do.
 Results (Agent): -
