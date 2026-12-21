@@ -119,4 +119,10 @@ Moved by more than a quarter: the crash count (the piece itself). 2v2 offensive 
 ## The checker's word
 
 - First check (9324784): **does not hold up**: a footrace with the opponent starting early and an unsourced 0.45 s margin (checks/CP6-crash-read.md on main).
-- Recheck (375feb6): **holds up with a warning**: "it is now a read, not a threshold: both sides start by their own reaction, decision and flight read, no margin, and the answer follows where the men stand; but on threes the shooter loses the race by only 0.24 s (median), the size of things the race leaves out, such as the defender turning to face the rim." The turn is now counted (above); this last change is not checked.
+- Recheck (375feb6): **holds up with a warning**: "it is now a read, not a threshold: both sides start by their own reaction, decision and flight read, no margin, and the answer follows where the men stand; but on threes the shooter loses the race by only 0.24 s (median), the size of things the race leaves out, such as the defender turning to face the rim." The turn is now counted (above).
+- Third check (48a66ae): **holds up with a warning**: "still a read, and offensive rebounds are back near start's (2v2 27% against 26%, 5v5 30.5% against 31.8%), but the race is now even closer: on threes the shooter loses by 0.14 s (median), and moving the opponent's time by 0.1 s either way gives 8 or 170 crashes of 475."
+
+## Open points (P6 is finished; no more code changes)
+
+- **The race is close on threes.** The shooter loses by about 0.12 to 0.14 s (median), so a tenth of a second on either side, or the 10° facing slider (`crashFaceTol`), swings crashes from 8 to 170 of about 475 shots. Every number in the race is sourced or the game's own, but the answer sits right at their edge: what is still left out (landing after a jump, the shooter's follow-through) decides it. Worth watching before trusting the counts.
+- Landing is left out for both sides (above).
