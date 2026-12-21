@@ -104,10 +104,10 @@ function sum(file) {
     say(`| hand changed twice within 1 s, a game | ${ms(P0.map(g => g.A.swap))} | ${ms(P1.map(g => g.A.swap))} |`);
     say(`| way and back within 1 s, a game | ${ms(P0.map(g => g.A.turn))} | ${ms(P1.map(g => g.A.turn))} |`);
     // line 3 and 4: per game, off / on, pair by pair
-    const pk = g => { const c = { forced: 0, gather: 0, choice: 0, other: 0 }; for (const k in g.X.pick) c[/forced/.test(k) ? 'forced' : /gather|jumped/.test(k) ? 'gather' : /loose ball|caught|kept/.test(k) ? 'other' : 'choice'] += g.X.pick[k]; return c; };
+    const pk = g => { const c = { forced: 0, gather: 0, pass: 0, choice: 0 }; for (const k in g.X.pick) c[/forced|loose ball/.test(k) ? 'forced' : /for a |jumped/.test(k) ? 'gather' : /pass/.test(k) ? 'pass' : 'choice'] += g.X.pick[k]; return c; };
     const M = {
       'touches (ball met a man)': g => g.A.touches, 'lost off a body (the other team or dead next)': g => g.who.other + g.who.dead, 'off a body, his own again': g => g.who.self + g.who.mate, 'lost poked (the other team or dead next)': g => g.pokeWho.other + g.pokeWho.dead,
-      'poked, his own again': g => g.pokeWho.self + g.pokeWho.mate, 'picked up, forced (bounce on a man)': g => pk(g).forced, 'picked up, to finish or shoot': g => pk(g).gather, 'picked up, by choice (else)': g => pk(g).choice,
+      'poked, his own again': g => g.pokeWho.self + g.pokeWho.mate, 'picked up, not by choice (forced, or a loose dribble taken back)': g => pk(g).forced, 'picked up by choice, to finish (dunk, layup)': g => pk(g).gather, 'picked up by choice, round a pass (kept the pass: a dead ball; gathered, then a pass)': g => pk(g).pass, 'picked up by choice, else': g => pk(g).choice, 'dead dribbles beyond 12 m (deadFar)': g => g.deadFar,
       turnovers: g => g.tov, steals: g => g.stl, possessions: g => g.poss, 'points a possession': g => g.pts / g.poss, 'time to bring it over half way (s, mean)': g => mean(g.X.half), 'brought over / not (ball lost first)': g => g.X.half.length,
       'protecting: s of it': g => g.X.protT / 120, 'protecting: m up the floor a stretch (mean)': g => mean(g.X.prot.map(p => p[0])), 'protecting: m up the floor a second': g => g.X.prot.reduce((a, p) => a + p[0], 0) / Math.max(1e-9, g.X.protT / 120),
       'dribbling with a man within 1.5 m (s)': g => g.X.nearDrib / 120, 'passes out of a dribble, a man within 1.5 m': g => g.X.passNear, 'backs off (away from the rim >1 m/s), a man within 1.5 m': g => g.A && g.X.backoff, 'passes out of a dribble, all': g => g.X.pass,
