@@ -1,0 +1,22 @@
+{"name":"default","ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":7,"kitAccel":38}
+{"name":"default","ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":7,"kitAccel":38}
+{"name":"def kit sprint 6.0","kit":{"sprintSpeed":6},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":6,"kitAccel":38}
+{"name":"def kit sprint 6.0","kit":{"sprintSpeed":6},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":6,"kitAccel":38}
+{"name":"def kit sprint 8.0","kit":{"sprintSpeed":8},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":8,"kitAccel":38}
+{"name":"def kit sprint 8.0","kit":{"sprintSpeed":8},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":8,"kitAccel":38}
+{"name":"def kit quickness low (accel 28)","kit":{"accel":28,"decel":37},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":7,"kitAccel":28}
+{"name":"def kit quickness low (accel 28)","kit":{"accel":28,"decel":37},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":7,"kitAccel":28}
+{"name":"def kit quickness high (accel 48)","kit":{"accel":48,"decel":63},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":7,"kitAccel":48}
+{"name":"def kit quickness high (accel 48)","kit":{"accel":48,"decel":63},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":7,"kitAccel":48}
+{"name":"defPerim 0","set":{"defPerim":0},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":7,"kitAccel":38}
+{"name":"defPerim 0","set":{"defPerim":0},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":7,"kitAccel":38}
+{"name":"defPerim 99","set":{"defPerim":99},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.25,"ahead":-1,"gap":1.49,"defTop":7,"kitAccel":38}
+{"name":"defPerim 99","set":{"defPerim":99},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.64,"ahead":2.96,"gap":3.25,"defTop":7,"kitAccel":38}
+{"name":"slider defAccel 20","set":{"defAccel":20},"ang":35,"guard":1.3,"ran":2.25,"defAlong":2.98,"ahead":-0.73,"gap":1.31,"defTop":7,"kitAccel":38}
+{"name":"slider defAccel 20","set":{"defAccel":20},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.33,"ahead":3.27,"gap":3.54,"defTop":7,"kitAccel":38}
+{"name":"slider defAccel 45","set":{"defAccel":45},"ang":35,"guard":1.3,"ran":2.25,"defAlong":3.46,"ahead":-1.2,"gap":1.64,"defTop":7,"kitAccel":38}
+{"name":"slider defAccel 45","set":{"defAccel":45},"ang":70,"guard":1.3,"ran":5.6,"defAlong":2.87,"ahead":2.73,"gap":3.03,"defTop":7,"kitAccel":38}
+{"name":"attacker quickness 99 (accel 48)","set":{"accel":48,"decel":63},"ang":35,"guard":1.3,"ran":2.26,"defAlong":3.23,"ahead":-0.98,"gap":1.43,"defTop":7,"kitAccel":38}
+{"name":"attacker quickness 99 (accel 48)","set":{"accel":48,"decel":63},"ang":70,"guard":1.3,"ran":5.71,"defAlong":2.71,"ahead":3,"gap":3.28,"defTop":7,"kitAccel":38}
+{"name":"attacker speed 8.0","set":{"sprintSpeed":8},"ang":35,"guard":1.3,"ran":2.27,"defAlong":3.27,"ahead":-1,"gap":1.5,"defTop":7,"kitAccel":38}
+{"name":"attacker speed 8.0","set":{"sprintSpeed":8},"ang":70,"guard":1.3,"ran":6.19,"defAlong":2.74,"ahead":3.46,"gap":3.7,"defTop":7,"kitAccel":38}

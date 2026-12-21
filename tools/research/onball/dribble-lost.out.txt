@@ -1,0 +1,4 @@
+{"size":5,"seed":21,"set":{},"body":24,"poke":24,"who":{"self":5,"mate":3,"other":14,"dead":2},"pokeWho":{"self":8,"mate":4,"other":11,"dead":1},"lostFar":8,"deadFar":0,"quick":2,"poss":74,"pts":68,"tov":33,"stl":29,"end":"over"}
+{"size":5,"seed":22,"set":{},"body":23,"poke":22,"who":{"self":5,"mate":3,"other":12,"dead":3},"pokeWho":{"self":5,"mate":5,"other":9,"dead":3},"lostFar":13,"deadFar":1,"quick":5,"poss":75,"pts":74,"tov":28,"stl":25,"end":"over"}
+{"size":2,"seed":21,"set":{},"body":18,"poke":18,"who":{"self":4,"mate":0,"other":11,"dead":3},"pokeWho":{"self":7,"mate":0,"other":8,"dead":3},"lostFar":17,"deadFar":2,"quick":1,"poss":88,"pts":100,"tov":26,"stl":22,"end":"over"}
+{"size":2,"seed":22,"set":{},"body":15,"poke":21,"who":{"self":6,"mate":1,"other":4,"dead":4},"pokeWho":{"self":8,"mate":0,"other":9,"dead":4},"lostFar":16,"deadFar":3,"quick":0,"poss":82,"pts":86,"tov":24,"stl":15,"end":"over"}

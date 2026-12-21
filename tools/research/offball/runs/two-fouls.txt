@@ -1,0 +1,140 @@
+{
+ "games": 2,
+ "teamSize": 2,
+ "minutes": 6,
+ "fouls": 1,
+ "seeds": [
+  5,
+  6
+ ],
+ "choicesOff": {},
+ "choicesDef": {},
+ "calls": 11,
+ "switchesMade": [
+  0,
+  0
+ ],
+ "boxouts": 7,
+ "foulCalls": {
+  "LOOSE BALL FOUL": 6,
+  "SHOOTING FOUL": 9,
+  "OFFENSIVE FOUL": 3,
+  "BLOCKING FOUL": 9
+ },
+ "foulNoCall": {
+  "a legal bump, no call": 47,
+  "verticality": 4,
+  "incidental, no call": 20
+ },
+ "ftLines": 105,
+ "fatigueStacked": 8,
+ "box": [
+  {
+   "seed": 5,
+   "pts": [
+    33,
+    36
+   ],
+   "poss": [
+    26,
+    26
+   ],
+   "fta": [
+    8,
+    13
+   ],
+   "ftm": [
+    8,
+    13
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  },
+  {
+   "seed": 6,
+   "pts": [
+    22,
+    13
+   ],
+   "poss": [
+    12,
+    12
+   ],
+   "fta": [
+    4,
+    0
+   ],
+   "ftm": [
+    3,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  }
+ ],
+ "spacing": {
+  "samples": 1412,
+  "meanPairDist_m": 4,
+  "meanNearestMate_m": 4,
+  "meanNearestDefToOffBall_m": 2.76,
+  "shareOffBallOver2mOpen": 0.567,
+  "meanAttackersInPaint": 0.39
+ },
+ "fatigue": {
+  "players": 8,
+  "meanBar": 0.858,
+  "meanLowest": 0.292,
+  "lowest": 0.104,
+  "meanSecondsUnderHalf": 16.4,
+  "stackedTotal": 8,
+  "meanMaxAtEnd": 0.914,
+  "meanSprintSeconds": 75.9
+ },
+ "shots": {
+  "all": {
+   "n": 53,
+   "made": 34,
+   "pct": 0.642,
+   "meanBar": 0.659
+  },
+  "barUnderHalf": {
+   "n": 3,
+   "made": 1,
+   "pct": 0.333,
+   "meanBar": 0.384
+  },
+  "barOverHalf": {
+   "n": 50,
+   "made": 33,
+   "pct": 0.66,
+   "meanBar": 0.675
+  },
+  "firstHalfOfGame": {
+   "n": 36,
+   "made": 25,
+   "pct": 0.694,
+   "meanBar": 0.657
+  },
+  "secondHalfOfGame": {
+   "n": 17,
+   "made": 9,
+   "pct": 0.529,
+   "meanBar": 0.663
+  },
+  "lastQuarterOfGame": {
+   "n": 8,
+   "made": 4,
+   "pct": 0.5,
+   "meanBar": 0.637
+  }
+ },
+ "freeThrows": {
+  "n": 26,
+  "made": 24
+ },
+ "wallSecondsPerGame": 23
+}

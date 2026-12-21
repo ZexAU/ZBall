@@ -1,0 +1,40 @@
+
+## 5v5: 8 games (seeds 1,2,3,4,5,6,7,8), 10 game minutes each; wall 117 s a game
+box: poss 610, pts 591 (0.97 a possession), FGA 418 FGM 263 (63%), 3PA 103 3PM 57 (55%), OREB 45 DREB 90 (OREB% 33%), FTA 0, PF 0
+shots a game by kind (made %): dunk 22.6 (76%), jumper three 12.9 (55%), layup 9.5 (43%), jumper 7.0 (62%), set 0.2 (0%)
+blocked: 46 of 418 shots (11.0%), 5.8 a game; by kind: {'dunk': 33, 'jumper': 2, 'layup': 9, 'set': 2}
+fouled shots: 0
+threes by the guard's distance at the shot: 0-2 ft: 3 shots 67% (contest 0.02, model 91%); 2-4 ft: 27 shots 41% (contest 0.44, model 47%); 4-6 ft: 26 shots 50% (contest 0.45, model 46%); 6+ ft: 47 shots 66% (contest 0.16, model 67%)
+jump twos by the guard's distance at the shot: 0-2 ft: 8 shots 50% (contest 0.57, model 84%); 2-4 ft: 23 shots 52% (contest 0.53, model 76%); 4-6 ft: 11 shots 82% (contest 0.47, model 63%); 6+ ft: 16 shots 62% (contest 0.14, model 74%)
+jump shots by meter grade: green 109 (63%), late 35 (49%), early 17 (35%)
+rolled shots: 234, mean chance 60.7%, made 53.4%
+dunks (no roll, physics): 181, made 76%, mean contest 0.32, contest>=0.45 made 41/61
+jump-shot contest spread (tenths): {0: 38, 1: 23, 2: 15, 3: 16, 4: 16, 5: 8, 6: 35, 7: 10}
+rebounds recorded: 135 (16.9 a game), offensive 45 (33%)
+  where taken: median 1.07 m from the rim, within 2.44 m (8 ft) 90%, height median 2.72 m, above 2.44 m 64%
+  time from the shot ending (miss) to the rebound: median 0.00 s
+  shot < 3 m: 78 rebounds, median 0.73 m out, mean 0.96 m, OREB 38%
+  shot 3 m to the arc: 9 rebounds, median 1.07 m out, mean 1.33 m, OREB 33%
+  three: 48 rebounds, median 1.85 m out, mean 1.98 m, OREB 25%
+  shots from a side (|x|>2 m): rebound on the far side 48% of 40
+  rebounder height: mean 1.97 m
+
+## 2v2: 8 games (seeds 1,2,3,4,5,6,7,8), 10 game minutes each; wall 44 s a game
+box: poss 655, pts 739 (1.13 a possession), FGA 507 FGM 304 (60%), 3PA 170 3PM 127 (75%), OREB 33 DREB 150 (OREB% 18%), FTA 0, PF 0
+shots a game by kind (made %): dunk 24.0 (54%), jumper three 20.8 (75%), jumper 10.9 (62%), layup 6.8 (35%), set 0.5 (25%), set three 0.5 (50%)
+blocked: 79 of 507 shots (15.6%), 9.9 a game; by kind: {'dunk': 68, 'jumper': 4, 'layup': 6, 'set': 1}
+fouled shots: 0
+threes by the guard's distance at the shot: 0-2 ft: 2 shots 100% (contest 0.06, model 79%); 2-4 ft: 12 shots 67% (contest 0.44, model 49%); 4-6 ft: 25 shots 52% (contest 0.28, model 53%); 6+ ft: 131 shots 79% (contest 0.08, model 74%)
+jump twos by the guard's distance at the shot: 0-2 ft: 18 shots 39% (contest 0.44, model 56%); 2-4 ft: 24 shots 50% (contest 0.43, model 60%); 4-6 ft: 18 shots 61% (contest 0.40, model 64%); 6+ ft: 31 shots 81% (contest 0.13, model 84%)
+jump shots by meter grade: late 74 (53%), green 151 (85%), early 36 (42%)
+rolled shots: 311, mean chance 63.7%, made 64.6%
+dunks (no roll, physics): 192, made 54%, mean contest 0.41, contest>=0.45 made 31/87
+jump-shot contest spread (tenths): {0: 117, 1: 45, 2: 28, 3: 20, 4: 11, 5: 12, 6: 20, 7: 8}
+rebounds recorded: 183 (22.9 a game), offensive 33 (18%)
+  where taken: median 1.30 m from the rim, within 2.44 m (8 ft) 80%, height median 2.26 m, above 2.44 m 40%
+  time from the shot ending (miss) to the rebound: median 0.00 s
+  shot < 3 m: 120 rebounds, median 0.99 m out, mean 1.40 m, OREB 23%
+  shot 3 m to the arc: 19 rebounds, median 1.94 m out, mean 2.11 m, OREB 21%
+  three: 44 rebounds, median 2.13 m out, mean 2.47 m, OREB 2%
+  shots from a side (|x|>2 m): rebound on the far side 46% of 39
+  rebounder height: mean 1.96 m

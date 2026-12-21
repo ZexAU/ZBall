@@ -1,0 +1,15 @@
+{"name":"distance","d":0.3,"secs":4,"first":null,"why":"","state":"dribble","closest":0.42,"moves":0}
+{"name":"distance","d":0.45,"secs":4,"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"distance","d":0.6,"secs":4,"first":0.258,"why":"defender poke","state":"free","closest":0.55,"moves":0}
+{"name":"distance","d":0.75,"secs":4,"first":0.258,"why":"defender poke","state":"free","closest":0.66,"moves":0}
+{"name":"distance","d":0.9,"secs":4,"first":null,"why":"","state":"dribble","closest":0.74,"moves":0}
+{"name":"build small","d":0.45,"secs":4,"set":{"defHeight":1.85,"defWingspan":1.93,"defPerim":65},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"build big","d":0.45,"secs":4,"set":{"defHeight":2.11,"defWingspan":2.24,"defPerim":40},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"build perim0","d":0.45,"secs":4,"set":{"defPerim":0},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"build perim99","d":0.45,"secs":4,"set":{"defPerim":99},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"build longArms","d":0.45,"secs":4,"set":{"defWingspan":2.4},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"handling 40, crossovers","d":0.45,"secs":4,"cross":true,"set":{"rateHandle":40},"first":0.167,"why":"defender poke","state":"free","closest":0.46,"moves":1}
+{"name":"handling 75, crossovers","d":0.45,"secs":4,"cross":true,"set":{"rateHandle":75},"first":null,"why":"","state":"dribble","closest":0.46,"moves":4}
+{"name":"handling 99, crossovers","d":0.45,"secs":4,"cross":true,"set":{"rateHandle":99},"first":null,"why":"","state":"dribble","closest":0.46,"moves":4}
+{"name":"handling 40, no move","d":0.45,"secs":4,"set":{"rateHandle":40},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}
+{"name":"handling 99, no move","d":0.45,"secs":4,"set":{"rateHandle":99},"first":0.258,"why":"defender poke","state":"free","closest":0.43,"moves":0}

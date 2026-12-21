@@ -1,0 +1,181 @@
+{
+ "games": 4,
+ "teamSize": 2,
+ "minutes": 6,
+ "fouls": 0,
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "choicesOff": {},
+ "choicesDef": {},
+ "calls": 0,
+ "switchesMade": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "boxouts": 18,
+ "foulCalls": {},
+ "foulNoCall": {},
+ "ftLines": 4,
+ "fatigueStacked": 40,
+ "box": [
+  {
+   "seed": 1,
+   "pts": [
+    33,
+    26
+   ],
+   "poss": [
+    29,
+    29
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  },
+  {
+   "seed": 2,
+   "pts": [
+    39,
+    36
+   ],
+   "poss": [
+    26,
+    26
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  },
+  {
+   "seed": 3,
+   "pts": [
+    39,
+    31
+   ],
+   "poss": [
+    29,
+    28
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  },
+  {
+   "seed": 4,
+   "pts": [
+    34,
+    14
+   ],
+   "poss": [
+    23,
+    23
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  }
+ ],
+ "spacing": {
+  "samples": 4308,
+  "meanPairDist_m": 4.42,
+  "meanNearestMate_m": 4.42,
+  "meanNearestDefToOffBall_m": 3.18,
+  "shareOffBallOver2mOpen": 0.593,
+  "meanAttackersInPaint": 0.39
+ },
+ "fatigue": {
+  "players": 16,
+  "meanBar": 0.743,
+  "meanLowest": 0.334,
+  "lowest": 0,
+  "meanSecondsUnderHalf": 21.4,
+  "stackedTotal": 40,
+  "meanMaxAtEnd": 0.956,
+  "meanSprintSeconds": 95.7
+ },
+ "shots": {
+  "all": {
+   "n": 151,
+   "made": 103,
+   "pct": 0.682,
+   "meanBar": 0.639
+  },
+  "barUnderHalf": {
+   "n": 17,
+   "made": 14,
+   "pct": 0.824,
+   "meanBar": 0.336
+  },
+  "barOverHalf": {
+   "n": 134,
+   "made": 89,
+   "pct": 0.664,
+   "meanBar": 0.677
+  },
+  "firstHalfOfGame": {
+   "n": 69,
+   "made": 48,
+   "pct": 0.696,
+   "meanBar": 0.685
+  },
+  "secondHalfOfGame": {
+   "n": 82,
+   "made": 55,
+   "pct": 0.671,
+   "meanBar": 0.6
+  },
+  "lastQuarterOfGame": {
+   "n": 43,
+   "made": 30,
+   "pct": 0.698,
+   "meanBar": 0.581
+  }
+ },
+ "freeThrows": {
+  "n": 0,
+  "made": 0
+ },
+ "wallSecondsPerGame": 24
+}

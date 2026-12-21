@@ -47,47 +47,6 @@ CJ runs the I briefs in a project of their own that can start subagents, not in 
 - What annoys him: tuning until a number comes out; hidden dice or scripted outcomes ("scripted steals"); anything that is faster, higher or luckier than a body could be; a stat that does nothing; long answers in technical words; claims without a source; being asked technical questions (ask what he wants and sees, in plain words, with a recommendation).
 - The standing rules are in "The I briefs, together" above; the full text is `docs/design-principles.md` and `docs/DECISIONS.md` on `main`. When a finding pulls against them, say so plainly and leave the choice to CJ.
 
-### I1: What decides every interaction in the game today?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I1-today.md`, scripts in `tools/research/interact-today/`
-Read `src/` on main, not the docs alone. For every interaction (the list in "The I briefs, together", and any other you find): where it is decided (file, function, line), what goes in (ratings, body: height, wingspan, weight; speed, place, timing, IQ), what comes out, and how: physics (bodies, hands, ball), a formula, a clock, or a dice roll (`Math.random`, a chance). Which switch it sits behind. Which ratings exist (`src/ratings.js`) and, for each, every place it is read: a rating read nowhere, or only by bots, is a finding.
-**Tell:** a table, one row an interaction: where, inputs, how decided, dice yes or no, the ratings that touch it. Then: the dice that are left; interactions with no rating at all; ratings that do nothing; two numbers from a short game each (5v5 and 2v2, `tools/` or `mediator/checks/` have examples): how often each interaction happens a game. The five lines for CJ first.
-
-### I2: Passing and catching: what decides it in the world?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I2-passing.md`, scripts in `tools/research/passing/`
-CJ's list is the start: the passer's rating, the distance, the traffic near him, the defenders' hands and steal rating, the receiver's place, speed and hands. Find more. CJ, 21 Dec 11:15, the case to answer in full: "a long pass has worse odds than a short pass, do we just trust our physics to do the job? how do you add in an opponent that is moving fast towards the passing lane with high ball handling vs low ball handlings, or even badges that intercept". So for a defender going for a lane: when he starts (does he read the passer's eyes and shoulders, and how early), how fast he gets there, how far and how fast his hand reaches, how well he gets a hand on it rather than a deflection; and for the passer what makes his ball harder to reach (speed, release time, disguise, aim).
-(1) **The world, sourced:** pass speeds by kind (chest, bounce, overhead, one hand, lob, skip), release times and wind-ups, how accuracy falls with distance, speed and pressure; how long a catcher needs (reaction, hands up; M169 and M170 use 0.2 s from the passer's start), what makes a ball fumbled; how far and how fast a defender's hand reaches into a lane; deflection and interception rates by pass length and kind (tracking data: deflections, passes, potential assists); what separates good passers (vision, timing, the pass that leads a man); passes thrown under contest and off the dribble.
-(2) **Ours, as it is:** every pass flies at one speed (`passSpeed`) and goes where it is aimed; read `passTo`, `meetPlan` (`src/teammate.js`), `passClear` (`src/bot.js`).
-**End with:** each variable, what in a body or a rating it would be, how big its effect is in the world, and what it could change in our game without dice (the ball's speed, its aim error, how early it must go, how near a hand gets). Which are worth most. No design of ratings: that is I6 and I7.
-
-### I3: The ball in a man's hands against a defender: what decides it?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I3-onball.md`, scripts in `tools/research/onball/`
-The dribble and the man guarding it: steals and pokes, reach-ins, the ball off a body (M153), shielding, crossovers and changes of hand, the first step and the blow-by, the drive and the help, picking up the dribble, the post-up and the push, a screen and how it is fought over.
-**The world, sourced:** reaction times on defence, hand speeds, first-step times and distances by athlete, how close a defender stands and why, steal and turnover rates by kind and by player type (tracking and play-by-play data), what ball-handling skill is made of (how low, how far from the body, how quickly the hand changes, how often the eyes leave the ball), strength and weight in contact.
-**Ours, as it is:** `src/dribble.js`, `handling.js`, `defender.js`, `reach.js`, `contact.js`, and M153, M155, M158, M159 in `mediator/TASKS.md` and its archive.
-**End with:** as I2: variables, what body or rating each is, its effect in the world, what it could change in ours without dice, which are worth most.
-
-### I4: Shots, contests, blocks, the rim and the rebound: what decides it?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I4-shots.md`, scripts in `tools/research/shots/`
-Jump shots against a closeout (distance of the nearest man, his height, his hand up, his speed at the release), shots off the catch and off the dribble, the shot clock; blocks (vertical, reach, timing, the angle); layups and dunks against help; the rebound: where misses go, box-outs, who gets there, height against position and timing; fouls on a shot.
-**The world, sourced:** make rates by defender distance and shot kind (tracking data: open and contested shots), release times by player, block rates by height and reach, where rebounds land by shot length and angle, offensive rebound rates and what drives them.
-**Ours, as it is:** `src/shotmodel.js`, `shooting.js`, `finishing.js`, `defender.js`, `help.js`, `docs/shooting-stats.md`, `docs/dunk-design.md`. What in ours is a chance and what a body.
-**End with:** as I2.
-
-### I5: How do other games turn ratings into interactions?
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I5-games.md`
-Basketball games (NBA 2K, NBA Live, Basketball GM, Hoop Land, older sims and arcades) and others that settle contested actions from ratings (football and soccer match engines, Football Manager, Madden, FIFA/FC, Blood Bowl, sports management games). For each: which ratings feed which interaction, where it is a dice roll and where animation or physics, what is shown to the player before he acts (a pass lane, a shot meter, a percentage), what players praised and hated (badges, "green lights", scripted steals, rubber-banding, ratings that do nothing). Sources: makers' talks and blogs, patch notes, data-mined values, reviews; say which is which, and where a claim is a community guess.
-**End with:** what each did that fits our rules (no dice where a body can decide, predictable, the same for people and bots), what does not and why, and the mistakes worth not making.
-
 ### I6: What ratings does a player need, and what is each in a body?
 Status: Open
 Needs: nothing
@@ -98,23 +57,11 @@ Today's ratings are in `src/ratings.js` (shooting by range, finishing, handling,
 (3) How a new rating could be priced against the others (the method of `docs/rating-budget.md`, `tools/rating-value.js`).
 **End with:** the set, a table; what is new against today's; what is left without a source.
 
-### I8: Every stat and badge there is, compared
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I8-catalogue.md`
-CJ, 21 Dec 11:15: "did you make it thorough enough to discuss and compare every potential stat we could have?" A catalogue of every player rating, attribute, badge, trait and tendency in the games of I5 (NBA 2K's ratings and badges by edition, NBA Live, Basketball GM, Hoop Land, Football Manager, Madden, FIFA/FC, others you find), and the stats real scouting and tracking keep. One row each: what it claims to do, how that game uses it (if known: the source), what it is in a body or a head (a time, a speed, a distance, an error, a choice), and for us: keep, merge with another (which), or drop, and why. **Badges get a section of their own:** how each game makes them work, and how a badge would work here without dice: a named, earned change to one ability in one situation (an "interceptor" who starts for a lane sooner, or whose hand gets further), never a percentage. Say where a stat or badge cannot be made physical. End with the short list, grouped as I6 would group it, and what it costs to have many against few (what CJ must balance, what a player can understand).
-
 ### I9: How the odds are worked out before the play happens
 Status: Open
 Needs: nothing
 Write: `docs/research/overnight/I9-odds.md`, scripts in `tools/research/odds/`
 CJ, 21 Dec 11:15: "so how do you calculate the scenario from that ... do we just trust our physics to do the job?" The physics settles what happens; but a bot must know beforehand what a pass, a drive or a shot is likely to give, and so may a person (a pass lane shown, as other games do). Find out how to get that number from our own physics: (1) worked out in closed form from bodies and times (the time the ball needs against the time a hand needs to get there, as `passClear`, `bounceDies` and `meetPlan` do now: read them); (2) tables made beforehand by running the game's own physics over many staged cases; (3) short runs of the real physics at the moment of choice. For each, on three cases (a pass past a man running at the lane, a dribble beside a defender, a shot against a closeout): how near it comes to what then happens in the game (stage a few hundred of each in a fresh copy of main), how long it takes, how it keeps the same game for people and bots, and where basketball IQ blurs what a bot sees. And how robotics and sports science forecast reach and interception (time-to-contact). End with which fits which interaction.
-
-### I10: Off the ball and in the head
-Status: Open
-Needs: nothing
-Write: `docs/research/overnight/I10-offball.md`, scripts in `tools/research/offball/`
-What I2 to I4 leave out. (1) **Off the ball,** sourced as in I2: screens (setting, fighting through, switching), cuts and getting open, spacing, help defence and rotations, closeouts, charges taken, fouls drawn and given, free throws. (2) **The head:** reading the play (anticipation, how early a defender knows), vision (what a passer sees and how soon), decisions under pressure, consistency and nerve, stamina and its effect late in a game. What in each is a body, what a choice (a bot's IQ, `docs/iq-spec.md` on main, already has 22 parts: read it), and what can be measured in people. (3) **Ability or tendency:** what a man can do against what he chooses to do; how other games keep the two apart. End as I2 does: each variable, what owns it, its size in the world, what it could change in ours without dice.
 
 ### I7: The design brief: a model of every interaction, for a swarm to build
 Status: Open

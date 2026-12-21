@@ -1,0 +1,158 @@
+{
+ "games": 2,
+ "teamSize": 5,
+ "minutes": 6,
+ "fouls": 0,
+ "seeds": [
+  7,
+  8
+ ],
+ "choicesOff": {
+  "stay": 590,
+  "move": 1436,
+  "call": 153,
+  "cut": 105,
+  "rest": 351,
+  "come": 208,
+  "back": 140,
+  "crash": 20
+ },
+ "choicesDef": {
+  "sag": 769,
+  "back": 559,
+  "rim": 125,
+  "switch": 171,
+  "lane": 768,
+  "leak": 96,
+  "move": 736,
+  "guard": 448,
+  "help": 158,
+  "glass": 29,
+  "box": 7
+ },
+ "calls": 155,
+ "switchesMade": [
+  84,
+  87
+ ],
+ "boxouts": 8,
+ "foulCalls": {},
+ "foulNoCall": {},
+ "ftLines": 2,
+ "fatigueStacked": 0,
+ "box": [
+  {
+   "seed": 7,
+   "pts": [
+    15,
+    20
+   ],
+   "poss": [
+    25,
+    24
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  },
+  {
+   "seed": 8,
+   "pts": [
+    24,
+    22
+   ],
+   "poss": [
+    23,
+    22
+   ],
+   "fta": [
+    0,
+    0
+   ],
+   "ftm": [
+    0,
+    0
+   ],
+   "fouls": [
+    null,
+    null
+   ]
+  }
+ ],
+ "spacing": {
+  "samples": 2489,
+  "meanPairDist_m": 8.67,
+  "meanNearestMate_m": 4.98,
+  "meanNearestDefToOffBall_m": 4.02,
+  "shareOffBallOver2mOpen": 0.583,
+  "meanAttackersInPaint": 0.53
+ },
+ "fatigue": {
+  "players": 20,
+  "meanBar": 0.735,
+  "meanLowest": 0.367,
+  "lowest": 0.221,
+  "meanSecondsUnderHalf": 10.8,
+  "stackedTotal": 0,
+  "meanMaxAtEnd": 1,
+  "meanSprintSeconds": 91.3
+ },
+ "shots": {
+  "all": {
+   "n": 62,
+   "made": 34,
+   "pct": 0.548,
+   "meanBar": 0.703
+  },
+  "barUnderHalf": {
+   "n": 2,
+   "made": 0,
+   "pct": 0,
+   "meanBar": 0.397
+  },
+  "barOverHalf": {
+   "n": 60,
+   "made": 34,
+   "pct": 0.567,
+   "meanBar": 0.713
+  },
+  "firstHalfOfGame": {
+   "n": 28,
+   "made": 17,
+   "pct": 0.607,
+   "meanBar": 0.686
+  },
+  "secondHalfOfGame": {
+   "n": 34,
+   "made": 17,
+   "pct": 0.5,
+   "meanBar": 0.717
+  },
+  "lastQuarterOfGame": {
+   "n": 19,
+   "made": 9,
+   "pct": 0.474,
+   "meanBar": 0.73
+  }
+ },
+ "freeThrows": {
+  "n": 0,
+  "made": 0
+ },
+ "meanSpeed_mps": {
+  "ballHandler": 3.6,
+  "attackersOffBall": 2.37,
+  "onBallDefender": 4.09,
+  "defendersOffBall": 2.83
+ },
+ "wallSecondsPerGame": 57
+}
