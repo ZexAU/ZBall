@@ -13,7 +13,6 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 - **M163** (check of M161, ten games each of 5v5 and 2v2 off and on, seeds 51 to 60): done; Results in `mediator/TASKS.md`, strips in `mediator/checks/m163/`. Ready for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
-- **M169** (`catchHandsOut`, on; drawn only): the man a pass is for puts both hands out toward the ball 0.2 s after the passer begins, at a hand's speed; ready for the Mediator's review.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
