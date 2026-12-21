@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **M168** (inside `catchArms`, drawn only): the last stiff arm at a catch came from a crossover cut short, whose waiting hand was never forgotten; it also stuck out through holds, layups and dunks. Trust: counted over 12 games, strips looked at, not watched moving.
 - M159 (`dribbleAway`, on; bots, every mode): a bot who dribbles sees whether his next bounce would meet a man and turns his body in, changes hand, goes round or passes. Of the bounces he saw would meet a man, 10 to 13% still did (36% before). Trust: two games a size, staged cases, six strips looked at; he also turns off a man 2 m away when he walks at him. Long tests: M162.
+- M162 (check of M159, Ready for review): 10 games a size off and on, seeds 11 to 20. Touches fall 37%, balls lost off a body 36 to 40%, turnovers 24 to 30%; lost dribbles beyond 12 m in 5v5 26.6 to 15.8 per 100 possessions, dead ones stay about 2. Square on and facing, a bounce he sees would meet still meets about 30%; "another way" meets 14 to 18%. Tables: mediator/TASKS.md M162; `tools/check-m159.js`.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 **Proposals for the Mediator** (not tasks):
