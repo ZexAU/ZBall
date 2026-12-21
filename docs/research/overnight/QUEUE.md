@@ -118,7 +118,7 @@ What I2 to I4 leave out. (1) **Off the ball,** sourced as in I2: screens (settin
 
 ### I7: The design brief: a model of every interaction, for a swarm to build
 Status: Open
-Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10
+Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10, I11, I12
 Write: `docs/research/overnight/I7-brief.md`
 Read the nine reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
 It holds, at least:
@@ -139,6 +139,86 @@ Status: Open
 Needs: I7
 Write: `docs/research/overnight/CI7-check.md`, scripts in `tools/research/interact-check/`
 Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6 and I8 to I10; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
+
+### I11: The plays the first nine left out
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/I11-gaps.md`, scripts in a folder `gaps`
+CJ, 21 Dec 11:37, on the gaps the dashboard showed: "sounds good". As I2 to I4, sourced, for: (1) **transition**: the fast break off a steal or a rebound, the outlet pass, getting back on defence, 3 on 2 and 2 on 1, how long a break lasts and how often it scores; (2) **denying a pass**: fronting the post, overplaying a wing, the back cut it invites; (3) **moves off the dribble**: the spin, the hesitation, the step-back, the in-and-out: what each does to a defender's feet and how long it takes; (4) **the pump fake**: what makes a defender leave the floor, how long a fake must be, what it costs the shooter; (5) **at the rim**: tip-ins, putbacks, alley-oops, goaltending; (6) **hand-offs, inbounds and outlets**: against a press, the five seconds, contact at a hand-off. Read what the game does for each today (I1's way: file and line), many are not in it. End as I2.
+
+### I12: Is there a hot hand, a clutch player, a man who keeps his nerve?
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/I12-nerve.md`, scripts in a folder `nerve`
+Other games mostly do this with dice; this game must not (the rules above). First: does it exist? The research as it stands (the hot hand: Gilovich, Vallone and Tversky 1985, and the work since that found a bias in their method, Miller and Sanjurjo 2018, and what tracking data shows; clutch shooting and free throws under pressure; consistency between games), each with its size and how sure. Then, only for what holds up: what it is in a body or a head (a release that spreads more under pressure, a slower decision, a shorter look), and how it could be one without dice. Then what other games do and what players think of it (I5's way). End with: what exists, how big, what it could be here, and what would be dice in disguise.
+
+### CI12: Check I12: does what it says about nerve hold up?
+Status: Open
+Needs: I12
+Write: `docs/research/overnight/CI12-check.md`, scripts in a folder `nerve-check`
+Find again yourself, before you read I12's scripts: the size of the hot hand after the correction for the bias, and how much free-throw making falls in the last minutes of close games, from sources of your own. Then read I12 and its sources (open five at random): does each say what I12 says? Of each result: holds up, holds up with a warning, or does not hold up.
+
+**The second batch (CJ, 21 Dec 11:37: "we can do 20 more if you can think of things to write for it"),** given to a second director chat as `ZBall-batch2-briefs.md`; its shared rules are in that file, as in "The I briefs, together".
+
+### G1: What a real 5v5 game looks like, number by number
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/G1-real-game.md`, scripts in a folder `real-game`
+The yardstick for every check of the game: a check that says "points a possession stayed good" needs to know what good is. For the NBA, NCAA men, and FIBA (EuroLeague or a national league), latest full season, per game and per 100 possessions, with source and season: possessions and pace; how long a possession lasts and how long the ball takes over half way; shots by zone (rim, short, mid, three; corner and above the break) and how many go in, by the nearest defender's distance where tracking has it; catch-and-shoot against pull-up; turnovers by kind (bad pass, lost ball, travel, offensive foul, out of bounds, shot clock); steals, deflections, blocks; offensive rebounds as a share of misses; free throws per shot; fouls; passes and dribbles a possession, touch time; transition possessions and what they score; drives a game. Then our game: play four 10-minute 5v5 games (IQ 100, `explore` 0; how: `mediator/checks/*.js`, `docs/headless-sim.md`) and set the same numbers beside the real ones, scaled to the same minutes. End with a table: real, ours, and how far apart, and which differences a player would feel.
+
+### G2: What a game of 1v1, 2v2 and 3x3 looks like
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/G2-small-games.md`, scripts in a folder `small-games`
+ZBall plays 1v1 and 2v2, half and full court. FIBA 3x3 keeps official statistics (scores, shots by kind, turnovers, rebounds, game length, the 12-second clock); find them, and whatever there is for 1v1 and 2v2 (pickup, streetball events, coaching drills, research). The same numbers as G1 where they exist, with source. Then ours: four games each of 1v1 and 2v2 (as G1), side by side. End as G1, and say what in the small game differs from 5v5 in kind, not only in amount (the rules, the spacing, who shoots).
+
+### B1: How a body turns, starts and slides
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/B1-turns.md`, scripts in a folder `turns`
+`docs/research/movement-realism.md` already has starts, stops and planted cuts, sourced, and `src/movereal.js` builds them; read both, do not redo them. The game's own note says "Starts and facing turns are not yet realistic." Find, sourced, by body where it exists: turning to face a new way while standing, while jogging, while sprinting (how long, how many steps, the angle a step can take); the drop step and the open step on defence; the defensive slide (top speed, how long it can be held, when a man must turn and run); backpedalling; the first step from a defensive stance and from a triple-threat stance; turning with the ball (pivot speed). For each: how it differs between an ordinary and a quick player, and what in our game does it now (file and line; play a few staged turns in the game and measure them). End with a table: real, ours, how far apart.
+
+### CB1: Check B1: do its numbers hold up?
+Status: Open
+Needs: B1
+Write: `docs/research/overnight/CB1-check.md`, scripts in a folder `turns-check`
+Before you read B1's scripts, find again from sources of your own the three numbers that most decide it (most likely: the time to turn 180 degrees from a sprint, defensive slide speed, the first step's time from a stance), and measure our game's own numbers for them yourself. Then read B1 and open five of its sources at random. Of each result: holds up, holds up with a warning, or does not hold up.
+
+### D1: What separates a beginner from a pro, in a body and a head
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/D1-levels.md`, scripts in a folder `levels`
+The game's difficulty is basketball IQ, Rookie to Hall of Fame (`docs/iq-spec.md`, `src/botiq.js`: 22 parts). CJ wants bots to have abilities, never numbers to reach (Design context). Find, sourced, how players at recreational, high-school, college and professional level differ in what a bot's IQ stands for: reaction and decision times; how early they read a pass, a drive, a shot; where they look and how much they see; how often they choose the play an expert would; how well they judge their own shot. Then how other games set difficulty, and what players hate (bots that see through walls, rubber-banding, sudden perfect defence). End with a table: each of the 22 parts, what it is in people, its value at each level with a source, and what our game sets now at Rookie, the middle, and Hall of Fame.
+
+### CD1: Check D1: does the ladder of levels hold up?
+Status: Open
+Needs: D1
+Write: `docs/research/overnight/CD1-check.md`, scripts in a folder `levels-check`
+Before you read D1's scripts, find again yourself the three values that most shape the ladder (most likely: reaction time and decision time by level, and how early a defender reads a pass), from sources of your own. Then open five of D1's sources at random. Of each result: holds up, holds up with a warning, or does not hold up.
+
+### U1: Showing a player why it happened
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/U1-why.md`
+CJ, 21 Dec: the model is also "for CJ to see why something happened". How sports games and others show a player, on a controller, why a shot missed, why a pass was stolen, why he was beaten: shot feedback (release timing, contest), a pass lane shown before the throw, replays and slow motion, numbers on screen, a log after the play. What players found clear, what they found cluttered or patronising, and what showed hidden dice that made them angry. Read what ZBall already has (the bug log, `docs/bug-log.md`; the stats dashboard, `docs/stats.md`; the director's camera, `src/dircam.js`; the shot meter). End with three or four ways it could be done here, each with what a player sees, and what it would need from the game. Pictures of other games are not to be copied; describe them.
+
+### N1: Four people online in one game
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/N1-online.md`, scripts in a folder `online`
+Today one friend can join; the host's game is the real one and the guest sends his pad and gets snapshots (`docs/online.md`, `src/net.js`: read both). The next step is a lobby of up to four people across both teams, bots in the empty seats. Find out, sourced (makers' talks, papers, the docs of the tools): how physics games played in the browser keep four players in step (one host that decides with snapshots, rollback, lockstep), what each costs in delay and in code, what a man feels when his own player answers late, how predicting one's own man is done and what it breaks in a game with a ball many hands can touch. Measure ours: how big a snapshot is now, how many a second, what a fourth player adds. WebRTC between four browsers: one host to all, or all to all, and when a relay server is needed. End with two or three ways, each with what CJ would feel on his pad and what it takes to build.
+
+### CN1: Check N1: does the online plan hold up?
+Status: Open
+Needs: N1
+Write: `docs/research/overnight/CN1-check.md`, scripts in a folder `online-check`
+Before you read N1's scripts, measure yourself the size of one snapshot and the delay a guest has on his own player today, and find from sources of your own what delay players can feel in a sports game. Then read N1 and open five of its sources at random. Of each result: holds up, holds up with a warning, or does not hold up.
+
+### F1: How a controller should feel in a sports game
+Status: Open
+Needs: nothing
+Write: `docs/research/overnight/F1-feel.md`, scripts in a folder `feel`
+The rules: your input decides what you attempt; an assist may bend an input a little, never replace it, never make a body faster or higher than it is, and has a slider that can be 0 (`docs/design-principles.md`). Find, sourced (makers' talks, GDC, papers, data-mined values): how sports games buffer a press, how long a move commits a player before a new input counts, how passes and steals are aimed with a stick (magnetism, target choice), how much delay players notice between press and movement. Read ZBall's own (`src/input.js`, `src/control.js`, `loop.js`: a press waits until a step has read it) and measure: from a press to the first visible change, for a pass, a shot, a crossover, a steal. End with what ZBall does that fits, what other games do better within the rules, and what they do that the rules forbid.
 
 **Form** (the Mediator copies it; the name is letters, then a number, or CJ's console does not show it):
 
