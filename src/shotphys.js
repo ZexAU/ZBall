@@ -93,3 +93,25 @@ function shotPhysRelease(v, e) {
   if (e.carry) { out.x += e.carry.x; out.y += e.carry.y; out.z += e.carry.z; }
   return out;
 }
+
+/* A BOT'S OWN GUESS (bot.js shotValue, fiveShotOf, the finish read): with shotPhys on, a bot judges a shot by what the ball
+   will do, from what it can see, instead of the old make chance. What it knows: the distance, the hand it sees (its contest,
+   read through its IQ as before), its own range rating and how steady its own hands are (its timing spread, through its
+   self-knowledge IQ, as before). A release speed off by a share e lands about 2 x D x e long or short; the rim takes a ball
+   that lands within shotPhysBotTol of the aim (0.22 m: the short edge of the make window, measured from 4.5 to 8.5 m
+   straight on and in the corner by tools/shot-phys.js, section 1, rating 75). So the share of its own releases that go in
+   is the share of a normal spread (its timing spread, through the same slope, precision and rush as the real ball) inside
+   that window. No dice: a guess, worked out the same way every time. sd: s, its timing spread around the green's centre. */
+function physShotGuess(dist, c, rating, sd) {
+  const prec = shotPhysPrecision(rating), spread = 1 + P.shotPhysContestSpread * Math.max(0, Math.min(1, c || 0));
+  const sDepth = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * Math.max(0.001, sd) * spread / prec;
+  return Math.max(0.01, Math.min(0.99, botErf(P.shotPhysBotTol / (sDepth * Math.SQRT2))));
+}
+// A layup's guess: its error is fixed (the run it keeps, the rush a hand makes), so it is in when that error is inside the window,
+// read with the bot's uncertainty about where the hand will be (shotPhysBotTol / 4 either way).
+function physLayupGuess(dist, c, rating, speed) {
+  const prec = shotPhysPrecision(rating), cc = Math.max(0, Math.min(1, c || 0)), spread = 1 + P.shotPhysContestSpread * cc;
+  const err = 2 * Math.max(0.5, dist) * P.shotPhysTimeSpeed * P.shotPhysLayupRush * cc * spread / prec + Math.max(0, speed || 0) * P.shotPhysLayupCarry / prec * 0.35;   // the run's share over a 0.35 s flight
+  const s = P.shotPhysBotTol / 4, z = (P.shotPhysBotTol - err) / s;
+  return Math.max(0.01, Math.min(0.99, 0.5 * (1 + botErf(z / Math.SQRT2))));
+}

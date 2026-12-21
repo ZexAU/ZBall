@@ -243,6 +243,7 @@ add(fST, 'shotPhysContestArc', 0, 15, 0.1, 'Physics: hand lifts the arc (°)', '
 add(fST, 'shotPhysContestSpread', 0, 2, 0.01, 'Physics: hand rushes the timing', 'At a full contest your timing error goes this much further into the ball (0.56: tight NBA threes spread 56% more in depth than open ones).');
 add(fST, 'shotPhysContestSide', 0, 10, 0.1, 'Physics: hand pushes aside (°)', 'Degrees a full contest turns the ball away from the side the defender is on.');
 add(fST, 'shotPhysLayupRush', 0, 0.3, 0.001, 'Physics: hand rushes a layup (s)', 'How much sooner a layup is let go under a full contest. It is then an early release: soft and short, more so for a weaker close rating.');
+add(fST, 'shotPhysBotTol', 0.05, 0.6, 0.01, 'Physics: bots\' make window (m)', 'How far long or short a ball can land and still go in, as a bot judges its own shot when shots are by physics. Measured from the rim with tools/shot-phys.js.');
 add(fST, 'shotPhysDriftCarry', 0, 1, 0.01, 'Physics: moving shot carry', 'Share of your drift that stays in the ball on a moving shot (split mode, started after the gather window).');
 add(fST, 'shotPhysLayupCarry', 0, 1, 0.01, 'Physics: layup run carry', 'Share of a layup\'s whole run (and of a fall, on an alley-oop) that stays in the ball, for a competent close rating; a better rating keeps less.');
 add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under ' + DEFAULTS.closeRange + ' m. 75 is competent: an open green goes in 95%. Also widens or narrows your green.');

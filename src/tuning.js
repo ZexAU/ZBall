@@ -184,6 +184,7 @@ const DEFAULTS = {
   shotPhysDriftCarry: 0.3,  // share of a moving shot's drift (split mode, after the gather window) that stays in the ball; a choice
   shotPhysLayupCarry: 0.06, // share of a layup's whole run (and of a fall at the catch) that stays in the ball, at a competent close rating; the rating's precision divides it. A choice
   shotPhysLayupRush: 0.079, // s sooner a layup is let go under a full contest: an early release, soft and short. Contested shots are let go 79 ms faster (van Maarseveen & Oudejans 2018, Frontiers in Psychology 9:706, jump shots by talented youth): carried to the layup, a choice
+  shotPhysBotTol: 0.22,    // m: how far long or short of the aim a ball can land and still go in, as a bot judges its shot with shotPhys on. Measured from the game's own rim: the short edge of the make window, 4.5 to 8.5 m, rating 75 (tools/shot-phys.js section 1)
   rateClose: 75,        // your shooting ratings, 0-99, per range (75 = competent)
   rateMid: 75,
   rateThree: 75,
