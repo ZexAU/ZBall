@@ -1,14 +1,26 @@
 # I7: The design brief: a model of every interaction, for a swarm to build
 
-Brief I7 of the ZBall I briefs, written 21 Dec 2026 from the eleven reports (I1 to I6, I8 to I12), the game at 15955a0 (unpacked into a folder of my own and read where the reports disagree), and the Mediator's three points of 21 Dec 12:25. Nothing here is built. CI7 checks it before the Mediator writes a task.
+Brief I7 of the ZBall I briefs, written 21 Dec 2026 from the eleven reports (I1 to I6, I8 to I12), the game at 15955a0 (unpacked into a folder of my own and read where the reports disagree), and the Mediator's three points of 21 Dec 12:25. Nothing here is built. CI7 checked it (`CI7/CI7-check.md`); this version takes in its five fixes, listed just below the five lines.
 
 ## The five lines for CJ
 
 1. The model is built on one idea first: **every man has his own body clock** (how soon he sees, how soon he starts, how fast he speeds up, how far and how fast his hand goes), set by his ratings and the same for people and bots. Today almost all of that is one number for everybody, and bots see more and sooner than a person can; fixing that comes before passing ratings, badges or nerve.
 2. Once bodies are right, **every interaction becomes a race or a meeting**: the ball's time to a spot against a hand's time to it, a hand's path against the ball's path, a release against the rim. Then no dice are needed: the jump-shot and layup rolls go, and a miss comes from the shooter's own timing and the defender's hand.
-3. Your passing case comes out of that race on its own: a long pass gives a defender more time, so it loses more; a faster ball and a quicker release win it back; and the biggest thing on defence is not his ratings but how early he reads the pass. An "Interceptor" badge is a defender who starts a tenth of a second sooner, never a percentage. The worked numbers are in section 4b.
-4. The work is cut into a judge and 17 packages a swarm can build side by side, in four waves: bodies and clocks first, then the ball and the hand, then new skills and plays, then badges and nerve. Each is judged against real numbers and against games that must stay good, and you watch a game after each wave. One warning: the sources don't agree on how quick off the mark a real player is, and every race leans on it, so that number is the first thing to pin down.
+3. Your passing case comes out of that race on its own: a long pass gives a defender more time, so it loses more; a faster ball and a quicker release win it back; and on defence, being already on the move and reading the pass early count for more than the whole rating range. An "Interceptor" badge is a defender who starts a tenth of a second sooner, never a percentage. The worked numbers are in section 4b.
+4. The work is cut into a judge and 17 packages a swarm can build side by side, in four waves: bodies and clocks first, then the ball and the hand, then new skills and plays, then badges and nerve. Each is judged against real numbers and against games that must stay good, and you watch a game after each wave. One warning: with measured bodies (a first push of about 7 m/s², top speed 8 to 9 m/s) men get going far slower than today (about 3 m in the first second against 6.4 m), so breaks may get slower; you watch that after wave 1.
 5. Twelve choices are yours (section 8); the three that matter most: whether a pass can go off its aim (I recommend yes, a fixed lean you can see, not a random wobble), what a person is shown before he passes (I recommend the reach of the hands, not a percentage), and whether a man's reaction is a rating or part of his head (I recommend a small body part inside Quickness, and the reading part in IQ).
+
+## Changes after CI7
+
+CI7 checked the first version (`/mnt/project-files/CI7/CI7-check.md`). All five fixes are taken; where I differ in detail, the place says so.
+
+1. **First push, from a measured source.** The first version read combine sprint times as a standing start and set a first push of 11 to 22 m/s². CI7 is right that combine timing starts with the man already moving (Weakley), so those times can't be read that way. The body now uses about 7 m/s² (6.3 / 7.0 / 7.7 for 50 / 75 / 99) and top speed 8.0 / 8.5 / 9.0 m/s, from Jiménez-Reyes 2018 (F0 6.98 N/kg, V0 8.56 m/s, pro basketball) and the radar peaks of Cabarkapa 2024. The reports' "four to five times too quick off the mark" stands: today 6.4 m in the first second, a body 2.7 to 3.0 m. Changed: five lines 3 and 4, 2.2, 2.3, 3.3, 4.1, 4b.2 (re-run in full), 6.4 (W2's check), 7.1 (Sprint), Q11, section 9 and 9b.
+2. **Who merges the swarm's work.** 6.1 now names the integrator (the Mediator, or one merge step it runs), says each wave starts from main plus every earlier wave, adds the rule "change only the functions your package names; report any other change", and lists the shared files (`defender.js`: W4, W7, W8; `bot.js`: W4, W9, W10, W11).
+3. **Which game, and M170's numbers.** 6.1 says which version the swarm gets. Hands now use M170's own 0.25 / 0.20 / 0.15 s (I had 0.26 / 0.20 / 0.12) in 3.2, 4.1 and 4b.2.
+4. **The contest's size.** 56 % and 38 % are more *variance*, which is about +25 % and +17 % in spread. 2.5 and 3.8 now say so, and the contest is sized from that measurement and the 9 points checked afterwards, not tuned to.
+5. **Nerve option B.** It puts score and clock on a bot-only draw, which is near the "never" list. 3.19 and Q12 now say so, and the recommendation is (a), leave it out.
+
+Smaller points from CI7, all taken: the reaction spread among men is 17 to 19 ms, not 50 (2.2, 2.3, Q3); the 0.25 s key-press start favours the defender (4b.2); deflections, middle team 14.2, top 18.7 to 21.7 (3.3); line numbers `src/intercept.js:74,86` and `src/teammate.js:106` with its ramp `0.5 + safe/(2×MEET.sure)` (2.4, 4b.1); Spearman 2017 in the brief against 2018 in the code (4b.1); pass speed at 75 falls from 13 to 11.8 m/s, to be watched (3.1); Q6(b) acts for bots only (Q6); a running defender now keeps running through his lag (4b.2). **One place I differ in detail:** CI7's re-run used a 0.30 s read; mine caps a read at 0.25 s (starting as the wind-up begins), so my early read is worth about 0.11 s against CI7's 0.13 s. The point is the same.
 
 ---
 
@@ -57,10 +69,10 @@ Nearly every report found the same thing: **a defender's speed, quickness and re
 
 | What | Today | A body | Where found |
 |---|---|---|---|
-| Acceleration of every man but the ball handler | `P.defAccel` 30 m/s² for all, read at `src/defender.js:390`, `src/help.js:132,331`, `src/teammate.js:57`, `src/offdef.js:151`, `src/intercept.js` | peak 7.3 to 7.7 m/s², mean 3.4 to 3.5 over 10 m (11 NBA/Euroleague + 10 3x3 national men, radar) [I3, Cabarkapa 2024]; first push about 8 m/s² [I2, the game's own `docs/research/movement-realism.md`]; but timed sprints imply a first push nearer 11 to 22 m/s² (section 2.3, point 2) | I1 row 29, I2, I3 C2, I11 |
+| Acceleration of every man but the ball handler | `P.defAccel` 30 m/s² for all, read at `src/defender.js:390`, `src/help.js:132,331`, `src/teammate.js:57`, `src/offdef.js:151`, `src/intercept.js` | peak 7.3 to 7.7 m/s², mean 3.4 to 3.5 over 10 m (11 NBA/Euroleague + 10 3x3 national men, radar) [I3, Cabarkapa 2024]; first push about 8 m/s² [I2, the game's own `docs/research/movement-realism.md`]; force-velocity profile of pro basketball players F0 6.98 N/kg, V0 8.56 m/s [CI7, Jiménez-Reyes 2018] | I1 row 29, I2, I3 C2, I11 |
 | The handler's acceleration | `P.accel` 38 m/s² at Quickness 75 [code `src/ratings.js:51`] | as above | I3, I11 |
 | A defender's own Speed, Quickness, Perimeter defence in a blow-by | none of the three moved him in a staged drive; only the global slider did | | I3 C2 [run there] |
-| Reaction of the bound defender | `defReaction` 0.2 s for all (`src/tuning.js:546`); a bot's own `react` 0.18 s + IQ lag elsewhere | simple visual reaction 0.25 to 0.31 s, the best about 50 ms quicker (Barrett 2020, n 16 to 30 a group) [I10]; reaction plus a step to a game-like cut: skilled 0.38 to 0.48 s, less skilled 0.50 to 0.63 s (Vater 2024, 16 men) [I3]; simple reaction does not separate players from non-players (292 vs 286 ms) [I6, S-rt-null] | I1 6.1, I3, I6, I10 |
+| Reaction of the bound defender | `defReaction` 0.2 s for all (`src/tuning.js:546`); a bot's own `react` 0.18 s + IQ lag elsewhere | simple visual reaction 0.25 to 0.31 s; the best about 50 ms quicker among women, 17 to 19 ms among men (Barrett 2020, n 16 to 30 a group) [I10, CI7]; reaction plus a step to a game-like cut: skilled 0.38 to 0.48 s, less skilled 0.50 to 0.63 s (Vater 2024, 16 men) [I3]; simple reaction does not separate players from non-players (292 vs 286 ms) [I6, S-rt-null] | I1 6.1, I3, I6, I10 |
 | What bots off the ball see | 5v5 attackers read every defender where he is now, no lag (`src/offball.js:52`); 5v5 defenders off the ball 0.09 s at full IQ (`src/offdef.js:27`); nobody has a field of view | as above | I10 2.1 |
 | Who goes for a pass | nobody moves for a pass until it has left the hands (`fiveLoose`, `src/five.js:251`) | experts guess a throw's direction above chance about 400 ms before the release (handball, 10 experts) [I2, S15]; catchers' hands start 39 to 71 ms before the release [I2, S7] | I2, I9 |
 | Things fixed for all that a body owns | poke reach 0.8 m, grab radii 0.75 / 0.55 m, catch radius 0.65 m, none from wingspan; the bound off-ball man pushes as 95 kg and strength 60 (`src/contact.js:44,47`) | arm length from wingspan | I1 6.2 |
@@ -73,10 +85,10 @@ Each man carries these numbers, worked out once from his ratings and body when t
 
 | Part | Body number | Set by | Source for the range | Today |
 |---|---|---|---|---|
-| **See** | perception lag: time from a cue in view to the brain having it | a human floor for all, with a small spread inside Quickness (Q3) | 0.25 to 0.31 s simple visual; best about 50 ms quicker [I10, Barrett 2020] | 0.2 s (`defReaction`), bots 0.18 s + IQ |
+| **See** | perception lag: time from a cue in view to the brain having it | a human floor for all, with a small spread inside Quickness (Q3) | 0.25 to 0.31 s simple visual; best 17 to 19 ms quicker among men (50 ms among women) [I10, Barrett 2020, CI7] | 0.2 s (`defReaction`), bots 0.18 s + IQ |
 | **Read** | how early he takes a cue that comes before the ball (a passer's shoulders, a shooter's dip, the hips on a fake) | a bot's IQ (anticipation, read lag); a person's own eyes | experts above chance about 400 ms before a throw [I2, S15]; point of no return on a shot 177 to 187 ms (button) and 462 ms (a real jump) before release [I11]; numbers for a basketball pass: **[gap]** | none: defenders start at the release [I9] |
 | **Start** | time from deciding to the body moving | inside "See" (one lag) | | |
-| **Go** | acceleration curve: first push a0 (m/s²) falling to top speed vmax: v = vmax − (vmax − v0)·e^(−t·a0/vmax) | Quickness (a0, braking), Speed (vmax) | radar peak 7.3 to 7.7, braking −5.6 to −6.9 m/s² at top level [I3]; 3/4 court 3.23 s (guards) to 3.35 s (bigs), 723 combine players [I11]; the two disagree under one curve (point 2 below): **[gap]** for the curve's shape | constant 38 (handler) / 30 (all others) m/s² to a top speed of 7.0 m/s |
+| **Go** | acceleration curve: first push a0 (m/s²) falling to top speed vmax: v = vmax − (vmax − v0)·e^(−t·a0/vmax) | Quickness (a0, braking), Speed (vmax) | a0 6.3 / 7.0 / 7.7 m/s² and vmax 8.0 / 8.5 / 9.0 m/s for 50 / 75 / 99, from pro basketball F0 6.98 N/kg, V0 8.56 m/s [CI7, Jiménez-Reyes 2018] and radar peaks 7.3 to 7.7 [I3, Cabarkapa 2024]; braking −5.6 to −6.9 m/s² [I3]; the 50 and 99 ends are authored around the measured mean | constant 38 (handler) / 30 (all others) m/s² to a top speed of 7.0 m/s |
 | **Slide** | share of top speed sideways, and its own push | Quickness (takes in Perimeter defence's slide, I6) | lane agility, T-test ranges [I6]; slide speed itself **[gap]** | `defSide` 0.65 for all, ±10 % for a person in L2 only |
 | **Reach** | standing reach, arm length, reach sideways | Height, Wingspan | reach = 0.5 h + 0.79 W, close to combine averages [I4] | used in most places, but not for pokes, grabs, catches |
 | **Hand** | hand speed (m/s) and time to full reach | Hand speed rating (new, once steals are a hand: I6) | punch peak 6.3 (junior) to 7.2 m/s (elite), a proxy [I2, I3, I6]; a real swipe **[gap]** | none (clock) |
@@ -89,13 +101,13 @@ Each man carries these numbers, worked out once from his ratings and body when t
 Two consequences the swarm must hold to [I7]:
 
 1. **No global body slider is read in play.** `defAccel`, `HELP.accel`, `defReaction` (as a body), `defPokeTime`, `defPokeReach`, `defSecureReach`, `HELP.grab`, `mateCatch`, `passSpeed`, `passWindup`, the 95 kg stand-in: each becomes a per-man number from the sheet, and the old slider becomes a **scale** on that number (1 = sourced) so tuning stays possible and visible.
-2. **A body that is more real is slower off the mark, and the sources do not agree on by how much.** Today a man covers about 6.4 m in his first second from standing (38 m/s² to 7.0 m/s) [run]; I3 staged a dribbler at 5.6 m. I2, I3 and the game's own `docs/physical-limits.md:312` call our acceleration "five times a human's", on the radar peak of 7.3 to 7.7 m/s². **My check does not bear that out** [run, section 10]: with a sprint curve v = vmax(1 − e^(−t·a0/vmax)), a first push of 7.5 m/s² can not give the combine's 3/4-court times (3.23 to 3.35 s, 723 players [I11]) at any top speed a man has: 3.78 s even at 8.5 m/s, 3.60 s at 9.5 m/s. The combine times, and the review's 5 m in 0.80 to 1.14 s [I3], fit a first push of about 11 to 22 m/s² with a top speed of 8 to 9 m/s (about 4.1 to 5.2 m in the first second). So today's men are too quick off the mark by about a third to a half, not five times, and our top speed (7.0 m/s) is below a body's. The radar figure is probably a smoothed or partial measure; **[gap]**: the shape of a basketball player's sprint and slide curve (force-velocity profile) needs one good source before W1 sets numbers. Either way Speed's 75 must move up when Quickness comes down, or every break gets slow. This is the biggest change in feel and must be watched, not only counted (section 7).
+2. **A body that is more real is much slower off the mark** (rewritten after CI7). Today a man covers about 6.4 m in his first second from standing (38 m/s² to 7.0 m/s) [run]; I3 staged a dribbler at 5.6 m. A measured body covers 2.7 to 3.0 m: pro basketball players push off at about 7 m/s² per kg (F0 6.98 N/kg) toward a top speed of about 8.5 m/s (V0 8.56) [CI7, Jiménez-Reyes 2018], close to the radar peaks of 7.3 to 7.7 m/s² [I3]. So the reports' "four to five times a human's" (I2, I3, `docs/physical-limits.md:312`) holds. The first version of this brief argued otherwise from combine 3/4-court times (3.23 to 3.35 s [I11]), which under this curve would need 11 to 22 m/s²; CI7 showed why that reading is wrong: combine timing starts with the man already moving (Weakley), so the times are shorter than a standing start. W1 uses the measured numbers. Top speed (Speed's 75) rises from 7.0 to 8.5 m/s, but a man still takes much longer to reach it, so **breaks, closeouts and recoveries may get slower** (Q11). This is the biggest change in feel and must be watched, not only counted (section 7). **[gap]** still: the slide curve, and how the curve's shape spreads across ratings (the 50 and 99 ends are authored).
 
 ### 2.4 The core model: four kinds of contest [I7]
 
 Every interaction in section 3 is one of these, or a chain of them:
 
-1. **A race:** two bodies, or a body and the ball, to one spot. Time-to-contact from the body sheet against the ball's flight time. Already the game's `icArrive` / `icIntercept` (`src/intercept.js:83,96`), and the standard in football tracking (Spearman 2017; Bekkers 2025) [I9]. The model's job: give it the real body curve and each man's own clock, and start the clock at the cue a man can see, not at the release.
+1. **A race:** two bodies, or a body and the ball, to one spot. Time-to-contact from the body sheet against the ball's flight time. Already the game's `icArrive` / `icIntercept` (`src/intercept.js:74,86`), and the standard in football tracking (Spearman 2018, the year the game's code gives; the first version of this brief said 2017; Bekkers 2025) [I9]. The model's job: give it the real body curve and each man's own clock, and start the clock at the cue a man can see, not at the release.
 2. **A meeting:** a hand's path against the ball's path, step by step, as the block already does (`defBlockModel`, `src/defender.js:642`) and the dunk hands do (M128). The hand has a start, a speed and an end (its reach); it meets the ball or it does not.
 3. **A push:** two bodies' momentum and leg force (`src/contact.js`), already physics.
 4. **A release:** the ball leaves a hand with a speed, a direction and spin set by the thrower's body numbers and his timing, and real flight does the rest (rim, board, hands).
@@ -108,7 +120,7 @@ From I1 section 2, I4, I10, I11 and I12, checked against the code [code: `src/sh
 
 | Dice today | Where | What replaces it [I7, from the reports] |
 |---|---|---|
-| Jump-shot make roll and the aim pick that makes the flight match | `src/shooting.js:270-271` (`shotStats` true, `src/tuning.js:177`) | **The release decides.** The meter's timing error (a person's thumb; a bot's drawn error, CJ's 13 Dec decision) becomes a release-speed error by the shooter's consistency (I6: speed SD 0.05 to 0.13 m/s, r = −0.96 with threes, Slegers 2021, 12 men); a green is a clean release; the contest adds a fixed short lean and widens the error per unit of timing (Daly-Grafstein and Bornn: tight threes 56 % more depth spread, 38 % more side, and short) [I4]. Real flight to the rim. The make map stays as the measuring stick, not as the decider. Section 3.8 |
+| Jump-shot make roll and the aim pick that makes the flight match | `src/shooting.js:270-271` (`shotStats` true, `src/tuning.js:177`) | **The release decides.** The meter's timing error (a person's thumb; a bot's drawn error, CJ's 13 Dec decision) becomes a release-speed error by the shooter's consistency (I6: speed SD 0.05 to 0.13 m/s, r = −0.96 with threes, Slegers 2021, 12 men); a green is a clean release; the contest adds a fixed short lean and widens the error per unit of timing (Daly-Grafstein and Bornn: tight threes have 56 % more depth *variance* and 38 % more side variance, which is about +25 % and +17 % in spread, and fall short) [I4, CI7]. Real flight to the rim. The make map stays as the measuring stick, not as the decider. Section 3.8 |
 | Layup make roll, its early/late coin and aim pick | `src/finishing.js:541,552` | **The hand carries it**, as dunks already do (`decideDunkPhys`, DECISIONS row 145): a hand path to a release point near the rim, a delivery wobble owned by Close (I6: "as today's decided design, M49, M50"), the defender's hand against it. Section 3.11 |
 | Free throws (fouls off today) | the same roll (`src/shooting.js:270`) | as the jump shot: a still release through the meter [I10] |
 | The block's bounce: random wrist turn, tilt, firmness | `src/defender.js:733-736` | **The contact decides:** the palm's angle from the arm's path and the hand's speed at contact (both known from `defBlockModel`); its firmness from the hand speed [I7] |
@@ -140,7 +152,7 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 
 **Ratings:** Passing (ball speed and wind-up together; aim lean too if CJ allows, Q1). Disguise is the passer's choice (a fake is an input) and the reader's IQ; no rating [I8, I7].
 **In:** passer's body sheet, the chosen kind, the aim point (the receiver's plan, `meetPlan`), pressure (nearest hand to the ball at release). **Out:** release time, release speed and direction, spin; real flight.
-**Test:** [gap] for speed by kind and aim error: the swarm uses the sourced chest-pass speed and marks the rest as authored sliders. Game check: pass speeds in play span the Passing range (10.5 to 13.5 m/s, I6's anchors, half of them authored).
+**Test:** [gap] for speed by kind and aim error: the swarm uses the sourced chest-pass speed and marks the rest as authored sliders. Game check: pass speeds in play span the Passing range (10.5 to 13.5 m/s, I6's anchors, half of them authored). **Watch:** today every pass goes at 13 m/s; at Passing 75 it falls to 11.8 m/s, so an average passer's ball gets slower and lanes get easier to reach. W5 reports the change in steals and the judge's turnovers (CI7).
 **Code:** `passTo` `src/passing.js:100`, `requestPass` :25, `solveBounce` :78, `passSpeed`/`passWindup` `src/tuning.js:146,153`, `botPassHands` :377. Today: one speed, exact aim, 0.07 s for all; bots threw only chest passes (no lobs in 8 games) [I1, I2].
 
 ### 3.2 The catch (and the fumble)
@@ -154,7 +166,7 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 | What the catcher needs to see | the last 200 to 300 ms of the ball's approach | [I2 S8] |
 | Hand size | does not separate drafted from undrafted players (n 183 to 591 a group) | [I6 S-combine-hands] |
 
-**Ratings:** Hands (time to ready, 50 / 75 / 99 = 0.26 / 0.20 / 0.12 s [I6; 75 is CJ's, 50 and 99 authored]), inside Ball handling for now (CJ's word on M170; Q4).
+**Ratings:** Hands (time to ready, 50 / 75 / 99 = 0.25 / 0.20 / 0.15 s, as M170 writes them; the first version had I6's 0.26 / 0.20 / 0.12 [CJ's M170; CI7]), inside Ball handling for now (CJ's word on M170; Q4).
 **In:** the ball's arrival time, speed and place against the catcher's hands (ready time, reach); whether he could see it (from behind or screened: late). **Out:** caught, fumbled (a ball there before the hands are ready, or faster than his hands can time: M170 extended by ball speed [I2]), or missed by a ball outside his reach.
 **Test:** at 15955a0, 54 of 618 5v5 catches came under 0.2 s from the passer's start (M170 would fumble these) [I2]; the world number for a fumble rate against arrival time is **[gap]**. Check only that a faster ball is dropped more in staged catches, and that no catch happens before the hands are up.
 **Code:** `stepMate` `src/teammate.js:233-236`, `stepBallControl` `src/handling.js:280-291`, `fiveTake` `src/five.js:226`, `reachCanSecure` `src/reach.js:134`, `mateCatch` 0.65 m. M169/M170 are written as tasks since 15955a0 (Mediator): the swarm builds on them, not beside them.
@@ -166,10 +178,10 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 |---|---|---|
 | Traffic near the lane | 0.6 % of passes into a shot turned over with an empty lane, 2.3 % crowded (15,479 assisted shots, SportVU) | [I2 S6] |
 | When the defender starts | plain reaction 0.25 to 0.31 s; above chance about 400 ms before a throw from the thrower's body (handball experts); a head fake delays the reader 11 to 63 ms | [I10; I2 S15, S1] |
-| How fast he gets there | the sprint curve (section 2.3, point 2) | [I3, I11, run] |
+| How fast he gets there | the sprint curve: first push 6.3 to 7.7 m/s², top speed 8.0 to 9.0 m/s (section 2.3, point 2) | [CI7, Jiménez-Reyes 2018; I3] |
 | How far and fast his hand goes | wingspan for reach; hand speed 6.3 to 7.2 m/s (punch, proxy); a lane hand **[gap]** | [I2 S16] |
 | Catch it or tip it | **[gap]** | [I2] |
-| Deflections | team leaders 14 to 22 a game, players 4 to 6 | [I2 S2, S3] |
+| Deflections | a team a game: the middle team 14.2, the top teams 18.7 to 21.7; players 4 to 6 | [I2 S2, S3; CI7] |
 | Steal rate by pass length or kind | **[gap]** | [I2] |
 
 **Ratings:** Quickness and Speed (getting there), Wingspan (reach), Hand speed (the last part), the bot's IQ (when he starts, from what he reads); a badge "Interceptor" = earlier start in this one situation (section 4.3).
@@ -225,7 +237,7 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 |---|---|---|
 | Defender distance | NBA threes 29.3 % (0-2 ft), 29.4 % (2-4), 34.6 % (4-6), 38.6 % (6+), 2022-23 | [I4, `docs/shooting-stats.md`] |
 | Hand up | a raised hand within 3 ft costs 6.4 points in the same spot; a second defender 4.2 (94,056 shots) | [I4, Csapo and Raab 2014] |
-| How a contest makes a miss | tight threes: depth spread +56 %, side +38 %, shorter, steeper (50,916 threes, ball tracking) | [I4, Daly-Grafstein and Bornn 2019] |
+| How a contest makes a miss | tight threes: depth variance +56 %, side +38 % (spread about +25 % and +17 %), shorter, steeper (50,916 threes, ball tracking) | [I4, Daly-Grafstein and Bornn 2019; CI7 on variance] |
 | Shooter skill | worst to best volume shooters about 28 to 47 % (about 15 points); catch-and-shoot 37.4 %, pull-up 32.9 % | [I4] |
 | Release consistency | release speed SD 0.05 to 0.13 m/s, r = −0.96 with threes; angle SD 0.8 to 1.6° (r −0.41) (12 men) | [I6 S-slegers] |
 | Release time | about 0.6 s NBA, about 0.4 s the best (a maker's blog, no method); contested shots are faster in the lab (896 vs 817 ms; 1178 vs 519 ms) | [I4, I6] |
@@ -234,7 +246,7 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 
 **Ratings:** Three, Mid-range, Free throw (release consistency: 50 / 75 / 99 = 0.13 / 0.09 / 0.05 m/s SD per unit of timing error [I6; 75 authored]); Release (catch to release 0.75 / 0.60 / 0.40 s [I6; 50 authored, 99 Curry]); Height, Wingspan, Vertical (release height and the defender's hand). Block and Perimeter defence leave the contest (below).
 **In:** the shooter's timing (a person's hold; a bot's drawn error), his consistency and release time, his release height from his own jump; every defender's hand path against the ball. **Out:** a release speed and direction, real flight; or a block where the hand meets it (3.10).
-**The contest without a rating multiplier [I4, I7]:** today `defContestModel` (`src/defender.js:578-591`) multiplies by 0.4 + 0.6 × max(Block, Perimeter)/99, the largest lever on a contested shot (50 to 99 takes a 75 shooter's green from 36 % to 11 % at 1.3 m; 10 cm of height only to 30 % [I4]). In the model the contest is only where the hand is, how high and how soon (the NBA's own xFG inputs are the same list [I4]); its effect is (1) a fixed short lean and a wider error per unit of timing, sized so that "open to very tight" costs about 9 points on a three [I4] (a measured size to check against, set as a body effect, not tuned per shot), and (2) the green shrinking visibly, as today (`greenWindow` `src/shotmodel.js:128`).
+**The contest without a rating multiplier [I4, I7]:** today `defContestModel` (`src/defender.js:578-591`) multiplies by 0.4 + 0.6 × max(Block, Perimeter)/99, the largest lever on a contested shot (50 to 99 takes a 75 shooter's green from 36 % to 11 % at 1.3 m; 10 cm of height only to 30 % [I4]). In the model the contest is only where the hand is, how high and how soon (the NBA's own xFG inputs are the same list [I4]); its effect is (1) a fixed short lean and a wider error per unit of timing, **sized from the measurement** (a tight contest widens the depth spread about 25 % and the side spread about 17 %, from Daly-Grafstein and Bornn's +56 % and +38 % in variance [I4, CI7]); the "open to very tight costs about 9 points" [I4] is then **checked, not tuned to**: if the game misses it, W7 reports why rather than turning the contest up or down, and (2) the green shrinking visibly, as today (`greenWindow` `src/shotmodel.js:128`).
 **Test:** threes by defender distance within a few points of the NBA's bands; open-to-tight about 9 points (ours about 25 at 15955a0 [I4]); threes about 36 % overall (ours 55 % 5v5, 75 % 2v2 then, with bots on the green two times in three [I4]); release heights 1.35 to 1.47 × height (ours 1.76 ×: 3.35 m for a 1.9 m man [I4]).
 **Code:** `modelShotAim` `src/shooting.js:264-277`, the roll :270, `makeChance` `src/shotmodel.js:111-126`, `greenWindow` :128, `planAim` :247, `gradeMeter` `src/shooting.js:136`, `shotJumpScale` (1.08 m to shoot, 0.70 m to defend from the same take-off: `kitVertical` `src/players.js:248`) [I4], `fatMul(...,'shot')` (fatigue multiplies the chance: it becomes a slower release and a wider error, as M77's speed parts already are [I10]).
 
@@ -322,8 +334,8 @@ Each section has the same five parts: **Variables** (from I2 to I4, I10 to I12, 
 
 **Variables:** the hot hand is small: +2.1 points on a free throw after a make, about 0 on NBA field goals once shot difficulty is counted (516,699 free throws, 2,074,501 field goals) [I12, Lantis and Nesson]; after makes players shoot more, from 0.57 ft further, against tighter defence (83,000 shots) [I12, Bocskocsky 2014]; choking: NBA free throws −3.11 points in the last 30 s of a tight game (over 2 million) [I12, Toma 2017], 5 to 10 points when trailing by 1 or 2 in the last seconds [I12, Cao 2011]; a clutch player who gets better: none found [I12]; under threat the last look at the rim 34 % shorter, the movement no slower (10 players) [I12, Wilson 2009]; rushed releases spread more (40 men) [I12].
 **Ratings:** composure (IQ, bots only: a person's thumb is his own) [I12].
-**In/out:** for bots only, and only behind sliders at 0: (A) a "heat check": recent makes raise a bot's belief in himself for a while, so he takes harder shots (no change to the body); (B) a bot's existing release spread widens with the stakes [I12]. People need nothing added.
-**Test:** at 15955a0 bot jump shots ran in streaks exactly as chance says (2,203 shots) and bots did not choke [I12]; with B on, a bot's late-and-close free throws about 3 points worse.
+**In/out:** for bots only, and only behind sliders at 0: (A) a "heat check": recent makes raise a bot's belief in himself for a while, so he takes harder shots (no change to the body); (B) a bot's existing release spread widens with the stakes [I12]. People need nothing added. **CI7's point, taken:** B puts the score and the clock into the size of a draw that only bots make, which is close to the "never" list below (a clock or score term in a chance), so I no longer recommend building it; it stays here only for CJ to decide (Q12).
+**Test:** at 15955a0 bot jump shots ran in streaks exactly as chance says (2,203 shots) and bots did not choke [I12]; with B on (only if CJ asks for it), a bot's late-and-close free throws about 3 points worse.
 **Dice in disguise (never):** a make bonus after N makes, a clock, score or crowd term in a chance, a hidden form for the night, a composure meter that raises ratings [I12, I5].
 
 ---
@@ -338,14 +350,14 @@ Every rating is 0 to 99, 75 competent, 99 the best measured, and is a body numbe
 |---|---|---|---|---|---|---|
 | Body (measured, not rated) | Height, Wingspan, Weight | m, m, kg; reach = 0.5 h + 0.79 W | as measured | combine [I4, I6] | have | acts through geometry and caps ratings (`docs/physical-limits.md`) |
 | | Hand size | cm | as measured | combine; no draft difference [I6] | new, shown, **not priced** [I6, I8] | a catch area and palming; low priority |
-| Movement | Speed | top speed m/s | today 7.0 at 75 | combine 3/4 court [I11] | have, **re-anchored** | must rise when Quickness is re-anchored (2.3) [I7] |
-| | Quickness | first push and braking; side slide; a small part of the start lag (Q3) | **[gap]** for the curve's shape; lane agility 11.62 / 11.12 / 9.97 s as its face [I6] | lane agility, combine [I6]; radar [I3] | have, **re-cut**: read for every man, both ends; takes Perimeter defence's slide [I6] | I8 would split a Lateral quickness; I keep one until the sim shows the slide needs other men [I7] |
+| Movement | Speed | top speed m/s | 8.0 / 8.5 / 9.0 (today 7.0 at 75) | V0 8.56 m/s, pro basketball [CI7, Jiménez-Reyes 2018]; 50, 99 authored | have, **re-anchored** | rises as Quickness comes down (2.3); breaks may still get slower (Q11) |
+| | Quickness | first push and braking; side slide; a small part of the start lag (Q3) | first push 6.3 / 7.0 / 7.7 m/s² (today 38 for the handler, 30 for the rest); lane agility 11.62 / 11.12 / 9.97 s as its face [I6]; slide **[gap]** | F0 6.98 N/kg [CI7, Jiménez-Reyes 2018]; radar [I3]; lane agility [I6]; 50, 99 authored | have, **re-cut**: read for every man, both ends; takes Perimeter defence's slide [I6] | I8 would split a Lateral quickness; I keep one until the sim shows the slide needs other men [I7] |
 | | Vertical | take-off speed | today's | combine [I4] | have | one jump for shooting and defending [I4] |
 | | Jump quickness | time to leave the floor and to go again | **[gap]** | none [I8] | new, later [I8] | needed for putbacks, tips, the fake's point of no return |
 | | Strength | leg push share of body weight | today's | bench reps (weak) [I6] | have | |
 | | Stamina | bar size and refill | **[gap]** | none per player [I8] | new, later | |
 | Ball in hand | Ball handling | dribble deficit 12 / 7 / 3 %; where the ball is (height, side, time out of the hand); speed kept through moves | 75 from a handball proxy; 50, 99 authored [I6] | [I6] | have, **re-cut**: security folded in [I8] | a hand (3.4) then reaches a loose dribble and not a tight one |
-| | Hands (inside Ball handling, Q4) | hands-ready time | 0.26 / 0.20 / 0.12 s | 75 CJ's (M169/M170); 50, 99 authored [I6] | new | I8 keeps Hands apart (also catch width, securing in a crowd); I6 and CJ's M170 tie it to handles |
+| | Hands (inside Ball handling, Q4) | hands-ready time | 0.25 / 0.20 / 0.15 s | M170's numbers (CJ's) [CI7] | new | I8 keeps Hands apart (also catch width, securing in a crowd); I6 and CJ's M170 tie it to handles |
 | Passing | Passing | ball speed 10.5 / 11.8 / 13.5 m/s and wind-up with it; aim lean if CJ allows (Q1) | 75 from one youth study; 50, 99 authored [I6] | [I6] | new | I8 splits Pass accuracy and Pass speed; I6 keeps one ("nothing says passers differ that way"); I keep one [I7] |
 | Shooting | Three, Mid-range, Free throw | release-speed error per unit of timing error | 0.13 / 0.09 / 0.05 m/s | 50 and 99 from Slegers 2021; 75 authored [I6] | have, **new meaning** | replaces the log-odds make chance [I6] |
 | | Release | catch to release | 0.75 / 0.60 / 0.40 s | 75, 99 a maker's blog (soft); 50 authored [I6] | new | a quicker man beats the closeout by physics [I4] |
@@ -475,64 +487,72 @@ I9 staged 20 5v5 games, stopped them at 1,389 passes, 1,589 dribbles and 378 jum
 | **M3 short runs** | the real game copied and played on from the moment | passes Brier 0.033, AUC 0.92; contest off by 0.05 | 150 to 280 ms each | tuning and fitting M2 offline only: it knows what the other bots will decide, which breaks "never told what it could not see"; the game's save also fails to restore some dribbles and 68 of 3,356 states (`offDefOpenThink` `src/offdef.js:253-255`) |
 
 **The model's rule for odds [I7, on I9]:**
-1. A bot weighs an option by M1, worked out **from the floor as he has seen it** (his lag, his IQ), turned into a chance by an M2 curve. The curve is refit whenever the bodies change (W1 changes all of them), from M3 runs offline. A hand-made ramp (as `meetPlan`'s `0.5 + safe / 0.3 s`, `src/teammate.js:110`) is not used [I9].
+1. A bot weighs an option by M1, worked out **from the floor as he has seen it** (his lag, his IQ), turned into a chance by an M2 curve. The curve is refit whenever the bodies change (W1 changes all of them), from M3 runs offline. A hand-made ramp (as `meetPlan`'s `0.5 + safe/(2×MEET.sure)`, `src/teammate.js:106`) is not used [I9].
 2. A person is shown **the thing, not a percentage** [I5]: the reach of each hand that could get to the lane, drawn from the same M1 function the bot uses. If a percentage is ever shown it must be the exact M2 number the bot would use, never rounded up (XCOM's "85 % that is really 95 %" [I5]). Whether a person sees the true floor or the floor a lag late is Q2.
 3. For tuning, M3 runs over many seeds price each rating and badge, and check that M1 and the physics agree (section 7).
 4. A dribble is decided in tenths of a second by both bodies' next moves, so nothing forecasts it well (AUC 0.61 at best). Show nothing for it [I9].
-5. Real-world uncertainty for a pass race: Spearman (2017, 10,875 Premier League passes, read through a summary) fitted a logistic with a spread of 0.45 s on the margin; ZBall's own fitted curve at 15955a0 had 0.76 s, wider because its defenders start late [I9]. In a game with no dice, the "chance" is only what a man who does not know the others' next choices can expect; the physics itself gives one answer [I7].
+5. Real-world uncertainty for a pass race: Spearman (2018 as the game's code cites it; 2017 in I9; 10,875 Premier League passes, read through a summary) fitted a logistic with a spread of 0.45 s on the margin; ZBall's own fitted curve at 15955a0 had 0.76 s, wider because its defenders start late [I9]. In a game with no dice, the "chance" is only what a man who does not know the others' next choices can expect; the physics itself gives one answer [I7].
 
 ### 4b.2 CJ's case: a long pass against a short one, past a defender running at the lane
+
+*Re-run after CI7 (fix 1): measured first push, and a running defender who keeps running through his reaction lag. The tables of the first version (first push 12 to 16 m/s², a defender who stood still through his lag) are withdrawn.*
 
 **The question:** "a long pass has worse odds than a short pass, do we just trust our physics to do the job? how do you add in an opponent that is moving fast towards the passing lane with high ball handling vs low ball handlings, or even badges that intercept".
 
 **Short answer [I7]:** yes, trust the physics, once the bodies are right. The ball's time grows with the pass, so a defender has more time to get there: a long pass is worse by itself. The ratings change how fast the ball goes and how soon it leaves (the passer), how soon the defender starts, how fast he gets there and how far his hand goes (the defender), and how soon the catcher's hands are ready (the catcher's handling). A badge changes one of those numbers. Nothing is rolled.
 
-**How I worked it [run, section 10].** The race of section 2.4 in closed form, no engine: a chest pass from the passer to a receiver D metres away; one defender 3 m off the middle of the line, standing or already running at it at 3 m/s; he can go for any point on the line. **Margin** = the defender's hand time to that point minus the ball's time there, at his best point: **positive means the pass gets by, by that many seconds; negative means his hand is there first.** Every body number below is from section 2.3 and 4.1 where sourced, and authored where not:
+**How I worked it [run, section 10].** The race of section 2.4 in closed form, no engine: a chest pass from the passer to a receiver D metres away; one defender 3 m off the middle of the line, standing or already running at it at 3 m/s (he keeps running through his lag, then speeds up toward his best point); he can go for any point on the line. **Margin** = the defender's hand time to that point minus the ball's time there, at his best point: **positive means the pass gets by, by that many seconds; negative means his hand is there first.** Body numbers:
 
 - **Passers** [I6's anchors]: 50 = 10.5 m/s, wind-up 0.10 s; 75 = 11.8 m/s, 0.07 s; 99 = 13.5 m/s, 0.05 s. (The wind-ups are authored.)
-- **Defenders, anchored on timed sprints** (2.3 point 2; authored within the combine's range): 50 = top speed 8.0 m/s, first push 12 m/s², wingspan 1.95 m; 75 = 8.5, 14, 2.05; 99 = 9.0, 16, 2.20. Reach sideways 0.475 × wingspan; the hand takes 0.12 s to reach out (I2's guess); a plain reader starts 0.25 s after the passer starts his wind-up (reaction [I10]).
+- **Defenders, measured bodies** (2.3 point 2; CI7 from Jiménez-Reyes 2018 and Cabarkapa 2024): 50 = first push 6.3 m/s², top speed 8.0 m/s, wingspan 1.95 m; 75 = 7.0, 8.5, 2.05; 99 = 7.7, 9.0, 2.20. Reach sideways 0.475 × wingspan; the hand takes 0.12 s to reach out (I2's guess); a plain reader starts 0.25 s after the passer starts his wind-up (a key-press reaction [I10], which favours the defender: a whole body starts later [CI7]).
 - **"Interceptor" badge:** the same 99 defender starting 0.10 s sooner (an "Earlier" badge; Q8 decides what exactly it moves).
-- **A reader:** a defender who reads the passer's shoulders and starts before the release. Experts read a throw above chance about 400 ms before it [I2 S15]; the size for a basketball pass is **[gap]**, so I show 0.10 s and 0.30 s as illustrations.
+- **A reader:** a defender who reads the passer's shoulders and starts before the release. Experts read a throw above chance about 400 ms before it [I2 S15]; the size for a basketball pass is **[gap]**, so I show 0.10 s, and 0.25 s (he starts as the wind-up begins), as illustrations.
 
 **Table A: a defender 3 m off the line, already running at it at 3 m/s.** Margin in seconds (+ = the pass gets by).
 
 | Pass | 75 passer vs 50 defender | vs 75 defender | vs 99 defender | vs 99 + Interceptor | 50 passer vs 99 | 99 passer vs 99 |
 |---|---|---|---|---|---|---|
-| 4 m | +0.55 | +0.52 | +0.49 | +0.39 | +0.42 | +0.54 |
-| 8 m | +0.38 | +0.35 | +0.32 | +0.22 | +0.23 | +0.39 |
-| 12 m | +0.21 | +0.18 | +0.15 | +0.05 | +0.04 | +0.25 |
-| 16 m | +0.05 | +0.01 | −0.02 | −0.12 | −0.15 | +0.10 |
+| 4 m | +0.47 | +0.45 | +0.42 | +0.39 | +0.37 | +0.47 |
+| 8 m | +0.30 | +0.28 | +0.26 | +0.22 | +0.18 | +0.32 |
+| 12 m | +0.13 | +0.11 | +0.09 | +0.05 | −0.01 | +0.18 |
+| 16 m | −0.04 | −0.06 | −0.08 | −0.12 | −0.20 | +0.03 |
 
-**Table B: the same 99 defender, running at 3 m/s, who has read the passer** (starts earlier than a plain reader by the amount shown).
+**Table A0: the same defender standing still 3 m off.**
 
-| Pass | read 0.10 s: 50 passer | 75 passer | 99 passer | read 0.30 s: 50 passer | 75 passer | 99 passer |
-|---|---|---|---|---|---|---|
-| 4 m | +0.32 | +0.39 | +0.44 | +0.12 | +0.19 | +0.24 |
-| 8 m | +0.13 | +0.22 | +0.29 | −0.07 | +0.02 | +0.09 |
-| 12 m | −0.06 | +0.05 | +0.15 | −0.26 | −0.15 | −0.05 |
-| 16 m | −0.25 | −0.12 | −0.00 | −0.45 | −0.32 | −0.20 |
+| Pass | 75 passer vs 50 defender | vs 75 | vs 99 | vs 99 + Interceptor |
+|---|---|---|---|---|
+| 4 m | +0.99 | +0.93 | +0.87 | +0.77 |
+| 8 m | +0.82 | +0.76 | +0.70 | +0.60 |
+| 12 m | +0.65 | +0.59 | +0.53 | +0.43 |
+| 16 m | +0.48 | +0.42 | +0.36 | +0.26 |
 
-A 50 defender who reads 0.30 s early does about as well as a 99 defender who reads 0.10 s early (12 m pass, 75 passer: −0.09 against +0.05) [run].
+**Table B: a defender running at 3 m/s who has read the passer** (starts earlier than a plain reader by the amount shown).
+
+| Pass | 99 defender, read 0.10 s: 50 passer | 75 passer | 99 passer | read 0.25 s: 50 passer | 75 passer | 99 passer | 50 defender, read 0.25 s, 75 passer |
+|---|---|---|---|---|---|---|---|
+| 4 m | +0.33 | +0.39 | +0.43 | +0.26 | +0.32 | +0.37 | +0.37 |
+| 8 m | +0.14 | +0.22 | +0.29 | +0.07 | +0.15 | +0.22 | +0.21 |
+| 12 m | −0.06 | +0.05 | +0.14 | −0.12 | −0.02 | +0.07 | +0.04 |
+| 16 m | −0.25 | −0.12 | −0.01 | −0.31 | −0.19 | −0.07 | −0.13 |
 
 **Table C: how far off the line a standing defender can be and still get a hand there first** (75 passer, metres).
 
 | Pass | 50 defender | 75 | 99 | 99 + Interceptor |
 |---|---|---|---|---|
-| 8 m | 0.92 | 0.98 | 1.04 | 1.20 |
-| 12 m | 1.18 | 1.26 | 1.38 | 1.78 |
-| 16 m | 1.72 | 1.90 | 2.14 | 2.76 |
-| 20 m | 2.52 | 2.86 | 3.28 | 4.14 |
+| 8 m | 0.93 | 0.98 | 1.05 | 1.12 |
+| 12 m | 1.06 | 1.12 | 1.21 | 1.40 |
+| 16 m | 1.36 | 1.45 | 1.58 | 1.88 |
+| 20 m | 1.80 | 1.95 | 2.13 | 2.55 |
 
-**What it says [run, I7]:**
+**What it says [run, I7; checked against CI7's own re-run, which matches Table A]:**
 1. **A long pass is worse, by physics alone.** Each extra 4 m costs the passer about 0.17 s of margin against every defender here. I9 found 0.16 s per 4 m with the game's own defenders [I9]: the same shape.
-2. **Reading the passer is worth more than any rating.** Starting 0.10 s sooner is worth about 0.10 s of margin; starting 0.30 s sooner about 0.30 s. Going from a 50 to a 99 defender is worth only about 0.06 s at 4 m to 0.07 s at 16 m. This matches the world: real defenders who intercept are the ones who were already going (I2: "a real defender standing more than about a metre off the line of a 10 m pass can't get a hand on it unless he read it early"). So the model must let a defender start before the release (3.3), or there is almost nothing for ratings or badges to do: at 15955a0 the chase starts at the release (`src/five.js:251-273`), so I9 found an Interceptor badge "has nothing in the game to change yet".
-3. **The passer's rating matters as much as the defender's.** From a 50 to a 99 passer gains about 0.12 s at 4 m to 0.25 s at 16 m against the same 99 defender: a faster ball matters more the longer the pass. I6 measured the same in the game: 13 to 15 m/s passes gave +0.12 points a possession in 5v5 [I6].
-4. **An Interceptor badge** (0.10 s sooner) is worth about 0.10 s of margin, the same as from a 50 to a 99 defender plus a little; on a standing defender it adds 0.16 m of reach at 8 m and 0.86 m at 20 m. That is the right size for a badge: noticeable on long passes, small on short ones, never a percentage.
+2. **Being on the move, and reading early, count for more than the rating range** (changed after CI7). For a defender standing 3 m off, the whole range from a 50 to a 99 defender is worth 0.12 s, and a read 0.10 s early about 0.10 s: about equal. For one already running at the lane, the run does most of the work: the rating range is worth about 0.05 s, a 0.10 s read about 0.04 s, and a read from the start of the wind-up about 0.11 s. A 50 defender who reads that early beats a 99 who does not: at 12 m against a 75 passer, the pass beats the plain 99 by 0.09 s and the 50 who reads from the wind-up by only 0.04 s, and a 99 who reads that early gets there first (−0.02 s). (CI7's re-run used a 0.30 s read and found about 0.13 s; I cap a read at the start of the wind-up, 0.25 s.) This matches the world: the defenders who intercept are the ones already going (I2: "a real defender standing more than about a metre off the line of a 10 m pass can't get a hand on it unless he read it early"). So the model must let a defender start before the release (3.3); at 15955a0 the chase starts at the release (`src/five.js:251-273`), so I9 found an Interceptor badge "has nothing in the game to change yet".
+3. **The passer's rating matters as much as the defender's, or more.** From a 50 to a 99 passer gains about 0.10 s at 4 m to 0.23 s at 16 m against the same running 99 defender: a faster ball matters more the longer the pass. I6 measured the same in the game: 13 to 15 m/s passes gave +0.12 points a possession in 5v5 [I6].
+4. **An Interceptor badge** (0.10 s sooner) is worth about 0.10 s on a standing defender and 0.03 to 0.04 s on one already running; on a standing defender it adds 0.07 m of reach at 8 m and 0.42 m at 20 m. Noticeable on long passes, small on short ones, never a percentage.
 5. **Hand speed** (the defender's "steal" rating as I6 defines it) moves the hand's 0.12 s by about ±0.015 s between 5.6 and 7.2 m/s (my arithmetic, time scaled by speed): small in a lane, where getting there is most of the race. It matters on the dribble (3.4), not here.
-6. **"High ball handling vs low"**, read for the catcher [I7]: the catcher's Hands decides whether a fast, short pass is fumbled. A pass arrives at wind-up + distance ÷ speed after the passer starts. Against hands ready at 0.26 / 0.20 / 0.12 s (Hands 50 / 75 / 99), a 99 passer's ball (13.5 m/s, 0.05 s) is there too soon for a 50-hands catcher inside about 2.8 m, a 75-hands catcher inside 2.0 m and a 99-hands catcher inside 0.95 m; a 50 passer's ball (10.5 m/s, 0.10 s) only inside 1.7, 1.05 and 0.2 m [my arithmetic]. So a hard passer is a risk to a poor catcher close in, which is real basketball, and no dice.
-7. **The game's own defenders today** (I9's table, defAccel 30, grab 0.75 m, the default build): margin −0.05 s at 12 m and −0.21 s at 16 m against a 75 passer at 13 m/s, so today's default defender gets long passes that a sourced 99 body does not, **if** he started at the release, which he does not. Two errors pull against each other [I2, I9].
-8. **With the radar-anchored bodies** (first push 6 to 8.5 m/s², top speed 6.5 to 7.5 m/s), every margin is larger (Table A's 12 m column for 75/50/99 defenders: +0.31, +0.27, +0.24) [run]. The shape is the same; the size waits on the sprint-curve source (2.3, [gap]).
-9. **To a chance:** with Spearman's real-world spread (0.45 s), a margin of +0.15 s is about 65 % kept and −0.15 s about 35 %; with ZBall's own 15955a0 curve (1/(1+e^−(2.18 + 2.37·margin))) the same margins read 93 % and 86 % [I9's fitted curve; my arithmetic from its formula]. Which curve the bots use is not chosen: it is fitted again on the game once wave 1 is in (4b.1).
+6. **"High ball handling vs low"**, read for the catcher [I7]: the catcher's Hands decides whether a fast, short pass is fumbled. A pass arrives at wind-up + distance ÷ speed after the passer starts. Against hands ready at 0.25 / 0.20 / 0.15 s (Hands 50 / 75 / 99, M170's numbers: fix 3 after CI7), a 99 passer's ball (13.5 m/s, 0.05 s) is there too soon for a 50-hands catcher inside about 2.7 m, a 75-hands catcher inside 2.0 m and a 99-hands catcher inside 1.35 m; a 50 passer's ball (10.5 m/s, 0.10 s) only inside 1.6, 1.05 and 0.5 m [my arithmetic]. So a hard passer is a risk to a poor catcher close in, which is real basketball, and no dice.
+7. **The game's own defenders today** (I9's table, defAccel 30, grab 0.75 m, the default build): margin −0.05 s at 12 m and −0.21 s at 16 m against a 75 passer at 13 m/s, so today's default defender gets long passes that a measured 99 body does not, **if** he started at the release, which he does not. Two errors pull against each other [I2, I9].
+8. **To a chance:** with Spearman's real-world spread (0.45 s), a margin of +0.15 s is about 65 % kept and −0.15 s about 35 %; with ZBall's own 15955a0 curve (1/(1+e^−(2.18 + 2.37·margin))) the same margins read 93 % and 86 % [I9's fitted curve; my arithmetic from its formula]. Which curve the bots use is not chosen: it is fitted again on the game once wave 1 is in (4b.1).
 
 **Not in this race:** a jump or a lunge for the ball, a ball over the hands (a lob), drag, a body in the path (the ball bounces off it, `fiveBounce`), a second defender, the defender's choice of where to stand before the pass (IQ). M3 short runs check all of these together (W2).
 
@@ -581,6 +601,9 @@ A 50 defender who reads 0.30 s early does about as well as a 99 defender who rea
 
 ### 6.1 How the swarm works [I7]
 
+- **Which game (CI7 fix 3):** the swarm starts from main as the Mediator hands it at the start of wave 0, not from 15955a0. M159 is in; if M161, M169 or M170 are not yet built by then, the Mediator builds them from `mediator/TASKS.md` first (W5 builds on M169/M170, never beside them). The judge (W0) runs once on that main, and those numbers, not the reports' counts, are the "before".
+- **Who merges (CI7 fix 2):** one integrator, the Mediator or a merge step it runs, takes each package's work into main, runs the judge on the merged game, and only then opens the next wave. **Each wave starts from main plus every earlier wave**; packages inside one wave start from the same main.
+- **Change only the named functions.** A package changes only the files and functions its row in 6.2 names. Any other change, even one line, it lists in its report with the reason, and the integrator decides. Files shared inside a wave: `src/defender.js` (W4 `stepPoke`, W7 `defContestModel`, W8 block and `defDeflect`) and `src/bot.js` (W4 `reachIn`, W9 finish choices, W10 `rebound()`; W11 move choice in wave 3). The integrator merges these by function, W4 first.
 - **Each package is one chat**, on its own fresh copy of main, with this brief, the eleven reports and the rules ("The rules for every subagent" in `ZBall-I-briefs.md`). It writes only the files its package names, and a short report: what it built, the tests and their numbers, what it did not do.
 - **Nobody to ask:** where a package meets a choice that is CJ's (section 8), it builds the recommended option behind a slider or switch, defaulting to the recommendation, and says so. Where it meets a number with no source, it uses the brief's authored value as a slider and marks it **[gap]** in the code comment.
 - **No package changes game feel without a check:** every package runs the judge (W0) before and after, on the same seeds, and reports the change. A package that moves a "must stay good" number (7.2) past its band stops and reports, it does not tune it back.
@@ -633,7 +656,7 @@ W3, W7 ──► W17
 
 | Checker | Checks | What exactly |
 |---|---|---|
-| W2 | W1 | the sheet's curve gives the combine's 3/4-court and 5 m times within their bands; no global body slider left in play (grep list) |
+| W2 | W1 | the sheet's first push and top speed sit inside the measured F0/V0 bands (6.3 to 7.7 m/s², 8.0 to 9.0 m/s) and a standing man covers 2.7 to 3.0 m in his first second; combine times are compared only if a moving start is modelled (CI7); no global body slider left in play (grep list) |
 | W3 | W2 | `race.js` from a bot's seen floor equals the true-floor result when the lag is 0 |
 | W6 | W5 | a pass is never caught before hands are ready; grab radius follows wingspan |
 | W5 | W6 | a defender never touches a pass his body could not reach by the race function (M3 against M1) |
@@ -654,7 +677,7 @@ W3, W7 ──► W17
 
 | Interaction | World number | Source | Then (15955a0) | Band [I7] |
 |---|---|---|---|---|
-| Sprint | 3/4 court 3.23 s (guards) to 3.35 s (bigs); 5 m 0.80 to 1.14 s | [I11, I3] | 3.36 s (by arithmetic [I11]); 6.4 m in the first second [run] | within the combine's SD (±0.10 to 0.13 s) |
+| Sprint | first push 6.3 to 7.7 m/s², top speed 8.0 to 9.0 m/s; from standing 2.7 to 3.0 m in the first second (combine 3/4-court times start on the move, so they are not a standing target) | [CI7, Jiménez-Reyes 2018; I3] | 6.4 m in the first second [run] | inside the measured bands |
 | Catch against ball speed | 97.5 % at 11 m/s, 74.2 % at 16.7 m/s | [I2 S7] | every ball in 0.65 m caught | staged: falls with speed; size **[gap]** for basketball |
 | Passes stolen | about 2 to 3 % of passes | [I2, arithmetic on S4, S5] | 3.4 %, long passes the safest | 2 to 4 %, and rising with length in staged lanes |
 | Lane crowding | 0.6 % turned over empty, 2.3 % crowded (passes into a shot) | [I2 S6] | not measured | the crowded rate about 3 to 5 times the empty one |
@@ -706,16 +729,16 @@ Most important first. Each: the options, and my recommendation. The swarm builds
 
 1. **Can a pass go off its aim?** (a) No, every pass goes where aimed, Passing is only speed and release; (b) yes, a fixed lean set by rating and situation, the same every time, that you can see; (c) yes, a random wobble. **Recommend (b):** it gives passing its precision without dice, and a wide pass can only go loose where nobody reaches (the ball is still lost through a player's action, or not at all).
 2. **What does a person see before passing, and from whose eyes?** (a) nothing; (b) the reach of the hands near each lane, from the floor as his man sees it (a lag late, the same as a bot); (c) the same from the true floor; (d) a percentage. **Recommend (b):** the thing, not a number, and the same view a bot gets, so it stays one game.
-3. **Is reaction a rating or part of the head?** (a) a Reaction rating of its own (I8); (b) a small body part inside Quickness (about 50 ms from worst to best, the measured spread) with the reading part in IQ; (c) the same for every man, reading in IQ (I6). **Recommend (b):** "a rating sets how soon and how fast" holds, without pricing a rating whose real spread is small.
+3. **Is reaction a rating or part of the head?** (a) a Reaction rating of its own (I8); (b) a small body part inside Quickness (17 to 19 ms from worst to best among men, the measured spread [CI7]; 50 ms was the women's) with the reading part in IQ; (c) the same for every man, reading in IQ (I6). **Recommend (b):** "a rating sets how soon and how fast" holds, without pricing a rating whose real spread is small.
 4. **Hands: inside Ball handling, or its own rating?** (a) inside, as you said for M170; (b) its own (catching and dribbling differ in real bigs). **Recommend (a) now**, split later only if bigs fumble more in the sim than real bigs do.
 5. **Rebounding: drop it, or give it a body?** (a) drop: reading the miss (IQ), getting there, Box out and Hands decide; (b) keep it as something a body does (second-jump time). **Recommend (a)**, with Box out and Jump quickness added.
-6. **Block: keep its read time and thicker hand?** (a) drop both: height, reach, vertical and when he jumps decide; (b) keep the read and quick rise, drop the thicker hand; (c) keep as is. **Recommend (a)**, with Block kept only if you want it as the jump's timing spread for bots.
+6. **Block: keep its read time and thicker hand?** (a) drop both: height, reach, vertical and when he jumps decide; (b) keep the read and quick rise, drop the thicker hand; (c) keep as is. **Recommend (a)**, with Block kept only if you want it as the jump's timing spread for bots. Note (CI7): (b)'s read time acts only for bots, since a person's jump is his own thumb.
 7. **Do bots see only what is in front of them?** (a) yes, a view cone, and the same for a person's man where the game moves him automatically; (b) no cone, only the human lag. **Recommend (b) first**, (a) after watching: a cone makes bots worse where people see the whole screen.
 8. **What may an "Earlier" badge move?** (a) only reads (bots only); (b) the body's own automatic starts (hands out to a pass, the hand at a loose ball) and the body's lag after an input, for people and bots alike. **Recommend (b).**
 9. **Show a percentage anywhere?** (a) never; (b) only after the play, in the log; (c) before, beside the lane. **Recommend (b).**
 10. **A hand that reaches a pass: catch it or tip it?** (a) by the hand's speed and how square it meets the ball (a rule to set, no source); (b) always caught; (c) always tipped. **Recommend (a)**, with the rule's numbers as sliders marked unsourced.
-11. **Speed and Quickness re-anchored: what may change in feel?** (a) let breaks get slower if the bodies say so; (b) raise top speed so sprints stay as fast as today. **Recommend (b):** the combine's sprint times say top speed should be higher anyway.
-12. **Nerve and the heat check for bots:** (a) leave out; (b) build behind sliders at 0 to watch; (c) on. **Recommend (b)**, never a make bonus or a clock term.
+11. **Speed and Quickness re-anchored: what may change in feel?** (a) let breaks get slower if the bodies say so; (b) raise top speed so sprints stay as fast as today. **Recommend (b), within the measured bodies:** top speed goes up to 8.0 to 9.0 m/s, as the measured V0 says (8.56 m/s), but the first push comes down from 30 to 38 m/s² to about 7, so a man gets going far later. **Breaks may still get slower**, and that is what you watch after wave 1; if they feel wrong, the answer is a source for a faster curve, not a faster body without one (changed after CI7).
+12. **Nerve and the heat check for bots:** (a) leave out; (b) build behind sliders at 0 to watch; (c) on. **Recommend (a)** (changed after CI7): nerve option B (3.19) makes the score and clock size a draw only bots make, which is a clock term in disguise. The heat check alone (a bot's belief, no body change) could come later if you want it.
 
 ---
 
@@ -723,8 +746,8 @@ Most important first. Each: the options, and my recommendation. The swarm builds
 
 | Gap | Where it is used | How much the brief leans on it [I7] |
 |---|---|---|
-| **The shape of a basketball sprint and slide curve** (radar peak 7.3 to 7.7 m/s² does not fit combine times under one curve) | every race, every interaction | **Heavily.** All of W1. The swarm's first task in W1 is one good source (a force-velocity profile of basketball players); until then the sprint-anchored values of 4b.2 stand, marked authored |
-| How early a basketball defender reads a pass (ms) | the lane, the Interceptor badge | **Heavily** for CJ's case: reading is worth more than any rating (4b.2). Handball's 400 ms is the nearest |
+| **The slide curve, and how the sprint curve spreads from a 50 to a 99** (the mean is now sourced: F0 6.98 N/kg, V0 8.56 m/s, Jiménez-Reyes 2018, via CI7) | every race | **Moderately.** The 75 body is measured; the 50 and 99 ends (±10 %) and all of the slide are authored |
+| How early a basketball defender reads a pass (ms) | the lane, the Interceptor badge | **Heavily** for CJ's case: for a running defender a read from the wind-up is worth about twice the whole rating range (4b.2). Handball's 400 ms is the nearest |
 | Pass speed by kind; adult pass speed at all (one youth study) | Passing | Moderately: Passing's 50 and 99 are authored |
 | Pass aim error against distance and pressure | Q1 | Only if CJ picks (b) |
 | A basketball swipe's hand speed (boxers' punches used) | Hand speed, the poke | Moderately: the poke's size, not its shape |
@@ -749,8 +772,8 @@ Most important first. Each: the options, and my recommendation. The swarm builds
 |---|---|---|---|
 | Do bots hold L2 (Perimeter defence's slide and pull)? | I1: only with the study option `l2Stance` | I6: bots hold L2 through the same input | **I1** [code: `src/bot.js:256,1445`; `src/defender.js:489`] |
 | Are the shooting ratings already body-shaped? | I8: "a timing window and an aim spread" | I1, I4, I9, I12: a make roll | **I1 and the rest** [code: `shotStats` true, `src/tuning.js:177`; roll `src/shooting.js:270`] |
-| A Reaction rating? | I8: keep, new | I6: no real spread; I10: elite about 50 ms quicker; I3: 100 to 150 ms between skill levels (with reading and a step) | a small body part in Quickness, reading in IQ (Q3) [I7] |
-| How far today's acceleration is from a body | I2, I3, the game's doc: four to five times | timed sprints: about 1.5 to 3 times | **unsettled:** marked the top gap (9) [run] |
+| A Reaction rating? | I8: keep, new | I6: no real spread; I10: elite about 50 ms quicker (women; 17 to 19 ms among men, CI7); I3: 100 to 150 ms between skill levels (with reading and a step) | a small body part in Quickness, reading in IQ (Q3) [I7] |
+| How far today's acceleration is from a body | I2, I3, the game's doc: four to five times | my first version, from combine times: about 1.5 to 3 times | **I2, I3** (settled after CI7): combine times start on the move; the measured first push is about 7 m/s² [Jiménez-Reyes 2018] |
 | One Passing rating or two | I8: Pass accuracy and Pass speed | I6: one | one [I6, I7] |
 | Hands apart or in Ball handling | I8: apart | I6 and CJ's M170: in handling | in handling now (Q4) |
 | Lateral quickness | I8: split | I6: Perimeter's slide into Quickness | one Quickness until the sim shows a need [I7] |
@@ -762,8 +785,8 @@ Most important first. Each: the options, and my recommendation. The swarm builds
 ## 10. My scripts, and what I did not check
 
 **What I ran [run].** No game was played for this brief: the reports played over 600 games between them. I ran closed-form arithmetic in Python (the analysis cells of this thread):
-- **The sprint curve against the combine:** v(t) = vmax − (vmax − v0)·e^(−t·a0/vmax). With a0 7.3 to 8.0 m/s², 22.86 m takes 3.53 to 4.21 s for top speeds 7.0 to 9.5 m/s; the combine's 3.23 to 3.35 s needs a0 about 11 to 22 m/s² at 8 to 9 m/s. Today's game: 3.36 s and 6.36 m in the first second.
-- **CJ's case (4b.2):** a defender at a set distance off a pass's line, going for his best point on the line on that curve, with a hand reaching 0.475 × wingspan in 0.12 s after a 0.25 s start; the ball at the passer's speed after his wind-up, straight, no drag; margins and the furthest distance off the line, searched in 0.01 to 0.02 m steps. Tables A to C, and the radar-anchored version (8).
+- **The sprint curve:** v(t) = vmax − (vmax − v0)·e^(−t·a0/vmax). With a0 6.3 to 7.7 m/s² and vmax 8.0 to 9.0 m/s a standing man covers 2.7 to 3.0 m in his first second; today's game 6.36 m (3/4 court 3.36 s). My first version read the combine's 3.23 to 3.35 s as a standing start and got a0 11 to 22 m/s²; withdrawn after CI7 (combine timing starts on the move).
+- **CJ's case (4b.2), re-run after CI7:** a defender 3 m off a pass's line, standing or running at it at 3 m/s (and still running through his 0.25 s lag), going for his best point on the line on the measured curve, with a hand reaching 0.475 × wingspan in 0.12 s; the ball at the passer's speed after his wind-up, straight, no drag; margins and the furthest distance off the line, searched in 0.01 to 0.02 m steps. Tables A, A0, B and C. Table A matches CI7's own re-run.
 
 **What I did not check:**
 - I did not run the game, stage any play in it, or watch anything. Every game number here is a report's count at 15955a0.

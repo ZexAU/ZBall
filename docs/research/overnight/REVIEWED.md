@@ -276,6 +276,30 @@ Needs: I12
 Write: `docs/research/overnight/CI12-check.md`, scripts in a folder `nerve-check`
 Find again yourself, before you read I12's scripts: the size of the hot hand after the correction for the bias, and how much free-throw making falls in the last minutes of close games, from sources of your own. Then read I12 and its sources (open five at random): does each say what I12 says? Of each result: holds up, holds up with a warning, or does not hold up.
 
+### I7: The design brief: a model of every interaction, for a swarm to build
+Status: Done, reviewed 21 Dec 16:10: revised after CI7 (14:03), all five fixes taken (first push about 7 m/s², the integrator named, M170's hand times, the contest sized from the measurement, nerve option B left out). Its section 8 holds 12 choices for CJ; question 11 answered 13:32 (DECISIONS), the rest asked one at a time. No task from it yet; the build swarm X1 built six of its pieces in a copy
+Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10, I11, I12
+Write: `docs/research/overnight/I7-brief.md`
+Read the nine reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
+It holds, at least:
+1. **The goal in CJ's words,** and what the model is for: to say, for any moment, what each man can do and what would happen, from ratings, bodies, places and timing; for bots to choose by; for tuning ratings; for CJ to see why something happened.
+2. **The rules it keeps** (from "The I briefs, together"), and how each interaction then works without dice: what the rating sets in a body, what the physics settles. Where I1 found dice today, what replaces them.
+3. **Every interaction**, one section each: the variables (from I2 to I4), each with its source and size, the ratings (from I6) that own them, what it takes in and gives out, how it is tested (a number from the world it must come near), and what in today's code it touches (I1).
+4. **The ratings and badges,** as I6 and I8 set them: every candidate from I8 with keep, merge or drop and why, so CJ can compare them all; what changes from today and in which order.
+4b. **How the odds are known before a play** (I9), for bots, for what a person is shown, and for tuning; CJ's case worked through in full: a long pass against a short one, past a defender running at the lane, with high and low ratings, with and without an intercepting badge.
+5. **The architecture,** two or three ways with their cost: a library inside the game (`src/`), a separate model fed by the game's state (the fast court, `tools/court/`, is one), a calculator only for bots and tuning. How it stays the same game in the browser and in Node. How a person sees it (what is shown before he acts: I5).
+6. **The work, cut for a swarm:** packages that can run side by side, each with its inputs, its outputs, its tests and what it must not touch; the order of what depends on what; what one agent must check of another's.
+7. **How it is judged:** numbers from the world each interaction must come near, games that must stay good (points a possession, turnovers, the shot mix), what CJ looks at.
+8. **The questions only CJ can answer,** each with the options and a recommendation, most important first, one line each.
+9. **What is left without a source**, and how much the brief leans on it.
+Keep the five lines for CJ first. Mark what is the reports' and what is yours. This brief decides what gets built: CI7 checks it before the Mediator writes a task.
+
+### CI7: Check I7: does the design brief stand on what was found?
+Status: Done, reviewed 21 Dec 16:10 (finished 13:15): I7 holds with five fixes, all taken in the revised I7
+Needs: I7
+Write: `docs/research/overnight/CI7-check.md`, scripts in `tools/research/interact-check/`
+Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6 and I8 to I10; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
+
 ## Parked
 
 ### W2: Blind watcher, 5v5 from positions (b)
@@ -341,30 +365,6 @@ CJ runs the I briefs in a project of their own that can start subagents, not in 
 - What he wants from the game, in his words: "the stats and physics of the situation should make the result" (20 Dec 16:47); bots get abilities, not numbers to reach: "it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing" (20 Dec 21:46); "a night of exploring is better than a night of our opinions" (18 Dec 22:01).
 - What annoys him: tuning until a number comes out; hidden dice or scripted outcomes ("scripted steals"); anything that is faster, higher or luckier than a body could be; a stat that does nothing; long answers in technical words; claims without a source; being asked technical questions (ask what he wants and sees, in plain words, with a recommendation).
 - The standing rules are in "The I briefs, together" above; the full text is `docs/design-principles.md` and `docs/DECISIONS.md` on `main`. When a finding pulls against them, say so plainly and leave the choice to CJ.
-
-### I7: The design brief: a model of every interaction, for a swarm to build
-Status: Done, being revised after CI7 (written 13:04, 21 Dec, Adelaide; CI7: good enough to build from once its five fixes are in; the director is making them). Read 13:35; stays here until the revised copy is in
-Needs: I1, I2, I3, I4, I5, I6, I8, I9, I10, I11, I12
-Write: `docs/research/overnight/I7-brief.md`
-Read the nine reports (and their briefs). Write the design brief CJ asked for: detailed enough that a swarm of agents, working in parallel chats with no one to ask, can build a model of the game's interactions close enough that ZBall can use it or base its own on it.
-It holds, at least:
-1. **The goal in CJ's words,** and what the model is for: to say, for any moment, what each man can do and what would happen, from ratings, bodies, places and timing; for bots to choose by; for tuning ratings; for CJ to see why something happened.
-2. **The rules it keeps** (from "The I briefs, together"), and how each interaction then works without dice: what the rating sets in a body, what the physics settles. Where I1 found dice today, what replaces them.
-3. **Every interaction**, one section each: the variables (from I2 to I4), each with its source and size, the ratings (from I6) that own them, what it takes in and gives out, how it is tested (a number from the world it must come near), and what in today's code it touches (I1).
-4. **The ratings and badges,** as I6 and I8 set them: every candidate from I8 with keep, merge or drop and why, so CJ can compare them all; what changes from today and in which order.
-4b. **How the odds are known before a play** (I9), for bots, for what a person is shown, and for tuning; CJ's case worked through in full: a long pass against a short one, past a defender running at the lane, with high and low ratings, with and without an intercepting badge.
-5. **The architecture,** two or three ways with their cost: a library inside the game (`src/`), a separate model fed by the game's state (the fast court, `tools/court/`, is one), a calculator only for bots and tuning. How it stays the same game in the browser and in Node. How a person sees it (what is shown before he acts: I5).
-6. **The work, cut for a swarm:** packages that can run side by side, each with its inputs, its outputs, its tests and what it must not touch; the order of what depends on what; what one agent must check of another's.
-7. **How it is judged:** numbers from the world each interaction must come near, games that must stay good (points a possession, turnovers, the shot mix), what CJ looks at.
-8. **The questions only CJ can answer,** each with the options and a recommendation, most important first, one line each.
-9. **What is left without a source**, and how much the brief leans on it.
-Keep the five lines for CJ first. Mark what is the reports' and what is yours. This brief decides what gets built: CI7 checks it before the Mediator writes a task.
-
-### CI7: Check I7: does the design brief stand on what was found?
-Status: Done (13:15, 21 Dec, Adelaide): I7 holds with five fixes, first the push off the mark (about 7 m/s², not 11 to 22; ours is 30). Read 13:35
-Needs: I7
-Write: `docs/research/overnight/CI7-check.md`, scripts in `tools/research/interact-check/`
-Rule 10. Pick the three numbers that most decide I7's design (most likely: the time a catcher needs, how fast a defender's hand reaches a lane or a dribble, make rates against a closeout) and find them again yourself, from sources of your own, before you read I2 to I6 and I8 to I10; push that. Then: does every section of I7 stand on a report, and every report on its sources (open five sources at random and see that they say it)? Does any part of I7 break the rules in "The I briefs, together" (dice where a body could decide, a number to reach, one thing for bots and another for people)? Could a swarm build from it with no one to ask: what is missing, what contradicts? For each section: holds up, holds up with a warning, or does not hold up.
 
 **The second batch (CJ, 21 Dec 11:37: "we can do 20 more if you can think of things to write for it"),** given to a second director chat as `ZBall-batch2-briefs.md`; its shared rules are in that file, as in "The I briefs, together".
 
