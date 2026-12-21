@@ -1,7 +1,7 @@
 | Seed | Possessions | FGA | FG% | Check balls | Shots within 1 s of the check | of them threes | Threes | Passes per possession |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 124 | 129 | 47% | 69 | 61 (47% of shots), 39% in | 61 (39% in) | 103 (80% of shots), 43% in | 0.23 |
-| 2 | 120 | 135 | 40% | 71 | 58 (43% of shots), 28% in | 58 (28% in) | 102 (76% of shots), 31% in | 0.28 |
-| 3 | 124 | 129 | 44% | 67 | 58 (45% of shots), 38% in | 58 (38% in) | 104 (81% of shots), 40% in | 0.22 |
-| 4 | 121 | 125 | 50% | 68 | 52 (42% of shots), 40% in | 52 (40% in) | 97 (78% of shots), 44% in | 0.32 |
-| **All** | 489 | 518 | 45% | 275 | 229 (44% of shots), 36% in | 229 (36% in) | 406 (78% of shots), 40% in | 0.26 |
+| 1 | 124 | 134 | 46% | 77 | 77 (57% of shots), 39% in | 77 (39% in) | 94 (70% of shots), 37% in | 0.11 |
+| 2 | 123 | 127 | 36% | 66 | 65 (51% of shots), 23% in | 65 (23% in) | 89 (70% of shots), 28% in | 0.12 |
+| 3 | 128 | 139 | 45% | 80 | 78 (56% of shots), 38% in | 78 (38% in) | 102 (73% of shots), 41% in | 0.09 |
+| 4 | 128 | 135 | 41% | 69 | 69 (51% of shots), 32% in | 69 (32% in) | 93 (69% of shots), 34% in | 0.10 |
+| **All** | 503 | 535 | 42% | 292 | 289 (54% of shots), 34% in | 289 (34% in) | 378 (71% of shots), 35% in | 0.11 |

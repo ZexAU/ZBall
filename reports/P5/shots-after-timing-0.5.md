@@ -1,40 +1,40 @@
 
 | 5v5 | made |
 |---|---:|
-| all field goals | 65% of 200 |
-| jump and set shots | 34% of 64 |
-| threes | 29% of 41 |
-| layups | 83% of 30 |
-| dunks | 78% of 106 |
-| jumpers, green | 62% of 34 |
-| jumpers, early | 0% of 12 |
-| jumpers, late | 6% of 18 |
-| jumpers, contest 0 to 0.1 | 40% of 15 |
-| jumpers, contest 0.1 to 0.4 | 40% of 25 |
-| jumpers, contest 0.4 to 0.7 | 27% of 15 |
-| jumpers, contest 0.7+ | 22% of 9 |
-| threes, contest under 0.4 | 38% of 29 |
-| threes, contest 0.4+ | 8% of 12 |
-| layups, contest under 0.4 | 90% of 10 |
-| layups, contest 0.4+ | 80% of 20 |
-| blocked (all field goals) | 26 of 200 |
+| all field goals | 55% of 251 |
+| jump and set shots | 44% of 161 |
+| threes | 42% of 123 |
+| layups | 80% of 46 |
+| dunks | 70% of 44 |
+| jumpers, green | 66% of 98 |
+| jumpers, early | 6% of 16 |
+| jumpers, late | 11% of 47 |
+| jumpers, contest 0 to 0.1 | 54% of 57 |
+| jumpers, contest 0.1 to 0.4 | 37% of 52 |
+| jumpers, contest 0.4 to 0.7 | 42% of 48 |
+| jumpers, contest 0.7+ | 25% of 4 |
+| threes, contest under 0.4 | 46% of 92 |
+| threes, contest 0.4+ | 32% of 31 |
+| layups, contest under 0.4 | 83% of 12 |
+| layups, contest 0.4+ | 79% of 34 |
+| blocked (all field goals) | 19 of 251 |
 
 | 2v2 half | made |
 |---|---:|
-| all field goals | 45% of 518 |
-| jump and set shots | 41% of 441 |
-| threes | 40% of 406 |
-| layups | 83% of 40 |
-| dunks | 57% of 37 |
-| jumpers, green | 62% of 269 |
-| jumpers, early | 2% of 62 |
-| jumpers, late | 10% of 110 |
-| jumpers, contest 0 to 0.1 | 53% of 86 |
-| jumpers, contest 0.1 to 0.4 | 47% of 86 |
-| jumpers, contest 0.4 to 0.7 | 36% of 193 |
-| jumpers, contest 0.7+ | 32% of 76 |
-| threes, contest under 0.4 | 49% of 148 |
-| threes, contest 0.4+ | 34% of 258 |
-| layups, contest under 0.4 | 77% of 13 |
-| layups, contest 0.4+ | 85% of 27 |
-| blocked (all field goals) | 19 of 518 |
+| all field goals | 42% of 537 |
+| jump and set shots | 36% of 435 |
+| threes | 35% of 378 |
+| layups | 79% of 39 |
+| dunks | 59% of 63 |
+| jumpers, green | 54% of 269 |
+| jumpers, early | 0% of 49 |
+| jumpers, late | 9% of 117 |
+| jumpers, contest 0 to 0.1 | 55% of 33 |
+| jumpers, contest 0.1 to 0.4 | 36% of 61 |
+| jumpers, contest 0.4 to 0.7 | 40% of 222 |
+| jumpers, contest 0.7+ | 24% of 119 |
+| threes, contest under 0.4 | 43% of 70 |
+| threes, contest 0.4+ | 34% of 308 |
+| layups, contest under 0.4 | 79% of 14 |
+| layups, contest 0.4+ | 80% of 25 |
+| blocked (all field goals) | 21 of 537 |

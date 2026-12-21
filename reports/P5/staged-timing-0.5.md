@@ -19,9 +19,9 @@ Green for a rating: half width = meterGreenSize x meterFill / 2 x the rating fac
 | corner three | 50 | ±23 | -10 | +14 | 57% |
 | corner three | 75 | ±36 | -34 | +22 (with misses between) | 59% |
 | corner three | 99 | ±49 | -46 | +30 (with misses between) | 59% |
-| 8.5 m deep | 50 | ±23 | -18 | +56 (with misses between) | 48% |
-| 8.5 m deep | 75 | ±36 | -28 | +94 (with misses between) | 46% |
-| 8.5 m deep | 99 | ±49 | -38 | +126 (with misses between) | 47% |
+| 8.5 m deep | 50 | ±23 | -10 | +32 (with misses between) | 30% |
+| 8.5 m deep | 75 | ±36 | -16 | +52 (with misses between) | 30% |
+| 8.5 m deep | 99 | ±49 | -22 | +74 (with misses between) | 31% |
 
 ## 2. The hand: a release on the green centre, by contest (arc +2° and 1° aside at a full contest)
 
@@ -42,7 +42,7 @@ And with the release 20 ms early (rating 75; the hand rushes it x(1 + 0.25 x con
 | 4.5 m | in | in | in | in | in | in | in | in |
 | 6 m, 45° | in | miss | miss | miss | in | miss | miss | miss |
 | 7 m three | in | miss | miss | miss | miss | miss | miss | miss |
-| corner three | miss | in | in | miss | miss | miss | miss | miss |
+| corner three | miss | in | miss | miss | miss | miss | miss | miss |
 | 8.5 m deep | miss | miss | miss | miss | miss | miss | miss | miss |
 
 And with the release 20 ms late (rating 75; the hand rushes it x(1 + 0.25 x contest)), by contest:
@@ -65,7 +65,7 @@ And with the release 50 ms late (rating 75; the hand rushes it x(1 + 0.25 x cont
 | 6 m, 45° | miss | miss | miss | miss | miss | miss | miss | miss |
 | 7 m three | miss | miss | miss | miss | miss | miss | miss | miss |
 | corner three | miss | miss | miss | miss | miss | miss | miss | miss |
-| 8.5 m deep | miss | miss | miss | miss | miss | miss | miss | miss |
+| 8.5 m deep | in | miss | miss | miss | miss | miss | miss | miss |
 
 ## 3. A layup (0.8 m out, let go 3.0 m high): how fast the run, how hard the hand, by close rating
 
