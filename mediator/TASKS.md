@@ -21,6 +21,51 @@ branch: two chats writing it on different branches would conflict). Finished tas
 | Verdict | Mediator: Done or Not done, per Pass line, with reasons |
 | CJ's game | Mediator, after CJ plays it |
 
+## The Agent's rules
+
+1. Before building, compare CJ's quoted words with the Spec. If building it wouldn't give him what he said, stop and ask. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
+   words or a recorded decision: write that under Results, ask, and stop.
+2. **Results are evidence**: every file changed and the commits; the commands run and their raw numbers, before and after;
+   the regression result with the switch off; what was not done, could not be checked, or is still wrong.
+3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished (with the Result line, rule 12), Waiting for CJ when the work stands still until he has looked or answered. If your task has a check task (rule 14), its CJ line is yours to change in that one commit, nothing else in it.
+4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
+5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
+6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
+7. **The Agent suggests, it does not decide.** Proposals (new tasks, rules, process, which reference to judge by) reach the
+   Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/STATE.md`
+   "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
+8. **Keep to the size.** When a task runs well past its size, or about 30 minutes go by with no progress, stop: push what
+   works, write under Results where it is stuck, set Ready for review with `Result: error` (or `mostly`, rule 12) and tell CJ.
+9. **Report a hitch the moment it starts.** A stall, a run that will not finish, a wrong turn or a cause you cannot find: tell CJ in
+   one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
+   (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
+
+10. **Push as soon as your lines hold**, say so to CJ in one line, and stop. The long tests are the check task's, in another chat (Mediator rule 18): do not run them. Name in your Results the commit to be tested and the seeds you used. If a task still has its tests in one list and they would take more than about 5 minutes, run the quick ones, push, and say in the Results which are left.
+
+11. **Let CJ see it while it is being built.** (CJ, 19 Dec 02:03: "if im available, i want to see it as it builds. in the past i've fixed hour long goose chases with one look".) When he is around, push the first version that can be seen, rough, behind its switch, as soon as it runs (aim for 10 to 15 minutes; the regression off is the only check before it), and tell him in one line what to look at and what is still wrong. Then again at each step that changes what he sees. If it
+   cannot be seen yet, send him a still. Go on building while he looks; what he says comes first. If he is away, build on and leave stills in the Results.
+
+12. **The Result line.** In the same commit that sets Ready for review, fill the line under Owner: `Result: done | <one plain sentence>`, with `done`, `mostly` or `error` as its first word, then a bar, then what came of it, in words CJ can read, on one line.
+   `done`: every line that was yours is met. `mostly`: it works and is pushed, but a line is missed or a part is left out; the sentence says which. `error`: stuck, broken or stopped; the sentence says where. A stuck task lands this way too, never only in chat. Lines left for the Mediator do not make it `mostly`.
+   That commit, like every other, changes the status of one task only (Mediator rule 19).
+
+13. **One chat, one task** (Mediator rule 20). Your task is the M number CJ gave you; build that one only. Others may be building beside you, so:
+   - Before starting, pull. If your task is neither Open nor In progress from your own earlier stage, stop and tell CJ. If a task that is In progress names a file of your `Area:`, the Mediator missed it: tell CJ which, and stop. Then push In progress at once: that is what tells the others.
+   - If you must change a file outside your Area, say so in the Results.
+   - Before every push, pull again. If main's play changed meanwhile, run the regression again on the merged code. `tools/baseline.txt` is never merged by hand: take main's, then record it again from the merged code, and say so in the commit.
+   - In `docs/STATE.md` "Now", write or change only the bullet of your own task; leave the others' and do not start a new "Now". The Mediator takes it out with the verdict.
+   - Once it is Ready for review, stop. Answer what CJ or the Mediator asks about it there; take no second task.
+
+14. **CJ reads the dashboard, not your chat** (Mediator rule 21). What you need from him goes in the repo, or he will not see it. When you set In progress, set `CJ: -`. When you stop for him, set Waiting for CJ and, in the same commit, `CJ: look | its chat | <what to try and what to look for>` or `CJ: answer | its chat | <the whole question, with your recommendation>`; push, then say the same in chat. Once he has answered: In progress and `CJ: -`.
+   **Your build has a check task** (titled "Check M<n>: ...", named in your task): in the same commit that sets yours Ready for review, change that task's line `CJ: wait | - | After M<n> is built.` to `CJ: start | new chat | <one plain sentence: what it tests>`. Not if you land with `Result: error`: then leave it at wait and say why.
+
+15. **Your chat will be deleted after the verdict** (Mediator rule 22). Before Ready for review, everything worth keeping is pushed or in the Results: commands, numbers, pictures looked at, what went wrong, what is left on CJ's PC. Nothing may live only in the chat or its workspace.
+
+16. **Never fix behaviour by adding a rule, threshold or timer that hides it.** Find the fact the code got wrong and fix that. If a tuned number really is the answer, say so and why.
+
+17. **A check task** ("Check M<n>: ..."). You test what another chat built; you build nothing. Work in a fresh copy of the commit M<n> names in its Results (a worktree), on seeds its builder did not use. Change nothing in `src/` and nothing in M<n>'s text; a script you need goes in `tools/`. The regression, `npm run check` and the builder's own games are not run again unless a line says so.
+   Results: each line with its numbers and the spread; what failed; anything odd you saw, also where no line asks; what you only counted and did not watch. A count that moved by more than a quarter: look for the reason. Do not mend, and do not say Done or Not done: say what you found. `Result: done` means that your tests ran and answer their lines, also when the build fails them. Tests run for a long time: push what you have at least every 30 minutes; the 30 minutes of rule 8 count from no progress, not from a run that is getting on.
+
 ## The Mediator's rules
 
 **Since M57 (18 Dec 01:25) there is one branch, `main`:** the Animation build, at the main link; `legacy` (/legacy/) is the old main,
@@ -155,51 +200,6 @@ held to them (CJ, 23:36: "The new rules apply to tasks written from now on. Don'
    - The checker rebuilds the two or three most important numbers with code of its own before it reads the researcher's scripts; then it looks for mistakes in them; and says of each result: holds up, holds up with a warning, or does not hold up (`QUEUE.md` rule 10).
    - No task is written from the first brief until its check is Done. Then the Mediator reads both and moves both to `REVIEWED.md`.
    - A brief that decides nothing gets no checker.
-
-## The Agent's rules
-
-1. Before building, compare CJ's quoted words with the Spec. If building it wouldn't give him what he said, stop and ask. Build only what the Spec says. If it is unclear, wrong, or rests on data that may not exist, or cannot be traced to CJ's
-   words or a recorded decision: write that under Results, ask, and stop.
-2. **Results are evidence**: every file changed and the commits; the commands run and their raw numbers, before and after;
-   the regression result with the switch off; what was not done, could not be checked, or is still wrong.
-3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished (with the Result line, rule 12), Waiting for CJ when the work stands still until he has looked or answered. If your task has a check task (rule 14), its CJ line is yours to change in that one commit, nothing else in it.
-4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
-5. Write Results here on `main` (a small commit straight to this file), whatever branch the code is on.
-6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
-7. **The Agent suggests, it does not decide.** Proposals (new tasks, rules, process, which reference to judge by) reach the
-   Mediator through these channels only: under a task's Results, or as a bullet in the proposals list of `docs/STATE.md`
-   "Now" (each Agent chat edits only its own bullets). The Agent records only CJ's own answers in `docs/DECISIONS.md`.
-8. **Keep to the size.** When a task runs well past its size, or about 30 minutes go by with no progress, stop: push what
-   works, write under Results where it is stuck, set Ready for review with `Result: error` (or `mostly`, rule 12) and tell CJ.
-9. **Report a hitch the moment it starts.** A stall, a run that will not finish, a wrong turn or a cause you cannot find: tell CJ in
-   one line in chat as soon as you know it will cost more than about 10 minutes, with what you are trying next; do not work on silently.
-   (CJ, 18 Dec 00:03: "it stalled on a task and killed about 30 mins. it should report back as soon as it hits an extended hitch".)
-
-10. **Push as soon as your lines hold**, say so to CJ in one line, and stop. The long tests are the check task's, in another chat (Mediator rule 18): do not run them. Name in your Results the commit to be tested and the seeds you used. If a task still has its tests in one list and they would take more than about 5 minutes, run the quick ones, push, and say in the Results which are left.
-
-11. **Let CJ see it while it is being built.** (CJ, 19 Dec 02:03: "if im available, i want to see it as it builds. in the past i've fixed hour long goose chases with one look".) When he is around, push the first version that can be seen, rough, behind its switch, as soon as it runs (aim for 10 to 15 minutes; the regression off is the only check before it), and tell him in one line what to look at and what is still wrong. Then again at each step that changes what he sees. If it
-   cannot be seen yet, send him a still. Go on building while he looks; what he says comes first. If he is away, build on and leave stills in the Results.
-
-12. **The Result line.** In the same commit that sets Ready for review, fill the line under Owner: `Result: done | <one plain sentence>`, with `done`, `mostly` or `error` as its first word, then a bar, then what came of it, in words CJ can read, on one line.
-   `done`: every line that was yours is met. `mostly`: it works and is pushed, but a line is missed or a part is left out; the sentence says which. `error`: stuck, broken or stopped; the sentence says where. A stuck task lands this way too, never only in chat. Lines left for the Mediator do not make it `mostly`.
-   That commit, like every other, changes the status of one task only (Mediator rule 19).
-
-13. **One chat, one task** (Mediator rule 20). Your task is the M number CJ gave you; build that one only. Others may be building beside you, so:
-   - Before starting, pull. If your task is neither Open nor In progress from your own earlier stage, stop and tell CJ. If a task that is In progress names a file of your `Area:`, the Mediator missed it: tell CJ which, and stop. Then push In progress at once: that is what tells the others.
-   - If you must change a file outside your Area, say so in the Results.
-   - Before every push, pull again. If main's play changed meanwhile, run the regression again on the merged code. `tools/baseline.txt` is never merged by hand: take main's, then record it again from the merged code, and say so in the commit.
-   - In `docs/STATE.md` "Now", write or change only the bullet of your own task; leave the others' and do not start a new "Now". The Mediator takes it out with the verdict.
-   - Once it is Ready for review, stop. Answer what CJ or the Mediator asks about it there; take no second task.
-
-14. **CJ reads the dashboard, not your chat** (Mediator rule 21). What you need from him goes in the repo, or he will not see it. When you set In progress, set `CJ: -`. When you stop for him, set Waiting for CJ and, in the same commit, `CJ: look | its chat | <what to try and what to look for>` or `CJ: answer | its chat | <the whole question, with your recommendation>`; push, then say the same in chat. Once he has answered: In progress and `CJ: -`.
-   **Your build has a check task** (titled "Check M<n>: ...", named in your task): in the same commit that sets yours Ready for review, change that task's line `CJ: wait | - | After M<n> is built.` to `CJ: start | new chat | <one plain sentence: what it tests>`. Not if you land with `Result: error`: then leave it at wait and say why.
-
-15. **Your chat will be deleted after the verdict** (Mediator rule 22). Before Ready for review, everything worth keeping is pushed or in the Results: commands, numbers, pictures looked at, what went wrong, what is left on CJ's PC. Nothing may live only in the chat or its workspace.
-
-16. **Never fix behaviour by adding a rule, threshold or timer that hides it.** Find the fact the code got wrong and fix that. If a tuned number really is the answer, say so and why.
-
-17. **A check task** ("Check M<n>: ..."). You test what another chat built; you build nothing. Work in a fresh copy of the commit M<n> names in its Results (a worktree), on seeds its builder did not use. Change nothing in `src/` and nothing in M<n>'s text; a script you need goes in `tools/`. The regression, `npm run check` and the builder's own games are not run again unless a line says so.
-   Results: each line with its numbers and the spread; what failed; anything odd you saw, also where no line asks; what you only counted and did not watch. A count that moved by more than a quarter: look for the reason. Do not mend, and do not say Done or Not done: say what you found. `Result: done` means that your tests ran and answer their lines, also when the build fails them. Tests run for a long time: push what you have at least every 30 minutes; the 30 minutes of rule 8 count from no progress, not from a run that is getting on.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
