@@ -57,3 +57,4 @@ The design brief I7 and its check CI7 are now in `research/` (with I6, I12, CI12
 - **P4:** size the contest from the measurement, not to hit "9 points": CI7 fix 4 says the paper's 56 % and 38 % are a spread of aim, about +25 % and +17 %.
 - If your piece needs the hands-ready times of a catch: 0.25 / 0.20 / 0.15 s at handles 50 / 75 / 99 (the real game's task M170), not I7's.
 - Change only the functions your piece names in its report; a builder that needs another's code says so, it does not copy it. Merging into `all` is the director's, at the end.
+- **CJ's choice, 21 Dec 13:32 (I7 question 11):** raise top speed with the real first push: about 8.0 / 8.5 / 9.0 m/s at 50 / 75 / 99 (today 7.0), so short bursts get slower and a full-court run stays about as quick. Both on sliders.
