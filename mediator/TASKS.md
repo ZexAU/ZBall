@@ -523,7 +523,7 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 ## Waiting on CJ, not a task
 
 ### Research walk-through
-CJ: answer | mediator | Shots: the make chance stays. Either the dice decide in or out and the ball is steered to match (today), or the chance is a spread on the release, like your pass cone, and the rim decides. I recommend the spread (DECISIONS A29).
+CJ: answer | mediator | Two open: shots (I now recommend rolling the % and then letting the rim make or miss it for real, A29 (c)); and the swarm pieces, one task at a time in my order while you play the swarm build to veto (A30).
 
 ## Worth a look (never blocks)
 
