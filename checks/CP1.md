@@ -1,3 +1,24 @@
+Holds up with a warning (fourth version, 3f1d875): the 2v2 bot team-mate off the ball now starts like a person in his seat, switches off is `start` to the digit, and no rule is broken; the warnings that stay are the man with the ball's old body, and that this version moves the game more than the report's lines say (on seeds 11 to 14 the ball takes 21% longer to cross half way, and threes in 2v2 drop from 46% to 37% made).
+
+# Check of P1, fourth version (`p1-def-body` at 3f1d875), short
+
+1. **The change.** In `src/teammate.js`, the bot team-mate (`stepMate`) still works out the velocity he wants. His own body (`ownBodyAccel` with `defStartOf`, `bodyTopOf`, `defBrakeOf`) then decides how much of it he gets each step, as a bot moved by `ownBodyStep` does. His catch runs (`meetPlan`, `meetStep`) are planned with his own start and top speed. The plan uses a constant push of 7 m/s² rather than the push that fades near top speed, so a planned run is slightly quicker than the body; the code says so. It all sits behind `defOwnBody`, `offOwnBody` and Realistic movement. A run he is following, a jump, a planted hold or a friend online keep the old step.
+2. **Switches off equal `start`.** `node tools/regression.js --node --set defOwnBody=0 --set offOwnBody=0` says "Headless sim: same as baseline: behaviour unchanged." Seeds 11 to 14 with `defOwnBody` 0 give exactly `start`'s G1 and G2 tables.
+3. **A bot team-mate and a person in his seat start alike.** `node tools/off-body-case.js`, switch on, at 0.1 / 0.5 / 1.0 s from standing: the person (full stick, sprint) 0.67 / 2.94 / 4.85 m/s; the bot team-mate (sent 10 m at his 7 m/s) 0.67 / 2.87 / 4.75 m/s. The same push; the bot is a little lower later only because he asks for 7 m/s, not a sprint. Switch off: the person 4.42 / 6.95 / 7.00 and the bot 3.16 / 6.64 / 6.97, the old mismatch this removes.
+4. **No rule breaks in the diff.** It adds no `Math.random` (the free-play spot picker's `Math.random` in `stepMate` is on `start` already), no new number and no new switch.
+5. **2v2 seeds 11 to 14.** Compared with `start` (with the switch off it is the same): possessions 498 to 456 (−8%), FG 43% to 41%, shots within 1 s of the check ball 244 (27% in) to 269 (23% in), threes 76% to 75% of shots but **46% to 37% made**, passes per possession 0.18 to 0.16. Nothing moves by a quarter, but "2v2 half court barely moved" undersells the threes.
+6. **5v5 seeds 11 to 14 moved again** (the team-mate code runs in 5v5 too): steals 35.5 to **15.8** per 100 trips (c5ff5ee: 17.2), turnovers 42.1 to 20.5 per 100, shots with nobody within 6 ft 49 to **111** (c5ff5ee: 91), threes 26.8% to 37.2% of shots, points 94 to 136 per 100 trips. The ball takes **5.8 s against 4.8 s** to cross half way (+21%; medians 4.7 against 4.3). The report's line 4 still quotes my second-version numbers (17.2, 133, +10%) for this version.
+
+**Warnings that stay:**
+- The man with the ball (a person, or the bot holding it through `player.js`) keeps 38 m/s², braking 6 and top speed 7.0, against 7 / 8.5 / 8.5 for every other body. The report names it and leaves it to its own piece. Part of the extra room in 5v5 is that gap. A small side case: the 2v2 bot team-mate while he holds the ball (not planted) now moves with the new body, while a person holding it keeps the old one. It belongs to the same handler piece.
+- 5v5 is the biggest change in this run: steals fall by more than half, points rise by more than 40%, and transition is slower on my seeds. Nobody has watched it.
+
+Checked 21 Dec 2026, 04:20 to 04:30 UTC, on 3f1d875 with `npm ci`. Counted and read; no game watched.
+
+---
+
+# Check of the third version (3f66dea), kept for the record
+
 Holds up with a warning (third version, 3f66dea): the person off the ball now gets the same body as a bot off the ball, with the switches off it is `start` to the digit, and it breaks no rule; the warnings that stay are the man with the ball's old body and the 2v2 bot team-mate's.
 
 # Check of P1, third version (`p1-def-body` at 3f66dea), short
