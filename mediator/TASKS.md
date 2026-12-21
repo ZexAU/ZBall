@@ -474,6 +474,8 @@ Handed over: 21 Dec 2026, 11:45
 
 **Ready for review:** M159 (with its check M162, which may start), M168 (looks, no check). **Next after M159:** M161 and M170 still need their fresh look (rule 26) before they say start. Each build from M159 on has its check: M159 M162, M161 M163, M154 M164, M155 M165, M122 M166, M111 M167, M170 M171. A check says `start` by itself when its build lands. **Waiting:** M159, M161, M155, M154 and M111 (after M159, the order above), M122 (a whole night, later), M123 (he wanted to talk the movement plan through first).
 
+**Owed to CJ (the console chat's change, agreed 21 Dec 16:23):** after the next three verdicts, tell him whether those tasks were still Done the first time, now that an Agent can stop reading at its own rules.
+
 **Checks (rule 18; after five, tell CJ: minutes of the review, what the check caught):** M162 (of M159), 21 Dec: about 15 minutes for both; it caught that square on and facing each bounce is no safer, that "went on" still meets a man one in five, and bodies overlapping for a moment. To measure against: M158's review without one took about 48 minutes.
 
 **Not sure of:**
