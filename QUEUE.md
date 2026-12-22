@@ -48,5 +48,5 @@ Read by the Mediator: 23 Dec 2026, 02:05
 ## 08: How do others make a man steered by a stick out of recordings?
 | Job | Status | Needs |
 |---|---|---|
-| 08-researcher | Open | - |
+| 08-researcher | Taken | - |
 | 08-checker | Open | 08-researcher |
