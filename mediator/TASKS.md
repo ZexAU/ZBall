@@ -152,9 +152,6 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
-### The project box still says NAME
-CJ: look | mediator | In the ZBall Mediator project, the instructions say NAME in three places. Change each to ZBall, and look at the ZBall Agent project for the same.
-
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
