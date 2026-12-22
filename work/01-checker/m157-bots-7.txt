@@ -1,0 +1,7 @@
+page errors [ 'Failed to load resource: net::ERR_FAILED' ]
+page errors [ 'Failed to load resource: net::ERR_FAILED' ]
+seed 7: 18000 steps, ball and bodies off 78d70137, on 78d70137: the same
+Teammate 1.98 elbow off 178-178 on 156-165 | shoulder off 10.4 on 0.1 cm | hand speed jump off 5.6 tipL 0.65 on 2.1 wristL 0.45
+You      1.98 elbow off 178-178 on 156-163 | shoulder off 10.4 on 0.0 cm | hand speed jump off 5.4 wristL 0.43 on 4.7 wristL 0.43
+Defender 2 1.98 elbow off 178-178 on 156-160 | shoulder off 10.4 on 0.1 cm | hand speed jump off 5.6 tipR 0.81 on 2.4 wristR 0.83
+Teammate 1.98 elbow off 178-178 on 142-157 | shoulder off 10.4 on 0.1 cm | hand speed jump off 7.0 tipR 0.81 on 2.7 wristR 0.82

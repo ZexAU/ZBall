@@ -1,0 +1,15 @@
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+
+12 failures
+FAIL 1.90 m L-dribble stand JOINT wristL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.86
+FAIL 1.90 m L-dribble stand JOINT tipL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.56
+FAIL 1.90 m L-dribble stand GUIDE fingertips above the head 0.217 (limit 0.09)
+FAIL 2.08 m R-dribble run JOINT wristL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.81
+FAIL 2.08 m R-dribble run JOINT tipL rms/max 0.150/0.152 (limit 0.03/0.07) at capture t 3.85
+FAIL 2.08 m R-dribble run GUIDE fingertips above the head 0.216 (limit 0.09)
+FAIL 1.75 m L-dribble side JOINT wristL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.86
+FAIL 1.75 m L-dribble side JOINT tipL rms/max 0.150/0.152 (limit 0.03/0.07) at capture t 3.73
+FAIL 1.75 m L-dribble side GUIDE fingertips above the head 0.217 (limit 0.09)
+FAIL 1.90 m R-dribble back JOINT wristL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.86
+FAIL 1.90 m R-dribble back JOINT tipL rms/max 0.150/0.151 (limit 0.03/0.07) at capture t 3.56
+FAIL 1.90 m R-dribble back GUIDE fingertips above the head 0.217 (limit 0.09)

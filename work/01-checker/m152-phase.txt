@@ -1,0 +1,17 @@
+40 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+
+14 failures
+FAIL 1.75 m L-dribble side @1000:0.075 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.075 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.075 ELBOW the shooting elbow is outside the reference by 0.047 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.100 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.091 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.100 ELBOW the shooting elbow is outside the reference by 0.063 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.125 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.100 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.125 ELBOW the shooting elbow is outside the reference by 0.072 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.150 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.103 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.150 ELBOW the shooting elbow is outside the reference by 0.075 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.175 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.101 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.175 ELBOW the shooting elbow is outside the reference by 0.073 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.200 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.095 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.200 ELBOW the shooting elbow is outside the reference by 0.067 (limit 0.04)
+FAIL 1.75 m L-dribble side @1000:0.225 ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.073 (limit 0.06)
+FAIL 1.75 m L-dribble side @1000:0.225 ELBOW the shooting elbow is outside the reference by 0.045 (limit 0.04)

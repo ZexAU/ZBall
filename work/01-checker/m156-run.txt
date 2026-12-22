@@ -1,0 +1,13 @@
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+Known fault, not counted: shR 0.036/0.070 off (rms/max; known 0.036/0.07, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.72
+Known fault, not counted: elbowR 0.050/0.088 off (rms/max; known 0.05/0.088, limit 0.05/0.12), most in 1.90 m R-dribble back at 3.82
+Known fault, not counted: wristL 0.044/0.052 off (rms/max; known 0.044/0.052, limit 0.03/0.07), most in 2.08 m R-dribble run at 3.49
+Known fault, not counted: wristR 0.051/0.082 off (rms/max; known 0.051/0.082, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.74
+Known fault, not counted: tipL 0.045/0.084 off (rms/max; known 0.045/0.084, limit 0.03/0.07), most in 2.08 m R-dribble run at 3.86
+Known fault, not counted: tipR 0.053/0.081 off (rms/max; known 0.053/0.081, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.74
+Known fault, not counted: kneeR 0.061/0.065 off (rms/max; known 0.061/0.065, limit 0.035/0.07), most in 2.08 m R-dribble run at 3.63
+Known fault, not counted: ankleL 0.034/0.042 off (rms/max; known 0.034/0.042, limit 0.03/0.07), most in 1.90 m L-dribble stand at 3.71
+Known fault, not counted: ankleR 0.039/0.062 off (rms/max; known 0.039/0.062, limit 0.03/0.07), most in 1.90 m L-dribble stand at 3.86
+Known fault, not counted: bendR 29.7/79.9 off (rms/max; known 29.7/79.9, limit 12/30), most in 2.08 m R-dribble run at 3.82
+Known fault, not counted: kneeL 0.036/0.043 off (rms/max; known 0.036/0.043, limit 0.035/0.07), most in 1.75 m L-dribble side at 3.66
+Live shot check passed

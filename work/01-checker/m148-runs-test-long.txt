@@ -1,0 +1,59 @@
+ok    games at once, calm/full, on 24, 16, 8, 4, 2 and 1 threads: 8/23,5/15,2/7,1/3,1/1,1/1
+ok    stall-hunt.cmd by itself: calm too
+ok    stall-hunt.cmd takes its folder's date before the games
+ok    Play games, 8 hours = stall-hunt.cmd (but --update, which the launcher does itself): node tools\stall-hunt.js --hours 8 --procs 8 --builds average --sizes 5 --explore 0,0.2,0.5,0.5 --fine 30
+ok    Play games: folder: C:\Games\Claude\ZBall
+ok    Play games, 1 hour, full: node tools\stall-hunt.js --hours 1 --procs 23 --builds average --sizes 5 --explore 0,0.2,0.5,0.5 --fine 30
+ok    Graphics card test = court-bench.cmd: C:\Games\Claude\ZBall\tools\court\.python\tools\python.exe bench.py --out C:\Games\Claude\ZBall\stall-runs\court
+ok    Graphics card test: folder: C:\Games\Claude\ZBall\tools\court
+ok    Graphics card test: PYTHONHOME and PYTHONPATH empty, PYTHONNOUSERSITE 1
+ok    Learning night: court-night.cmd can be read: C:\Games\Claude\ZBall\tools\court\.python\tools\python.exe judge.py --out C:\Games\Claude\ZBall\stall-runs\court
+ok    no setting of the games is written in launcher/
+ok    Learning night waits for the Mediator: Learning nightThe bots learn on your graphics card, from points alone. Not yet: waiting for the sim to play like the game.
+ok    and is refused if asked for anyway
+ok    Play games: 1 hour is the choice it opens with
+ok    Play games: calm is the choice it opens with, and only that row has it: Play gamesThe bots play full 5v5 games, for the next learning. Calm runs cooler and leaves most of the PC free; Full uses nearly all of it. 1 hour 2 hours All night (8 h) Calm Full Start Stop Calm: 2 at once · Full: 5 at once
+ok    Play games: how it is going: 1 h left · 2 at once · games an hour: too early to say · 0 games, 0 frozen, 0 errors
+ok    a second run is refused: Play games is running, and only one run goes at a time. Graphics card test can start when it has ended, or when you stop it.
+ok    and its button says why it waits: Waits for Play games: one run at a time.
+ok    Update is refused meanwhile, and the launcher lives: Stop what is running first (Play games): updating changes the files it is using.
+ok    Play games: the answer, after the page was closed and opened: 2 games, 0 frozen, 0 errors. 2026-12-22 12:23, ran 9 min
+ok    the summary is in the folder of the day
+ok    the games were played with stall-hunt.cmd's settings
+ok    first-time setup: says how much first: The first time, this downloads 2.8 GB (its own Python and PyTorch), which take 4.7 GB on the disk and need 8 GB free while installing. Then it goes on by itself.
+ok    and does not start without that having been said
+ok    Graphics card test: how it is going: Run 1 of 3 done: 1,000 possessions a second
+ok    Graphics card test: the answer (stand-in): 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game. 2026-12-22 12:23, ran under a minute
+ok    both answers are there after the launcher was closed and started again
+ok    Calm: 2 games at once on 6 threads: 2 game processes, --procs 2
+ok    the row says how many at once and games an hour: 51 min left · 2 at once · 52 games an hour · 4 games, 0 frozen, 0 errors
+ok    games an hour agrees with the times in the game files: 52 said, 52.4 there
+ok    Stop leaves no process behind: 4 before, 0 after
+ok    and says so: Stopped: 4 games, 0 frozen, 0 errors. 2026-12-22 12:32, ran 9 min
+ok    the choice is still there after the launcher was closed and opened: full
+ok    Full: 5 games at once on 6 threads: 5 game processes, --procs 5, 57 min left · 5 at once · games an hour: too early to say · 0 games, 0 frozen, 0 errors
+ok    it cannot be changed while the games run
+ok    Full: Stop leaves no process behind: 5 game processes before, 0 after
+ok    and back to calm
+ok    closing the launcher in a run: nothing left running, written down: 2026-12-22 12:35 | Play games | stopped | stall-runs/2026-12-22 | 1 h asked, ran under a minute, version 1587f8b | 0 games, 0 frozen, 0 errors (the launcher was closed)
+ok    the launcher killed in a run: the next start puts it down as stopped
+ok    an update that changes the launcher: started again once, the run once, on the new version: 2026-12-22 12:35 | Graphics card test | ended | stall-runs/court | ran under a minute, version feabe0d | 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game
+ok    the open page found the new launcher by itself
+ok    a folder updated by something else: the launcher starts again before the run
+ok    Learning night: ended, with an answer: 2 min: 2000 possessions · Learned 1.02 points a possession, the copied bots 0.88. 2026-12-22 12:35, ran under a minute
+ok    without internet it runs on what is here, and says so
+ok    no error on the page
+
+stall-runs/latest.txt:
+2026-12-22 12:23 | Play games | ended | stall-runs/2026-12-22 | 1 h asked, ran 9 min, version 1587f8b | 2 games, 0 frozen, 0 errors
+2026-12-22 12:23 | Graphics card test | ended | stall-runs/court | ran under a minute, version 1587f8b | 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game
+2026-12-22 12:32 | Play games | stopped | stall-runs/2026-12-22 | 1 h asked, ran 9 min, version 1587f8b | 4 games, 0 frozen, 0 errors
+2026-12-22 12:35 | Play games | stopped | stall-runs/2026-12-22 | 1 h asked, ran 3 min, version 1587f8b | 0 games, 0 frozen, 0 errors
+2026-12-22 12:35 | Play games | stopped | stall-runs/2026-12-22 | 1 h asked, ran under a minute, version 1587f8b | 0 games, 0 frozen, 0 errors (the launcher was closed)
+2026-12-22 12:35 | Play games | stopped | stall-runs/2026-12-22 | 1 h asked, ran under a minute, version 1587f8b | 0 games, 0 frozen, 0 errors (the launcher was closed)
+2026-12-22 12:35 | Graphics card test | ended | stall-runs/court | ran under a minute, version feabe0d | 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game
+2026-12-22 12:35 | Learning night | ended | stall-runs/court | ran under a minute, version 52341cc | 2 min: 2000 possessions · Learned 1.02 points a possession, the copied bots 0.88
+2026-12-22 12:35 | Graphics card test | ended | stall-runs/court | ran under a minute, version 52341cc | 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game. It could not update first, so it ran on the version already here
+ok    nothing left running at the end
+
+ALL OK

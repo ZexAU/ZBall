@@ -1,0 +1,47 @@
+ok    games at once, calm/full, on 24, 16, 8, 4, 2 and 1 threads: 8/23,5/15,2/7,1/3,1/1,1/1
+ok    stall-hunt.cmd by itself: calm too
+ok    stall-hunt.cmd takes its folder's date before the games
+ok    Play games, 8 hours = stall-hunt.cmd (but --update, which the launcher does itself): node tools\stall-hunt.js --hours 8 --procs 8 --builds average --sizes 5 --explore 0,0.2,0.5,0.5 --fine 30
+ok    Play games: folder: C:\Games\Claude\ZBall
+ok    Play games, 1 hour, full: node tools\stall-hunt.js --hours 1 --procs 23 --builds average --sizes 5 --explore 0,0.2,0.5,0.5 --fine 30
+ok    Graphics card test = court-bench.cmd: C:\Games\Claude\ZBall\tools\court\.python\tools\python.exe bench.py --out C:\Games\Claude\ZBall\stall-runs\court
+ok    Graphics card test: folder: C:\Games\Claude\ZBall\tools\court
+ok    Graphics card test: PYTHONHOME and PYTHONPATH empty, PYTHONNOUSERSITE 1
+ok    Learning night: court-night.cmd can be read: C:\Games\Claude\ZBall\tools\court\.python\tools\python.exe judge.py --out C:\Games\Claude\ZBall\stall-runs\court
+ok    no setting of the games is written in launcher/
+ok    Learning night waits for the Mediator: Learning nightThe bots learn on your graphics card, from points alone. Not yet: waiting for the sim to play like the game.
+ok    and is refused if asked for anyway
+ok    Play games: 1 hour is the choice it opens with
+ok    Play games: calm is the choice it opens with, and only that row has it: Play gamesThe bots play full 5v5 games, for the next learning. Calm runs cooler and leaves most of the PC free; Full uses nearly all of it. 1 hour 2 hours All night (8 h) Calm Full Start Stop Calm: 2 at once · Full: 5 at once
+ok    Play games: how it is going: 1 h left · 2 at once · games an hour: too early to say · 0 games, 0 frozen, 0 errors
+ok    a second run is refused: Play games is running, and only one run goes at a time. Graphics card test can start when it has ended, or when you stop it.
+ok    and its button says why it waits: Waits for Play games: one run at a time.
+ok    Update is refused meanwhile, and the launcher lives: Stop what is running first (Play games): updating changes the files it is using.
+ok    Play games: the answer, after the page was closed and opened: 2 games, 0 frozen, 0 errors. 2026-12-22 11:41, ran 6 min
+ok    the summary is in the folder of the day
+ok    the games were played with stall-hunt.cmd's settings
+ok    first-time setup: says how much first: The first time, this downloads 2.8 GB (its own Python and PyTorch), which take 4.7 GB on the disk and need 8 GB free while installing. Then it goes on by itself.
+ok    and does not start without that having been said
+ok    Graphics card test: how it is going: Run 1 of 3 done: 1,000 possessions a second
+ok    Graphics card test: the answer (stand-in): 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game. 2026-12-22 11:41, ran under a minute
+ok    both answers are there after the launcher was closed and started again
+ok    Calm: 2 games at once on 6 threads: 2 game processes, --procs 2
+WRONG Error: waited 600 s for: games an hour
+ZBall launcher: http://localhost:8795/launcher/  (keep this window open; close it to quit)
+Play games is running: closing this window stops it. (Closing the ZBall window does not.)
+Play games ended: 2 games, 0 frozen, 0 errors
+Graphics card test is running: closing this window stops it. (Closing the ZBall window does not.)
+Graphics card test ended: 1,000 possessions a second on CARD (the lowest of 3 runs), 59 times the real game
+ZBall launcher: http://localhost:8795/launcher/  (keep this window open; close it to quit)
+ZBall launcher: http://localhost:8795/launcher/  (keep this window open; close it to quit)
+Play games is running: closing this window stops it. (Closing the ZBall window does not.)
+Play games stopped: 0 games, 0 frozen, 0 errors (the launcher was closed)
+
+    at until (/home/user/at-M148/launcher/runs-test.js:72:174)
+    at async /home/user/at-M148/launcher/runs-test.js:122:20
+
+1 WRONG
+
+real	19m20.952s
+user	18m59.958s
+sys	0m13.082s

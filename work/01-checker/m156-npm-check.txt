@@ -1,0 +1,383 @@
+
+> check
+> node tools/regression.js && node tools/menu-test.js && node tools/pose-check.js && node tools/ref.js && node tools/stats/record-check.js && node tools/test-settings.js check && node tools/dribble-check.js && node tools/traj-check.js --gait classic && node tools/mocap/shot-compare.js --gait classic && node tools/mocap/shot-live.js && node tools/dunk-path-check.js --set dunkPhysics=0 && node tools/dunk-window-check.js --set ownSpeed=0 --set dunkPhysics=0 && node tools/dunk-choice-check.js --set dunkPhysics=0 && node tools/gather-check.js && node tools/gather-steps.js --no-watch --check && node tools/dribble-scale-check.js --gait classic && node tools/crossover-hand-check.js --gait classic && node tools/snapshot-check.js && node tools/replay-check.js && node tools/replay-check.js --rate 144 --cam 0 && node tools/replay-check.js --size 1 --secs 30 --slow --cj && node tools/limits-check.js && node tools/gen-bugroots.js --check
+
+Browser: same as baseline: behaviour unchanged.
+Headless sim: same as baseline: behaviour unchanged.
+ok   versus 1v1 (quick1): seats b1 r1, pills rules
+ok   versus 2v2 (quick2): seats b1 b2 r1 r2, pills rules
+ok   watch 1v1 (watch): seats b1 r1, pills size rules
+ok   watch 2v2 (watch): seats b1 b2 r1 r2, pills size rules
+ok   pause menus: quick, practice, watch, host, guest
+ok   background game
+ok   My Player ceilings: speed 78 at 2.25 m, vertical 89 at 2.25 m, quick 70 at 2.25 m, strength 67 at 1.75 m
+ok   gamepad only: every pause menu row reachable, 128 values changed, Watch setup, lobby, no gameplay leak
+ok   each bot seat on its own, pad only (b1: gunner, rookie, unicorn -> gunner, iq 25, 2.21 | b2: hand, superstar, slasher -> hand, iq 85, 1.96 | r1: slasher, pro, Standard -> slasher, iq 50, 1.98 | r2: hand, allstar, ztest -> hand, iq 70, 2.14)
+ok   setup screens: 80 D-pad presses land on the nearest control that way and none confirms anything
+ok   every sub-menu is a group of several controls
+ok   every option once per menu, and Tools only on the main menu (main menu 50, pause quick 59, pause practice 52, pause watch 38, pause host 46, pause guest 21)
+ok   every seat plays its box: 20 starts from the main menu (on the ball behind it: away1 9, home1 7, away2 2, home2 2), 20 Apply and restart (5 watched), 372 readings, 0 differ (0 in more than handling); saved players changed 0 times; My ratings [["home",99,98,98,98,98],["away",98,97,97,97,97],["default",90,89,"Slasher (changed)"]], Practice [2.05,77,1.75]
+Menu check passed
+pose check passed
+reference check passed (basket-rule, dribble-behind, dribble-between, dribble-combo, dribble-control, dribble-crossover-hand, dribble-crossover, dribble-hesitation, dribble-speed, dribble-spin, dunk-approach, fatigue, jumpshot-lab, jumpshot, movement-speeds, nba-clock-rules, nba-dunks, physical-limits, stat-rules-fga, throw-in-rule)
+record check passed: 4 games (165 shot rows, box FGA 165; fouled misses 0, dropped at a restart 0, no-basket 0)
+test-settings check passed: no test-settings.json (M57: one build, the defaults); pages.yml applies no list
+
+== control (3.10 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     88.948 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        0.038 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   contactTime         0.170 s  target 0.12 .. 0.25  [authored, COACH]
+  ok   dribbleFrequency    1.923 Hz  target 1.6 .. 2.4  [authored, COACH]
+  ok   catchHeight         0.930 m  target 0.8 .. 1  [authored, COACH]
+  ok   releaseHeight       0.720 m  target 0.62 .. 0.8  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.000, max contact accel 89 m/s2, max jerk 82272 at {"joint":"elbowR","t":1.25}, max palm speed 5.7 m/s, pelvis min 0.84 m
+
+== speed (3.70 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     44.214 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        0.053 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   contactTime         0.300 s  target 0.28 .. 0.39  [measured, hirata2011]
+  ok   catchReleaseRatio   1.227 ratio  target 1.1 .. 1.45  [derived, hirata2011]
+  ok   dribbleFrequency    1.563 Hz  target 1.4 .. 2  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.021, max contact accel 44 m/s2, max jerk 274246 at {"joint":"kneeL","t":0.29}, max palm speed 7.4 m/s, pelvis min 0.88 m
+
+== crossover (4.04 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     82.420 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        0.014 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   switchFlightTime    0.300 s  target 0.22 .. 0.35  [authored, COACH]
+  ok   switchLateral       0.660 m  target 0.55 .. 0.95  [authored, COACH]
+  ok   switchReleaseHeight 0.520 m  target 0.4 .. 0.62  [authored, COACH]
+  ok   pelvisMin           0.792 m  target 0.74 .. 0.84  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.127, max contact accel 82 m/s2, max jerk 2278448 at {"joint":"kneeL","t":1.51}, max palm speed 7.0 m/s, pelvis min 0.79 m
+
+== between (3.72 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     134 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        -0.031 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   switchFlightTime    0.300 s  target 0.22 .. 0.36  [authored, COACH]
+  ok   betweenGap          0.429 m  target 0.12 .. 9  [authored, COACH]
+  ok   pelvisMin           0.770 m  target 0.72 .. 0.84  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.000, max contact accel 134 m/s2, max jerk 270522 at {"joint":"elbowL","t":1.64}, max palm speed 6.5 m/s, pelvis min 0.77 m
+
+== behind (3.98 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     168 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        -0.012 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   switchFlightTime    0.270 s  target 0.22 .. 0.36  [authored, COACH]
+  ok   behindDepth         -0.317 m  target -0.6 .. -0.2  [authored, COACH]
+  ok   twistPeak           0.649 rad  target 0.25 .. 0.7  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.000, max contact accel 168 m/s2, max jerk 801769 at {"joint":"elbowR","t":1.28}, max palm speed 8.0 m/s, pelvis min 0.84 m
+
+== hesitation (4.76 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     50.513 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        0.024 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   speedDip            0.197 ratio  target 0 .. 0.45  [authored, COACH]
+  ok   burstRatio          1.492 ratio  target 1.3 .. 2.5  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.061, max contact accel 51 m/s2, max jerk 264289 at {"joint":"kneeL","t":0.29}, max palm speed 9.6 m/s, pelvis min 0.80 m
+
+== spin (4.18 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     203 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        -0.049 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   spinTurn            6.282 rad  target 6 .. 6.5  [authored, COACH]
+  ok   spinDuration        0.500 s  target 0.45 .. 1.1  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.000, max contact accel 203 m/s2, max jerk 1061611 at {"joint":"elbowL","t":1.57}, max palm speed 11.0 m/s, pelvis min 0.78 m
+
+== combo (9.08 s, momentum on)
+  ok   every flight solved
+  ok   every catch is on the way up
+  ok   hand on the ball in every touch (<= 2 mm)
+  ok   hand always reaches the ball
+  ok   legs never over-stretched
+  ok   bone lengths kept (<= 1 mm)
+  ok   planted feet do not slide
+  ok   even gait while running: left-right and right-left step gaps within 15%
+  ok   even gait: left and right step lengths within 15%
+  ok   feet above the floor
+  ok   ball above the floor
+  ok   handBallGap         0.000 m  target 0 .. 0.002  [derived, COACH]
+  ok   maxContactAccel     203 m/s2  target 0 .. 210  [derived, COACH]
+  ok   minClearance        -0.049 m  target -0.06 .. 9  [derived, COACH]
+  ok   dropBounce          1.081 m  target 1.035 .. 1.085  [measured, fiba-ball]
+  ok   maxHandDwell        0.300 s  target 0 .. 0.3  [authored, COACH]
+  info: gait gap asymmetry 0.000, step length asymmetry 0.011, max contact accel 203 m/s2, max jerk 1060627 at {"joint":"elbowR","t":4.77}, max palm speed 32.8 m/s, pelvis min 0.77 m
+
+all dribble checks passed
+trajectory check passed
+build            joint     rms     max    at tm     (shares of height; tolerance rms 0.03, max 0.07)
+ok   short 1.75 m    pelvis     0.000   0.000    3.29  (50 frames)
+ok   short 1.75 m    chest      0.015   0.019    3.54  (50 frames)
+ok   short 1.75 m    neck       0.018   0.022    3.54  (50 frames)
+ok   short 1.75 m    head       0.019   0.022    3.74  (50 frames)
+ok   short 1.75 m    shL        0.024   0.029    3.55  (50 frames)
+ok   short 1.75 m    shR        0.023   0.027    3.54  (50 frames)
+ok   short 1.75 m    elbowL     0.026   0.077    3.84  (50 frames)
+ok   short 1.75 m    elbowR     0.024   0.050    3.74  (50 frames)
+ok   short 1.75 m    wristL     0.000   0.000    3.50  (50 frames)
+ok   short 1.75 m    wristR     0.006   0.014    3.37  (50 frames)
+ok   short 1.75 m    tipL       0.015   0.062    3.86  (50 frames)
+ok   short 1.75 m    tipR       0.006   0.014    3.37  (50 frames)
+ok   short 1.75 m    kneeL      0.031   0.055    3.66  (50 frames)
+ok   short 1.75 m    kneeR      0.021   0.029    3.63  (50 frames)
+ok   short 1.75 m    ankleL     0.000   0.000    3.58  (50 frames)
+ok   short 1.75 m    ankleR     0.000   0.000    3.64  (50 frames)
+ok   short 1.75 m    guide tip above head   0.000   0.066    3.31  (50 frames)
+ok   short 1.75 m    hand dir L (deg)     0.0     0.0    3.44  (50 frames)
+ok   short 1.75 m    hand dir R (deg)     0.0     0.0    3.71  (50 frames)
+ok   standard 1.90 m pelvis     0.000   0.000    3.30  (50 frames)
+ok   standard 1.90 m chest      0.015   0.019    3.54  (50 frames)
+ok   standard 1.90 m neck       0.018   0.022    3.54  (50 frames)
+ok   standard 1.90 m head       0.019   0.022    3.74  (50 frames)
+ok   standard 1.90 m shL        0.024   0.029    3.55  (50 frames)
+ok   standard 1.90 m shR        0.023   0.027    3.54  (50 frames)
+ok   standard 1.90 m elbowL     0.027   0.077    3.84  (50 frames)
+ok   standard 1.90 m elbowR     0.024   0.051    3.74  (50 frames)
+ok   standard 1.90 m wristL     0.000   0.000    3.65  (50 frames)
+ok   standard 1.90 m wristR     0.007   0.016    3.31  (50 frames)
+ok   standard 1.90 m tipL       0.016   0.062    3.86  (50 frames)
+ok   standard 1.90 m tipR       0.007   0.016    3.31  (50 frames)
+ok   standard 1.90 m kneeL      0.031   0.055    3.66  (50 frames)
+ok   standard 1.90 m kneeR      0.021   0.029    3.63  (50 frames)
+ok   standard 1.90 m ankleL     0.000   0.000    3.83  (50 frames)
+ok   standard 1.90 m ankleR     0.000   0.000    3.62  (50 frames)
+ok   standard 1.90 m guide tip above head   0.000   0.066    3.31  (50 frames)
+ok   standard 1.90 m hand dir L (deg)     0.0     0.0    3.30  (50 frames)
+ok   standard 1.90 m hand dir R (deg)     0.3     2.1    3.43  (50 frames)
+ok   tall 2.08 m     pelvis     0.000   0.000    3.46  (50 frames)
+ok   tall 2.08 m     chest      0.016   0.019    3.54  (50 frames)
+ok   tall 2.08 m     neck       0.018   0.022    3.54  (50 frames)
+ok   tall 2.08 m     head       0.019   0.022    3.74  (50 frames)
+ok   tall 2.08 m     shL        0.024   0.029    3.55  (50 frames)
+ok   tall 2.08 m     shR        0.023   0.027    3.54  (50 frames)
+ok   tall 2.08 m     elbowL     0.027   0.077    3.84  (50 frames)
+ok   tall 2.08 m     elbowR     0.024   0.051    3.74  (50 frames)
+ok   tall 2.08 m     wristL     0.000   0.000    3.45  (50 frames)
+ok   tall 2.08 m     wristR     0.005   0.014    3.30  (50 frames)
+ok   tall 2.08 m     tipL       0.015   0.062    3.86  (50 frames)
+ok   tall 2.08 m     tipR       0.005   0.014    3.30  (50 frames)
+ok   tall 2.08 m     kneeL      0.031   0.055    3.66  (50 frames)
+ok   tall 2.08 m     kneeR      0.022   0.029    3.64  (50 frames)
+ok   tall 2.08 m     ankleL     0.000   0.000    3.48  (50 frames)
+ok   tall 2.08 m     ankleR     0.000   0.000    3.71  (50 frames)
+ok   tall 2.08 m     guide tip above head   0.000   0.066    3.31  (50 frames)
+ok   tall 2.08 m     hand dir L (deg)     0.0     0.0    3.32  (50 frames)
+ok   tall 2.08 m     hand dir R (deg)     0.3     2.1    3.43  (50 frames)
+
+Shot reference comparison passed
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+Known fault, not counted: shR 0.036/0.070 off (rms/max; known 0.036/0.07, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.72
+Known fault, not counted: elbowR 0.050/0.088 off (rms/max; known 0.05/0.088, limit 0.05/0.12), most in 1.90 m R-dribble back at 3.82
+Known fault, not counted: wristL 0.044/0.052 off (rms/max; known 0.044/0.052, limit 0.03/0.07), most in 2.08 m R-dribble run at 3.49
+Known fault, not counted: wristR 0.051/0.082 off (rms/max; known 0.051/0.082, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.74
+Known fault, not counted: tipL 0.045/0.084 off (rms/max; known 0.045/0.084, limit 0.03/0.07), most in 2.08 m R-dribble run at 3.86
+Known fault, not counted: tipR 0.053/0.081 off (rms/max; known 0.053/0.081, limit 0.03/0.07), most in 1.75 m L-dribble side at 3.74
+Known fault, not counted: kneeR 0.061/0.065 off (rms/max; known 0.061/0.065, limit 0.035/0.07), most in 2.08 m R-dribble run at 3.63
+Known fault, not counted: ankleL 0.034/0.042 off (rms/max; known 0.034/0.042, limit 0.03/0.07), most in 1.90 m L-dribble stand at 3.71
+Known fault, not counted: ankleR 0.039/0.062 off (rms/max; known 0.039/0.062, limit 0.03/0.07), most in 1.90 m L-dribble stand at 3.86
+Known fault, not counted: bendR 29.7/79.9 off (rms/max; known 29.7/79.9, limit 12/30), most in 2.08 m R-dribble run at 3.82
+Known fault, not counted: kneeL 0.036/0.043 off (rms/max; known 0.036/0.043, limit 0.035/0.07), most in 1.75 m L-dribble side at 3.66
+Live shot check passed
+air presses (R2 + the shot stick in the air, airDunk 1): 936
+| build | phase | presses | the flight can reach | air dunks | dunk where the test said | no dunk where the test said no | dunks with no reach | reach but no time for the hand |
+|---|---|---|---|---|---|---|---|---|
+| balanced | rising, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
+| balanced | peak, standing | 36 | 10 | 0 | 0 | 36 | 0 | 0 |
+| balanced | falling, standing | 36 | 8 | 0 | 0 | 36 | 0 | 0 |
+| balanced | rising, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 0 |
+| balanced | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+| balanced | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+| big | rising, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+| big | peak, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+| big | falling, standing | 36 | 12 | 0 | 0 | 36 | 0 | 0 |
+| big | rising, 2.5 m/s in | 42 | 10 | 4 | 4 | 38 | 0 | 0 |
+| big | peak, 2.5 m/s in | 42 | 4 | 0 | 0 | 42 | 0 | 2 |
+| big | falling, 2.5 m/s in | 42 | 2 | 0 | 0 | 42 | 0 | 0 |
+| balanced 1.5 m | rising, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+| balanced 1.5 m | peak, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+| balanced 1.5 m | falling, standing | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
+| balanced 1.5 m | rising, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+| balanced 1.5 m | peak, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+| balanced 1.5 m | falling, 2.5 m/s in | 42 | 0 | 0 | 0 | 42 | 0 | 0 |
+| balanced 2.4 m | rising, standing | 36 | 18 | 6 | 6 | 30 | 0 | 0 |
+| balanced 2.4 m | peak, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
+| balanced 2.4 m | falling, standing | 36 | 18 | 0 | 0 | 36 | 0 | 6 |
+| balanced 2.4 m | rising, 2.5 m/s in | 42 | 14 | 8 | 8 | 34 | 0 | 4 |
+| balanced 2.4 m | peak, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
+| balanced 2.4 m | falling, 2.5 m/s in | 42 | 8 | 0 | 0 | 42 | 0 | 6 |
+ok   AIR the game dunks exactly where airDunkPlan says, never where the flight cannot reach
+dunk path: 128 dunks (3 builds x run-ups, distances, angles; 18 of them from the air)
+ok   RIM through the tube
+ok   RIM steered along the rim
+ok   RIM up through the side
+ok   RIM enters through the side
+ok   APEX no slam or apex
+ok   APEX slam not at the top
+ok   BODY teleports
+ok   BODY speed jump
+ok   BALL teleports
+note: 113 clean dunks (palm 18 to 21.3 cm over the rim) scrape the front of the rim by up to 4.8 cm: the ball cannot fit over it (dunkClear is below ball + tube + hold; the slam forces it over)
+dunk window: 270 approaches over 90 bodies (124 running dunks in a window, 44 standing, 0 with no window, 102 no dunk started)
+ok   1 FAR take-off at the far edge
+ok   2 MONO more reach, further out
+ok   4 PEAK near: palm not far over the rim
+ok   4 PEAK far: slam after the top
+ok   5 MISS no dunk from a missing spot
+ok   7 GATE no wall, no speed gate
+line 3: air speed / run speed at the press median 0.70 (range 0.70 to 0.70); take-off vs far edge median 3.8 cm, max 6.6 cm
+
+body                         sprint  near   far    took off  pressed  rise/max   air m/s
+1.8 m ws 2.05 vert 75        6.5     2.14   2.49   2.45      7.56     84/88 cm   4.09
+1.8 m ws 2.05 vert 75        7.7     2.45   2.87   2.83      8.57     84/88 cm   4.85
+1.9 m ws 2 vert 75           6.5     2.15   2.48   2.45      7.65     84/88 cm   4.09
+1.9 m ws 2 vert 75           7.7     2.46   2.85   2.80      8.68     84/88 cm   4.85
+1.9 m ws 2.15 vert 75        6.5     2.00   2.80   2.75      7.99     71/88 cm   4.09
+1.9 m ws 2.15 vert 75        7.7     2.29   3.23   3.19      9.09     71/88 cm   4.85
+2 m ws 2 vert 75             6.5     2.10   2.60   2.56      7.90     80/88 cm   4.09
+2 m ws 2 vert 75             7.7     2.41   3.00   2.93      8.98     80/88 cm   4.85
+2 m ws 2.1 vert 75           6.5     2.01   2.79   2.76      8.09     71/88 cm   4.09
+2 m ws 2.1 vert 75           7.7     2.29   3.23   3.16      9.21     71/88 cm   4.85
+2 m ws 2.25 vert 75          6.5     1.85   3.00   2.95      8.29     57/88 cm   4.09
+2 m ws 2.25 vert 75          7.7     2.11   3.47   3.43      9.43     57/88 cm   4.85
+2.1 m ws 2.1 vert 75         6.5     1.96   2.86   2.82      8.29     67/88 cm   4.09
+2.1 m ws 2.1 vert 75         7.7     2.24   3.31   3.27      9.43     67/88 cm   4.85
+2.1 m ws 2.2 vert 75         6.5     1.85   2.99   2.96      8.43     58/88 cm   4.09
+2.1 m ws 2.2 vert 75         7.7     2.11   3.46   3.40      9.61     58/88 cm   4.85
+2.1 m ws 2.35 vert 75        6.5     1.68   3.15   3.11      8.58     44/88 cm   4.09
+2.1 m ws 2.35 vert 75        7.7     1.91   3.65   3.62      9.78     44/88 cm   4.85
+2.25 m ws 2.25 vert 75       6.5     1.71   3.13   3.08      8.72     47/88 cm   4.09
+2.25 m ws 2.25 vert 75       7.7     1.95   3.62   3.58      9.95     47/88 cm   4.85
+2.25 m ws 2.35 vert 75       6.5     1.59   3.22   3.18      8.82     38/88 cm   4.09
+2.25 m ws 2.35 vert 75       7.7     1.79   3.74   3.70      10.07    38/88 cm   4.85
+2.25 m ws 2.5 vert 75        6.5     1.37   3.35   3.32      8.97     24/88 cm   4.09
+2.25 m ws 2.5 vert 75        7.7     1.53   3.89   3.82      10.24    24/88 cm   4.85
+dunk choice: 720 presses over 90 bodies, defender off and on (456 with a window: dunk 456; 264 without: layup 112, shot 152)
+ok   1 CHOICE window: dunk; no window: what the stick alone gives
+ok   2 DEF a defender at the rim changes no choice
+far press (6.5 m out, information): shot 166, dunk 14
+ok   dunk: gather 24 frames, hips sink 5.8% of height, run 6.2 -> 4.2 m/s at take-off
+ok   layup: gather 39 frames, hips sink 5.2% of height, run 4.0 -> 2.6 m/s at take-off
+gather check passed
+gatherSteps on, 80 gathers
+CJ's case: layup 4.3 m/s     n  10 | layup 567 ms + 0 at 4.3 m/s, 3.34 m | slide max   0.3 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  67.0, last half  22.3 cm | no plant foot at take-off: 0 of 10 | feet down in it: 2.0
+layup 3.0 m/s                n  10 | layup 586 ms + 0 at 2.6 m/s, 2.54 m | slide max   0.1 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  47.6, last half  21.8 cm | no plant foot at take-off: 0 of 10 | feet down in it: 2.0
+layup 5.2 m/s, short man     n  10 | layup 572 ms + 0 at 4.6 m/s, 3.60 m | slide max   0.4 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  59.8, last half  19.9 cm | no plant foot at take-off: 0 of 10 | feet down in it: 2.0
+layup close in 4.3 m/s       n  10 | layup 223 ms + 0 at 3.8 m/s, 1.87 m | slide max   0.2 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  63.1, last half  21.3 cm | no plant foot at take-off: 0 of 10 | feet down in it: 1.8
+dunk flat out 9 m/s          n  10 | dunk 306 ms + 0 at 8.3 m/s, 4.98 m | slide max   0.2 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  68.0, last half  21.8 cm | no plant foot at take-off: 0 of 10 | feet down in it: 1.7
+dunk sprint 6.0 m/s          n  10 | dunk 464 ms + 0 at 5.3 m/s, 4.04 m | slide max   0.3 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  72.7, last half  23.1 cm | no plant foot at take-off: 0 of 10 | feet down in it: 2.0
+dunk sprint 7.9 m/s          n  10 | dunk 374 ms + 0 at 7.0 m/s, 4.64 m | slide max   0.3 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  75.6, last half  22.7 cm | no plant foot at take-off: 0 of 10 | feet down in it: 1.9
+dunk, tall man 6.5 m/s       n  10 | dunk 525 ms + 0 at 5.7 m/s, 4.35 m | slide max   0.5 cm, frames over 2:   0, coming down: 0 (max 0.0), again: 0 | ankle behind hips max  85.7, last half  25.4 cm | no plant foot at take-off: 0 of 10 | feet down in it: 2.0
+dribble scale check passed (8 builds)
+catch point sideways (m) at dribbleSide / height: 0.42 / 1.9 m: 0.270;  0.42 / 2.15 m: 0.306;  0.3 / 1.9 m: 0.193;  0.3 / 2.15 m: 0.218
+cross: 60 of 60 moves measured
+1.75 m stand n=10  hang push/bounce -70..-62/-70..-67 cm below shoulder, 14..18/16..19 cm from the contact palm  lead 67..67 ms  contact palm-ball 16..17 cm, angle -34..-32 deg (palm from shoulder fwd/out/up 6..7/16..16/-67..-65 cm), surface gap 4..5 cm  arm reach (excess over arm length, drawn palm/target) -4.3..-3.8/-4.3..-3.8 cm  max step/frame 2..3 (call frame 0..0)  deepest hit 0 cm
+1.75 m move  n=10  hang push/bounce -68..-49/-68..-59 cm below shoulder, 16..21/15..18 cm from the contact palm  lead 67..67 ms  contact palm-ball 16..17 cm, angle -34..-34 deg (palm from shoulder fwd/out/up 3..5/16..16/-64..-61 cm), surface gap 4..5 cm  arm reach (excess over arm length, drawn palm/target) -7.8..-4.7/-7.8..-5.1 cm  max step/frame 4..4 (call frame 4..4)  deepest hit 0 cm
+1.95 m stand n=10  hang push/bounce -76..-70/-77..-75 cm below shoulder, 15..19/18..20 cm from the contact palm  lead 67..67 ms  contact palm-ball 16..17 cm, angle -34..-32 deg (palm from shoulder fwd/out/up 7..8/16..17/-75..-73 cm), surface gap 4..5 cm  arm reach (excess over arm length, drawn palm/target) -4.5..-4.2/-4.5..-4.2 cm  max step/frame 3..3 (call frame 0..0)  deepest hit 0 cm
+1.95 m move  n=10  hang push/bounce -71..-56/-75..-66 cm below shoulder, 19..26/16..20 cm from the contact palm  lead 67..67 ms  contact palm-ball 17..17 cm, angle -33..-32 deg (palm from shoulder fwd/out/up 4..5/16..17/-72..-69 cm), surface gap 5..5 cm  arm reach (excess over arm length, drawn palm/target) -7.0..-5.9/-6.9..-5.9 cm  max step/frame 4..4 (call frame 4..4)  deepest hit 0 cm
+2.15 m stand n=10  hang push/bounce -85..-83/-86..-85 cm below shoulder, 18..20/19..21 cm from the contact palm  lead 67..67 ms  contact palm-ball 17..17 cm, angle -34..-32 deg (palm from shoulder fwd/out/up 8..9/17..17/-83..-82 cm), surface gap 5..5 cm  arm reach (excess over arm length, drawn palm/target) -4.7..-4.5/-4.7..-4.5 cm  max step/frame 3..3 (call frame 0..0)  deepest hit 0 cm
+2.15 m move  n=10  hang push/bounce -79..-66/-80..-77 cm below shoulder, 18..32/18..23 cm from the contact palm  lead 67..67 ms  contact palm-ball 16..17 cm, angle -35..-34 deg (palm from shoulder fwd/out/up 4..7/17..17/-80..-76 cm), surface gap 4..5 cm  arm reach (excess over arm length, drawn palm/target) -8.9..-6.1/-8.9..-6.1 cm  max step/frame 4..4 (call frame 4..4)  deepest hit 0 cm
+page errors: [ 'Failed to load resource: net::ERR_FAILED' ]
+crossover hand: PASS
+snapshot check: 826 guest frames drawn from host snapshots (pivot 76, shot 352, air 343, shot/dunk 24, chest 12, shot/layup 19)
+Snapshot check passed
+recorded 1684 frames, checkpoints at frame 0 (start, 10 seats), frame 124 (external, 10 seats), frame 1324 (periodic, 10 seats)
+Replay check, 2v2, from a start with ten seats: 1684 steps (14.0 s), largest difference 0.050 cm, feet 0.050 cm, random draws not in the file 0, events missing 0
+the whole state at 1 checkpoints: the same to the last digit at 1
+Replay check passed
+recorded 1686 frames, checkpoints at frame 0 (start, 10 seats), frame 126 (external, 10 seats), frame 1326 (periodic, 10 seats)
+Replay check, 2v2, from a start with ten seats: 1686 steps (14.1 s), largest difference 0.050 cm, feet 0.050 cm, random draws not in the file 0, events missing 0
+the whole state at 1 checkpoints: the same to the last digit at 1
+Replay check passed
+recorded 4516 frames, checkpoints at frame 0 (start, 10 seats), frame 126 (external, 10 seats), frame 1326 (periodic, 10 seats), frame 2526 (periodic, 10 seats), frame 3726 (periodic, 10 seats)
+Replay check, 1v1, from a start with ten seats: 4516 steps (37.6 s), largest difference 0.050 cm, feet 0.050 cm, random draws not in the file 0, events missing 0
+the whole state at 3 checkpoints: the same to the last digit at 3 (maths as in Firefox on Windows)
+Replay check passed
+limits check passed (speed ceiling 99 at 1.90 m, 79 at 2.25 m; vertical 90 at 2.25 m; quickness 99 / 71; strength 93 at 1.90 m, 99 at 2.00 m, 67 at 1.75 m)
+bugroots.js is current
+exit 0

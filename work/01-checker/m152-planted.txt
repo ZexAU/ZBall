@@ -1,0 +1,117 @@
+1.90 m L-dribble stand    lock: palm to ball (shooting / other)         0.224       0.634
+1.90 m L-dribble stand    handoff: max ball step (m per frame)          0.114       at 0.07 s into the shot
+1.90 m L-dribble stand    joint pelvis                                  0.000       max 0.000 at 3.45
+1.90 m L-dribble stand    joint chest                                   0.020       max 0.023 at 3.54
+1.90 m L-dribble stand    joint neck                                    0.019       max 0.023 at 3.54
+1.90 m L-dribble stand    joint head                                    0.024       max 0.026 at 3.75
+1.90 m L-dribble stand    joint shL                                     0.024       max 0.028 at 3.85
+1.90 m L-dribble stand    joint shR                                     0.047       max 0.068 at 3.72
+1.90 m L-dribble stand    joint elbowL                                  0.043       max 0.086 at 3.84
+1.90 m L-dribble stand    joint elbowR                                  0.091       max 0.134 at 3.81
+1.90 m L-dribble stand    joint wristL                                  0.000       max 0.000 at 3.34
+1.90 m L-dribble stand    joint wristR                                  0.008       max 0.017 at 3.38
+1.90 m L-dribble stand    joint tipL                                    0.015       max 0.063 at 3.85
+1.90 m L-dribble stand    joint tipR                                    0.008       max 0.017 at 3.38
+1.90 m L-dribble stand    joint kneeL                                   0.028       max 0.051 at 3.79
+1.90 m L-dribble stand    joint kneeR                                   0.038       max 0.065 at 3.68
+1.90 m L-dribble stand    joint ankleL                                  0.014       max 0.032 at 3.86
+1.90 m L-dribble stand    joint ankleR                                  0.014       max 0.032 at 3.75
+1.90 m L-dribble stand    guide tip above head                          0.056       
+1.90 m L-dribble stand    elbow outside the shoulder-wrist line (share of height)0.001
+1.90 m L-dribble stand    elbow flare vs reference (share of height)    0.005       at 3.47
+1.90 m L-dribble stand    exit: fastest arm joint (H/s)                 5.948       tipL at 0.67
+1.90 m L-dribble stand    exit: biggest one-frame speed change (H/s)    5.903       tipL at 0.68
+2.08 m R-dribble run      lock: palm to ball (shooting / other)         0.219       0.683
+2.08 m R-dribble run      handoff: max ball step (m per frame)          0.115       at 0.06 s into the shot
+2.08 m R-dribble run      joint pelvis                                  0.000       max 0.000 at 3.44
+2.08 m R-dribble run      joint chest                                   0.026       max 0.029 at 3.53
+2.08 m R-dribble run      joint neck                                    0.018       max 0.022 at 3.54
+2.08 m R-dribble run      joint head                                    0.020       max 0.023 at 3.55
+2.08 m R-dribble run      joint shL                                     0.031       max 0.034 at 3.72
+2.08 m R-dribble run      joint shR                                     0.048       max 0.067 at 3.72
+2.08 m R-dribble run      joint elbowL                                  0.042       max 0.084 at 3.84
+2.08 m R-dribble run      joint elbowR                                  0.089       max 0.132 at 3.82
+2.08 m R-dribble run      joint wristL                                  0.000       max 0.000 at 3.44
+2.08 m R-dribble run      joint wristR                                  0.009       max 0.022 at 3.38
+2.08 m R-dribble run      joint tipL                                    0.015       max 0.063 at 3.85
+2.08 m R-dribble run      joint tipR                                    0.009       max 0.022 at 3.38
+2.08 m R-dribble run      joint kneeL                                   0.040       max 0.104 at 3.74
+2.08 m R-dribble run      joint kneeR                                   0.053       max 0.097 at 3.86
+2.08 m R-dribble run      joint ankleL                                  0.119       max 0.300 at 3.74
+2.08 m R-dribble run      joint ankleR                                  0.061       max 0.209 at 3.86
+2.08 m R-dribble run      guide tip above head                          0.061       
+2.08 m R-dribble run      elbow outside the shoulder-wrist line (share of height)0.001
+2.08 m R-dribble run      elbow flare vs reference (share of height)    0.005       at 3.47
+2.08 m R-dribble run      exit: fastest arm joint (H/s)                 5.949       tipL at 0.67
+2.08 m R-dribble run      exit: biggest one-frame speed change (H/s)    5.902       tipL at 0.68
+1.75 m L-dribble side     lock: palm to ball (shooting / other)         0.215       0.596
+1.75 m L-dribble side     handoff: max ball step (m per frame)          0.109       at 0.07 s into the shot
+1.75 m L-dribble side     joint pelvis                                  0.000       max 0.000 at 3.27
+1.75 m L-dribble side     joint chest                                   0.017       max 0.020 at 3.54
+1.75 m L-dribble side     joint neck                                    0.022       max 0.026 at 3.54
+1.75 m L-dribble side     joint head                                    0.027       max 0.030 at 3.75
+1.75 m L-dribble side     joint shL                                     0.020       max 0.026 at 3.86
+1.75 m L-dribble side     joint shR                                     0.047       max 0.069 at 3.72
+1.75 m L-dribble side     joint elbowL                                  0.045       max 0.088 at 3.84
+1.75 m L-dribble side     joint elbowR                                  0.090       max 0.129 at 3.81
+1.75 m L-dribble side     joint wristL                                  0.000       max 0.000 at 3.49
+1.75 m L-dribble side     joint wristR                                  0.008       max 0.016 at 3.37
+1.75 m L-dribble side     joint tipL                                    0.015       max 0.063 at 3.85
+1.75 m L-dribble side     joint tipR                                    0.008       max 0.016 at 3.37
+1.75 m L-dribble side     joint kneeL                                   0.047       max 0.092 at 3.70
+1.75 m L-dribble side     joint kneeR                                   0.061       max 0.155 at 3.86
+1.75 m L-dribble side     joint ankleL                                  0.076       max 0.171 at 3.73
+1.75 m L-dribble side     joint ankleR                                  0.070       max 0.161 at 3.73
+1.75 m L-dribble side     guide tip above head                          0.053       
+1.75 m L-dribble side     elbow outside the shoulder-wrist line (share of height)0.001
+1.75 m L-dribble side     elbow flare vs reference (share of height)    0.005       at 3.47
+1.75 m L-dribble side     exit: fastest arm joint (H/s)                 5.947       tipL at 0.67
+1.75 m L-dribble side     exit: biggest one-frame speed change (H/s)    5.902       tipL at 0.68
+1.90 m R-dribble back     lock: palm to ball (shooting / other)         0.233       0.636
+1.90 m R-dribble back     handoff: max ball step (m per frame)          0.113       at 0.06 s into the shot
+1.90 m R-dribble back     joint pelvis                                  0.000       max 0.000 at 3.45
+1.90 m R-dribble back     joint chest                                   0.020       max 0.023 at 3.54
+1.90 m R-dribble back     joint neck                                    0.019       max 0.023 at 3.54
+1.90 m R-dribble back     joint head                                    0.024       max 0.026 at 3.75
+1.90 m R-dribble back     joint shL                                     0.024       max 0.028 at 3.85
+1.90 m R-dribble back     joint shR                                     0.047       max 0.068 at 3.72
+1.90 m R-dribble back     joint elbowL                                  0.043       max 0.086 at 3.84
+1.90 m R-dribble back     joint elbowR                                  0.091       max 0.134 at 3.81
+1.90 m R-dribble back     joint wristL                                  0.000       max 0.000 at 3.82
+1.90 m R-dribble back     joint wristR                                  0.008       max 0.017 at 3.38
+1.90 m R-dribble back     joint tipL                                    0.015       max 0.063 at 3.85
+1.90 m R-dribble back     joint tipR                                    0.008       max 0.017 at 3.38
+1.90 m R-dribble back     joint kneeL                                   0.067       max 0.154 at 3.78
+1.90 m R-dribble back     joint kneeR                                   0.102       max 0.219 at 3.77
+1.90 m R-dribble back     joint ankleL                                  0.130       max 0.299 at 3.82
+1.90 m R-dribble back     joint ankleR                                  0.139       max 0.307 at 3.74
+1.90 m R-dribble back     guide tip above head                          0.056       
+1.90 m R-dribble back     elbow outside the shoulder-wrist line (share of height)0.001
+1.90 m R-dribble back     elbow flare vs reference (share of height)    0.005       at 3.47
+1.90 m R-dribble back     exit: fastest arm joint (H/s)                 5.950       tipL at 0.67
+1.90 m R-dribble back     exit: biggest one-frame speed change (H/s)    5.905       tipL at 0.68
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+
+22 failures
+FAIL 1.90 m L-dribble stand JOINT shR rms/max 0.047/0.068 (limit 0.03/0.07) at capture t 3.72
+FAIL 1.90 m L-dribble stand JOINT elbowR rms/max 0.091/0.134 (limit 0.05/0.12) at capture t 3.81
+FAIL 1.90 m L-dribble stand JOINT kneeR rms/max 0.038/0.065 (limit 0.035/0.07) at capture t 3.68
+FAIL 2.08 m R-dribble run JOINT shL rms/max 0.031/0.034 (limit 0.03/0.07) at capture t 3.72
+FAIL 2.08 m R-dribble run JOINT shR rms/max 0.048/0.067 (limit 0.03/0.07) at capture t 3.72
+FAIL 2.08 m R-dribble run JOINT elbowR rms/max 0.089/0.132 (limit 0.05/0.12) at capture t 3.82
+FAIL 2.08 m R-dribble run JOINT kneeL rms/max 0.040/0.104 (limit 0.035/0.07) at capture t 3.74
+FAIL 2.08 m R-dribble run JOINT kneeR rms/max 0.053/0.097 (limit 0.035/0.07) at capture t 3.86
+FAIL 2.08 m R-dribble run JOINT ankleL rms/max 0.119/0.300 (limit 0.03/0.07) at capture t 3.74
+FAIL 2.08 m R-dribble run JOINT ankleR rms/max 0.061/0.209 (limit 0.03/0.07) at capture t 3.86
+FAIL 1.75 m L-dribble side JOINT shR rms/max 0.047/0.069 (limit 0.03/0.07) at capture t 3.72
+FAIL 1.75 m L-dribble side JOINT elbowR rms/max 0.090/0.129 (limit 0.05/0.12) at capture t 3.81
+FAIL 1.75 m L-dribble side JOINT kneeL rms/max 0.047/0.092 (limit 0.035/0.07) at capture t 3.70
+FAIL 1.75 m L-dribble side JOINT kneeR rms/max 0.061/0.155 (limit 0.035/0.07) at capture t 3.86
+FAIL 1.75 m L-dribble side JOINT ankleL rms/max 0.076/0.171 (limit 0.03/0.07) at capture t 3.73
+FAIL 1.75 m L-dribble side JOINT ankleR rms/max 0.070/0.161 (limit 0.03/0.07) at capture t 3.73
+FAIL 1.90 m R-dribble back JOINT shR rms/max 0.047/0.068 (limit 0.03/0.07) at capture t 3.72
+FAIL 1.90 m R-dribble back JOINT elbowR rms/max 0.091/0.134 (limit 0.05/0.12) at capture t 3.81
+FAIL 1.90 m R-dribble back JOINT kneeL rms/max 0.067/0.154 (limit 0.035/0.07) at capture t 3.78
+FAIL 1.90 m R-dribble back JOINT kneeR rms/max 0.102/0.219 (limit 0.035/0.07) at capture t 3.77
+FAIL 1.90 m R-dribble back JOINT ankleL rms/max 0.130/0.299 (limit 0.03/0.07) at capture t 3.82
+FAIL 1.90 m R-dribble back JOINT ankleR rms/max 0.139/0.307 (limit 0.03/0.07) at capture t 3.74

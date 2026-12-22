@@ -1,0 +1,9 @@
+page errors [ 'Failed to load resource: net::ERR_FAILED' ]
+page errors [ 'Failed to load resource: net::ERR_FAILED' ]
+seed 23: 18000 steps, ball and bodies off 21ee15c1, on 21ee15c1: the same
+Teammate 1.98 elbow off 178-178 on 155-159 | shoulder off 10.4 on 0.1 cm | hand speed jump off 5.8 tipR 0.81 on 2.7 wristR 0.82
+Teammate 1.98 elbow off 178-178 on 160-176 | shoulder off 10.4 on 0.1 cm | hand speed jump off 5.7 tipL 0.72 on 2.4 tipR 0.04
+You      1.98 elbow off 178-178 on 156-165 | shoulder off 10.4 on 0.1 cm | hand speed jump off 5.1 tipL 0.64 on 1.8 tipR 0.82
+Defender 1.98 elbow off 178-178 on 103-156 | shoulder off 10.4 on 0.1 cm | hand speed jump off 8.1 tipR 0.82 on 3.8 wristL 0.28
+Defender 1.98 elbow off 178-178 on 132-157 | shoulder off 10.4 on 0.1 cm | hand speed jump off 8.1 tipR 0.80 on 5.0 wristL 0.37
+Teammate 1.98 elbow off 178-178 on 124-156 | shoulder off 10.4 on 0.1 cm | hand speed jump off 6.4 tipR 0.80 on 3.6 tipL 0.68

@@ -1,0 +1,3 @@
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+Known fault, not counted: started at 2204.2 ms the 1.75 m L-dribble side shot (classic gait) fails (ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.089 (limit 0.06); ELBOW the shooting elbow is outside the reference by 0.061 (limit 0.04)). See M152, --start=2204.2
+Live shot check passed

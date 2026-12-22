@@ -1,0 +1,3 @@
+Browser: same as baseline: behaviour unchanged.
+Headless sim: same as baseline: behaviour unchanged.
+exit 0

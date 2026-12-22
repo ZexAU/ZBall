@@ -1,0 +1,83 @@
+Settings: main's defaults
+2v2 seed 201: 28 dunks begun, 53-38
+2v2 seed 201, made to dunk where he would not: 30 dunks begun, 60-41
+2v2 seed 202: 26 dunks begun, 51-31
+2v2 seed 202, made to dunk where he would not: 28 dunks begun, 55-34
+2v2 seed 203: 32 dunks begun, 56-24
+2v2 seed 203, made to dunk where he would not: 32 dunks begun, 56-24
+2v2 seed 204: 37 dunks begun, 48-49
+2v2 seed 204, made to dunk where he would not: 33 dunks begun, 43-39
+2v2 seed 205: 30 dunks begun, 45-49
+2v2 seed 205, made to dunk where he would not: 29 dunks begun, 53-55
+
+== 2v2, 5 games, the dunks he chose: 153 dunks, stopped 51, through 92, ended otherwise 10 (glass, passed, broken off: not read); no first read 1; reads not repeated exactly 0
+before the gather (his choice): 142 reads, 50 wrong (safe but stopped 50, stopped but through 0); all real: right in 142 of 142; only where the men really were at that moment: 0 of the wrong ones right, only their own reaction times: 1, both: 1
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong || its share of the misses
+   ball       5 of 50 | 0 to 2 | 6 of 92 || 53 of 142 || 15.7 of 50 (31%)
+   time       3 of 50 | 0 to 2 | 4 of 92 || 42 of 142 || 5.3 of 50 (11%)
+   end        0 of 50 | 0 to 0 | 0 of 92 || 22 of 142 || 4.6 of 50 (9%)
+   place      5 of 50 | 0 to 3 | 5 of 92 || 48 of 142 || 12.6 of 50 (25%)
+   jump       1 of 50 | 0 to 1 | 0 of 92 || 25 of 142 || 3.0 of 50 (6%)
+   hand       0 of 50 | 0 to 0 | 1 of 92 || 39 of 142 || 2.3 of 50 (5%)
+   step       2 of 50 | 0 to 1 | 1 of 92 || 29 of 142 || 6.3 of 50 (13%)
+   fewest real values that make it right: 1 in 13, 2 in 21, 3 in 10, 4 in 4, 5 in 2; the commonest: ball+place 8, ball+time+place 7, ball+end 5, ball 5, place 5
+looking again in the gather: 809 reads, 281 wrong (safe but stopped 273, stopped but through 8); all real: right in 809 of 809; only where the men really were at that moment: 3 of the wrong ones right, only their own reaction times: 4, both: 5
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong
+   ball      35 of 281 | 4 to 12 | 38 of 528 || 288 of 809 
+   time       6 of 281 | 0 to 2 | 3 of 528 || 151 of 809 
+   end        0 of 281 | 0 to 0 | 0 of 528 || 117 of 809 
+   place     41 of 281 | 5 to 15 | 50 of 528 || 241 of 809 
+   jump       7 of 281 | 1 to 2 | 0 of 528 || 45 of 809 
+   hand       8 of 281 | 1 to 2 | 7 of 528 || 182 of 809 
+   step       3 of 281 | 0 to 2 | 5 of 528 || 145 of 809 
+looking again in the air: 535 reads, 141 wrong (safe but stopped 133, stopped but through 8); all real: right in 535 of 535; only where the men really were at that moment: 5 of the wrong ones right, only their own reaction times: 4, both: 5
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong
+   ball      26 of 141 | 4 to 7 | 6 of 394 || 148 of 535 
+   time       0 of 141 | 0 to 0 | 0 of 394 || 0 of 535 
+   end        1 of 141 | 0 to 1 | 1 of 394 || 98 of 535 
+   place     13 of 141 | 1 to 5 | 22 of 394 || 115 of 535 
+   jump       3 of 141 | 0 to 2 | 2 of 394 || 32 of 535 
+   hand       8 of 141 | 0 to 4 | 4 of 394 || 70 of 535 
+   step       6 of 141 | 1 to 2 | 3 of 394 || 68 of 535 
+   how far off, middle (least to most, how many). Every dunk: take-off 0.07 (-0.45 to 0.15, 142) s later than he thought, 0.41 (0.10 to 1.66, 142) m from where he thought (0.07 (0.00 to 1.54, 142) of it to the side of his line to the rim; had he thought on along his own run and not straight at the rim: 0.43 (0.08 to 1.93, 142)), over the rim 0.01 (-0.51 to 0.14, 142) s later, jump 0.05 (-0.01 to 0.12, 142) m higher
+   the stopped ones, at the touch: ball 0.66 (0.04 to 1.38, 50) m off along the floor, -0.37 (-0.79 to 0.74, 50) m higher; his body 0.63 (0.15 to 2.01, 50) m off; his hand from his body 0.66 (0.04 to 1.26, 50) m off; his feet 0.00 (-0.70 to 0.72, 50) m higher; the nearest they came in his read 0.33 (0.09 to 1.40, 50) m (hand's tip to the ball's middle), 0.38 (-0.49 to 0.89, 50) s before the real touch
+   the touch 2.28 (1.67 to 2.99, 51) m high, -0.02 (-0.46 to 0.29, 50) s after the ball should be over the rim (more than 0.12 s: 22); his man had jumped 23 of 50; the man was not among those he counted 4
+
+== 2v2, the same games, made to dunk: only those he would have turned down: 10 dunks, stopped 3, through 6, ended otherwise 1 (glass, passed, broken off: not read); no first read 0; reads not repeated exactly 0
+before the gather (his choice): 9 reads, 4 wrong (safe but stopped 1, stopped but through 3); all real: right in 9 of 9; only where the men really were at that moment: 2 of the wrong ones right, only their own reaction times: 1, both: 3
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong || its share of the misses
+   ball       4 of 4 | 0 to 2 | 2 of 5 || 4 of 9 || 1.4 of 4 (36%)
+   time       2 of 4 | 0 to 1 | 1 of 5 || 2 of 9 || 0.0 of 4 (0%)
+   end        0 of 4 | 0 to 0 | 0 of 5 || 1 of 9 || 0.1 of 4 (4%)
+   place      3 of 4 | 0 to 2 | 3 of 5 || 4 of 9 || 0.7 of 4 (19%)
+   jump       0 of 4 | 0 to 0 | 1 of 5 || 2 of 9 || 0.3 of 4 (7%)
+   hand       3 of 4 | 0 to 1 | 2 of 5 || 2 of 9 || 0.8 of 4 (20%)
+   step       2 of 4 | 0 to 1 | 0 of 5 || 3 of 9 || 0.6 of 4 (15%)
+   fewest real values that make it right: 1 in 4; the commonest: ball 4, hand 3, place 3, time 2, step 2
+looking again in the gather: 49 reads, 16 wrong (safe but stopped 15, stopped but through 1); all real: right in 49 of 49; only where the men really were at that moment: 0 of the wrong ones right, only their own reaction times: 0, both: 0
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong
+   ball       5 of 16 | 0 to 5 | 1 of 33 || 15 of 49 
+   time       2 of 16 | 0 to 2 | 0 of 33 || 6 of 49 
+   end        0 of 16 | 0 to 0 | 0 of 33 || 6 of 49 
+   place      3 of 16 | 0 to 2 | 10 of 33 || 20 of 49 
+   jump       0 of 16 | 0 to 0 | 1 of 33 || 6 of 49 
+   hand       1 of 16 | 0 to 1 | 0 of 33 || 5 of 49 
+   step       0 of 16 | 0 to 0 | 0 of 33 || 15 of 49 
+looking again in the air: 35 reads, 7 wrong (safe but stopped 7, stopped but through 0); all real: right in 35 of 35; only where the men really were at that moment: 0 of the wrong ones right, only their own reaction times: 0, both: 0
+   part    real value alone: wrong made right | a game (least to most) | right made wrong || all real but this one: wrong
+   ball       0 of 7 | 0 to 0 | 0 of 28 || 7 of 35 
+   time       0 of 7 | 0 to 0 | 0 of 28 || 0 of 35 
+   end        0 of 7 | 0 to 0 | 0 of 28 || 5 of 35 
+   place      0 of 7 | 0 to 0 | 1 of 28 || 9 of 35 
+   jump       0 of 7 | 0 to 0 | 0 of 28 || 3 of 35 
+   hand       0 of 7 | 0 to 0 | 0 of 28 || 1 of 35 
+   step       0 of 7 | 0 to 0 | 0 of 28 || 7 of 35 
+   how far off, middle (least to most, how many). Every dunk: take-off -0.10 (-0.47 to 0.09, 9) s later than he thought, 0.71 (0.21 to 1.44, 9) m from where he thought (0.29 (0.00 to 1.39, 9) of it to the side of his line to the rim; had he thought on along his own run and not straight at the rim: 0.62 (0.21 to 1.46, 9)), over the rim -0.19 (-0.48 to 0.04, 9) s later, jump 0.04 (0.00 to 0.05, 9) m higher
+   the stopped ones, at the touch: ball 0.59 (0.44 to 1.26, 3) m off along the floor, 0.47 (-0.70 to 0.69, 3) m higher; his body 0.58 (0.26 to 1.09, 3) m off; his hand from his body 0.70 (0.47 to 1.17, 3) m off; his feet 0.00 (0.00 to 0.58, 3) m higher; the nearest they came in his read 0.17 (0.13 to 0.25, 3) m (hand's tip to the ball's middle), 0.19 (-0.38 to 0.27, 3) s before the real touch
+   the touch 2.02 (1.87 to 2.54, 3) m high, -0.38 (-0.38 to 0.17, 3) s after the ball should be over the rim (more than 0.12 s: 1); his man had jumped 1 of 3; the man was not among those he counted 1
+
+Line 1, every part real: right in 1579 of 1579 reads (100.0%)
+
+real	17m59.305s
+user	18m51.819s
+sys	0m4.166s

@@ -1,0 +1,2 @@
+pose check passed
+exit 0

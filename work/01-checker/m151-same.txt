@@ -1,0 +1,4 @@
+Settings: main's defaults
+2v2 seed 201: 79574 frames, ball and every body: with the recording cdecfde9, without cdecfde9: the same to the last digit
+Settings: main's defaults
+5v5 seed 201: 79011 frames, ball and every body: with the recording 8ef5cfdd, without 8ef5cfdd: the same to the last digit

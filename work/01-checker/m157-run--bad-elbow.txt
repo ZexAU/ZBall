@@ -1,0 +1,19 @@
+4 live shots checked (both dribble hands; standing, running at the rim, sideways, backing in)
+
+16 failures
+FAIL 1.90 m L-dribble stand JOINT elbowR rms/max 0.107/0.119 (limit 0.05/0.12) at capture t 3.38
+FAIL 1.90 m L-dribble stand JOINT bendR rms/max 55.3/65.2 (limit 12/30) at capture t 3.53
+FAIL 1.90 m L-dribble stand ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.113 (limit 0.06)
+FAIL 1.90 m L-dribble stand ELBOW the shooting elbow is outside the reference by 0.109 (limit 0.04)
+FAIL 2.08 m R-dribble run JOINT elbowR rms/max 0.106/0.124 (limit 0.05/0.12) at capture t 3.38
+FAIL 2.08 m R-dribble run JOINT bendR rms/max 55.8/64.9 (limit 12/30) at capture t 3.54
+FAIL 2.08 m R-dribble run ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.116 (limit 0.06)
+FAIL 2.08 m R-dribble run ELBOW the shooting elbow is outside the reference by 0.113 (limit 0.04)
+FAIL 1.75 m L-dribble side JOINT elbowR rms/max 0.111/0.125 (limit 0.05/0.12) at capture t 3.56
+FAIL 1.75 m L-dribble side JOINT bendR rms/max 53.7/64.2 (limit 12/30) at capture t 3.49
+FAIL 1.75 m L-dribble side ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.120 (limit 0.06)
+FAIL 1.75 m L-dribble side ELBOW the shooting elbow is outside the reference by 0.117 (limit 0.04)
+FAIL 1.90 m R-dribble back JOINT elbowR rms/max 0.107/0.119 (limit 0.05/0.12) at capture t 3.38
+FAIL 1.90 m R-dribble back JOINT bendR rms/max 55.3/65.2 (limit 12/30) at capture t 3.53
+FAIL 1.90 m R-dribble back ELBOW the shooting elbow is outside the shoulder-to-wrist line by 0.113 (limit 0.06)
+FAIL 1.90 m R-dribble back ELBOW the shooting elbow is outside the reference by 0.109 (limit 0.04)
