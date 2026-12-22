@@ -77,3 +77,34 @@ Warnings on number 2:
 ## Not checked
 
 Number 1 of the five; the talks; Digital Foundry; Clavet's notes; the MxM, Unreal, O3DE and Lyra pages; and the Bollo, Treuille, McCann, Mason, Starke, Ponton, Reitsma, Kovar, Bergamin and 2024 augmentation papers.
+
+## Against the conclusion
+
+Written after everything above was pushed. "Data" means `08-data.md`.
+
+**The five lines at the top**
+1. *Leaning in and out is normal, others spread the difference or never loop:* supported for the ways to join. That it is "the normal case" is fair, but no source counted it.
+2. *Few recordings can work, by cycles plus corrected legs; motion matching is shown with minutes:* supported. The data also holds one maker who asks for at least 10 to 15 clips.
+3. *The dearest delay is in recorded turns that must play out:* too wide. The one test supports 1.41 against 0.31 s, but the 0.31 s is mostly the turning limit its authors chose. The data's older physical controllers took longer still (2.0 and 5.1 s).
+4. *Everyone lets something go:* supported by the rows I could check, and by the data for the rest.
+5. *Nobody measured this case:* supported as "none found". Neither of us can show there is none.
+
+**"Well supported"**
+- *A stride's ends need not match:* supported.
+- *More freedom to leave early gives quicker answers:* supported with a warning. Of the two papers named, I could confirm only Normoyle & Jörg; Lee is not checked.
+- *The step under way is respected by most:* supported by the data. I confirmed only Kinema. The Locomotion System is named here but has no row in the data's Table 4.
+- *The drawn body may stray, 15 cm:* supported for Holden's code. Clavet's 15 cm is second-hand, as the data says.
+- *Few recordings fail in the same places:* supported by the data, mostly from rows I did not open. For the simple cycles, the manual itself calls the sideways run handled well.
+- *Running cost is under 2 ms for every way without a large network:* **not supported as written.** The data has 9.50 ms for motion matching that searches a 50-minute set in a row. It holds with a fast index or a small set. For Holden's own set the cost is lower than the data says, about 9 µs a frame on average.
+
+**"Rests on one source"**
+- *21 mm, 10 to 20% speed, 13 key poses, players against watchers:* fairly put. I confirmed the 21 mm and the players and watchers.
+- *A fitted blend beats a fixed 0.33 s:* supported, but it leaves out that the fitted blend did not clearly beat a time-warped one.
+- *0.94 against 0.40 s:* still not checked.
+- *Players and delay:* supported, and better put than in the data, because it says "if it is steady" and that an uneven delay does harm. It should add that the first test's delay was itself uneven.
+
+**"Nobody has measured"**: agrees with the data. I did not search for more.
+
+**Code and terms:** supported. For JLPM22, only the code; where its sample recordings come from is not stated.
+
+**"How sure":** it says Lee's numbers were asked for twice and came back the same. That is the researcher's word; I could not repeat it.
