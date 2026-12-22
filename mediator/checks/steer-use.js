@@ -1,0 +1,24 @@
+// The Mediator's own stick on the steered man of the sandbox: node mediator/checks/steer-use.js <checkout of motion-oneshot>. Go, let go, stand; tap; half push; circles; and how fast his shoulders snap round on 45, 90, 135 and 180 degrees, beside the old man.
+const D=require('path').resolve(process.argv[2]||'.')+'/tools/motion-oneshot/';const src=require('fs').readFileSync(D+'body.js','utf8');
+const Bd=(()=>{const m={exports:{}};new Function('module','exports','require',src+';if(!module.exports.make)module.exports=Body;')(m,m.exports,require);return m.exports;})();
+const R=require(D+'real-man.js');const dt=1/120,DEG=180/Math.PI;
+const JO=['head','palmL','palmR','kneeL','kneeR','ankleL','ankleR','toeL','toeR','pelvis','neck'];
+function run(name,stick,T,lot){const B=Bd.make({yaw:0,lot});let p=null;const rec=[];for(let i=0;i<T*120;i++){const c=stick(i*dt);Bd.step(B,{x:c[0],z:c[1],ball:false},dt);const J=R.pose(B,dt);const o={t:i*dt,v:Math.hypot(B.vx,B.vz),x:B.x,z:B.z,gave:B.rm.gave.n,most:B.rm.gave.most,go:B.rm.go,st:[J.feet[1].st,J.feet[-1].st],lean:B.rm.lean*DEG};for(const k of JO)o[k]=[J[k].x,J[k].y,J[k].z];rec.push(o);}return rec;}
+const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function maxv(r,a,b,ks=JO){let m=[0];for(let i=Math.max(1,a*120|0);i<Math.min(r.length,b*120);i++)for(const k of ks){const q=d(r[i][k],r[i-1][k])*120;const bv=Math.hypot(r[i].x-r[i-1].x,r[i].z-r[i-1].z)*120;if(q-bv>m[0])m=[q-bv,k,r[i].t];}return m[0].toFixed(1)+' m/s over the body ('+m[1]+' at '+(m[2]||0).toFixed(2)+' s)';}
+function slide(r,a,b){let worst=0,n=0,all=[];for(const [q,k] of [[0,'toeL'],[1,'toeR']]){let s=null;for(let i=a*120|0;i<Math.min(r.length,b*120);i++){if(r[i].st[q]==='plant'){if(!s)s={p:r[i][k],m:0};s.m=Math.max(s.m,Math.hypot(r[i][k][0]-s.p[0],r[i][k][2]-s.p[2]));}else if(s){all.push(s.m*100);s=null;}}if(s)all.push(s.m*100);}all.sort((x,y)=>x-y);return 'planted foot moves '+(all[all.length>>1]||0).toFixed(1)+' cm middle, '+(all[all.length-1]||0).toFixed(1)+' most, '+all.length+' plants';}
+for(const lot of [31,77,2024]){console.log('--- lot',lot);
+let r=run('go',t=>t<4?[0,1]:[0,0],9,lot);
+const stop=r.findIndex(o=>o.t>4&&o.v<0.02);let still=r.length-1;for(let i=r.length-1;i>stop;i--){if(JO.some(k=>d(r[i][k],r[i-1][k])*120>0.02)){still=i;break;}}
+console.log('press W: first visible move of a knee >1 cm at',(r.find((o,i)=>i&&d(o.kneeL,r[0].kneeL)>0.01||d(o.kneeR,r[0].kneeR)>0.01)||{}).t.toFixed(3),'s; 4.4 m/s at',r.find(o=>o.v>4.4).t.toFixed(2),'s');
+console.log(' let go at 4: body stopped at',r[stop].t.toFixed(2),'body slid on',(r[stop].z-r[480].z).toFixed(2),'m; everything still at',r[still].t.toFixed(2),'; feet after stop travel',['toeL','toeR'].map(k=>(d(r[stop][k],r[r.length-1][k])*100).toFixed(0)+' cm').join(' '));
+console.log(' jog 1-4 s:',maxv(r,1,4),'|',slide(r,1,4),'| gave',r[479].gave-r[120].gave);console.log(' start 0-1:',maxv(r,0,1),' stop 4-6:',maxv(r,4,6),'| foot gave way most',(r[r.length-1].most*100).toFixed(1),'cm');
+r=run('tap',t=>(t%1.5)<0.12?[0,1]:[0,0],6,lot);console.log(' tap 0.12 s every 1.5: travels',(r[r.length-1].z).toFixed(2),'m; ',maxv(r,0,6),slide(r,0,6));
+r=run('half',t=>[0,0.5],6,lot);console.log(' half push: speed',r[600].v.toFixed(2),maxv(r,1,6),slide(r,1,6),'gave',r[719].gave);
+r=run('creep',t=>[0,0.15],6,lot);console.log(' a little push: speed',r[600].v.toFixed(2),maxv(r,1,6),slide(r,1,6),'gave',r[719].gave);
+r=run('circle',t=>{const a=t*1.2;return[Math.sin(a),Math.cos(a)];},12,lot);console.log(' stick round in 5.2 s: lean',Math.max(...r.slice(240).map(o=>Math.abs(o.lean))).toFixed(0),maxv(r,2,12),slide(r,2,12),'gave',r[1439].gave);
+r=run('wasd',t=>[[0,1],[.7,.7],[1,0],[.7,-.7],[0,-1],[-.7,-.7],[-1,0],[-.7,.7]][Math.floor(t/0.6)%8],12,lot);console.log(' slow WASD, a key every 0.6 s: lean',Math.max(...r.slice(240).map(o=>Math.abs(o.lean))).toFixed(0),maxv(r,2,12),slide(r,2,12),'gave',r[1439].gave);
+r=run('back',t=>t<3?[0,1]:[0,-1],6,lot);console.log(' W then S:',maxv(r,2.9,4.5),slide(r,2.9,5),'gave most',(r[719].most*100).toFixed(1));}
+{const Mo=require(D+'motion.js'),G=DEG;
+for(const [n,s] of [['W then S',[0,-1]],['W then SD (135)',[.7,-.7]],['W then D (90)',[1,0]],['W then WD (45)',[.7,.7]]])for(const who of ['real','old']){const B=Bd.make({yaw:0}),B2=B;let pr=null,mx=0,at=0,h=[];for(let i=0;i<600;i++){const c=i<360?[0,1]:s;Bd.step(B,{x:c[0],z:c[1],ball:false},1/120);const J=(who==='real'?R:Mo).pose(B,1/120);const a=Math.atan2(-(J.shL.z-J.shR.z),J.shL.x-J.shR.x)*G;h.push(a);if(pr!==null&&i>350){let q=Math.abs(((a-pr+540)%360)-180);if(q>mx){mx=q;at=i/120}}pr=a;}
+console.log(n.padEnd(17),who,'shoulders turn at most',mx.toFixed(1),'deg in one 1/120 s, at',at.toFixed(2),'(stick changed at 3.00)  shoulders:',[2.9,3.1,3.3,3.5,3.6,3.7,3.72,3.74,3.8,4].map(t=>h[Math.round(t*120)].toFixed(0)).join(' '));}}

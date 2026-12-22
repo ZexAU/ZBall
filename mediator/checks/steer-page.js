@@ -1,0 +1,12 @@
+// The sandbox page in a browser here, driven by real keys, stills p*.png: from a folder with `npm i three@0.170.0 playwright --ignore-scripts`: node <here>/steer-page.js <checkout of motion-oneshot>. The 3D library is served from node_modules.
+const {chromium}=require(require.resolve('playwright',{paths:[process.cwd()]})),fs=require('fs'),http=require('http'),path=require('path');
+const ROOT=path.resolve(process.argv[2]||'.')+'/tools/motion-oneshot';const exe=require('child_process').execSync("find /opt/pw-browsers/ -name chrome -type f -o -name headless_shell -type f | head -1").toString().trim();
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(ROOT,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':'text/html'});r.end(d);});}).listen(8123);
+const b=await chromium.launch({executablePath:exe,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:900,height:620}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync('node_modules/three/build/'+path.basename(r.request().url()))}));await p.route('**/fonts.g*/**',r=>r.abort());
+await p.goto('http://localhost:8123/');await p.waitForFunction(()=>window.SB,null,{timeout:60000});await p.waitForTimeout(1500);const s=async n=>p.screenshot({path:n+'.png'});
+await s('p0-stand');await p.keyboard.down('d');await p.waitForTimeout(1200);await s('p1');await p.waitForTimeout(250);await s('p2');await p.waitForTimeout(250);await s('p3');await p.keyboard.up('d');await p.waitForTimeout(1500);await s('p4-letgo');
+await p.keyboard.down('a');await p.waitForTimeout(700);for(const [u,d] of [['','w'],['a',''],['','d'],['w',''],['','s'],['d',''],['','a'],['s','']]){if(u)await p.keyboard.up(u);if(d)await p.keyboard.down(d);await p.waitForTimeout(450);}await s('p5-circle');await p.keyboard.up('a');
+await p.keyboard.press('x');await p.waitForTimeout(300);const old=await p.textContent('#name');await p.keyboard.press('x');const back=await p.textContent('#name');
+console.log('errors',errs,'| swap:',old,'->',back,'| slid most',await p.textContent('#o-mx'));
+await b.close();srv.close();})().catch(e=>{console.error(e.message);process.exit(1)});
