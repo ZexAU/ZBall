@@ -1,0 +1,2 @@
+M165, the check of M155 (commit f19e218). Strips: node tools/check-m155-sheet.js OUT --size 2 --seed 72 --secs 260 --n 5 --miss 3; --size 5 --seed 73 the same.
+Taken in the order they came, 5 s apart, none left out. Above: from the side, only the two men. Below: everybody, from the angle of the game's own camera. A frame every 1/30 s; cm: the drawn hand (wrist to finger tips) from the skin of the drawn ball.
