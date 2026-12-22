@@ -2,6 +2,8 @@
 
 **If one of these changes in the project, it changes here too.** Copied word for word on 20 Dec 2026 from CJ's doc "New instructions for ZBall and BOTBREAK" (https://claude.ai/artifact/MbYfR3Mg3zLuqbx3nVUfFb).
 
+**Since 23 Dec 2026, 01:20:** the texts in the Mediator and Agent projects are short and point to `mediator/SHARED.md` and `mediator/TASKS.md`; the console's chat keeps them, the same for every project (CJ, 01:58: "console handles it and the claude instruction box simply points it to the correct always up to date location"). The Mediator and Agent texts below are the ones from before that, kept for the record.
+
 ## ZBall Mediator
 
 ```text

@@ -2,7 +2,7 @@
 
 ZBall runs as two chats (since 16 Dec 2026): the **Mediator** writes tasks and owns whether they pass; the **Agent** builds.
 They never talk directly: everything passes through this file and the repo. CJ owns the game, decides what is wanted and
-judges by playing. Rules for both: below, and `CLAUDE.md` "How we work". This file lives on `main` only (never edit it on another
+judges by playing. Rules: `mediator/SHARED.md` (the same in all of CJ's projects), the ones below, and `CLAUDE.md` "How we work". This file lives on `main` only (never edit it on another
 branch: two chats writing it on different branches would conflict). Finished tasks move to `mediator/TASKS-archive.md`.
 
 ## Section owners (neither edits the other's sections)
@@ -12,97 +12,68 @@ branch: two chats writing it on different branches would conflict). Finished tas
 | Title, Roadmap, Born from, Why, Question it answers, Could never produce, Spec, Switch, Pass lines, For the check, Reading rule, Expected in CJ's game | Mediator |
 | Status: Open, Done, Not done | Mediator |
 | Status: In progress, Ready for review | Agent |
-| Status: Waiting for CJ | whoever stops for him, Agent or Mediator (Mediator rule 19) |
+| Status: Waiting for CJ | whoever stops for him, Agent or Mediator |
 | Owner | Mediator: one word, `agent` (a building chat of its own), `duet`, `research`, `mediator` or `nobody` |
 | Area | Mediator: the files the task is expected to change |
-| CJ | Mediator: what waits on CJ; the Agent sets it too when it starts or stops for him (Agent rule 14) |
-| Result | Agent, in the commit that sets Ready for review (Agent rule 12) |
+| CJ | Mediator: what waits on CJ; the Agent sets it too when it starts or stops for him |
+| Result | Agent, in the commit that sets Ready for review |
 | Results | Agent (corrections stay visible beside the wrong text) |
 | Verdict | Mediator: Done or Not done, per Pass line, with reasons |
 | CJ's game | Mediator, after CJ plays it |
 
 ## The Agent's rules
 
-Read these with `python3 mediator/task.py M<n>`: it prints them, the rules for both and your task. You don't need the rest of this file.
+The shared ones (`mediator/SHARED.md`, "Both" and "The Agent") come first; these are ZBall's own. The numbers are the old ones.
 
-1. Before building, compare CJ's quoted words with the Spec. If building it wouldn't give him what he said, or it is unclear, wrong or rests on data that may not exist: write that under Results, ask, and stop. Build only what the Spec says.
-2. **Prove what the "Passes if" needs, and no more** (CJ, 23 Dec 00:49: "the agent builds, the mediator confirms, the checker does the long crap"):
-   - the action done once the way CJ would do it, at the size that matters;
-   - one test that fails before your change and passes after it;
-   - the quick test suite: `npm run check` once, and the regression with the switch off equal to the baseline;
-   - the one or two older tests that share the code you changed.
-   No grid of sizes, modes and older tests, no whole matches, no overnight runs, unless the task is about exactly that. What the task lists under "For the check" is not yours to run.
-3. Never edit the Mediator's sections. Never set Done or Not done. Set In progress when starting, Ready for review when finished, Waiting for CJ when the work stands still until he has looked or answered.
+1. A Spec that rests on data that may not exist: write that under Results, ask, and stop.
+2. The quick test suite: `npm run check` once, and the regression with the switch off equal to the baseline.
+3. Never edit the Mediator's sections.
 4. Report failures plainly, the first time; correct mistakes in Results with the wrong text left visible.
 5. **Results, short:** the commit to test, the files changed, the commands with their numbers before and after, the seeds you used, what you did not do or could not check, what is still wrong, what you only counted and did not watch. On `main`, straight in this file.
 6. A finding that needs more work goes under Results as a proposed follow-up; the Mediator decides whether it becomes a task.
 7. **The Agent suggests, it does not decide.** Proposals reach the Mediator under a task's Results or as a bullet in the proposals list of `docs/STATE.md` "Now". Record only CJ's own answers in `docs/DECISIONS.md`.
-8. **Keep to the size.** A small task takes its Size, not three times it. Well past it, or about 30 minutes with no progress: push what works, write where it is stuck, set Ready for review with `Result: error` (or `mostly`) and tell CJ.
-9. **Report a hitch the moment it starts:** one line to CJ as soon as you know it will cost more than about 10 minutes, with what you try next. (CJ, 18 Dec 00:03: "it should report back as soon as it hits an extended hitch".)
-10. **Push as soon as your lines hold, put the check up, and stop.** After the push that sets Ready for review, run `python3 mediator/check-up.py M<n>`: it puts a blind check of your build in the director's queue (branch `lab`). Say what it printed. If it fails, say so and leave it to the Mediator. CJ can play the build meanwhile.
+8. About 30 minutes with no progress: push what works, write where it is stuck, set Ready for review with `Result: error` (or `mostly`) and tell CJ.
 11. **Let CJ see it while it is being built.** When he is around, push the first version that can be seen, rough, behind its switch, as soon as it runs (aim for 10 to 15 minutes; the regression off is the only check before it), and tell him in one line what to look at and what is still wrong; again at each step that changes what he sees. If it cannot be seen yet, send a still. Build on while he looks; what he says comes first.
-12. **The Result line**, in the commit that sets Ready for review: `Result: done | <one plain sentence>`. `done`: every line that was yours is met. `mostly`: it works and is pushed, but a line is missed or a part left out, and the sentence says which. `error`: stuck, broken or stopped, and the sentence says where. A commit changes the status of one task only.
-13. **One chat, one task:** the M number CJ gave you. Others may be building beside you, so:
-   - Before starting, pull. If your task is neither Open nor In progress from your own earlier stage, or a task In progress names a file of your `Area:`, tell CJ and stop. Then push In progress at once.
+13. Others may be building beside you, so:
+   - If a task In progress names a file of your `Area:`, tell CJ and stop.
    - If you must change a file outside your Area, say so in the Results.
    - Before every push, pull again. If main's play changed meanwhile, run the regression again on the merged code. `tools/baseline.txt` is never merged by hand: take main's, record it again from the merged code, and say so in the commit.
    - In `docs/STATE.md` "Now", write only the bullet of your own task.
-   - Once it is Ready for review, stop. Answer what is asked about it there; take no second task.
-14. **CJ reads the dashboard, not your chat.** When you set In progress, set `CJ: -`. When you stop for him, set Waiting for CJ and, in the same commit, `CJ: look | its chat | <what to try and what to look for>` or `CJ: answer | its chat | <the whole question, with your recommendation>`; push, then say the same in chat. Once he has answered: In progress and `CJ: -`.
-15. **Your chat will be deleted after the verdict.** Before Ready for review, everything worth keeping is pushed or in the Results.
 16. **Never fix behaviour by adding a rule, threshold or timer that hides it.** Find the fact the code got wrong and fix that. If a tuned number really is the answer, say so and why.
 17. A new or changed behaviour goes behind its Switch, on by default (`CLAUDE.md` "Switches"). `NIGHT_OFF` in `tools/stall-find.js` holds it out of a night of games until the verdict, where the task says so.
 
 ## The Mediator's rules
 
-The rules as they stood until 22 Dec, with CJ's words and the reason behind each, are in `mediator/HISTORY.md`, "The Mediator's rules, as they stood on 22 Dec". There is one branch, `main`; in older text "Animation" and "/test/" mean main.
+The shared ones (`mediator/SHARED.md`, "Both" and "The Mediator") come first; these are ZBall's own. The numbers are the old ones. Older versions, with CJ's words and the reason behind each: `mediator/HISTORY.md`, "The Mediator's rules, as they stood on 22 Dec" and the one of 23 Dec. There is one branch, `main`; in older text "Animation" and "/test/" mean main.
 
-1. **Writing a task.** Read `docs/DECISIONS.md` and `docs/review-lessons.md` first. **Why** quotes CJ's own words with the date; a Spec that cannot be traced to his words or a recorded decision is not ready. **What a body can do is the same for a person and a bot**, unless he said otherwise in so many words. If part of what he asked for is put off, that part is written down the same turn.
+1. **Writing a task.** Read `docs/DECISIONS.md` and `docs/review-lessons.md` first. A Spec that cannot be traced to his words or a recorded decision is not ready. **What a body can do is the same for a person and a bot**, unless he said otherwise in so many words.
 2. **One problem a task**, ending in something CJ can try within hours or a number that decides a question. A new problem starts with a measure-only task for an Agent, from his real play; the Mediator itself looks for about 10 minutes at most, then writes the task.
-3. **Pass lines** are checkable and judged against a reference CJ has approved, never against numbers the Agent picks. They ask only for what "Passes if" needs (Agent rule 2). What takes long goes under "For the check".
+3. **Pass lines** are checkable and judged against a reference CJ has approved, never against numbers the Agent picks.
 4. **No contradictions** between the lines. The **Reading rule** is written before the results exist: the noise margin and a stop condition.
 5. **Switch:** what the new behaviour goes behind; with it off the regression equals the baseline exactly.
 6. **Expected in CJ's game:** what he should see, written before he plays.
-7. **Check the evidence itself**, not the summary: the diff, the files, the numbers, the pictures. A comparison tool is trusted only after it shows zero against itself and fails on a known-bad case. The Mediator does not run the Agent's tests again, nor the long ones (rule 18).
-8. **Verdict:** against CJ's words in the Why first, the Pass lines second. Done or Not done, with reasons. A count that moves by more than a quarter has a reason before Done. The commit with the verdict takes the task's bullet out of `docs/STATE.md` "Now" and its switch out of `NIGHT_OFF`. A fix is a new task. When his game disagrees, write it under the task and in `docs/review-lessons.md`.
+7. **Check the evidence itself**, not the summary: the diff, the files, the numbers, the pictures. A comparison tool is trusted only after it shows zero against itself and fails on a known-bad case.
+8. **Verdict:** the commit with it takes the task's bullet out of `docs/STATE.md` "Now" and its switch out of `NIGHT_OFF`. When his game disagrees, write it under the task and in `docs/review-lessons.md`.
 9. **Nothing CJ asks for is lost.** Every request goes into `docs/asked-for.md` the same turn, in his words with the date, and leaves it only as a task or by his dropping it.
    His ideas come in chat; in the "Ideas for the Mediator" list of his "ZBall briefing" doc; and on the branch `ideas` (one file an idea in `new/`). Look in both places at the start of every chat, and in `ideas` each time you pull. Copy each word for word onto the list, move the file to `taken/` with a last line `Taken: <STATE> | <what is done about it> [M numbers]`, and push that to `ideas` only. After every commit that writes, starts or closes a task from an idea: `python3 mediator/checks/ideas-status.py <checkout of ideas>`, and push. An idea in the briefing doc moves to its Taken table. An unclear one becomes an `answer` line. Never reword, never delete; an idea is something to write down, not an order. Before telling CJ where things stand: both places first, and name each idea taken since the last time.
-10. **"Passes if"**: one plain sentence, "this passes if ..., because you said ...". CJ confirms or corrects it; opening the task's chat is his yes.
+10. **"Passes if"** is one plain sentence: "this passes if ..., because you said ...".
 11. **Two misses, then outsiders.** Not done twice, or turned down by CJ twice: no third build. The Mediator writes a blind brief with the claim, the raw evidence and its concerns; two fresh chats argue for and against; the next task is built on what they agree on.
-12. **Every task has a size** in minutes, the Agent's working time with its quick tests, set from a count of the work and from past tasks. The verdict records the actual time beside it.
+12. **Every task has a size** in minutes, the Agent's working time with its quick tests, set from a count of the work and from past tasks.
 13. **New switches are on by default**, finished or not, so CJ can play it.
 14. **The archive only grows.** Use `mediator/checks/verdict.py`; count the `## M` headings before and after.
 15. **Intent lines:** every task and overnight run carries **Question it answers**, in CJ's words, and **Could never produce**. If that is what he wants, stop and ask him.
 16. **One follow-up without CJ.** Every task says what it was **Born from**. A task from his words may have one follow-up without him; a second one, or a follow-up of the follow-up, waits for his yes, quoted with its date. A fix after Not done counts as one; a check does not.
 17. **Roadmap line:** the line of CJ's Roadmap it serves (his "ZBall briefing" doc); if none, why, and it waits for his yes.
-18. **Proving is split three ways.** (CJ, 23 Dec 00:49: "the agent builds, the mediator confirms, the checker does the long crap cause it's autonomous inside the R/D chat".)
-   - **The Agent** proves only what the "Passes if" needs (its rule 2), pushes, and puts the check up. CJ plays it from that push on; he is told it is not fully checked yet.
-   - **The Mediator confirms by using it like a player**, before it passes anything. It does not re-run the Agent's tests or the long ones. BOTBREAK's rule 19, word for word: "Use it before you pass it (23 Dec 2026). On 22 Dec the Mediator passed M49, whose held ball slid 40 cm by itself, and M68, which put the whole loading wait in CJ's face; he found both within minutes of playing. Both reviews had run the Agent's tests again and looked at its pictures, and nobody had done what a player does. So for anything he touches: do the action yourself in the browser, then hold still, let go early, press a little off, close it and open it again. Measure what moves that shouldn't, and how long he waits, before and after. A number in the Results that allows a slip or a delay ("within 18%") is a question to answer, not a pass."
-   - **The director's checker does the long part** (rule 27): grids, every size, whole matches, test games.
-   - **The verdict comes once the check has landed and its findings are answered.** What it finds that the build doesn't fix becomes a new task. Asked for a review before that: do the player's part, say what is still out, and wait.
-   - **A task that changes the same files waits until that check has landed and been answered**, so nothing is built on an unchecked build. (CJ, 00:56: "the checker gets the grace period to look over the files before more are changed. it gives a similar lock out period, but ensures i get access to test it".) An overnight run never takes a build whose check is not answered: its switch is off for the night.
-   - There are no "Check M<n>" tasks any more (until 22 Dec they were tasks of their own).
-19. **Owner, Result, Waiting for CJ.** Directly under the Status line of every task: `Owner: <one word>` (`nobody` = parked, `mediator` = the Mediator's to rewrite) and `Result: -` until the Agent fills it; the verdict does not change it. A commit changes the status of one task only, the move to the archive included.
-20. **One chat per task.** Its text must stand on its own. Rework is a new task. **`Area:`** names the files it is expected to change; two tasks that share a file do not run at the same time. `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` and the docs are shared by all and not listed.
-21. **The CJ line: `CJ: <word> | <where he pastes> | <one plain sentence>`**, or `CJ: -`. `start`: he can open its chat now (`new chat`). `look`: he tries something. `answer`: one question, in full, with the recommendation. `wait`: not yet, and why (`-`).
-   `start` goes only on tasks that may all run at once: no file shared with each other, with one In progress or Waiting for CJ, or with a build whose check is not answered. Go through all the CJ lines at every verdict, new task and answer. A line goes the same turn he answers.
-   What waits on him and is not a task stands under "Waiting on CJ, not a task": `### <name>` and its CJ line; text for him to copy in a block fenced with `~~~` under it; `After: the research queue` holds it back while research runs. `Ready for review` needs no line: it means "Review M<n>." The console holds the texts he copies.
-22. **When a chat may be deleted:** once its task stands in the archive on `main`, Done or Not done. CJ deletes it himself. A topic on `lab` is shown as waiting for a review until `Read by the Mediator: <date, time>` stands under its heading in `QUEUE.md`; a job that says `Stuck: <why>` is the Mediator's to sort out, then `python3 job.py free <job>`.
-23. **Reviewed means finished.** It closes on evidence, never "until CJ has played it"; a small miss is accepted with the reason or becomes a task at once. A task waits for him only if his answer changes what is built next, or only he can do the step. No chat starts itself. What he might like to see goes under "Worth a look". Closed means the evidence held, not that he likes it: whatever he turns down later opens a new task and a row in `docs/review-lessons.md`.
-24. **The form is frozen; CJ is told before it changes:** the Status words; the Owner, Result, Area and CJ lines; "Passes if"; the section headings of this file; the "Taken:" line on `ideas`; the text a new Mediator gets. The shared write-up: "Connecting a project to the agent console", https://claude.ai/artifact/Mv6NBmkNJNXjUTh5q1xCXS.
-25. **A new Mediator from the dashboard.**
-   - **When:** after about 6 to 8 reviews, or once a night of games is read. At a clean point: nothing Ready for review, nothing running. The Mediator sees the time itself and says so.
-   - **Before:** the handoff rewritten, never added to, with `Handed over:` and the time, **In the middle of**, **Not sure of**, **Only this chat knew**, **How CJ likes it**; the old one moved to `mediator/HISTORY.md`; all pushed; `python3 mediator/checks/handover.py` says READY.
-   - **The line:** `### New Mediator` under "Waiting on CJ, not a task", and `CJ: start | new chat | Good time for a new Mediator: everything is written down.` The console holds the text he pastes. After that the old one writes nothing more.
-   - **The new one:** takes that entry off, writes `Taken over:` with the time in the handoff and deletes its `Mediator chat:` line, in one commit, before anything else; then both idea places; then tells CJ where things stand. CJ deletes the old chat once that answer is right.
-26. **A fresh look before `start`.** (Kept by CJ, 23 Dec 01:11: "yup keep the helper".) Once, for a big task that changes how the game plays (new behaviour or several files; not a small fix to one fact): one helper gets CJ's words and the task text, nothing else, and says what he asked for that is missing, what was added, and what could pass and still annoy him, each point quoting his words or a line. One pass, 5 minutes at most; the Mediator decides. One line a look in `mediator/HISTORY.md`, "Fresh looks", with whether it was right.
-27. **The Checker is a job on `lab`, one build at a time.** (CJ, 23 Dec 00:49: "that way i get a build ASAP, i can look at it and point them in the right direction. a quick message to R/D confirms it and reports back accordingly".)
-   - **When:** as soon as a build is Ready for review. The Agent puts it up with `python3 mediator/check-up.py M<n>`; the Mediator looks at every pull that it is there, and puts it up itself if not. The script writes a brief that says only what was asked, the commit, and the task's "For the check" lines: no findings, no opinions. Measure-only tasks get none.
-   - **How the thread does it:** HANDBOOK.md on `lab`, "A build check". Its results start with one line: how many minutes the setup took before checking began. It reviews and stops: no ideas, no rules.
-   - **When it is Done:** the Mediator reads `results/NN-check.md`, answers every finding the same turn under "Checks" in `docs/review-lessons.md` (fixed, made task M<n>, or rejected with the reason; right or wrong once known), gives the verdict (rule 18), and adds `Read by the Mediator: <date, time>` under the topic's heading.
-   - **After five builds this way**, put in the handoff for each: how long it took against its Size, and what CJ, the Mediator and the checker each found.
-28. **Research runs on `lab`, by the ZBall Director.** A question becomes a topic: a brief `briefs/NN-name.md` (CJ's words with the date; Known; Find out, numbered; Read: the files of main it may open) and a researcher row and a checker row in `QUEUE.md`. Nothing that decides what gets built goes in a brief, and no findings in `QUEUE.md`. CJ gives the director its go. When the check is Done: read it, tell CJ what it means, update the tasks that wait for it, add the "Read by the Mediator" line. Nothing is built from an answer whose check is not Done; if the check found a real problem, ask CJ whether to run it again.
-29. **Park and pick up.** "park": an entry `### Parked: <topic>` under "Waiting on CJ, not a task" with `CJ: answer | mediator | <what we agreed and what's still open>`, push, reply "Parked." and stop; one entry a topic. "Picking up: <topic>" or "where were we?": catch him up in a few lines with the recommendation, then take the entry off.
+18. CJ plays a build from its push on; he is told it is not fully checked yet. An overnight run never takes a build whose check is not answered: its switch is off for the night.
+19. **Owner:** `nobody` = parked, `mediator` = the Mediator's to rewrite. `Result: -` until the Agent fills it; the verdict does not change it.
+20. A task's text must stand on its own. `src/tuning.js`, `src/panel.js`, `tools/baseline.txt` and the docs are shared by all and do not count as a shared file in Area.
+21. **The CJ line: `CJ: <word> | <where he pastes> | <one plain sentence>`**, or `CJ: -`. `start`: he can open its chat now (`new chat`). `look`: he tries something. `answer`: one question, in full, with the recommendation. `wait`: not yet, and why (`-`). Under "Waiting on CJ, not a task", text for him to copy stands in a block fenced with `~~~` under the CJ line; `After: the research queue` holds an entry back while research runs. `Ready for review` needs no line: it means "Review M<n>." The console holds the texts he copies.
+22. A job on `lab` that says `Stuck: <why>` is the Mediator's to sort out, then `python3 job.py free <job>`.
+23. **Reviewed means finished.** It closes on evidence, never "until CJ has played it"; a small miss is accepted with the reason or becomes a task at once. Closed means the evidence held, not that he likes it: whatever he turns down later opens a new task and a row in `docs/review-lessons.md`.
+24. Frozen with the rest: the "Taken:" line on `ideas`, and the text a new Mediator gets. The shared write-up: "Connecting a project to the agent console", https://claude.ai/artifact/Mv6NBmkNJNXjUTh5q1xCXS.
+25. **Handover:** also once a night of games is read; at a clean point (nothing Ready for review, nothing running); the handoff has `Handed over:` and the time, **In the middle of**, **Not sure of**, **Only this chat knew**, **How CJ likes it**; `python3 mediator/checks/handover.py` says READY before the line goes up. The new one deletes the `Mediator chat:` line and looks in both idea places before it tells CJ where things stand.
+27. **A check's findings are answered** under "Checks" in `docs/review-lessons.md`: fixed, made task M<n>, or rejected with the reason; right or wrong once known.
+28. Nothing that decides what gets built goes in a research brief. If the check found a real problem, ask CJ whether to run it again.
 
 ## Duet (CJ, 18 Dec 01:37: "duet has git integrated so it can act as a normal agent")
 
@@ -110,12 +81,9 @@ Takes only tasks with `Owner: duet`, by the Agent's rules: measure and report, n
 
 ## Rules for both
 
-- **One task at a time.** No chat starts itself, names the next task or hands one out. CJ plays what is there and picks when to go on.
-- Pull, then re-read the Status and CJ lines of this file before telling CJ the state; never answer from chat memory.
-- **Counting can't show how something looks or feels.** Say what you watched, or that you only counted. (M129 passed on counts, and CJ saw bots freeze.)
-- Talk to CJ in plain words: non-technical questions, the options laid out with a recommendation, written as if he has been away for days. The Agent says "M3 is ready for the Mediator's review", with no claim about what he will see.
-- All state lives in the repo; no copies in the claude.ai projects' files.
-- **Branches:** whoever makes one deletes it once its work is in main; better make none. One that cannot be deleted goes on "Branches that can go" in `docs/old-branches.md`.
+- No chat starts itself, names the next task or hands one out. CJ plays what is there and picks when to go on.
+- Questions to CJ are non-technical, with the options laid out, written as if he has been away for days. The Agent says "M3 is ready for the Mediator's review", with no claim about what he will see.
+- No copies of the project's state in the claude.ai projects' files.
 
 ## Task template (the Mediator copies it)
 
@@ -140,7 +108,7 @@ Pass lines (the Agent's, only what "Passes if" needs):
 1. The regression with the switch off equals the baseline; `npm run check` once.
 2. <the action done once as CJ would, at the size that matters; it fails before and passes after>
 3. <the one or two older tests that share the code>
-For the check (the director's, never the Agent's; nothing here that is a finding or an opinion):
+For the check (the director's, never the Agent's):
 a. <grids, sizes, whole games off and on, seeds the builder did not use>
 Reading rule: noise margin <measured how>; stop condition <...>.
 Expected in CJ's game: <what he should see>
@@ -161,7 +129,7 @@ Handed over: 21 Dec 2026, 18:05 (that one, whole, is in `mediator/HISTORY.md`, "
 Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 
 **In the middle of:**
-- **The new way of proving (rules 18 and 27, 23 Dec):** M183 is the first build to go through it, topic 03 on `lab`. Topic 02 (five closed tasks, the old way) finishes as it is and is the last of that kind. **After five builds, one line each here:** time against Size, and what CJ, the Mediator and the checker each found.
+- **The new way of proving (shared "The build check", 23 Dec):** M183 is the first build to go through it, topic 03 on `lab`. Topic 02 (five closed tasks, the old way) finishes as it is and is the last of that kind. **After five builds, one line each here:** time against Size, and what CJ, the Mediator and the checker each found.
 - **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M183, M179, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M178 shares no file with them.
 - **M178** waits for CJ's notes on the motion sandbox (https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg; he was playing it again on 23 Dec, 00:14). When he says "that's it": sort them in, the fresh look, `start`.
 - **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
@@ -173,7 +141,6 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 - A push once failed in silence for three hours (22 Dec): never hide a push's errors; after each, `git status -sb` must not say "ahead".
 - The sim and `tools/regression.js` read only the first `--set`: every key in one, comma-separated. Never run a tool with `--help`: `stall-hunt.js` starts a whole night. More than two heavy programs on two cores is slow, not broken.
 - Running things: `CHROMIUM_PATH` set to the browser under `/opt/pw-browsers/`; a switch's off-check wants the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`). More of it: the old handoff, "Reviewing, what works" and "Only this chat knew" (CJ's PC as a workshop, the sim's review, the data kept there).
-- The ZBall Mediator project's own instructions still name the ZBall Checker project, which is gone (rule 27).
 - No learning night until the sim is close and the false rules are out of the game (CJ, 19 Dec 16:34; the old handoff, "Learning").
 
 **How CJ likes it**: short, the finding first, one question at a time with a recommendation; no start texts in chat, only which task says start; research settles what it can and leaves him the real choices; say plainly when an estimate was wrong; text for other chats ready to paste. He does several things at once, plays at night, and leans on one chat for days: take things off his list. He would rather try a first version and change it than settle everything first (22 Dec 23:16).

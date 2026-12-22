@@ -1,7 +1,7 @@
 # ZBall: context for every thread
 
-**What to read first, by role.** The **Mediator**: this file, then `mediator/TASKS.md` (stop at the parked tasks) and `docs/DECISIONS.md` (its rule 25). The **Agent**: this file, then `python3 mediator/task.py M<n>` with
-its task's number: it prints the Agent's rules and that one task, and the rest of `mediator/TASKS.md` is not needed; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and the long checks of builds run on the branch `lab` (its `HANDBOOK.md`).
+**What to read first, by role.** The **Mediator**: this file, `mediator/SHARED.md` (skip the scripts), then `mediator/TASKS.md` and `docs/DECISIONS.md`. The **Agent**: this file, then `python3 mediator/task.py M<n>` with
+its task's number: it prints both sets of rules (the shared ones and ZBall's own) and that one task, and the rest of `mediator/TASKS.md` is not needed; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and the long checks of builds run on the branch `lab` (its `HANDBOOK.md`).
 How to run it, deploy, the branches and CJ's working preferences are in `docs/STATE.md`. Read the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
@@ -79,10 +79,10 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 - **How we work (16 Dec, evening): two chats.** The **Mediator** (project "ZBall Mediator") writes the tasks in
   `mediator/TASKS.md` and owns whether they pass; the **Agent** (project "ZBall Agent") builds them. They never talk directly:
-  everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
+  everything passes through the repo. The rules all of CJ's projects share are in `mediator/SHARED.md` (only the console's chat writes it); ZBall's own and the section owners are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  and uses the build like a player, the director's checker runs the long tests on `lab` (Mediator rules 18 and 27), and the Mediator tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
+  and uses the build like a player, the director's checker runs the long tests on `lab` (shared rule "The build check"), and the Mediator tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
   (what to read: the top of this file). Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
@@ -120,7 +120,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
   pass of the changed screen. Skip bot sims and the two-tab online test; push and let CJ test.
-- **Gameplay, physics or AI:** the regression with the switch off, `npm run check` once, and what the "Passes if" needs (Agent rule 2).
+- **Gameplay, physics or AI:** the regression with the switch off, `npm run check` once, and what the "Passes if" needs (shared rule "Prove only what Passes if needs").
 - **Networking or online code:** also `npm run check:online`.
 - **Docs-only:** no sims or tests.
 - Work goes straight to `main` once the quick checks pass: no pull request, no asking CJ. It is live on his link at once.
