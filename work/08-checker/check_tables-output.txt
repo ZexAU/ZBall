@@ -1,0 +1,13 @@
+Wang & Bodenheimer 2004, Table 2: 280 = 35 people x 8 pairs = 280
+  formula over fixed 10 frames: 270 of 280, chi2 241.43 (printed 241.4); above 3.84, the 5% line: True
+  other formula over fixed 10: 184 of 280, chi2 27.66 (printed 27.7); above 3.84, the 5% line: True
+  formula over timewarping: 156 of 280, chi2 3.66 (printed 3.66); above 3.84, the 5% line: False
+Holden and others 2020, Table 3, microseconds; search or projector runs every 10th frame:
+  scene: search, search/10 (printed) | pose+step+project/10 = my total (printed total)
+  Locomotion: 90, 9.0 (9) | 197.7 (197)
+  Terrain: 213, 21.3 (21) | 199.9 (200)
+  Chair: 62, 6.2 (6) | 184.1 (184)
+  Interaction: 140, 14.0 (14) | 197.1 (197)
+  Dog: 111, 11.1 (11) | 262.9 (262)
+  Bear: 946, 94.6 (94) | 216.7 (340)
+  User-Study: 110, 11.0 (11) | 154.8 (155)

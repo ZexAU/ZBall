@@ -1,0 +1,12 @@
+half-life 0.1:  0.5 left after 0.121 s (steps), 0.121 s (formula)
+half-life 0.1:  0.1 left after 0.281 s (steps), 0.281 s (formula)
+half-life 0.1: 0.01 left after 0.479 s (steps), 0.479 s (formula)
+half-life 0.27:  0.5 left after 0.327 s (steps), 0.327 s (formula)
+half-life 0.27:  0.1 left after 0.758 s (steps), 0.758 s (formula)
+half-life 0.27: 0.01 left after 1.293 s (steps), 1.293 s (formula)
+standing: 157 frames = 5.2 s recorded at 30/s, played in 4.7 s
+running: 6996 frames = 233.2 s recorded at 30/s, played in 209.8 s
+walking: 7711 frames = 257.0 s recorded at 30/s, played in 231.3 s
+89480 frames at 60/s = 24.86 min; 108000 in 1 h = 30 a second
+frames at 30/s: {5: 0.17, 7: 0.23, 8: 0.27, 10: 0.33, 35: 1.17}
+turning at most 10 deg a frame: 80 deg takes 0.27 s, 90 deg 0.30 s
