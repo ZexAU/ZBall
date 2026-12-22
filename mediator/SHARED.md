@@ -81,7 +81,7 @@ print('Shared rules, the same in every project. Where the project\'s own rules b
 ```python check-up.py
 # Puts a blind check of a build in the director's queue (branch lab). The Mediator runs it once it has used the build and it held: python3 mediator/check-up.py M50 --used
 # The brief holds what was asked, the commits and the task's "For the check" lines. Nothing from the Results: the checker judges before it reads them.
-import pathlib,re,subprocess as sp,sys,tempfile
+import pathlib,re,subprocess as sp,sys,tempfile,time
 if len(sys.argv)<2: sys.exit('Which task? For example: python3 mediator/check-up.py M50 --used')
 if '--used' not in sys.argv: print('Nothing was put up, and that is right if you are the Agent: the Mediator uses the build first (CJ, 23 Dec: "agent > mediator > check"). Say it is Ready for review, and stop.\nMediator: use it, and if it holds, run this again with --used.');sys.exit()
 m='M'+sys.argv[1].upper().lstrip('M');here=pathlib.Path(__file__).resolve().parent
@@ -113,10 +113,17 @@ more=more or 'Whole runs of what changed, at every size and every way it is used
 seeds=', '.join(dict.fromkeys(x.strip() for x in re.findall(r'(?i)\bseeds? used:?\s*([\d][^\n.(]*)',t)))
 url=git(here,'remote','get-url','origin').stdout.strip();web=re.sub(r'^.*github\.com[:/]','https://github.com/',url)
 lab=pathlib.Path(tempfile.mkdtemp())/'lab';git(here,'clone','-q','--depth','50','--single-branch','--branch','lab',url,str(lab))
+used='Used by the Mediator: '+time.strftime('%d %b %Y, %H:%M UTC',time.gmtime())+'\n'  # the console holds a check back until this line stands, or CJ has sent the review
 for _ in range(5):
     q=(lab/'QUEUE.md').read_text(encoding='utf-8')
     there=re.search(r'(?mi)^## (\d\d): (?=.*\b'+m+r'\b)(?:Does '+m+r' do what it promises|.*\bcheck\b)',q)
-    if there: sys.exit(f'{m} already has its check in the queue: topic {there[1]}.')
+    if there:                                                   # put up earlier, by hand or by an Agent: now it may run
+        h=re.search(r'(?m)^## '+there[1]+r': .*\n(?!Used by|Read by)',q)
+        if h and re.search(r'(?m)^\| '+there[1]+r'-checker \| Open ',q):
+            (lab/'QUEUE.md').write_text(q[:h.end()]+used+q[h.end():],encoding='utf-8');git(lab,'-c','user.name=check-up','-c','user.email=check-up@users.noreply.github.com','commit','-qam',f'{there[1]}-checker: may run')
+            if git(lab,'push','-q','origin','HEAD:lab',ok=False).returncode: git(lab,'fetch','-q','origin','lab');git(lab,'reset','-q','--hard','origin/lab');continue
+            print(f'{m} had its check in the queue already: topic {there[1]}. It may run now. CJ sends the director its go.');break
+        sys.exit(f'{m} already has its check in the queue: topic {there[1]}.')
     n='%02d'%(max([int(x) for x in re.findall(r'(?m)^## (\d\d):',q)]+[0])+1)
     head=f'{n}: Does {m} do what it promises? {title}'
     (lab/'briefs').mkdir(exist_ok=True);(lab/'briefs'/f'{n}-build-{m}.md').write_text(f'''# {head}
@@ -148,7 +155,7 @@ results/{n}-check.md starts with this line: "Setup took <minutes> minutes before
 You review and stop: no ideas, no rules, no tasks, and you change nothing in the project.
 Read: {m} as above, and the code, tests and pictures of the two versions. Never the rest of mediator/, docs/DECISIONS.md, docs/review-lessons.md, docs/asked-for.md or an earlier check.
 ''',encoding='utf-8')
-    (lab/'QUEUE.md').write_text(q.rstrip('\n')+f'\n\n## {head}\n| Job | Status | Needs |\n|---|---|---|\n| {n}-checker | Open | - |\n',encoding='utf-8')
+    (lab/'QUEUE.md').write_text(q.rstrip('\n')+f'\n\n## {head}\n{used}| Job | Status | Needs |\n|---|---|---|\n| {n}-checker | Open | - |\n',encoding='utf-8')
     git(lab,'add','-A');git(lab,'-c','user.name=check-up','-c','user.email=check-up@users.noreply.github.com','commit','-qm',f'{n}-checker: {m} is up')
     if git(lab,'push','-q','origin','HEAD:lab',ok=False).returncode==0: print(f'The check of {m} is up: {n}-checker, on commit {build[:7]}. CJ sends the director its go.');break
     git(lab,'fetch','-q','origin','lab');git(lab,'reset','-q','--hard','origin/lab');git(lab,'clean','-qfd')
@@ -159,6 +166,7 @@ else: sys.exit('Could not push to lab. Tell the Mediator.')
 
 Newest first. The console's chat adds a line with each change.
 
+- 23 Dec 2026: the console shows a check as "Not yet" until its build has been used: `check-up.py --used` writes that line in the queue, also for a check that was put up too early.
 - 23 Dec 2026: the order is Agent, then Mediator, then the check: the Mediator uses the build and lets CJ play it before the long check goes up ("Agent, then you, then the check", which replaces "The build check"). `check-up.py` now needs --used.
 - 23 Dec 2026: the console now asks CJ to message the director while a job on lab is ready, so no Mediator puts up a line for that.
 - 23 Dec 2026: Mediators can suggest a rule for every project, and CJ passes it on with one click ("A rule for every project").
