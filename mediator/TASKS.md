@@ -626,11 +626,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M175: Square always passes to your team-mate, never into empty space
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
 Owner: agent
 Result: -
 Area: src/passing.js, src/teammate.js, src/handling.js, README.md (controls)
-CJ: start | new chat | Square, bounce and lob always go to your team-mate whatever the stick says, near or far; with no team-mate the button does nothing.
+CJ: -
 Roadmap: line 3, better UI and UX (controls).
 Born from: CJ's words.
 Why: CJ, 22 Dec 00:37: "square should never lose throw the ball anymore into space. it should always target your ally, in 2v2, square with any input passes to ally (so you dont throw it across the court to nothing)".
