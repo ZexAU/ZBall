@@ -125,6 +125,7 @@ function stepPlayer(dt) {
     const s = Math.hypot(pl.vx, pl.vz);
     if (s < pl.airV0) { if (s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } else { pl.vx = vx0; pl.vz = vz0; } }
   }
+  if (pl.planted) { const s = Math.hypot(pl.vx, pl.vz); if (pl.grounded) pl.planted = false; else if (s > pl.airV0 && s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } }   // 6c: there is nothing to push off in the air: the stick may bend his line, not give back the run the plant took
   { const L = typeof rulesThrowInLimit === 'function' && rules.inbound ? rulesThrowInLimit(playerBody.translation(), pl.vx, pl.vz, dt) : null; if (L) { pl.vx = L.vx; pl.vz = L.vz; }
     if (rules.inbound) { const c = inboundShort(pl.vx, pl.vz, dt); pl.vx = c.vx; pl.vz = c.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
@@ -137,14 +138,16 @@ function stepPlayer(dt) {
   if (pl.jumpBuf > 0 && (shotBlocksJump() || pl.recoverT > 0)) pl.jumpBuf = 0;   // and no jumping out of a jump shot's landing   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed * fatJumpV(CTX.att); pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
-    pl.reboundJump = false;
+    pl.reboundJump = false; let planted = false;
     if (ctl.state === 'free' && !(ctl.incoming && ctl.incoming.oop)) {   // a jump for a loose ball or a rebound takes off toward it (src/reach.js)
       const m = Math.min(1, Math.hypot(frameInput.x, frameInput.y)), sl = Math.hypot(wx, wz) || 1;
-      const A = reboundAssist('you', { ...reachBody('you'), vy: 0 }, pl.vy, { x: wx / sl, z: wz / sl, m: pl.plantT > 0 ? 0 : m }, P.rateRebound);
+      if (reboundPlantOn() && reachFreeBall('you')) { const v = Math.hypot(pl.vx, pl.vz), R = reboundPlant(reachBody('you'), pl.vy); if (R.k < 1) { planted = R; pl.vx = R.vx; pl.vz = R.vz; pl.reboundJump = true; log('PLAYER', 'Planted for the ball: ' + v.toFixed(2) + ' -> ' + (v * R.k).toFixed(2) + ' m/s'); } }   // 6c (src/reach.js)
+      const A = reboundAssist('you', { ...reachBody('you'), vy: 0, planted }, pl.vy, { x: wx / sl, z: wz / sl, m: pl.plantT > 0 ? 0 : m }, P.rateRebound);
       if (A) { pl.vx = A.vx; pl.vz = A.vz; pl.reboundJump = true; }
     }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
     if ((ctl.state === 'held' || ctl.state === 'dribble') && !(P.jumpBallKeep > 0)) { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot. M67 (jumpBallKeep on): no cap at take-off; a shot started in the air caps its own drift from that moment (src/shooting.js, capShotDrift('shot') and capJump)
+    pl.planted = !!planted;
     pl.airV0 = Math.hypot(pl.vx, pl.vz);   // M63: the speed it leaves the floor with (after a rebound jump's assist and a jump with the ball's drift cap)
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
   else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step

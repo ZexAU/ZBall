@@ -232,6 +232,37 @@ function reachHandMarker(who, rest) {
    who: 'you' | 'def'; b: reachBody(who); vy: the take-off speed; stick: { x, z, m } world direction and tilt 0..1;
    rating: 0..99. Returns { vx, vz } to take off with, or null (no assist: the jump goes where it would have).
    ============================================================ */
+/* THE PLANT BEFORE A JUMP FOR THE BALL (round 3, job 6c, switch reboundPlant; CJ, 22 Dec: "if you're coming in at pace, you'll jump, get the
+   rebound, then fly metres past the base line"). A jump kept all of the run, as if nobody ever planted. The feet that push him up also
+   stop him: in a two-foot jump off three steps the body comes into the plant at 2.9 to 3.1 m/s and leaves the floor at 1.5 to 1.7
+   (Gutierrez-Davila, Campos & Navarro, two landing styles), so the plant leaves him reboundPlantKeep of his run. The dunk's take-off does
+   the same (M131, finishPlant). He takes off with the least of his run that still gets his hands to the ball, between that share and all
+   of it: a ball he can only reach at full speed he still goes for at full speed. Under realPlantSpeed there is no plant, as everywhere.
+   Every body, person or bot. b: { x, z, feetY, h, ws, vx, vz }; vy: the take-off speed. Returns the run he leaves the floor with. Pure. */
+const reboundPlantOn = () => P.reboundPlant > 0 && moveReal();
+function reboundPlant(b, vy) {
+  const sp = Math.hypot(b.vx, b.vz), all = { vx: b.vx, vz: b.vz, k: 1 };
+  if (!reboundPlantOn() || sp <= P.realPlantSpeed) return all;
+  const p = ballBody.translation(), v = ballBody.linvel(), g = P.gravity, r = P.ballRadius;
+  const tUp = vy / g, hop = vy * vy / (2 * g), T = tUp + Math.sqrt(2 * hop / (g * P.fallMultiplier)), arm = reachArm(b) + r, shY = REACH_SHOULDER_Y * b.h, shW = REACH_SHOULDER_W * b.h;
+  const least = Math.max(P.reboundPlantKeep, P.realPlantSpeed / sp);
+  const meets = (k, edge) => {                                 // do his hands get to the ball on this jump, at this share of his run
+    for (let t = P.reachHandTime; t <= T + 1e-9; t += 1 / 60) {
+      const y = p.y + v.y * t - 0.5 * g * t * t; if (y < r) return false;
+      const feet = b.feetY + (t <= tUp ? vy * t - 0.5 * g * t * t : hop - 0.5 * g * P.fallMultiplier * (t - tUp) ** 2), dy = y - feet - shY;
+      if (y - feet < P.reachLow * b.h / PL_REF.h || Math.abs(dy) >= arm) continue;
+      if (Math.hypot(p.x + v.x * t - b.x - b.vx * k * t, p.z + v.z * t - b.z - b.vz * k * t) <= Math.sqrt(arm * arm - dy * dy) * 0.8 + edge) return true;
+    }
+    return false;
+  };
+  const find = edge => { for (let k = least; ; k = Math.min(1, k + 0.05)) { if (meets(k, edge)) return k; if (k >= 1) return null; } };
+  let k = find(0) ?? find(shW);                                // the least of his run that is sure of the ball; failing that, that reaches it at all (reboundAssist's own edge)
+  if (k === null) {                                            // out of his reach at any speed: a ball the way he runs he plants for all the same, one behind him is not what he jumps at
+    if ((p.x - b.x) * b.vx + (p.z - b.z) * b.vz <= 0) return all;
+    k = least;
+  }
+  return { vx: b.vx * k, vz: b.vz * k, k, far: k > least, v0: sp };   // far: he needs more of his run than the plant leaves
+}
 function reboundAssist(who, b, vy, stick, rating) {
   if (!P.reboundAssist || !reachFreeBall(who)) return null;
   const g = P.gravity, r = P.ballRadius, p = ballBody.translation(), v = ballBody.linvel();
@@ -263,6 +294,10 @@ function reboundAssist(who, b, vy, stick, rating) {
   if (best.dv > P.reboundAssistMax) { log('REACH', name + ' jump: the ball needs ' + best.dv.toFixed(1) + ' m/s more toward it than a take-off can add (' + P.reboundAssistMax.toFixed(1) + '), no assist'); return null; }
   const k = P.reboundAssist * (0.25 + 0.75 * Math.max(0, Math.min(99, rating)) / 99);
   const push = Math.min(P.reboundAssistMax, best.aim * k), out = { vx: b.vx + best.ux * push, vz: b.vz + best.uz * push };
+  if (b.planted) {                                             // 6c: the plant has just taken this much off his run (reboundPlant): the push may bend his line, not give it back
+    const sp = Math.hypot(b.vx, b.vz) || 1, ux = b.vx / sp, uz = b.vz / sp, room = b.planted.far ? b.planted.v0 - sp : 0, back = Math.max(0, (best.ux * ux + best.uz * uz) * push - room);   // a ball he had to keep more of his run for: up to all of it
+    out.vx -= ux * back; out.vz -= uz * back;
+  }
   // never faster than the body can run (principle 9): the take-off stays within its top speed
   const top = Math.max(Math.hypot(b.vx, b.vz), who === 'def' ? defTop() : P.sprintSpeed), os = Math.hypot(out.vx, out.vz);
   if (os > top) { out.vx *= top / os; out.vz *= top / os; }
