@@ -43,7 +43,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 07-researcher | Done | - |
-| 07-checker | Open | 07-researcher |
+| 07-checker | Taken | 07-researcher |
 
 ## 08: How do others make a man steered by a stick out of recordings?
 | Job | Status | Needs |
