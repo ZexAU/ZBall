@@ -29,7 +29,7 @@ function game(n, s, g) {
   o.p100 = 100 * o.pts / poss; o.half = [];
   if (g === 'g1') { const P = r.poss.filter(p => !p.skipped), H = r.EV.filter(e => e.e === 'half');
     P.forEach((p, i) => { const end = P[i + 1] ? P[i + 1].t : r.sim, ev = H.filter(e => e.poss === p.team && e.t >= p.t - 1e-6 && e.t < end); if (!ev.length || (ev[0].side === 1 && ev[0].t - p.t < 0.05)) return; const c = ev.find(e => e.side === 1); if (c) o.half.push(p.game - c.game); }); }
-  else { const ck = [...new Set(r.handle.filter(h => /^free -> held \(given the ball: check ball/.test(h[1])).map(h => h[0]))]; o.check = S.filter(x => ck.some(t => t <= x.t + 1e-6 && x.t - t <= 1)); }
+  else { const ck = [...new Set(r.handle.filter(h => /^free -> held \(given the ball: check ball/.test(h[1])).map(h => h[0]))]; o.check = S.filter(x => ck.some(t => t <= x.t + 1e-6 && x.t - t <= 1)); for (const x of o.check) x.ck = true; }
   return o;
 }
 const all = {};
@@ -55,4 +55,7 @@ console.log('\n### Jump shots against the NBA, 5v5 and 2v2 together (dunks and l
 for (const [t, w, nba] of CELLS) console.log(`| ${t} | ${nba}% | ${J.map(s => cell(s.filter(w))).join(' | ')} |`);
 const gap = S => { let w = 0, d = 0; for (const [, c, nba] of CELLS) { const q = S.filter(c); if (q.length) { w += q.length; d += Math.abs(100 * made(q) / q.length - nba) * q.length; } } return d / w; };
 console.log(`| **Gap to the NBA, points** | | ${J.map(s => `**${f(gap(s))}**`).join(' | ')} |`);
+console.log(`| the same, without the 2v2 shots within 1 s of the check ball | | ${J.map(s => f(gap(s.filter(x => !x.ck)))).join(' | ')} |`);
 for (const g in all) console.log(`| the same, ${g === 'g1' ? '5v5' : '2v2'} alone | | ${all[g].map(R => f(gap(R.flatMap(o => o.S).filter(s => s.k === 'jumper')))).join(' | ')} |`);
+if (all.g2) { console.log(`| 2v2 alone, without them | | ${all.g2.map(R => f(gap(R.flatMap(o => o.S).filter(s => s.k === 'jumper' && !s.ck)))).join(' | ')} |`);
+  console.log('\nWithout the 2v2 shots within 1 s of the check ball:\n\n| Range | NBA | ' + N.join(' | ') + ' |\n|---|---:|' + N.map(() => '---:|').join('')); for (const [t, w, nba] of CELLS) console.log(`| ${t} | ${nba}% | ${J.map(s => cell(s.filter(x => w(x) && !x.ck))).join(' | ')} |`); }
