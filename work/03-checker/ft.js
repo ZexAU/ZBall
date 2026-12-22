@@ -1,0 +1,3 @@
+// ft.js files... : the free throws in games.js records played with FOULS=1
+const fs = require('fs'); for (const f of process.argv.slice(2)) { const o = JSON.parse(fs.readFileSync(f)), F = o.checks.filter(c => c.kind === 'Free throw'), med = v => v.sort((a, b) => a - b)[v.length >> 1], sh = o.shots.filter(s => s.ft);
+  console.log(f, 'game', o.over, o.time.toFixed(0) + ' s', '| placed', F.length, 'shot', sh.length, 'made', sh.filter(s => s.made).length, 'green', sh.filter(s => s.meter === 'green').length, '| starts his shot after, s, median', med(F.map(c => c.tDo ?? 99))?.toFixed(2), 'least', Math.min(...F.map(c => c.tDo ?? 99)).toFixed(2), '| step, m', med(F.map(c => c.step)).toFixed(2), '| longest at the line, s', Math.max(...F.map(c => c.tDo ?? 99)).toFixed(1)); }

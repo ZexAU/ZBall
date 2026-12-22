@@ -1,0 +1,20 @@
+// strips.js <game dir> <out dir> <size> <seed> <gap m> <check numbers, comma> : check balls drawn by the game itself, the switch off (top) beside on (bottom).
+// Same game up to the check (switch off), then the same restart is played twice from two pages of the same seed: one leaves placeSee at 0, one sets it to 1 just before the men are placed.
+// A person (a pad with nothing pressed) stands `gap` m in front of the man handed the ball.
+'use strict'; const path = require('path'), fs = require('fs'); const [dir, OUT, size, seed, gap, n] = process.argv.slice(2);
+const { open, launch, ROOT } = require(path.resolve(dir, 'tools/page'));
+const RUN = (sw, k) => `(() => { const W = 210, H = 230, T = [0.02, 0.2, 0.4, 0.6, 0.8, 1, 1.3, 1.6, 2, 2.5]; Object.assign(P, { oppIQ: 100, explore: 0, placeSee: 0, gameMinutes: 60 });
+  let s = ${seed}; const game = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, own = Math.random; Math.random = game;
+  gameMenu.stopBackdrop(); gameMenu.close(); STATS.persist = false; P.rulesMode = 'half'; teamSizeSet(${size}); if (!P.defOn) defSetOn(true, true); watchSet(true, true); A1.ctrl = 'pad';
+  let c = 0, t0 = 0; const f = rulesPlaceYou; rulesPlaceYou = function (at, H, kd, keep) { c++; if (c === ${k}) P.placeSee = ${sw}; f(at, H, kd, keep); t0 = simTime; const p = playerBody.translation(), d = Math.hypot(H.x - p.x, H.z - p.z), x = p.x + (H.x - p.x) / d * ${gap}, z = p.z + (H.z - p.z) / d * ${gap}; if (CTX.dfn === A1) { const y = defBody.translation().y; defBody.setTranslation({ x, y, z }, true); defBody.setNextKinematicTranslation({ x, y, z }); def.px = x; def.pz = z; } };
+  rulesStart(); c = 1; const pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } }; let blown = 0, w = null, a = 1;
+  renderer.setPixelRatio(1); renderer.setSize(W, H); const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 100), cv = document.createElement('canvas'); cv.width = W * T.length; cv.height = H; const x = cv.getContext('2d'), notes = []; let i = 0, me = null, S = 0;
+  for (let q = 0; q < 200000 && i < T.length; q++) { const dt = simTime - t0; if (dt <= 2) w = null; else if (!w) { a = a * 16807 % 2147483647; const g = a / 2147483647 * 6.283; w = { x: Math.cos(g), y: Math.sin(g) }; }
+    pad.x = w && c < ${k} ? w.x : 0; pad.y = w && c < ${k} ? w.y : 0; if (c < ${k} && dt > 4 && blown !== c && !(track && track.kind === 'shot' && !track.done)) { blown = c; rulesDead('home', 'the test', 'check'); }
+    __demo.play(1, pad); if (c === ${k}) { if (!me) me = CTX.att; Math.random = own; const R = renderState(1, 1 / 120); drawSkeletons(R.pp, player.rotation.y);
+      if (simTime - t0 >= T[i]) { const p = fivePos(me), b = ballBody.translation(); cam.position.set(p.x + 0.4, 2.3, p.z + 6.6); cam.lookAt(p.x + 0.6, 1.3, p.z); renderer.render(scene, cam); x.drawImage(renderer.domElement, i * W, 0); x.fillStyle = '#fff'; x.font = '13px sans-serif'; const g = fivePos(A1); x.fillText(T[i] + ' s  ' + ctl.state + (ctl.pending ? ' ' + ctl.pending.kind : ''), i * W + 5, 15); x.fillText('man ' + Math.hypot(g.x - p.x, g.z - p.z).toFixed(1) + ' m', i * W + 5, 31); notes.push(ctl.state); i++; }
+      Math.random = game; } }
+  return JSON.stringify({ img: cv.toDataURL('image/jpeg', .85), notes, id: me && me.id, shots: STATS.shots.slice(-1).map(s => [s.kind, s.made, s.how]) }); })()`;
+(async () => { const b = await launch(); fs.mkdirSync(OUT, { recursive: true });
+  for (const k of n.split(",").map(Number)) for (const sw of [0, 1]) { const { page } = await open(b, ROOT, { freeze: true, noTitle: true }); const r = JSON.parse(await page.evaluate(RUN(sw, k))); await page.close(); fs.writeFileSync(path.join(OUT, `size${size}-gap${gap}-check${k}-${sw ? 'on' : 'off'}.jpg`), Buffer.from(r.img.split(',')[1], 'base64')); console.log(size, gap, 'check', k, sw ? 'on ' : 'off', r.id, r.notes.join(' '), JSON.stringify(r.shots)); }
+  await b.close(); })();
