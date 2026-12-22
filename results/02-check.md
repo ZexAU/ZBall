@@ -1,6 +1,22 @@
 # Check 02: M150, M158, M160, M168, M159
 
-(In progress: the five lines for CJ come when all five are in.)
+For CJ, in five lines:
+1. Four of the five were rightly closed: M150, M158, M168 and M159. I ran each on the game as it was, mostly on games nobody had used.
+2. M160 was closed with an arm still sticking out now and then (3 of 365 catches in my games). The verdict says so and M168 mended it the same day, but M160's Result line tells you "no arm points across the court any more", which was not true yet.
+3. I would have sent none of them back to be built again. I would have had that one line put right.
+4. New in my runs: after M168 a hand can move too fast for one picture in a shot (up to 2.2 times the game's limit). And M150's sim is right for the game of 20 Dec, 03:36, not for the game on the day it was closed.
+5. Stills only: I did not watch any of it moving, and I did not play it myself.
+
+One line a task:
+- M150: agree. Rebounds, shots and passes match the game on my own 46 games; what is still off is listed in the verdict too.
+- M158: agree. Every loose dribble in my games was taken by a hand, and you can see it.
+- M160: disagree on the word "Done": its own line says 0 and exact, and it was not 0. The miss itself was named and followed up.
+- M168: agree. The four arms are gone, and so are three more that I found.
+- M159: agree. He sees the bounce and does something else; the misses I found are in the verdict.
+
+How blind this was: looking for M158's switch I saw a line of `docs/STATE.md` that calls M158 done. I also saw that files named `tools/check-m159*.js` exist and did not open them. Nothing else before the five were in and pushed.
+
+# Part 1: my own judgement, before the verdicts
 
 ## M150: the sim's rebounds, and a shot that becomes a pass (at 2c5ae44)
 
@@ -94,3 +110,16 @@ Not done: a person's man in a live game, 1v1. How it looks.
 
 Exit 0 at 0a6d4c7 (M158), f22c044 (M160) and e91075d (M159). M168's commit has the same `src/` and `tools/` as M159's, so that run counts for it too.
 
+# Part 2: against the verdicts
+
+Written after Part 1 was pushed. Part 1 is not changed.
+
+**M150. The verdict agrees with mine.** It judged 350 games of the real night, I judged 46 of my own, and the numbers are close: the other side's rebounds 2.2 off there, 0.8 off here; the pass out of a shot caught 86.6 for 94.7 there, 85.6 for 94.6 here. My warnings 1 and 2 are in it. Not in it: that the sim no longer fits the game of the closing commit (jump shots 66.5% in the sim, 38.8% in the game). The Spec had set part of that aside. Sent back: no.
+
+**M158. The verdict agrees with mine.** My warning about a person's 0.2 s was put forward by the Agent and judged. The reason is good: without it he had 7 of 7 poked balls back at once, which is the task's own stop condition. I take the warning back. I did not count its line 5 again. Sent back: no.
+
+**M160. Same facts, another word.** The verdict says "Done" with a known miss: 4 real ones in 933 catches, and hands a little over the limit. I say partly met: 3 in 365, and "Reading rule: lines 1 to 3 exact". Both lines were missed by their own rule. Making the miss a task of its own the same turn (M168) is as good for the game as sending it back, so I would not have sent the building back. I would have sent back the Result line: "no arm points across the court any more" was not true at that commit. The Agent wrote it before the misses were found (its 190 catches held none), and it still stands so in the file.
+
+**M168. The verdict agrees with mine.** One thing it does not have: hand speed. The Agent gives 1.22 times the limit as the worst. In the game as closed, which holds M159 as well, I got 2.17 (2v2 seed 25, 139.62 s, a shot), and 1.07 in the same game with the old drawing file. It is one picture in one game, and no line of the task. Sent back: no.
+
+**M159. The verdict agrees with mine.** The FAIL in its own tool, the man 2 m off, is in the Agent's text and was accepted openly, with a reason. "Went on" and "another way" still meeting men is in it too. My smaller count points the same way: balls lost off a body 61 to 34 in 2v2 and 45 to 25 in 5v5. I did not check the numbers it takes from M162. Sent back: no. One loose end: the tool still exits 1, so nobody can use it as a check as it stands.
