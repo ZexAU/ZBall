@@ -6,6 +6,8 @@ Setup took 1 minutes before checking began; the check took 25.
 4. If you stand still right in front of him in 2v2, he goes past you, and the second defender blocks his dunk: at 53 of 240 checks, about one in five. That is over the task's own stop line of one in ten. Between bots it is about one in eighty.
 5. Bots score far more: about 155 points a game became about 195 (2v2 and 1v1). All of that comes from the possessions that start with a check. 5v5 did not change at all.
 
+*Added after reading the Results: lines 3 and 4 are true for the average of both teams and for the blue bot. For the red bot, the one you play against, they miss the main thing: he still shoots over you at every check. See "Against the Results" at the end.*
+
 # 03: M183 (`placeSee`), build 20549b1
 
 Studied: the build at 20549b1b0d3a47af1e2e65e0c0076827eb0fa5cb and its parent b578edc. Main was at eab1949 when I cloned it; I read none of its other files. Everything was run headless on seeds 111 to 120, 121 to 124, 201, 202, 211, 212, 221 and 222, none of them the builder's. Not done: nobody held a real pad; the "person" is a pad with nothing pressed, or scripted presses. `npm run check` was not run whole, only its regression part.
@@ -120,3 +122,39 @@ Two seeds each; only checks handed to the bot are counted.
 - 2.0 m, checks 2 and 4. Off: up at once. On: he looks, steps in to 1.7 m, and is in the air by 0.6 s. Still a quick shot, but at a man really 1.7 m away.
 - 2.0 m, check 6: off and on are the same: he waited and passed in both.
 - The other checks in the folder went to the person with the ball: he looks the same in both.
+
+## Against the Results (added after reading them; nothing above was changed but the pointer under the five lines)
+
+**Where I was wrong.** My person was Red 1, so the bot with the ball was Blue's. You are Blue 1, so your opponent is Red's bot, and the two behave very differently. The builder tested that side; I had not. I ran it afterwards (`PERSON=blue node staged.js ...`, raw records in `work/03-checker/blue/`):
+
+| Person is Blue 1, Red's bot has the ball | Checks off / on | Misjudged by over 0.5 m off / on | Checks where his first act within 3 s is a jump shot with the person inside 1.5 m, off / on | Contest at shots within 1 s off / on | Dunks blocked off / on |
+|---|---|---|---|---|---|
+| 2v2, 1.0 m | 87 / 118 | 63 / 0 | 66 / 118 | 0.31 / 0.31 | 1 / 0 |
+| 2v2, 1.3 m | 89 / 118 | 68 / 0 | 71 / 118 | 0.29 / 0.31 | 2 / 0 |
+| 1v1, 1.0 m | 85 / 118 | 63 / 0 | 65 / 118 | 0.31 / 0.31 | 0 / 0 |
+| 1v1, 1.3 m | 81 / 118 | 60 / 0 | 64 / 118 | 0.29 / 0.31 | 0 / 0 |
+
+At 2.0 m he also chooses to shoot at every check (118 of 118, 2v2 and 1v1), at 1.6 m from the person.
+
+- **With the switch on, Red's bot shoots a jump shot over you at every check ball: 472 of 472.** He knows you are there and shoots about 0.9 s after the check instead of 0.5 s. He shoots over a still person more often than before, not less (off: 266 of 342).
+- **So the stop condition "shots over a man in the first 3 s do not fall" IS hit for a person playing Blue.** I wrote "not hit" above, from bots and from a person on Red's side. The builder is right.
+- **The average over both teams hid the same split between bots.** With it on, in 2v2, Red's bot shoots within 1 s at 399 of 412 checks and Blue's at 3 of 382 (off: 308 of 321 and 291 of 368). In 1v1: 231 of 248 against 0 of 234. My "about half of the checks" is really nearly all of Red's and hardly any of Blue's.
+- **My blocked dunks (53 of 240) are Blue's bot against a person on Red.** With you as Blue 1 it is 0 of 236. It matters for a person on Red's side, such as an online friend, and not for your usual game.
+
+**The verdict after this:** the first half of the "Passes if" is met: he judges his man where he stands. The second half is met only as it is worded: he no longer shoots *because he took him to be far away*. What you were told to expect, "no more instant three with your hand in his face", is not met against Red's bot. I would call the task partly met.
+
+| The Results say | Do I agree |
+|---|---|
+| Switch off equals the old baseline | Yes, run again, plus one whole game equal to the parent commit |
+| Misjudged 36 to 13, none left unexplained | Yes on the direction. I have 672 of 689 to 370 of 794. Against one look earlier I still have 47 left (6%), where they have 0; they count by how far the man moved, I count by where he was |
+| The reason for those: the guard steps toward the bot first and the bot carries that on | It fits my numbers: 54 of my 55 are too near. My guess in finding 5 was the same |
+| With a person in front, he shoots 12 of 12 | Yes: 472 of 472 |
+| Contested shots between bots fall much in 2v2, little in 1v1 | Yes: contest 0.4 or more within 3 s went from 624 to 461 in 2v2 (91 to 58 per 100 checks) and 399 to 345 in 1v1 (92 to 72 per 100) |
+| No blocked dunks in 207 checks | Not quite, over more games: 10 blocked in 794 checks in 2v2, 0 in 482 in 1v1. Still far under one in ten |
+| He never stands still past his reaction and decision time | Yes |
+| He steps about 0.4 m toward the rim while he looks | Yes, 0.37 m |
+| Free throws themselves are the same | Yes for the time to the shot. I did not check their point that play parts some seconds after one |
+| A person with the ball: not measured apart | Measured here: identical |
+| One game a side, so no spread | Filled in here. What they do not say, and could hardly see from one game: scoring between bots rises by about a quarter (finding 3) |
+
+**Not found:** why Red's bot and Blue's bot choose so differently at the same spot. I only counted that they do. The builder names it too, without a cause.
