@@ -1,7 +1,7 @@
 # ZBall: context for every thread
 
 **What to read first, by role.** The **Mediator**: this file, then `mediator/TASKS.md` (stop at the parked tasks) and `docs/DECISIONS.md` (its rule 25). The **Agent**: this file, the Agent's rules at the top
-of `mediator/TASKS.md`, then its task; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and the Checker: their own project's instructions (`docs/PROJECT-INSTRUCTIONS.md`).
+of `mediator/TASKS.md`, then its task; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and checks of verdicts run on the branch `lab` (its `HANDBOOK.md`).
 How to run it, deploy, the branches and CJ's working preferences are in `docs/STATE.md`. Read the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
@@ -129,7 +129,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 
 - `docs/STATE.md`: the State file: "Now" (one bullet for each task that waits for its review), the switch register, and the cold-start record (run, deploy, branches, CJ's preferences).
 - `README.md`: controls, menus, ratings, how everything plays today (long).
-- `docs/PROJECT-INSTRUCTIONS.md`: the instructions of CJ's four ZBall projects, word for word; if one changes, it changes there too.
+- `docs/PROJECT-INSTRUCTIONS.md`: the instructions of CJ's ZBall projects, word for word; if one changes, it changes there too.
 - `CONTRIBUTING.md`: the board and the checks before a push.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.

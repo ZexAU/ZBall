@@ -10845,7 +10845,7 @@ CJ's game: -
 ## M151: Why a bot does not see that his dunk will be blocked (measure only)
 Status: Done        Issue: -        Opened: 20 Dec 2026        Branch: main (tools only; nothing in `src/`)        Size: 35 minutes (20 building, 15 running)        For: before a learning night that counts
 Owner: agent
-Result: done | When a bot chooses a dunk he sees none of the blocks coming (0 of 20), and no single mistake explains it: where he thinks he and the ball will go is the largest part (38%), then where the defender will be (22%).
+Result: done | When a bot chooses a dunk he sees none of the blocks coming (0 of 20), and no single mistake explains it: over 20 games where he thinks the ball will go (30%) and where he thinks the men will be (26%) weigh about the same. (Mended 22 Dec after the check on `lab`: the first line had 38% and 22%, from 20 misses.)
 Area: tools/dunk-block.js
 CJ: -
 Roadmap: line 1, independent learning.

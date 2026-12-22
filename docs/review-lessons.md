@@ -54,7 +54,7 @@ changing anything.
 
 ## Checks
 
-What the Checker found when it judged closed tasks a second time, and what came of it (Mediator rule 27). The Mediator adds each check when CJ pastes its block, answers every finding the same turn, and writes "right" or "wrong" once that is known. Newest check last.
+What the Checker found when it judged closed tasks a second time, and what came of it (Mediator rule 27). Since 22 Dec it is a job on `lab`: the Mediator reads `results/NN-check.md` when the job is Done, answers every finding the same turn, and writes "right" or "wrong" once that is known. Newest check last.
 
 ### 20 Dec 2026, 01:53 (main at 61e813f)
 
@@ -76,3 +76,14 @@ Judged: M146, M147, M149, M102, M153. Agreed with M146 (but for the arm), M147, 
 | M102 | Done, though dribbles lost beyond 12 m in 5v5 are as many as before M149 and M102: 29 per 100 possessions both times (20.4 and 16.0 a game). Do not reopen; count them in the reviews of M158 and M159, and no Done while the count has not moved | Accepted, M102 stays closed. The count is in the after-the-push lines of both. In part otherwise: it is no number for the Agent to reach (CJ, 20 Dec 21:46) and does not hold up M158, which is about who gets the ball; if it has not fallen at M159, his complaint stands and its cause becomes a task before M159 is closed | open; its counts were not run again by the Mediator |
 | M147 | Settled: the extra layups that never leave the floor are passed out, none lost | Nothing to do | - |
 | M102 | Settled: quick passes 7.6% lost (18 of 238), under the 8% line | Nothing to do | - |
+
+### 22 Dec 2026, 23:07 (`lab`, topic 01, the first one there)
+
+Judged: M148, M151, M152, M156, M157, before it read the verdicts and by running the game at each commit. Agreed with all five; it would have sent none back. It took 63 minutes. (`results/01-check.md` on `lab`.)
+
+| Task | Finding | Answer | Right or wrong |
+|---|---|---|---|
+| M151 | The Result line still named one part as the largest (38%, from 20 misses), though the verdict, on 128 misses, says the parts are level; its own 61 misses say the same | Fixed: the Result line in the archive says 30% and 26%, about the same | right |
+| M152 | The elbow check prints "a known bad start" as if it were one rare start; it is about 1 start in 6 of that one shot (7 of 40, the verdict had 10 of 50) | Rejected: only the classic look has it, nobody plays that, and Results and verdict give the share | right on the fact |
+| M157 | A shot let go from the floor, before the jump, still has the old arm, so "on every jump shot" is a little too much | Known: on the asked-for list, "Left over from M157"; looked at again once M178 draws the body | right |
+| M148 | Nothing was tried on Windows, by anybody | Nothing to do: CJ has run Play games since, and the Result line said so | - |
