@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZBall footwork sandbox</title>
+<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Pick a scripted drill or steer one yourself with a gamepad, keys or touch, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3efe6;--dim:#b9c7c4;--panel:rgba(10,20,22,.84);--hot:#ff7a2f;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:var(--ink);font:500 16px/1.35 "Barlow Condensed",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:600 16px/1 "Barlow Condensed",system-ui,sans-serif;color:var(--ink);background:#24403f;border:0;border-radius:4px;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap}
+button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);color:#1a0e06}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The court"></canvas>
+<style>
+#hud{position:fixed;left:12px;top:12px;width:244px;padding:10px 14px 12px;background:var(--panel);border-radius:6px;pointer-events:none}
+#hud h1{margin:0 0 6px;font-size:24px;line-height:1.05;font-weight:700}
+#hud dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0}
+#hud dt{color:var(--dim)}#hud dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 12px;background:var(--panel);display:grid;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;align-items:center}.row>*{flex:none}
+.row span{color:var(--dim);padding:0 4px 0 10px}.row span:first-child{padding-left:0}
+#how{position:fixed;right:12px;top:12px;width:270px;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
+#how[hidden]{display:none}#how dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}#how dt{color:#ffb27f;font-weight:700}#how dd{margin:0}
+#touch{position:fixed;left:18px;right:18px;bottom:138px;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#touch.on{display:flex}#stick{width:124px;height:124px;border-radius:50%;background:rgba(243,239,230,.16);position:relative;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+#touch div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#touch button{touch-action:none;user-select:none;-webkit-user-select:none}
+#err{position:fixed;left:12px;right:12px;top:40%;padding:16px;background:#7a2217;border-radius:6px;display:none}
+@media(max-width:760px){#how{display:none}#hud{width:196px;padding:8px 11px}#hud h1{font-size:20px}#hud dl{font-size:15px}}
+</style>
+<section id="hud" aria-live="off"><h1 id="name">Walk</h1><dl>
+<dt>Speed</dt><dd id="o-sp">0</dd>
+<dt>Foot planted</dt><dd id="o-ft">both</dd>
+<dt>Slide, this stance</dt><dd id="o-sl">0</dd>
+<dt>Slide, worst so far</dt><dd id="o-mx">0</dd>
+<dt>Leg used, worst so far</dt><dd id="o-rc">0</dd>
+<dt id="t-lg">Legs crossing</dt><dd id="o-lg">0</dd></dl></section>
+<section id="how" hidden><dl>
+<dt>Left stick, WASD</dt><dd>move</dd><dt>R2, Shift</dt><dd>sprint</dd><dt>Cross, Space</dt><dd>jump</dd><dt>Square, F</dt><dd>two strides and up</dd>
+<dt>L1 / R1, Q / E</dt><dd>hold: pivot on the left / right foot, move to step round it</dd><dt>L2, C</dt><dd>hold: defensive slide</dd></dl></section>
+<div id="touch"><div id="stick"><i></i></div><div><button data-k="ShiftLeft">Sprint</button><button data-k="KeyC">Slide</button><button data-k="KeyF">Finish</button><button data-k="Space">Jump</button><button data-k="KeyQ">Pivot L</button><button data-k="KeyE">Pivot R</button></div></div>
+<section id="bar">
+<div class="row" id="drills"></div>
+<div class="row" id="tools"><button id="b-play" aria-pressed="false">Pause</button><button id="b-step">Step</button>
+<span>Speed</span><button data-s="1" aria-pressed="true">1</button><button data-s=".5" aria-pressed="false">1/2</button><button data-s=".2" aria-pressed="false">1/5</button>
+<span>Camera</span><button data-c="game" aria-pressed="false">Game</button><button data-c="close" aria-pressed="true">Close</button><button data-c="side" aria-pressed="false">Side</button><button data-c="front" aria-pressed="false">Front</button><button data-c="top" aria-pressed="false">Top</button>
+<span>Show</span><button id="b-prints" aria-pressed="true">Footprints</button><button id="b-body" aria-pressed="true">Game's body</button></div>
+</section>
+<div id="err" role="alert"></div>
+<script src="motion.js"></script>
+<script src="body.js"></script>
+<script type="module">
+// The sandbox page: it draws what Motion.pose returns and nothing else. body.js stands in for the game.
+let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { const d = document.getElementById('err'); d.style.display = 'block'; d.textContent = 'The 3D library did not load. Check the connection and reload the page.'; throw e; }
+const $ = i => document.getElementById(i), canvas = $('c'), DT = 1 / 120;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#13262a'); scene.add(new THREE.HemisphereLight('#fff3df', '#2a2018', 1.4));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 50 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+
+/* THE COURT: src/scene.js's own, turned so the drills run down the long side */
+const CX = 14, CZ = 7.5, WX = 16, WZ = 9.5;
+{ const S = 64, cv = document.createElement('canvas'); cv.width = WX * 2 * S; cv.height = WZ * 2 * S; const g = cv.getContext('2d'), X = x => (x + WX) * S, Z = z => (z + WZ) * S, px0 = X(-CX), pz0 = Z(-CZ), pw = CX * 2 * S, ph = CZ * 2 * S;
+  g.fillStyle = '#1f4a4a'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#d9a46a'; g.fillRect(px0, pz0, pw, ph); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, plank = 0.18 * S;
+  for (let z = pz0; z < pz0 + ph; z += plank) { let x = px0 - rnd() * 3 * S; while (x < px0 + pw) { const len = (1.5 + rnd() * 2.5) * S, l = 62 + rnd() * 10; g.fillStyle = `hsl(30 ${55 + rnd() * 10}% ${l}%)`; g.fillRect(Math.max(x, px0), z, Math.min(len, px0 + pw - x), plank - 1); x += len; } }
+  g.fillStyle = '#127c74'; for (const s of [-1, 1]) g.fillRect(X(s > 0 ? CX - 5.8 : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.fill();
+  g.strokeStyle = '#fbf7ef'; g.lineWidth = 0.05 * S; g.strokeRect(px0, pz0, pw, ph); g.beginPath(); g.moveTo(X(0), Z(-CZ)); g.lineTo(X(0), Z(CZ)); g.stroke(); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.stroke(); const t0 = Math.asin(6.6 / 6.75);
+  for (const s of [-1, 1]) { const bx = s * (CX - 1.575), ft = s * (CX - 5.8), cx = s * (CX - 1.575 - Math.sqrt(6.75 ** 2 - 6.6 ** 2)); g.strokeRect(X(s > 0 ? ft : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(ft), Z(0), 1.8 * S, 0, 7); g.stroke(); for (const zz of [-6.6, 6.6]) { g.beginPath(); g.moveTo(X(s * CX), Z(zz)); g.lineTo(X(cx), Z(zz)); g.stroke(); } g.beginPath(); if (s > 0) g.arc(X(bx), Z(0), 6.75 * S, Math.PI - t0, Math.PI + t0); else g.arc(X(bx), Z(0), 6.75 * S, -t0, t0); g.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const f = new THREE.Mesh(new THREE.PlaneGeometry(WX * 2, WZ * 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })); f.rotation.set(-Math.PI / 2, 0, Math.PI / 2); f.receiveShadow = true; scene.add(f); }
+
+/* THE STICK SKELETON: src/skeleton.js's bones and joints (0.018 and 0.026 of height), team colours from src/kit.js */
+const BONE = new THREE.CylinderGeometry(1, 1, 1, 10), BALL = new THREE.SphereGeometry(1, 18, 12), UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+const JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'mid', 'neck'], FOOT = /heel|toe/;
+const KIT = [['#2f5bd3', '#1b3688'], ['#d8432e', '#86241a']], SIDE = { L: '#9fd3f5', R: '#ffd23f' };
+function rig(i) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: KIT[i][0], roughness: 0.5 }), jm = new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.5 }), hm = new THREE.MeshStandardMaterial({ color: KIT[i][1], roughness: 0.5 }), sm = new THREE.MeshStandardMaterial({ color: '#fbf7ef', roughness: 0.6 }), add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); return o; };
+  const r = { g, bones: Motion.BONES.map(([, b]) => add(BONE, FOOT.test(b) ? sm : mat)), joints: JOINTS.map(() => add(BALL, jm)), feet: ['heelL', 'toeL', 'tiptoeL', 'heelR', 'toeR', 'tiptoeR'].map(k => [k, add(BALL, sm)]), head: add(BALL, hm), nose: add(BALL, jm), ball: add(BALL, new THREE.MeshStandardMaterial({ color: '#d9702b', roughness: 0.7 })) };
+  r.ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.31, 40), new THREE.MeshBasicMaterial({ color: KIT[i][0], transparent: true, opacity: 0.8, depthWrite: false })); r.arrow = new THREE.Mesh(new THREE.CircleGeometry(0.07, 3), r.ring.material); r.ring.rotation.x = r.arrow.rotation.x = -Math.PI / 2;
+  r.pin = [1, -1].map(s => { const m = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.098, 28), new THREE.MeshBasicMaterial({ color: s > 0 ? SIDE.L : SIDE.R, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; scene.add(m); return m; }); scene.add(g, r.ring, r.arrow); return r;
+}
+const rigs = [rig(0), rig(1)];
+function drawMan(r, J, B) {
+  const H = B.H; Motion.BONES.forEach(([a, b], i) => { const A = J[a], C = J[b], m = r.bones[i], w = (FOOT.test(b) ? 0.013 : 0.018) * H; dir.set(C.x - A.x, C.y - A.y, C.z - A.z); const L = dir.length() || 1e-6; m.position.set((A.x + C.x) / 2, (A.y + C.y) / 2, (A.z + C.z) / 2); m.scale.set(w, L, w); m.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / L)); });
+  JOINTS.forEach((n, i) => { r.joints[i].position.copy(J[n]); r.joints[i].scale.setScalar(0.026 * H); }); for (const [k, o] of r.feet) { o.position.copy(J[k]); o.scale.setScalar(0.014 * H); }
+  r.head.position.copy(J.head); r.head.scale.setScalar(J.headR); r.nose.position.copy(J.nose); r.nose.scale.setScalar(J.headR * 0.35); r.ball.visible = !!J.ball; if (J.ball) { r.ball.position.copy(J.ball); r.ball.scale.setScalar(0.12); }
+  const s = show.body; r.ring.visible = r.arrow.visible = s; r.ring.position.set(B.x, 0.006, B.z); r.arrow.position.set(B.x + Math.sin(B.yaw) * 0.38, 0.006, B.z + Math.cos(B.yaw) * 0.38); r.arrow.rotation.z = B.yaw - Math.PI / 2;
+  [1, -1].forEach((sd, i) => { const f = J.feet[sd], n = sd > 0 ? 'L' : 'R'; r.pin[i].visible = show.prints && f.st === 'plant'; r.pin[i].position.set(J['toe' + n].x, 0.009, J['toe' + n].z); });
+}
+/* FOOTPRINTS: left where a foot came down, blue left, yellow right. A foot that slid would walk off its print. */
+const shoe = (() => { const s = new THREE.Shape(); s.moveTo(-0.045, 0.1); s.quadraticCurveTo(-0.045, 0.145, 0, 0.145); s.quadraticCurveTo(0.045, 0.145, 0.045, 0.1); s.lineTo(0.032, -0.02); s.lineTo(0.036, -0.17); s.quadraticCurveTo(0, -0.225, -0.036, -0.17); s.lineTo(-0.032, -0.02); return new THREE.ShapeGeometry(s); })();
+const prints = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(shoe, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.rotation.order = 'YXZ'; m.visible = false; m.renderOrder = 2; scene.add(m); return m; }); let pi = 0;
+function print(f, k) { const m = prints[pi++ % prints.length]; m.position.set(f.x, 0.004, f.z); m.rotation.set(-Math.PI / 2, f.yaw + Math.PI, 0); m.scale.setScalar(k); m.material.color.set(f.s > 0 ? SIDE.L : SIDE.R); m.userData.t = time; }
+
+/* RUNNING */
+const show = { prints: true, body: true }; let mode = 'cut90', run, Js = [], prev = [], paused = false, speed = 1, acc = 0, time = 0, worst = 0, reach = 0, crossings = 0, st = {}, view = 'close';
+const live = () => mode === 'live';
+function begin(id) {
+  mode = id; time = acc = worst = reach = crossings = 0; st = {}; for (const p of prints) p.visible = false, p.userData.t = undefined;
+  if (live()) { const B = Body.make({}); run = { men: [B], t: 0, d: { label: 'You play', secs: 1e9 }, step(dt) { Body.step(B, stick(B), dt); for (const [k, v, w] of [['x', 'vx', CZ + 1], ['z', 'vz', CX + 1]]) if (Math.abs(B[k]) > w) { B[k] = Math.sign(B[k]) * w; B[v] = 0; } this.t += dt; } }; } else run = Body.drill(id);
+  prev = Js = run.men.map(B => Motion.pose(B, DT)); $('name').textContent = run.d.label; $('how').hidden = !live(); $('touch').classList.toggle('on', live() && matchMedia('(pointer:coarse)').matches); rigs[1].g.visible = run.men.length > 1; $('t-lg').hidden = $('o-lg').hidden = run.men.length < 2;
+  for (const b of $('drills').children) b.setAttribute('aria-pressed', b.dataset.d === id); focus(true);
+}
+const seg = (a, b, c, d) => { let m = 9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { const p = i / 6, q = j / 6; m = Math.min(m, Math.hypot(a.x + (b.x - a.x) * p - c.x - (d.x - c.x) * q, a.y + (b.y - a.y) * p - c.y - (d.y - c.y) * q, a.z + (b.z - a.z) * p - c.z - (d.z - c.z) * q)); } return m; };
+function tick() {
+  run.step(DT); time += DT; prev = Js; Js = run.men.map(B => Motion.pose(B, DT));
+  Js.forEach((J, i) => { for (const f of J.falls) print(f, run.men[i].H / 1.9);
+    for (const n of ['L', 'R']) { const f = J.feet[n === 'L' ? 1 : -1], k = i + n, a = J['ankle' + n], h = J['hip' + n]; reach = Math.max(reach, Math.hypot(a.x - h.x, a.y - h.y, a.z - h.z) / J.D.leg);
+      if (f.st !== 'plant') { st[k] = null; continue; } const heel = f.toe > 1e-3, p = J[(heel ? 'heel' : 'toe') + n], s = st[k]; if (!s || s.heel !== heel) st[k] = { x: p.x, z: p.z, heel, d: s ? s.d : 0 }; else { s.d = Math.max(s.d, Math.hypot(p.x - s.x, p.z - s.z) * 100); worst = Math.max(worst, s.d); } } });
+  if (Js[1]) { let d = 9; for (const a of ['L', 'R']) for (const b of ['L', 'R']) for (const [p, q] of [['hip', 'knee'], ['knee', 'ankle'], ['ankle', 'tiptoe']]) for (const [r, s] of [['hip', 'knee'], ['knee', 'ankle'], ['ankle', 'tiptoe']]) d = Math.min(d, seg(Js[0][p + a], Js[0][q + a], Js[1][r + b], Js[1][s + b])); if (d < 0.05) crossings++; }
+  if (!live() && run.t > run.d.secs) begin(mode);
+}
+const mixJ = (a, b, k) => { const o = Object.assign({}, b); for (const n in b) if (b[n] && b[n].x !== undefined && a[n]) o[n] = { x: a[n].x + (b[n].x - a[n].x) * k, y: a[n].y + (b[n].y - a[n].y) * k, z: a[n].z + (b[n].z - a[n].z) * k }; return o; };
+
+/* CAMERA: the game's isometric one, or closer, or square on. Drag to turn it, wheel or pinch to zoom. */
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3(), VIEWS = { game: [45, 35.26, 13], close: [45, 20, 4.6], side: [270, 5, 3.4], front: [0, 8, 3.4], top: [90, 80, 5] }; let cy = 45, cp = 20, cz = 4.6;
+function setView(v) { view = v; [cy, cp, cz] = VIEWS[v]; for (const b of document.querySelectorAll('[data-c]')) b.setAttribute('aria-pressed', b.dataset.c === v); }
+function focus(snap) { let x = 0, z = 0; for (const B of run.men) { x += B.x / run.men.length; z += B.z / run.men.length; } if (snap) look.set(x, 0.86, z); else look.lerp(new THREE.Vector3(x, 0.86, z), 0.16); }
+function place(w, h, low = 0) { const a = cy * Math.PI / 180, p = cp * Math.PI / 180, asp = w / h, hh = cz / 2 * Math.max(1, 0.8 / asp); cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh * (1 - low), bottom: -hh * (1 + low) }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look); }
+function draw(k = 1) { run.men.forEach((B, i) => drawMan(rigs[i], k < 1 ? mixJ(prev[i], Js[i], k) : Js[i], B)); for (let i = run.men.length; i < 2; i++) { rigs[i].ring.visible = rigs[i].arrow.visible = false; rigs[i].pin.forEach(p => p.visible = false); } for (const p of prints) { const a = p.userData.t === undefined ? 9 : time - p.userData.t; p.visible = show.prints && a < 5; p.material.opacity = 0.75 * Math.min(1, (5 - a) / 2); } renderer.render(scene, cam); }
+
+/* STICK: pad, keys or thumb, as the camera sees it */
+const keys = new Set(), hits = new Set(); let thumb = null, edge = {};
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; if (e.code === 'KeyP' && !e.repeat) $('b-play').click(); if (!live()) return; if (/^(Space|Arrow)/.test(e.code)) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); } if (!e.repeat) hits.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+function stick(B) {
+  const on = (...k) => k.some(c => keys.has(c)); let x = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), y = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), c = { sprint: on('ShiftLeft', 'ShiftRight'), pivot: on('KeyQ') ? -1 : on('KeyE') ? 1 : 0, low: on('KeyC'), jump: hits.has('Space'), finish: hits.has('KeyF') }; hits.clear();
+  if (thumb) { x = thumb.x; y = thumb.y; }
+  for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; const gx = g.axes[0] || 0, gy = -(g.axes[1] || 0), m = Math.hypot(gx, gy), b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.35)), hit = i => { const d = b(i), r = d && !edge[i]; edge[i] = d; return r; }; if (m > 0.15) { const s = Math.min(1, (m - 0.15) / 0.85) / m; x = gx * s; y = gy * s; } c.sprint ||= b(7); c.low ||= b(6); c.jump ||= hit(0); c.finish ||= hit(2); if (b(4)) c.pivot = -1; else if (b(5)) c.pivot = 1; break; }
+  const a = cy * Math.PI / 180, m = Math.max(1, Math.hypot(x, y)); c.x = (Math.cos(a) * x - Math.sin(a) * y) / m; c.z = (-Math.sin(a) * x - Math.cos(a) * y) / m;
+  if (c.low) { c.crouch = 1; c.walk = 2.8; if (B.lowYaw === undefined) B.lowYaw = B.yaw; c.face = B.lowYaw; } else B.lowYaw = undefined; return c;
+}
+{ const s = $('stick'), k = s.firstElementChild, mv = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 48, y = (e.clientY - r.top - 62) / 48; const m = Math.max(1, Math.hypot(x, y)); x /= m; y /= m; thumb = { x, y: -y }; k.style.transform = `translate(${x * 40}px,${y * 40}px)`; }; s.onpointerdown = e => { s.setPointerCapture(e.pointerId); mv(e); }; s.onpointermove = e => thumb && mv(e); s.onpointerup = s.onpointercancel = () => { thumb = null; k.style.transform = ''; };
+  for (const b of $('touch').querySelectorAll('button')) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys.add(b.dataset.k); hits.add(b.dataset.k); }; b.onpointerup = b.onpointercancel = () => keys.delete(b.dataset.k); } }
+
+/* BUTTONS */
+$('drills').innerHTML = '<button data-d="live">You play</button>' + Object.entries(Body.DRILLS).map(([k, d]) => `<button data-d="${k}">${d.label}</button>`).join('');
+$('drills').onclick = e => { const b = e.target.closest('button'); if (b) { begin(b.dataset.d); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); if (live()) b.blur(); } };
+const pause = p => { paused = p; $('b-play').textContent = p ? 'Play' : 'Pause'; $('b-play').setAttribute('aria-pressed', p); }; $('b-play').onclick = () => pause(!paused); $('b-step').onclick = () => { pause(true); for (let i = 0; i < 2; i++) tick(); };
+for (const b of document.querySelectorAll('[data-s]')) b.onclick = () => { speed = +b.dataset.s; for (const o of document.querySelectorAll('[data-s]')) o.setAttribute('aria-pressed', o === b); };
+for (const b of document.querySelectorAll('[data-c]')) b.onclick = () => setView(b.dataset.c);
+for (const [i, k] of [['b-prints', 'prints'], ['b-body', 'body']]) $(i).onclick = () => { show[k] = !show[k]; $(i).setAttribute('aria-pressed', show[k]); };
+{ const P = new Map(); let pd = 0; canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; }; canvas.onpointerup = canvas.onpointercancel = e => P.delete(e.pointerId);
+  canvas.onpointermove = e => { const o = P.get(e.pointerId); if (!o) return; if (P.size === 1) { cy -= (e.clientX - o[0]) * 0.35; cp = Math.max(2, Math.min(88, cp + (e.clientY - o[1]) * 0.3)); } P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) cz = Math.max(1.6, Math.min(24, cz * pd / d)); pd = d; } };
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cz = Math.max(1.6, Math.min(24, cz * Math.exp(e.deltaY * 0.001))); }, { passive: false }); }
+let hud = 0; function readout() {
+  const J = Js[0], B = run.men[0], d = [1, -1].filter(s => J.feet[s].st === 'plant'), now = Math.max(0, ...Object.values(st).filter(Boolean).map(s => s.d));
+  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none, in the air'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings;
+}
+let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
+// for tools/motion-oneshot/sheet.js: one drill as a strip of pictures, each from two sides
+window.SB = { begin, tick, setView, get run() { return run; }, get Js() { return Js; }, hold: v => hold = v,
+  strip(id, n, views, W = 250, H = 270, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); begin(id); const [a, b] = win || run.d.win, cv = document.createElement('canvas'), rows = views.length; cv.width = W * n; cv.height = H * rows + 30; const g = cv.getContext('2d'); g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, 30); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(run.d.label + '   (blue print left foot, yellow right; ring: the foot is planted; circle and arrow: the body and facing the game gives)', 10, 21);
+    for (let i = 0; i < n; i++) { const t = a + (b - a) * i / (n - 1); while (run.t < t - 1e-6) tick(); views.forEach((v, r) => { cy = v[0]; cp = v[1]; cz = v[2]; focus(true); if (v[3] !== undefined) look.y = v[3]; place(W, H); draw(); g.drawImage(canvas, W * i, 30 + H * r); g.fillStyle = 'rgba(10,20,22,.8)'; if (!r) { const B = run.men[0], f = Js[0].feet; g.fillRect(W * i, 30, W, 20); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText(`${t.toFixed(2)} s   ${Math.hypot(B.vx, B.vz).toFixed(1)} m/s   ${B.plant ? B.plant.phase : B.pivot ? 'pivot' : B.gather ? 'gather' : B.grounded ? '' : 'air'}`, W * i + 6, 45); } g.fillStyle = '#0f1d1f'; g.fillRect(W * i, 30, 2, H * rows); }); }
+    return cv.toDataURL('image/jpeg', 0.88); } };
+setView('close'); begin('cut90'); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
