@@ -626,9 +626,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M175: Square always passes to your team-mate, never into empty space
-Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
+Status: Ready for review        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 25 minutes (20 building, 5 running)        For: had its fresh look 22 Dec 00:40; a control change for a person only; no check task (bots and headless games do not press Square, so nothing a long run could count changes; its lines cover it)
 Owner: agent
-Result: -
+Result: mostly | Square, bounce and lob always go to your team-mate, and do nothing when you have none; the one line missed is that the regression's own script presses Square like a person, so its baseline had to be recorded again.
 Area: src/passing.js, src/teammate.js, src/handling.js, README.md (controls)
 CJ: -
 Roadmap: line 3, better UI and UX (controls).
@@ -648,7 +648,22 @@ Pass lines, before the push (about 5 minutes of running in all):
 3. One still or a strip of the 180 deg case: he turns to the team-mate and the ball goes to him.
 Reading rule: lines 1 and 2 exact. Stop condition: if a person's pass and a bot's pass share the path so that a bot's would change, stop and say where.
 Expected in CJ's game: in 2v2, Square with any stick goes to your team-mate; in 1v1 it does nothing.
-Results (Agent): -
+Results (Agent): the commit to test is 074a544 (code, docs, baseline). Seeds: 1 (staged), 1 and 2 (bot games).
+- **For the Mediator first: line 1 is met with the switch off, not with it on, and cannot be.** The task takes it that nobody presses Square in a headless game. The regression's script does: it plays as a person (`H1.ctrl` pad, free play with the team-mate on) and presses Square, bounce and lob facing away from him (`tools/regression.js`, "chest pass" and on). Off: "Headless sim: same as baseline: behaviour unchanged." On: different from line 6 on (was: chest pass, ball `free` in space; now: ctl `mate`, he has it), and everything after it in the script moves with it. So the baseline is recorded again with it on (CLAUDE.md "Switches"); browser and headless agree with the new one. That bots are the same is shown another way, below.
+- Bots (`node tools/square-mate.js --bots`): 200 s each of 1v1, 2v2 and 5v5, seeds 1 and 2, switch 0 against 1, every place of the ball and of all men summed to 1e-9 m: the same in all six (2v2: 47 and 44 passes; 5v5: 59 and 51); another seed gives another sum, as it must. A person's and a bot's pass share `requestPass` and `passTo`; `yourPass()` (who has the ball is pad or remote) parts them, so the stop condition did not come up.
+- Files: `src/teammate.js` (`yourPass`, `passTarget`), `src/passing.js` (`requestPass`: no team-mate, nothing thrown, logged; `passTo`), `src/handling.js` (buttons, buffered pass, pass out of a shot at under 1.5 m); outside the Area: `src/tuning.js`, `src/panel.js` (the switch, Teammate folder), `tools/square-mate.js` (new), `tools/baseline.txt`, `CLAUDE.md`, `docs/STATE.md`; `README.md`.
+- `npm run check`: exit 0 (5 min 41 s here).
+- Line 2 (`node tools/square-mate.js`, 2v2 full court, opponents parked far off; every one "to target" in the PASS line, and he has it):
+  - Square, he is 6 m off, stick at him, 90 deg, 180 deg, let go: thrown 0.08 s after the press, caught 0.39 s later, all four. At 1 m, the same four: caught 0.01 s after it leaves.
+  - 180 deg: bounce at 1, 3, 6, 12 m and lob at 1, 3, 6, 12 m: all caught (12 m: 1.89 s and 1.11 s; he comes to meet it).
+  - 20 m: caught after 2.63 s, one bounce on the way (one pass speed carries about 16 m; he comes to it); 14 m: 1.17 s, no bounce.
+  - Dribbling away from him at 6 m and 1 m; Square in the middle of a hand change with the stick held 90 deg off; pressed before the catch with him at 6, 2 and 1 m; in the gather of a layup at 6 m and 1 m: all caught by him.
+  - 1v1, each button, holding, dribbling and pressed before the catch: nothing thrown, he plays on, "No team-mate to pass to" once a press.
+  - With the switch off the same tool calls 38 of the 42 cases bad (with it on none, two are the friend out of reach, below): it can fail.
+- Line 3: `mediator/evidence/m175-square-away.png` (`--sheet`), looked at: stick straight away from him; he turns to the team-mate, the ball leaves at 0.08 s and is in his hands at 0.47 s. The turn itself is as quick as it always was for a pass: done within a picture or two.
+- **Found on the way and mended, for a person's pass only:** the man who has just passed to you may not catch for 0.4 s (`bindFor`, so that he does not snatch his own pass back). A quick give-back from under about 4 m bounced off his body and went loose. In 2v2 he is the only man Square can go to, so it would have come up often. `passTo` now clears it when the pass is for him, as 5v5 already does (`fiveBindOff`). In a bot's 2v2 pass it is still there (Not allowed: changing a bot's pass): a possible follow-up.
+- How I read (3): in a 1v1 throw-in Square throws nothing either. Today's rules have him dribble it in (M80), so he does not need it, and a throw there is a throw into space.
+- Still so, not mended (pass speed and arc were not to change): an online friend who stands still further off than a pass carries (chest about 16 m, lob about 4 m) gets it thrown at him and short; staged at 20 m and 12 m, an opponent had it in the end. A bot comes to meet it. The online friend was staged as a seat with no pad behind it, not with two browsers (`check:online` not run: no network code changed).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
