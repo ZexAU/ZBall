@@ -3,12 +3,12 @@
 1. You were right. A sprint into the glass carried you past the ring until the wall stopped you, over 3 m beyond it.
 2. The game kept all your speed when you jumped, and added a little more in the air. No swarm switch causes it; the game was like that before.
 3. Now he plants before he jumps, as any two-foot jump does, and about half his speed goes.
-4. If he needs more speed to reach the ball, he keeps just enough. He still got the ball in every staged case.
-5. Bots follow the same rule. They never flew past the line, because they refused those jumps.
+4. In a fresh checker's staged jumps you landed past the line with the ball 37 times before, and 2 times now. Your defender went from 30 to 0.
+5. It is not perfect. You can still fly out at a ball beside or behind you that you miss, and you lose a few far balls you used to get.
 
 **What to look for on court:** sprint at the basket for a rebound and jump. You should come down near the ring with the ball, not past the line. Turn `reboundPlant` to 0 to see the old jump.
 
-Branch `r6c-rebound-plant`, from `all2` (92d9021). Switch `reboundPlant` (on, Realistic movement), slider `reboundPlantKeep` 0.54.
+Branch `r6c-rebound-plant`, on `all2` (5602e23), code final at c021705. Switch `reboundPlant` (on, Realistic movement), slider `reboundPlantKeep` 0.54.
 
 ## Cause
 Three things add up, all in `start` too: the take-off keeps the whole run (`airKeep`, M63), the rebound assist adds up to 2 m/s toward the ball, and holding the stick adds speed in the air (`airControl`).
@@ -23,13 +23,29 @@ Three things add up, all in `start` too: the take-off keeps the whole run (`airK
 | Sprint, ball over the ring | 6.4 | 7.0 | 3.5 | 3.26 m (wall) | 1.23 m | got it |
 
 ## The change
-- `reboundPlant` (`src/reach.js`): he leaves the floor with the least of his run that still gets his hands to the ball, no less than `reboundPlantKeep` of it. There is no plant under 2 m/s, or for a ball that is not ahead of him.
-- The assist may still bend his line but not give the speed back, and the stick in the air can't either.
-- You, the defender, the team-mate, the helper and bots all use it. Bots also count on it when they judge whether they would land out (`ballJumpNow`).
+- `reboundPlant` (`src/reach.js`): he leaves the floor with the least of his run that still gets his hands to the ball, no less than `reboundPlantKeep` of it. There is no plant under 2 m/s, or for a ball level with or behind him that is out of his reach.
+- The assist may still bend his line, but it gives speed back only for a far ball that needs it. The stick in the air gives none back.
+- You, the defender, the team-mate, the helper and bots all use it. Bots never flew past the line, because they refuse those jumps; they now count on the plant when they judge whether they would land out (`ballJumpNow`).
 - **Source for 0.54:** in two-foot jumps off a short run, players went from 2.91 to 1.73 m/s with a hop, and from 3.11 to 1.53 m/s with a step-close: 59% and 49% kept ([Gutiérrez-Dávila, Campos and Navarro, "A Comparison of Two Landing Styles in a Two-foot Vertical Jump"](https://core.ac.uk/download/148655606.pdf)). 0.54 is the middle. **Above about 3 m/s nobody measured it.** The dunk's take-off in this game keeps about the same share, roughly 7 to 3.7 m/s (M131).
 - **Not done:** you said the plant turns speed into height. The jump's height is unchanged here; I only take the speed.
 
+## What the fresh checks found
+The first check (`checks/R6.md`) found that he still flew out if the ball was level with him or just behind, and that he lost balls 2 to 4 m ahead. I repaired both, and a second fresh check (`checks/R6c-recheck.md`) says it **holds up with a warning**. Both files are on `claude/project-thread-9zv6vm`. Its staged jumps at the baseline, before and after:
+
+| Ball when he jumps | Got it, you | Got it, defender | Landed past the line, you | Defender |
+|---|---:|---:|---:|---:|
+| Level, or 5 to 60 cm behind | 18 / 25 of 45 | 23 / 27 of 45 | 15 / 6 | 15 / 6 |
+| 0.5 to 1.5 m ahead | 24 / 26 of 27 | 19 / 19 of 27 | 11 / 0 | 11 / 0 |
+| 2 to 4 m ahead | 39 / 34 of 45 | 26 / 22 of 45 | 15 / 2 | 15 / 1 |
+| Behind and 0.5 to 1.4 m aside | 19 / 23 of 81 | 12 / 18 of 81 | 27 / 22 | 27 / 22 |
+
+**Known and not mended** (found after the code was frozen for the merge):
+- A ball level or behind that the plant thinks is out of reach: he keeps all his speed and lands 1.7 m past the line. The checker's cure is to delete one line in `reboundPlant` (`src/reach.js`, the one returning `all` for a ball behind him). In its scratch copy that took 22 such landings to 0.
+- A person playing off the ball or helping, in 2v2 or 5v5, also plants when jumping at a shot still on its way up (`jumpStep`, `src/help.js`).
+- The same person pressing jump just before landing skips the plant.
+- A defender who catches the ball in the air can speed up a little again (`roleClear`, `src/players.js`).
+
 ## Checked
-- Switch off: `node tools/regression.js --node --set reboundPlant=0` gives `all2`'s output byte for byte.
-- Counted, not watched: nobody has looked at these jumps on screen.
-- All three switches on together: 20 of the 22 `npm run check` tools I ran pass. `dunk-window-check` fails with the same output when the switches are off, and `gather-steps` fails on `all2` too, on the same foot slide.
+- Switch off: whole bot games, 2v2 seed 71 and 5v5 seed 72, three minutes each, are identical to `all2`. (`tools/regression.js` is identical too, but it never reaches this code.)
+- Bot games barely test this: only a handful of fast jumps a game, and nobody landed past the line with it on or off.
+- The speed goes in one step and no planting foot is drawn, so it may look like a snap. **Counted, not watched:** nobody has looked at it on screen.
