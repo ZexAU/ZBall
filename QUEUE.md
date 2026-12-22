@@ -37,7 +37,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 06-researcher | Done | - |
-| 06-checker | Taken | 06-researcher |
+| 06-checker | Done | 06-researcher |
 
 ## 07: Which recordings show a catch, a shot off the catch, a dribble on the move and a finish?
 | Job | Status | Needs |
