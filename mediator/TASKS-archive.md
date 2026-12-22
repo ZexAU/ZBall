@@ -11319,7 +11319,7 @@ CJ's game: -
 ## M160: His arms come down to the ball when he catches it, not stiff and pointing
 Status: Done        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: looks only; may run beside the review of M158
 Owner: agent
-Result: mostly | His hands go to the ball and bring it in, and no arm points across the court any more; in two shots off the catch, out of 223 catches, a hand is still a hair too fast.
+Result: mostly | His hands go to the ball and bring it in, and hardly any arm points across the court any more (3 or 4 catches in a thousand still did; M168 mended those; line put right 23 Dec); in two shots off the catch, out of 223 catches, a hand is still a hair too fast.
 Area: src/skeleton.js, tools/meet-sheet.js, tools/catch-arms.js (new), docs/movement-animation.md
 CJ: -
 Roadmap: line 2, fix what learning reveals

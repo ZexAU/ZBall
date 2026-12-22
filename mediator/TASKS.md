@@ -129,8 +129,9 @@ Handed over: 21 Dec 2026, 18:05 (that one, whole, is in `mediator/HISTORY.md`, "
 Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 
 **In the middle of:**
-- **The new way of proving (shared "The build check", 23 Dec):** M183 is the first build to go through it, topic 03 on `lab`. Topic 02 (five closed tasks, the old way) finishes as it is and is the last of that kind. **After five builds, one line each here:** time against Size, and what CJ, the Mediator and the checker each found.
-- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M183, M179, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M178 shares no file with them.
+- **The new way of proving (shared "The build check", 23 Dec):** topics 01 to 03 on `lab` are read. **After five builds, one line each here** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
+  1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
+- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M179 (says start), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M178 shares no file with them.
 - **M178** waits for CJ's notes on the motion sandbox (https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg; he was playing it again on 23 Dec, 00:14). When he says "that's it": sort them in, the fresh look, `start`.
 - **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
 
@@ -150,6 +151,9 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
+
+### The project box still says NAME
+CJ: look | mediator | In the ZBall Mediator project, the instructions say NAME in three places. Change each to ZBall, and look at the ZBall Agent project for the same.
 
 ## Worth a look (never blocks)
 
@@ -218,7 +222,7 @@ Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M183 and its check: the same file (src/bot.js).
+CJ: start | new chat | When the ball changes hands, the bot who picks up the ball handler goes to where he is now, with no step the wrong way first.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "It comes with a small one for guards who act on an old picture just after a catch". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
@@ -248,12 +252,46 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M187: He looks up at the ball without walking into his man
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
+Owner: agent
+Result: -
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
+CJ: wait | - | After M179 and its check: the same file (src/bot.js).
+Roadmap: line 2, fix what learning reveals
+Born from: the Results of M183 and its check (its one follow-up)
+Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.
+Known: it is the squaring up after a catch (`seeBall`, src/bot.js, the M145 line with `catchDribbleStick`): the stick that should only turn him to the rim also moves him. The check of M183 (`lab`, 03, finding 4): with a person 1.0 m off the gap closes to 0.6 or 0.7 m and the bodies touch.
+Question it answers: does he look first, or walk into me first?
+Could never produce: a bot who stands still when he has somewhere to go.
+Passes if: a bot who only looks up and squares to the rim, at a check ball or after a catch made standing, turns where he stands; one who catches on the run still runs on.
+Spec: (1) Find why the stick meant to turn him moves him, and mend that. (2) The same after a catch made standing and at a check ball. If a live ball needs a step to turn at all, say so and stop.
+Not allowed: a pause; holding him still by a timer; a change in how long he looks.
+Must not change: a catch on the run (M145, M146); a person's man; the pivot foot's rules.
+Switch: `lookStill`, 1 by default; regression with it off equals the baseline.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Switch off: the regression equals the baseline. `npm run check` once.
+2. The one that fails before and passes after: a check ball with a person standing 1.0 m in front of him (`tools/check-ball-case.js --person`): how far he moves before his first choice. Off about 0.4 m, on none but by turning.
+3. A catch made standing, and one on the run: the first turns where he stands, the second as before. Older test: `node tools/catch-still.js`.
+For the check (the director's, never the Agent's):
+a. `lookStill` off and on, eight games of 2v2 and four of 1v1, half court, and four of 5v5; seeds 131 to 138; 10 minutes, IQ 100, `explore` 0.
+b. At every check ball and every catch: how far he moves before his first choice, by how fast he was going as he got the ball; how often he touches his man.
+c. How long he stands still; travels; what he does first; points of those possessions.
+d. A person 1.0, 1.3 and 2.0 m in front of him at a check, on Blue's side and on Red's.
+e. Six checks as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: he stands longer than before, or travels more often: stop and show it.
+Expected in CJ's game: at a check ball he squares up and looks where he is; no more half step into your chest.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M181: Before he shoots he sees where the men around him will be, not only how near
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 65 minutes (55 building, 10 running)        For: had its fresh look 22 Dec; the second follow-up of M172, with CJ's yes; after M179, because it reads where guards get to
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M179 and its check: the same file, and it reads what M179 changes.
+CJ: wait | - | After M187 and its check: the same file, and it reads what M179 changes.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "may I write the fix for bots shooting over men?". CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated": the fix must not bring that back. CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".

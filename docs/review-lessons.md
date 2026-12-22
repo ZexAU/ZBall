@@ -87,3 +87,30 @@ Judged: M148, M151, M152, M156, M157, before it read the verdicts and by running
 | M152 | The elbow check prints "a known bad start" as if it were one rare start; it is about 1 start in 6 of that one shot (7 of 40, the verdict had 10 of 50) | Rejected: only the classic look has it, nobody plays that, and Results and verdict give the share | right on the fact |
 | M157 | A shot let go from the floor, before the jump, still has the old arm, so "on every jump shot" is a little too much | Known: on the asked-for list, "Left over from M157"; looked at again once M178 draws the body | right |
 | M148 | Nothing was tried on Windows, by anybody | Nothing to do: CJ has run Play games since, and the Result line said so | - |
+
+### 23 Dec 2026, 02:05 (`lab`, topic 02: five closed tasks, the last of the old kind)
+
+Judged: M150, M158, M160, M168, M159, by running the game at each commit. Agreed with four; M160 "partly met"; it would have sent no build back. (`results/02-check.md` on `lab`.)
+
+| Task | Finding | Answer | Right or wrong |
+|---|---|---|---|
+| M160 | Its Result line says no arm points across the court any more, and 3 of 365 catches still did (its own line asked for 0) | Fixed: the Result line in the archive now says a few in a thousand did, and that M168 mended them | right |
+| M168 | In a shot a hand can move too fast for one picture: 2.17 times the game's limit (2v2 seed 25, 139.62 s); 13 of 1,326 men over it | On the list in `docs/asked-for.md`, for when M178 draws the body: no task of its own for one picture | open |
+| M150 | The sim fits the game of 20 Dec, 03:36, not that of the evening it was closed (a jump shot goes in 66.5% there, 38.8% in the game) | Known in kind, the number is new: on the list, before the sim learns anything | right |
+| M159 | Its own tool still ends in FAIL (the man 2 m off), so nobody can use it as a check | On the list: that line is mended by the next task that touches `tools/dribble-away.js` | right |
+| M158 | A person's man waits 0.2 s before his hand goes for a loose ball | Rejected: it is a reaction, the same for people and bots; the check took it back itself | withdrawn |
+
+### 23 Dec 2026, 02:05 (`lab`, topic 03: M183, the first build check)
+
+Setup 1 minute, the check 25. "Partly met" by its last word. (`results/03-check.md` on `lab`.)
+
+| Finding | Answer | Right or wrong |
+|---|---|---|
+| Red's bot, the one CJ plays against, still shoots over a person at every check ball (472 of 472), knowing he is there | Seen by the Mediator too (69 of 69). Not a bot fix: he judges it rightly (39% reckoned, 0.54 of a hand expected). A three over a man that near is worth too much: goes with shots by physics and real make rates (CJ, 22 Dec 00:27; `docs/asked-for.md`). What CJ had been told to expect was wrong, and he is told | right |
+| Blue's bot drives into the second defender: 53 of 240 dunks blocked against a person on Red who stands still | M154 (the risk of a dunk) is that task. Its place stays after M181: against a person on Blue it was 0 of 236 | right |
+| He steps 0.37 m toward the rim, into his man, while he looks | Made task M187 | open |
+| His read is a little too near at 6% of checks, never too far: his man starts toward him and turns back | M179 (the guard's own old picture) should take the cause away; its check counts it again | open |
+| Scoring between bots up a quarter (1.27 to 1.65 points a possession in 2v2) | Accepted: possessions after a check were thrown away before (1.09), now they are played (1.64). It adds to "shooting is too easy", above | right |
+| With fouls on, a game can stop for good at the free-throw line: a layup begun as he was fouled leaves an old shot plan, and `freeThrow` waits on it (1v1, seed 121, 1146.68 s; there before M183) | On the list with the other foul faults: fouls are off | right |
+| Turnovers and steals in 1v1 down (9.0 to 5.7), no reason found | Accepted: few a game, the ranges overlap. Looked at again in M179's check | open |
+| `src/bugroots.js` changed outside the Area | Rejected: generated, and named in the Results | - |
