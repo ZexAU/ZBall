@@ -12,7 +12,7 @@ const JS = (size, mode) => `(() => {
   while (rules.phase !== 'over' && simTime < 3600) {
     const g0 = pl.finGather; D.play(1, pad);
     const id = CTX.att && CTX.att.id, p = playerBody.translation(), H = goalFor(p.x), d = Math.hypot(H.x - p.x, H.z - p.z), v = Math.hypot(pl.vx, pl.vz), pd = ctl.pending, g = pl.finGather;
-    hist.push({ t: simTime, id, v, d, st: ctl.state, y: pl.yaw, sh: !!(pd && pd.kind === 'shot'), in: g ? g.t : null, dur: g ? g.dur : null, gr: pl.grounded, to: pl.turnAim != null, ge: g ? g.closing0 : null });
+    hist.push({ t: simTime, id, v, d, st: ctl.state, y: pl.yaw, sh: !!(pd && pd.kind === 'shot'), in: g ? g.t : null, dur: g ? g.dur : null, gr: pl.grounded, to: pl.turnAim != null, ge: g ? g.closing0 : null, c: Object.values(contact.pairs).some(k => k.on && (k.a === 'you' || k.b === 'you')), rv: hist.length ? Math.hypot(p.x - hist[hist.length - 1].px, p.z - hist[hist.length - 1].pz) * P.hz : 0, px: p.x, pz: p.z });
     if (hist.length > 260) hist.shift();
     if (pd && pd.kind === 'shot' && !pl.grounded && pd !== done) { done = pd;
       const n = hist.length, mine = hist.filter(h => h.id === id), last = mine.filter(h => h.gr), T = last.length ? last[last.length - 1].t : simTime;
@@ -20,7 +20,7 @@ const JS = (size, mode) => `(() => {
         const w = mine.filter(h => h.t > T - 1.2 && h.t <= T), gg = w.filter(h => h.dur !== null && h.in >= 0), pre = gg.length ? gg[0] : last[last.length - 1];
         const at = s => { const q = w.filter(h => h.t <= T - s); return q.length ? q[q.length - 1].v : null; };
         let still = 0; for (let i = w.length - 1; i >= 0 && w[i].v < 2.5; i--) still += 1 / P.hz;
-        out.push({ t: simTime, id, kind: pd.finish || pd.shotType, oop: !!pd.oop, d, dur: gg.length ? pre.dur : 0, vin: pre.v, vout: last[last.length - 1].v, vmax: Math.max(...w.map(h => h.v)), curve: [1.0, .8, .6, .5, .4, .3, .2, .1, 0].map(at), slow: still, carry: v, runup: gg.length ? w.length : 0,
+        out.push({ t: simTime, id, kind: pd.finish || pd.shotType, oop: !!pd.oop, d, dur: gg.length ? pre.dur : 0, vin: pre.v, vout: last[last.length - 1].v, vmax: Math.max(...w.map(h => h.v)), curve: [1.0, .8, .6, .5, .4, .3, .2, .1, 0].map(at), slow: still, carry: v, touch: gg.filter(h => h.c).length / P.hz, moved: gg.length ? gg.reduce((n, h) => n + h.rv, 0) / P.hz : 0, wanted: gg.reduce((n, h) => n + h.v, 0) / P.hz, str: P.plStrength ?? null,
           hold: (() => { let k = 0; for (let i = w.length - 1; i >= 0 && w[i].st === 'held'; i--) k++; return k / P.hz; })(), own: mine.length / P.hz });
       }
     }
