@@ -17,4 +17,4 @@ Read by the Mediator: 22 Dec 2026, 23:15
 ## 03: Does M183 do what it promises? After a check ball a bot looks at the floor as it is now before he acts
 | Job | Status | Needs |
 |---|---|---|
-| 03-checker | Taken | - |
+| 03-checker | Done | - |
