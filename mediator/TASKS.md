@@ -372,7 +372,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
 - **From M177:** both follow-ups are tasks since CJ's yes of 22 Dec 20:38: M179 (the new guard's old picture), M181 (where the men will be). **From M175:** in a bot's 2v2 pass a quick give-back still bounces off the man who has just passed (`bindFor`, 0.4 s; mended for a person's pass only).
-- **A bot at a check ball (22 Dec):** he acts at once on where everybody stood before the whistle: `NEWS` (src/bot.js) is not emptied by `rulesPlaceYou` (src/rules.js). ZBallSwarm found it (job 5, `placeSee`, branch `r3-5-shot-sense`); the Mediator ran its staged case on `main` at 9238c3f, 2v2, seeds 31 and 32: his man misjudged by over half a metre at 36 of 37 check balls, a shot first at 32 of them. The fix is one line; its check there: holds up with a warning (he sometimes drives into a blocked dunk instead: 12 of 67 made). Asked of CJ 22 Dec under "Bots after a check ball"; on his yes it is a task of its own, before M181.
+- **A bot at a check ball (22 Dec):** he acts at once on where everybody stood before the whistle: `NEWS` (src/bot.js) is not emptied by `rulesPlaceYou` (src/rules.js). ZBallSwarm found it (job 5, `placeSee`, branch `r3-5-shot-sense`); the Mediator ran its staged case on `main` at 9238c3f, 2v2, seeds 31 and 32: his man misjudged by over half a metre at 36 of 37 check balls, a shot first at 32 of them. The fix is one line; its check there: holds up with a warning (he sometimes drives into a blocked dunk instead: 12 of 67 made). CJ's yes: "go for it", 22 Dec 20:47: M183, its check M184.
 - **New legs from the one-shot motion sandbox (branch `motion-oneshot`, bdc3ce6; CJ, 22 Dec 14:43: "motion chat is done, please read and advise").** Checked by the Mediator 22 Dec, on seeds that chat did not use: `check.js` reproduces its drill table at 1.9 m, and passes at 1.75 m; at 2.21 m (CJ's body) one drill misses (a guard sliding with him, legs cross in 6 of 480 pictures). `game-check.js`, the game's own bodies drawn both ways, today -> new: legs of two men meet 34 -> 0 a minute (2v2, seed 201), 22 -> 3 (2v2, 203), 76 -> 2 (5v5, 202); planted feet that slid over 5 cm 10% -> 0, 4% -> 0, 23% -> 0 (worst single one 12.6 cm, 5v5). Scratch count, not kept: the step rate is the same as today's at every speed (3.2 to 3.4 a second at a jog), so its higher stance count is today's sliding stances breaking up, not busier feet; ankles faster than 18 m/s against the body (a foot that jumps) 62 to 106 per man a minute -> 2 to 3. Sheets looked at (cut180, pair, finish, frontPivot, slide, sprint); nobody has watched it move. Not in its report: the front pivot bends a joint over 5 deg past its limit in 63 pictures at 1.9 m. It draws legs and a plain arm swing only: no dribble, shot, catch or dunk arms. The brief's "36 to 69 cm" was the Mediator's mistake (the old classic gait; the game plays the planted one).
   **CJ, 15:39, after steering it: "tried it, it feels crazy good. not perfect, and likely misses a couple "game" steps, but if i was building an olympics simulator, i'd start from this": M178, waiting for the specifics he is adding (15:40). The port takes the whole body the sandbox draws, not only legs and hips as first advised (the T30 lesson).** Advice: bring the legs and hips into the game as one task (drawing only, so the regression must equal the baseline with it on too), behind one switch, the arms, shots, catches and dunks staying today's. It would also answer M174's follow-up (a). First CJ's eye on the sandbox (entry "New legs"). CJ, 22 Dec 15:38: "if it's still wrong then it should go back to the sandbox right? or to a research swarm to figure out what we can do, and then back to the sandbox". So: what he sees wrong is mended on `motion-oneshot` first, never in the game; a `lab` topic only where nobody knows what right looks like or two tries missed. Known faults for that round: the front pivot's joint, the 2.21 m man beside a sliding guard, plant feet down too briefly at 135 and 180 deg, half the 45 deg cuts on the inside foot, a man's own shins brushing.
 - **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. CJ, 01:30: yes. Done 22 Dec: `lab` set up (13c4b32), rules 22 and 28 rewritten (old text in HISTORY), the director's first message in `docs/PROJECT-INSTRUCTIONS.md`, two entries under "Waiting on CJ, not a task", taken off 22 Dec 14:41 (the console reads `lab` with the ZBall Director since 14:40; the director set up by CJ at 14:34). The old queue was empty (no brief left on `overnight`); CJ, 01:45: the old ZBall Research project can go.
@@ -489,11 +489,13 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
      **Round 3 (22 Dec, 17:04, CJ: "the zball research swarm #3 had follow ups that couldn't happen due to usage, but they can now so i asked it to pick it back up").** Its proposal: `proposals/round-3.md` on `claude/project-thread-jhl7zq`. Signed off with changes in that repo's BRIEF.md, "Round 3": the shot spread set to real rates (his decision of 22 Dec 00:27, which the director did not know), the ball handler's body on, his three playing notes as job 6 (a green on the move falls short; the slow step into every shot; the rebound jump past the baseline), one fix a job, each measured alone and together, 4 hours. Running: CJ sent it before 17:22 (first push of the round); at 19:16 jobs 1 to 6 all had branches (`all2`, `r3-2-plan-body` to `r3-5-shot-sense`, `r6a` to `r6c`); it stops by about 21:20. Nobody tells the Mediator when it ends: look at `reports/round3.md` on that repo's `main` at every pull. Comes back as `reports/round3.md` and the branch `all3`; the Mediator makes the play link. Pieces still come into ZBall one at a time.
   3. The second batch's options for CJ, no hurry: E1 (getting better and older), J1 (injuries), K1 (chemistry), U1 (showing why it happened). The Mediator recommended U1 first.
 - **22 Dec evening: swarm round 3 is back** (`reports/round3.md` on ZBallSwarm `main`; branch `all3`). CJ's play link (artifact 5500f0ff-e33d-47fa-bef2-c3bdc42b0bf4) holds `all3` since then. In it, new: `shotAllow`, `reboundPlant`, `planBody`, `placeSee`. Its own warning: 5v5 has too many open dunks with `planBody` (29% to 46% of shots); nobody has watched or played it. Failed and not in: the empty rim (`defShotSee`).
-- **The order of the tasks that share src/bot.js** (the Mediator's, 22 Dec): M155's review, the check ball if CJ says yes, M179, M181, M154, M170 (rewritten first), M111; one at a time.
+- **The order of the tasks that share src/bot.js** (the Mediator's, 22 Dec): M155's review, M183 (the check ball), M179, M181, M154, M170 (rewritten first), M111; one at a time.
+- **No round 4 (the Mediator's advice, 22 Dec 20:50):** the swarm's build stands on the game of 21 Dec and `main` has moved on; what is left there (the empty rim, too many open dunks) hangs on how bots judge a shot, which M181 is changing; and nobody has played `all3`. The next piece comes from what CJ feels when he plays it, never in bulk. CJ (20:47): "i'll delete the swarm project when you're ready": told him it may go: every branch, report and check is in the repo ZexAU/ZBallSwarm (looked at 20:50), which stays, and so does the play link.
 - **Swarms are a one-off for now** (CJ, 15:48): "will see how we go on friday depending on how useful it ends up being". Costs: swarm 1 about 200 million tokens, swarm 2 about 160, swarm 3 about 299; every agent on Opus.
 
 **Fresh looks (rule 26, on trial; after five, show CJ these lines):**
-- M179 and M181 (22 Dec, evening): three quarters of a minute, 123,000 tokens, one helper for both. Caught: M179's "Passes if" and its Spec said opposite things about a man he was already watching; nothing tested CJ with the ball or CJ as the guard; the shooter was told the guard's plan, not what he sees; standing and moving shooters were not counted apart; nothing told CJ that 2v2 may go the other way. All in. Rejected: that M179 is wider than a catch (the same list, the same fault). Right or wrong: open. **There are more than five lines now: show CJ, with a recommendation, once he has answered the check ball.**
+- M179 and M181 (22 Dec, evening): three quarters of a minute, 123,000 tokens, one helper for both. Caught: M179's "Passes if" and its Spec said opposite things about a man he was already watching; nothing tested CJ with the ball or CJ as the guard; the shooter was told the guard's plan, not what he sees; standing and moving shooters were not counted apart; nothing told CJ that 2v2 may go the other way. All in. Rejected: that M179 is wider than a catch (the same list, the same fault). Right or wrong: open. **There are more than five lines now: show CJ, with a recommendation, at the next quiet moment.**
+- M183 (22 Dec, 20:50): a third of a minute, 118,000 tokens. Caught: the known blocked dunks could come in whole and pass; a covered shot a second later would have passed; nothing said other bots keep their old picture; other restarts could have been changed unseen; no number for a freeze. All in. Right or wrong: open.
 - M176 (22 Dec, 00:44): a quarter of a minute, 110,000 tokens. Caught: nothing checked that the bots' version itself goes high (CJ: "still doesnt work"); no count of how often a real approach falls back to skimming; the clearance had no number to read; his own body not among the builds. All in line 3. Not taken: the online friend's dunk (one rule for every person). Right or wrong: open.
 - M175 (22 Dec, 00:40): a quarter of a minute, 110,000 tokens. Caught: nothing said a far team-mate is reached (a pass flies `passRange` m); no line with the stick held for a move as Square is pressed. Both added. Not taken: the bounce and lob buttons and free play were not named (they are passes: a lob into space is the same complaint); the 1.5 m hand-off (a beside man is still "your ally"); a dead Square in 1v1 ("never ... into space"; told CJ). Right or wrong: open.
 - M153 (20 Dec 21:55): half a minute, 119,000 tokens. Caught: the promise was not true while the timed poke stays; a timed poke could have been counted as a touch; nothing tested that he keeps the ball after a light touch, nor that a guard still matters. All four changed the task. Right or wrong: right on what it named (a brush is kept, pokes are counted apart), and it missed what sank the task: the wait inside `knockLoose` (it opens no code, so it could not see it).
@@ -550,8 +552,6 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 
 ## Waiting on CJ, not a task
 
-### Bots after a check ball
-CJ: answer | mediator | After a check ball, bots shoot straight away because they act on where everyone stood before the whistle. The swarm has a one-line fix. May it be the first swarm piece to come into the game? I recommend yes.
 
 ## Worth a look (never blocks)
 
@@ -610,12 +610,65 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M183: After a check ball a bot looks at the floor as it is now before he acts
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the first piece from ZBallSwarm; had its fresh look 22 Dec
+Owner: agent
+Result: -
+Area: src/bot.js, src/rules.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/check-ball-case.js (new), tools/stall-find.js (`NIGHT_OFF`)
+CJ: wait | - | After M155 is reviewed: the same file (src/bot.js). It goes first of those.
+Roadmap: line 2, fix what learning reveals
+Born from: ZBallSwarm round 3, job 5 (`placeSee`); CJ's yes: "go for it", 22 Dec 20:47
+Why: CJ, 22 Dec 20:47, "go for it" to "May the check ball fix be the first swarm piece to come into the real game?". CJ, 22 Dec 00:29: "let's just go back to basics": one piece at a time, each with its own check.
+Known: the bot who is handed the ball at a check ball acts on his first step on what he remembers of the floor before the whistle: `NEWS` (src/bot.js) is not emptied when `rulesPlaceYou` (src/rules.js) puts everybody in place. The Mediator ran the swarm's staged case on `main` at 9238c3f (2v2 half court, seeds 31 and 32): he misjudged his man by over half a metre at 36 of 37 check balls and shot first at 32. The swarm's fix is one function and one call: branch `r3-5-shot-sense` of ZexAU/ZBallSwarm, `newsPlaced`; its case is `tools/check-ball-case.js` there. On its own build, 16 games of 2v2: shots within 1 s of the check went from 522 to 0, points per 100 trips up 12. Its checker (`checks/CR3-5.md` there): holds up with a warning: at about one check in ten a bot now drives into a dunk that is blocked (98 dunks, 8 made).
+Question it answers: after a check ball, does he see who is in front of him before he decides?
+Could never produce: a bot who never shoots early after a check; if he is really open he may.
+Passes if: at a check ball the bot with the ball judges his man where he now stands, a reaction and a decision late, as after any other news, and no longer throws up a shot over a man in front of him because he took him to be far away, at once or a second later.
+Spec: (1) Bring in the swarm's fix as it is, by hand onto today's code (theirs is built on an older game with other pieces in it; take nothing else). (2) The call sits in `rulesPlaceYou`, which also sets up a free throw: say what changes there. Any other restart with the same fault is reported, not changed. This is the bot with the ball only; the guard's and the others' old pictures are M179's. (3) Count what he does instead in the first 3 s: shot (over a man or open), drive, pass, dunk, blocked, lost.
+Not allowed: a pause added after the check; a bar on early shots; mending the blocked dunks here (M154 is that task).
+Must not change: anything between two restarts, but for what follows from the restart itself; a person with the ball.
+Switch: `placeSee`, 1 by default; regression with it off equals the baseline.
+Pass lines, before the push (Agent, about 5 minutes of running in all):
+1. Switch off: the regression equals the baseline. `npm run check` once.
+2. `tools/check-ball-case.js`, 2v2, seeds 31 and 32, off and on: his man misjudged by over half a metre at how many checks, how long before his first choice, and what he chose. On: none but by what a man moves in his reaction time.
+3. The same with a person's player as his guard, standing in front of him: the same.
+4. One game each of 2v2 and 1v1, half court, off and on: the first 3 s after a check (Spec 3), and how long he stands still, in seconds, beside his reaction and decision time (about 0.4 s together).
+Its check: M184
+Reading rule: lines 1 and 2 exact; the rest the spread over games. Stop condition: he stands still longer than his reaction and decision time, shots over a man in the first 3 s do not fall, or blocked dunks come at one check in ten, as on the swarm's build: stop and show it, do not tune. (Then the Mediator puts M154, the risk of a dunk, straight after it.)
+Expected in CJ's game: at a check ball the bot looks for a moment and then plays; no more instant three with your hand in his face. He may now and then drive into a blocked dunk instead.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
+## M184: Check M183: what do bots do with a check ball now
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 40 minutes (10 writing, 30 running)        For: changes nothing in `src/`
+Owner: agent
+Result: -
+Area: tools/check-m183.js (new, if it needs one)
+CJ: wait | - | After M183 is built.
+Roadmap: as M183
+Born from: M183, its check (Mediator rule 18)
+Why: as M183
+Question it answers: is the instant shot gone, and is what came in its place any better?
+Could never produce: a set number of points after a check.
+Passes if: every line below has its number, from the commit M183 names and from games its builder did not use.
+Spec: `placeSee` off and on, ten games each of 2v2 and six of 1v1, half court, and four of 5v5; seeds 111 to 120. 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
+Pass lines:
+1. Shots within 1 s and within 3 s of a check, off and on: how open each was, and how many went in.
+2. The first 3 s after a check, off and on: shot, drive, pass, dunk, blocked, lost; points of that possession.
+3. How long he stands still after a check, in seconds; over his reaction and decision time (about 0.4 s) counts as a freeze: how many.
+4. A game: points a possession, passes, steals, turnovers, shots by kind. One that moves by over a quarter: the reason, if you can find it.
+5. Six checks as strips, off beside on, looked at; with any blocked dunk among them.
+Reading rule: the spread over games. Report it at once if possessions after a check bring clearly less than before, or if one check in ten ends in a blocked dunk.
+Results (Agent): -
+Verdict (Mediator): -
+
 ## M179: A bot who becomes the guard sees the floor as it is now, not as it was the last time he guarded
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: had its fresh look 22 Dec; first of the two from M177: it changes where guards get to, which M181 reads
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M155 is reviewed: the same file (src/bot.js).
+CJ: wait | - | After M183 is built: the same file (src/bot.js), one at a time.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "It comes with a small one for guards who act on an old picture just after a catch". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
@@ -623,7 +676,7 @@ Known (M177, read in the code by the Mediator): a bot keeps a short list of wher
 Question it answers: when the ball changes hands, does his guard go to where the man is?
 Could never produce: a guard who always gets there in time.
 Passes if: a bot who has just become the guard on the ball never moves on where that man was at some earlier time; what he sees is what he could really have seen of him, a reaction late, never sooner. It holds with CJ on the ball too.
-Spec: (1) Find every way a bot's job changes (a pass, a steal, a rebound, 5v5's re-binding, the ball going over) and every list of past places he reads (`hist`, `histO`, `hist5`, and any other), and say for each whether it can hold a moment from another job or another man. (2) Mend those that can: from the change on he knows what he could really have seen of that man, as late as his reaction has it. A man he was watching off the ball a moment ago is not new to him: if the game holds that man's past places, use them; else he starts from the first he could have seen, and till then goes on as he was going. (3) `--guard` of `tools/catch-why.js` counts the picture's age off and on.
+Spec: (1) Find every way a bot's job changes (a pass, a steal, a rebound, 5v5's re-binding, the ball going over, a restart that puts everybody in place: M183 mends only the bot with the ball there) and every list of past places he reads (`hist`, `histO`, `hist5`, and any other), and say for each whether it can hold a moment from another job or another man. (2) Mend those that can: from the change on he knows what he could really have seen of that man, as late as his reaction has it. A man he was watching off the ball a moment ago is not new to him: if the game holds that man's past places, use them; else he starts from the first he could have seen, and till then goes on as he was going. (3) `--guard` of `tools/catch-why.js` counts the picture's age off and on.
 Not allowed: seeing the present with no delay; a pause added; a chance or a timer that decides it (Agent rule 16).
 Must not change: how late he sees (`react`, the IQ lag); where a guard's place is; a defender whom a person plays.
 Switch: `freshEyes`, 1 by default; regression with it off equals the baseline.
