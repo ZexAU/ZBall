@@ -37,7 +37,8 @@ weight `w` from 0 to 1. `null` means the default pose. `kind` is `loose`, `rebou
 - Free ball (rebound, loose ball, pass, alley-oop): both palms either side of the ball, ahead of where it is coming in.
 - Block or contest (your arm up, the defender's raised arm): the right hand at the raised fingertips.
 - Poke (yours): the hand travels to the ball for `stealHandTime`, stays out while you recover, and eases back.
-  The defender's poke on your dribble: the near hand goes to the ball as its poke clock runs.
+  A defender's poke on a dribble (M155, `pokeHand`): the hand is where the game has it (`pokeDrawn`), on its way or on the ball.
+  Off: the near hand goes to the ball as the poke clock runs.
 
 ## Who jumps (M127, `jumpAll`, 2v2 and 5v5; `src/help.js`)
 
@@ -82,4 +83,7 @@ near the rim with R2 held is a dunk, with the shot stick a lay-in. While that fi
 `kind: 'oop'`: both palms on the ball, then the right hand over the top for the slam. Putbacks off a rebound are still to
 come.
 
-**Poking a dribble (M136, `pokeFront`, on).** A defender's poke clock (`stepPoke`, `src/defender.js`) also asks the envelope whether the ball is behind him (more than `reachBehind` behind his middle): then it does not run. Only that part is asked, not the arm's length: the envelope belongs to an upright man, and he bends down to a low dribble. `node tools/hands-check.js` stages it.
+**A poke is a hand on the ball (M155, `pokeHand`, on; `stepPokeHand`, `src/defender.js`).** See `docs/rules.md` "A poke is a hand on the ball".
+He takes the ball no further behind him than `reachBehind` (M136, `pokeFront`), as before.
+
+**Poking a dribble on a clock (`pokeHand` 0; M136, `pokeFront`, on).** A defender's poke clock (`stepPoke`, `src/defender.js`) also asks the envelope whether the ball is behind him (more than `reachBehind` behind his middle): then it does not run. Only that part is asked, not the arm's length: the envelope belongs to an upright man, and he bends down to a low dribble. `node tools/hands-check.js` stages it.

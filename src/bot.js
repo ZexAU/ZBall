@@ -1438,7 +1438,7 @@ class Bot {
   // on-ball defender watches the ball and, when it is out on his side and the handler is not coming at him, steps in and
   // swipes. So this one does too: the dribble is exposed (not shielded by the body, src/stance.js pokeGuard), within
   // botStealRange of it and the handler is slow, and it is between the handler and the rim, so a miss is not a free drive.
-  // It then goes for the ball for botStealTime (the poke needs the ball inside its reach for defPokeTime, no dice), waits
+  // It then goes for the ball for botStealTime (its hand has to get there, and he bends for it: M155, stepPokeHand; pokeHand 0: the ball inside its reach for botStealStrike), waits
   // botStealCooldown before the next try, and a try that gets nothing leaves it slowed for botStealRecover (position lost).
   // Returns the point to go to, or null.
   reachIn(t, p) {
@@ -1459,7 +1459,7 @@ class Bot {
       st.on = { until: simTime + P.botStealTime };
       log('BOT', this.name + ': dribble out on its side (' + d.toFixed(2) + ' m), reaches for the ball');
     }
-    def.swipeUntil = st.on.until;   // the poke is now a swipe it has chosen to throw: it lands botStealStrike after the ball is in reach (src/defender.js)
+    def.swipeUntil = st.on.until;   // the poke is now a swipe it has chosen to throw: he goes down and out for it (M155), or with pokeHand 0 it lands botStealStrike after the ball is in reach (src/defender.js)
     return { x: b.x, z: b.z };
   }
   defence() { newsStep(); const o = botTired(this, this.defenceMove(), CTX.dfn); this.meter('def', o); return o; }

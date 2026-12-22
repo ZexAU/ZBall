@@ -67,7 +67,7 @@ function handsDrawn(p, x, feetY, z, yaw) {
   const a = playerBody.translation(), reach = P.defContestRange + armLean(s.h, s.ws);
   const up = def.on && handsShotUp() && (Math.hypot(a.x - x, a.z - z) < reach || HANDS.by === p.id), k = armRaiseK(p.id, up);
   if (up) { const arm = botAsDef(p, () => defArmAt(x, feetY, z, yaw)); out.R = skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, k), s.h, s.ws); return out; }
-  const D = p.d.def; if (!(D.pokeT > 0)) return out;
+  const D = p.d.def, pk = pokeDrawn(D, x, feetY, z, yaw); if (pk) return pk; if (!(D.pokeT > 0)) return out;   // M155
   const b = { x, feetY, z, yaw, h: s.h, ws: s.ws }, q = ballBody.translation(), side = reachEnvelope(b, q).side;
   out[side] = { ...reachClamp(reachShoulders(b)[side], q, reachArm(b)), w: Math.min(1, D.pokeT / Math.max(1e-3, P.defPokeTime)) };
   return out;
@@ -425,16 +425,119 @@ function stepDefender(dt) {
     else if (def.stance !== 'open') def.yaw = hipTurn(def.yaw, Math.atan2(seen.x - t.x, seen.z - t.z), vs, dt);
   }
 
+  if (P.pokeHand > 0) pokeSee();   // M155
   stepPoke(dt, t, shooting, null);
   if (P.handsAll > 0) for (const p of handsOthers()) { const D = p.d.def; D.pokeCd = Math.max(0, (D.pokeCd || 0) - dt); stepPoke(dt, p.h, shooting, p); }   // M126
 }
+/* ---------------- M155 (P.pokeHand): A DRIBBLE IS POKED AWAY BY A HAND ON THE BALL ----------------
+   CJ, 20 Dec: "when he loses the ball, is it a result of dribbling or the opponent being in his space". With this on no clock and no distance pokes a dribble: a hand goes to the ball, from where that hand is,
+   as fast as a hand goes at a dunk (dunkHandSpeed by height, up to speed in half of armRaiseTime), and it meets the ball or it does not. The same for every defender, a bot or a person's man, with no button.
+   WHEN IT GOES: when, from what he saw his reaction time ago (dunkLag: a bot's own and its IQ's, a person's man defReaction), a hand of his can be at the ball. He takes it that the dribble goes on as he saw it: ridden by the hand, pushed,
+   off the floor and up to the hand again, going the way the body went (pokeWay). A stop, a turn, a hand change or a hesitation he has not seen yet makes his hand miss, and that is what a move is for.
+   HOW FAR: a hand goes by itself for what it gets to as he stands on guard, shoulders up. To go down and out after the ball is a reach: a bot decides that (reachIn, src/bot.js, when and what a miss costs unchanged), and then he bends for it.
+   WHAT STOPS IT: his arm's length, a ball behind him (M136), a body in his arm's way (the dribbler's, or anybody's) and the dribbler's shield (pokeGuard) as before; his shoulders come down for a low ball no faster than a man falls.
+   ON THE BALL: in flight nobody holds it, a hand that hits it knocks it away. While the dribbler's hand is on it the two hands push against each other as at a dunk (dunkBehind: weight, strength and speed), his palm on top of it: the defender has more, it comes loose;
+   the dribbler has more, he keeps it and the other hand is thrown off. The ball leaves defPokeForce faster, away from the hand.
+   D.pk: { r, l (his hands, M158's frame: from the body, y over his feet), vr, vl (how they move in it), wr, wl (drawn: how far each is out), low, lv (m his shoulders are down, and how fast they go), go (the hand that is going), out (till then his hand is thrown off), t } */
+const POKE = { hist: [], me: null };                     // what there was to see of the dribble now going on, a row a step
+function pokeSee() {
+  const H = POKE.hist; if (ctl.state !== 'dribble' || POKE.me !== CTX.att) { H.length = 0; POKE.me = CTX.att; if (ctl.state !== 'dribble') return; }
+  const b = ballBody.translation(), v = ballBody.linvel();
+  H.push({ t: simTime, x: b.x, y: b.y, z: b.z, vx: v.x, vy: v.y, vz: v.z, ux: pl.vx, uz: pl.vz, hy: plAnchor(playerDribbleAnchor(), playerBody.translation(), pl.yaw).y, hand: ctl.phase === 'hand', ht: ctl.t, up: ctl.bounced }); if (H.length > P.hz) H.shift();
+}
+// The ball as he expects it from what he saw (the row S): every step from now for T s.
+function pokeWay(S, T) {
+  const g = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution), dt = 1 / P.hz, n = Math.round((simTime - S.t) * P.hz), out = []; let { x, y, z, vx, vy, vz, hand, ht, up } = S;
+  for (let i = 0; i <= n + T * P.hz; i++) {
+    if (i >= n) out.push({ x, y, z });
+    if (hand) {
+      x += S.ux * dt; z += S.uz * dt; y += (S.hy - y) * Math.min(1, 25 * dt); ht += dt;      // 25: how the ball is carried in the hand (stepBallControl)
+      if (ht >= P.handContact) { const vu = Math.sqrt(2 * g * Math.max(0.05, S.hy - r)) * P.dribbleReturn; hand = up = false; vx = S.ux; vz = S.uz; vy = -Math.sqrt(Math.max(0, vu * vu / (e * e) - 2 * g * Math.max(0, y - r))); }   // the push, as dribblePush has it
+    } else {
+      vy -= g * dt; x += vx * dt; y += vy * dt; z += vz * dt;
+      if (y < r) { y = r; vy *= -e; up = true; }
+      if (up && (vy <= 0 || y >= S.hy - CATCH_BELOW)) { hand = true; ht = 0; }
+    }
+  }
+  return out;
+}
+const pokeSpeed = B => P.dunkHandSpeed * B.h / 1.9, pokeRise = () => Math.max(0.02, P.armRaiseTime / 2);
+// m a hand that already goes v m/s that way covers in t s
+function pokeFar(sp, v, t) { const a = sp / pokeRise(), t1 = Math.max(0, sp - v) / a; return t < t1 ? v * t + a * t * t / 2 : v * t1 + a * t1 * t1 / 2 + sp * (t - t1); }
+const pokeBent = (B, s, y) => { const arm = reachArm(B); return Math.max(0, s.y - Math.max(B.feetY + arm, Math.min(s.y, y))); };   // m his shoulders go down for a ball at height y: level with it, and no further than a hand flat on the floor needs (M158)
+// The first moment a hand of his can be at the ball on the way he expects it: { t, side, to (the palm then, in his frame), low }, or null. men: everybody else on the floor. bend: he reaches, so his shoulders may go down for it
+function pokeMeet(B, k, path, men, bend) {
+  const arm = reachArm(B), r = P.ballRadius, sp = pokeSpeed(B), dt = 1 / P.hz, fx = Math.sin(B.yaw), fz = Math.cos(B.yaw), sh = reachShoulders(B);
+  for (let i = 0; i < path.length; i++) {
+    const t = i * dt, q = path[i], px = B.vx * t, pz = B.vz * t; let best = null;
+    if (P.pokeFront > 0 && (q.x - B.x - px) * fx + (q.z - B.z - pz) * fz < -P.reachBehind) continue;
+    for (const sd of ['R', 'L']) {
+      const s = sh[sd], cx = s.x + px, cz = s.z + pz, low = bend ? Math.min(pokeBent(B, s, q.y), k.low + k.lv * t + P.gravity * t * t / 2) : 0, dx = q.x - cx, dy = q.y - s.y + low, dz = q.z - cz, d = Math.hypot(dx, dy, dz) || 1e-6; if (d > arm + r) continue;
+      const u = Math.min(1, (r + 0.02) / d), to = handLocal({ x: q.x - dx * u - px, y: q.y - dy * u, z: q.z - dz * u - pz }, { x: B.x, y: B.feetY, z: B.z }, B.yaw), n = sd === 'R' ? 'r' : 'l', h = k[n], w = k['v' + n], es = to.s - h.s, ef = to.f - h.f, ey = to.y - h.y, far = Math.hypot(es, ef, ey);
+      if (far > pokeFar(sp, Math.max(0, (w.s * es + w.f * ef + w.y * ey) / (far || 1)), t + dt) || (best && best.far <= far)) continue;
+      if (men.some(m => offSegDist(m.x + m.vx * t, m.z + m.vz * t, cx, cz, q.x, q.z) < PR)) continue;
+      best = { t, side: sd, to, far, low };
+    }
+    if (best) return best;
+  }
+  return null;
+}
+// The hand n goes toward `to` (his frame) for a step, on an arm whose shoulder is k.low down. t: s till the ball is there: as fast as it takes to be there with it, else it slows so as to stop there, and waits.
+function pokeGo(B, k, n, to, dt, t = 9) {
+  const h = k[n], w = k['v' + n], sp = pokeSpeed(B), es = to.s - h.s, ef = to.f - h.f, ey = to.y - h.y, e = Math.hypot(es, ef, ey), v = e > 1e-9 ? Math.min(sp, e / dt, Math.max(Math.sqrt(2 * sp / pokeRise() * e), e / (t + dt))) / e : 0;
+  const as = es * v - w.s, af = ef * v - w.f, ay = ey * v - w.y, c = Math.min(1, sp / pokeRise() * dt / (Math.hypot(as, af, ay) || 1)); w.s += as * c; w.f += af * c; w.y += ay * c;
+  const at = { x: B.x, y: B.feetY, z: B.z }, s = reachShoulders(B)[n === 'r' ? 'R' : 'L'], g = handLocal(reachClamp({ x: s.x, y: s.y - k.low, z: s.z }, handWorld({ s: h.s + w.s * dt, f: h.f + w.f * dt, y: h.y + w.y * dt }, at, B.yaw), reachArm(B)), at, B.yaw);
+  w.s = (g.s - h.s) / dt; w.f = (g.f - h.f) / dt; w.y = (g.y - h.y) / dt; k[n] = g;
+}
+// Is that hand on the ball q? null, or { c (where on the hand), n (from there to the ball's middle), w (how the hand moves over the floor) }
+function pokeOn(B, k, n, q, men) {
+  const at = { x: B.x, y: B.feetY, z: B.z }, h = handWorld(k[n], at, B.yaw), s0 = reachShoulders(B)[n === 'r' ? 'R' : 'L'], s = { x: s0.x, y: s0.y - k.low, z: s0.z }, dx = h.x - s.x, dy = h.y - s.y, dz = h.z - s.z, l = Math.hypot(dx, dy, dz) || 1e-6, half = dunkHandLen(B) / 2;
+  const a = (l - half) / l, z = Math.min(reachArm(B), l + half) / l, p = u => ({ x: s.x + dx * u, y: s.y + dy * u, z: s.z + dz * u }), c = closestOnSeg(q, p(a), p(z)), nx = q.x - c.x, ny = q.y - c.y, nz = q.z - c.z, d = Math.hypot(nx, ny, nz);
+  if (d > P.ballRadius + 0.02 || d < 1e-6 || men.some(m => offSegDist(m.x, m.z, s.x, s.z, c.x, c.z) < PR)) return null;
+  const w = k['v' + n], v = handWorld(w, { x: 0, y: 0, z: 0 }, B.yaw); return { c, d, n: { x: nx / d, y: ny / d, z: nz / d }, w: { x: B.vx + v.x, y: B.vy + v.y, z: B.vz + v.z } };
+}
+// What the dribbler's hand, flat on top of the ball, has against a push along n (dunkPalmK, for a palm that faces the floor), and what the defender's has behind it, both in N s.
+function pokePush(B, o, v) {
+  const A = { ...reachBody('you'), m: P.plWeight, str: P.rateStrength }, n = o.n, dot = p => p.x * n.x + p.y * n.y + p.z * n.z, va = dot(v), bA = A.vx * n.x + A.vz * n.z, bb = B.vx * n.x + B.vz * n.z;
+  const palm = Math.max(0, Math.min(1, n.y + DUNK_GRIP * Math.sqrt(Math.max(0, 1 - n.y * n.y)))); return { a: palm * dunkBehind(A, -bA, bA - va, 1), d: dunkBehind(B, bb, dot(o.w) - bb, 1) };
+}
+const pokeMen = me => players.filter(q => q !== me && playerOn(q) && !(q === CTX.dfn && (!def.on || def.ghost))).map(q => { const t = fivePos(q), v = fiveVel(q); return { x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; });
+function pokeRest(B) { const at = { x: B.x, y: B.feetY, z: B.z }, sh = reachShoulders(B), g = s => handLocal({ x: s.x, y: s.y - 0.97 * reachArm(B), z: s.z }, at, B.yaw); return { r: g(sh.R), l: g(sh.L) }; }   // hanging, as his arms are drawn
+// One step of the hands of the defender p (null: the man bound to the ball).
+function stepPokeHand(dt, t, shooting, man) {
+  const p = man || CTX.dfn, D = man ? man.d.def : def, B = dunkMan(p), rest = pokeRest(B), zero = () => ({ s: 0, f: 0, y: 0 }); D.pokeT = 0;
+  let k = D.pk; if (!k || simTime - k.t > 2.5 * dt) { const L = LOOSE.men[p.id]; k = D.pk = { ...rest, vr: zero(), vl: zero(), wr: 0, wl: 0, low: 0, lv: 0, go: null, out: 0 }; if (L && !LOOSE.on) { Object.assign(k, { r: L.r, l: L.l, wr: L.wr, wl: L.wl, low: L.low }); delete LOOSE.men[p.id]; } }   // his hands are still where the loose ball had them (M158)
+  k.t = simTime; k.go = null;
+  const q = ballBody.translation(), S0 = POKE.hist, lag = dunkLag(p), can = P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && !dunkGoing() && B.grounded && D.pokeCd <= 0 && simTime >= k.out;
+  let S = null; if (can) for (let i = S0.length - 1; i >= 0 && !S; i--) if (S0[i].t <= simTime - lag + 1e-9) S = S0[i];
+  const swipe = !man && simTime < (D.swipeUntil ?? -1);
+  const seen = foulsOn() ? defSeen().bh : null, wait = seen != null && seen < P.reachInHand, open = S && !wait && !pokeGuard(t.x, t.z, q).shielded, men = open ? pokeMen(p) : null;   // fouls on: he holds off while he saw it in the dribbler's hand (defPokeCall)
+  const m = open ? pokeMeet(B, k, pokeWay(S, 2 * reachArm(B) / pokeSpeed(B)), men, swipe) : null, need = m ? m.low : 0;
+  if (need > k.low) { k.lv += P.gravity * dt; k.low = Math.min(need, k.low + k.lv * dt); if (k.low >= need) k.lv = 0; } else { k.lv = 0; k.low = Math.max(need, k.low - dt * 0.31 * B.h / REACH_LOWER); }
+  if (m) k.go = m.side === 'R' ? 'r' : 'l';
+  for (const n of ['r', 'l']) { const go = k.go === n; pokeGo(B, k, n, go ? m.to : rest[n], dt, go ? m.t : 9); const w = 'w' + n; k[w] = go ? Math.min(1, k[w] + dt / Math.max(1e-3, P.reachHandTime)) : Math.max(0, k[w] - dt / REACH_LOWER); }
+  if (!m) return;
+  const o = pokeOn(B, k, k.go, q, men), v = ballBody.linvel(); if (!o || (o.w.x - v.x) * o.n.x + (o.w.y - v.y) * o.n.y + (o.w.z - v.z) * o.n.z <= 0) return;   // not on it, or they are parting: no push
+  const held = ctl.phase === 'hand', f = held ? pokePush(B, o, v) : null, hand = m.side === 'R' ? 'right' : 'left', who = man ? ' by ' + p.name + ' (not the man on the ball): his ' + hand + ' hand' : ': the ' + hand + ' hand of ' + p.name;
+  const say = who + ' is on the dribble, ' + q.y.toFixed(2) + ' m up' + (f ? ', in the dribbler\'s hand: ' + f.d.toFixed(0) + ' N s behind it against his ' + f.a.toFixed(0) : '');
+  if (f && f.d <= f.a) { k.out = simTime + P.armRaiseTime; k.vr = zero(); k.vl = zero(); log('DEFEND', 'Hand' + say + ': he holds on to it'); return; }
+  const call = defPokeCall(man); if (call === 'wait') return; D.pokeCd = P.defPokeCooldown; if (call === 'reach') return;
+  const s = P.defPokeForce * P.ballMass; log('DEFEND', 'Poke' + say + ' -> knocked loose at ' + P.defPokeForce.toFixed(1) + ' m/s');
+  knockLoose({ x: o.n.x * s, y: o.n.y * s, z: o.n.z * s }, 'defender poke', { by: p }); rulesTouch(man ? 'help' : 'def', man); statsCredit(man || 'def', 'poke'); if (man) D.touchT = simTime;
+}
+// DRAWN: his hands where the game has them: { L, R, low } for the skeleton, or null.
+function pokeDrawn(D, x, feetY, z, yaw) {
+  const k = P.pokeHand > 0 && D.pk; if (!k || simTime - k.t > 0.1 || !(k.wr > 0 || k.wl > 0 || k.low > 0)) return null;
+  const at = { x, y: feetY, z }, g = (l, w) => w > 0 ? { ...handWorld(l, at, yaw), w } : null; return { L: g(k.l, k.wl), R: g(k.r, k.wr), low: k.low };
+}
 // POKE: the dribble is the only ball a defender can poke (a held ball is protected at the chest). Once the
-// ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
+// (pokeHand 0, M155: the old way.) ball has stayed within defPokeReach of the defender's centre for defPokeTime, it is knocked loose. Every time.
 // man: null for the man bound to the ball; M126: any other defender, at t, with his own clock.
 // M136 (P.pokeFront): the clock does not run while the ball is behind him, by the game's own line (reachEnvelope, src/reach.js: more than reachBehind
 // behind his middle). Only that: the envelope's arm length is an upright man's, and he bends down to a low dribble.
 const pokeBehind = (man, t, b) => P.pokeFront > 0 && reachEnvelope(man ? { x: t.x, feetY: man.h.jy || 0, z: t.z, yaw: man.h.yaw, ...bodySize(man) } : reachBody('def'), b).behind;
 function stepPoke(dt, t, shooting, man) {
+  if (P.pokeHand > 0) return stepPokeHand(dt, t, shooting, man);   // M155: a hand, no clock
   const D = man ? man.d.def : def;
   if (P.defPokeReach > 0 && ctl.state === 'dribble' && !shooting && (man ? !(man.h.jy > 0) : D.grounded) && D.pokeCd <= 0) {
     const b = ballBody.translation(), dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz);
@@ -770,8 +873,8 @@ function drawDefender(a) {
   defGroup.position.set(x, feetY, z); defGroup.rotation.y = yaw;
   defBodyMesh.scale.set(1, sc, 1); defBodyMesh.position.y = H / 2; defNose.position.set(0, H * 0.737, PR); headCapFit(defGroup, H / 2, sc);
   defRing.position.set(x, 0.006, z);
-  defReachRing.visible = P.defPokeReach > 0; defReachRing.scale.setScalar(P.defPokeReach); defReachRing.position.set(x, 0.005, z);
-  defReachRing.material.opacity = def.pokeT > 0 ? 0.8 : 0.3;
+  defReachRing.visible = P.defPokeReach > 0; defReachRing.scale.setScalar(P.pokeHand > 0 ? reachArm({ h: P.defHeight, ws: P.defWingspan }) : P.defPokeReach); defReachRing.position.set(x, 0.005, z);
+  defReachRing.material.opacity = def.pokeT > 0 || (P.pokeHand > 0 && def.pk && def.pk.go) ? 0.8 : 0.3;
   const up = defArmUp(); defArm.visible = up;
   if (!up) armRaiseK('def', false);
   if (up) {

@@ -172,6 +172,14 @@ src/player.js, src/rules.js).
   the sooner hand. He sets off once he has seen it: a bot after its own reaction, a person's man after `defReaction` (0.2 s), as a hand does at a dunk (`dunkLag`). He bends for a low ball as far as a
   hand flat on the floor needs; that and the hand are drawn. With the rules off a defender takes no ball, as before. 0: the one who lost it may not touch it for `pickupCooldown` x 1.5, and the others have it by
   being near. Rebounds, passes and blocked shots are as they were. `node tools/loose-hands.js` stages it, `--games` counts it, `tools/loose-hands-sheet.js` draws it.
+- **A poke is a hand on the ball** `pokeHand` (1, M155; `stepPokeHand` in `src/defender.js`). A dribble is poked away only when a defender's hand goes to the ball and gets there, a bot's or a
+  person's man's, whoever he guards, with no button. The hand starts from where it is, at a hand's speed (`dunkHandSpeed`, by height, up to speed in half of `armRaiseTime`), on his own arm.
+  It goes when, from the dribble as he saw it his reaction time ago (`dunkLag`), it can be at the ball: he takes it that the ball goes on down, up and along as it did, so a stop, a turn or a hand
+  change he has not seen yet makes it miss. By itself it goes for what he gets to as he stands, shoulders up. Going down and out after a ball is a reach: a bot chooses that (`reachIn`, `botSteal*`,
+  what a miss costs included), and then he bends, no faster than a man falls. Not behind him, not through a body, not while the dribbler's body shields the ball (`pokeGuard`, as before). In flight
+  a hand that hits the ball knocks it away. In the dribbler's hand the two push against each other as at a dunk (weight, strength, speed): the one with more behind it has his way. The ball leaves
+  at `defPokeForce`, away from the hand, and then it is a loose dribble (above). 0: it is knocked loose once it has been within `defPokeReach` of his middle for `defPokeTime`, times `protectPokeTime` in
+  the protect stance and by handling in a front crossover; with it on those three are not asked. `node tools/poke-hand.js` stages it, `--games` counts it, `tools/poke-hand-sheet.js` draws it.
 - **Forced pick-up** (only with `dribbleTouch` 0) `pickupCrowd` (0.3 m, below 0 = off). A dribble whose bounce lands within the defender's body
   radius plus this (its low hands) has no room to come back up, so the handler picks it up and the dribble is dead.
   The body shield counts: with the handler's body between the defender and the ball (protect, L2, or the off arm)

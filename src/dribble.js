@@ -164,8 +164,10 @@ const looseOwn = h => { const up = l => ({ s: l.s, f: l.f, y: l.y + PLFEET }); r
 function looseStart(by) {
   const b = ballBody.translation(), h = ctl.hit; LOOSE.men = {}; LOOSE.on = true; LOOSE.t0 = h ? h.t0 : simTime; LOOSE.me = CTX.att; LOOSE.own = h ? h.own : false;
   for (const p of looseMen()) {
-    const B = looseBody(p), m = LOOSE.men[p.id] = p === CTX.att ? looseOwn(h || dribbleHands(b, ctl.phase)) : looseHang(B);
-    if (p === by) { const sd = reachEnvelope(B, b).side, sh = reachShoulders(B)[sd]; m[sd === 'R' ? 'r' : 'l'] = handLocal(reachClamp(sh, b, reachArm(B)), B, B.yaw); }
+    const B = looseBody(p), pk = P.pokeHand > 0 && p !== CTX.att && p.d.def.pk && simTime - p.d.def.pk.t < 0.02 ? p.d.def.pk : null;   // M155: his hands are where they were going for the dribble, the one that poked it on the ball
+    const m = LOOSE.men[p.id] = p === CTX.att ? looseOwn(h || dribbleHands(b, ctl.phase)) : pk ? { r: { ...pk.r }, l: { ...pk.l }, wr: pk.wr, wl: pk.wl, low: pk.low } : looseHang(B);
+    if (pk) p.d.def.pk = null;
+    else if (p === by) { const sd = reachEnvelope(B, b).side, sh = reachShoulders(B)[sd]; m[sd === 'R' ? 'r' : 'l'] = handLocal(reachClamp(sh, b, reachArm(B)), B, B.yaw); }
   }
 }
 // The ball from now, every step for T s: the air, the floor's bounce and grip as dribbleSave reckons them.

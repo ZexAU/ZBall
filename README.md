@@ -322,8 +322,9 @@ the Defender folder of the panel. Each decision is written to the session log un
   the plain jump.
 - **Sweep.** `npm run sweep` runs both models over defender builds, distances, jump timing,
   vertical and shooter height and writes the tables to `tools/defense-sweep.md`.
-- **Pokes.** Only a dribble can be poked; a held ball is protected. If the dribble stays within
-  `defPokeReach` of the defender (the faint red ring) for `defPokeTime`, it is knocked loose
+- **Pokes.** Only a dribble can be poked; a held ball is protected. It is a hand on the ball (M155, `pokeHand`): the defender's hand goes to the dribble when it can
+  get there from where it is, and knocks it loose if it does. The faint ring is the length of his arm. Off (0): if the dribble stays within
+  `defPokeReach` of the defender for `defPokeTime`, it is knocked loose
   through `knockLoose()`. The defender never takes the ball for itself yet.
 - **Bots go to meet a pass (M146, `meetPass`).** From 0.2 s after the passer begins (`meetReact`) a bot runs on if he was running, steps to meet the ball, or sets his feet for a shot with a short hop, turned to the rim. Your bot team-mates do it for your passes too; you go where your stick sends you. Throw-ins and alley-oops are as they were.
 - **Bots need a moment with the ball (M129, `botCatchSee`).** A bot who gets the ball (a pass, a steal, a rebound, a loose ball) does nothing new with it until he has seen it and made up his mind: his reaction plus his decision time, about 0.4 s. That time runs while the ball is on its way to him, a pass from the first moment of the passer's wind-up, so he usually shoots, drives or turns to pass as he catches it (M145, `botFlightThink`). A pass still leaves his hands no sooner than 0.25 s after the catch (`botPassHands`), and he is seen turning to it. If time is left over he runs on as he was, brakes before a line, or squares up to the rim. A person's own input is never held back.
@@ -333,7 +334,7 @@ the Defender folder of the panel. Each decision is written to the session log un
 - **Dunks can be blocked (M128, `dunkBlock`).** A defender whose hand gets to the ball in the dunker's hand stops the dunk when his hand has more behind it: speed, weight and strength. No dice. A hand that is late, short or weaker is thrown off and the dunk goes on. A defender straight in front goes up with both hands, and both count (M139, `dunkWall`).
 - **Every defender's hands (M126, `handsAll`).** In 2v2 and 5v5 the contest, the block and the poke are not only the man on the ball's: each
   defender on the floor is read by the same models with his own build, place and jump. A shot takes the strongest contest, the first
-  hand on the ball's path blocks it, and any of them pokes a dribble that stays in his reach, on his own clock. The log and the stats name
+  hand on the ball's path blocks it, and any of them pokes a dribble his hand gets to. The log and the stats name
   him. Off: only the man guarding the ball. `node tools/hands-check.js` stages each case.
 - **Body.** A loose ball bounces off the defender's body like it does off yours, so passes
   through the defender can be deflected. Admin throws (recall, mouse, test shots) pass through.
@@ -353,7 +354,7 @@ log under `STANCE`, and the HUD shows the current stance.
 - **Protect (L2).** With the ball, the body turns `protectAngle` away from the defender (140°: back and shoulder),
   choosing the way round that puts the ball hand farthest from them, and moves at up to `protectSpeed`. The dribble
   sits low on the far side. While the straight line from the defender to the ball passes through your body (body
-  radius + `protectShield`), the poke clock does not run at all; otherwise pokes take `protectPokeTime` times as long.
+  radius + `protectShield`), nobody can poke it (with `pokeHand` 0 pokes otherwise take `protectPokeTime` times as long).
   A held ball stays protected as before.
 - **approach()** returns `{ sprinting, sprintTime, speed, closing, rimDist, airborne }`: the read dunks will use.
   Stances only change on the ground, so a sprinting take-off still reads as a sprint.
@@ -478,7 +479,7 @@ and `MOVE`.
   close. A smaller cut at a sprint goes behind the back, at a jog it is a front crossover. Turning past 90° toward the
   empty hand always changes hands. Moves for breaking a defender down (hesitation, in-and-out, spin, stepback) are on hold.
 - **Ball handling (`rateHandle`, game menu and builds).** 75 is competent and plays exactly as the sliders say. Each point
-  over 75 takes `handleCostPerPoint` (2%) off a hand change's speed loss and gives a poke `handleExposePerPoint` (1%) more
+  over 75 takes `handleCostPerPoint` (2%) off a hand change's speed loss and, with `pokeHand` 0, gives a poke `handleExposePerPoint` (1%) more
   time while the ball crosses in front of you (front crossover, in-and-out); each point under adds the same. Hand changes
   through the legs, behind the back or round the hip are shielded by your body as before. The log says when handling
   changed a poke.

@@ -192,6 +192,7 @@ function handTargets(who) {
   if (who === 'def' && def.on) {
     const dk = dunkDrawn(def, b.x, b.feetY, b.z, b.yaw, b.h, b.ws); if (dk !== undefined) { if (dk) { out[dk.side] = dk.p; if (dk.o) out[dk.o.side] = dk.o.p; out.kind = 'block'; } return out; }   // M128
     if (defArmUp()) { const a = defArmAt(b.x, b.feetY, b.z, b.yaw); out.R = { ...reachArmUp(b, 'R', armRaiseTip(a.a, a.b, armRaiseK('def', true))), w: 1 }; out.kind = 'block'; return out; }
+    const pk = pokeDrawn(def, b.x, b.feetY, b.z, b.yaw); if (pk) { Object.assign(out, pk); out.kind = pk.L || pk.R ? 'poke' : null; return out; }   // M155: his hand where the game has it
     if (def.pokeT > 0) {
       const q = ballBody.translation(), e = reachEnvelope(b, q), w = Math.min(1, def.pokeT / Math.max(1e-3, P.defPokeTime));
       out[e.side] = { ...reachClamp(sh[e.side], q, arm), w }; out.kind = 'poke'; return out;

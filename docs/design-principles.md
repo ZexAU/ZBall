@@ -27,7 +27,7 @@ Solo play never loses the ball. A dribble that drifts too far is logged as a nea
 the hand recovers it. The only way the ball comes loose is `knockLoose()`, which is the hook
 for defenders' pokes, steals and body contact. The K key calls it for testing.
 A man who is only near ends nothing (M153, `dribbleTouch`): a dribble ends when somebody touches the ball, or when its owner picks it up.
-(The automatic poke still takes it on a clock, without a hand on it, until M155.)
+A poke is a touch too: a defender's hand has to go to the ball and get there (M155, `pokeHand`).
 
 ## 3. Shot drift is hard-capped by direction
 

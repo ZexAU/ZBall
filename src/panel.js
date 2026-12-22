@@ -70,7 +70,7 @@ add(fSt, 'protectSide', 0.2, 0.9, 0.01, 'Ball out to side (m)', 'How far to the 
 add(fSt, 'protectForward', -0.3, 0.6, 0.01, 'Ball in front (m)', 'How far in front of the body the ball sits while protecting.');
 add(fSt, 'protectHeight', 0.4, 1.2, 0.01, 'Protect dribble height (m)', 'Hand height of the protect dribble. Lower is tighter.');
 add(fSt, 'protectShield', 0, 0.4, 0.01, 'Body shield margin (m)', 'The ball is shielded when the line from the defender to the ball passes this close to your body edge. Shielded means the poke clock stops.');
-add(fSt, 'protectPokeTime', 1, 6, 0.1, 'Protect poke time ×', 'When protecting but the ball is not shielded, pokes take this many times as long.');
+add(fSt, 'protectPokeTime', 1, 6, 0.1, 'Protect poke time ×', 'When protecting but the ball is not shielded, pokes take this many times as long. Only with "A poke is a hand on the ball" off.');
 const fSq = gui.addFolder('Stance and dribble moves');
 fSq.add(P, 'stanceOn').name('Square up when guarded').onFinishChange(v => { log('TUNE', 'Square stance: ' + (v ? 'on' : 'off')); save(); }).domElement.title = 'On: with the ball and the defender on you and close, you face the basket and move under your hips (slides and backpedals). Off: you always face where you move.';
 add(fSq, 'stanceRange', 0, 10, 0.1, 'Guarded within (m)', 'A defender this close puts you in the square stance.');
@@ -121,7 +121,7 @@ add(fSq, 'autoTurnAround', 60, 180, 1, 'Turn-around past (°)', 'Jogging or spri
 add(fSq, 'autoPivotRange', 0, 4, 0.05, 'Body turn within (m)', 'Turning around with the defender this close turns your back to them and brings the ball round your hip.');
 add(fSq, 'rateHandle', 0, 99, 1, 'Ball handling rating', 'Your ball handling. 75 is competent. Higher keeps more speed through a hand change and gives a poke less time while the ball crosses in front of you.');
 add(fSq, 'handleCostPerPoint', 0, 0.04, 0.001, 'Handling: speed per point', 'Share of a hand change\'s speed loss taken off per handling point over 75, added per point under it.');
-add(fSq, 'handleExposePerPoint', 0, 0.03, 0.001, 'Handling: poke time per point', 'Share of the poke time a front crossover gives the defender, per handling point over 75. Under 75 a poke lands sooner.');
+add(fSq, 'handleExposePerPoint', 0, 0.03, 0.001, 'Handling: poke time per point', 'Share of the poke time a front crossover gives the defender, per handling point over 75. Under 75 a poke lands sooner. Only with "A poke is a hand on the ball" off.');
 add(fSq, 'hesiSpeed', 0, 1, 0.01, 'Hesitation speed', 'Share of top speed kept during a hesitation.');
 add(fSq, 'hesiHold', 0.05, 0.6, 0.01, 'Hesitation hold (s)', 'How long the hand holds the ball on a hesitation before pushing it.');
 const fPd = gui.addFolder('Your defence (right stick off the ball)').close();
@@ -428,9 +428,10 @@ add(fDef, 'defContestClose', 0, 3, 0.05, 'Full contest within (m)', 'The raised 
 add(fDef, 'defContestRange', 0.5, 6, 0.05, 'No contest past (m)', 'Hand farther than this from the release point does nothing to the shot. In between it fades in a straight line.');
 add(fDef, 'defContestAngle', 10, 180, 1, 'Contest angle (°)', 'How far the defender can be off the line from you to the basket. Within half this angle the contest is full; it fades to nothing at this angle, so a beaten defender behind you does not count.');
 add(fDef, 'defPokeReach', 0, 1.5, 0.01, 'Poke reach (m)', 'A dribble within this distance of the defender (the faint ring) can be poked. A held ball is protected. 0 turns pokes off.');
-add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must stay in reach before the poke lands. It always lands then.');
+add(fDef, 'defPokeTime', 0, 1, 0.01, 'Poke time (s)', 'How long the dribble must stay in reach before the poke lands. It always lands then. Only with "A poke is a hand on the ball" off.');
 add(fDef, 'defPokeForce', 0, 10, 0.1, 'Poke strength (m/s)', 'How fast the poke sends the ball away.');
 add(fDef, 'defPokeCooldown', 0, 5, 0.05, 'Poke cooldown (s)', 'Time between pokes.');
+add(fDef, 'pokeHand', 0, 1, 1, 'A poke is a hand on the ball (0/1)', 'M155. On: a dribble is poked away only when a defender\'s hand, bot or yours, goes to the ball and gets there. The poke time is not used, and the poke reach only at 0 (no pokes); the ring shows the length of his arm. Off: any dribble that stays within the poke reach for the poke time comes loose.');
 add(fDef, 'pokeFront', 0, 1, 1, 'No poke behind the back (0/1)', 'M136. On: a defender, bot or you, cannot poke a dribble that is behind him. Off: any dribble close enough to him, whichever way he faces.');
 add(fDef, 'handsAll', 0, 1, 1, 'Every defender\'s hands count (0/1)', 'M126, 2v2 and 5v5. On: any defender close enough can contest a shot, block it or poke a dribble, whoever he guards (you too, guarding or helping). Off: only the man guarding the ball can.');
 add(fS, 'shotStick', 0.3, 0.95, 0.01, 'Stick tilt to shoot', 'How far you push the right stick to load a shot. Let go to release.');

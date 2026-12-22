@@ -593,6 +593,7 @@ const DEFAULTS = {
   defPokeTime: 0.25,    // s the dribble has to stay in reach before the poke lands
   defPokeForce: 3.5,    // m/s the poke sends the ball
   defPokeCooldown: 1.5, // s between pokes
+  pokeHand: 1,          // M155 (every mode, bots and people): 1: a dribble is poked away only by a hand that goes to the ball, at a hand's speed and on his own arm, and gets there (src/defender.js stepPokeHand); 0: it is knocked loose once it has been within defPokeReach of his middle for defPokeTime, no hand on it
   pokeFront: 1,         // M136 (every mode, bots and people): 1: nobody pokes a dribble that is behind him (more than reachBehind behind his middle, src/reach.js); 0: only the distance is asked
   handsAll: 1,          // M126 (2v2 and 5v5): 1: every defender on the floor can contest a shot (the strongest one counts), block it and poke a dribble, each with his own build and clock (src/defender.js HANDS); 0: only the man guarding the ball
   shotStick: 0.55,      // right stick tilt that starts a shot

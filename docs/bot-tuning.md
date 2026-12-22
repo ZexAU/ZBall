@@ -147,6 +147,7 @@ after the ball is in reach instead of `defPokeTime`. A try that gets nothing slo
 spaces tries. `botSteal` 0 gives the old guard-only bot. No dice: the handler's protect turn (about 0.15 s) races the swipe.
 Measured (1v1, half court, 16 games of 3 min, seed 100): steals per 100 possessions 0 before, about 6 at strike 0.12
 (0.10: 12, 0.14: 2, so the strike time is the lever; real basketball is about 7.5 a team including passing lanes).
+Since M155 (`pokeHand`) the swipe is his hand: it goes when it can get to the ball, he bends for it, and `botStealStrike` and `defPokeTime` are only asked with the switch off.
 Not done: passing-lane steals (needs defenders that read passes; 2v2) and an IQ trait for gambling.
 ## The second run (cloud, 14 Dec 2026, evening)
 
