@@ -4,6 +4,8 @@
 //   node tools/catch-why.js --agree A.json B.json                                        A from here, B from check-m172.js: the same catches and shots?
 //   node tools/catch-why.js --sum DIR                                                    the tables of Spec (2): worth and outcome by choice, the make expected against the make by distance
 //   node tools/catch-why.js --trace DIR                                                  Spec (4): the 2v2 reads within 1 m of men really 2 m or more off, one line each
+//   node tools/catch-why.js --read DIR                                                   what his read of the contest leaves out, against the contest there really was
+//   node tools/catch-why.js --guard --size 2 --seed 81 [--at t,t]                        how old the guard's picture of the man on the ball is just after a catch
 //   node tools/catch-why.js --strips OUTDIR [--size 5] [--seed 81] [--secs 300] [--shots 3] [--open 3]   catches as strips with each choice's worth written on them (headless Chromium)
 // covered: a man really within 1 m at the release of a shot off the catch (within 1.5 s), or 0.6 s after the catch where he did not shoot. open: nobody.
 'use strict';
@@ -29,7 +31,7 @@ const HOOKS = `
       would: so && so.f.contest != null ? makeAt(this, V.dRim, V.three, so.f.contest) : null, floor: floorNow(p), H: [r2(V.H.x), r2(V.H.z)] };
     for (const w of WATCH) if (w.id === p.id && !w.x.first && simTime >= w.t - 1e-6 && simTime < w.t + 1.5) w.x.first = LD;
     return r; };
-  const ss0 = statsShotStart; statsShotStart = function () { const p = CTX.att, r = ss0.apply(this, arguments), c = STATS.cur; if (c && p) { const n = nearest(p), ft = shotFeet(), k = c.kind === 'jumper' || c.kind === 'set' ? defContestAt(arguments[0]) : null; REAL.push({ t: c.t, id: p.id, d: n.d, by: n.id, contest: r2(c.contest), meter: c.meter, chance: r2(c.chance), exp: c.kind === 'jumper' || c.kind === 'set' ? makeAt(p.bot || homeBot, c.d, c.three, c.contest || 0) : null, eff: k && k.effort, m: k && { c: r2(k.m.c), near: r2(k.m.near), front: r2(k.m.front), high: r2(k.m.high), closing: r2(k.m.closing) }, kind: c.kind, floor: floorNow(p) }); } return r; };
+  const ss0 = statsShotStart; statsShotStart = function () { const p = CTX.att, r = ss0.apply(this, arguments), c = STATS.cur; if (c && p) { const n = nearest(p), ft = shotFeet(), k = c.kind === 'jumper' || c.kind === 'set' ? defContestAt(arguments[0]) : null; REAL.push({ t: c.t, id: p.id, d: n.d, by: n.id, hand: HANDS.cBy, contest: r2(c.contest), meter: c.meter, chance: r2(c.chance), exp: c.kind === 'jumper' || c.kind === 'set' ? makeAt(p.bot || homeBot, c.d, c.three, c.contest || 0) : null, eff: k && k.effort, m: k && { c: r2(k.m.c), near: r2(k.m.near), front: r2(k.m.front), high: r2(k.m.high), closing: r2(k.m.closing) }, kind: c.kind, floor: floorNow(p) }); } return r; };
   const hookCatch = f => { const x = { first: LD && LD.id === f.p.id && LD.t >= simTime - 0.004 ? LD : null, ways: f.ways, tr: [] }; WATCH.push({ id: f.p.id, p: f.p, t: simTime, x, n: 0 }); return x; };
   const hookStep = () => { for (let i = WATCH.length - 1; i >= 0; i--) { const w = WATCH[i], a = simTime - w.t; if (w.n++ % 12 === 0) w.x.tr.push(floorNow(w.p)); if (a >= 0.6 && w.x.d06 === undefined) { const n = nearest(w.p); w.x.d06 = n.d; w.x.d06by = n.id; } if (a > 2.2) WATCH.splice(i, 1); } };`;
 const GAME = `(() => {
@@ -92,12 +94,28 @@ function agree(a, b) {
   process.exitCode = bad ? 1 : 0;
 }
 if (args.includes('--agree')) agree(args[args.indexOf('--agree') + 1], args[args.indexOf('--agree') + 2]);
-else if (!['--sum', '--trace', '--strips'].some(k => args.includes(k))) play();
+else if (args.includes('--guard')) guard();
+else if (!['--sum', '--trace', '--read', '--strips'].some(k => args.includes(k))) play();
+// What the shooter's own guard acts on just after a catch: how old his picture of the man on the ball is (Bot.hist[0] in defenceMove), and the plant feet it makes him put down. (Found while tracing the men who never came.)
+async function guard() {
+  const { createContext } = require(path.join(path.resolve(arg('--root', path.join(__dirname, '..'))), 'sim/context')), at = (arg('--at', '') || '').split(',').filter(Boolean).map(Number);
+  const g = await createContext({ seed, logMax: 1e4, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: 10, ...SET } });
+  const O = JSON.parse(g.run(GAME.replace("while (rules.phase !== 'over'", `const GO = []; let gw = null, was = null; const d0 = Bot.prototype.defenceMove, lg = window.__log.add;
+    window.__log.add = function (ty, m) { if (gw && ty === 'MOVE' && /plant foot down/.test(m) && m.startsWith('defender ' + gw.id + ':')) gw.plants.push(r2(simTime - gw.t)); return lg.apply(this, arguments); };
+    Bot.prototype.defenceMove = function () { const r = d0.call(this), h = this.hist[0], on = (ctl.state === 'held' || ctl.state === 'dribble') && !rules.inbound ? CTX.att.id : ctl.state === 'free' ? null : was;
+      if (on && on !== was) { gw = { t: simTime, id: CTX.dfn.id, on, ages: [], plants: [] }; GO.push(gw); } was = on;
+      if (gw && CTX.dfn.id === gw.id && simTime - gw.t < 0.5 && h) gw.ages.push(simTime - h.t); return r; };
+    while (rules.phase !== 'over'`).replace('return JSON.stringify({', 'return JSON.stringify({ guard: GO.map(o => ({ t: r2(o.t), id: o.id, on: o.on, old: r2(o.ages[0]), oldFor: o.ages.filter(a => a > 0.5).length / 120, plants: o.plants.filter(a => a <= 0.5) })),'))).guard, n = f => O.filter(f).length;
+  console.log(`${size}v${size} seed ${seed}: the ball came to a man ${O.length} times; his guard's picture of the man on the ball was over 0.5 s old ${n(o => o.old > 0.5)} times (${mean0(O.filter(o => o.old > 0.5).map(o => o.old)).toFixed(1)} s on average, for ${mean0(O.filter(o => o.old > 0.5).map(o => o.oldFor)).toFixed(2)} s after the catch); he put a plant foot down within 0.5 s: with the old picture ${n(o => o.old > 0.5 && o.plants.length)} of ${n(o => o.old > 0.5)}, else ${n(o => !(o.old > 0.5) && o.plants.length)} of ${n(o => !(o.old > 0.5))}`);
+  for (const t of at) { const o = O.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; console.log(`   t ${t}: ${o.on} got it ${(t - o.t).toFixed(2)} s before then; ${o.id}'s picture ${o.old} s old for ${o.oldFor.toFixed(2)} s; plant feet at ${o.plants.map(a => '+' + a.toFixed(2)).join(', ') || '-'} s`); }
+}
+function mean0(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
 
 /* ---------------- the tables ---------------- */
-function load(dir) { return fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))).sort((a, b) => a.seed - b.seed); }
+function load(dir) { return fs.readdirSync(dir).filter(f => /\.json(\.gz)?$/.test(f)).map(f => { const b = fs.readFileSync(path.join(dir, f)); return JSON.parse(f.endsWith('.gz') ? require('zlib').gunzipSync(b) : b); }).sort((a, b) => a.seed - b.seed); }
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, sd = a => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)) : 0; };
 const ok = v => v != null && isFinite(v);
+const corr = (a, b) => { const A = mean(a), B = mean(b); return a.reduce((t, x, i) => t + (x - A) * (b[i] - B), 0) / Math.sqrt(a.reduce((t, x) => t + (x - A) ** 2, 0) * b.reduce((t, x) => t + (x - B) ** 2, 0)); };
 // The pooled mean, and beside it the spread (sd) of the games' own means (a game with none of them is left out).
 function ms(gs, pick, val, d = 2) { const per = gs.map(g => pick(g).map(val).filter(ok)), all = per.flat(); return all.length ? `${mean(all).toFixed(d)} ± ${sd(per.filter(q => q.length).map(mean)).toFixed(d)}` : '-'; }
 const isShot = r => r.act === 'shot' && r.at <= 1.5 && r.x.rel;
@@ -106,6 +124,7 @@ const optOf = (D, k) => D ? D.opts.filter(o => o.k === k).sort((a, b) => b.s - a
 const worth = (r, k) => { const o = optOf(r.x.first, k); return o ? o.s : null; };
 const KS = ['shoot', 'drive', 'pass', 'attack', 'hold', 'reset'], RANGE = 9.5;
 const shotPts = r => r.made ? (r.three ? 3 : 2) : 0;
+const SM = require('../src/shotmodel.js'), LATE = 0.1;   // openMake: how late a shot off the green is on average with nobody near (shotValue's sum, defaults); agrees with the bot's own make within 0.013 on 434 catches
 if (args.includes('--sum')) summary(arg('--sum'));
 function summary(dir) {
   const G = load(dir); let bad = 0;
@@ -130,12 +149,52 @@ function summary(dir) {
     const f = (r, k) => optOf(r.x.last, 'shoot').f[k];
     for (const [a, b] of [[0, 0.6], [0.6, 1], [1, 1.5], [1.5, 2.5], [2.5, 99], [0, 1], [1, 99], [0, 99]]) { const q = r => isShot(r) && r.x.last && r.x.rel.d >= a && r.x.rel.d < b, S = g => g.catches.filter(q), N = n(q); if (!N) { console.log(`  ${a}-${b}`.padEnd(12) + '  0'); continue; }
       const h = T(q).length; console.log(`  ${(a === 0 && b === 99 ? 'all' : b === 99 ? 'over ' + a : a + ' to ' + b).padEnd(9)} ${String(N).padStart(4)} | ${ms(gs, S, r => r.x.last.read)} | ${ms(gs, S, r => f(r, 'contest'))} -> ${ms(gs, S, r => r.x.rel.contest)} | ${ms(gs, S, r => f(r, 'green'))} -> ${ms(gs, S, r => r.x.rel.meter === 'green' ? 1 : 0)} | ${ms(gs, S, r => f(r, 'block'))} -> ${ms(gs, S, r => r.blk ? 1 : 0)} | ${ms(gs, S, r => f(r, 'make') * (1 - f(r, 'block')))}   ${ms(gs, S, r => r.x.rel.chance)}   ${ms(gs, S, r => r.made ? 1 : 0)} | ${T(q).filter(r => r.three).length}`); }
+    console.log(`\nT2c ${size}v${size} WHERE THE MAKE GOES (jump shots off the catch): as he had it at the choice -> with the green as narrow as that contest makes it -> with the contest really there -> the game's chance (its real timing) -> went in`);
+    for (const [a, b] of [[0, 1], [1, 2.5], [2.5, 99], [0, 99]]) { const q = r => isShot(r) && r.x.rel.exp && r.x.last.would && r.x.rel.d >= a && r.x.rel.d < b, S = g => g.catches.filter(q); if (!n(q)) continue;
+      const e = k => ['jump', 'stand', 'late'].map(v => `${v} ${Math.round(100 * T(q).filter(r => r.x.rel.eff === v).length / T(q).length)}%`).join(', ');
+      console.log(`  ${(a === 0 && b === 99 ? 'all' : b === 99 ? 'over ' + a : a + ' to ' + b).padEnd(9)} ${String(n(q)).padStart(4)} | ${ms(gs, S, r => f(r, 'make'))} -> ${ms(gs, S, r => r.x.last.would.p)} -> ${ms(gs, S, r => r.x.rel.exp.p * r.x.rel.exp.fat)} -> ${ms(gs, S, r => r.x.rel.chance)} -> ${ms(gs, S, r => r.made ? 1 : 0)} | green share that contest allows ${ms(gs, S, r => r.x.rel.exp.g)}, was ${ms(gs, S, r => r.x.rel.meter === 'green' ? 1 : 0)} | tired x${ms(gs, S, r => r.x.rel.exp.fat)} | the man whose hand counted: ${e()}`); }
+    // T2d: what the shot was multiplied by on top of its points (plan, on the move, style, a long two), and what would have become of the choice with one number put right
+    const parts = D => { const o = optOf(D, 'shoot'), g = o.f, add = g.clock * g.smothered - (g.deep || 0) - 0.35 * g.block, k = (o.s - add) / Math.max(1e-6, g.ep * (1 - g.block)); return { o, k, add, best: Math.max(...D.opts.filter(q => q.k !== 'shoot').map(q => q.s)) }; };
+    const withMake = (D, p) => { const a = parts(D); return p * (D.three ? 3 : 2) * a.k + a.add; };
+    const openMake = D => { const w = D.would, o = optOf(D, 'shoot'), rt = { close: w.rating, mid: w.rating, three: w.rating }, m = (c, r) => SM.makeChance({ dist: D.dRim, three: D.three, ratings: rt, contest: c, meter: r }).p, g = 0.77; return g * m(0, { result: 'green' }) + (1 - g) * m(0, { result: 'late', bad: LATE }); };
+    for (const [lab, q] of [['covered, shot (a man within 1 m as the ball left)', r => isShot(r) && r.x.rel.d < 1 && r.x.rel.exp], ['open, shot', r => isShot(r) && r.x.rel.d >= 1 && r.x.rel.exp]]) { const S = T(q); if (!S.length) continue;
+      console.log(`T2d ${size}v${size} ${lab}: ${S.length}; his points for it (make x points) ${ms(gs, g => g.catches.filter(q), r => optOf(r.x.last, 'shoot').f.ep)}, times ${ms(gs, g => g.catches.filter(q), r => parts(r.x.last).k)} for his plan and for being on the move; still the best choice with the green as narrow as the contest he read makes it: ${S.filter(r => withMake(r.x.last, r.x.last.would.p) > parts(r.x.last).best).length}, and with the contest really there: ${S.filter(r => withMake(r.x.last, r.x.rel.exp.p) > parts(r.x.last).best).length}; the make at which something else would have been better ${ms(gs, g => g.catches.filter(q), r => (parts(r.x.last).best - parts(r.x.last).add) / parts(r.x.last).k / (r.three ? 3 : 2))}; moving over 2.5 m/s as he chose ${S.filter(r => r.x.last.speed >= 2.5).length} (went in ${S.filter(r => r.x.last.speed >= 2.5 && r.made).length}; chance ${mean(S.filter(r => r.x.last.speed >= 2.5).map(r => r.x.rel.chance)).toFixed(2)}, slower ${mean(S.filter(r => r.x.last.speed < 2.5).map(r => r.x.rel.chance)).toFixed(2)})`); }
+    // T2e: the covered shots by how strong the contest really was. What he sees is near x front x hand height x effort x rating (contestHere): HI is the last three as he takes them (a guard near enough goes up, nobody else does; the hand's height is that of a man on the floor)
+    { const C = T(r => isShot(r) && r.x.rel.d < 1 && r.x.rel.m), line = (lab, q) => { if (!q.length) return; const M = v => mean(q.map(v)).toFixed(2), so = r => f(r, 'contest'), top = r => Math.max(...r.x.last.opts.filter(o => o.k !== 'shoot').map(o => o.s));
+        console.log(`  ${lab.padEnd(13)} ${String(q.length).padStart(3)} (a game ${ms(gs, g => [g.catches.filter(r => q.includes(r)).length], x => x, 1)}) | contest seen ${M(so)}, real ${M(r => r.x.rel.contest)} | make he expected ${M(r => f(r, 'make'))}, the game's chance ${M(r => r.x.rel.chance)}, went in ${M(r => r.made ? 1 : 0)} | worth to him ${M(r => optOf(r.x.last, 'shoot').s)}, at the game's chance ${M(r => withMake(r.x.last, r.x.rel.chance))}, best other choice ${M(top)} | still the best with the real contest ${q.filter(r => withMake(r.x.last, r.x.rel.exp.p) > top(r)).length} | the hand that counted: his guard's ${q.filter(r => (r.x.last.seen || []).some(o => o.id === (r.x.rel.hand || r.x.rel.by) && o.who === 'guard')).length}, another's ${q.filter(r => (r.x.last.seen || []).some(o => o.id === (r.x.rel.hand || r.x.rel.by) && o.who !== 'guard')).length}, off the floor ${q.filter(r => r.x.rel.eff === 'jump').length}; near ${M(r => r.x.rel.m.near)}, in front ${M(r => r.x.rel.m.front)}, hand height ${M(r => r.x.rel.m.high)}`); };
+      console.log(`T2e ${size}v${size} the shots over a man within 1 m, by the real contest (seen and real go together: r = ${corr(C.map(r => f(r, 'contest')), C.map(r => r.x.rel.contest)).toFixed(2)})`);
+      line('under 0.2', C.filter(r => r.x.rel.contest < 0.2)); line('0.2 to 0.55', C.filter(r => r.x.rel.contest >= 0.2 && r.x.rel.contest < 0.55)); line('0.55 and over', C.filter(r => r.x.rel.contest >= 0.55));
+      console.log(`  the strongest contest he ever saw in these: ${Math.max(...C.map(r => f(r, 'contest'))).toFixed(2)}; really: ${Math.max(...C.map(r => r.x.rel.contest)).toFixed(2)}`); }
+    { const q = r => r.x.first && r.three && r.d < RANGE && !isShot(r) && ok(r.x.d06) && r.x.d06 >= 1 && r.gap >= 1.8 && r.x.first.k !== 'shoot' && r.x.first.would, S = gs.flatMap(g => g.catches.filter(q));
+      if (S.length) { const D = r => r.x.first, by = k => S.filter(r => D(r).k === k), won = r => optOf(D(r), D(r).k).s;
+        console.log(`T2d ${size}v${size} open behind the arc at the catch (1.8 m) and 0.6 s on, not shot: ${S.length}; took ${KS.map(k => [k, by(k).length]).filter(a => a[1]).map(a => a.join(' ')).join(', ')}; the shot was worth ${ms(gs, g => g.catches.filter(q), r => worth(r, 'shoot'))} to him, what he took ${ms(gs, g => g.catches.filter(q), won)}, the possession brought ${ms(gs, g => g.catches.filter(q), r => r.pts)}`);
+        const mv = S.filter(r => D(r).speed >= 2.5), fr = r => (D(r).speed >= 2.5 ? 0.6 : 1), flip = f => S.filter(r => f(r) > won(r)).length;
+        console.log(`   he read a man within 1 m: ${S.filter(r => D(r).read < 1).length}, within 1.5 m: ${S.filter(r => D(r).read < 1.5).length}; really nearest 0.6 s on ${ms(gs, g => g.catches.filter(q), r => r.x.d06)} m; moving over 2.5 m/s (the shot counted x0.6): ${mv.length}; caught over 8 m out ${S.filter(r => r.d >= 8).length}`);
+        console.log(`   he would have shot if: nobody were read near him ${flip(r => withMake(D(r), openMake(D(r))))}; the x0.6 for moving were not there ${flip(r => (worth(r, 'shoot') - parts(D(r)).add) / fr(r) + parts(D(r)).add)}; both ${flip(r => (withMake(D(r), openMake(D(r))) - parts(D(r)).add) / fr(r) + parts(D(r)).add)}; the drive were worth 0.6 less ${S.filter(r => worth(r, 'shoot') > Math.max(...D(r).opts.filter(o => o.k !== 'shoot').map(o => o.s - (o.k === 'drive' ? 0.6 : 0)))).length}`); } }
     const near = r => isShot(r) && r.x.rel.d < 1, C = r => r.x.first && r.three && r.d < RANGE;
     const share = q => ms(gs, g => { const a = g.catches.filter(q); return a.length ? [100 * a.filter(isShot).length / a.length] : []; }, x => x, 0);
     console.log(`\nT3 ${size}v${size} a game: shots off the catch ${pg(isShot)}, over a man within 1 m ${pg(near)}; behind the arc: covered catches shot ${share(r => C(r) && covered(r))}% (n ${n(r => C(r) && covered(r))}), open ${share(r => C(r) && ok(how(r)) && !covered(r))}% (n ${n(r => C(r) && ok(how(r)) && !covered(r))}); ` +
       `as M163 sorts them, by the gap at the catch (1.8 m): covered ${share(r => C(r) && r.gap < 1.8)}% (n ${n(r => C(r) && r.gap < 1.8)}), open ${share(r => C(r) && r.gap >= 1.8)}% (n ${n(r => C(r) && r.gap >= 1.8)})`);
     console.log(`   threes ${ms(gs, g => [g.teams.home.box.tpa + g.teams.away.box.tpa], x => x, 1)}, points a possession ${ms(gs, g => [(g.teams.home.box.pts + g.teams.away.box.pts) / (g.teams.home.box.poss + g.teams.away.box.poss)], x => x, 3)}; per seed shots over a man within 1 m ${gs.map(g => g.catches.filter(near).length).join(' ')}`);
   }
+}
+
+/* ---------------- what his read of the contest leaves out ---------------- */
+// contestHere's own sum over the men he saw (defaults, everybody's build as in these games: standing reach 2.62 m, block and perimeter 50), then with one thing after another as it really is. The first must give back what he saw.
+if (args.includes('--read')) contestRead(arg('--read'));
+function contestRead(dir) {
+  const lin = (x, f, n) => Math.max(0, Math.min(1, (n - x) / (n - f))), HAND = 2.6174, RELY = 2.8142, RATE = 0.4 + 0.6 * 50 / 99;
+  const angTo = (me, H, dx, dz, d) => Math.acos(Math.max(-1, Math.min(1, (dx * (H[0] - me[0]) + dz * (H[1] - me[1])) / (d * Math.hypot(H[0] - me[0], H[1] - me[1]))))) * 180 / Math.PI;
+  // place: where the men really are as the ball leaves; up: every man within 2.5 m at the choice goes up at it (shotJumpNow, defenceMove), his hand level with the ball as it really is then (0.95), the rest stand under a ball that is really 3.39 m up (0.57)
+  const contest = (r, place, up) => { const D = r.x.last, F = place ? r.x.rel.floor : D.floor; let c = 0;
+    for (const o of D.seen) { const now = { x: o.x + o.vx * o.age, z: o.z + o.vz * o.age }, d0 = Math.hypot(now.x - D.floor.me[0], now.z - D.floor.me[1]), e = place ? F.men.find(m => m.id === o.id) : now, dx = e.x - F.me[0], dz = e.z - F.me[1], d = Math.hypot(dx, dz) || 1e-6, dc = place ? d : Math.max(0.75, Math.min(d - 0.7, o.r)); if (dc > 3.6) continue;
+      const jumps = up ? d0 <= 2.5 : o.who === 'guard' && d0 <= 2.5, high = up ? (jumps ? 0.95 : 0.57) : 1 - 0.45 * Math.min(1, (RELY - HAND) / 0.8);
+      c = Math.max(c, lin(Math.max(0, dc - 0.35), 0.5, 2.6) * lin(angTo(F.me, D.H, dx, dz, d), 50, 100) * high * (jumps ? 1 : 0.8) * RATE); } return c; };
+  const V = [['his read, worked out again', r => contest(r, 0, 0)], ['+ everybody near goes up', r => contest(r, 0, 1)], ['the right places, nobody else up', r => contest(r, 1, 0)], ['the right places, everybody near up', r => contest(r, 1, 1)]];
+  for (const size of [5, 2]) { const S = load(dir).filter(g => g.size === size).flatMap(g => g.catches.filter(r => isShot(r) && r.x.rel.m && r.x.last && r.x.last.seen)); if (!S.length) continue; const saw = r => optOf(r.x.last, 'shoot').f.contest, real = r => r.x.rel.contest;
+    console.log(`\n${size}v${size}, ${S.length} jump shots off the catch; the first line misses what he saw by ${mean(S.map(r => Math.abs(contest(r, 0, 0) - saw(r)))).toFixed(3)} on average, ${Math.max(...S.map(r => Math.abs(contest(r, 0, 0) - saw(r)))).toFixed(2)} at most`);
+    for (const [lab, q] of [['a man within 1 m, really 0.55 and over', S.filter(r => r.x.rel.d < 1 && real(r) >= 0.55)], ['a man within 1 m, really under 0.2', S.filter(r => r.x.rel.d < 1 && real(r) < 0.2)], ['open', S.filter(r => r.x.rel.d >= 1)]]) if (q.length) console.log(`  ${lab} (${q.length}): he saw ${mean(q.map(saw)).toFixed(2)}, really ${mean(q.map(real)).toFixed(2)}; ` + V.map(([l, f]) => `${l} ${mean(q.map(f)).toFixed(2)}`).join('; '));
+    console.log(`  goes with the real one: he saw r = ${corr(S.map(saw), S.map(real)).toFixed(2)}; ` + V.slice(1).map(([l, f]) => `${l} ${corr(S.map(f), S.map(real)).toFixed(2)}`).join('; ')); }
 }
 
 /* ---------------- the men he saw who never came ---------------- */
