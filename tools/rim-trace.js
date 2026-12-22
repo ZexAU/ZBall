@@ -36,13 +36,9 @@ const JS = `(() => {
     const asShooter = (q, m, H, gap) => { const d = Math.hypot(m.x - H.x, m.z - H.z), k = q.kit.off; return d < P.closeRange ? shot0(q, m, H, gap) : (q.bot || homeBot).shotValue(d, isThreeSpot(m, H), 0.6 * Math.max(0, 1 - gap / 2.5), { close: k.rateClose, mid: k.rateMid, three: k.rateThree }).ep; };
     const asShot = f => { W.fiveShotOf = asShooter; try { return f(); } finally { W.fiveShotOf = shot0; } };
     const finLive = (Q, h) => { const l = h.dr; h.fin = W.fiveShotOf(h.q, { x: Q.H.x - (Q.H.x - h.x) / l * Math.min(l, 1.2), z: Q.H.z - (Q.H.z - h.z) / l * Math.min(l, 1.2) }, Q.H, 1.5); };
-    // what jump shots really brought on seeds 31 to 46 of all2 (a693f42): threes 1.80 open to 1.52 tight, twos past 3 m 1.8 to 1.5
-    const asBrought = (q, m, H, gap) => { const d = Math.hypot(m.x - H.x, m.z - H.z), k = Math.min(1, gap / 2.5); return d < P.closeRange ? shot0(q, m, H, gap) : Math.min(shot0(q, m, H, gap), isThreeSpot(m, H) ? 1.52 + 0.28 * k : 1.5 + 0.3 * k); };
-    const brought = f => { W.fiveShotOf = asBrought; try { return f(); } finally { W.fiveShotOf = shot0; } };
-    const noJ = (Q, h) => { h.open = h.tight = 0; }, alone = (Q, h) => { h.past = 1; }, noLeak = Q => { Q.finG = 0; };
-    const vary = (p, g) => ({ 'as it is': margin(p, g), 'jump shots as their shooter weighs them': asShot(() => margin(p, g)), 'jump shots at what they brought': brought(() => margin(p, g)), 'a finish being gathered is not a dead ball': margin(p, g, finLive), 'real start and braking': withP({ defAccel: 7, realDecel: 8.5 }, () => margin(p, g)),
-      'a body stops 70% of runs, not 35%': withP({ odStop: 0.7 }, () => margin(p, g)), 'the man coming at the rim is not about to shoot a jumper': margin(p, g, noJ), 'no team-mate counted as covering the run': margin(p, g, alone), 'nothing to gain by leaking out': margin(p, g, noLeak),
-      'not a jumper + 70%': withP({ odStop: 0.7 }, () => margin(p, g, noJ)), 'what they brought + 70%': brought(() => withP({ odStop: 0.7 }, () => margin(p, g))), 'what they brought + not a jumper': brought(() => margin(p, g, noJ)), 'all three': brought(() => withP({ odStop: 0.7 }, () => margin(p, g, noJ))) });
+    const noJ = (Q, h) => { h.open = h.tight = 0; };
+    const vary = (p, g) => ({ 'as it is': margin(p, g), 'jump shots as if always on the green (defShotSee 0)': withP({ defShotSee: 0 }, () => margin(p, g)), 'jump shots by what the ball does (defShotSee 1)': withP({ defShotSee: 1 }, () => margin(p, g)), 'jump shots as their shooter weighs them': withP({ defShotSee: 0 }, () => asShot(() => margin(p, g))),
+      'real start and braking': withP({ defAccel: 7, realDecel: 8.5 }, () => margin(p, g)), 'a body stops 70% of runs, not 35%': withP({ odStop: 0.7 }, () => margin(p, g)), 'the man coming at the rim is not about to shoot a jumper': margin(p, g, noJ), 'a finish being gathered is not a dead ball': margin(p, g, finLive) });
     // what a defender off the ball believed as he looked, when the man with the ball was within 14 m of the rim: the run at it, the best place in front of it, and the place he took
     const _th = W.offDefOpenThink; W.offDefOpenThink = function (p) {
       let o = null;
