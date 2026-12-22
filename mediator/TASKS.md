@@ -131,7 +131,7 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 **In the middle of:**
 - **The new way of proving (shared "Agent, then you, then the check", 23 Dec):** topics 01 to 03 on `lab` are read. **After five builds, one line each here** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
-- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M179 (says start), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M188 and M178 share no file with them. **Told to CJ, 23 Dec 02:10: M179 may run while he plays; M181 and M185 wait for what he says about the swarm build** (its `contestHand` and `shotPhys` change what they build on).
+- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M189 (says start; the fix of M179, Not done 23 Dec 04:10: guards see right but ran past their man), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M188 and M178 share no file with them. **Told to CJ, 23 Dec 02:10: M179 (now M189) may run while he plays; M181 and M185 wait for what he says about the swarm build** (its `contestHand` and `shotPhys` change what they build on).
 - **The new body, so that it does not loop (CJ's fear, 23 Dec 02:41):** M188 first: a real basketball player (CMU subject 102) beside the sandbox's man, and CJ says move by move whether that is the standard. Only then is the sandbox mended, on the branch `motion-oneshot`, one move a task, the jog first, each passing the real one's marks before CJ sees it. M178, the port into the game, comes last. CJ marks the winners in the M188 chat (23 Dec 03:09: "christ the movements are good"; "im a touch worried cause all the clips aren't perfect loopable animations. a lot of them lean in and out of other things"): each fix task names the clean strides or seconds of the clip it is measured on, never its ends; the run is thin (two clips under a second), so more runs are looked for first. 03:10: "188 is immediately infinitely better than our man". So the jog task drives the body with the recorded strides from the start (as the jump shot already is), planted feet and steering on top, and does not shape the formula man once more: he has had his misses (the first sandbox, its port, this one). The sandbox: https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
 - **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
 
@@ -281,91 +281,48 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M179: A bot who becomes the guard sees the floor as it is now, not as it was the last time he guarded
-Status: Ready for review        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: had its fresh look 22 Dec; first of the two from M177: it changes where guards get to, which M181 reads
+## M189: A bot guard stops at his man instead of running past him
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: small; the fix of M179 (Not done, 23 Dec)
 Owner: agent
-Result: mostly | A bot who becomes the guard on the ball now goes by where that man was his reaction ago and sets off straight at his place, but at a full run he goes past it; left out: 5v5's defenders off the ball still read the floor from before a restart for 0.09 s.
-Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: -
+Result: -
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
+CJ: start | - | Red 2 and your team-mate run right past the man they should guard on your link until this is in.
 Roadmap: line 2, fix what learning reveals
-Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
-Why: CJ, 22 Dec 20:38, "Yes" to "It comes with a small one for guards who act on an old picture just after a catch". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
-Known (M177, read in the code by the Mediator): a bot keeps a short list of where the man on the ball was (`this.hist`, src/bot.js) so that he reacts late, as a person does. `defenceMove` adds to it and acts on its oldest entry. Only a dead ball empties it, and `view()` puts the defender's place into the same list while he attacks. So a bot who becomes the guard on the ball acts for his first 0.18 s on a picture from another moment: over six 2v2 games it was over half a second old at 993 of 1292 changes of the ball, 3.5 to 4 s on average. Followed step by step once (seed 81, 117.2 s): he steers to the side, plants, turns back, plants again.
-Question it answers: when the ball changes hands, does his guard go to where the man is?
-Could never produce: a guard who always gets there in time.
-Passes if: a bot who has just become the guard on the ball never moves on where that man was at some earlier time; what he sees is what he could really have seen of him, a reaction late, never sooner. It holds with CJ on the ball too.
-Spec: (1) Find every way a bot's job changes (a pass, a steal, a rebound, 5v5's re-binding, the ball going over, a restart that puts everybody in place: M183 mends only the bot with the ball there) and every list of past places he reads (`hist`, `histO`, `hist5`, and any other), and say for each whether it can hold a moment from another job or another man. (2) Mend those that can: from the change on he knows what he could really have seen of that man, as late as his reaction has it. A man he was watching off the ball a moment ago is not new to him: if the game holds that man's past places, use them; else he starts from the first he could have seen, and till then goes on as he was going. (3) `--guard` of `tools/catch-why.js` counts the picture's age off and on.
-Not allowed: seeing the present with no delay; a pause added; a chance or a timer that decides it (Agent rule 16).
-Must not change: how late he sees (`react`, the IQ lag); where a guard's place is; a defender whom a person plays.
-Switch: `freshEyes`, 1 by default; regression with it off equals the baseline.
+Born from: the verdict of M179 (its one follow-up; rule 16)
+Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. Now they see him and run at him at full speed, and past him.
+Known: `defenceMove` (src/bot.js) pushes the stick full until 0.45 m from the place (`d / 0.45`); at 7 m/s a body needs about 4 m to stop. The built-in guarding does it right: `stepDefender` (src/defender.js), "arriving: no faster than it can stop". After a catch by a man who only stands there, 20 of 39 are past him a second later (2 before M179); against a drive the lane was open 12 of 12 times (2 before). `BD=1 node mediator/checks/new-guard.js stand 911 912 913` and `drive 921 922` stage it.
+Question it answers: when a guard runs at his man, does he end up in front of him?
+Could never produce: a guard nobody can beat off the dribble.
+Passes if: a bot who runs to the man he guards is in front of him when he gets there: standing if the man stands, going with him if he goes.
+Spec: (1) The bot's stick arrives as the built-in guard's body does: never faster toward his place than his own body can still brake from, by the same braking (`realDecel` and his quickness). (2) The place moves with the man: what counts is his speed against the place's, as he sees it (a reaction late), so he does not slow down behind a man who runs away from him. (3) Say where else in `defenceMove` a place is run at (running back, the rim, a box-out, a loose ball) and whether it needs the same; a loose ball does not.
+Not allowed: a new number that sets his speed; a timer; a lower top speed; a pause.
+Must not change: where a guard's place is; how late he sees; the built-in guarding; a defender whom a person plays; chasing a loose ball.
+Switch: `guardArrive`, 1 by default; regression with it off equals the baseline. `freshEyes` stays on.
 Pass lines (the Agent's, only what "Passes if" needs):
 1. Switch off: the regression equals the baseline. `npm run check` once.
-2. The one that fails before and passes after: seed 81, 117.2 s staged (`tools/catch-why.js --guard`), 2v2, a pass and a new guard: how old the picture is that he acts on, and his path in the first 0.6 s. On: never older than his own reaction and IQ lag, no step the wrong way first.
-3. The same once with a person's player catching the ball and a bot becoming his guard, and once with a guard who was already watching that man: he is not later than off.
-4. Older test: `node tools/catch-shoot.js --staged`.
+2. The one that fails before and passes after: `SWITCH=guardArrive BD=1 node mediator/checks/new-guard.js stand 911 912 913`. Run past the man at 1.0 s: before about half, after at most 1 in 20; from his place at 0.6 s under 0.4 m.
+3. The same with `drive 921 922`: the lane open clearly less often than off. Older test: `node tools/catch-why.js --guard --size 2 --seed 81`: his picture is never older than his lag.
 For the check (the director's, never the Agent's):
-a. `freshEyes` off and on, eight games each of 2v2 and 5v5, seeds 91 to 98, 10 minutes, IQ 100, `explore` 0.
-b. At every change of the ball: how old the picture is he acts on; how many older than his own lag; for each taken over from another job, whether he had that man in view then.
-c. The new guard's first 0.6 s: how much of his way goes where he should be, how often he plants or turns back, how near he is at 0.6 s and at the release of a shot off the catch.
-d. A game: shots off the catch, open and covered, by men standing and men moving; steals; drives past him; points a possession.
-e. Six changes of the ball as strips, off beside on, looked at.
-Reading rule: lines 1 and 2 exact; the rest the spread over games. Stop condition: guards get there later on average than before, or open shots off the catch all but go: stop and show it, do not tune.
-Expected in CJ's game: after a pass, the man who picks up the ball handler goes straight at him, without a step the wrong way first.
-Results (Agent): built 23 Dec on **1b3b951** (`freshEyes`, on). Counts and positions only, headless: I watched nothing moving.
-- **What was wrong, and it was more than the list.** Three things carried the last job into the new one: (a) `hist`, as M177 found; (b) the body's own list (`def.hist`, src/defender.js), which sets where he faces, and is all that Red 1 guards by in a person's game (the built-in guarding, no bot's stick); (c) his stick from the last time he guarded: a catch hands him the job inside a step, after the sticks were read, and that one step of the old stick turned him and cost the plant foot. With (a) and (b) mended and not (c), the path of seed 81, 117.2 s was the same to the centimetre.
-- **Spec 1, every list and whether it can hold a moment of another job or man:**
-
-| list | can it | now |
-|---|---|---|
-| `hist`, as the guard (`defenceMove`) | yes: a pass, a steal, a rebound, 5v5's re-binding, a trade of men, a restart | made again from where that man really was (`NEWS.floor`), a reaction and IQ lag late |
-| `def.hist` (the guard's body) | yes, the same ways; after a steal it started from the present | the same, `defReaction` late; bots only |
-| `hist`, with the ball (`view`) | after a break in his looking; a catch already filled it (M129) | the same as above |
-| `histO` (the others, M172) | yes: from his last time with the ball | the same as above |
-| `hist5` (5v5) | no; but a new spell that no catch filled starts from the present, with no delay | not touched |
-| `NEWS.floor`, the dribble a hand pokes at, the dunk a hand meets | no | not touched |
-| `OD.hist` (5v5, defenders off the ball) | yes, only at a restart, for 0.09 s: 44 of 6625 reads in a 4-minute game with fouls on | **left as it is**: nobody on the ball reads it, and it is outside the Area |
-
-  A man who was put somewhere else he has not seen yet: till a reaction has gone by the guard goes on as he was going. Everybody is taken to have watched everybody, as M129 has it: nobody asks whether he faced that way.
-- **Line 1, met.** `node tools/regression.js --node --set freshEyes=0` against the old baseline: only the line that lists the settings differs (the new name in it). `npm run check` exit 0. Baseline recorded again with it on.
-- **Line 2, met.** `node tools/catch-why.js --guard --staged 117.0 --size 2 --seed 81 --set placeSee=0,pokeHand=0,passAlwaysMate=0` (the three switches that came after M177, off, or the game is another one by then; `freshEyes` 0 up to half a second before, then off or on). home2 was helping, away2 catches:
-
-| after the catch | off: his picture | off: wants to go | off: from his place | on: his picture | on: wants to go | on: from his place |
-|---|---|---|---|---|---|---|
-| 0 s | 4.0 s old | 53 deg off the way | 1.97 m | 0.18 s | 3 deg | 1.97 m |
-| 0.1 s | 4.1 s | 68 deg | 1.70 m | 0.19 s | 1 deg | 1.48 m |
-| 0.2 s | 0.19 s | 1 deg | 1.54 m | 0.19 s | 0 deg | 0.79 m |
-| 0.3 s | 0.19 s | 1 deg | 1.43 m | 0.19 s | 0 deg | 0.10 m |
-| 0.6 s | 0.19 s | 0 deg | 0.70 m short | 0.19 s | 0 deg | **0.66 m past it**, 0.67 m from the man |
-
-  0.19 is 0.18 and up to one step of the game, as for a guard who was there all along. A plant foot at +0.23 s off; on, the first is at +0.43 s, where he stops.
-- **Line 3, met.** A person's player catches (`--person`, he runs at the rim), Red 1 was helping on him: seed 81, 23.5 s: body's picture 10.5 s old off, 0.20 s on; 61 deg off the way at 0.2 s against 12; from his place 0.57 m against 0.35 at 0.3 s. At 11.8 s he stood nearly there: the same within 0.01 m up to 0.3 s. The guard who already watched that man is line 2's.
-- **Line 4.** `node tools/catch-shoot.js --staged`: exit 0, the same choices and the same reads; but in its M172 scenes the guard is 1.93 m off at the release where he was 1.2 m: the scene puts everybody in place, and he used to start on the present with no delay.
-- **Spec 3, `--guard`**, seed 81, one game each (IQ 100, `explore` 0), at every change of the ball:
-
-| | 2v2 off | 2v2 on | 5v5 off (4 min) | 5v5 on |
-|---|---|---|---|---|
-| changes | 190 | 212 | 87 | 101 |
-| picture over 0.5 s older than his lag | 145 | **0** (at most 0.012 s) | 80 | **0** (0.012 s) |
-| the body's over 0.5 m off | 156 | 0 | 76 | 0 |
-| wants to go over 45 deg off the way to his place in his first 0.2 s | 118 | 44 | 53 | 18 |
-| from his place at 0, 0.3, 0.6 s | 2.07, 1.93, 1.82 m | 1.93, 1.36, 1.55 | 6.41, 6.07, 5.12 | 5.96, 5.08, 3.90 |
-| a plant foot in 0.5 s | 104 (55%) | **140 (66%)** | 48 (55%) | 43 (43%) |
-
-- **Still wrong: he runs past his place.** He comes at a full run and does not brake for it (2v2: nearer at 0.3 s, further again at 0.6 s; more plant feet). How a guard arrives was so before, for every guard, and the old step the wrong way hid it. Not tuned.
-- Not traced: the 44 and 18 that still set off another way (his picture is right in all of them; running back, the rim, a loose ball and going round a body all count here).
-- Not checked: other seeds, whole games' points and shots, low IQ, online, anything looked at.
-- Outside the Area: src/defender.js (the body's list and the old stick are there), tools/baseline.txt, and one line each in CLAUDE.md and docs/STATE.md. Took about 55 minutes against 35: the old stick, and a first version that took a push between two bodies for a restart.
-- **Proposed follow-ups:** (1) a bot guard brakes for his place as a body must (what `realDecel` allows), so he arrives instead of running past. (2) A person who becomes the guard has the same old stick for one step (read in the code, not measured; the Spec says his defender must not change).
+a. `freshEyes` and `guardArrive` both off, then both on (they are one change to CJ), eight games each of 2v2 and 5v5, seeds 91 to 98, 10 minutes, IQ 100, `explore` 0.
+b. At every change of the ball: how old the picture is he acts on, and how many are older than his own lag.
+c. The new guard's first second: how near he is at 0.3, 0.6 and 1.0 s, how often he is past his man, how often he plants or turns back; the same for a guard who has had his man all along.
+d. A game: shots off the catch, open and covered; steals and turnovers (1v1 too, four games); drives past him; points a possession.
+e. A person on a script who catches and drives at once, against Red 1 and against a bot's stick: how often the lane is open, both off, both on.
+f. Six changes of the ball as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: guards get there later on average than with both off, or open shots off the catch all but go: stop and show it, do not tune.
+Expected in CJ's game: after a pass Red 2 comes straight at you and pulls up in front of you; he no longer flies by.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
+
 
 ## M187: He looks up at the ball without walking into his man
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
-CJ: wait | - | After M179 and its check: the same file (src/bot.js).
+CJ: wait | - | After M189 and its check: the same file (src/bot.js).
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M183 and its check (its one follow-up)
 Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.
@@ -399,7 +356,7 @@ Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M187 and its check: the same file, and it reads what M179 changes.
+CJ: wait | - | After M187 and its check: the same file, and it reads what M179 and M189 change.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "may I write the fix for bots shooting over men?". CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated": the fix must not bring that back. CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
