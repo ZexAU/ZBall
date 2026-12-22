@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M183 (check ball), waits for its review with M184:** a bot handed the ball at a check ball sees the floor as it is now, about 0.4 s late (`placeSee`, 1). Still wrong: he often shoots straight after that look over a man he now sees; with a person standing in front of him, every time (Results).
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
@@ -68,6 +69,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `botCatchSee` (Bot IQ > Bots need a moment with the ball), with `botCatchHands` 0.2 s (an estimate) | 0, 1 | 1 (M129) | testing (M129); bots only, every mode; 0 = a bot acts the moment it touches the ball |
 | `meetPass` (Teammate > Goes to meet a pass), with `meetReact` 0.2 s | 0, 1 | 1 (M146) | testing (M146); bots only, every mode; 0 = the receiver goes on as he was, and who stood stands |
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
+| `placeSee` (Bot IQ > Bots look up at a check ball) | 0, 1 | 1 (M183) | testing (M183); the bot with the ball after a restart that places everybody, every mode; 0 = he acts at once on where everybody stood before the whistle |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `catchHandsOut` (Dribble > Hands out for a pass) | 0, 1 | 1 (M169) | default (M169 Done 21 Dec) (M169); every mode, the man a pass is for, bots and people; drawn only, needs `catchArms`; 0 = his hands wait at his waist until the ball is there |

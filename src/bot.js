@@ -237,6 +237,10 @@ const flightOn = () => catchSeeOn() && P.botFlightThink > 0;
 // s from now a pass of the man on the ball leaves his hands: the wind-up, and for a bot no sooner than botPassHands after he got the ball. Not a throw-in.
 const passWait = () => !flightOn() || !CTX.att || CTX.att.ctrl !== 'bot' || rules.inbound || NEWS.p !== CTX.att.id ? P.passWindup : Math.max(P.passWindup, NEWS.t + P.botPassHands - simTime);
 function newsOff(p, glass = false) { const N = NEWS; if (!p || N.a.p !== p) N.b = N.a; N.a = { t: simTime, p, glass }; }
+/* M183 (P.placeSee, from ZBallSwarm round 3): A CHECK BALL IS NEWS. A restart that puts every man in a new place (src/rules.js rulesPlaceYou) also puts the ball in a man's hands. What a bot remembered
+   from before it, where everybody stood in the dead ball and when the last shot dropped, says nothing about the floor he is on now: with it he took the man in front of him to be metres off, or behind
+   him, and shot on the first step. The memory starts again from the floor as it was set up: his reaction and his decision, then he acts on what he sees. Nobody waits any longer than after a catch. */
+function newsPlaced() { if (P.placeSee > 0) Object.assign(NEWS, { floor: [], p: null, st: '', off: simTime, wind: null }); }
 // A body or a hand met the ball while it was loose (src/rules.js rulesTouch).
 function newsTouch(who, p) { if (catchSeeOn() && ctl.state === 'free') newsOff((p || (who === 'you' ? CTX.att : who === 'def' ? CTX.dfn : who === 'mate' ? CTX.off : CTX.help) || {}).id || null); }
 function newsStep() {

@@ -479,6 +479,7 @@ function rulesPlaceYou(at, H, kind, keep) {
     CTX.help.body.setTranslation({ x: hx, y: FEET, z: hz }, true);
   }
   if (def.on) defSetOn(true, true);
+  newsPlaced();   // M183 (placeSee, src/bot.js): what the bots saw before this is another floor
   if (typeof snapPrev === 'function') snapPrev();
 }
 
