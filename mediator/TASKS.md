@@ -177,11 +177,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M188: A real basketball player on our skeleton, beside the sandbox's man
-Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: shows and measures only: nothing on `main`, nothing about how our man moves; no build check. CJ looks before anything is mended
+Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: shows and measures only: nothing on `main`, nothing about how our man moves; no build check. CJ looks before anything is mended
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Open https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (row "Real player"; red is the real one, blue is ours). For each move, say: is the real one how you want him to move? Take a second look at Sudden stop: there he is a runner easing to a halt, not a basketball player.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 02:41: "this was meant to be "the" standard that we try and achieve"; "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent". What he saw: "jogging looks like power creep walking where there isn't much body movement and sprinting is just a fast version of it"; "zig zags has him crossing his legs like he's very drunk"; "L2 makes him do squats instead of a leaning forward prepared stance".
@@ -199,7 +199,21 @@ Pass lines (the Agent's, only what "Passes if" needs):
 Then set Waiting for CJ with `CJ: look | its chat | ...` and the link: for each move, is the real one how you want him to move? His answer a move, in his words, goes in the Results.
 Reading rule: a difference inside the real one's own spread is none. Stop condition: the clips are not what their labels say, or too poor to look at on our bones: show the worst and stop.
 Expected in CJ's game: nothing changes.
-Results (Agent): -
+Results (Agent): 23 Dec. Commit 5a0c508 on `motion-oneshot`; only the status on `main`.
+- **Page** (private to CJ): https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU. Strips, real over ours, side and front: [jog](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-jog.jpg), [run](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-run.jpg), [stop](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-stop.jpg), [wide turn](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-wide.jpg), [tight turn](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-tight.jpg), [feint and go](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-zig.jpg), [zig zag, stick flipped](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-flip.jpg), [stance and slide](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-slide.jpg), [defensive zig zag](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-defzig.jpg), [pivot](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-pivot.jpg), [start](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/real-start.jpg).
+- **Clips** (looked at one by one, as strips): all are what their label says and clean enough. 35 used; which, what is left out and why, and every correction with its size: `docs/mocap-pipeline.md`, "Whole-body clips". No smoothing, no time changed. The jog and the sudden stop are runners (subjects 16 and 09): the basketball player has no jog and no plain stop.
+- **Pass line 1, `node tools/motion-oneshot/real-check.js`.** The real one against his own spread: near on 536 of 536. That is nearly certain by how the spread is made; the harder test, each clip against his other clips only, gives 426 of 514. Our man: near on 79 of 147. Where CJ said he is wrong (real, his spread, ours):
+  - Jog, "not much body movement", "walking": hips rise and fall 9.5 cm (7.8 to 10.8), ours 4.4, far; trunk leans 16° (11 to 18), ours 9, far; a foot stays down 0.19 s (0.18 to 0.22), ours 0.24, far; hips 99 cm up, ours 92, far. Two lines do not say it: shoulders against hips are near (20°, ours 19) and our hands swing more, not less (30 cm, ours 62).
+  - Run, "a fast version of it": hips rise and fall 8.0 cm (6.8 to 8.2), ours 3.9, far; lean 21° (17 to 25), ours 10, far; shoulders 35° (33 to 43), ours 24, far. Only two clips, 0.8 and 0.9 s, 3 to 8 values a line.
+  - L2, "squats instead of a leaning forward stance": hips equally low (79 cm, ours 79), trunk leans 52° (44 to 58), ours 14, far; feet 73 cm apart, ours 29, far.
+  - Zig zag, "crossing his legs": **on the real one's own path he hardly does it** (1 step of 21, 11 cm across; far, but on one step). His path only bends by 16 to 65°. So I added one row that is not in the Spec, "Zig zag, stick flipped" (45° left, 45° right, every 0.6 s): there 20% of our steps land across the other foot, by up to 65 cm; the real one never by more than 5 in his feints. The crossing comes with the sharp cut, not with the zig zag. There is no capture of a cut that sharp with the ball. The 0.6 s is my guess at how CJ flips it.
+- **Pass line 2:** opened in Chromium at PC and phone size, every move plays, the step buttons, a clip button and the cameras used, no script errors. I looked at the 11 strips and stills of the page, not at it running at full speed.
+- **Judge:** it finds the feet that are down from the joints alone; on four of our man's runs it agrees with his own record to 0.02 s. Our man's old test still meets all its targets (`check.js`); `motion.js` and `body.js` unchanged.
+- **L2 full spin (Spec 6):** hold L2, go **back, then push forward**: his hips turn 360° while the game asks for 0 (`node tools/motion-oneshot/spin.js`, all 56 pairs of directions). Forward then back: 168° and back. The cause is written in the doc. Not mended.
+- **My choices to check:** the run's numbers leave out the two runner clips 16_45 and 16_46 (they can be watched); with them in, lean and shoulders were near, because that man runs upright. A step counts as across from 10 cm, a shoe's width. In the pivot our man is put on the real one's path, not steered, as the stick cannot follow it.
+- **Known to lean one way:** the basketball player is small (leg 0.78 m) and drawn 21% bigger at his own timing; a man of 1.90 m would step about 10% slower. Allowing for it, "steps a second" turns far on the jog, run, wide turn and flipped zig zag, and near on the start. No other line changes its mark.
+- **Weak:** pivot and defensive zig zag have one clip each, the stop two, and those of a runner who eases down over a second.
+- **CJ, move by move:** (waiting)
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
