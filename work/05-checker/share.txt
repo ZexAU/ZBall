@@ -1,0 +1,22 @@
+143_42.bvh
+  4.17 to 4.32 right down alone: way +3, hips +6, speed 2.2 least 1.6
+  4.32 to 4.52 left alone: way -6, hips +11, speed 1.5 least 1.1
+  4.52 to 5.05 both down: way +73, hips +73, speed 1.1 least 0.4
+  5.05 to 5.30 right alone: way +90, hips +30, speed 0.3 least 0.3
+  5.30 to 5.75 left: way +19, hips +44, speed 0.9 least 0.9
+  time under 1 m/s 0.77 s
+16_52.bvh
+  0.09 to 0.27 L: way +2, hips +20, speed 3.8 least 3.3
+  0.27 to 0.35 R: way +11, hips +1, speed 3.3 least 3.0
+  0.35 to 0.48 L: way -1, hips -1, speed 2.9 least 2.5
+  0.48 to 0.72 R: way +27, hips +23, speed 2.5 least 2.4
+  0.72 to 1.00 L: way +25, hips +10, speed 2.8 least 2.4
+  1.00 to 1.25 R: way +18, hips +22, speed 2.6 least 2.6
+  1.25 to 1.40 L: way +7, hips +5, speed 3.1 least 3.0
+  time under 1 m/s 0.00 s
+94_15.bvh
+  7.22 to 7.78 R: way -1, hips -23, speed 3.1 least 2.2
+  7.78 to 8.01 L: way -6, hips +16, speed 2.5 least 2.1
+  8.01 to 8.83 R alone: way -137, hips +224, speed 2.1 least 0.1
+  8.83 to 9.39 L: way -44, hips +72, speed 0.2 least 0.2
+  time under 1 m/s 0.94 s

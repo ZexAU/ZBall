@@ -1,0 +1,10 @@
+127_05 top 0.18 still 2.95 | Left hand highest -10 cm at 0.33; Right hand highest 36 cm at 0.66; trunk off upright 3 to 48, at still 3; hips off feet middle 3 cm at still; hips lowest 73 cm
+127_19 top 0.21 still 1.81 | Left hand highest 29 cm at 1.22; Right hand highest 43 cm at 0.83; trunk off upright 10 to 29, at still 12; hips off feet middle 17 cm at still; hips lowest 83 cm
+127_20 top 0.51 still 1.54 | Left hand highest -10 cm at 1.11; Right hand highest -11 cm at 0.88; trunk off upright 4 to 20, at still 9; hips off feet middle 13 cm at still; hips lowest 86 cm
+127_18 top 0.23 still 1.53 | Left hand highest -15 cm at 0.00; Right hand highest -19 cm at 0.25; trunk off upright 2 to 29, at still 8; hips off feet middle 2 cm at still; hips lowest 92 cm
+127_17 top 0.00 still 1.23 | Left hand highest -12 cm at 0.00; Right hand highest -21 cm at 0.33; trunk off upright 1 to 23, at still 3; hips off feet middle 4 cm at still; hips lowest 89 cm
+104_57 top 0.00 still 1.90 | Left hand highest -17 cm at 0.80; Right hand highest -8 cm at 0.07; trunk off upright 0 to 19, at still 2; hips off feet middle 6 cm at still; hips lowest 97 cm
+104_56 top 0.07 still 1.87 | Left hand highest -18 cm at 1.44; Right hand highest -11 cm at 0.10; trunk off upright 0 to 17, at still 5; hips off feet middle 10 cm at still; hips lowest 96 cm
+16_08 top 0.17 still 1.56 | Left hand highest -15 cm at 0.88; Right hand highest -20 cm at 0.00; trunk off upright 0 to 5, at still 3; hips off feet middle 4 cm at still; hips lowest 97 cm
+102_25 top 1.29 still 2.27 | Left hand highest -22 cm at 0.94; Right hand highest -17 cm at 1.00; trunk off upright 33 to 47, at still 43; hips off feet middle 30 cm at still; hips lowest 81 cm
+102_24 top 1.09 still 1.99 | Left hand highest -24 cm at 0.72; Right hand highest -18 cm at 0.72; trunk off upright 29 to 47, at still 46; hips off feet middle 27 cm at still; hips lowest 73 cm

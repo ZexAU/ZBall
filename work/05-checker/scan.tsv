@@ -1,0 +1,500 @@
+07_12	120	round	0.08	164 deg in 0.90 s, 9.3 in, 1.3 least, 2.3 out	jump
+07_12	120	round	0.01	170 deg in 1.60 s, 43.3 in, 1.3 least, 2.3 out	jump
+07_12	60	stop	0.10	4 to 1 in 0.02 s	jump
+09_10	120	stop	0.10	4 to 1 in 0.02 s	jump
+09_10	120	round	0.04	179 deg in 0.90 s, 17.6 in, 0.6 least, 3.7 out	jump
+09_10	60	stop	0.15	4 to 1 in 0.03 s	jump
+16_08	120	stop	1.18	4 to 1 in 0.97 s	
+16_51	120	cut	0.63	47 deg in 0.35 s, 2.6 in, 2.4 least, 2.5 out	
+20_10	120	stop	0.20	4 to 1 in 0.03 s	jump
+20_10	120	cut	2.83	55 deg in 0.35 s, 2.5 in, 2.5 least, 2.5 out	jump
+20_10	120	cut	3.18	70 deg in 0.35 s, 2.5 in, 2.3 least, 2.7 out	jump
+20_10	120	cut	3.34	66 deg in 0.35 s, 2.5 in, 2.5 least, 2.9 out	jump
+20_10	120	cut	3.79	47 deg in 0.35 s, 2.6 in, 2.5 least, 2.8 out	jump
+20_10	120	round	2.20	163 deg in 0.90 s, 2.4 in, 1.9 least, 2.7 out	jump
+20_10	120	round	2.74	161 deg in 0.90 s, 2.3 in, 2.3 least, 2.9 out	jump
+20_10	120	round	0.04	180 deg in 1.60 s, 4.9 in, 0.2 least, 2.3 out	jump
+20_10	60	stop	0.30	4 to 1 in 0.03 s	jump
+33_02	120	round	5.30	180 deg in 2.40 s, 2.4 in, 0.1 least, 4.4 out	
+33_02	120	round	7.59	180 deg in 2.40 s, 4.1 in, 1.2 least, 2.3 out	
+35_22	120	stop	1.32	4 to 1 in 0.26 s	
+38_03	120	round	4.72	152 deg in 1.60 s, 2.5 in, 1.0 least, 2.7 out	
+38_03	120	round	0.94	169 deg in 2.40 s, 3.5 in, 1.3 least, 2.3 out	
+38_03	120	round	1.31	180 deg in 2.40 s, 3.1 in, 1.3 least, 2.8 out	
+38_03	120	round	1.74	159 deg in 2.40 s, 2.3 in, 1.3 least, 2.9 out	
+38_03	120	round	3.92	160 deg in 2.40 s, 3.3 in, 1.0 least, 2.7 out	
+43_02	120	round	2.33	179 deg in 0.90 s, 2.8 in, 0.1 least, 2.3 out	
+43_02	120	round	3.53	180 deg in 0.90 s, 2.6 in, 0.0 least, 2.9 out	
+43_02	120	round	4.53	180 deg in 0.90 s, 3.2 in, 0.1 least, 2.3 out	
+43_03	120	round	2.92	178 deg in 0.90 s, 2.8 in, 0.1 least, 2.3 out	
+43_03	120	round	4.15	180 deg in 0.90 s, 2.5 in, 0.1 least, 2.6 out	
+43_03	120	round	5.27	180 deg in 0.90 s, 3.3 in, 0.0 least, 2.9 out	
+43_03	120	round	3.85	178 deg in 1.60 s, 2.4 in, 0.1 least, 2.4 out	
+60_09	120	round	9.13	179 deg in 1.60 s, 2.8 in, 0.4 least, 2.3 out	
+61_01	120	round	8.28	180 deg in 0.90 s, 2.4 in, 0.1 least, 2.6 out	
+61_01	120	round	8.52	163 deg in 0.90 s, 2.6 in, 0.1 least, 2.3 out	
+61_01	120	round	9.42	172 deg in 1.60 s, 2.3 in, 0.1 least, 2.6 out	
+61_01	120	round	11.01	155 deg in 1.60 s, 2.7 in, 0.1 least, 2.7 out	
+61_01	120	round	11.16	152 deg in 1.60 s, 2.9 in, 0.1 least, 2.3 out	
+61_02	120	round	5.13	180 deg in 0.90 s, 2.6 in, 0.2 least, 2.4 out	
+61_02	120	round	6.27	166 deg in 0.90 s, 2.8 in, 0.1 least, 2.4 out	
+61_02	120	round	8.68	180 deg in 0.90 s, 3.0 in, 0.2 least, 2.6 out	
+61_02	120	round	9.34	174 deg in 0.90 s, 2.7 in, 0.2 least, 2.5 out	
+61_02	120	round	12.16	169 deg in 0.90 s, 2.3 in, 0.7 least, 2.5 out	
+61_02	120	round	12.93	166 deg in 0.90 s, 2.5 in, 0.1 least, 2.4 out	
+61_02	120	round	15.09	177 deg in 0.90 s, 2.5 in, 0.1 least, 2.4 out	
+61_02	120	round	4.58	180 deg in 1.60 s, 2.4 in, 0.2 least, 3.1 out	
+61_02	120	round	13.82	172 deg in 1.60 s, 2.4 in, 0.3 least, 2.9 out	
+61_02	120	round	8.49	180 deg in 2.40 s, 2.4 in, 0.2 least, 2.4 out	
+61_03	120	round	3.44	170 deg in 0.90 s, 2.3 in, 0.1 least, 2.7 out	
+61_03	120	round	4.42	180 deg in 0.90 s, 3.3 in, 0.1 least, 3.1 out	
+61_03	120	round	5.26	164 deg in 0.90 s, 2.4 in, 0.2 least, 3.1 out	
+61_03	120	round	5.49	152 deg in 0.90 s, 2.9 in, 0.2 least, 2.3 out	
+61_03	120	round	6.11	179 deg in 0.90 s, 3.0 in, 0.2 least, 2.4 out	
+61_03	120	round	6.38	165 deg in 0.90 s, 2.3 in, 0.2 least, 2.7 out	
+61_03	120	round	4.59	162 deg in 2.40 s, 3.5 in, 0.1 least, 2.3 out	
+61_03	120	round	4.86	154 deg in 2.40 s, 2.5 in, 0.1 least, 2.5 out	
+61_04	120	round	9.81	165 deg in 0.90 s, 2.8 in, 0.2 least, 2.3 out	
+61_04	120	round	11.31	175 deg in 0.90 s, 2.4 in, 0.2 least, 2.3 out	
+61_04	120	round	8.07	180 deg in 1.60 s, 3.1 in, 0.1 least, 2.6 out	
+61_04	120	round	9.50	180 deg in 1.60 s, 2.9 in, 0.2 least, 2.6 out	
+61_04	120	round	10.71	176 deg in 1.60 s, 2.3 in, 0.2 least, 3.1 out	
+61_04	120	round	10.98	170 deg in 1.60 s, 3.3 in, 0.2 least, 2.5 out	
+61_04	120	round	12.32	175 deg in 1.60 s, 3.1 in, 0.7 least, 3.3 out	
+61_05	120	round	5.89	154 deg in 0.90 s, 2.3 in, 0.6 least, 2.6 out	
+61_05	120	round	6.84	166 deg in 0.90 s, 2.4 in, 0.1 least, 2.6 out	
+61_05	120	round	7.73	180 deg in 0.90 s, 2.5 in, 0.1 least, 2.4 out	
+61_05	120	round	8.63	167 deg in 0.90 s, 2.4 in, 0.7 least, 3.4 out	
+61_05	120	round	8.89	162 deg in 0.90 s, 2.7 in, 0.7 least, 2.4 out	
+61_05	120	round	9.62	180 deg in 0.90 s, 3.2 in, 0.0 least, 2.8 out	
+61_05	120	round	10.83	162 deg in 0.90 s, 2.5 in, 0.1 least, 2.3 out	
+61_05	120	round	9.43	173 deg in 1.60 s, 2.9 in, 0.0 least, 2.5 out	
+61_05	120	round	7.90	163 deg in 2.40 s, 3.0 in, 0.0 least, 2.3 out	
+61_05	120	round	8.22	164 deg in 2.40 s, 2.4 in, 0.0 least, 3.6 out	
+61_06	120	stop	8.52	4 to 1 in 0.50 s	
+61_06	120	round	2.36	171 deg in 0.90 s, 3.2 in, 0.1 least, 2.3 out	
+61_06	120	round	11.04	158 deg in 0.90 s, 2.3 in, 0.1 least, 2.3 out	
+61_06	120	round	6.71	155 deg in 1.60 s, 2.8 in, 0.2 least, 2.3 out	
+61_06	120	round	5.28	169 deg in 2.40 s, 2.6 in, 0.1 least, 2.4 out	
+61_07	120	round	7.71	162 deg in 0.90 s, 2.4 in, 0.3 least, 2.4 out	
+61_07	120	round	10.30	180 deg in 0.90 s, 3.0 in, 0.2 least, 2.3 out	
+61_07	120	round	8.75	180 deg in 1.60 s, 2.6 in, 0.5 least, 3.1 out	
+61_07	120	round	9.01	165 deg in 1.60 s, 3.5 in, 0.5 least, 2.3 out	
+61_08	120	round	5.71	180 deg in 0.90 s, 3.0 in, 0.2 least, 2.4 out	
+61_08	120	round	14.35	155 deg in 0.90 s, 2.3 in, 0.1 least, 2.9 out	
+61_08	120	round	18.20	157 deg in 1.60 s, 2.3 in, 0.2 least, 3.2 out	
+61_08	120	round	18.44	161 deg in 1.60 s, 2.4 in, 0.2 least, 2.4 out	
+61_08	120	round	3.51	180 deg in 2.40 s, 3.2 in, 0.1 least, 3.0 out	
+61_08	120	round	5.70	180 deg in 2.40 s, 3.0 in, 0.1 least, 2.4 out	
+61_08	120	round	8.39	180 deg in 2.40 s, 3.3 in, 0.1 least, 2.4 out	
+61_09	120	round	4.86	171 deg in 0.90 s, 3.2 in, 0.1 least, 2.4 out	
+61_09	120	round	7.32	166 deg in 0.90 s, 3.6 in, 0.1 least, 2.3 out	
+61_09	120	round	15.29	168 deg in 0.90 s, 2.3 in, 0.3 least, 2.9 out	
+61_09	120	round	5.84	180 deg in 1.60 s, 3.2 in, 0.3 least, 2.5 out	
+61_09	120	round	16.26	166 deg in 2.40 s, 2.3 in, 0.1 least, 2.8 out	
+61_10	120	round	2.95	162 deg in 2.40 s, 2.9 in, 0.0 least, 2.3 out	
+61_10	120	round	5.01	174 deg in 2.40 s, 3.3 in, 0.0 least, 3.0 out	
+61_10	120	round	5.27	164 deg in 2.40 s, 2.3 in, 0.0 least, 2.7 out	
+61_11	120	round	10.35	179 deg in 0.90 s, 2.8 in, 0.2 least, 2.3 out	
+61_11	120	round	11.53	179 deg in 0.90 s, 3.3 in, 0.2 least, 2.3 out	
+61_11	120	round	4.73	163 deg in 1.60 s, 2.7 in, 0.2 least, 2.3 out	
+61_11	120	round	8.78	176 deg in 1.60 s, 2.7 in, 0.3 least, 2.8 out	
+61_11	120	round	10.05	179 deg in 1.60 s, 2.5 in, 0.2 least, 2.7 out	
+61_12	120	round	2.00	179 deg in 0.90 s, 2.5 in, 0.1 least, 3.1 out	
+61_12	120	round	5.81	161 deg in 0.90 s, 2.3 in, 0.0 least, 2.4 out	
+61_12	120	round	1.57	167 deg in 1.60 s, 2.6 in, 0.1 least, 2.4 out	
+61_12	120	round	2.86	180 deg in 1.60 s, 3.0 in, 0.0 least, 3.0 out	
+61_13	120	stop	4.17	4 to 1 in 0.41 s	
+61_13	120	round	3.85	175 deg in 0.90 s, 3.0 in, 0.2 least, 2.8 out	
+61_13	120	round	4.46	160 deg in 0.90 s, 2.9 in, 0.7 least, 2.3 out	
+61_14	120	round	7.32	180 deg in 0.90 s, 3.9 in, 0.2 least, 2.3 out	
+61_14	120	round	7.52	180 deg in 0.90 s, 2.6 in, 0.2 least, 2.4 out	
+61_14	120	round	10.82	164 deg in 0.90 s, 2.4 in, 1.0 least, 2.4 out	
+61_14	120	round	12.99	180 deg in 0.90 s, 3.1 in, 0.2 least, 2.4 out	
+61_14	120	round	5.72	180 deg in 1.60 s, 2.4 in, 0.3 least, 4.0 out	
+61_15	120	round	4.18	158 deg in 0.90 s, 2.3 in, 0.4 least, 3.0 out	
+61_15	120	round	4.91	178 deg in 0.90 s, 2.4 in, 0.9 least, 2.5 out	
+61_15	120	round	5.18	179 deg in 0.90 s, 3.0 in, 0.9 least, 2.3 out	
+61_15	120	round	7.78	169 deg in 0.90 s, 2.4 in, 0.2 least, 2.5 out	
+61_15	120	round	14.93	162 deg in 1.60 s, 2.3 in, 0.2 least, 3.6 out	
+74_04	120	stop	1.70	4 to 1 in 0.50 s	
+75_01	120	stop	1.50	4 to 1 in 0.22 s	
+75_02	120	stop	1.00	4 to 1 in 0.20 s	
+75_03	120	stop	1.16	4 to 1 in 0.15 s	
+75_04	120	stop	1.68	4 to 1 in 0.23 s	
+75_05	120	stop	2.19	4 to 1 in 0.23 s	
+75_10	120	stop	1.87	4 to 1 in 0.17 s	
+75_11	120	stop	1.39	4 to 1 in 0.19 s	
+75_12	120	stop	3.52	4 to 1 in 0.48 s	
+75_12	120	cut	2.02	85 deg in 0.35 s, 3.1 in, 2.6 least, 3.3 out	
+75_12	120	cut	2.71	73 deg in 0.35 s, 3.2 in, 2.3 least, 3.9 out	
+75_12	120	round	1.97	180 deg in 0.90 s, 3.2 in, 1.8 least, 2.6 out	
+75_12	120	round	2.02	154 deg in 0.90 s, 3.1 in, 1.8 least, 2.3 out	
+75_12	120	round	2.17	179 deg in 0.90 s, 3.5 in, 1.8 least, 3.8 out	
+75_15	120	stop	1.51	4 to 1 in 0.13 s	
+75_15	120	stop	7.45	4 to 1 in 0.25 s	
+75_15	120	stop	12.05	4 to 1 in 0.10 s	
+75_15	120	round	1.02	176 deg in 1.60 s, 2.6 in, 0.2 least, 2.5 out	
+75_15	120	round	1.35	179 deg in 1.60 s, 4.8 in, 0.2 least, 2.3 out	
+75_15	120	round	7.06	177 deg in 1.60 s, 5.5 in, 0.1 least, 2.4 out	
+75_15	120	round	11.91	180 deg in 1.60 s, 5.6 in, 0.1 least, 2.7 out	
+75_16	120	stop	2.29	4 to 1 in 0.56 s	
+77_10	120	stop	3.07	4 to 1 in 0.37 s	
+77_10	120	round	2.24	180 deg in 2.40 s, 5.2 in, 0.0 least, 2.5 out	
+77_11	120	stop	2.19	4 to 1 in 0.56 s	
+77_11	120	stop	2.49	4 to 1 in 0.86 s	
+77_12	120	stop	3.64	4 to 1 in 0.35 s	
+77_12	120	stop	3.85	4 to 1 in 0.56 s	
+77_12	120	stop	6.96	4 to 1 in 0.77 s	
+77_12	120	cut	2.24	89 deg in 0.35 s, 3.0 in, 2.7 least, 4.3 out	
+77_12	120	cut	5.19	72 deg in 0.35 s, 3.3 in, 2.8 least, 3.4 out	
+77_12	120	round	1.88	162 deg in 0.90 s, 4.3 in, 2.7 least, 5.0 out	
+77_12	120	round	3.42	180 deg in 0.90 s, 3.3 in, 0.7 least, 4.3 out	
+77_12	120	round	4.82	157 deg in 0.90 s, 4.8 in, 2.8 least, 3.9 out	
+77_12	120	round	1.12	162 deg in 1.60 s, 2.3 in, 2.3 least, 4.4 out	
+77_12	120	round	1.90	155 deg in 1.60 s, 4.2 in, 2.6 least, 2.5 out	
+77_12	120	round	3.04	180 deg in 1.60 s, 5.1 in, 0.7 least, 5.2 out	
+77_12	120	round	4.08	157 deg in 1.60 s, 2.3 in, 2.3 least, 3.6 out	
+77_12	120	round	4.97	168 deg in 1.60 s, 3.7 in, 2.4 least, 2.3 out	
+77_12	120	round	2.58	179 deg in 2.40 s, 4.1 in, 0.7 least, 3.7 out	
+77_12	60	round	3.68	151 deg in 1.60 s, 2.5 in, 1.3 least, 2.3 out	
+77_12	60	round	2.82	180 deg in 2.40 s, 2.9 in, 1.3 least, 2.4 out	
+77_12	60	round	3.33	178 deg in 2.40 s, 2.5 in, 1.3 least, 2.4 out	
+77_12	60	round	3.53	180 deg in 2.40 s, 2.4 in, 1.3 least, 2.6 out	
+77_12	60	round	6.13	151 deg in 2.40 s, 2.4 in, 0.4 least, 2.4 out	
+77_12	60	round	6.40	180 deg in 2.40 s, 2.7 in, 0.4 least, 2.4 out	
+77_13	120	stop	6.60	4 to 1 in 0.32 s	
+77_13	120	stop	10.73	4 to 1 in 0.35 s	
+77_13	120	stop	11.37	4 to 1 in 0.98 s	
+77_13	120	cut	2.27	84 deg in 0.35 s, 2.9 in, 2.5 least, 4.0 out	
+77_13	120	cut	5.31	80 deg in 0.35 s, 3.1 in, 2.9 least, 5.3 out	
+77_13	120	cut	9.76	47 deg in 0.35 s, 5.0 in, 4.4 least, 5.1 out	
+77_13	120	round	2.00	180 deg in 0.90 s, 4.0 in, 2.5 least, 4.4 out	
+77_13	120	round	3.26	168 deg in 0.90 s, 3.8 in, 1.1 least, 4.3 out	
+77_13	120	round	4.76	166 deg in 0.90 s, 5.0 in, 2.9 least, 5.3 out	
+77_13	120	round	6.13	155 deg in 0.90 s, 4.9 in, 0.5 least, 3.4 out	
+77_13	120	round	6.50	159 deg in 0.90 s, 2.3 in, 0.5 least, 5.1 out	
+77_13	120	round	1.81	179 deg in 1.60 s, 4.6 in, 2.5 least, 3.3 out	
+77_13	120	round	2.77	179 deg in 1.60 s, 3.8 in, 1.1 least, 4.8 out	
+77_13	120	round	4.50	152 deg in 1.60 s, 5.3 in, 2.9 least, 5.3 out	
+77_13	120	round	4.90	167 deg in 1.60 s, 4.6 in, 2.4 least, 2.3 out	
+77_13	120	round	6.33	180 deg in 1.60 s, 3.5 in, 0.5 least, 2.7 out	
+77_13	120	round	7.78	159 deg in 1.60 s, 3.8 in, 1.2 least, 2.4 out	
+77_13	120	round	8.53	175 deg in 1.60 s, 2.5 in, 1.2 least, 5.1 out	
+77_13	120	round	2.55	180 deg in 2.40 s, 3.3 in, 1.1 least, 4.2 out	
+77_13	120	round	7.30	180 deg in 2.40 s, 4.9 in, 1.2 least, 4.8 out	
+77_13	60	round	9.87	153 deg in 1.60 s, 2.3 in, 1.3 least, 2.6 out	
+77_13	60	round	3.80	160 deg in 2.40 s, 2.4 in, 1.2 least, 2.4 out	
+77_13	60	round	6.22	167 deg in 2.40 s, 2.3 in, 0.6 least, 2.3 out	
+77_13	60	round	8.92	175 deg in 2.40 s, 2.3 in, 1.3 least, 2.9 out	
+77_13	60	round	9.57	175 deg in 2.40 s, 2.3 in, 1.3 least, 2.5 out	
+77_13	60	round	9.75	176 deg in 2.40 s, 2.3 in, 1.3 least, 2.9 out	
+77_13	60	round	11.80	166 deg in 2.40 s, 2.9 in, 0.2 least, 2.3 out	
+77_13	60	round	12.25	170 deg in 2.40 s, 2.4 in, 0.2 least, 2.5 out	
+77_13	60	round	12.43	169 deg in 2.40 s, 2.3 in, 0.2 least, 2.6 out	
+78_17	120	cut	0.40	49 deg in 0.35 s, 2.5 in, 2.1 least, 2.8 out	
+78_25	120	stop	2.13	4 to 1 in 0.68 s	
+78_26	120	stop	1.81	4 to 1 in 0.67 s	
+78_27	120	stop	2.04	4 to 1 in 0.65 s	
+78_30	120	round	2.02	179 deg in 0.90 s, 3.1 in, 0.0 least, 2.3 out	
+78_30	120	round	3.63	180 deg in 0.90 s, 2.9 in, 0.0 least, 2.3 out	
+78_30	120	round	0.51	176 deg in 1.60 s, 2.5 in, 0.3 least, 2.3 out	
+78_30	120	round	2.03	180 deg in 1.60 s, 3.0 in, 0.0 least, 2.9 out	
+78_30	120	round	2.92	179 deg in 1.60 s, 2.3 in, 0.0 least, 2.3 out	
+78_30	120	round	3.13	180 deg in 1.60 s, 2.3 in, 0.0 least, 2.5 out	
+78_30	120	round	2.92	180 deg in 2.40 s, 2.3 in, 0.0 least, 2.6 out	
+84_04	120	stop	1.70	4 to 1 in 0.50 s	
+87_03	120	stop	1.90	4 to 1 in 0.38 s	
+87_04	120	stop	1.64	4 to 1 in 0.35 s	
+87_05	120	stop	3.77	4 to 1 in 0.23 s	
+87_05	120	stop	3.97	4 to 1 in 0.43 s	
+87_05	120	cut	0.57	57 deg in 0.35 s, 3.7 in, 2.6 least, 2.5 out	
+87_05	120	cut	0.69	96 deg in 0.35 s, 4.4 in, 2.3 least, 3.4 out	
+87_05	120	cut	0.97	51 deg in 0.35 s, 2.5 in, 2.5 least, 3.7 out	
+87_05	120	cut	1.21	94 deg in 0.35 s, 3.4 in, 2.8 least, 2.6 out	
+87_05	120	cut	1.32	137 deg in 0.35 s, 3.7 in, 2.0 least, 2.9 out	
+87_05	120	cut	1.85	66 deg in 0.35 s, 3.0 in, 2.7 least, 2.6 out	
+87_05	120	cut	2.61	81 deg in 0.35 s, 3.0 in, 2.7 least, 2.5 out	
+87_05	120	cut	2.73	103 deg in 0.35 s, 3.8 in, 2.1 least, 3.0 out	
+87_05	120	cut	3.32	56 deg in 0.35 s, 2.9 in, 2.6 least, 2.5 out	
+87_05	120	round	0.22	161 deg in 0.90 s, 2.4 in, 2.3 least, 3.4 out	
+87_05	120	round	0.54	180 deg in 0.90 s, 3.5 in, 2.3 least, 3.4 out	
+87_05	120	round	1.02	170 deg in 0.90 s, 3.2 in, 2.0 least, 3.0 out	
+87_05	120	round	1.57	170 deg in 0.90 s, 2.3 in, 1.8 least, 3.3 out	
+87_05	120	round	2.07	170 deg in 0.90 s, 3.8 in, 1.8 least, 2.4 out	
+87_05	120	round	2.15	178 deg in 0.90 s, 3.0 in, 1.8 least, 2.4 out	
+87_05	120	round	2.62	169 deg in 0.90 s, 3.1 in, 2.1 least, 4.1 out	
+87_05	120	round	0.69	159 deg in 2.40 s, 4.4 in, 1.8 least, 3.1 out	
+88_01	120	stop	0.72	4 to 1 in 0.06 s	
+88_02	120	stop	2.98	4 to 1 in 0.10 s	
+88_02	120	stop	3.85	4 to 1 in 0.97 s	
+88_02	120	stop	22.95	4 to 1 in 0.35 s	
+88_02	120	stop	27.11	4 to 1 in 0.28 s	
+88_02	120	round	19.32	180 deg in 0.90 s, 3.2 in, 0.7 least, 3.0 out	
+88_02	120	round	2.68	179 deg in 1.60 s, 2.3 in, 0.3 least, 2.4 out	
+88_02	120	round	4.29	177 deg in 1.60 s, 2.4 in, 0.1 least, 2.3 out	
+88_02	120	round	20.48	178 deg in 1.60 s, 2.4 in, 0.1 least, 2.4 out	
+88_02	120	round	22.43	180 deg in 1.60 s, 3.9 in, 0.1 least, 2.4 out	
+88_02	120	round	20.19	176 deg in 2.40 s, 3.0 in, 0.1 least, 4.3 out	
+88_04	120	stop	4.75	4 to 1 in 0.58 s	
+88_04	120	stop	5.99	4 to 1 in 0.33 s	
+88_04	120	stop	8.43	4 to 1 in 0.15 s	
+88_04	120	cut	5.21	67 deg in 0.35 s, 3.7 in, 3.4 least, 4.6 out	
+88_04	120	cut	5.53	132 deg in 0.35 s, 4.6 in, 2.3 least, 2.5 out	
+88_04	120	cut	7.98	84 deg in 0.35 s, 3.1 in, 2.9 least, 2.7 out	
+88_04	120	round	5.68	180 deg in 0.90 s, 3.7 in, 0.6 least, 2.4 out	
+88_04	120	round	6.88	179 deg in 0.90 s, 3.3 in, 0.1 least, 2.9 out	
+88_04	120	round	3.73	179 deg in 1.60 s, 3.7 in, 0.7 least, 3.6 out	
+88_04	120	round	5.40	164 deg in 1.60 s, 4.1 in, 0.6 least, 3.3 out	
+88_04	120	round	6.59	180 deg in 1.60 s, 2.4 in, 0.1 least, 4.0 out	
+88_05	60	stop	1.17	4 to 1 in 0.35 s	
+88_06	120	stop	0.88	4 to 1 in 0.38 s	
+88_06	120	cut	0.39	91 deg in 0.35 s, 2.6 in, 2.4 least, 2.9 out	
+88_07	120	stop	1.04	4 to 1 in 0.33 s	
+88_08	120	round	1.27	162 deg in 0.90 s, 3.2 in, 1.1 least, 2.3 out	
+89_03	120	round	0.60	167 deg in 0.90 s, 2.4 in, 0.2 least, 2.3 out	
+89_04	120	cut	8.65	52 deg in 0.35 s, 2.6 in, 2.1 least, 3.1 out	
+89_04	120	round	3.13	159 deg in 0.90 s, 2.7 in, 0.5 least, 2.3 out	
+89_04	120	round	7.91	174 deg in 0.90 s, 3.0 in, 0.6 least, 2.4 out	
+89_04	120	round	3.98	165 deg in 1.60 s, 2.6 in, 0.2 least, 2.4 out	
+89_04	120	round	8.72	174 deg in 1.60 s, 3.0 in, 0.5 least, 2.4 out	
+89_04	120	round	11.12	171 deg in 1.60 s, 2.4 in, 0.2 least, 3.1 out	
+89_04	120	round	11.27	155 deg in 1.60 s, 2.4 in, 0.2 least, 2.3 out	
+89_05	120	stop	7.30	4 to 1 in 0.49 s	
+89_05	120	stop	22.07	4 to 1 in 0.36 s	
+89_05	120	stop	22.57	4 to 1 in 0.86 s	
+89_05	120	round	33.35	180 deg in 0.90 s, 2.5 in, 0.7 least, 2.4 out	
+89_05	120	round	21.63	162 deg in 1.60 s, 6.0 in, 0.3 least, 2.3 out	
+89_05	120	round	23.23	164 deg in 1.60 s, 2.3 in, 0.1 least, 2.4 out	
+89_05	120	round	28.88	163 deg in 1.60 s, 2.4 in, 0.7 least, 2.4 out	
+89_05	120	round	29.12	175 deg in 1.60 s, 3.0 in, 0.7 least, 2.5 out	
+89_05	120	round	25.73	152 deg in 2.40 s, 2.3 in, 0.1 least, 2.4 out	
+89_05	120	round	28.11	162 deg in 2.40 s, 2.3 in, 0.1 least, 2.6 out	
+90_11	120	stop	1.02	4 to 1 in 0.40 s	
+94_15	120	round	3.95	180 deg in 2.40 s, 2.6 in, 0.2 least, 2.6 out	
+94_15	120	round	7.23	177 deg in 2.40 s, 3.1 in, 0.1 least, 2.3 out	
+94_15	120	round	7.59	180 deg in 2.40 s, 2.6 in, 0.1 least, 2.5 out	
+94_15	120	round	10.69	165 deg in 2.40 s, 2.3 in, 0.0 least, 2.6 out	
+94_15	120	round	11.03	173 deg in 2.40 s, 2.7 in, 0.0 least, 2.3 out	
+102_15	120	cut	0.40	49 deg in 0.35 s, 2.5 in, 2.1 least, 2.8 out	
+102_23	120	stop	2.13	4 to 1 in 0.68 s	
+102_24	120	stop	1.81	4 to 1 in 0.67 s	
+102_25	120	stop	2.04	4 to 1 in 0.65 s	
+102_28	120	round	2.02	179 deg in 0.90 s, 3.1 in, 0.0 least, 2.3 out	
+102_28	120	round	3.63	180 deg in 0.90 s, 2.9 in, 0.0 least, 2.3 out	
+102_28	120	round	0.51	176 deg in 1.60 s, 2.5 in, 0.3 least, 2.3 out	
+102_28	120	round	2.03	180 deg in 1.60 s, 3.0 in, 0.0 least, 2.9 out	
+102_28	120	round	2.92	179 deg in 1.60 s, 2.3 in, 0.0 least, 2.3 out	
+102_28	120	round	3.13	180 deg in 1.60 s, 2.3 in, 0.0 least, 2.5 out	
+102_28	120	round	2.92	180 deg in 2.40 s, 2.3 in, 0.0 least, 2.6 out	
+104_01	120	stop	0.54	4 to 1 in 0.02 s	jump
+104_01	120	stop	2.33	4 to 1 in 0.78 s	jump
+104_01	120	round	0.41	177 deg in 0.90 s, 14.5 in, 0.6 least, 3.4 out	jump
+104_01	120	round	0.36	178 deg in 1.60 s, 3.0 in, 0.6 least, 3.7 out	jump
+104_01	60	stop	1.00	4 to 1 in 0.02 s	jump
+104_18	120	stop	1.03	4 to 1 in 0.02 s	jump
+104_18	120	round	0.96	166 deg in 1.60 s, 20.0 in, 0.4 least, 2.3 out	jump
+104_18	120	round	0.93	180 deg in 2.40 s, 22.3 in, 0.4 least, 2.6 out	jump
+104_18	60	stop	1.98	4 to 1 in 0.02 s	jump
+104_21	120	stop	0.13	4 to 1 in 0.02 s	jump
+104_21	60	stop	0.18	4 to 1 in 0.03 s	jump
+104_38	120	stop	0.12	4 to 1 in 0.02 s	jump
+104_38	60	stop	0.17	4 to 1 in 0.03 s	jump
+104_55	120	stop	3.60	4 to 1 in 0.19 s	
+104_56	120	stop	1.51	4 to 1 in 0.97 s	
+104_57	120	stop	1.40	4 to 1 in 0.93 s	
+106_04	120	stop	3.73	4 to 1 in 0.43 s	
+106_11	120	round	1.32	176 deg in 0.90 s, 2.4 in, 0.1 least, 2.5 out	
+106_19	120	round	0.56	180 deg in 1.60 s, 2.5 in, 0.8 least, 2.3 out	
+106_19	120	round	0.78	171 deg in 1.60 s, 2.3 in, 0.8 least, 3.0 out	
+106_19	120	round	2.92	174 deg in 1.60 s, 2.9 in, 0.7 least, 2.3 out	
+106_19	120	round	3.20	166 deg in 1.60 s, 2.3 in, 0.7 least, 2.3 out	
+106_19	120	round	5.48	177 deg in 1.60 s, 2.5 in, 0.6 least, 2.3 out	
+106_19	120	round	5.84	166 deg in 1.60 s, 2.4 in, 0.6 least, 2.3 out	
+106_19	120	round	0.10	165 deg in 2.40 s, 2.3 in, 0.8 least, 2.3 out	
+106_19	120	round	0.45	177 deg in 2.40 s, 2.3 in, 0.8 least, 2.4 out	
+106_19	120	round	0.80	163 deg in 2.40 s, 2.4 in, 0.8 least, 2.3 out	
+106_19	120	round	2.12	161 deg in 2.40 s, 2.4 in, 0.7 least, 2.3 out	
+106_19	120	round	2.51	162 deg in 2.40 s, 2.3 in, 0.7 least, 2.3 out	
+106_19	120	round	2.80	180 deg in 2.40 s, 2.3 in, 0.7 least, 2.5 out	
+106_19	120	round	5.24	171 deg in 2.40 s, 2.4 in, 0.6 least, 2.3 out	
+106_25	120	round	2.05	169 deg in 0.90 s, 3.1 in, 0.1 least, 2.4 out	
+106_25	120	round	2.34	177 deg in 0.90 s, 2.3 in, 0.1 least, 3.0 out	
+106_25	120	round	1.86	180 deg in 1.60 s, 2.9 in, 0.1 least, 2.9 out	
+106_25	120	round	2.34	179 deg in 1.60 s, 2.3 in, 0.1 least, 2.8 out	
+106_25	120	round	0.72	180 deg in 2.40 s, 2.7 in, 0.1 least, 2.7 out	
+106_29	120	round	4.04	160 deg in 2.40 s, 2.5 in, 0.5 least, 2.3 out	
+106_30	120	cut	1.49	48 deg in 0.35 s, 2.5 in, 2.3 least, 2.9 out	
+106_30	120	cut	4.57	50 deg in 0.35 s, 2.5 in, 2.2 least, 3.0 out	
+106_30	120	round	1.23	161 deg in 2.40 s, 2.3 in, 1.4 least, 2.3 out	
+106_30	120	round	2.20	178 deg in 2.40 s, 2.3 in, 1.4 least, 2.7 out	
+106_31	120	round	1.66	179 deg in 1.60 s, 2.5 in, 0.2 least, 2.4 out	
+106_31	120	round	1.88	169 deg in 1.60 s, 2.3 in, 0.2 least, 2.7 out	
+106_31	120	round	0.95	180 deg in 2.40 s, 2.7 in, 0.2 least, 3.1 out	
+106_31	120	round	1.77	175 deg in 2.40 s, 2.3 in, 0.2 least, 2.9 out	
+106_32	120	round	3.11	171 deg in 1.60 s, 2.3 in, 0.1 least, 2.8 out	
+106_32	120	round	2.45	165 deg in 2.40 s, 2.7 in, 0.1 least, 2.3 out	
+106_33	120	round	2.92	177 deg in 2.40 s, 2.3 in, 0.2 least, 2.3 out	
+106_33	120	round	3.53	180 deg in 2.40 s, 2.4 in, 0.2 least, 2.7 out	
+106_33	120	round	4.08	180 deg in 2.40 s, 2.8 in, 0.2 least, 2.4 out	
+106_34	120	stop	2.11	4 to 1 in 0.37 s	
+121_11	120	stop	1.02	4 to 1 in 0.40 s	
+127_05	120	stop	1.15	4 to 1 in 0.60 s	
+127_17	120	stop	0.88	4 to 1 in 0.83 s	
+127_18	120	stop	1.06	4 to 1 in 0.76 s	
+127_19	120	stop	1.23	4 to 1 in 0.66 s	
+127_20	120	stop	1.19	4 to 1 in 0.62 s	
+138_30	120	stop	0.09	4 to 1 in 0.03 s	jump
+138_30	60	stop	0.10	4 to 1 in 0.03 s	jump
+138_54	120	stop	0.71	4 to 1 in 0.01 s	jump
+138_54	60	stop	1.33	4 to 1 in 0.02 s	jump
+139_10	120	stop	3.07	4 to 1 in 0.37 s	
+139_10	120	round	2.24	180 deg in 2.40 s, 5.2 in, 0.0 least, 2.5 out	
+139_11	120	stop	2.19	4 to 1 in 0.56 s	
+139_11	120	stop	2.49	4 to 1 in 0.86 s	
+139_12	120	stop	3.64	4 to 1 in 0.35 s	
+139_12	120	stop	3.85	4 to 1 in 0.56 s	
+139_12	120	stop	6.96	4 to 1 in 0.77 s	
+139_12	120	cut	2.24	89 deg in 0.35 s, 3.0 in, 2.7 least, 4.3 out	
+139_12	120	cut	5.19	72 deg in 0.35 s, 3.3 in, 2.8 least, 3.4 out	
+139_12	120	round	1.88	162 deg in 0.90 s, 4.3 in, 2.7 least, 5.0 out	
+139_12	120	round	3.42	180 deg in 0.90 s, 3.3 in, 0.7 least, 4.3 out	
+139_12	120	round	4.82	157 deg in 0.90 s, 4.8 in, 2.8 least, 3.9 out	
+139_12	120	round	1.12	162 deg in 1.60 s, 2.3 in, 2.3 least, 4.4 out	
+139_12	120	round	1.90	155 deg in 1.60 s, 4.2 in, 2.6 least, 2.5 out	
+139_12	120	round	3.04	180 deg in 1.60 s, 5.1 in, 0.7 least, 5.2 out	
+139_12	120	round	4.08	157 deg in 1.60 s, 2.3 in, 2.3 least, 3.6 out	
+139_12	120	round	4.97	168 deg in 1.60 s, 3.7 in, 2.4 least, 2.3 out	
+139_12	120	round	2.58	179 deg in 2.40 s, 4.1 in, 0.7 least, 3.7 out	
+139_12	60	round	3.68	151 deg in 1.60 s, 2.5 in, 1.3 least, 2.3 out	
+139_12	60	round	2.82	180 deg in 2.40 s, 2.9 in, 1.3 least, 2.4 out	
+139_12	60	round	3.33	178 deg in 2.40 s, 2.5 in, 1.3 least, 2.4 out	
+139_12	60	round	3.53	180 deg in 2.40 s, 2.4 in, 1.3 least, 2.6 out	
+139_12	60	round	6.13	151 deg in 2.40 s, 2.4 in, 0.4 least, 2.4 out	
+139_12	60	round	6.40	180 deg in 2.40 s, 2.7 in, 0.4 least, 2.4 out	
+139_13	120	stop	6.60	4 to 1 in 0.32 s	
+139_13	120	stop	10.73	4 to 1 in 0.35 s	
+139_13	120	stop	11.37	4 to 1 in 0.98 s	
+139_13	120	cut	2.27	84 deg in 0.35 s, 2.9 in, 2.5 least, 4.0 out	
+139_13	120	cut	5.31	80 deg in 0.35 s, 3.1 in, 2.9 least, 5.3 out	
+139_13	120	cut	9.76	47 deg in 0.35 s, 5.0 in, 4.4 least, 5.1 out	
+139_13	120	round	2.00	180 deg in 0.90 s, 4.0 in, 2.5 least, 4.4 out	
+139_13	120	round	3.26	168 deg in 0.90 s, 3.8 in, 1.1 least, 4.3 out	
+139_13	120	round	4.76	166 deg in 0.90 s, 5.0 in, 2.9 least, 5.3 out	
+139_13	120	round	6.13	155 deg in 0.90 s, 4.9 in, 0.5 least, 3.4 out	
+139_13	120	round	6.50	159 deg in 0.90 s, 2.3 in, 0.5 least, 5.1 out	
+139_13	120	round	1.81	179 deg in 1.60 s, 4.6 in, 2.5 least, 3.3 out	
+139_13	120	round	2.77	179 deg in 1.60 s, 3.8 in, 1.1 least, 4.8 out	
+139_13	120	round	4.50	152 deg in 1.60 s, 5.3 in, 2.9 least, 5.3 out	
+139_13	120	round	4.90	167 deg in 1.60 s, 4.6 in, 2.4 least, 2.3 out	
+139_13	120	round	6.33	180 deg in 1.60 s, 3.5 in, 0.5 least, 2.7 out	
+139_13	120	round	7.78	159 deg in 1.60 s, 3.8 in, 1.2 least, 2.4 out	
+139_13	120	round	8.53	175 deg in 1.60 s, 2.5 in, 1.2 least, 5.1 out	
+139_13	120	round	2.55	180 deg in 2.40 s, 3.3 in, 1.1 least, 4.2 out	
+139_13	120	round	7.30	180 deg in 2.40 s, 4.9 in, 1.2 least, 4.8 out	
+139_13	60	round	9.87	153 deg in 1.60 s, 2.3 in, 1.3 least, 2.6 out	
+139_13	60	round	3.80	160 deg in 2.40 s, 2.4 in, 1.2 least, 2.4 out	
+139_13	60	round	6.22	167 deg in 2.40 s, 2.3 in, 0.6 least, 2.3 out	
+139_13	60	round	8.92	175 deg in 2.40 s, 2.3 in, 1.3 least, 2.9 out	
+139_13	60	round	9.57	175 deg in 2.40 s, 2.3 in, 1.3 least, 2.5 out	
+139_13	60	round	9.75	176 deg in 2.40 s, 2.3 in, 1.3 least, 2.9 out	
+139_13	60	round	11.80	166 deg in 2.40 s, 2.9 in, 0.2 least, 2.3 out	
+139_13	60	round	12.25	170 deg in 2.40 s, 2.4 in, 0.2 least, 2.5 out	
+139_13	60	round	12.43	169 deg in 2.40 s, 2.3 in, 0.2 least, 2.6 out	
+141_04	120	stop	3.73	4 to 1 in 0.43 s	
+141_11	120	round	1.32	176 deg in 0.90 s, 2.4 in, 0.1 least, 2.5 out	
+141_19	120	round	0.56	180 deg in 1.60 s, 2.5 in, 0.8 least, 2.3 out	
+141_19	120	round	0.78	171 deg in 1.60 s, 2.3 in, 0.8 least, 3.0 out	
+141_19	120	round	2.92	174 deg in 1.60 s, 2.9 in, 0.7 least, 2.3 out	
+141_19	120	round	3.20	166 deg in 1.60 s, 2.3 in, 0.7 least, 2.3 out	
+141_19	120	round	5.48	177 deg in 1.60 s, 2.5 in, 0.6 least, 2.3 out	
+141_19	120	round	5.84	166 deg in 1.60 s, 2.4 in, 0.6 least, 2.3 out	
+141_19	120	round	0.10	165 deg in 2.40 s, 2.3 in, 0.8 least, 2.3 out	
+141_19	120	round	0.45	177 deg in 2.40 s, 2.3 in, 0.8 least, 2.4 out	
+141_19	120	round	0.80	163 deg in 2.40 s, 2.4 in, 0.8 least, 2.3 out	
+141_19	120	round	2.12	161 deg in 2.40 s, 2.4 in, 0.7 least, 2.3 out	
+141_19	120	round	2.51	162 deg in 2.40 s, 2.3 in, 0.7 least, 2.3 out	
+141_19	120	round	2.80	180 deg in 2.40 s, 2.3 in, 0.7 least, 2.5 out	
+141_19	120	round	5.24	171 deg in 2.40 s, 2.4 in, 0.6 least, 2.3 out	
+141_25	120	round	2.05	169 deg in 0.90 s, 3.1 in, 0.1 least, 2.4 out	
+141_25	120	round	2.34	177 deg in 0.90 s, 2.3 in, 0.1 least, 3.0 out	
+141_25	120	round	1.86	180 deg in 1.60 s, 2.9 in, 0.1 least, 2.9 out	
+141_25	120	round	2.34	179 deg in 1.60 s, 2.3 in, 0.1 least, 2.8 out	
+141_25	120	round	0.72	180 deg in 2.40 s, 2.7 in, 0.1 least, 2.7 out	
+141_29	120	round	4.04	160 deg in 2.40 s, 2.5 in, 0.5 least, 2.3 out	
+141_30	120	cut	1.49	48 deg in 0.35 s, 2.5 in, 2.3 least, 2.9 out	
+141_30	120	cut	4.57	50 deg in 0.35 s, 2.5 in, 2.2 least, 3.0 out	
+141_30	120	round	1.23	161 deg in 2.40 s, 2.3 in, 1.4 least, 2.3 out	
+141_30	120	round	2.20	178 deg in 2.40 s, 2.3 in, 1.4 least, 2.7 out	
+141_31	120	round	1.66	179 deg in 1.60 s, 2.5 in, 0.2 least, 2.4 out	
+141_31	120	round	1.88	169 deg in 1.60 s, 2.3 in, 0.2 least, 2.7 out	
+141_31	120	round	0.95	180 deg in 2.40 s, 2.7 in, 0.2 least, 3.1 out	
+141_31	120	round	1.77	175 deg in 2.40 s, 2.3 in, 0.2 least, 2.9 out	
+141_32	120	round	3.11	171 deg in 1.60 s, 2.3 in, 0.1 least, 2.8 out	
+141_32	120	round	2.45	165 deg in 2.40 s, 2.7 in, 0.1 least, 2.3 out	
+141_33	120	round	2.92	177 deg in 2.40 s, 2.3 in, 0.2 least, 2.3 out	
+141_33	120	round	3.53	180 deg in 2.40 s, 2.4 in, 0.2 least, 2.7 out	
+141_33	120	round	4.08	180 deg in 2.40 s, 2.8 in, 0.2 least, 2.4 out	
+141_34	120	stop	2.11	4 to 1 in 0.37 s	
+142_14	120	round	3.44	179 deg in 1.60 s, 2.3 in, 0.0 least, 2.3 out	
+142_14	120	round	9.62	179 deg in 1.60 s, 2.3 in, 0.0 least, 2.5 out	
+142_14	120	round	2.80	180 deg in 2.40 s, 3.0 in, 0.0 least, 2.7 out	
+142_14	120	round	5.87	180 deg in 2.40 s, 2.6 in, 0.0 least, 2.6 out	
+142_14	120	round	6.37	180 deg in 2.40 s, 2.4 in, 0.0 least, 2.7 out	
+142_14	120	round	8.88	180 deg in 2.40 s, 3.0 in, 0.0 least, 2.5 out	
+142_14	120	round	9.50	180 deg in 2.40 s, 2.4 in, 0.0 least, 2.7 out	
+143_02	120	stop	0.90	4 to 1 in 0.24 s	
+143_04	120	stop	8.14	4 to 1 in 0.45 s	
+143_04	120	cut	1.86	67 deg in 0.35 s, 4.1 in, 3.9 least, 4.6 out	
+143_04	120	cut	3.56	84 deg in 0.35 s, 3.5 in, 3.3 least, 3.9 out	
+143_04	120	cut	4.91	81 deg in 0.35 s, 3.7 in, 3.6 least, 3.9 out	
+143_04	120	cut	6.58	89 deg in 0.35 s, 3.6 in, 3.4 least, 3.6 out	
+143_04	120	cut	7.62	51 deg in 0.35 s, 4.5 in, 2.6 least, 2.5 out	
+143_04	120	round	2.70	179 deg in 0.90 s, 4.7 in, 3.3 least, 3.3 out	
+143_04	120	round	4.84	180 deg in 0.90 s, 4.0 in, 3.6 least, 5.7 out	
+143_04	120	round	5.88	179 deg in 0.90 s, 5.5 in, 3.1 least, 3.4 out	
+143_04	120	round	6.38	180 deg in 0.90 s, 3.1 in, 3.1 least, 5.3 out	
+143_04	120	round	2.16	180 deg in 1.60 s, 4.3 in, 3.3 least, 3.4 out	
+143_04	120	round	2.97	179 deg in 1.60 s, 3.5 in, 3.3 least, 4.1 out	
+143_04	120	round	3.79	179 deg in 1.60 s, 3.4 in, 3.4 least, 4.3 out	
+143_04	120	round	4.58	179 deg in 1.60 s, 4.1 in, 3.6 least, 3.9 out	
+143_04	120	round	5.39	179 deg in 1.60 s, 4.3 in, 3.1 least, 3.8 out	
+143_04	120	round	6.16	178 deg in 1.60 s, 3.9 in, 3.1 least, 4.0 out	
+143_04	120	round	2.29	180 deg in 2.40 s, 4.8 in, 3.3 least, 4.3 out	
+143_04	120	round	4.02	179 deg in 2.40 s, 4.8 in, 3.1 least, 3.2 out	
+143_04	120	round	5.59	169 deg in 2.40 s, 5.2 in, 2.4 least, 2.4 out	
+143_04	60	round	9.30	167 deg in 1.60 s, 2.3 in, 1.7 least, 2.4 out	
+143_04	60	round	9.30	151 deg in 2.40 s, 2.3 in, 1.7 least, 2.7 out	
+143_05	120	stop	2.31	4 to 1 in 0.27 s	
+143_07	120	stop	3.98	4 to 1 in 0.44 s	
+143_07	120	round	1.93	180 deg in 0.90 s, 3.5 in, 0.1 least, 3.1 out	
+143_07	120	round	1.85	180 deg in 1.60 s, 3.7 in, 0.1 least, 4.3 out	
+143_07	120	round	1.13	180 deg in 2.40 s, 3.1 in, 0.1 least, 4.1 out	
+143_10	120	round	0.82	180 deg in 1.60 s, 2.8 in, 0.0 least, 2.5 out	
+143_11	120	round	1.71	180 deg in 1.60 s, 2.5 in, 0.2 least, 2.3 out	
+143_11	120	round	1.08	180 deg in 2.40 s, 2.4 in, 0.2 least, 2.3 out	
+143_13	120	round	0.68	161 deg in 1.60 s, 2.3 in, 0.1 least, 2.4 out	
+143_13	120	round	0.36	180 deg in 2.40 s, 2.9 in, 0.1 least, 2.4 out	
+143_22	120	stop	2.61	4 to 1 in 0.28 s	
+143_36	120	stop	5.34	4 to 1 in 0.38 s	
+143_36	120	cut	1.08	72 deg in 0.35 s, 4.3 in, 3.9 least, 4.4 out	
+143_36	120	cut	1.93	93 deg in 0.35 s, 2.9 in, 2.9 least, 3.5 out	
+143_36	120	cut	4.01	89 deg in 0.35 s, 2.8 in, 2.7 least, 3.4 out	
+143_36	120	round	1.61	180 deg in 0.90 s, 4.1 in, 2.9 least, 3.4 out	
+143_36	120	round	2.13	180 deg in 0.90 s, 3.0 in, 3.0 least, 4.1 out	
+143_36	120	round	3.49	180 deg in 0.90 s, 3.7 in, 2.7 least, 3.6 out	
+143_36	120	round	1.18	179 deg in 1.60 s, 4.0 in, 2.9 least, 3.4 out	
+143_36	120	round	1.97	180 deg in 1.60 s, 2.9 in, 2.9 least, 3.7 out	
+143_36	120	round	2.78	179 deg in 1.60 s, 3.4 in, 2.7 least, 3.5 out	
+143_36	120	round	3.58	152 deg in 1.60 s, 3.7 in, 2.4 least, 2.3 out	
+143_36	120	round	0.82	180 deg in 2.40 s, 3.8 in, 2.9 least, 4.0 out	
+143_36	120	round	2.58	180 deg in 2.40 s, 3.4 in, 2.7 least, 3.9 out	
+143_38	120	round	6.68	152 deg in 2.40 s, 2.3 in, 1.9 least, 2.3 out	
+143_42	120	stop	2.42	4 to 1 in 0.33 s	
+143_42	120	stop	3.85	4 to 1 in 0.24 s	
+143_42	120	round	2.02	180 deg in 0.90 s, 4.8 in, 0.6 least, 5.1 out	
+143_42	120	round	1.45	180 deg in 1.60 s, 5.2 in, 0.6 least, 5.7 out	
+143_42	120	round	1.25	180 deg in 2.40 s, 3.2 in, 0.6 least, 3.5 out	
+143_42	60	round	4.12	179 deg in 1.60 s, 2.3 in, 0.3 least, 2.6 out	
+143_42	60	round	3.62	180 deg in 2.40 s, 3.1 in, 0.3 least, 2.7 out	
+#files	2548

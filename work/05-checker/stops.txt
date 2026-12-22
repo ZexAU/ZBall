@@ -1,0 +1,78 @@
+
+127_05  pictures 387  at 120/s = 3.23 s  leg 0.856 scale 1.106  floor slope 1.5 deg
+  fall per flight (m/s2, pictures): 9.2(6) 6.2(6) | weighted 7.7
+  speed each 0.1 s: 4.8 4.9 5.2 5.0 5.0 4.5 3.7 3.6 2.9 2.5 2.2 1.4 0.8 0.6 0.6 0.7 0.8 0.8 0.6 0.5 0.5 0.6 0.6 0.7 0.6 0.4 0.4 0.3 0.4 0.3 0.3 0.2 0.1
+  top 5.23 at 0.18 s (real 4.73); 4 to 1 in 0.61 s, 1.65 m; 3 to 1 in 0.38 s; first under 0.3 at 2.95
+  path turns -64, hips turn 6 (+ left)
+
+127_18  pictures 393  at 120/s = 3.27 s  leg 0.856 scale 1.106  floor slope 5.1 deg
+  fall per flight (m/s2, pictures): 9.2(9) | weighted 9.2
+  speed each 0.1 s: 3.8 3.8 4.3 4.0 3.4 3.7 3.3 2.3 1.8 1.7 1.3 0.9 0.7 0.6 0.5 0.3 0.2 0.2 0.2 0.2 0.2 0.3 0.4 0.6 0.8 0.9 1.2 1.9 2.4 2.7 3.4 3.8 3.7
+  top 4.42 at 0.23 s (real 3.99); 4 to 1 in 0.77 s, 1.96 m; 3 to 1 in 0.44 s; first under 0.3 at 1.53
+  path turns 2, hips turn 12 (+ left)
+
+127_19  pictures 440  at 120/s = 3.67 s  leg 0.856 scale 1.106  floor slope 0.8 deg
+  fall per flight (m/s2, pictures): 6.6(7) | weighted 6.6
+  speed each 0.1 s: 3.9 4.0 4.5 4.2 4.1 4.4 3.9 3.6 2.8 2.0 1.8 1.7 1.2 0.7 0.5 0.5 0.5 0.4 0.3 0.2 0.1 0.2 0.2 0.2 0.2 0.2 0.2 0.3 0.5 0.6 0.7 0.7 1.2 2.0 2.5 2.6 3.3
+  top 4.50 at 0.21 s (real 4.06); 4 to 1 in 0.67 s, 1.61 m; 3 to 1 in 0.47 s; first under 0.3 at 1.81
+  path turns -3, hips turn -0 (+ left)
+
+127_17  pictures 381  at 120/s = 3.17 s  leg 0.856 scale 1.106  floor slope 3.2 deg
+  fall per flight (m/s2, pictures): 5.0(6) | weighted 5.0
+  speed each 0.1 s: 4.1 3.6 3.5 3.5 3.0 2.7 2.3 1.5 1.2 0.9 0.7 0.5 0.3 0.2 0.2 0.1 0.1 0.1 0.1 0.1 0.2 0.4 0.6 0.6 0.7 1.1 2.0 2.8 2.9 3.5 4.0 3.8
+  top 4.14 at 0.00 s (real 3.74); 4 to 1 in 0.84 s, 2.22 m; 3 to 1 in 0.48 s; first under 0.3 at 1.23
+  path turns 1, hips turn 6 (+ left)
+
+104_56  pictures 368  at 120/s = 3.07 s  leg 0.801 scale 1.182  floor slope 2.6 deg
+  fall per flight (m/s2, pictures): 9.8(18) 10.2(22) 4.6(17) 3.7(16) | weighted 7.7
+  speed each 0.1 s: 5.5 5.5 4.9 4.6 4.9 4.4 3.7 3.7 3.3 3.0 2.8 2.3 1.7 1.6 1.5 1.1 0.7 0.5 0.4 0.2 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  top 5.58 at 0.07 s (real 4.72); 4 to 1 in 0.98 s, 2.52 m; 3 to 1 in 0.65 s; first under 0.3 at 1.87
+  path turns 398, hips turn -12 (+ left)
+
+104_57  pictures 384  at 120/s = 3.20 s  leg 0.801 scale 1.182  floor slope 2.4 deg
+  fall per flight (m/s2, pictures): 12.6(14) 10.3(23) 8.0(18) 7.1(12) 3.9(14) | weighted 8.9
+  speed each 0.1 s: 5.5 5.0 4.3 4.4 4.5 3.8 3.1 3.4 3.1 2.4 2.3 2.3 1.8 1.2 1.0 0.9 0.8 0.6 0.5 0.3 0.2 0.2 0.1 0.1 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  top 5.47 at 0.00 s (real 4.63); 4 to 1 in 0.93 s, 2.30 m; 3 to 1 in 0.60 s; first under 0.3 at 1.90
+  path turns 14, hips turn -15 (+ left)
+
+16_08  pictures 239  at 120/s = 1.99 s  leg 0.836 scale 1.132  floor slope 5.0 deg
+  fall per flight (m/s2, pictures): 12.9(7) | weighted 12.9
+  speed each 0.1 s: 3.7 4.0 4.1 3.5 3.1 3.1 2.9 2.5 2.5 2.0 1.4 1.1 1.0 0.8 0.5 0.4 0.3 0.2 0.1 0.1
+  top 4.13 at 0.17 s (real 3.64); 4 to 1 in 0.97 s, 2.40 m; 3 to 1 in 0.62 s; first under 0.3 at 1.56
+  path turns -6, hips turn 1 (+ left)
+
+102_23  pictures 356  at 120/s = 2.97 s  leg 0.780 scale 1.214  floor slope 1.8 deg
+  fall per flight (m/s2, pictures): 6.0(7) 11.2(11) | weighted 9.7
+  speed each 0.1 s: 0.1 0.1 0.2 0.3 0.4 0.6 0.7 1.0 1.7 2.6 3.1 3.7 3.7 3.3 4.0 3.8 3.3 3.1 2.9 2.2 1.5 1.1 0.8 0.6 0.4 0.4 0.4 0.5 0.5 0.5
+  top 4.04 at 1.44 s (real 3.33); 4 to 1 in 0.68 s, 1.77 m; 3 to 1 in 0.38 s; first under 0.3 at 0.00
+  path turns -40, hips turn -28 (+ left)
+
+102_24  pictures 326  at 120/s = 2.72 s  leg 0.780 scale 1.214  floor slope 0.1 deg
+  fall per flight (m/s2, pictures): 12.0(7) 10.2(12) | weighted 10.7
+  speed each 0.1 s: 0.3 0.4 0.6 0.9 1.2 1.8 2.7 3.2 3.6 3.3 3.6 4.2 3.6 3.3 3.2 2.8 2.3 1.6 1.0 0.7 0.3 0.1 0.2 0.3 0.5 0.6 0.9 1.1
+  top 4.17 at 1.09 s (real 3.43); 4 to 1 in 0.68 s, 1.81 m; 3 to 1 in 0.37 s; first under 0.3 at 1.99
+  path turns -154, hips turn -19 (+ left)
+
+102_25  pictures 296  at 120/s = 2.47 s  leg 0.780 scale 1.214  floor slope 3.0 deg
+  fall per flight (m/s2, pictures): 8.7(19) 9.4(19) | weighted 9.1
+  speed each 0.1 s: 0.0 0.0 0.1 0.4 0.6 0.7 1.0 1.9 2.8 3.3 3.5 3.1 3.7 4.2 4.0 3.7 3.5 3.2 2.4 1.6 1.2 0.7 0.4 0.2 0.1
+  top 4.24 at 1.29 s (real 3.49); 4 to 1 in 0.66 s, 1.80 m; 3 to 1 in 0.33 s; first under 0.3 at 0.00
+  path turns 173, hips turn 10 (+ left)
+
+127_21  pictures 355  at 120/s = 2.96 s  leg 0.856 scale 1.106  floor slope 0.7 deg
+  fall per flight (m/s2, pictures): 10.0(53) | weighted 10.0
+  speed each 0.1 s: 2.5 2.6 3.4 4.0 3.7 3.3 3.7 3.8 3.9 3.8 3.5 2.4 2.1 2.2 1.6 1.0 0.9 0.7 0.5 0.4 0.4 0.5 0.5 0.6 0.8 1.1 1.4 2.0 2.2 2.6
+  top 4.05 at 0.31 s (real 3.66); 4 to 1 in 1.18 s, 3.55 m; 3 to 1 in 0.46 s; first under 0.3 at never
+  path turns -1, hips turn -6 (+ left)
+
+128_07  pictures 346  at 120/s = 2.88 s  leg 0.862 scale 1.098  floor slope 0.4 deg
+  fall per flight (m/s2, pictures): none 
+  speed each 0.1 s: 3.8 3.4 3.0 2.4 1.9 1.4 1.1 0.9 0.7 0.5 0.3 0.2 0.2 0.1 0.1 0.1 0.1 0.1 0.2 0.3 0.4 0.5 0.6 0.9 1.1 1.7 2.4 2.7 3.6
+  top 4.02 at 2.88 s (real 3.66); first under 0.3 at 1.03
+  path turns 0, hips turn 5 (+ left)
+
+143_02  pictures 208  at 60/s = 3.47 s  leg 0.737 scale 1.285  floor slope 7.1 deg
+  fall per flight (m/s2, pictures): 10.3(9) 8.4(10) 10.4(6) | weighted 9.5
+  speed each 0.1 s: 3.1 3.1 3.4 3.5 3.2 3.3 3.5 3.2 2.9 3.1 3.1 2.6 2.2 2.1 1.8 1.3 0.9 0.7 0.5 0.4 0.2 0.1 0.0 0.0 0.1 0.1 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+  top 3.58 at 0.27 s (real 2.78); 3 to 1 in 0.55 s; first under 0.3 at 1.95
+  path turns -30, hips turn 8 (+ left)

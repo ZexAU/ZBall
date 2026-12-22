@@ -1,0 +1,275 @@
+
+16_41  pictures 160  at 120/s = 1.33 s  leg 0.836 scale 1.132  floor slope 0.7 deg
+  fall per flight (m/s2, pictures): none 
+  speed each 0.1 s: 3.0 3.3 3.2 2.6 2.4 2.5 2.1 1.8 2.1 2.2 2.0 2.3 2.7 2.6
+  top 3.31 at 0.13 s (real 2.92); first under 0.3 at never
+  path turns 77, hips turn 92 (+ left)
+   R 0.00-0.09 down 0.09 slide 1 cm speed 3.0
+   L 0.27-0.49 down 0.23 slide 10 cm speed 2.8
+   R 0.57-0.88 down 0.31 slide 5 cm speed 2.3
+   L 0.93-1.21 down 0.28 slide 4 cm speed 2.1
+   R 1.27-1.33+ down 0.06 slide 1 cm speed 2.6
+
+16_42  pictures 206  at 120/s = 1.72 s  leg 0.836 scale 1.132  floor slope 0.7 deg
+  fall per flight (m/s2, pictures): 9.5(9) 7.5(13) | weighted 8.1
+  speed each 0.1 s: 2.8 3.0 2.9 2.4 1.8 1.9 2.0 1.7 1.8 2.0 1.9 2.3 2.8 2.6 2.4 2.7 2.6 2.4
+  top 3.07 at 0.12 s (real 2.71); first under 0.3 at never
+  path turns 89, hips turn 102 (+ left)
+   R 0.00-0.08 down 0.08 slide 1 cm speed 2.8
+   L 0.28-0.52 down 0.24 slide 5 cm speed 2.6
+   R 0.59-0.92 down 0.33 slide 7 cm speed 2.0
+   L 0.81-1.20 down 0.39 slide 5 cm speed 1.9
+   R 1.30-1.50 down 0.20 slide 1 cm speed 2.6
+   L 1.68-1.72+ down 0.04 slide 1 cm speed 2.4
+
+16_43  pictures 210  at 120/s = 1.75 s  leg 0.836 scale 1.132  floor slope 1.0 deg
+  fall per flight (m/s2, pictures): 8.7(12) 9.9(13) | weighted 9.3
+  speed each 0.1 s: 2.8 2.9 3.1 2.9 2.4 2.4 2.5 2.3 2.4 2.3 2.2 2.5 2.6 2.5 2.9 2.9 2.7 2.7
+  top 3.14 at 0.20 s (real 2.77); first under 0.3 at never
+  path turns -85, hips turn -86 (+ left)
+   R 0.00-0.23 down 0.23 slide 3 cm speed 2.8
+   L 0.31-0.44 down 0.13 slide 3 cm speed 2.9
+   L 0.64-0.87 down 0.23 slide 6 cm speed 2.4
+   R 0.72-1.12 down 0.41 slide 16 cm speed 2.3
+   L 1.22-1.45 down 0.23 slide 4 cm speed 2.5
+   R 1.55-1.75+ down 0.20 slide 2 cm speed 2.8
+
+16_44  pictures 216  at 120/s = 1.80 s  leg 0.836 scale 1.132  floor slope 0.8 deg
+  fall per flight (m/s2, pictures): none 
+  speed each 0.1 s: 2.5 2.7 2.6 2.3 2.2 2.2 2.0 1.8 2.3 2.3 2.1 2.5 2.7 2.4 2.4 2.7 2.6 2.3
+  top 2.75 at 1.53 s (real 2.42); first under 0.3 at never
+  path turns -88, hips turn -90 (+ left)
+   L 0.00-0.12 down 0.12 slide 2 cm speed 2.5
+   R 0.26-0.57 down 0.31 slide 8 cm speed 2.4
+   L 0.57-0.82 down 0.24 slide 2 cm speed 2.1
+   R 0.90-1.19 down 0.29 slide 4 cm speed 2.3
+   L 1.27-1.49 down 0.23 slide 3 cm speed 2.5
+   R 1.62-1.80+ down 0.18 slide 2 cm speed 2.6
+
+16_51  pictures 178  at 120/s = 1.48 s  leg 0.836 scale 1.132  floor slope 0.8 deg
+  fall per flight (m/s2, pictures): none 
+  speed each 0.1 s: 4.3 4.1 3.7 3.5 3.2 2.9 2.7 2.7 2.9 2.4 2.6 2.6 2.7 3.0 2.9
+  top 4.27 at 0.00 s (real 3.77); first under 0.3 at never
+  path turns 92, hips turn 87 (+ left)
+   R 0.00-0.04 down 0.04 slide 1 cm speed 4.3
+   L 0.17-0.27 down 0.10 slide 2 cm speed 3.8
+   R 0.33-0.42 down 0.10 slide 3 cm speed 3.5
+   L 0.47-0.56 down 0.09 slide 2 cm speed 3.0
+   R 0.59-0.78 down 0.19 slide 2 cm speed 2.7
+   L 0.80-1.06 down 0.26 slide 4 cm speed 2.9
+   R 1.09-1.29 down 0.20 slide 2 cm speed 2.6
+   L 1.34-1.48+ down 0.14 slide 2 cm speed 3.0
+
+16_53  pictures 143  at 120/s = 1.19 s  leg 0.836 scale 1.132  floor slope 2.7 deg
+  fall per flight (m/s2, pictures): 6.4(15) 7.9(9) | weighted 6.8
+  speed each 0.1 s: 3.6 3.6 3.3 3.0 2.9 3.1 2.9 3.1 3.0 3.0 3.1 3.1
+  top 3.65 at 0.07 s (real 3.23); first under 0.3 at never
+  path turns -75, hips turn -66 (+ left)
+   R 0.13-0.25 down 0.12 slide 1 cm speed 3.6
+   L 0.29-0.47 down 0.17 slide 4 cm speed 3.1
+   R 0.51-0.70 down 0.19 slide 2 cm speed 3.0
+   L 0.76-0.94 down 0.18 slide 4 cm speed 3.0
+   R 1.02-1.19+ down 0.17 slide 2 cm speed 3.1
+
+16_54  pictures 138  at 120/s = 1.15 s  leg 0.836 scale 1.132  floor slope 0.6 deg
+  fall per flight (m/s2, pictures): 6.9(7) | weighted 6.9
+  speed each 0.1 s: 3.4 3.5 3.1 2.9 2.7 2.9 2.7 2.9 3.2 3.1 3.5 3.6
+  top 3.60 at 1.06 s (real 3.17); first under 0.3 at never
+  path turns -75, hips turn -78 (+ left)
+   L 0.00-0.03 down 0.03 slide 2 cm speed 3.4
+   R 0.14-0.28 down 0.13 slide 1 cm speed 3.4
+   L 0.30-0.52 down 0.22 slide 4 cm speed 2.9
+   R 0.52-0.77 down 0.25 slide 5 cm speed 2.9
+   L 0.84-1.03 down 0.19 slide 2 cm speed 3.2
+
+142_14  pictures 1663  at 120/s = 13.86 s  leg 0.812 scale 1.166  floor slope 2.8 deg
+  fall per flight (m/s2, pictures): 0.8(10) -1.0(8) 0.5(10) 0.3(10) -0.4(9) 1.5(9) 1.6(12) 1.6(13) | weighted 0.8
+  speed each 0.1 s: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.1 0.2 0.3 0.5 0.6 0.8 1.1 1.6 2.1 2.1 2.5 3.0 2.7 2.8 3.2 3.0 3.0 3.3 3.0 2.9 3.1 2.7 2.3 2.3 1.9 1.5 1.5 1.2 1.0 0.9 0.4 0.1 0.3 0.8 1.0 1.5 2.1 2.0 2.1 2.7 2.7 2.5 2.8 2.9 2.6 2.6 2.8 2.5 2.6 2.7 2.4 2.3 2.5 2.4 1.8 1.5 1.4 1.1 0.8 0.5 0.4 0.2 0.1 0.4 0.7 0.9 1.1 1.6 2.0 2.1 2.3 2.7 2.6 2.7 3.0 2.7 2.7 3.0 2.7 2.7 2.9 2.5 2.3 2.4 2.4 1.8 1.5 1.4 1.2 0.9 0.7 0.2 0.3 0.7 0.8 1.4 1.9 1.8 1.9 2.3 2.5 2.6 2.9 2.6 2.6 2.7 2.6 2.7 2.7 2.4 2.6 2.4 2.1 2.1 2.0 1.4 1.1 1.1 0.8 0.6 0.4 0.3 0.2 0.2 0.2 0.2 0.1
+  top 3.30 at 2.91 s (real 2.83); 3 to 1 in 0.77 s; first under 0.3 at 0.00
+  path turns 260, hips turn -523 (+ left)
+   R 0.00-1.68 down 1.68 slide 3 cm speed 0.0
+   L 0.00-2.01 down 2.01 slide 3 cm speed 0.0
+   R 1.95-2.32 down 0.37 slide 6 cm speed 1.9
+   L 2.33-2.66 down 0.33 slide 6 cm speed 3.0
+   R 2.65-2.95 down 0.30 slide 8 cm speed 3.2
+   L 2.96-3.26 down 0.30 slide 7 cm speed 3.2
+   R 3.27-3.60 down 0.33 slide 10 cm speed 2.9
+   L 3.56-3.85 down 0.29 slide 7 cm speed 2.2
+   R 3.81-4.22 down 0.42 slide 5 cm speed 1.5
+   L 4.02-4.54 down 0.53 slide 7 cm speed 1.0
+   R 4.36-4.76 down 0.40 slide 5 cm speed 0.1
+   L 4.80-5.17 down 0.37 slide 4 cm speed 2.1
+   R 5.19-5.49 down 0.30 slide 7 cm speed 2.7
+   L 5.50-5.82 down 0.32 slide 6 cm speed 2.9
+   R 5.83-6.12 down 0.29 slide 7 cm speed 2.7
+   L 6.15-6.53 down 0.38 slide 8 cm speed 2.6
+   R 6.51-6.96 down 0.45 slide 13 cm speed 2.4
+   L 6.82-7.68 down 0.87 slide 8 cm speed 1.4
+   R 7.03-8.01 down 0.97 slide 19 cm speed 0.7
+   L 7.95-8.32 down 0.38 slide 4 cm speed 1.8
+   R 8.32-8.62 down 0.29 slide 7 cm speed 2.7
+   L 8.64-8.93 down 0.29 slide 6 cm speed 2.9
+   R 8.96-9.26 down 0.30 slide 8 cm speed 2.9
+   L 9.28-9.64 down 0.37 slide 8 cm speed 2.7
+   R 9.63-10.18 down 0.54 slide 12 cm speed 2.3
+   L 9.91-10.53 down 0.62 slide 8 cm speed 1.4
+   R 10.32-10.82 down 0.50 slide 4 cm speed 0.0
+   L 10.78-11.18 down 0.40 slide 4 cm speed 1.9
+   R 11.15-11.42 down 0.27 slide 5 cm speed 2.5
+   L 11.45-11.72 down 0.28 slide 6 cm speed 2.8
+   R 11.72-11.97 down 0.25 slide 7 cm speed 2.7
+   L 12.00-12.31 down 0.31 slide 8 cm speed 2.7
+   R 12.28-12.67 down 0.38 slide 12 cm speed 2.4
+   L 12.61-13.86+ down 1.25 slide 10 cm speed 2.0
+   R 12.93-13.86+ down 0.93 slide 2 cm speed 1.0
+
+102_28  pictures 703  at 120/s = 5.86 s  leg 0.780 scale 1.214  floor slope 1.0 deg
+  fall per flight (m/s2, pictures): 5.7(20) 7.4(10) 1.4(7) 8.1(14) 6.9(22) 7.3(21) 6.6(8) | weighted 6.7
+  speed each 0.1 s: 0.6 0.7 1.2 1.7 2.4 2.5 2.1 1.9 1.4 0.8 0.4 0.6 1.3 1.7 1.7 1.7 2.4 3.2 3.2 3.0 3.2 2.4 2.0 1.7 0.9 0.2 0.4 0.8 1.4 2.2 2.4 2.3 2.6 3.2 3.3 3.1 2.9 2.5 1.6 0.9 0.4 0.0 0.5 1.1 1.9 2.3 2.2 2.4 2.8 3.4 3.5 3.2 3.2 2.8 1.7 1.2 0.8 0.7 0.5
+  top 3.51 at 4.96 s (real 2.89); 3 to 1 in 0.29 s; first under 0.3 at 2.49
+  path turns 218, hips turn -19 (+ left)
+   L 0.00-0.41 down 0.41 slide 2 cm speed 0.6
+   R 0.23-0.48 down 0.26 slide 11 cm speed 1.3
+   L 0.68-1.36 down 0.68 slide 8 cm speed 2.0
+   R 0.88-1.23 down 0.35 slide 7 cm speed 0.9
+   R 1.50-1.68 down 0.17 slide 2 cm speed 1.7
+   L 1.62-1.78 down 0.17 slide 4 cm speed 2.5
+   L 2.03-2.15 down 0.12 slide 3 cm speed 3.0
+   R 2.25-2.96 down 0.71 slide 17 cm speed 2.0
+   L 2.30-2.88 down 0.57 slide 3 cm speed 1.7
+   L 3.12-3.33 down 0.20 slide 2 cm speed 2.3
+   R 3.30-3.39 down 0.09 slide 4 cm speed 3.2
+   L 3.58-4.53 down 0.94 slide 19 cm speed 2.9
+   R 3.67-4.42 down 0.74 slide 18 cm speed 2.7
+   R 4.72-4.88 down 0.15 slide 2 cm speed 2.5
+   L 4.84-4.99 down 0.15 slide 5 cm speed 3.1
+   R 5.19-5.40 down 0.21 slide 9 cm speed 3.2
+   L 5.28-5.86+ down 0.57 slide 9 cm speed 2.9
+   R 5.76-5.86+ down 0.10 slide 1 cm speed 0.6
+
+141_34  pictures 314  at 60/s = 5.23 s  leg 0.745 scale 1.272  floor slope 9.4 deg
+  fall per flight (m/s2, pictures): 6.8(14) 3.0(24) -0.3(41) 0.1(57) 0.7(14) | weighted 0.5
+  speed each 0.1 s: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.1 0.3 0.4 0.4 0.5 0.8 1.2 1.7 2.0 2.1 2.6 2.9 2.6 2.6 3.0 2.9 2.5 2.8 3.0 2.8 2.4 2.6 2.7 2.3 1.9 1.8 1.9 1.8 1.4 1.0 0.6 0.6 0.4 0.2 0.3 0.3 0.3 0.4 0.5 0.3 0.2 0.1
+  top 3.03 at 2.90 s (real 2.38); 3 to 1 in 1.07 s; first under 0.3 at 0.00
+  path turns 474, hips turn -202 (+ left)
+   R 0.00-1.53 down 1.53 slide 11 cm speed 0.0
+   L 0.00-1.63 down 1.63 slide 5 cm speed 0.0
+   R 1.77-2.10 down 0.33 slide 3 cm speed 1.5
+   L 2.23-2.47 down 0.23 slide 5 cm speed 2.8
+   R 2.65-2.77 down 0.12 slide 2 cm speed 2.7
+   L 3.02-3.17 down 0.15 slide 4 cm speed 2.7
+   L 3.87-4.05 down 0.18 slide 7 cm speed 1.5
+   L 4.85-5.17 down 0.32 slide 2 cm speed 0.5
+
+38_03  pictures 761  at 120/s = 6.34 s  leg 0.779 scale 1.216  floor slope 0.2 deg
+  fall per flight (m/s2, pictures): 9.8(12) -0.9(13) 4.9(26) 11.0(14) 8.9(22) 2.2(29) 6.5(20) 5.3(23) 6.5(22) 9.1(17) 7.1(9) 0.3(8) | weighted 5.7
+  speed each 0.1 s: 1.8 1.5 1.7 2.5 2.6 2.6 3.2 3.5 3.2 3.3 3.7 3.5 3.1 3.1 3.4 3.0 2.2 2.2 2.4 1.8 1.5 1.6 1.7 1.7 1.9 2.2 1.8 1.4 1.5 1.5 1.3 1.7 2.3 2.4 2.2 2.5 2.9 2.8 2.7 3.2 3.3 3.0 2.9 3.2 3.2 2.6 2.3 2.5 2.2 1.5 1.3 1.3 1.3 1.1 1.3 1.8 1.9 1.7 1.5 1.8 1.7 1.4 1.9 2.7
+  top 3.75 at 1.01 s (real 3.08); first under 0.3 at never
+  path turns 412, hips turn 405 (+ left)
+   R 0.07-0.28 down 0.20 slide 1 cm speed 1.6
+   L 0.38-0.62 down 0.25 slide 4 cm speed 2.6
+   R 0.75-0.94 down 0.19 slide 3 cm speed 3.4
+   L 1.14-1.38 down 0.23 slide 5 cm speed 3.4
+   R 1.52-1.68 down 0.16 slide 3 cm speed 2.8
+   L 1.87-2.22 down 0.35 slide 4 cm speed 2.0
+   R 2.23-2.47 down 0.24 slide 5 cm speed 1.7
+   L 2.58-2.92 down 0.35 slide 3 cm speed 2.0
+   R 2.94-3.17 down 0.23 slide 2 cm speed 1.4
+   L 3.28-3.60 down 0.32 slide 5 cm speed 2.4
+   R 3.70-3.88 down 0.18 slide 3 cm speed 2.8
+   L 4.10-4.34 down 0.24 slide 3 cm speed 3.0
+   R 4.47-4.63 down 0.17 slide 2 cm speed 2.9
+   L 4.81-5.25 down 0.44 slide 5 cm speed 2.2
+   R 5.22-5.50 down 0.28 slide 12 cm speed 1.2
+   L 5.60-6.02 down 0.42 slide 6 cm speed 1.9
+   R 6.02-6.24 down 0.23 slide 11 cm speed 1.7
+
+127_15  pictures 163  at 120/s = 1.36 s  leg 0.856 scale 1.106  floor slope 1.4 deg
+  fall per flight (m/s2, pictures): 8.7(14) 9.7(8) | weighted 9.0
+  speed each 0.1 s: 3.2 3.7 4.1 3.8 3.3 3.7 4.0 3.8 4.3 4.2 3.3 3.1 3.2 2.7
+  top 4.43 at 0.85 s (real 4.01); first under 0.3 at never
+  path turns 57, hips turn 68 (+ left)
+   L 0.00-0.20 down 0.20 slide 4 cm speed 3.2
+   R 0.33-0.55 down 0.23 slide 5 cm speed 3.6
+   L 0.67-0.84 down 0.17 slide 3 cm speed 3.9
+   R 0.96-1.15 down 0.19 slide 4 cm speed 3.7
+   L 1.25-1.36+ down 0.11 slide 2 cm speed 3.0
+
+127_11  pictures 200  at 120/s = 1.67 s  leg 0.856 scale 1.106  floor slope 0.7 deg
+  fall per flight (m/s2, pictures): 8.4(7) | weighted 8.4
+  speed each 0.1 s: 3.4 3.8 4.3 3.9 3.8 4.0 3.6 3.4 3.2 3.3 3.1 3.4 3.5 3.1 3.1 3.0 2.6
+  top 4.32 at 0.19 s (real 3.91); first under 0.3 at never
+  path turns 55, hips turn 58 (+ left)
+   L 0.00-0.19 down 0.19 slide 4 cm speed 3.4
+   R 0.30-0.45 down 0.15 slide 1 cm speed 3.9
+   L 0.57-0.69 down 0.12 slide 4 cm speed 3.7
+   R 0.76-0.92 down 0.16 slide 2 cm speed 3.2
+   L 0.93-1.16 down 0.23 slide 3 cm speed 3.3
+   R 1.26-1.45 down 0.19 slide 3 cm speed 3.2
+   L 1.55-1.67+ down 0.12 slide 2 cm speed 2.8
+
+127_16  pictures 258  at 120/s = 2.15 s  leg 0.856 scale 1.106  floor slope 0.8 deg
+  fall per flight (m/s2, pictures): 7.4(7) 7.6(6) 8.5(10) 11.7(13) | weighted 9.8
+  speed each 0.1 s: 3.7 3.8 4.3 4.2 3.8 3.9 3.6 3.6 3.9 3.4 3.4 3.6 3.2 2.6 2.4 2.2 1.6 1.2 1.0 0.9 0.8 0.6
+  top 4.35 at 0.23 s (real 3.94); 4 to 1 in 1.51 s, 4.41 m; 3 to 1 in 0.61 s; first under 0.3 at never
+  path turns -27, hips turn -13 (+ left)
+   L 0.01-0.21 down 0.20 slide 2 cm speed 3.7
+   R 0.34-0.52 down 0.17 slide 2 cm speed 3.9
+   L 0.59-0.78 down 0.19 slide 5 cm speed 3.6
+   R 0.88-1.09 down 0.22 slide 2 cm speed 3.5
+   L 1.22-1.57 down 0.35 slide 9 cm speed 3.1
+   R 1.51-2.09 down 0.58 slide 4 cm speed 2.2
+   L 1.89-2.15+ down 0.26 slide 3 cm speed 0.9
+
+102_03  pictures 152  at 120/s = 1.27 s  leg 0.780 scale 1.214  floor slope 3.5 deg
+  fall per flight (m/s2, pictures): 1.1(18) 8.0(7) | weighted 2.0
+  speed each 0.1 s: 1.1 1.2 1.2 1.1 1.8 2.7 2.8 3.2 3.9 3.4 3.2 3.7 3.5
+  top 3.87 at 0.80 s (real 3.19); first under 0.3 at never
+  path turns 69, hips turn 45 (+ left)
+   L 0.00-0.10 down 0.10 slide 2 cm speed 1.1
+   R 0.17-0.53 down 0.35 slide 5 cm speed 1.3
+   L 0.53-0.78 down 0.24 slide 3 cm speed 2.8
+   R 0.89-1.11 down 0.22 slide 3 cm speed 3.5
+   L 1.20-1.27+ down 0.07 slide 1 cm speed 3.5
+
+102_04  pictures 167  at 120/s = 1.39 s  leg 0.780 scale 1.214  floor slope 1.2 deg
+  fall per flight (m/s2, pictures): 7.5(9) 8.2(13) | weighted 8.0
+  speed each 0.1 s: 1.1 1.1 1.0 1.2 1.9 2.3 2.5 3.4 3.6 3.3 2.7 3.4 3.2 2.6
+  top 3.68 at 0.77 s (real 3.03); first under 0.3 at never
+  path turns -80, hips turn -72 (+ left)
+   R 0.00-0.19 down 0.19 slide 5 cm speed 1.1
+   L 0.14-0.45 down 0.31 slide 2 cm speed 1.1
+   R 0.54-0.78 down 0.23 slide 3 cm speed 2.3
+   L 0.84-1.06 down 0.22 slide 3 cm speed 3.5
+   R 1.22-1.38 down 0.17 slide 3 cm speed 3.1
+
+102_33  pictures 220  at 120/s = 1.83 s  leg 0.780 scale 1.214  floor slope 0.7 deg
+  fall per flight (m/s2, pictures): 6.8(7) | weighted 6.8
+  speed each 0.1 s: 0.0 0.0 0.2 0.3 0.4 0.5 1.0 1.5 1.7 2.1 1.9 2.1 3.1 3.3 3.4 4.1 4.0 4.0 4.6
+  top 4.69 at 1.82 s (real 3.86); first under 0.3 at 0.00
+  path turns -56, hips turn -27 (+ left)
+   L 0.00-0.61 down 0.61 slide 7 cm speed 0.0
+   R 0.00-0.94 down 0.94 slide 5 cm speed 0.0
+   L 0.93-1.22 down 0.29 slide 2 cm speed 2.1
+   R 1.28-1.51 down 0.23 slide 4 cm speed 3.4
+
+102_26  pictures 448  at 120/s = 3.73 s  leg 0.780 scale 1.214  floor slope 0.1 deg
+  fall per flight (m/s2, pictures): 8.2(12) 15.4(7) 12.2(6) | weighted 10.3
+  speed each 0.1 s: 0.7 0.5 0.7 1.2 2.0 2.3 2.2 2.0 2.3 2.6 2.2 1.9 1.9 1.7 1.2 1.4 1.6 2.2 2.3 2.0 2.3 2.7 2.6 2.3 2.3 1.8 1.2 0.9 1.1 1.3 1.7 1.9 1.8 1.8 2.4 2.7 2.4 2.3
+  top 2.74 at 2.13 s (real 2.25); first under 0.3 at never
+  path turns -62, hips turn 4 (+ left)
+   L 0.00-0.06 down 0.06 slide 4 cm speed 0.7
+   R 0.00-0.44 down 0.44 slide 10 cm speed 0.7
+   L 0.22-0.57 down 0.36 slide 9 cm speed 0.8
+   R 0.73-0.93 down 0.19 slide 5 cm speed 2.1
+   L 0.86-1.04 down 0.18 slide 3 cm speed 2.6
+   L 1.17-1.64 down 0.47 slide 5 cm speed 1.9
+   R 1.27-1.38 down 0.10 slide 4 cm speed 1.8
+   R 1.57-1.76 down 0.18 slide 1 cm speed 1.6
+   L 1.93-2.12 down 0.19 slide 2 cm speed 2.1
+   R 2.05-2.23 down 0.17 slide 6 cm speed 2.5
+   L 2.35-2.73 down 0.38 slide 6 cm speed 2.3
+   R 2.42-3.00 down 0.57 slide 3 cm speed 2.2
+   L 2.99-3.15 down 0.16 slide 3 cm speed 1.7
+   R 3.28-3.49 down 0.21 slide 4 cm speed 1.8
+   L 3.48-3.65 down 0.17 slide 4 cm speed 2.7
