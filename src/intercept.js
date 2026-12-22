@@ -75,6 +75,7 @@ function icArrive(a, px, pz) {
   const dx = px - a.x, dz = pz - a.z, dist = Math.sqrt(dx * dx + dz * dz), d = Math.max(0, dist - a.grab);
   if (d <= 0) return a.lag;
   const ux = dx / dist, uz = dz / dist, u0 = a.vx * ux + a.vz * uz, lat = Math.abs(a.vx * -uz + a.vz * ux);
+  if (a.body) return a.lag + planTime(planTurn(a.body, u0, lat), u0, a.top, d);   // planBody: his own body
   const A = Math.max(0.1, a.accel), V = Math.max(0.1, a.top), u = Math.min(u0, V);
   const t1 = (V - u) / A, d1 = (u + V) / 2 * t1;
   const t = d <= d1 ? (-u + Math.sqrt(Math.max(0, u * u + 2 * A * d))) / A : t1 + (d - d1) / V;
@@ -93,7 +94,7 @@ function icIntercept(a, path) {
   return null;
 }
 // The same body with its speed and quickness misjudged by a factor (a bot's read of what it and others can do).
-const icScaled = (a, k) => k === 1 ? a : { ...a, top: a.top * k, accel: a.accel * k };
+const icScaled = (a, k) => k === 1 ? a : { ...a, top: a.top * k, accel: a.accel * k, body: a.body && { ...a.body, a: a.body.a * k, v: a.body.v * k } };
 
 // The look-ahead skill (0 to 100) as 0-1 misjudgement: 0 at skill 100, 1 at skill 0.
 const icMiss = skill => 1 - Math.max(0, Math.min(100, skill)) / 100;
@@ -137,17 +138,17 @@ function icChase(st, me, foes, mates, skill, read = 0.12, now = simTime) {
 function icBodies(role) {
   const g = P.gravity, hop = P.jumpSpeed * P.jumpSpeed / (2 * g), standing = 0.5 * P.plHeight + 0.79 * P.plWingspan;
   const p = playerBody.translation(), t = defBody.translation();
-  const you = icActor(p.x, p.z, pl.vx, pl.vz, P.sprintSpeed * fatMul(CTX.att, 'speed'), P.accel, standing + hop * 0.8, 0.65, 0.1);
-  const dfn = icActor(t.x, t.z, def.vx, def.vz, defTop(), P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1);
+  const you = planActor(icActor(p.x, p.z, pl.vx, pl.vz, ballOwnOn() ? bodyTopOf(CTX.att) : P.sprintSpeed * fatMul(CTX.att, 'speed'), ballAccelPred(), standing + hop * 0.8, 0.65, 0.1), CTX.att);
+  const dfn = planActor(icActor(t.x, t.z, def.vx, def.vz, defTop(), P.defAccel, defReach() + P.defVertical * 0.8, P.defSecureReach, 0.1), CTX.dfn);
   const two = typeof twoOn === 'function' && twoOn();
   // M56 (inside liveAfterMake): the help defender and the teammate do not chase a loose ball (above): counted as bodies that stand where
   // they are and take only a ball that comes within their grab, not as runners at their top speed. Counted as runners, the help seat
   // "got there first" and the ball handler's bot let a ball lie that nobody went for (5v5 seed 1, 448 s).
   const still = P.liveAfterMake > 0;
-  const help = two && CTX.help ? icActor(CTX.help.h.x, CTX.help.h.z, still ? 0 : CTX.help.h.vx, still ? 0 : CTX.help.h.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, still ? 0 : P.defAccel, HELP.grabHigh, HELP.grab, 0.1) : null;
-  const mt = two ? icActor(mate.x, mate.z, still ? 0 : mate.vx, still ? 0 : mate.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, still ? 0 : P.accel, standing + hop * 0.8, P.mateCatch, 0.1) : null;
+  const help = two && CTX.help ? planActor(icActor(CTX.help.h.x, CTX.help.h.z, still ? 0 : CTX.help.h.vx, still ? 0 : CTX.help.h.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.help) : P.defSpeed * HELP.speed, still ? 0 : P.defAccel, HELP.grabHigh, HELP.grab, 0.1), still ? null : CTX.help) : null;
+  const mt = two ? planActor(icActor(mate.x, mate.z, still ? 0 : mate.vx, still ? 0 : mate.vz, still ? 0 : ownSpeedOn() ? ownTop(CTX.off) : P.sprintSpeed, still ? 0 : P.accel, standing + hop * 0.8, P.mateCatch, 0.1), still ? null : CTX.off) : null;
   if (P.takerFailsafe > 0) {   // M92: a foe who has not moved for 1 s is no runner: counted as a body that stands (M56's way), not as "there sooner"
-    const stand = (a, p) => { if (a && p && p.still && simTime - p.still.t > 1) { a.vx = a.vz = 0; a.top = a.accel = 0; } };
+    const stand = (a, p) => { if (a && p && p.still && simTime - p.still.t > 1) { a.vx = a.vz = 0; a.top = a.accel = 0; a.body = null; } };
     if (role === 'off') { stand(dfn, CTX.dfn); stand(help, CTX.help); } else { stand(you, CTX.att); stand(mt, CTX.off); }
   }
   if (role === 'off') return { me: you, foes: [def.on && !def.ghost ? dfn : null, help].filter(Boolean), mates: [] };
@@ -190,7 +191,7 @@ function icFoes(team) {
   for (const p of players) {
     if (!playerOn(p) || p.team === team || (p === CTX.dfn && def.ghost)) continue;
     const t = fivePos(p), v = roleMotion(p), s = bodySize(p);
-    out.push({ ...icActor(t.x, t.z, v.vx, v.vz, ownTop(p), P.defAccel, 0.5 * s.h + 0.79 * s.ws + 0.2, p === CTX.dfn ? P.defSecureReach : HELP.grab, 0.12), h: s.h });
+    out.push({ ...planActor(icActor(t.x, t.z, v.vx, v.vz, ownTop(p), P.defAccel, 0.5 * s.h + 0.79 * s.ws + 0.2, p === CTX.dfn ? P.defSecureReach : HELP.grab, 0.12), p), h: s.h });
   }
   return out;
 }

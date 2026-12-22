@@ -1,0 +1,8 @@
+// every man read within 3 m when a jump shot started, grouped by the side the bot READ him on (not by what came), check balls left out
+const fs=require('fs'),m=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'-';
+const G=process.argv.slice(2).map(f=>JSON.parse(fs.readFileSync(f)));for(const z of [2,5]){const P=[],T=[];
+for(const g of G.filter(g=>g.size===z))for(const s of g.shots){if(!s.seen||!s.real)continue;if(z===2&&g.ck.some(t=>s.t-t>=-.02&&s.t-t<=1))continue;for(const b of s.seen.men){const r=s.real.men.find(x=>x.id===b.id);if(r&&b.seenD<3)P.push({b,r,s})}
+ const w=s.real.men.reduce((a,x)=>x.c>a.c?x:a,{c:0}),b=s.seen.men.find(x=>x.id===w.id);T.push({s,w,b})}
+console.log('\n'+z+'v'+z,'men read within 3 m',P.length,'\n| read at | men | distance read / at release | angle read / at release | contest read / real | read with the real side |\n|---|---|---|---|---|---|');
+for(const[lo,hi]of[[0,30],[30,60],[60,90],[90,181]]){const a=P.filter(p=>p.b.seenAng>=lo&&p.b.seenAng<hi);console.log(`| ${lo} to ${hi==181?180:hi}° | ${a.length} | ${m(a.map(p=>p.b.seenD))} / ${m(a.map(p=>p.r.d))} | ${m(a.map(p=>p.b.seenAng))} / ${m(a.map(p=>p.r.ang))} | ${m(a.map(p=>p.b.c))} / ${m(a.map(p=>p.r.c))} | ${m(a.map(p=>p.b.near*p.r.front*p.b.high))} |`)}
+const sm=T.filter(t=>t.w.c>=.6);console.log('smothered (real 0.6+):',sm.length,'of',T.length,'; expected',m(sm.map(t=>t.s.seen.c)),'real',m(sm.map(t=>t.w.c)),'; read more than 30° too far round:',sm.filter(t=>t.b&&t.b.seenAng-t.w.ang>30).length,'; with the real side',m(sm.map(t=>t.b?Math.max(t.s.seen.c,t.b.near*t.w.front*t.b.high):t.s.seen.c)),'; contest came from a man he left out',sm.filter(t=>!t.b).length)}

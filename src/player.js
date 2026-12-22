@@ -63,8 +63,8 @@ function stepPlayer(dt) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // forward on the floor
   const rx = -fz, rz = fx;                              // right
   stepStance(dt);                                       // square, jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
-  const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
-  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);
+  const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz), ballOwn = ballOwnOn();   // R3: the man with the ball on P1's body (src/movereal.js)
+  let top = (ballOwn && stance.mode === 'sprint' ? ballTopOf() : S.top()) * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);
   if (stance.mode === 'sprint') top *= fatMul(CTX.att, 'speed');   // M77: a tired body's top speed (src/fatigue.js; 1 with fatigue off or over half a bar)   // M43: the sourced dribble cost (data/reference/movement-speeds.json)
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
@@ -90,8 +90,11 @@ function stepPlayer(dt) {
   const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded && !pl.finGather;   // a gather's two steps are the finish's own (src/finishing.js)
   if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
-  const tx = shooting ? 0 : wx * top;
-  const tz = shooting ? 0 : wz * top;
+  // R1: while the legs load for a shot that started on the tilt (hopIn, src/shooting.js) he keeps the drift he leaves the floor with, as in the air:
+  // no steering and no braking. Braked here, every shot on the move went straight up (0 m/s at take-off, where the capped drift is up to 2.5).
+  const loading = shooting && pl.grounded && !!ctl.pending && ctl.pending.hopIn > 0;
+  const tx = loading ? pl.vx : shooting ? 0 : wx * top;
+  const tz = loading ? pl.vz : shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
@@ -101,9 +104,10 @@ function stepPlayer(dt) {
   const vx0 = pl.vx, vz0 = pl.vz, who = (CTX.att && CTX.att.id) || 'you';
   const realOn = moveReal() && pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock();
   if (moveReal() && !realOn) { if (pl.rp) log('MOVE', who + ': plant dropped (' + (!pl.grounded ? 'in the air' : shooting ? 'shooting' : dead ? 'dead ball' : pl.finGather ? 'gather' : 'protect') + ')'); pl.rp = null; pl.plantT = 0; pl.mvPh = !pl.grounded ? 'air' : 'other'; }
-  const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true);
+  const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true, ballOwn ? P.defBrake : 0);   // R3: P1's braking for his plants
   if (!pl.grounded) rate *= shooting || (pl.reboundJump && Math.hypot(frameInput.x, frameInput.y) < 0.2) ? 0 : P.airControl;   // an assisted rebound jump keeps its take-off line unless you steer
   if (realHeld) { /* the plant or its braking steps set the velocity (src/movereal.js) */ }
+  else if (ballOwn && realOn) ballBodyAccel(pl, tx, tz, dt);   // R3: P1's start (by his quickness, falling to nothing at his own top speed), braking and grip
   else if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
@@ -112,7 +116,7 @@ function stepPlayer(dt) {
     const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
-  if (realOn && !realHeld) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
+  if (realOn && !realHeld && !ballOwn) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
   // M63 (airKeep): in the air nothing brakes the body: the stick (at airControl, its own slider, which can be 0) may bend the line or
   // add speed, but the horizontal speed never falls below what it left the floor with. Only a body contact (below) or a wall slows it.
   // Not for shots, finishes, the dunk's grip or an assisted rebound jump, which set their own air movement. A jump with the ball keeps
@@ -121,6 +125,7 @@ function stepPlayer(dt) {
     const s = Math.hypot(pl.vx, pl.vz);
     if (s < pl.airV0) { if (s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } else { pl.vx = vx0; pl.vz = vz0; } }
   }
+  if (pl.planted) { const s = Math.hypot(pl.vx, pl.vz); if (pl.grounded) pl.planted = false; else if (s > pl.airV0 && s > 1e-6) { pl.vx *= pl.airV0 / s; pl.vz *= pl.airV0 / s; } }   // 6c: there is nothing to push off in the air: the stick may bend his line, not give back the run the plant took
   { const L = typeof rulesThrowInLimit === 'function' && rules.inbound ? rulesThrowInLimit(playerBody.translation(), pl.vx, pl.vz, dt) : null; if (L) { pl.vx = L.vx; pl.vz = L.vz; }
     if (rules.inbound) { const c = inboundShort(pl.vx, pl.vz, dt); pl.vx = c.vx; pl.vz = c.vz; } }   // M80: a throw-in's thrower stays within 1 m of the spot along the line
   // BODY CONTACT (src/contact.js): touching another body, the speed along the contact is the pair's
@@ -133,14 +138,16 @@ function stepPlayer(dt) {
   if (pl.jumpBuf > 0 && (shotBlocksJump() || pl.recoverT > 0)) pl.jumpBuf = 0;   // and no jumping out of a jump shot's landing   // a free throw (or any shot type that stays down): Cross does nothing
   if (pl.jumpBuf > 0 && pl.coyote > 0) { log('PLAYER', 'Jump at ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s'); pl.vy = oopTakeoff() || P.jumpSpeed * fatJumpV(CTX.att); pl.jumpBuf = 0; pl.coyote = 0; pl.grounded = false; pl.takeoff = simTime; pl.gathered = false;
     { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; }
-    pl.reboundJump = false;
+    pl.reboundJump = false; let planted = false;
     if (ctl.state === 'free' && !(ctl.incoming && ctl.incoming.oop)) {   // a jump for a loose ball or a rebound takes off toward it (src/reach.js)
       const m = Math.min(1, Math.hypot(frameInput.x, frameInput.y)), sl = Math.hypot(wx, wz) || 1;
-      const A = reboundAssist('you', { ...reachBody('you'), vy: 0 }, pl.vy, { x: wx / sl, z: wz / sl, m: pl.plantT > 0 ? 0 : m }, P.rateRebound);
+      if (reboundPlantOn() && reachFreeBall('you')) { const v = Math.hypot(pl.vx, pl.vz), R = reboundPlant(reachBody('you'), pl.vy); if (R.k < 1) { planted = R; pl.vx = R.vx; pl.vz = R.vz; pl.reboundJump = true; log('PLAYER', 'Planted for the ball: ' + v.toFixed(2) + ' -> ' + (v * R.k).toFixed(2) + ' m/s'); } }   // 6c (src/reach.js)
+      const A = reboundAssist('you', { ...reachBody('you'), vy: 0, planted }, pl.vy, { x: wx / sl, z: wz / sl, m: pl.plantT > 0 ? 0 : m }, P.rateRebound);
       if (A) { pl.vx = A.vx; pl.vz = A.vz; pl.reboundJump = true; }
     }
     pl.jumpHeld = ctl.state === 'held' && !ctl.pending;   // up holding the ball: it has to be let go before the landing
     if ((ctl.state === 'held' || ctl.state === 'dribble') && !(P.jumpBallKeep > 0)) { pl.capJump = true; capShotDrift('jump with the ball'); }   // a jump with the ball may become a shot. M67 (jumpBallKeep on): no cap at take-off; a shot started in the air caps its own drift from that moment (src/shooting.js, capShotDrift('shot') and capJump)
+    pl.planted = !!planted;
     pl.airV0 = Math.hypot(pl.vx, pl.vz);   // M63: the speed it leaves the floor with (after a rebound jump's assist and a jump with the ball's drift cap)
     if (ctl.pending && ctl.pending.kind === 'shot') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; ctl.pending.gather = 'gathered'; log('PLAYER', 'Shot gather at take-off: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); } }
   else if (pl.grounded && pl.vy <= 0) pl.vy = 0;    // snap-to-ground keeps us on the floor; pushing down makes Rapier stall for a step

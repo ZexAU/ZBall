@@ -94,7 +94,7 @@ function animDrive(who, a, hp) {   // hp: for 'help', the help seat to drive (5v
       o: v3(pp.x, pp.y - PLFEET, pp.z), yaw: player.rotation.y, vx: pl.vx, vz: pl.vz, vy: pl.vy, grounded: pl.grounded, H: P.plHeight,
       slideMax: P.moveSide * P.jogSpeed * P.dribbleSpeedMult + 0.3, open: !!stance.open,
       crouch: stance.mode === 'protect' ? 0.8 : (stance.mode === 'square' || stance.mode === 'defend') && !stance.open ? 1 : 0,
-      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip, shotMax: shotPose().max, shot: shotAnim(),
+      sprint: stance.mode === 'sprint', planted: (pl.plantT || 0) > 0, shotDip: shotPose().dip, shotMax: shotPose().max, shot: shotAnim(), shotLoad: ctl.pending && ctl.pending.hopIn > 0 && P.shotLoadTime > 0 ? 1 - ctl.pending.hopIn / P.shotLoadTime : null,
       ball: ctl.state === 'held' || ctl.state === 'dribble' || !!pend ? ctl.state : null, hand: stance.hand, shootHand: P.shootHand < 0 ? -1 : 1,
       ballHand: ctl.state === 'held' || ctl.state === 'dribble' || pend || (shotAnim() && ctl.lastRelease && simTime - ctl.lastRelease.t < P.followThrough) ? playerHandPos(pp, player.rotation.y, ballMesh.position) : null,
       guarded: def.on && def.guarding === 'you', defending: stance.mode === 'defend', armUp: typeof pdef !== 'undefined' && pdef.armUp,
@@ -564,6 +564,8 @@ function animStep(who, d, dt) {
     const k = shp.rel >= 0 ? 0.2 * (1 - animSmooth(0, 0.15, shp.rel)) : u < 0.55 ? animSmooth(0, 0.55, u) : 1 - 0.8 * animSmooth(0.55, 1, u);
     shotDip = mx * k - (shp.rel >= 0 ? 0.012 * H / 1.9 * animSmooth(0.02, 0.14, shp.rel) * (1 - animSmooth(0.5, 0.9, shp.rel)) : 0);
   }
+  // R1 (shotNoWait, shotLoadTime): a shot on the tilt loads the legs before the hop: the hips sink to where the take-off's dip (loadDrop, 0.12 H) starts, so it goes on from there
+  if (d.grounded && d.shotLoad != null) shotDip = 0.12 * H * animSmooth(0, 1, d.shotLoad);
   const shotLegs = S.air && !!(S.shotAir || shp);   // in the air for a shot: legs drive to straight, the body stays vertical
   const loadDrop = S.air && S.shotAir ? 0.12 * H * (1 - animSmooth(0, 0.14, S.airT)) : S.air && S.finDepth ? S.finDepth * H * (1 - animSmooth(0, 0.14, S.airT)) : 0;   // the dip: hips start low and the legs extend as the body leaves the floor
 

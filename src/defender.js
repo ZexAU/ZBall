@@ -345,7 +345,8 @@ function stepDefender(dt) {
       const L = blockLaunch(shooting ? simTime - def.shotSeenT : null), gvx = def.vx, gvz = def.vz;
       def.vy = L.vy; def.riseG = L.g; def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
       if (!shooting && ctl.state === 'free' && !(track && track.kind === 'shot' && !track.rim && !track.board)) {   // a jump for a loose ball or a rebound (not a block at a shot on its way): toward the ball (src/reach.js), never lunging at the shooter
-        const g0 = { ...reachBody('def'), vx: gvx, vz: gvz, vy: 0 }, sw = def.input ? defStickWorld(def.input) : null;
+        const g0 = { ...reachBody('def'), vx: gvx, vz: gvz, vy: 0 }; if (reboundPlantOn() && reachFreeBall('def')) { const R = reboundPlant(g0, L.vy); g0.vx = R.vx; g0.vz = R.vz; g0.planted = R.k < 1 ? R : false; }   // 6c (src/reach.js)
+        const sw = def.input ? defStickWorld(def.input) : null;
         const A = reboundAssist('def', g0, L.vy, sw, P.defRebound);
         def.vx = A ? A.vx : g0.vx; def.vz = A ? A.vz : g0.vz;
       }

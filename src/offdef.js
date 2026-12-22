@@ -149,8 +149,10 @@ const offDefOpenOn = () => offDefOn() && P.fiveDefOpen > 0;
 const odStep01 = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // A man who has to be standing when he gets there (in front of a shooter, or of a run) speeds up and brakes as the game lets a body (P.defAccel, P.realDecel): the metres he makes in t s, and the s for d m.
 const odAcc = () => 1 / (1 / P.defAccel + 1 / P.realDecel);
-const odRunIn = (t, top) => { if (t <= 0) return 0; const a = odAcc(), t0 = top / a; return t < t0 ? a * t * t / 2 : top * (t - t0 / 2); };
-const odStopIn = (d, top) => { const a = odAcc(), t0 = top / a; return d < top * t0 / 2 ? Math.sqrt(2 * d / a) : t0 / 2 + d / top; };
+// planBody: B, his own body (planBodyOf, src/movereal.js): his own start, top speed and braking. odGoIn: the s to run d m from standing, not stopping.
+const odRunIn = (t, top, B) => { if (B) return planStopDist(B, t); if (t <= 0) return 0; const a = odAcc(), t0 = top / a; return t < t0 ? a * t * t / 2 : top * (t - t0 / 2); };
+const odGoIn = (d, top, B) => B ? planTime(B, 0, B.v, d) : d / top;
+const odStopIn = (d, top, B) => { if (B) return planStop(B, d); const a = odAcc(), t0 = top / a; return d < top * t0 / 2 ? Math.sqrt(2 * d / a) : t0 / 2 + d / top; };
 const OD_CATCH = 0.4, OD_REACT = 0.25;   // s from a catch to the ball leaving his hands; s before a defender moves at what he sees
 
 // What p sees and knows, once a look: the attackers (late), his team-mates (now), and what those team-mates already cover.
@@ -160,13 +162,13 @@ function offDefFacts(p) {
   const A = players.filter(q => q.team !== p.team && playerOn(q)).map(q => {
     const s = S.m[q.id], on = q === lead && !loose, x = Math.max(-COURT_X, Math.min(COURT_X, s.x + s.vx * ahead)), z = Math.max(-COURT_Z, Math.min(COURT_Z, s.z + s.vz * ahead)), m = { x, z }, dr = Math.hypot(H.x - x, H.z - z) || 1, db = on ? 0 : Math.hypot(x - b.x, z - b.z);
     const top = ownTop(q), v = top * P.ownDribbleShare, tb = on ? 0 : P.passWindup + db / P.passSpeed, e = { x: H.x - (H.x - x) / dr * Math.min(dr, 1.2), z: H.z - (H.z - z) / dr * Math.min(dr, 1.2) };
-    const path = [0.1, 0.4, 0.7, 1].map(k => { const r = Math.max(0, dr - 0.8) * k; return { x: x + (H.x - x) / dr * r, z: z + (H.z - z) / dr * r, t: tb + r / v }; });
+    const B = planBodyOf(q), u = B ? (s.vx * (H.x - x) + s.vz * (H.z - z)) / dr : 0, path = [0.1, 0.4, 0.7, 1].map(k => { const r = Math.max(0, dr - 0.8) * k; return { x: x + (H.x - x) / dr * r, z: z + (H.z - z) / dr * r, t: tb + (B ? planTime(B, u, B.v * P.ownDribbleShare, r) : r / v) }; });
     return { q, x, z, vx: s.vx, vz: s.vz, on, dr, tb, top, path, open: fiveShotOf(q, m, H, 9), tight: fiveShotOf(q, m, H, 0), fin: on && deadBall() ? 0 : fiveShotOf(q, e, H, 1.5),
       ease: on ? (thrower ? 0 : 1) : db > 16 ? 0.1 : 0.35 + 0.65 * (1 - db / 16), line: on || db < 1 ? [] : [0.35, 0.65, 0.9].map(k => ({ x: b.x + (x - b.x) * k, z: b.z + (z - b.z) * k, t: P.passWindup + db * k / P.passSpeed })), gap: 9, past: 1, lane: 1 };
   });
-  const F = { p, iq, S, H, G, b, M, lead, up, loose, mates, A, top: ownTop(p), me: fivePos(p), bar: p.fat && fatigueOn() ? p.fat.s : 1 };
+  const F = { p, iq, S, H, G, b, M, lead, up, loose, mates, A, top: ownTop(p), body: planBodyOf(p), me: fivePos(p), bar: p.fat && fatigueOn() ? p.fat.s : 1 };
   // the team-mates, where they will be a moment from now on their way; each one's cover of each man
-  F.D = mates.map(q => { const t = fivePos(q), v = fiveVel(q), g = q.od && q !== CTX.dfn ? q.od.g : null, r = ownTop(q) * 0.4; let x = t.x + (v.vx || 0) * 0.25, z = t.z + (v.vz || 0) * 0.25; if (g) { const d = Math.hypot(g.x - t.x, g.z - t.z), k = d > 0 ? Math.min(1, r / d) : 0; x = t.x + (g.x - t.x) * k; z = t.z + (g.z - t.z) * k; } return { q, x, z, g: g || t, top: ownTop(q) }; });
+  F.D = mates.map(q => { const t = fivePos(q), v = fiveVel(q), g = q.od && q !== CTX.dfn ? q.od.g : null, r = ownTop(q) * 0.4; let x = t.x + (v.vx || 0) * 0.25, z = t.z + (v.vz || 0) * 0.25; if (g) { const d = Math.hypot(g.x - t.x, g.z - t.z), k = d > 0 ? Math.min(1, r / d) : 0; x = t.x + (g.x - t.x) * k; z = t.z + (g.z - t.z) * k; } return { q, x, z, g: g || t, top: ownTop(q), body: planBodyOf(q) }; });
   for (const d of F.D) for (const a of A) { const c = offDefCover(d, a, a.q === guardOf(d.q) ? 1 : P.odTrust, offDefWall(d.q)); a.gap = Math.min(a.gap, c.gap); a.past *= c.past; a.lane *= c.lane; }
   F.wall = offDefWall(p);
   // what changing hands brings: who is how far from the other rim, and how likely it is
@@ -185,9 +187,9 @@ const offDefWall = q => P.odStop * Math.max(0.7, Math.min(1.3, 1 + 0.5 * P.botRi
 // What a defender at d does to attacker a: gap, m between them as the shot would leave; past, the chance a gets to the rim past him; lane, the chance a pass to a gets by him.
 function offDefCover(d, a, trust, wall) {
   const dd = (o, r) => Math.max(0, Math.hypot(d.x - o.x, d.z - o.z) - r);
-  let first = -9; for (const o of a.path) first = Math.max(first, o.t - OD_REACT * 0.5 - odStopIn(dd(o, 2 * PR), d.top));
-  let cut = -9; for (const o of a.line) cut = Math.max(cut, o.t - OD_REACT * 0.5 - dd(o, HELP.grab) / d.top);
-  return { gap: Math.max(0.5, Math.hypot(d.x - a.x, d.z - a.z) - odRunIn(a.tb + OD_CATCH - OD_REACT, d.top)) + (1 - trust) * 2, past: 1 - Math.min(0.95, wall) * trust * odStep01(first, -0.25, 0.25), lane: 1 - P.odLane * trust * odStep01(cut, -0.15, 0.1) };
+  let first = -9; for (const o of a.path) first = Math.max(first, o.t - OD_REACT * 0.5 - odStopIn(dd(o, 2 * PR), d.top, d.body));
+  let cut = -9; for (const o of a.line) cut = Math.max(cut, o.t - OD_REACT * 0.5 - odGoIn(dd(o, HELP.grab), d.top, d.body));
+  return { gap: Math.max(0.5, Math.hypot(d.x - a.x, d.z - a.z) - odRunIn(a.tb + OD_CATCH - OD_REACT, d.top, d.body)) + (1 - trust) * 2, past: 1 - Math.min(0.95, wall) * trust * odStep01(first, -0.25, 0.25), lane: 1 - P.odLane * trust * odStep01(cut, -0.15, 0.1) };
 }
 // The points the other side gets next with him at g: the soft best of every man's chance, and keeping the ball (P.odWait).
 function offDefGets(F, g, top) {
@@ -208,7 +210,7 @@ function offDefAhead(F, d, top) {
 // What he brings his own side there, in points over an ordinary possession, if it has the ball next; nothing for what a team-mate already offers.
 const offDefBrings = (F, g) => Math.max(0, offDefAhead(F, g, F.top) - F.led) * Math.max(0, F.finG - 1);
 function offDefScore(F, q) {
-  const g = { x: q.x, z: q.z, top: F.top }, walk = Math.hypot(q.x - F.me.x, q.z - F.me.z) / Math.max(1, F.top);
+  const g = { x: q.x, z: q.z, top: F.top, body: F.body }, walk = Math.hypot(q.x - F.me.x, q.z - F.me.z) / Math.max(1, F.top);
   let near = 0; for (const d of F.D) near = Math.max(near, 1 - Math.min(Math.hypot(q.x - d.x, q.z - d.z), Math.hypot(q.x - d.g.x, q.z - d.g.z)) / P.odTwice);
   g.own = 1 - near;   // standing where a team-mate stands stops nothing he does not stop already
   let s;
@@ -223,7 +225,7 @@ function offDefScore(F, q) {
 // TRADING MEN, in the same points: what the other side gets as everybody stands now, with the pairs as they are and with his and a team-mate's the other way round (each counts in full for
 // his own man, P.odTrust for another's), less what the two give away in size and speed (M97's metres, P.odMismatch) and P.odTrade; again and again within 3 s costs more.
 function offDefTrade(F) {
-  const p = F.p, all = [{ q: p, x: F.me.x, z: F.me.z, top: F.top }, ...F.D], gets = own => { let sum = Math.exp(P.odWait / P.odPick);
+  const p = F.p, all = [{ q: p, x: F.me.x, z: F.me.z, top: F.top, body: F.body }, ...F.D], gets = own => { let sum = Math.exp(P.odWait / P.odPick);
     for (const a of F.A) { let gap = 9, past = 1, lane = 1; for (const d of all) { const c = offDefCover(d, a, own(d.q) === a.q ? 1 : P.odTrust, P.odStop); gap = Math.min(gap, c.gap); past *= c.past; lane *= c.lane; } sum += a.ease * lane * Math.exp(Math.max(a.tight + (a.open - a.tight) * Math.min(1, gap / 2.5), a.fin * past) / P.odPick); }
     return P.odPick * Math.log(sum); };
   let best = null, now = null; if (F.up) return null;

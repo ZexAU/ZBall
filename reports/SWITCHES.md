@@ -1,6 +1,25 @@
-# Switches on `all`: what each one does, so you can turn them on and off while you play
+# Switches on `all3`: what each one does, so you can turn them on and off while you play
 
-Every piece of this run sits behind its own switch in the tuning panel (the gear menu). Turn a switch to 0 and that piece is gone: with every switch below at 0, the game is `start` (the game as you play it today) to the digit (`node tools/regression.js --node`, shown in `reports/STATUS.md`). The sliders under a switch are only read while it is on.
+Every piece of this run sits behind its own switch in the tuning panel (the gear menu). Turn a switch to 0 and that piece is gone: with every switch below at 0, the game is `start` (the game as you play it today) to the digit (`node tools/regression.js --node`, and whole bot games, `reports/round3.md`). The sliders under a switch are only read while it is on.
+
+## New in round 3: four switches, and the one thing to look for
+
+`all3` is `all2` plus these. Each is on. Turn one to 0 and only that fix is gone.
+
+| Switch (panel name) | What it does | The one thing to look for on court | Checker |
+|---|---|---|---|
+| `shotAllow` (Shot stats > 6a: allows for his own movement) | A shot on the move is aimed with your own movement in it. Before, 30% of your drift stayed in the ball and a green missed. Moving now costs precision instead: a badly timed shot goes further wrong the faster you drift. | Jump away from the basket, hold the shot and green it. It should drop. | **Holds up** |
+| `reboundPlant` (Reaching for the ball > 6c: plant before the jump) | Anybody who jumps for a loose ball at pace plants first, and leaves the floor with only as much of his run as he needs to reach it. | Sprint at the rim for a rebound and jump. You should come down near the ring, not past the baseline. | Holds up with a warning: you can still fly out at a ball beside or behind you that you miss, and you lose a few far balls you used to get |
+| `planBody` (Defender > Bots plan with real bodies) | When a bot works out who gets where first, he uses the start, top speed and braking those bodies really have. | 5v5: **open dunks**. Alone it takes dunks from 29% to 48% of shots, because bots now see the free ways to the rim and helpers still don't come. If they spoil a game, turn this one off. | Holds up with a warning: a 5v5 step costs 25 to 42% more computing, so watch for stutter |
+| `placeSee` (Bot IQ > Bots look up at a check ball) | A bot handed the ball at a check ball sees the men as they now stand, a reaction late, before he acts. | 2v2 half court: after a check the bot looks for a moment. He no longer throws up a three with your hand in his face. | Holds up with a warning: he now sometimes drives into a blocked dunk instead |
+
+Sliders: `shotMoveSpread` 0.08 (how much wider a timing error goes per m/s of drift; the NBA's gap between pull-up and catch-and-shoot threes, tied to our drift limit by choice) and `reboundPlantKeep` 0.54 (the least share of his run a plant leaves; measured at 0.49 to 0.59 in two-foot jumps up to about 3 m/s, used above that by choice). The other two have no slider.
+
+`shotAllow` does nothing with `shotPhys` off. With it on, `shotPhysDriftCarry` is not read. With `planBody` on, `defAccel` (30) is no longer what bots use to guess where a body can get to.
+
+Built but **not in `all3`:** `defShotSee` (helpers leave the shooters to guard the rim, `r3-3-rim`; it did not hold up) and `shotLoadBody` (the dead stop before a running shot, `r6b-shot-load`; not needed, `all2` already keeps your drift while the legs load).
+
+## Rounds 1 and 2
 
 Every switch is on by default except the two marked **off**. The "checker" column is the word of the fresh checker who measured each branch on seeds 11 to 14 (`checks/` on `main`).
 
@@ -16,6 +35,8 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 | `shotPhys` (Shot stats > Shots by physics) | P5 | on | No make roll for jump shots, set shots, free throws and layups: your release flies, the rim decides. | Holds up with a warning |
 | `shotPhysBotGuess` (Shot stats > Physics: bots judge by the ball) | P5, sub-switch | **off** | With `shotPhys` on: bots choose shots by what the ball would do instead of the old make chance. Off because its guess over-rates jump shots and bots stop passing. | Keep it off (checker) |
 | `shotNoWait` (Stance and dribble moves > Shot starts on the tilt) | P6 shot-wait | on | A right-stick jump shot starts the step you tilt, not 108 to 117 ms later (the wait was for flick moves, which are off). | Holds up with a warning |
+| `shotLoadTime` (Stance and dribble moves > Shot leg load) | R1, slider | 0.083 s | With `shotNoWait` on: the legs load this long before the hop, and he keeps his drift while they do. 0: the hop at the tilt, as on `all`. | Holds up with a warning, after a mend |
+| `ballOwnBody` (Defender > R3: ball handler on P1 body) | R3 | on | The man with the ball starts, brakes and sprints by his own Quickness and Speed, as defenders do. | Holds up with a warning |
 | `goaltend` (Defender > Goaltending rule) | P6 goaltend | on | A defender who touches a shot on its way down above the ring (or after the glass) gives the basket away; a team-mate who does is basket interference. | **Holds up** |
 | `crashRead` (Bot IQ > Crash or get back by the read) | P6 crash-read | on | After his shot a bot follows it in only if he would beat every opponent to the rebound spot, instead of a random draw. | Holds up with a warning |
 
@@ -23,7 +44,7 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 
 ### P1: a defender's body from his own ratings (`defOwnBody`, `offOwnBody`)
 - **What you'll feel:** defenders start slower (about 7 m/s² from standing, where it was 30) and run faster at the top (8.5 m/s, where it was 7.0). A quick defender is quicker than a slow one.
-- **Sliders (Defender folder):** `defStartAccel` 7.0 m/s² (first push at Quickness 75; force-velocity studies, Jiménez-Reyes 2018, CI7), `defStartQuick` 0.1 (6.3 / 7.0 / 7.7 at 51 / 75 / 99), `defBrake` 8.5 m/s² (Harper 2022), `bodyTop` 8.5 m/s (your choice of 21 Dec: 8.0 / 8.5 / 9.0), `bodyTopSpeed` 0.5, and the old `defSide` 0.65 and `defStancePerim` 0.1, now read for everyone. `defAccel` (30) no longer moves a defender's body while this is on; bots still use it to guess where a defender can get to.
+- **Sliders (Defender folder):** `defStartAccel` 7.0 m/s² (first push at Quickness 75; force-velocity studies, Jiménez-Reyes 2018, CI7), `defStartQuick` 0.1 (6.3 / 7.0 / 7.7 at 51 / 75 / 99), `defBrake` 8.5 m/s² (Harper 2022), `bodyTop` 8.5 m/s (your choice of 21 Dec: 8.0 / 8.5 / 9.0), `bodyTopSpeed` 0.5, and the old `defSide` 0.65 and `defStancePerim` 0.1, now read for everyone. `defAccel` (30) no longer moves a defender's body while this is on; bots use it to guess where a defender can get to only with `planBody` at 0.
 - **Checker's warning:** the man with the ball keeps the old body (38 m/s², braking 6, top 7.0), so he is far quicker off the mark than everyone else. On the checker's seeds 5v5 steals fell from 35.5 to 15.8 per 100 trips and points rose from 94 to 136; the ball took 21% longer to cross half way.
 
 ### P2: defenders read a pass from what they can see (`passRead`, `passReadAir`)
@@ -45,7 +66,7 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 
 ### P5: a jump shot and layup with no roll (`shotPhys`, `shotPhysBotGuess`)
 - **What you'll feel:** a late release goes long, an early one short, and the rim decides. A hand in your face lifts your arc, widens a mistimed release and pushes the ball aside.
-- **Sliders (Shot stats folder):** `shotPhysTimeSpeed` 0.28 (how much timing error goes into the ball's speed: **this is how hard shooting is, your call**; at 0.5 threes go in 35 to 42%), `shotPhysContestArc` 2°, `shotPhysContestSpread` 0.25 (+25% spread under a full hand, measured), `shotPhysContestSide` 1°, `shotPhysDriftCarry` 0.3, `shotPhysLayupCarry` 0.06, `shotPhysLayupRush` 0.079 s, `shotPhysFormSpeed` 9.0 m/s and `shotPhysFormFall` 10 (deep heaves lose precision), and for the bots' guess (only with it on) `shotPhysFeelPrior` 5, `shotPhysBotHope` 0.1, `shotPhysBotTol` 0.22 m, `shotPhysBotTolLong` 0.15 m.
+- **Sliders (Shot stats folder):** `shotPhysTimeSpeed` 0.5 (how much timing error goes into the ball's speed: how hard shooting is; 0.28 in rounds 1 and 2; set in round 3 to the size nearest the NBA's make rates, `reports/before3.md`), `shotPhysContestArc` 2°, `shotPhysContestSpread` 0.25 (+25% spread under a full hand, measured), `shotPhysContestSide` 1°, `shotPhysDriftCarry` 0.3, `shotPhysLayupCarry` 0.06, `shotPhysLayupRush` 0.079 s, `shotPhysFormSpeed` 9.0 m/s and `shotPhysFormFall` 10 (deep heaves lose precision), and for the bots' guess (only with it on) `shotPhysFeelPrior` 5, `shotPhysBotHope` 0.1, `shotPhysBotTol` 0.22 m, `shotPhysBotTolLong` 0.15 m.
 - **Checker's warning:** a well-timed shot barely feels a hand (a green goes in about 88 to 91% open or contested in 2v2). Keep `shotPhysBotGuess` off.
 
 ### P6 shot-wait (`shotNoWait`)
@@ -62,4 +83,4 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 - **Checker's warning:** the race is very close: on threes the shooter loses by 0.14 s (median), so moving the opponent's time by 0.1 s gives anywhere from 8 to 170 crashes in 475 shots. The race's turn uses the game's old `turnRate`, not P3's `turnTop`, so with P3 on a man's real turn is slower than the race reckons (see `reports/STATUS.md`).
 
 ## To get back to the game as you play it today
-Set to 0: `defOwnBody`, `passRead`, `turnRateOn`, `contestHand`, `shotPhys`, `shotNoWait`, `goaltend`, `crashRead`. (The sub-switches are not read with their piece off.)
+Set to 0: `planBody`, `placeSee`, `shotAllow`, `reboundPlant`, `ballOwnBody`, `defOwnBody`, `passRead`, `turnRateOn`, `contestHand`, `shotPhys`, `shotNoWait`, `goaltend`, `crashRead`. (The sub-switches are not read with their piece off.)

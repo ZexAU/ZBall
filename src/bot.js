@@ -152,15 +152,18 @@ function botRoundBodies(p, gx, gz, R = 0.8) {
    own legs: a sharp turn at speed is braking steps and a plant foot (L.cut), else braking and curves are limited (src/movereal.js). */
 function bodyStops(g, x, z) { const ox = g.x - x, oz = g.z - z, o = Math.hypot(ox, oz) || 1e-6; if (o < DEF_GAP) { g.x = x + ox / o * DEF_GAP; g.z = z + oz / o * DEF_GAP; const into = g.vx * ox / o + g.vz * oz / o; if (into < 0) { g.vx -= into * ox / o; g.vz -= into * oz / o; } } }
 function guardStep(g, x, z, H, gTop, go, dt) {   // measured against his real place at the bounce, that took him nearest (M102)
-  const hx = H.x - x, hz = H.z - z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), dx = (go ? go.x : x + hx / hd * gd) - g.x, dz = (go ? go.z : z + hz / hd * gd) - g.z, d = Math.hypot(dx, dz) || 1e-6, v = Math.min(gTop, Math.sqrt(2 * P.realDecel * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz, u = Math.min(1, P.realDecel * dt / (Math.hypot(ax, az) || 1e-6));
-  g.vx += ax * u; g.vz += az * u; g.x += g.vx * dt; g.z += g.vz * dt; bodyStops(g, x, z);
+  const hx = H.x - x, hz = H.z - z, hd = Math.hypot(hx, hz) || 1, gd = Math.max(DEF_GAP, Math.min(hd - 0.3, P.defGuard)), dx = (go ? go.x : x + hx / hd * gd) - g.x, dz = (go ? go.z : z + hz / hd * gd) - g.z, d = Math.hypot(dx, dz) || 1e-6, B = planBodyOf(CTX.dfn), v = Math.min(gTop, Math.sqrt(2 * (B ? B.D : P.realDecel) * d)), ax = dx / d * v - g.vx, az = dz / d * v - g.vz, u = Math.min(1, P.realDecel * dt / (Math.hypot(ax, az) || 1e-6));
+  if (B) ownBodyAccel(g, dx / d * v, dz / d * v, dt, B.a, B.v, B.D);   // planBody: his own start and braking
+  else { g.vx += ax * u; g.vz += az * u; }
+   g.x += g.vx * dt; g.z += g.vz * dt; bodyStops(g, x, z);
 }
 function legsStep(me, L, wx, wz, top, mode, S, mine, q, dt) {
-  const D = P.realDecel * (1 + q), sp = Math.hypot(me.vx, me.vz), ang = sp > 0.3 ? realAng(wx, wz, me.vx, me.vz) : 0; let cut = L.cut; if (!cut && mine && sp > P.realPlantSpeed && top > 0.5 && ang > P.realCutMin) cut = L.cut = { ...realPlantFor(ang, q), t: 0 };
+  const own = mine && planBallOn(), D = own ? planBrake() : P.realDecel * (1 + q), sp = Math.hypot(me.vx, me.vz), ang = sp > 0.3 ? realAng(wx, wz, me.vx, me.vz) : 0; let cut = L.cut; if (!cut && mine && sp > P.realPlantSpeed && top > 0.5 && ang > P.realCutMin) cut = L.cut = { ...realPlantFor(ang, q), t: 0 };
   if (cut && !cut.in && sp > cut.entry) { const m = Math.max(cut.entry, sp - D * dt) / sp; me.vx *= m; me.vz *= m; }
   else if (cut && cut.t < cut.dur) { if (!cut.in) { cut.in = { x: me.vx, z: me.vz }; cut.v = sp * cut.keep; } cut.t += dt; const u = Math.min(1, cut.t / cut.dur), m = u * u * (3 - 2 * u); me.vx = cut.in.x + (wx * cut.v - cut.in.x) * m; me.vz = cut.in.z + (wz * cut.v - cut.in.z) * m; }
   else {
     const m = mode === 'square' || mode === 'jog' ? dirMult(Math.atan2(wx, wz) - me.yaw, P.moveSide, P.moveBack) : 1, dx = wx * top * m - me.vx, dz = wz * top * m - me.vz;
+    if (own) { ballBodyAccel(me, wx * top * m, wz * top * m, dt); return sp; }   // planBody: the step his body really takes (src/player.js)
     const a = Math.min(1, S.rate(me.vx * wx + me.vz * wz < 0, sp) * dt / (Math.hypot(dx, dz) || 1)); let ax = dx * a, az = dz * a;
     if (mine && sp > 0.3) { const ux = me.vx / sp, uz = me.vz / sp, par = Math.max(-D * dt, ax * ux + az * uz), c = Math.max(-P.realGrip * dt, Math.min(P.realGrip * dt, az * ux - ax * uz)); ax = ux * par - uz * c; az = uz * par + ux * c; }
     me.vx += ax; me.vz += az;
@@ -202,7 +205,7 @@ const laneAllOn = () => P.laneAll > 0 && fiveFreeOn();
 const botFoes = me => players.filter(q => playerOn(q) && q.team !== me.team).map(q => { const t = fivePos(q), v = fiveVel(q); return { q, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; });
 const botToward = (V, q) => { const t = fivePos(q), v = fiveVel(q), rx = V.p.x - t.x, rz = V.p.z - t.z; return Math.max(0, ((v.vx || 0) * rx + (v.vz || 0) * rz) / (Math.hypot(rx, rz) || 1)); };   // m/s he is coming at the handler now (closeout, for any of them)
 // How far defender o gets along (ux, uz) in t s: a 0.1 s start, then his own acceleration up to his own top speed (icArrive's numbers, the other way round).
-function botCover(o, ux, uz, t) { const V = ownTop(o.q), A = P.defAccel, u = Math.min(V, o.vx * ux + o.vz * uz), s = Math.max(0, t - 0.1), t1 = (V - u) / A; return Math.max(0, s < t1 ? u * s + 0.5 * A * s * s : (u + V) / 2 * t1 + V * (s - t1)); }
+function botCover(o, ux, uz, t) { const B = planBodyOf(o.q); if (B) { const u = o.vx * ux + o.vz * uz; return Math.max(0, planDist(planTurn(B, u, Math.abs(o.vx * uz - o.vz * ux)), u, B.v, t - 0.1)); } const V = ownTop(o.q), A = P.defAccel, u = Math.min(V, o.vx * ux + o.vz * uz), s = Math.max(0, t - 0.1), t1 = (V - u) / A; return Math.max(0, s < t1 ? u * s + 0.5 * A * s * s : (u + V) / 2 * t1 + V * (s - t1)); }
 /* M129 (P.botCatchSee): THE BALL IS NEWS. A bot that gets the ball (a catch, a steal, a rebound, a loose ball) needs his reaction time plus his decision time before
    the first thing he does with it, as for any other news. The clock starts when the ball set off to him: the last hand, body, rim or glass it came off. What it was in
    the air counts, he waits out what is left, and never under botCatchHands s after it is in his hands. NEWS keeps what that needs, read off the game before each input:
@@ -218,6 +221,10 @@ const flightOn = () => catchSeeOn() && P.botFlightThink > 0;
 // s from now a pass of the man on the ball leaves his hands: the wind-up, and for a bot no sooner than botPassHands after he got the ball. Not a throw-in.
 const passWait = () => !flightOn() || !CTX.att || CTX.att.ctrl !== 'bot' || rules.inbound || NEWS.p !== CTX.att.id ? P.passWindup : Math.max(P.passWindup, NEWS.t + P.botPassHands - simTime);
 function newsOff(p, glass = false) { const N = NEWS; if (!p || N.a.p !== p) N.b = N.a; N.a = { t: simTime, p, glass }; }
+/* Round 3 (P.placeSee): A CHECK BALL IS NEWS. A restart that puts every man in a new place (src/rules.js rulesPlaceYou) also puts the ball in a man's hands. What a bot remembered from before it, where
+   everybody stood in the dead ball and that the last shot dropped two seconds ago, says nothing about the floor he is on now: with it he took the man in front of him to be 8 m off, or behind him, and shot
+   on the first step. He starts again from the floor as it was set up: his reaction and his decision, then he acts on what he sees. A person looks up in the same way. */
+function newsPlaced() { if (P.placeSee > 0) Object.assign(NEWS, { floor: [], p: null, st: '', off: simTime, wind: null }); }
 // A body or a hand met the ball while it was loose (src/rules.js rulesTouch).
 function newsTouch(who, p) { if (catchSeeOn() && ctl.state === 'free') newsOff((p || (who === 'you' ? CTX.att : who === 'def' ? CTX.dfn : who === 'mate' ? CTX.off : CTX.help) || {}).id || null); }
 function newsStep() {
@@ -414,7 +421,7 @@ class Bot {
   }
 
   // Does his run, `wait` s more of it and then his braking, take him over a boundary?
-  runsOut(V, wait) { const s = Math.hypot(pl.vx, pl.vz), t = wait + s / (2 * Math.max(1, P.realDecel)) + 0.1; return isOut(V.p.x + pl.vx * t, V.p.z + pl.vz * t, 0.3); }
+  runsOut(V, wait) { const s = Math.hypot(pl.vx, pl.vz), t = wait + s / (2 * Math.max(1, planBrake())) + 0.1; return isOut(V.p.x + pl.vx * t, V.p.z + pl.vz * t, 0.3); }
   // M145: the floor as he had it in his eyes when he made up his mind, `age` s ago ({ age, m: [{ id, x, z, vx, vz }] }).
   seenFloor(age) { const F = NEWS.floor; let f = F[0]; for (const o of F) if (o.t <= simTime - age) f = o; return f ? { age: simTime - f.t, m: f.m } : null; }
   // Where he takes man q to be `lag` s ago (0: now): where he saw him, run on the way he was going. Only while he acts on what he saw in flight (eyes); else null.
@@ -580,14 +587,14 @@ class Bot {
   // it (two body radii, from where he stands and how he moves, at his own top speed) by the time the handler's own body gets to it.
   laneNear(V) {
     const p = V.p, G = 2 * PR, me = V.me || this.runner();
-    const A = V.D.map(o => ({ o, a: icActor(o.x, o.z, o.vx, o.vz, ownTop(o.q), P.defAccel, 0, G, 0.1) }));
+    const A = V.D.map(o => ({ o, a: planActor(icActor(o.x, o.z, o.vx, o.vz, ownTop(o.q), P.defAccel, 0, G, 0.1), o.q) }));
     for (let r = G; r <= V.dRim; r += 0.25) {
       const x = p.x + V.ux * r, z = p.z + V.uz * r, t = icArrive(me, p.x + V.ux * (r - G), p.z + V.uz * (r - G));
       if (A.some(({ o, a }) => Math.hypot(o.x - x, o.z - z) <= G ? o.along > 0 : icArrive(a, x, z) <= t)) return V.dRim - (r - G);
     }
     return 0;
   }
-  runner() { const p = playerBody.translation(); return icActor(p.x, p.z, pl.vx, pl.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0); }   // the handler himself, dribbling at a sprint
+  runner() { const p = playerBody.translation(); return planActor(icActor(p.x, p.z, pl.vx, pl.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0), CTX.att, P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult); }   // the handler himself, dribbling at a sprint
   // M104: what a drive is worth: his best shot from the points he can get to on the way in, with the contest the five could make by then. A shot off the dribble outside
   // layup range counts K.moveShot, as the shoot option counts it.
   driveShot(V) {
@@ -1005,14 +1012,14 @@ class Bot {
     const real = moveReal(), guard = (x, z, go) => guardStep(g, x, z, H, gTop, go, dt);
     for (let t = simTime - f.t; t > 1e-6; t -= dt) guard(me.x - me.vx * t, me.z - me.vz * t);   // from when he saw him till now
     const near = Math.hypot(g.x - me.x, g.z - me.z) <= P.stanceRange, mode = protect ? 'protect' : sprint && k >= P.sprintMinStick ? 'sprint' : P.stanceOn && near ? 'square' : 'jog', S = STANCES[mode], A = ANCHORS[S.dribble](), sc = plScale();
-    const top = S.top() * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * k, mine = real && !protect, q = realQ(realRateYou()), G = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
+    const top = planBallTop(S) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * k, mine = real && !protect, q = realQ(realRateYou()), G = P.gravity, r = P.ballRadius, e = Math.max(0.2, P.restitution);
     const hand = () => { const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw); return { x: me.x + (-fz * A.side + fx * A.fwd) * sc, y: V.p.y - PLFEET + A.up * sc, z: me.z + (fx * A.side + fz * A.fwd) * sc }; };
     const b0 = ballBody.translation(), b = { x: b0.x, y: b0.y, z: b0.z }; const legs = { cut: null }; let v = null;
     // pokeGuard's shield, with the bodies where they will be; and a guard steps in at a slow dribble that is out on his side (reachIn)
     const shielded = () => { const ax = b.x - g.x, az = b.z - g.z, u = Math.max(0, Math.min(1, ((me.x - g.x) * ax + (me.z - g.z) * az) / (ax * ax + az * az || 1e-9))); return (protect || P.offArmShield >= 0) && Math.hypot(g.x + ax * u - me.x, g.z + az * u - me.z) < PR + (protect ? P.protectShield : P.offArmShield); };
     const steps = () => P.botSteal > 0 && Math.hypot(me.vx, me.vz) <= P.botStealMaxSpeed && (g.x - me.x) * (H.x - me.x) + (g.z - me.z) * (H.z - me.z) > 0 && Math.hypot(b.x - g.x, b.z - g.z) <= P.botStealRange && !shielded();
     const touch = P.dribbleTouch > 0, meets = () => Math.hypot(b.x - g.x, b.z - g.z) < PR + r; let met = false, at = null;   // M153
-    const spot = () => { const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1; return { b: { ...b }, t: { ...g }, p: { ...me }, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) }; };
+    const spot = () => { const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, planBrake())) + 0.1; return { b: { ...b }, t: { ...g }, p: { ...me }, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) }; };
     for (let t = 0; t < (touch ? 1.2 : 0.6); t += dt) {
       const sp = legsStep(me, legs, wx, wz, top, mode, S, mine, q, dt);
       me.x += me.vx * dt; me.z += me.vz * dt; guard(me.x, me.z, steps() ? b : null);
@@ -1042,7 +1049,7 @@ class Bot {
       if (b.y <= r) break;
     }
     if (touch) { this.bounceAt = at || spot(); return met; }
-    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1; this.bounceAt = { b, t: g, p: me, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) };   // out: he could not stop inside the lines after it
+    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, planBrake())) + 0.1; this.bounceAt = { b, t: g, p: me, out: isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) };   // out: he could not stop inside the lines after it
     return Math.hypot(b.x - g.x, b.z - g.z) <= PR + r + P.pickupCrowd && !shielded();
   }
   // The ways he could start, nearest to (wx, wz) first: that way as he means to, then with the body between (L2), then round to the sides and away.
@@ -1111,7 +1118,7 @@ class Bot {
             mv = { type, from: hand, phase: phase === 'hand' ? 'carry' : 'wait' }; if (phase === 'hand') t1 = 0; sw = 0; ref = head; }
         } else sw = 0;
       } else { sw = 0; ref = null; }
-      const top = S.top() * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * o.k * (mode === 'sprint' ? fatMul(CTX.att, 'speed') : 1) * (mv && mv.phase !== 'wait' ? Math.max(0, 1 - moveCost(mv.type)) : 1);
+      const top = planBallTop(S) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) * o.k * (mode === 'sprint' ? fatMul(CTX.att, 'speed') : 1) * (mv && mv.phase !== 'wait' ? Math.max(0, 1 - moveCost(mv.type)) : 1);
       const ax = settle && t - settle.at < P.handContact ? settle : null, A = mv && mv.phase !== 'wait' ? (mv.phase === 'cross' ? MOVES[mv.type].catch(mv.from) : MOVES[mv.type].carry(mv.from)) : { ...ANCHORS[S.dribble]() }; if (!(mv && mv.phase !== 'wait')) A.side *= hand * stance.hand;
       if (ax && !(mv && mv.phase !== 'wait')) { const u = Math.min(1, (t - settle.at) / Math.max(1e-3, P.handContact)), c = u * u * (3 - 2 * u); for (const n of ['side', 'up', 'fwd']) A[n] = settle.from[n] + (A[n] - settle.from[n]) * c; }
       legsStep(me, legs, push ? wx : 0, push ? wz : 0, top, mode, S, real && mode !== 'protect', q, dt); me.x += me.vx * dt; me.z += me.vz * dt;
@@ -1142,7 +1149,7 @@ class Bot {
         phase = 'hand'; t1 = 0; if (mv) { if (mv.phase === 'wait') mv.phase = 'carry'; else if (mv.phase === 'cross') { settle = MOVES[mv.type].swap ? { from: MOVES[mv.type].catch(mv.from), at: t } : null; mv = null; } }
       }
     }
-    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, P.realDecel)) + 0.1;
+    const sp = Math.hypot(me.vx, me.vz), stop = sp / (2 * Math.max(1, planBrake())) + 0.1;
     return { ...out, t, me, men: men.map(m => ({ id: m.id, x: m.x, z: m.z, vx: m.vx, vz: m.vz })), out: rules.on && isOut(me.x + me.vx * stop, me.z + me.vz * stop, 0.3) };
   }
   // The guard goes to a guard's place (guardStep) unless he has been seen to stand where he is for the last 0.3 s, off that place: then he is taken to go on standing, as anybody else is taken to go on as he was.
@@ -1159,7 +1166,7 @@ class Bot {
       const D = E.men.map(m => { const dx = m.x - p.x, dz = m.z - p.z; return { ...m, q: players.find(q => q.id === m.id), d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; }), keep = { vx: pl.vx, vz: pl.vz };
       if (V.D) {
         W.D = D; W.ahead = null; W.q = null; for (const o of D) { if (!W.q || o.d < W.q.d) W.q = o; if (o.along > 0 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * o.along && (!W.ahead || o.d < W.ahead.d)) W.ahead = o; } W.dDef = W.q ? W.q.d : 99;
-        W.me = icActor(p.x, p.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+        W.me = planActor(icActor(p.x, p.z, E.me.vx, E.me.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0), CTX.att, P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult);
         W.near = (1 - this.iq.lane(0)) * this.laneNear(W); W.lane = Math.max(0, 1 - W.near / P.layupRange);
       } else {
         W.lane = 1; W.dDef = 99; W.along = 0; for (const o of D) { const g = o.id === CTX.dfn.id, inL = o.along > -0.2 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * Math.max(0, o.along); if (g) { W.dDef = o.d; W.along = o.along; W.side = o.side; } if (inL) W.lane = Math.min(W.lane, this.iq.lane(Math.min(1, Math.max(0, (Math.abs(o.side) - 0.2) / 0.9 + (o.along > 2.5 ? 0.25 : 0))))); }
@@ -1167,7 +1174,7 @@ class Bot {
       return this.driveWorth(W).s;
     }
     const S = this.choice && this.choice.k === k && this.spot; if (!S) return 0;
-    const me = icActor(E.me.x, E.me.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+    const me = planActor(icActor(E.me.x, E.me.z, E.me.vx, E.me.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0), CTX.att, P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult);
     return -(E.t + icArrive(me, S.x, S.z)) * this.k.attackEarly / 16 * this.w.patience * this.w.attack;   // a second of the clock, as decide() counts it
   }
   worthThere(V, k, S, E, d0) { const v = S + this.fromThere(V, k, E) - d0, q = this.bodyOdds(E); return v - q * (Math.max(0, v) + this.k.blockLoss); }   // lost: what it was worth, and what any lost ball costs him (blockLoss)

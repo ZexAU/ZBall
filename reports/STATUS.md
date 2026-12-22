@@ -1,5 +1,7 @@
 # Status at the end of the run (21 Dec 2026)
 
+**R3 (`r3-ball-body`, 21 Dec):** `ballOwnBody` built (on): the ball handler on P1's body by his own Quickness and Speed, through `src/movereal.js`; with it off, `all` to the digit (reports/R3.md). Staged: stops 0.98 to 0.73 s, a 180° reversal back to 4 m/s 1.08 to 1.53 s, crossover-hand and gather checks pass. Bots' look-aheads of the handler now use his body under the switch. A defender beaten by a step (tools/r3-step.js): off, he is level in 0.35 to 0.67 s; on, never within 2 s. Seeds 11 to 14 (on against `all`): 5v5 points per 100 trips 145 to 126, trips 37 to 30, open shots 130 to 88; 2v2 1.33 to 1.34 a possession. Not done: the whole `npm run check`, the spread between identical runs, pad play. Seeds 1 to 4 (one run each) are in reports/R3.md: 5v5 open shots halve, steals 18 to 27 per 100 trips, trips 37 to 30, points per 100 trips 134 to 127.
+
 1. **Every piece held up and is in `all`**, each behind its own switch: P1 (defender's own body), P2 (reading a pass), P3 (turn rate), P4 (contest is the hand), P5 (shots by physics), and the three small P6 pieces (shot-wait, goaltending, crash-read). The switches are explained in `reports/SWITCHES.md`.
 2. **With every new switch off, `all` is `start` to the digit:** `node tools/regression.js --node --set turnRateOn=0,shotNoWait=0,shotPhys=0,crashRead=0,defOwnBody=0,offOwnBody=0,goaltend=0,passRead=0,passReadAir=0,contestHand=0` prints "Headless sim: same as baseline: behaviour unchanged."
 3. **All together, 5v5 scores more than `start`:** on seeds 1 to 4, 135 points per 100 trips (start 105), 75% of shots in (start 69%), 18 steals per 100 trips (start 32). Shots with nobody within 6 ft more than double (129 against 54) and go in 85%. The pieces add up in one direction: P1 gives the attackers room, and a green release still goes in most of the time under P5. 2v2 is at `start`'s level (1.37 points a possession against 1.36) but passes nearly twice as much (0.40 against 0.23 a possession).
@@ -92,3 +94,29 @@ Per-seed tables: `reports/all-measure/` (`all-*` the final `all` at 570c206, `mi
 
 ## Playing the zip on your PC
 The zip is `git archive` of `all` (no `.git`, no `node_modules`: the game loads Three.js, Rapier and lil-gui from a CDN, and the launcher needs no packages). Unzip it, then either double-click `ZBall.cmd` (the launcher's Update button won't work, as the folder is not a git checkout; to skip the update on start, run `ZBall.cmd --no-update`) and press Play, or run `npm run serve` in the folder and open http://localhost:8080. You need Node.js and an internet connection (for the CDN). The switches are in the tuning panel (`reports/SWITCHES.md`).
+
+## R1 (r1-shot-arm), 05:43 UTC: done
+- Done: with `shotNoWait` on, `node tools/mocap/shot-live.js` passes (4 shots) and `node tools/traj-check.js --gait classic` passes. With it off, `node tools/regression.js --node --set shotNoWait=0` is line for line the same as `all` (both differ from the stored golden in the same 62 lines, which they already did on `all`).
+- Why it failed: with the wait, the meter counted from the tilt but the hop and the shot's own clock (the move: ball path, drawn shot, marks) began 100 ms later, so a green release came on the way up the hop (vy +0.92 m/s, 0.56 s air left). Taken off at the tilt, the same green came past the top (vy -0.32 m/s, 0.43 s air left, apex clamped to 0.01 s), and the capture's follow-through and landing were squeezed into that: the elbow flipped across 0.85 s after the release.
+- The mend (src/shooting.js requestShot, src/handling.js stepBallControl; only when the shot starts on the tilt, `shotStartsAtOnce`): the shot still starts on the tilt (the ball is taken, the meter counts, defenders read `pd.start` as before), but the legs load for `shotLoadTime` before the hop (`pd.hopIn`), and the shot's clock and move start with the hop.
+- Where the leg load comes from: not the old wait moved to the legs. It is its own slider, `shotLoadTime` (src/tuning.js, panel "Shot leg load (s)"), default 0.083 s: the jump shot capture's own dip to take-off (src/shotref.js marks: dip 3.0333 s, off 3.1167 s), the same recording the drawn shot is. With it both checks pass; 0 puts the hop back at the tilt (and the failures back).
+- Drawn: while the legs load the hips sink (src/anim.js, `shotLoad`) to 0.12 H, where the take-off's own dip (loadDrop) starts, so the take-off goes on from it instead of starting low out of a standing pose. Both checks pass with it.
+- With `shotNoWait` off, `regression.js --node --set shotNoWait=0` is again identical to `all` after all of the above; `test-settings.js check` passes.
+- 5v5 count, seeds 1 to 4, 10-minute games (`node sim/cli.js --rules full --team-size 5 --matches 4 --seed 1`), `shotNoWait` on in both, `all` against this branch:
+
+  | | all | r1-shot-arm |
+  |---|---|---|
+  | shots made / taken | 178 / 238 (74.8%) | 188 / 244 (77.0%) |
+  | threes | 38 / 67 (56.7%) | 39 / 63 (61.9%) |
+  | points per trip, home / away | 1.459 / 1.230 | 1.507 / 1.437 |
+  | turnovers (steals), home + away | 76 (54) | 60 (42) |
+
+  Four games only, so a direction at most: shots go up a little and steals down (the shooter goes up 83 ms after the tilt now, as with the old wait, so his release is no longer past the top of his hop). These games are bots alone; make rates are far above any real game's on `all` as well.
+- **R2 (r2-measure, 05:51 UTC):** all seven runs done on seeds 11-14, 5v5 and 2v2 half court: default and each of defOwnBody, passRead, turnRateOn, contestHand, shotPhys, crashRead off alone. Write-up in reports/R2.md. Not run: repeats, more seeds, pieces off in pairs.
+
+
+## Round 3, job 1 (22 Dec 2026): done
+`all2` is the base for round 3: `reports/before3.md`. Not done: 0.28 and 0.4 on seeds 41 to 46; the checkers' game counts on seeds 51 to 58.
+
+## Round 3, the merge (22 Dec 2026): done
+`all3` is `all2` with `planBody`, `placeSee`, `shotAllow` and `reboundPlant`. What came back, what failed and what is left: `reports/round3.md`. `defShotSee` (job 3) was merged and taken out again, because its checker said it does not hold up.

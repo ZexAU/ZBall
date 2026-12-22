@@ -1,0 +1,70 @@
+{
+ "2v2 half": {
+  "games": 4,
+  "scores": "63-93, 83-90, 69-96, 92-68",
+  "gameSecs": "637.4",
+  "liveSecs": "505.4",
+  "possPerTeam": "58.1",
+  "ptsPerTeam": "81.8",
+  "ppp": "1.41",
+  "possLenMean": "5.5",
+  "possLenMed": "4.9",
+  "overHalfMean": "-",
+  "overHalfMed": "-",
+  "overHalfN": 0,
+  "fgaPerTeam": "58.6",
+  "fgPct": "52%",
+  "tpaShare": "72%",
+  "tpPct": "48%",
+  "twoPct": "61%",
+  "zones": {
+   "3 above break": "71% of shots, 48% in (332)",
+   "rim (<1.25 m)": "4% of shots, 40% in (20)",
+   "short (1.25-3 m)": "22% of shots, 65% in (103)",
+   "3 corner": "2% of shots, 63% in (8)",
+   "mid (3-5 m)": "1% of shots, 50% in (4)",
+   "long 2 (5 m-arc)": "0% of shots, 100% in (2)"
+  },
+  "kinds": {
+   "jumper": "75%, 48% in (351)",
+   "dunk": "14%, 55% in (66)",
+   "layup": "10%, 79% in (47)",
+   "set": "1%, 0% in (5)"
+  },
+  "nearest": {
+   "0-0.6 m (very tight)": "4% of shots, 44% in (18)",
+   "0.6-1.2 m (tight)": "51% of shots, 38% in (237)",
+   "1.2-1.8 m (open)": "14% of shots, 52% in (65)",
+   "1.8 m+ (wide open)": "32% of shots, 74% in (149)"
+  },
+  "catchShoot": "C&S 62 (66%), pull-up 77 (70%), no dribble not off a catch 205 (35%)",
+  "tovPerTeam": "6.6",
+  "tovPct": "11%",
+  "tovKinds": "steal 4.9, out 1.6, shot clock 0.0, violation 0.1, foul 0.0",
+  "stlPerTeam": "4.9",
+  "blkPerTeam": "3.3",
+  "orebPct": "25%",
+  "orebPerTeam": "6.8",
+  "drebPerTeam": "20.3",
+  "ftaPerFga": "0.00",
+  "pfPerTeam": "0.0",
+  "passPerPoss": "0.49",
+  "dribPerPoss": "3.2",
+  "touchPerPoss": "1.66",
+  "touchMean": "1.5",
+  "touchMed": "0.6",
+  "transition": "possessions after a defensive rebound or steal 25.1 a team-game, 1.63 a possession; shot within 6 s 140 (70%), scoring 1.99 a possession",
+  "driveDecisions": "30.9",
+  "passDecisions": "22.9",
+  "shootDecisions": "52.1",
+  "topShooterShare": "75%",
+  "ends": {
+   "the made basket": "52%",
+   "a defensive rebound": "35%",
+   "a steal": "8%",
+   "out of bounds": "3%",
+   "game over": "1%",
+   "basket interference": "0%"
+  }
+ }
+}

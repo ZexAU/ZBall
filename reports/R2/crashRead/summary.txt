@@ -1,0 +1,69 @@
+{
+ "2v2 half": {
+  "games": 4,
+  "scores": "65-89, 74-77, 70-85, 72-82",
+  "gameSecs": "635.3",
+  "liveSecs": "505.0",
+  "possPerTeam": "55.9",
+  "ptsPerTeam": "76.8",
+  "ppp": "1.37",
+  "possLenMean": "5.7",
+  "possLenMed": "5.0",
+  "overHalfMean": "-",
+  "overHalfMed": "-",
+  "overHalfN": 0,
+  "fgaPerTeam": "57.8",
+  "fgPct": "52%",
+  "tpaShare": "66%",
+  "tpPct": "44%",
+  "twoPct": "67%",
+  "zones": {
+   "short (1.25-3 m)": "23% of shots, 76% in (108)",
+   "3 above break": "64% of shots, 43% in (297)",
+   "mid (3-5 m)": "4% of shots, 40% in (20)",
+   "rim (<1.25 m)": "5% of shots, 54% in (24)",
+   "long 2 (5 m-arc)": "1% of shots, 25% in (4)",
+   "3 corner": "2% of shots, 56% in (9)"
+  },
+  "kinds": {
+   "layup": "14%, 75% in (65)",
+   "jumper": "71%, 45% in (330)",
+   "dunk": "12%, 71% in (56)",
+   "set": "2%, 18% in (11)"
+  },
+  "nearest": {
+   "0-0.6 m (very tight)": "3% of shots, 80% in (15)",
+   "0.6-1.2 m (tight)": "58% of shots, 45% in (270)",
+   "1.2-1.8 m (open)": "15% of shots, 46% in (68)",
+   "1.8 m+ (wide open)": "24% of shots, 67% in (109)"
+  },
+  "catchShoot": "C&S 56 (50%), pull-up 69 (62%), no dribble not off a catch 195 (34%)",
+  "tovPerTeam": "6.8",
+  "tovPct": "12%",
+  "tovKinds": "steal 5.5, out 1.3, shot clock 0.0, violation 0.0, foul 0.0",
+  "stlPerTeam": "5.5",
+  "blkPerTeam": "3.0",
+  "orebPct": "33%",
+  "orebPerTeam": "8.3",
+  "drebPerTeam": "16.6",
+  "ftaPerFga": "0.00",
+  "pfPerTeam": "0.0",
+  "passPerPoss": "0.31",
+  "dribPerPoss": "3.1",
+  "touchPerPoss": "1.53",
+  "touchMean": "1.5",
+  "touchMed": "0.6",
+  "transition": "possessions after a defensive rebound or steal 22.1 a team-game, 1.68 a possession; shot within 6 s 124 (70%), scoring 1.98 a possession",
+  "driveDecisions": "33.0",
+  "passDecisions": "12.6",
+  "shootDecisions": "48.4",
+  "topShooterShare": "76%",
+  "ends": {
+   "the made basket": "54%",
+   "a defensive rebound": "30%",
+   "a steal": "10%",
+   "out of bounds": "6%",
+   "game over": "1%"
+  }
+ }
+}

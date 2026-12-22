@@ -105,7 +105,7 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
     const turn = c.k === 'set' ? 0 : Math.abs(Math.atan2(Math.sin(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)), Math.cos(Math.atan2(b.x - e.x, b.z - e.z) - Math.atan2(H.x - e.x, H.z - e.z)))) / Math.PI * 4 / P.turnRate;
     const ready = T + stop + turn, gap = foes.reduce((a, f) => Math.min(a, Math.max(0, Math.hypot(f.x - e.x, f.z - e.z) - meetCover(f, e, ready))), 9), shot = fiveShotOf(R, e, H, gap);
     if (c.k === 'set' && !bad && shot < MEET.hold && C.some(o => o !== c && o.s > -1)) continue;   // nowhere to shoot from: no setting his feet for it
-    const far = icArrive(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), H.x, H.z);
+    const far = icArrive(planActor(icActor(at.x, at.z, w.x, w.z, top, P.defAccel, 9, 1), q), H.x, H.z);
     c.s = bad > 0 ? -1 - bad : Math.max(0, Math.min(1, 0.5 + safe / (2 * MEET.sure))) * Math.max(shot, MEET.hold) - P.offWalk * (F.T + far);
     c.T = T; if (!best || c.s > best.s) best = c;
   }
@@ -113,7 +113,7 @@ function meetPlan(q, kind, b, wait, gone, speed, foes = icFoes(q.team)) {
   return best;
 }
 // How far a defender gets toward a point in t s: 0.1 s to start, his own acceleration, his own top speed (botCover's sum for an icActor).
-function meetCover(f, q, t) { const d = Math.hypot(q.x - f.x, q.z - f.z) || 1, u = Math.min(f.top, (f.vx * (q.x - f.x) + f.vz * (q.z - f.z)) / d), s = Math.max(0, t - 0.1), t1 = (f.top - u) / Math.max(0.1, f.accel); return Math.max(0, s < t1 ? u * s + 0.5 * f.accel * s * s : (u + f.top) / 2 * t1 + f.top * (s - t1)); }
+function meetCover(f, q, t) { const d = Math.hypot(q.x - f.x, q.z - f.z) || 1; if (f.body) { const u = (f.vx * (q.x - f.x) + f.vz * (q.z - f.z)) / d; return Math.max(0, planDist(planTurn(f.body, u, Math.abs(f.vx * (q.z - f.z) - f.vz * (q.x - f.x)) / d), u, f.top, t - 0.1)); } const u = Math.min(f.top, (f.vx * (q.x - f.x) + f.vz * (q.z - f.z)) / d), s = Math.max(0, t - 0.1), t1 = (f.top - u) / Math.max(0.1, f.accel); return Math.max(0, s < t1 ? u * s + 0.5 * f.accel * s * s : (u + f.top) / 2 * t1 + f.top * (s - t1)); }
 function meetCommit(c) { mate.plan = { ...c, t0: simTime }; mate.replanSaid = false; }
 // One step of it: his speed, the hop, and where he faces: running on, along his run; going to the ball, at it; setting his feet, at the rim, as far round as still leaves the ball at his side.
 function meetStep(dt) {
@@ -490,7 +490,7 @@ function offPadStep(dt, inp) {
   const body = defOwnOn() && P.offOwnBody > 0 && moveReal() && !(mate.jy > 0), up = body && inp.sprint && own ? bodyTopOf(CTX.off) : top;   // P1 (offOwnBody): a person off the ball has the same body as a bot off the ball (src/movereal.js)
   const tx = s.m > 0.05 ? s.x / s.m * up * s.m : 0, tz = s.m > 0.05 ? s.z / s.m * up * s.m : 0, k = (1 - Math.exp(-10 * dt)) * (mate.jy > 0 ? P.airControl : 1);   // in the air the stick steers a little (airControl), like your own jump
   if (body) ownBodyAccel(mate, tx, tz, dt, defStartOf(CTX.off) * fatMul(CTX.off, 'accel'), bodyTopOf(CTX.off), defBrakeOf(CTX.off));
-  else { mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k; }
+  else { mate.vx += (tx - mate.vx) * k; mate.vz += (tz - mate.vz) * k; if (mate.jy > 0) airCapped(mate); }
   if (Math.hypot(mate.vx, mate.vz) > 0.2) mate.yaw = Math.atan2(mate.vx, mate.vz);
   if (inp.pass) { inp.pass = false; if (!(mate.calledT > simTime - 1)) { mate.calledT = simTime; toast('Ball!'); log('CALL', CTX.off.name + ' called for the ball'); } }
 }

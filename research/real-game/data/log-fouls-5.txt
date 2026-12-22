@@ -1,0 +1,1 @@
+fouls seed 5 over 57-45 742 s sim 88 s wall events 2235 touches 350

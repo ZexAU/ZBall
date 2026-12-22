@@ -81,6 +81,7 @@ function shotHopSpeed() {
   if (P.contestHand > 0 && P.shotHopBody > 0) return Math.sqrt(2 * P.gravity * kitVertical(P) * P.shotJumpScale);
   return P.jumpSpeed * Math.sqrt(P.shotJumpScale);
 }
+function shotHop(hop) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
 function requestShot(target, held) {
   if (typeof rulesNoShot === 'function' && rulesNoShot()) { if (rules.inbound.saidNoShot !== true) { rules.inbound.saidNoShot = true; log('RULES', 'No shot on a throw-in: pass it in'); } return; }   // M80
   const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
@@ -98,9 +99,16 @@ function requestShot(target, held) {
   if (!pl.grounded) gather = pl.gathered ? 'gathered' : split && sinceTO <= P.gatherWindow ? 'gather' : 'moving';
   else if (!split && hop > 0) gather = 'gather';
   if (gather === 'gather') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; gather = 'gathered'; if (sp > 0.5) log('PLAYER', 'Shot gather: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); }
-  if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
+  // R1 (shotNoWait): a right-stick shot that starts on the tilt. The meter counts from the tilt, as it always did; the shot's own clock (the drawn
+  // shot, the ball's path, the release) and the hop were made for a take-off flickWindow after the tilt (the old wait), which puts a green release on
+  // the way up. Taken off at the tilt, the same green came past the top of the hop and the drawn follow-through and landing were squeezed into the
+  // air left (the elbow flipping 0.85 s after the release). So the shot starts at once (the ball, the meter, the gather) and the legs load before
+  // they leave the floor: hopIn, the shot's clock waiting with them (handling.js). How long: P.shotLoadTime, the capture's own dip to take-off (0.083 s).
+  const hopIn = held && !split && pl.grounded && hop > 0 && stickShot.t0 != null && typeof shotStartsAtOnce === 'function' && shotStartsAtOnce() ? P.shotLoadTime : 0;
+  if (!split && pl.grounded && hop > 0 && !(hopIn > 0)) shotHop(hop);
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
   ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
+  if (hopIn > 0) { ctl.pending.hopIn = hopIn; ctl.pending.hop = hop; }
   if (turnOn()) ctl.pending.turnWait = Math.abs(Math.atan2(Math.sin(to - yaw0), Math.cos(to - yaw0))) * 180 / Math.PI / turnTopFor(realRateYou());   // P3: the ball goes no sooner than he faces the rim
   if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
   if (type === 'freeThrow') log('SHOT', 'Free throw: a set shot, feet stay on the floor (' + (P.shotMode === 'split' ? 'split' : 'stick') + ' mode)');
@@ -259,6 +267,7 @@ function shotTimeline(pd) {
 // (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
 function shotAnim() {
   const pd = ctl.pending, lr = ctl.lastRelease;
+  if (pd && pd.kind === 'shot' && !pd.finish && pd.hopIn > 0) return null;   // R1: the legs load for the hop on the tilt: drawn as he stood, as the old wait drew him
   if (pd && pd.kind === 'shot' && !pd.finish) { const rt = Math.max(0.05, shotRefTime(pd)); return { u: Math.min(1.6, pd.t / rt), uc: pd.t / Math.max(0.05, pd.move ? pd.move.marks.catapult : rt), rel: -1, jump: !pl.grounded }; }   // uc: the share of the way to full extension (1 where the arm is out: the release, or where the green starts)
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;

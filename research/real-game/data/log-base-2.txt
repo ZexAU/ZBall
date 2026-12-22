@@ -1,0 +1,1 @@
+base seed 2 over 39-38 637 s sim 97 s wall events 1952 touches 301

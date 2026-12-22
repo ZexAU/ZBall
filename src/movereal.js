@@ -54,6 +54,71 @@ const defSlideOf = p => Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePe
 // What the bound on-ball defender (src/defender.js) uses: his own (P1 on) or the shared values (P1 off, as before).
 const defAccelOf = p => defOwnOn() ? defStartOf(p) : P.defAccel;
 const defRateOf = p => defOwnOn() ? quickOf(p) : realRateDef();
+// R3 (switch ballOwnBody, needs Realistic movement): THE MAN WITH THE BALL GETS P1'S BODY. The player on offence that
+// src/player.js moves (the ball handler) speeds up, brakes, plants and curves with the same functions as a P1 defender,
+// from his own Quickness (P.accel) and Speed (P.sprintSpeed): a first push of defStartAccel (6.3 / 7.0 / 7.7 m/s² at 50 / 75 /
+// 99) falling to nothing at bodyTopOf (8.0 / 8.5 / 9.0 m/s at speed 50 / 75 / 99), braking and plants at defBrake by realQ,
+// sideways no more than grip. His sprint tops at bodyTopOf (the dribble share still applies); jog, square and protect keep
+// their own tops. Off: the old 38 m/s² start, decel braking and 7.0 m/s sprint, untouched. Only while realOn in stepPlayer
+// (grounded, not shooting, pivoting, gathering or protecting): those keep their own code.
+const ballOwnOn = () => P.ballOwnBody > 0 && moveReal();
+const ballTopOf = () => bodyTopOf(CTX.att) / fatMul(CTX.att, 'speed');   // the sprint's top before fatigue (player.js applies fatMul to a sprint)
+// R3: what the bots' look-aheads (icActor in src/bot.js, src/intercept.js) take for the handler. icActor speeds up at one
+// constant rate, so under ballOwnBody it gets his first push (defStartOf, 7 m/s² at 75, an upper bound: the real push falls
+// with speed) and his own top (bodyTopOf); off, exactly the old P.accel and the caller's top.
+const ballAccelPred = () => ballOwnOn() ? defStartOf(CTX.att) : P.accel;
+const ballTopPred = old => ballOwnOn() ? bodyTopOf(CTX.att) * old / Math.max(1e-6, ownTop(CTX.att)) : old;   // keeps the caller's dribble share
+function ballBodyAccel(B, tx, tz, dt) { ownBodyAccel(B, tx, tz, dt, defStartOf(CTX.att) * fatMul(CTX.att, 'accel'), bodyTopOf(CTX.att), defBrakeOf(CTX.att)); }
+// Round 3 (switch planBody): BOTS PLAN WITH THE BODIES THEY REALLY HAVE. Every forecast of who gets where first asked for a body that starts at
+// P.defAccel (30 m/s²) and tops at the old sprint speed, while the bodies above start at about 7 and fall off to nothing at 8.5. With it on, a
+// forecast about man p uses the numbers his own step uses: his first push, his top speed, his braking. planBodyOf gives them, or null when he does
+// not move with that body (its switch off, not Realistic movement, planBody off): the caller then keeps its old sum.
+//   planDist   how far he gets in t s, starting at u m/s along the way (below 0: he brakes first), at most at `cap`
+//   planTime   the other way round: when he has made d m
+//   planStop / planStopDist   from standing to standing: the s for d m, and the metres in t s
+// All four are the same body: speeding up at a x (1 - speed / v), as ownBodyAccel does, solved instead of stepped. No draw, no margin.
+function planBodyOf(p) {
+  if (!(P.planBody > 0) || !p || !moveReal()) return null;
+  if (!(p === CTX.att ? ballOwnOn() : defOwnOn() && (defIsDefending(p) || P.offOwnBody > 0))) return null;
+  return { a: defStartOf(p) * fatMul(p, 'accel'), v: bodyTopOf(p), D: defBrakeOf(p) };
+}
+// Running the wrong way (u below 0, lat m/s across): he brakes along his run and swings it round by grip at once, so the more of his speed is across
+// the way, the more of the turn is grip's. Speed across the way costs nothing by itself: it turns into the run (ownBodyAccel).
+const planTurn = (B, u, lat) => { if (!(u < 0)) return B; const s = Math.hypot(u, lat); return { ...B, D: (B.D * -u + P.realGrip * lat) / s }; };
+// s and m to get from u to w m/s (0 <= u <= w < v)
+const planUpT = (B, u, w) => B.v / B.a * Math.log((B.v - u) / (B.v - w));
+const planUpD = (B, u, w) => B.v * planUpT(B, u, w) - (w - u) * B.v / B.a;
+const planCap = (B, cap) => Math.min(cap, 0.995 * B.v);   // he never quite reaches his top (a force-velocity body)
+function planDist(B, u, cap, t) {
+  const c = planCap(B, cap); u = Math.min(u, c); if (t <= 0) return 0;
+  if (u < 0) { const tb = -u / B.D; return t <= tb ? u * t + 0.5 * B.D * t * t : u * tb / 2 + planDist(B, 0, cap, t - tb); }
+  const tc = planUpT(B, u, c); if (t >= tc) return planUpD(B, u, c) + c * (t - tc);
+  return B.v * t - (B.v - u) * B.v / B.a * (1 - Math.exp(-B.a * t / B.v));
+}
+function planTime(B, u, cap, d) {
+  const c = planCap(B, cap); u = Math.min(u, c); if (d <= 0) return 0;
+  if (u < 0) return -u / B.D + planTime(B, 0, cap, d + u * u / (2 * B.D));
+  const dc = planUpD(B, u, c); if (d >= dc) return planUpT(B, u, c) + (d - dc) / c;
+  let t = (-u + Math.sqrt(u * u + 2 * B.a * d)) / B.a;   // as if the push never fell: too soon; Newton from there
+  for (let i = 0; i < 5; i++) { const e = (B.v - u) * Math.exp(-B.a * t / B.v), s = B.v * t - B.v / B.a * (B.v - u - e) - d; t -= s / (B.v - e); if (Math.abs(s) < 1e-4) break; }
+  return t;
+}
+// The fastest he gets on a way he has to be standing at the end of: f (metres or seconds up to w and down again) reaches x; slope: how f grows with w. Never past his top speed: on a long way (from about 21 m) a step could jump over it, and the sum gave no number.
+function planPeak(B, x, w, f, slope) { for (let i = 0; i < 6; i++) { const e = f(w) - x; w = Math.min(0.995 * B.v, w - e / slope(w)); if (Math.abs(e) < 1e-3) break; } return Math.max(1e-3, w); }
+function planStop(B, d) {
+  if (d <= 0) return 0; const c = planCap(B, B.v), D = w => planUpD(B, 0, w) + w * w / (2 * B.D);
+  const w = planPeak(B, d, Math.min(0.9 * c, Math.sqrt(2 * d / (1 / B.a + 1 / B.D))), D, w => w / (B.a * (1 - w / B.v)) + w / B.D); return planUpT(B, 0, w) + w / B.D + (w < c ? 0 : Math.max(0, d - D(w)) / c);   // so far that he runs at his top for a while
+}
+function planStopDist(B, t) {
+  if (t <= 0) return 0; const c = planCap(B, B.v), T = w => planUpT(B, 0, w) + w / B.D;
+  const w = planPeak(B, t, Math.min(0.9 * c, t / (1 / B.a + 1 / B.D)), T, w => 1 / (B.a * (1 - w / B.v)) + 1 / B.D); return planUpD(B, 0, w) + w * w / (2 * B.D) + (w < c ? 0 : Math.max(0, t - T(w)) * c);
+}
+// An icActor (src/intercept.js) of man p with his own body: share, what he keeps of his top speed (a dribble, a poor reader's misjudgement).
+function planActor(a, p, share = 1) { const B = planBodyOf(p); return B ? { ...a, top: B.v * share, accel: B.a, body: B } : a; }
+// The handler's own dribble run ahead (legsStep, src/bot.js): is he on his real body there, his sprint's top speed, and the braking he stops with.
+const planBallOn = () => P.planBody > 0 && ballOwnOn();
+const planBallTop = S => planBallOn() && S === STANCES.sprint ? ballTopOf() : S.top();
+const planBrake = () => planBallOn() ? defBrakeOf(CTX.att) : P.realDecel;
 const realLerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 // The plant for a change of direction of ang degrees, for a body q better than 75: contact time (s), share of speed
 // kept into the new direction, and the fastest approach the plant can take (faster brakes first: the penultimate steps).
