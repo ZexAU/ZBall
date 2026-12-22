@@ -169,3 +169,29 @@ Left as it is: the sole goes under the floor by 2 cm or less when running, up to
 
 **L2 spins him right round** (found, not mended; `node tools/motion-oneshot/spin.js` tries all 56 pairs of directions): hold L2, go back, then push forward. His hips turn 360 degrees while the game asks for 0. Forward then back turns them 168 and back again; other flips out of a backward slide 84 to 148.
 Why: `motion.js`, "3. THE CUT". A slide is left out of the cut's own turn only when he goes sideways (`sliding`). Straight back or forward it is a cut, and the cut turns the hips by the whole way out plus what is between the way in and the hips: 180 + 180.
+
+### The real player under the stick: his jog (M190, 23 Dec; `tools/motion-oneshot/real-man.js`)
+
+`body.js` moves the body as before; `real-man.js` draws the man on it from strides of the clips CJ picked for a jog. On the page: "You steer the real player". How it works is at the top of the file; the tests:
+
+- `node tools/motion-oneshot/real-check.js jog --steered`: he takes our man's place on the clips' own paths, and runs ten seconds at 4.5 m/s. Two new lines for every running move: how far the head nods and turns in a stride.
+- `node tools/motion-oneshot/jog-check.js`: the strides and their ends, the join, straight on, curves and speed.
+- `node tools/motion-oneshot/lean-fit.js`: how far the real one leans into a wide turn. `node tools/motion-oneshot/spot.js --steered`; `node tools/motion-oneshot/sheet.js --steered` (`sheets/steered-*.jpg`).
+
+**Strides.** The clips hold three to five footfalls each, so "out of the middle" means whole strides with none of the cut steps at the ends: 16_35 two, 16_36 two, 09_01 one, 16_45 one. 16_46's is left out: its ends are 7.7 cm apart, two steps of that jog 5.4.
+
+**What is changed, beyond the list above:**
+
+| Correction | Size |
+|---|---|
+| The join: what a stride's two ends differ by, spread over the stride; a foot's over its swing, so that a planted foot keeps its recorded slide | 3.8 to 5.5 cm in the middle joint, 11 at most (a fingertip) |
+| Person 16's trunk and head hang to his right in all six of his clips, standing still too: turned upright by one fixed turn | trunk 3.3 degrees, head 9.6 |
+| Step rate drawn toward the line through the five clips | 2 in 100 at most |
+| Where a leg is nearly straight, which way its knee points comes from the pictures around it | knee less than 4 cm off the line |
+| The last 2 in 100 of a leg's length are used up gently; the heel comes up for it | 15 degrees at most, in the swing |
+
+**Mixing.** Two strides of different people mixed swing their shoulders less than either; such mixes under 17.5 degrees are not used. Persons 16 and 09 hold their heads 9 degrees apart; he goes at most half way from one to the other from landing to landing, or the head bobs.
+
+**The lean is physics.** In the five wide turns (4 to 14 degrees asked) the line from foot to hips leans 1.03 of atan(speed x turning / 9.81), trunk 0.57, hips 0.63, head 0.65 of it. No wide turn bends sharper than about 6 m from the middle; tighter than that the rule is carried on, not seen.
+
+**Not made:** standing (one picture of 102_32), the fade to and from it, starts, stops, sharp turns, sprint, changing his mind in a step.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ZBall footwork sandbox</title>
-<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run beside a real, motion-captured player, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Pick a scripted drill or steer one yourself with a gamepad, keys or touch, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
+<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run beside a real, motion-captured player, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Steer the real player's jog yourself with a gamepad, keys or touch, or pick a scripted drill, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -43,6 +43,8 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 #cmp .far{color:#ffb27f;font-weight:700}#cmp .near{color:#9fdcae}
 .who{position:fixed;padding:3px 10px;border-radius:4px;background:var(--panel);font-weight:700;font-size:19px;pointer-events:none}
 #seek{flex:1 1 180px;min-width:120px;accent-color:var(--hot);height:44px}
+#mine{position:fixed;right:12px;top:12px;width:340px;padding:10px 14px 14px;background:var(--panel);border-radius:6px}#mine h1{margin:0 0 6px;font-size:22px;line-height:1.1;font-weight:700}#mine p{margin:0 0 8px}#mine dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 8px}#mine dt{color:#ffb27f;font-weight:700}#mine dd{margin:0}#fade{left:50%;transform:translateX(-50%);top:12px;background:#5a2d12}
+@media(max-width:760px){#mine h1,#mine p,#mine dl{display:none}#mine{width:auto;padding:6px}#fade{top:auto;left:12px;right:auto;transform:none;bottom:290px;font-size:16px}}
 [hidden]{display:none!important}
 @media(max-width:760px){#cmp{left:12px;width:auto;max-height:46%}}
 </style>
@@ -53,6 +55,11 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <dt>Worst slide</dt><dd id="o-mx">0</dd>
 <dt>Most leg used</dt><dd id="o-rc">0</dd>
 <dt id="t-lg">Legs crossing</dt><dd id="o-lg">0</dd></dl></section>
+<section id="mine" hidden><h1>You steer the real player: his jog</h1>
+<p>Recorded strides of the jogs you picked, drawn on the game's body. Push a little to jog slowly, all the way for 4.5 m/s.</p>
+<dl><dt>Left stick, WASD</dt><dd>jog (with keys, hold Shift to go slower)</dd><dt>Triangle, X</dt><dd>swap the old man in and out</dd></dl>
+<p><b>Not made yet:</b> standing, starting, stopping and sharp turns. There he only fades from one to the other, and the sign at the top says so. No sprint. Changing his mind in the middle of a step comes with the next move, when there are two to blend.</p>
+<button id="b-swap" aria-pressed="false">Swap in the old man</button></section><div class="who" id="fade" hidden>Not made yet: plain fade</div>
 <section id="how" hidden><dl>
 <dt>Left stick, WASD</dt><dd>move</dd><dt>R2, Shift</dt><dd>sprint</dd><dt>Cross, Space</dt><dd>jump</dd><dt>Square, F</dt><dd>two strides and up</dd>
 <dt>L1 / R1, Q / E</dt><dd>hold to pivot on the left or right foot, and move to step round it</dd><dt>L2, C</dt><dd>hold to slide on defence</dd></dl></section>
@@ -74,6 +81,7 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <script src="real-data.js"></script>
 <script src="real-marks.js"></script>
 <script src="real-tracks.js"></script>
+<script src="real-man.js"></script>
 <script src="steer.js"></script>
 <script type="module">
 // The sandbox page: it draws what Motion.pose returns and nothing else. body.js stands in for the game.
@@ -118,17 +126,21 @@ function print(f, k) { const m = prints[pi++ % prints.length]; m.position.set(f.
 
 /* RUNNING */
 const show = { prints: true, body: true }; let mode = 'cut90', run, Js = [], prev = [], paused = false, speed = 1, acc = 0, time = 0, worst = 0, reach = 0, crossings = 0, st = {}, view = 'close';
-const live = () => mode === 'live';
+const mine = () => mode === 'steer', live = () => mode === 'live' || mine(); let old = false;   // mine: the real player under the stick (real-man.js), or the old man on the same body (old)
+const faces = () => run.men.map(B => { if (!mine()) return Motion.pose(B, DT); const a = RealMan.pose(B, DT), b = Motion.pose(B, DT); return old ? b : a; });
+const rigOf = i => mine() && !old ? rigs[1] : rigs[i];
 function begin(id) {
   if (cmp) leave();
   mode = id; time = acc = worst = reach = crossings = 0; st = {}; for (const p of prints) p.visible = false, p.userData.t = undefined;
-  if (live()) { const B = Body.make({}); run = { men: [B], t: 0, d: { label: 'You play', secs: 1e9 }, step(dt) { Body.step(B, stick(B), dt); for (const [k, v, w] of [['x', 'vx', CZ + 1], ['z', 'vz', CX + 1]]) if (Math.abs(B[k]) > w) { B[k] = Math.sign(B[k]) * w; B[v] = 0; } this.t += dt; } }; } else run = Body.drill(id);
-  prev = Js = run.men.map(B => Motion.pose(B, DT)); $('name').textContent = run.d.label; $('how').hidden = !live(); $('touch').classList.toggle('on', live() && matchMedia('(pointer:coarse)').matches); rigs[1].g.visible = run.men.length > 1; $('t-lg').hidden = $('o-lg').hidden = run.men.length < 2;
-  for (const b of $('drills').children) b.setAttribute('aria-pressed', b.dataset.d === id); focus(true);
+  if (live()) { const B = Body.make({}); run = { men: [B], t: 0, d: { label: mine() ? (old ? 'The old man' : 'Real player') : 'You play', secs: 1e9 }, step(dt) { Body.step(B, stick(B), dt); for (const [k, v, w] of [['x', 'vx', CZ + 1], ['z', 'vz', CX + 1]]) if (Math.abs(B[k]) > w) { B[k] = Math.sign(B[k]) * w; B[v] = 0; } this.t += dt; } }; } else run = Body.drill(id);
+  prev = Js = faces(); $('mine').hidden = !mine(); $('name').textContent = run.d.label; $('how').hidden = !live() || mine(); $('touch').classList.toggle('on', live() && matchMedia('(pointer:coarse)').matches); rigs[0].g.visible = !mine() || old; rigs[1].g.visible = run.men.length > 1 || (mine() && !old); for (const b of $('touch').querySelectorAll('button')) b.style.visibility = mine() ? 'hidden' : ''; $('t-lg').hidden = $('o-lg').hidden = run.men.length < 2;
+  for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', b.dataset.d === id); focus(true);
 }
+function swap(v) { old = v; prev = Js; if (mine()) { rigs[0].g.visible = old; rigs[1].g.visible = !old; $('name').textContent = old ? 'The old man' : 'Real player'; Js = prev = faces(); } st = {}; worst = reach = 0; $('b-swap').textContent = old ? 'Back to the real player' : 'Swap in the old man'; $('b-swap').setAttribute('aria-pressed', old); }
+$('b-swap').onclick = e => { swap(!old); e.currentTarget.blur(); };
 const seg = (a, b, c, d) => { let m = 9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { const p = i / 6, q = j / 6; m = Math.min(m, Math.hypot(a.x + (b.x - a.x) * p - c.x - (d.x - c.x) * q, a.y + (b.y - a.y) * p - c.y - (d.y - c.y) * q, a.z + (b.z - a.z) * p - c.z - (d.z - c.z) * q)); } return m; };
 function tick() {
-  run.step(DT); time += DT; prev = Js; Js = run.men.map(B => Motion.pose(B, DT));
+  run.step(DT); time += DT; prev = Js; Js = faces();
   Js.forEach((J, i) => { for (const f of J.falls) print(f, run.men[i].H / 1.9);
     for (const n of ['L', 'R']) { const f = J.feet[n === 'L' ? 1 : -1], k = i + n, a = J['ankle' + n], h = J['hip' + n]; reach = Math.max(reach, Math.hypot(a.x - h.x, a.y - h.y, a.z - h.z) / J.D.leg);
       if (f.st !== 'plant') { st[k] = null; continue; } const heel = f.toe > 1e-3, p = J[(heel ? 'heel' : 'toe') + n], s = st[k]; if (!s || s.heel !== heel) st[k] = { x: p.x, z: p.z, heel, d: s ? s.d : 0 }; else { s.d = Math.max(s.d, Math.hypot(p.x - s.x, p.z - s.z) * 100); worst = Math.max(worst, s.d); } } });
@@ -142,15 +154,15 @@ const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THR
 function setView(v) { view = v; [cy, cp, cz] = VIEWS[v]; for (const b of document.querySelectorAll('[data-c]')) b.setAttribute('aria-pressed', b.dataset.c === v); }
 function focus(snap) { let x = 0, z = 0; for (const B of run.men) { x += B.x / run.men.length; z += B.z / run.men.length; } if (snap) look.set(x, 0.86, z); else look.lerp(new THREE.Vector3(x, 0.86, z), 0.16); }
 function place(w, h, low = 0) { const a = cy * Math.PI / 180, p = cp * Math.PI / 180, asp = w / h, hh = cz / 2 * Math.max(1, 0.8 / asp); cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh * (1 - low), bottom: -hh * (1 + low) }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look); }
-function draw(k = 1) { run.men.forEach((B, i) => drawMan(rigs[i], k < 1 ? mixJ(prev[i], Js[i], k) : Js[i], B)); for (let i = run.men.length; i < 2; i++) { rigs[i].ring.visible = rigs[i].arrow.visible = false; rigs[i].pin.forEach(p => p.visible = false); } for (const p of prints) { const a = p.userData.t === undefined ? 9 : time - p.userData.t; p.visible = show.prints && a < 5; p.material.opacity = 0.75 * Math.min(1, (5 - a) / 2); } renderer.render(scene, cam); }
+function draw(k = 1) { run.men.forEach((B, i) => drawMan(rigOf(i), k < 1 ? mixJ(prev[i], Js[i], k) : Js[i], B)); for (let i = 0; i < 2; i++) { if (run.men.some((_, j) => rigOf(j) === rigs[i])) continue; rigs[i].ring.visible = rigs[i].arrow.visible = false; rigs[i].pin.forEach(p => p.visible = false); } for (const p of prints) { const a = p.userData.t === undefined ? 9 : time - p.userData.t; p.visible = show.prints && a < 5; p.material.opacity = 0.75 * Math.min(1, (5 - a) / 2); } renderer.render(scene, cam); }
 
 /* REAL PLAYER beside our man (M188): a capture (real-tracks.js) and our man steered along its path (steer.js), both worked out beforehand, shown at the same moment by the same camera */
 let cmp = null, numbers = innerWidth > 760; const LN = RealMeasure.LINES;
-function compare(id, clip) {
-  const m = REAL_MOVES.find(x => x.id === id), src = m.like ? REAL_MOVES.find(x => x.id === m.like) : m, ids = [...src.clips.map(c => c[0]), ...(src.more || [])]; clip = clip || ids[0]; const real = RealTracks.clip(clip), p = Steer.plan(real, m), r = m.like ? Steer.flip() : Steer.follow(real, m), n = m.like ? 576 : real.length, ours = Steer.track(r, n), H = 1.9;
+function compare(id, clip, steered) {
+  const m = REAL_MOVES.find(x => x.id === id), src = m.like ? REAL_MOVES.find(x => x.id === m.like) : m, ids = [...src.clips.map(c => c[0]), ...(src.more || [])]; clip = clip || ids[0]; const real = RealTracks.clip(clip), p = Steer.plan(real, m), r = m.like ? Steer.flip() : Steer.follow(real, steered ? Object.assign({ path: 0.75 }, m) : m), n = m.like ? 576 : real.length, ours = Steer.track(r, n, steered ? RealMan : undefined), H = 1.9;
   const at = [i => { i = Math.min(real.length - 1, i % real.length); return { H, x: p.x[i], z: p.z[i], yaw: p.face[i] }; }, i => ours.at[Math.min(n - 1, i)]], T = [i => real[i % real.length], i => ours[Math.min(n - 1, i)]];
   const falls = [[], []]; for (let i = 0; i < n; i++) for (const w of [0, 1]) for (const f of T[w](i).falls) falls[w].push([i, f]);
-  cmp = { id, m, clip, ids, n, T, at, falls, i: 0, own: !!m.like }; mode = 'real'; acc = 0; $('cmp').hidden = !numbers; $('hud').hidden = true; $('how').hidden = true; $('touch').classList.remove('on'); for (const k of ['who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = false; $('seek').max = n - 1; for (const b of $('drills').children) b.setAttribute('aria-pressed', false); for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.r === id); look.set(NaN, 0.86, 0); board();
+  $('mine').hidden = $('fade').hidden = true; cmp = { id, m, clip, ids, n, T, at, falls, i: 0, own: !!m.like }; mode = 'real'; acc = 0; $('cmp').hidden = !numbers; $('hud').hidden = true; $('how').hidden = true; $('touch').classList.remove('on'); for (const k of ['who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = false; $('seek').max = n - 1; for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', false); for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.r === id); look.set(NaN, 0.86, 0); board();
 }
 function leave() { cmp = null; for (const k of ['cmp', 'who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = true; $('hud').hidden = false; for (const r of rigs) r.g.visible = true; for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', false); renderer.setScissorTest(false); }
 function board() {
@@ -169,25 +181,26 @@ function pair(W, H, k) {
   const bar = $('bar').offsetHeight, wide = W > 760, side = wide && numbers ? 454 : 0, w0 = W - side, h0 = H - bar, tall = w0 < h0 * 0.95, box = tall ? [[0, bar + h0 / 2, w0, h0 / 2], [0, bar, w0, h0 / 2]] : [[0, bar, w0 / 2, h0], [w0 / 2, bar, w0 / 2, h0]]; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
   box.forEach((b, who) => { shot(who, Math.floor(cmp.i), k, ...b, 0); const l = $('who' + who).style; l.left = b[0] + 12 + 'px'; l.top = H - b[1] - b[3] + 12 + 'px'; }); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
 }
-$('reals').innerHTML = '<span>Real player</span>' + REAL_MOVES.map(m => `<button data-r="${m.id}" aria-pressed="false">${m.label}</button>`).join('');
-$('reals').onclick = e => { const b = e.target.closest('button'); if (b) { compare(b.dataset.r); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } };
+$('reals').innerHTML = '<button data-d="steer">You steer the real player</button><span>Real player beside ours</span>' + REAL_MOVES.map(m => `<button data-r="${m.id}" aria-pressed="false">${m.label}</button>`).join('');
+$('reals').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.d) { begin('steer'); b.blur(); return; } if (b) { compare(b.dataset.r); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } };
 $('seek').oninput = e => { pause(true); cmp.i = +e.target.value; }; $('b-back').onclick = () => { pause(true); cmp.i = Math.max(0, Math.floor(cmp.i) - 2); }; $('b-nums').onclick = () => { numbers = !numbers; $('cmp').hidden = !numbers; $('b-nums').setAttribute('aria-pressed', numbers); }; $('b-nums').setAttribute('aria-pressed', numbers);
 
 /* STICK: pad, keys or thumb, as the camera sees it */
 const keys = new Set(), hits = new Set(); let thumb = null, edge = {};
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; if (e.code === 'KeyP' && !e.repeat) $('b-play').click(); if (!live()) return; if (/^(Space|Arrow)/.test(e.code)) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); } if (!e.repeat) hits.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; if (e.code === 'KeyP' && !e.repeat) $('b-play').click(); if (e.code === 'KeyX' && !e.repeat && mine()) swap(!old); if (!live()) return; if (/^(Space|Arrow)/.test(e.code)) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); } if (!e.repeat) hits.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 function stick(B) {
   const on = (...k) => k.some(c => keys.has(c)); let x = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), y = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), c = { sprint: on('ShiftLeft', 'ShiftRight'), pivot: on('KeyQ') ? -1 : on('KeyE') ? 1 : 0, low: on('KeyC'), jump: hits.has('Space'), finish: hits.has('KeyF') }; hits.clear();
   if (thumb) { x = thumb.x; y = thumb.y; }
-  for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; const gx = g.axes[0] || 0, gy = -(g.axes[1] || 0), m = Math.hypot(gx, gy), b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.35)), hit = i => { const d = b(i), r = d && !edge[i]; edge[i] = d; return r; }; if (m > 0.15) { const s = Math.min(1, (m - 0.15) / 0.85) / m; x = gx * s; y = gy * s; } c.sprint ||= b(7); c.low ||= b(6); c.jump ||= hit(0); c.finish ||= hit(2); if (b(4)) c.pivot = -1; else if (b(5)) c.pivot = 1; break; }
+  for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; const gx = g.axes[0] || 0, gy = -(g.axes[1] || 0), m = Math.hypot(gx, gy), b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.35)), hit = i => { const d = b(i), r = d && !edge[i]; edge[i] = d; return r; }; if (m > 0.15) { const s = Math.min(1, (m - 0.15) / 0.85) / m; x = gx * s; y = gy * s; } c.sprint ||= b(7); c.low ||= b(6); if (hit(3) && mine()) swap(!old); c.jump ||= hit(0); c.finish ||= hit(2); if (b(4)) c.pivot = -1; else if (b(5)) c.pivot = 1; break; }
   const a = cy * Math.PI / 180, m = Math.max(1, Math.hypot(x, y)); c.x = (Math.cos(a) * x - Math.sin(a) * y) / m; c.z = (-Math.sin(a) * x - Math.cos(a) * y) / m;
+  if (mine()) { const s = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 0.67 : 1; return { x: c.x * s, z: c.z * s, ball: false }; }   // only what is made: jogging. The full push is the game's jog without the ball, 4.5 m/s
   if (c.low) { c.crouch = 1; c.walk = 2.8; if (B.lowYaw === undefined) B.lowYaw = B.yaw; c.face = B.lowYaw; } else B.lowYaw = undefined; return c;
 }
 { const s = $('stick'), k = s.firstElementChild, mv = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 48, y = (e.clientY - r.top - 62) / 48; const m = Math.max(1, Math.hypot(x, y)); x /= m; y /= m; thumb = { x, y: -y }; k.style.transform = `translate(${x * 40}px,${y * 40}px)`; }; s.onpointerdown = e => { s.setPointerCapture(e.pointerId); mv(e); }; s.onpointermove = e => thumb && mv(e); s.onpointerup = s.onpointercancel = () => { thumb = null; k.style.transform = ''; };
   for (const b of $('touch').querySelectorAll('button')) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys.add(b.dataset.k); hits.add(b.dataset.k); }; b.onpointerup = b.onpointercancel = () => keys.delete(b.dataset.k); } }
 
 /* BUTTONS */
-$('drills').innerHTML = '<button data-d="live">You play</button>' + Object.entries(Body.DRILLS).map(([k, d]) => `<button data-d="${k}">${d.label}</button>`).join('');
+$('drills').innerHTML = '<button data-d="live">You play the old man</button>' + Object.entries(Body.DRILLS).map(([k, d]) => `<button data-d="${k}">${d.label}</button>`).join('');
 $('drills').onclick = e => { const b = e.target.closest('button'); if (b) { begin(b.dataset.d); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); if (live()) b.blur(); } };
 const pause = p => { paused = p; $('b-play').textContent = p ? 'Play' : 'Pause'; $('b-play').setAttribute('aria-pressed', p); }; $('b-play').onclick = () => pause(!paused); $('b-step').onclick = () => { pause(true); if (cmp) { cmp.i = Math.min(cmp.n - 1, Math.floor(cmp.i) + 2); return; } for (let i = 0; i < 2; i++) tick(); };
 for (const b of document.querySelectorAll('[data-s]')) b.onclick = () => { speed = +b.dataset.s; for (const o of document.querySelectorAll('[data-s]')) o.setAttribute('aria-pressed', o === b); };
@@ -198,19 +211,22 @@ for (const [i, k] of [['b-prints', 'prints'], ['b-body', 'body']]) $(i).onclick 
   canvas.addEventListener('wheel', e => { e.preventDefault(); cz = Math.max(1.6, Math.min(24, cz * Math.exp(e.deltaY * 0.001))); }, { passive: false }); }
 let hud = 0; function readout() {
   const J = Js[0], B = run.men[0], d = [1, -1].filter(s => J.feet[s].st === 'plant'), now = Math.max(0, ...Object.values(st).filter(Boolean).map(s => s.d));
-  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings;
+  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings; if (mine() && !old && B.rm.go < 0.05) $('o-ft').textContent = 'both'; $('fade').hidden = !mine() || old || (B.rm.go > 0.98 && !B.plant);
 }
 let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (cmp) { if (!paused) { cmp.i += dt * speed * 120; if (cmp.i >= cmp.n - 1) cmp.i %= cmp.n - 1; } $('seek').value = Math.floor(cmp.i); pair(w, h, cmp.i % 1); return; } if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
 // for tools/motion-oneshot/sheet.js: one drill as a strip of pictures, each from two sides
-window.SB = { compare, get cmp() { return cmp; }, set at(i) { cmp.i = i; },
+window.SB = { compare,
+  // two runs by hand (Steer.by), the steered real player over the old man on the same stick
+  liveStrip(A, O, title, win, n, views = [[270, 4, 2.35], [45, 20, 2.6]], W = 190, H = 226) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); compare('jog'); const N = A.length, falls = [[], []]; [A, O].forEach((t, w) => t.forEach((J, i) => J.falls.forEach(f => falls[w].push([i, f])))); const T = [A, O].map(t => i => t[Math.min(N - 1, i)]), at = [A, O].map(t => i => t.at[Math.min(N - 1, i)]); Object.assign(cmp, { T, at, falls, n: N, own: true, clip: '102_28' });
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W * n; cv.height = H * views.length * 2 + 26; g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#f3efe6'; g.font = '600 17px sans-serif'; g.fillText(title + '   (red: the steered real player; blue: the old man on the same stick)', 10, 19); for (let i = 0; i < n; i++) { const t = Math.round((win[0] + (win[1] - win[0]) * i / (n - 1)) * 120); views.forEach((v, r) => { for (const who of [0, 1]) { cy = v[0]; cp = v[1]; cz = v[2]; shot(who, t, 0, 0, 0, W, H, 0); g.drawImage(canvas, W * i, 26 + H * (r * 2 + who)); } }); g.fillText((t / 120).toFixed(2) + ' s', W * i + 6, 42); } renderer.setScissorTest(false); return cv.toDataURL('image/jpeg', 0.86); }, get cmp() { return cmp; }, set at(i) { cmp.i = i; },
   // one move: the real one's row over ours, from each side
-  pairStrip(id, clip, n, views, W = 200, H = 236, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); compare(id, clip); const rows = views.length * 2, a = Math.round((win ? win[0] : 0) * 120), b = Math.min(cmp.n - 1, Math.round((win ? win[1] : 99) * 120)), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W * n + 74; cv.height = H * rows + 30; g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(cmp.m.label + '   (red: the real player, CMU ' + cmp.clip + '; blue: our man' + (cmp.own ? ', the stick flipped every 0.6 s' : ' on the same path at the same speed') + ')', 10, 21);
-    for (let i = 0; i < n; i++) { const t = Math.round(a + (b - a) * i / (n - 1)); views.forEach((v, r) => { for (const who of [0, 1]) { cy = v[0]; cp = v[1]; cz = v[2]; shot(who, t, 0, 0, 0, W, H, 0); g.drawImage(canvas, 74 + W * i, 30 + H * (r * 2 + who)); if (!i) { g.fillStyle = who ? '#8fb0ff' : '#ff9a86'; g.fillText(who ? 'Ours' : 'Real', 14, 30 + H * (r * 2 + who) + H / 2); } } }); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText((t / 120).toFixed(2) + ' s', 80 + W * i, 46); g.font = '600 19px "Barlow Condensed",sans-serif'; }
+  pairStrip(id, clip, n, views, W = 200, H = 236, win, steered) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); compare(id, clip, steered); const rows = views.length * 2, a = Math.round((win ? win[0] : 0) * 120), b = Math.min(cmp.n - 1, Math.round((win ? win[1] : 99) * 120)), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W * n + 74; cv.height = H * rows + 30; g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(cmp.m.label + '   (red: the real player, CMU ' + cmp.clip + '; blue: ' + (steered ? 'the steered one' : 'our man') + (cmp.own ? ', the stick flipped every 0.6 s' : ' on the same path at the same speed') + ')', 10, 21);
+    for (let i = 0; i < n; i++) { const t = Math.round(a + (b - a) * i / (n - 1)); views.forEach((v, r) => { for (const who of [0, 1]) { cy = v[0]; cp = v[1]; cz = v[2]; shot(who, t, 0, 0, 0, W, H, 0); g.drawImage(canvas, 74 + W * i, 30 + H * (r * 2 + who)); if (!i) { g.fillStyle = who ? '#8fb0ff' : '#ff9a86'; g.fillText(who ? (steered ? 'Steer' : 'Ours') : 'Real', 14, 30 + H * (r * 2 + who) + H / 2); } } }); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText((t / 120).toFixed(2) + ' s', 80 + W * i, 46); g.font = '600 19px "Barlow Condensed",sans-serif'; }
     renderer.setScissorTest(false); return cv.toDataURL('image/jpeg', 0.86); }, begin, tick, setView, get run() { return run; }, get Js() { return Js; }, hold: v => hold = v,
   strip(id, n, views, W = 250, H = 270, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); begin(id); const [a, b] = win || run.d.win, cv = document.createElement('canvas'), rows = views.length; cv.width = W * n; cv.height = H * rows + 30; const g = cv.getContext('2d'); g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, 30); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(run.d.label + '   (blue print left foot, yellow right; ring: the foot is planted; circle and arrow: the body and facing the game gives)', 10, 21);
     for (let i = 0; i < n; i++) { const t = a + (b - a) * i / (n - 1); while (run.t < t - 1e-6) tick(); views.forEach((v, r) => { cy = v[0]; cp = v[1]; cz = v[2]; focus(true); if (v[3] !== undefined) look.y = v[3]; place(W, H); draw(); g.drawImage(canvas, W * i, 30 + H * r); g.fillStyle = 'rgba(10,20,22,.8)'; if (!r) { const B = run.men[0], f = Js[0].feet; g.fillRect(W * i, 30, W, 20); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText(`${t.toFixed(2)} s   ${Math.hypot(B.vx, B.vz).toFixed(1)} m/s   ${B.plant ? B.plant.phase : B.pivot ? 'pivot' : B.gather ? 'gather' : B.grounded ? '' : 'air'}`, W * i + 6, 45); } g.fillStyle = '#0f1d1f'; g.fillRect(W * i, 30, 2, H * rows); }); }
     return cv.toDataURL('image/jpeg', 0.88); } };
-setView('close'); begin('cut90'); compare('jog'); requestAnimationFrame(frame);
+setView('close'); begin('cut90'); begin('steer'); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

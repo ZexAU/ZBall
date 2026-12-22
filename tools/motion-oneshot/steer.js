@@ -1,13 +1,15 @@
 // steer.js: our man sent along a real player's own path at his own speed (M188). It only holds the stick: body.js moves him and motion.js draws him, both untouched.
 //   const run = Steer.follow(frames, kind)   kind: { side: a slide in the L2 stance, pivot: 1 right | -1 left }
+//          path: seconds his path is smoothed over (0.22; the steered real player gets 0.75, one stride: his own sway is in the recording that draws him, and the game's body has none)
 //   Steer.track(run, n)   his joints at each of the n pictures;   Steer.flip(n)   the stick thrown from 45 degrees left to 45 right every 0.6 s, at a jog, as a person plays a zig zag
+//   Steer.track(run, n, who)   who: who draws him, real-man.js in motion.js's place (M190);   Steer.by(stick), Steer.straight(v)   a run by hand
 //   run.men[0], run.step(dt), run.t (0 = the capture's first picture). Before that he has 1.5 s on the same line, so that his steps are settled.
 'use strict';
 const Steer = (() => {
-  const node = typeof module !== 'undefined', B_ = node ? require('./body.js') : Body, M = node ? require('./real-measure.js') : RealMeasure, Mo = node ? require('./motion.js') : Motion, F = 120;
+  const node = typeof module !== 'undefined', B_ = node ? require('./body.js') : Body, M = node ? require('./real-measure.js') : RealMeasure, Mo_ = node ? require('./motion.js') : Motion, F = 120;
   function plan(T, k = {}) {
     const n = T.length, px = T.map(J => J.pelvis.x), pz = T.map(J => J.pelvis.z);
-    const x = M.line(px, 0.22), z = M.line(pz, 0.22), at = (v, i) => v[Math.max(0, Math.min(n - 1, i))], vx = x.map((_, i) => (at(x, i + 1) - at(x, i - 1)) * F / (i && i < n - 1 ? 2 : 1)), vz = z.map((_, i) => (at(z, i + 1) - at(z, i - 1)) * F / (i && i < n - 1 ? 2 : 1));
+    const w = k.path || 0.22, x = M.line(px, w), z = M.line(pz, w), at = (v, i) => v[Math.max(0, Math.min(n - 1, i))], vx = x.map((_, i) => (at(x, i + 1) - at(x, i - 1)) * F / (i && i < n - 1 ? 2 : 1)), vz = z.map((_, i) => (at(z, i + 1) - at(z, i - 1)) * F / (i && i < n - 1 ? 2 : 1));
     const hy = M.unwrap(T.map(J => Math.atan2(-(J.hipL.z - J.hipR.z), J.hipL.x - J.hipR.x))), cy = T.map(J => Math.atan2(-(J.shL.z - J.shR.z), J.shL.x - J.shR.x)), face = M.smooth(hy.map((v, i) => v + M.wrap(cy[i] - v) / 2), k.pivot ? 0.12 : 0.35);
     return { n, x, z, vx, vz, face };
   }
@@ -26,8 +28,11 @@ const Steer = (() => {
     return run;
   }
   const copy = J => { const o = Object.assign({}, J), f = J.feet; o.feet = {}; for (const s of [1, -1]) o.feet[s] = { s, st: f[s].st, yaw: f[s].yaw }; o.falls = J.falls.map(f => Object.assign({}, f)); return o; };
-  function track(run, n) { const B = run.men[0], O = []; O.at = []; Mo.pose(B, 1 / F); while (O.length < n) { run.step(1 / F); const J = Mo.pose(B, 1 / F); if (run.t >= -1e-6) { O.push(copy(J)); O.at.push({ H: B.H, x: B.x, z: B.z, yaw: B.yaw, v: Math.hypot(B.vx, B.vz) }); } } return O; }
+  function track(run, n, who) { const Mo = who || Mo_; const B = run.men[0], O = []; O.at = []; Mo.pose(B, 1 / F); while (O.length < n) { run.step(1 / F); const J = Mo.pose(B, 1 / F); if (run.t >= -1e-6) { O.push(copy(J)); O.at.push({ H: B.H, x: B.x, z: B.z, yaw: B.yaw, v: Math.hypot(B.vx, B.vz) }); } } return O; }
   function flip() { const B = B_.make({ z: -8 }); return { men: [B], t: -1.5, off: 0, step(dt) { const a = this.t < 0 ? 0 : (Math.floor(this.t / 0.6) % 2 ? -1 : 1) * Math.PI / 4; B_.step(B, { x: Math.sin(a), z: Math.cos(a) }, dt); this.t += dt; } }; }
-  return { follow, plan, track, flip };
+  // stick(t) gives { x, z, walk }: any run by hand; straight(v): straight on at v
+  function by(stick, o = {}) { const B = B_.make(Object.assign({ z: -8 }, o)); return { men: [B], t: -1.5, off: 0, step(dt) { B_.step(B, Object.assign({ ball: false }, stick(this.t, B)), dt); this.t += dt; } }; }
+  const straight = v => by(() => ({ x: 0, z: 1, walk: v }), { vz: v });
+  return { follow, plan, track, flip, by, straight };
 })();
 if (typeof module !== 'undefined') module.exports = Steer;
