@@ -71,7 +71,7 @@ const Motion = (() => {
     let sW = 1 / fW, tW = clamp(0.67 - 0.13 * vs * vs, 0.55, 0.7) * 2 * sW, sR = 1 / fR, tR = Math.min(0.626 * Math.pow(Math.max(sp, 1), -0.775) * Math.sqrt(L / 0.93), 0.9 * sR);
     const w = Math.pow(clamp(push / 7.4, 0, 1), 1.5); sR = lerp(sR, k / 4.6, w); tR = lerp(tR, Math.min(tR, 0.17 * k), w);
     let step = lerp(sW, sR, run), tc = lerp(tW, tR, run);
-    if (side > 0) { const q = k / (2.6 + 0.55 * sp); step = lerp(step, q, side); tc = lerp(tc, 1.1 * q, side); }   // sideways: quick, short push steps, a foot down a little more than half the time
+    if (side > 0) { const q = k / (2.6 + 1.1 * sp); step = lerp(step, q, side); tc = lerp(tc, 1.1 * q, side); }   // sideways: quick, short push steps, a foot down a little more than half the time
     return { step, tc, k };
   }
 
@@ -183,7 +183,8 @@ const Motion = (() => {
 
     /* 3. THE CUT: which foot takes it, and when it has to be down */
     const pv = S.pivot && S.pivot.foot ? S.pivot : null; let warp = 1, wantYaw, tight = false;
-    if (cut && !pv) {
+    const sliding = m.slid = (S.crouch || 0) > 0.3 && (sp > 0.4 ? Math.abs(Math.sin(Math.atan2(u.x, u.z) - S.yaw)) > 0.7 : !!m.slid);   // a slide turns back on its own push steps, without a turn of the body
+    if (cut && !pv && !sliding) {
       const inY = Math.atan2(cut.phase === 'plant' ? cut.vin.x : S.vx, cut.phase === 'plant' ? cut.vin.z : S.vz), turn = wrap(Math.atan2(cut.ux, cut.uz) - inY);
       const lands = s => { const f = F[s], o = F[-s]; return f.st === 'swing' ? f.rem : o.st === 'swing' ? o.rem + g.step : Math.max(minSwing, g.step); };
       if (cut.phase === 'brake') {
@@ -199,14 +200,13 @@ const Motion = (() => {
           if (!best || c < best.c) best = { s, c };
         }
         const f = F[best.s], tn = Math.abs(turn) > 2.6 ? Math.abs(turn) * -best.s : turn;   // straight back: he turns away from the plant foot
-        const slide = Math.abs(wrap(inY - S.yaw)) > 1 && (S.crouch || 0) > 0.3;   // sliding, he turns back without turning round
-        m.cut = slide ? { s: best.s, y0: m.hy, dy: wrap(S.yaw - m.hy), foot: S.yaw, in: inY } : { s: best.s, y0: m.hy, dy: tn + wrap(inY - m.hy), foot: inY + tn * 0.5, in: inY };
+        m.cut = { s: best.s, y0: m.hy, dy: tn + wrap(inY - m.hy), foot: inY + tn * 0.5, in: inY };
         if (f.st === 'swing' && !f.fix) {                                // in the air: down as soon as a leg can bring it (no foot flies faster than about 13 m/s)
           const tg = landing(S, m, f, Math.min(f.rem, 0.08), { g, wide: 0.03 * H, shift: 0, wantYaw: m.hy, cut, sp }), fw = FWD(tg.yaw), far = Math.hypot(tg.x - fw.x * D.ball - f.ank.x, tg.z - fw.z * D.ball - f.ank.z) + Math.max(0, f.ank.y - D.ankle) * 0.7;
           f.tg = tg; f.rem = Math.min(f.rem, Math.max(0.035, far / 11, late(cut)));
         }
       }
-      if (cut.phase === 'plant') { wantYaw = m.cut.y0 + m.cut.dy * smooth(0.02, 1, cut.t / cut.dur); tight = true; }
+      if (cut.phase === 'plant' && m.cut) { wantYaw = m.cut.y0 + m.cut.dy * smooth(0.02, 1, cut.t / cut.dur); tight = true; }
     }
     if (m.cut && !(cut && cut.phase === 'plant')) m.cut = null;
     // A FINISH: no move of its own. The running steps are hurried or drawn out a little so that one lands a running contact before he leaves the floor.
@@ -219,7 +219,7 @@ const Motion = (() => {
     /* 4. THE HIPS TURN, and only as far as the feet let them */
     if (wantYaw === undefined) {
       const d = wrap(Math.atan2(u.x, u.z) - S.yaw), a = Math.abs(d), o = a < 1.05 ? 0.7 * a : 0.735 * clamp((2.5 - a) / 1.45, 0, 1);   // the legs run where he goes, his chest looks where he faces: the hips sit between (a slide keeps them on the facing)
-      wantYaw = m.hy + wrap(S.yaw + (pv ? 0 : Math.sign(d) * o * smooth(0.6, 1.6, sp)) - m.hy);
+      wantYaw = m.hy + wrap(S.yaw + (pv ? 0 : Math.sign(d) * o * smooth(0.6, 1.6, sp) * (1 - 0.85 * (S.crouch || 0))) - m.hy);
     }
     { const o = { x: m.hy, v: m.hv }; spring(o, wantYaw, tight ? 34 : pv ? 26 : 17, dt); m.hv = clamp(o.v, -T.hipRate, T.hipRate); m.hy += clamp(o.x - m.hy, -T.hipRate * dt, T.hipRate * dt); }
     for (const s of [1, -1]) { const f = F[s]; if (f.st !== 'plant') continue;
@@ -231,7 +231,7 @@ const Motion = (() => {
     const hipL = LEFT(m.hy), hipF = FWD(m.hy);
 
     /* 5. THE FEET: who lifts, who lands, where */
-    const wide = lerp(lerp(0.036, 0.02, run), 0.085, (S.crouch || 0)) * H, wStand = lerp(0.066, 0.105, Math.max(S.crouch || 0, S.hold ? 0.5 : 0)) * H, sink = (m.cut ? lerp(0.09, 0.17, smooth(60, 140, cut.ang)) : lerp(T.sink, 0.07, run)) * H;
+    const wide = lerp(lerp(0.036, 0.02, run), 0.065, (S.crouch || 0)) * H, wStand = lerp(0.066, 0.105, Math.max(S.crouch || 0, S.hold ? 0.5 : 0)) * H, sink = (m.cut ? lerp(0.09, 0.17, smooth(60, 140, cut.ang)) : lerp(T.sink, 0.07, run)) * H;
     const shift = clamp(-along * 0.02, -0.11, 0.12) * H / 1.9, half = sp * g.tc / 2;
     const hipAt = s => V(S.x + m.sh.x + hipL.x * s * D.hipW, 0, S.z + m.sh.z + hipL.z * s * D.hipW), low = D.stand - sink;
     const lagOf = f => { const h = home(S, m, f.s, m.hy, wide); return -((f.x - h.x) * u.x + (f.z - h.z) * u.z); };

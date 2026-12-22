@@ -64,6 +64,12 @@ body is, the rig only draws it (see "Ground rules" below).
   by a sim event, blended in and out with inertialization. The base cycle never has to "know"
   about them.
 
+- **A second try at the feet, on the branch `motion-oneshot` only (22 Dec, not in the game).** `tools/motion-oneshot/motion.js` is one plain module, `Motion.pose(S, dt)`: it takes what the
+  game already knows (position, velocity, facing, `pl.rp`, `ctl.pivot`, `pl.finGather`, the bodies close by) and returns the joints. A planted foot is a point on the floor and the leg is solved to
+  it; a foot lifts when the body has passed it, not when a clock says; cuts, pivots and a finish's two strides are the same steps with a better-timed landing; two men's legs keep to their own side
+  of the line between them. `index.html` there is the sandbox, `body.js` its stand-in for the game and the drills, `check.js` the numbers (`--judge` shows them failing on purpose), `sweep.js`
+  480 cuts at every moment of the stride, `game-check.js` the game's own bot games drawn both ways, `sheet.js` the pictures (`sheets/`).
+
 ## Ground rules from the design principles
 
 1. **No root motion.** The sim moves the capsule; the rig never moves it. If a move needs the

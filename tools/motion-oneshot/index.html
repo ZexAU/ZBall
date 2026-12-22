@@ -23,12 +23,12 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <style>
 #hud{position:fixed;left:12px;top:12px;width:244px;padding:10px 14px 12px;background:var(--panel);border-radius:6px;pointer-events:none}
 #hud h1{margin:0 0 6px;font-size:24px;line-height:1.05;font-weight:700}
-#hud dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0}
+#hud dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 12px;margin:0}
 #hud dt{color:var(--dim)}#hud dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 12px;background:var(--panel);display:grid;gap:8px}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;align-items:center}.row>*{flex:none}
 .row span{color:var(--dim);padding:0 4px 0 10px}.row span:first-child{padding-left:0}
-#how{position:fixed;right:12px;top:12px;width:270px;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
+#how{position:fixed;right:12px;top:12px;width:340px;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
 #how[hidden]{display:none}#how dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}#how dt{color:#ffb27f;font-weight:700}#how dd{margin:0}
 #touch{position:fixed;left:18px;right:18px;bottom:138px;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
 #touch.on{display:flex}#stick{width:124px;height:124px;border-radius:50%;background:rgba(243,239,230,.16);position:relative;pointer-events:auto;touch-action:none}
@@ -40,13 +40,13 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <section id="hud" aria-live="off"><h1 id="name">Walk</h1><dl>
 <dt>Speed</dt><dd id="o-sp">0</dd>
 <dt>Foot planted</dt><dd id="o-ft">both</dd>
-<dt>Slide, this stance</dt><dd id="o-sl">0</dd>
-<dt>Slide, worst so far</dt><dd id="o-mx">0</dd>
-<dt>Leg used, worst so far</dt><dd id="o-rc">0</dd>
+<dt>Slide now</dt><dd id="o-sl">0</dd>
+<dt>Worst slide</dt><dd id="o-mx">0</dd>
+<dt>Most leg used</dt><dd id="o-rc">0</dd>
 <dt id="t-lg">Legs crossing</dt><dd id="o-lg">0</dd></dl></section>
 <section id="how" hidden><dl>
 <dt>Left stick, WASD</dt><dd>move</dd><dt>R2, Shift</dt><dd>sprint</dd><dt>Cross, Space</dt><dd>jump</dd><dt>Square, F</dt><dd>two strides and up</dd>
-<dt>L1 / R1, Q / E</dt><dd>hold: pivot on the left / right foot, move to step round it</dd><dt>L2, C</dt><dd>hold: defensive slide</dd></dl></section>
+<dt>L1 / R1, Q / E</dt><dd>hold to pivot on the left or right foot, and move to step round it</dd><dt>L2, C</dt><dd>hold to slide on defence</dd></dl></section>
 <div id="touch"><div id="stick"><i></i></div><div><button data-k="ShiftLeft">Sprint</button><button data-k="KeyC">Slide</button><button data-k="KeyF">Finish</button><button data-k="Space">Jump</button><button data-k="KeyQ">Pivot L</button><button data-k="KeyE">Pivot R</button></div></div>
 <section id="bar">
 <div class="row" id="drills"></div>
@@ -151,7 +151,7 @@ for (const [i, k] of [['b-prints', 'prints'], ['b-body', 'body']]) $(i).onclick 
   canvas.addEventListener('wheel', e => { e.preventDefault(); cz = Math.max(1.6, Math.min(24, cz * Math.exp(e.deltaY * 0.001))); }, { passive: false }); }
 let hud = 0; function readout() {
   const J = Js[0], B = run.men[0], d = [1, -1].filter(s => J.feet[s].st === 'plant'), now = Math.max(0, ...Object.values(st).filter(Boolean).map(s => s.d));
-  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none, in the air'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings;
+  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings;
 }
 let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
 // for tools/motion-oneshot/sheet.js: one drill as a strip of pictures, each from two sides
