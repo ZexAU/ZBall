@@ -7,7 +7,8 @@ const REAL_MOVES = [
   { id: 'wide', label: 'Wide turn', clips: [['102_06'], ['102_07'], ['102_02'], ['102_01', 0.8], ['102_08']] },
   // 102_08 was under Tight turn as 3; CJ 23 Dec: "not tight but fits a good wide"
   { id: 'tight', label: 'Tight turn', clips: [['102_03'], ['102_04'], ['102_33', 0.8]], nums: [1, 2, 4] },
-  { id: 'zig', label: 'Feint and go', clips: [['102_16'], ['102_14'], ['102_13'], ['102_17'], ['102_18', 0.4], ['102_19', 0.4]] },
+  // 102_18 and 19 begin with a pump fake from standing; CJ 23 Dec: "good transition example", not a feint and go: to look at, not in the numbers
+  { id: 'zig', label: 'Feint and go', clips: [['102_16'], ['102_14'], ['102_13'], ['102_17']], more: ['102_18', '102_19'] },
   { id: 'flip', label: 'Zig zag, stick flipped', like: 'zig', note: 'Our man here is steered by a stick thrown left and right, as you play it. The real one is the feint and go: there is no capture of a zig zag this sharp.' },
   { id: 'slide', label: 'Stance and slide (L2)', side: true, clips: [['102_28', 0.3, 5.5], ['102_27', 0.25], ['102_24', 0.5, 2.0], ['102_25', 0.6, 2.2]] },
   { id: 'defzig', label: 'Defensive zig zag (L2)', side: true, clips: [['102_26', 0.2]] },
