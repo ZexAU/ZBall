@@ -292,6 +292,19 @@ function passClear(m, men, T) {
 // The contest and block models read the defender's build from P (the bound guard's): the same sum with another man's.
 function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f(); const was = pickKeys(DEF_KEYS); for (const k of DEF_KEYS) if (k in q.kit.def) P[k] = q.kit.def[k]; try { return f(); } finally { Object.assign(P, was); } }
 
+/* M189 (P.guardArrive): HE ARRIVES AS A BODY CAN. A bot's stick as the guard was full until 0.45 m from his place; at 7 m/s a body needs about 4 m to stop, so he ran past his man. Now he comes as the built-in guard does
+   (stepDefender, "no faster than it can stop"): over the way still to go, toward his place, no faster than his own body brakes (guardBrakes: P.realDecel by his quickness). His place moves with the man (u: how it moves, from the man as he
+   sees him, a reaction late): where it runs from him he may go as fast as still lets him stop where his man would if he braked now (never slower than his man goes); where it comes at him he gives ground with it. As a share of what he can do that way as he stands now (guardCan). */
+const guardArriveOn = () => P.guardArrive > 0;
+// A man with the ball in his hands is stopping, however fast he was: a pivot foot (rules on), two steps at most (src/pivot.js; at rest within 0.25 s in 168 of 168 spells). Not one in the steps of a finish.
+const manHeld = () => rules.on && ctl.state === 'held' && pl.grounded && !pl.finGather && !ctl.pending;
+const guardBrakes = () => moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel;
+const guardCan = (vx, vz) => (P.ownSpeed > 0 ? ownTop(CTX.dfn) : P.defSpeed * fatMul(CTX.dfn, 'speed')) * (def.stance === 'open' ? 1 : (P.ownSpeed > 0 ? stanceMult : dirMult)(Math.atan2(vx, vz) - def.yaw, defSlideShare(), P.defBack));
+function guardArrives(dx, dz, way, u) {   // (dx, dz): to where he heads now; way: m still to go to his place. Returns the way to push the stick and how far
+  const d = Math.hypot(dx, dz) || 1e-6, ex = dx / d, ez = dz / d, on = u.x * ex + u.z * ez, r = 2 * guardBrakes() * way, v = (on > 0 ? Math.sqrt(on * on + r) : on + Math.sqrt(r)) - on, x = u.x + ex * v, z = u.z + ez * v, l = Math.hypot(x, z);
+  return l < 1e-6 ? { x: 0, z: 0, k: 0 } : { x: x / l, z: z / l, k: Math.min(1, l / Math.max(0.1, guardCan(x, z))) };
+}
+
 class Bot {
   // name: for the log. timingSd: s, the spread of its shot hold time around the green's centre (default: the botTiming slider; 0.045 is the sim's
   // default shooter). react: s behind the play on defence and in reading the defender. style: a BOT_STYLES key.
@@ -1505,7 +1518,7 @@ class Bot {
     const t = defBody.translation(), p = playerBody.translation();
     const lag = this.react + this.iq.defLag();   // low defensive IQ sees the handler's moves late
     this.looksAt('def', CTX.att, lag);   // M179
-    this.hist.push({ t: simTime, x: p.x, z: p.z, vx: pl.vx, vz: pl.vz }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
+    const inHands = manHeld(); this.hist.push({ t: simTime, x: p.x, z: p.z, vx: pl.vx, vz: pl.vz, held: inHands }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
     const seen = this.hist[0];
     if (rules.on && rules.phase === 'over') return BOT_NEUTRAL;
     if (freshOn() && seen.t > simTime - lag + 1e-6) return { ...BOT_NEUTRAL, ...botStick(def.vx, def.vz, Math.min(1, Math.hypot(def.vx, def.vz) / defTop())) };   // M179: he has not seen him yet: he goes on as he was going
@@ -1516,13 +1529,16 @@ class Bot {
     const closing = Math.max(0, (seen.vx * hx + seen.vz * hz) / hd), lead = { x: seen.x + seen.vx * this.react, z: seen.z + seen.vz * this.react };
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
     const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
-    let g = seal ? null : rulesDefChase(this); const chasing = !!g;
+    let g = seal ? null : rulesDefChase(this), u = { x: 0, z: 0 }; const chasing = !!g;   // u: how his place moves (M189)
     if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
     else if (!g) {
       // scouting (defensive IQ): sag off a poor shooter out past 6 m, crowd a great one
       const gd = Math.min(hd - 0.3, P.defGuard + this.sag * closing / 4 + (hd > 6 ? this.iq.scout(shooterRatings(pl).three) : 0) - (closing < 1 && hd > 2 ? this.iq.lunge() : 0));   // closeout discipline: a lunge at a handler who is not driving
       g = gd > DEF_GAP ? { x: lead.x + hx / hd * gd, z: lead.z + hz / hd * gd } : defGuardPoint(lead);
+      const stops = seen.held ?? inHands;   // the ball in his hands, as he saw it; what he saw before he had this job tells nothing of that, but he has the job because that man has the ball
+      const turn = Math.min(1, Math.max(gd, DEF_GAP) / hd), toRim = (seen.vx * hx + seen.vz * hz) / hd;   // his place is on the man's line to the rim: along it it goes as he does, across it less, the nearer the rim
+      if (!stops) u = { x: seen.vx - turn * (seen.vx - toRim * hx / hd), z: seen.vz - turn * (seen.vz - toRim * hz / hd) };
     }
     // M43 (ownSpeed): RUN BACK, scored beside guarding (src/help.js runBackScore): the ball ahead of it on the way to its rim, it stands
     // up and runs for the paint (no stance, so its hips open and it runs at its own top speed); level with the ball it guards again
@@ -1533,15 +1549,18 @@ class Bot {
     if (protect !== !!this.rimFirst) { this.rimFirst = protect; log('DEFEND', (CTX.dfn ? CTX.dfn.name : 'Defender') + (protect ? ' protects the rim (score ' + rim.toFixed(2) + ' over stopping the ball 1)' : ' leaves the rim: back to the ball')); }
     if (back) g = runBackSpot(dteam);
     if (protect) g = rimSpot(dteam);
+    if (back || protect) u = { x: 0, z: 0 };
     const gb = seal || chasing || back || protect ? null : this.reachIn(t, p);   // a dribble out on its side: step in and take a swipe at it
-    if (gb) g = gb;
+    if (gb) { g = gb; u = { x: seen.vx, z: seen.vz }; }   // the ball goes with the man
     if (!seal) g = inboundGoal(dteam, t.x, t.z, g);   // M96: off the man throwing it in, inside the line
-    if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
+    const place = g; if (!seal) g = defAvoid(t, g);   // with fouls on it goes round bodies instead of through them (src/fouls.js)
     const dx = g.x - t.x, dz = g.z - t.z, d = Math.hypot(dx, dz);
     let mx = dx, mz = dz, k = Math.min(1, d / 0.45) * (simTime < this.rec.until ? P.botStealRecoverSpeed : 1);
+    const arrives = guardArriveOn() && !seal && !chasing;   // M189: every place he runs to, the ball he reaches for in a dribble too; not a loose ball, nor a body he goes to lean on (sealLimit holds that)
+    if (arrives) { const A = guardArrives(dx, dz, d + Math.hypot(place.x - g.x, place.z - g.z), u); mx = A.x; mz = A.z; k = A.k * (simTime < this.rec.until ? P.botStealRecoverSpeed : 1); }
     { // with fouls on it never steps into the handler up close (that is a blocking foul): it slides and gives ground instead
-      const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), into = d > 1e-6 ? (dx * hx + dz * hz) / (d * (hd || 1)) : 0;
-      if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = dx / d - into * hx / hd; mz = dz / d - into * hz / hd; k *= Math.hypot(mx, mz); }
+      const hx = p.x - t.x, hz = p.z - t.z, hd = Math.hypot(hx, hz), ux = arrives ? mx : dx / d, uz = arrives ? mz : dz / d, into = d > 1e-6 ? (arrives ? (ux * hx + uz * hz) / (hd || 1) : (dx * hx + dz * hz) / (d * (hd || 1))) : 0;
+      if (foulsOn() && !seal && hd < this.iq.foulRoom(P.botFoulRoom) && into > 0) { mx = ux - into * hx / hd; mz = uz - into * hz / hd; k *= Math.hypot(mx, mz); }
     }
     if (seal && d > 0.05) {   // into the body at no more than sealSpeed (src/contact.js): as a velocity, then back to a stick
       const l = Math.hypot(mx, mz) || 1, s = sealLimit(t, box ? box.who : 'you', mx / l * k * defTop(), mz / l * k * defTop());
@@ -1549,7 +1568,7 @@ class Bot {
     }
     const l2 = this.l2Stance && !back && !protect;   // running back or to the rim: out of the stance
     if (l2) { const w = defStanceInput(mx, mz); mx = w.x; mz = w.z; }   // the stick that moves it that way in the stance frame
-    const out = { ...BOT_NEUTRAL, ...(d > 0.05 && k > 0.02 ? botStick(mx, mz, k) : {}), protect: l2 };
+    const out = { ...BOT_NEUTRAL, ...((arrives || d > 0.05) && k > 0.02 ? botStick(mx, mz, k) : {}), protect: l2 };
     // a shot: jump once the reaction time has passed, if it started within block range
     const pd = ctl.pending;
     if (pd && pd.kind === 'shot') {

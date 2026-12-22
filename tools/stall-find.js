@@ -85,7 +85,7 @@ const AVG_AFTER_JS = `
 const TS = require('./test-settings'), RUN = TS.fromArgs(args), SET = RUN.settings;   // M46: the /test/ list (test-settings.json); --build main, --fouls on|off, --set k=v,...
 // HELD OUT OF THE NIGHT (Mediator rule 18: a night takes no change to play whose long tests are not done). Switches that are off in the games stall-hunt.js starts (--jsonl), on everywhere else;
 // --set wins over it, and the record's "set" shows it. One entry a task (name: value), taken out with its verdict.
-const NIGHT_OFF = { dribbleAway: 0, catchShoot: 0, freshEyes: 0 };   // M159, M161, M183, M179, until their verdicts
+const NIGHT_OFF = { dribbleAway: 0, catchShoot: 0, freshEyes: 0, guardArrive: 0 };   // M159, M161, M183, M179, M189, until their verdicts
 if (args.includes('--jsonl')) for (const k in NIGHT_OFF) if (!(k in SET)) SET[k] = NIGHT_OFF[k];
 
 const GAME = (size, SEED = 0) => `(() => {
