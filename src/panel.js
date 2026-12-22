@@ -256,6 +256,8 @@ add(fST, 'shotPhysBotGuess', 0, 1, 1, 'Physics: bots judge by the ball (0/1)', '
 add(fST, 'shotPhysBotTolLong', 0, 0.5, 0.01, 'Physics: bot guess, long edge (m)', 'How far long a ball can land and still go in, as a bot judges it (0.15: a corner three, measured on our rim).');
 add(fST, 'shotPhysBotTol', 0.05, 0.6, 0.01, 'Physics: bots\' make window (m)', 'How far long or short a ball can land and still go in, as a bot judges its own shot when shots are by physics. Measured from the rim with tools/shot-phys.js.');
 add(fST, 'shotPhysDriftCarry', 0, 1, 0.01, 'Physics: moving shot carry', 'Share of your drift that stays in the ball on a moving shot (split mode, started after the gather window).');
+add(fST, 'shotAllow', 0, 1, 1, '6a: allows for his own movement (0/1)', 'On: a shot taken on the move is aimed with your movement in it, so a green goes in; the faster you drift, the further a mistimed release goes wrong. Off: part of your drift stays in the ball and a green falls short.');
+add(fST, 'shotMoveSpread', 0, 0.5, 0.01, '6a: moving widens the error', 'How much further a mistimed release goes wrong per m/s of drift.');
 add(fST, 'shotPhysLayupCarry', 0, 1, 0.01, 'Physics: layup run carry', 'Share of a layup\'s whole run (and of a fall, on an alley-oop) that stays in the ball, for a competent close rating; a better rating keeps less.');
 add(fST, 'rateClose', 0, 99, 1, 'Your close rating', 'Your shooting rating under ' + DEFAULTS.closeRange + ' m. 75 is competent: an open green goes in 95%. Also widens or narrows your green.');
 add(fST, 'rateMid', 0, 99, 1, 'Your mid-range rating', 'Your shooting rating from ' + DEFAULTS.closeRange + ' m to the three-point line.');
