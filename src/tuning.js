@@ -85,6 +85,7 @@ const DEFAULTS = {
   flickMoves: false,    // parked: right stick flicks as dribble moves (off: the right stick only shoots)
   shotNoWait: 1,        // P6 (F1): 1 = with flick moves off there is nothing to wait for, so a right-stick tilt with the ball in hand starts the shot at once (the body answers the stick the step it moves, as a pass or a jump does); 0 = it waits flickWindow first
   shotLoadTime: 0.083,  // R1 (with shotNoWait): s the legs load between a right-stick shot starting on the tilt and the hop. 0.083 = the capture's own dip to take-off (src/shotref.js marks: dip 3.0333, off 3.1167)
+  shotLoadBody: 1,      // Round 3, 6b (switch; with shotNoWait, Realistic movement): 1 = while the legs load he brakes no harder than his own body can (P1's defBrake by quickness), so a jump shot off a run goes up on the move; 0 = he stops dead before every hop
   autoHand: true,       // the ball goes to the hand on the side you move to, crossing over when you change sides
   handSwitchAngle: 35,  // ° the stick must point past your facing (square) or turn from your line (jogging) toward the other side
   handSwitchTime: 0.1,  // s it must stay there before the crossover starts: small wobbles never switch hands

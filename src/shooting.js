@@ -81,6 +81,11 @@ function shotHopSpeed() {
   if (P.contestHand > 0 && P.shotHopBody > 0) return Math.sqrt(2 * P.gravity * kitVertical(P) * P.shotJumpScale);
   return P.jumpSpeed * Math.sqrt(P.shotJumpScale);
 }
+/* THE LOAD BRAKES HIM AS A BODY BRAKES (round 3, job 6b, switch shotLoadBody; with shotNoWait and Realistic movement). A shot on the tilt loads
+   the legs for shotLoadTime with the feet down, and a man who is shooting on the floor was braked at P.decel (50 m/s²): every jump shot off a run
+   stopped dead first, whoever took it. Now the load takes off his run only what his own legs can brake in that time (defBrakeOf, the brakes he runs
+   with: 8.5 m/s² at quickness 75, more for a quicker man), and the hop takes what is left, under the drift caps as ever. */
+const shotLoadOn = () => P.shotLoadBody > 0 && moveReal();
 function shotHop(hop) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
 function requestShot(target, held) {
   if (typeof rulesNoShot === 'function' && rulesNoShot()) { if (rules.inbound.saidNoShot !== true) { rules.inbound.saidNoShot = true; log('RULES', 'No shot on a throw-in: pass it in'); } return; }   // M80
@@ -106,7 +111,7 @@ function requestShot(target, held) {
   // they leave the floor: hopIn, the shot's clock waiting with them (handling.js). How long: P.shotLoadTime, the capture's own dip to take-off (0.083 s).
   const hopIn = held && !split && pl.grounded && hop > 0 && stickShot.t0 != null && typeof shotStartsAtOnce === 'function' && shotStartsAtOnce() ? P.shotLoadTime : 0;
   if (!split && pl.grounded && hop > 0 && !(hopIn > 0)) shotHop(hop);
-  capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
+  if (!(hopIn > 0 && shotLoadOn())) capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;   // 6b: the drift cap is the take-off's (stepBallControl), not the load's
   ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
   if (hopIn > 0) { ctl.pending.hopIn = hopIn; ctl.pending.hop = hop; }
   if (turnOn()) ctl.pending.turnWait = Math.abs(Math.atan2(Math.sin(to - yaw0), Math.cos(to - yaw0))) * 180 / Math.PI / turnTopFor(realRateYou());   // P3: the ball goes no sooner than he faces the rim

@@ -114,6 +114,11 @@ function stepPlayer(dt) {
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
   if (realOn && !realHeld && !ballOwn) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
+  // 6b (shotLoadBody): while the legs load for a jump shot he brakes as a body can, not as P.decel stops a man who is shooting (50 m/s², a dead stop from any run in the 83 ms)
+  if (shotLoadOn() && pl.grounded && ctl.pending && ctl.pending.hopIn > 0) {
+    const s = Math.hypot(vx0, vz0), k = s > 1e-6 ? Math.max(0, s - (ballOwn ? defBrakeOf(CTX.att) : P.realDecel * (1 + realQ(realRateYou()))) * dt) / s : 0;
+    pl.vx = vx0 * k; pl.vz = vz0 * k;
+  }
   // M63 (airKeep): in the air nothing brakes the body: the stick (at airControl, its own slider, which can be 0) may bend the line or
   // add speed, but the horizontal speed never falls below what it left the floor with. Only a body contact (below) or a wall slows it.
   // Not for shots, finishes, the dunk's grip or an assisted rebound jump, which set their own air movement. A jump with the ball keeps
