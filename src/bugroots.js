@@ -31,11 +31,7 @@ const BUG_ROOTS = [
   ['def', 'let'], ['HANDS', 'const'], ['DUNKB', 'const'], ['DUNK_ARM', 'const', 1], ['DUNK_SWING', 'const', 1], ['DUNK_LINE', 'const', 1],
   ['DUNK_GRIP', 'const', 1], ['shotContest', 'let'], ['shotContestAt', 'let'], ['pdef', 'let'], ['plArm', 'let'], ['REACH_SHOULDER_Y', 'const', 1],
   ['REACH_SHOULDER_W', 'const', 1], ['REACH_KINDS', 'const', 1], ['reachFade', 'const'], ['REACH_LOWER', 'const', 1], ['REACH_IN', 'const', 1],
-<<<<<<< HEAD
-  ['reachShotT', 'let', 1], ['reaches', 'let'], ['score', 'const'], ['track', 'let'], ['lastRimHit', 'let'], ['netBall', 'let'],
-=======
-  ['reachShotT', 'let', 1], ['reaches', 'let', 1], ['score', 'const'], ['track', 'let'], ['lastRimHit', 'let'], ['netBall', 'let'],
->>>>>>> origin/all2
+  ['reachShotT', 'let', 1], ['reaches', 'let', 1], ['score', 'const'], ['track', 'let'], ['lastRimHit', 'let'], ['netBall', 'let', 1],
   ['ARM_RAISE', 'const', 1], ['armRaiseState', 'const', 1], ['SHOT_REF', 'const', 1], ['SHOT_RAW', 'const', 1], ['SHOT_TR', 'const', 1],
   ['SHOT_JOINTS', 'const', 1], ['SHOT_M', 'const', 1], ['SHOT_MIRROR', 'const', 1], ['finStrideRef', 'const', 1], ['FOREARM_R', 'const', 1],
   ['RULE_MODES', 'const', 1], ['TEAM_NAME', 'const'], ['roles', 'const'], ['OFF_KEYS', 'const', 1], ['DEF_KEYS', 'const', 1], ['LENT', 'const', 1],
