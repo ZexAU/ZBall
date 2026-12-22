@@ -125,7 +125,7 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
-Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
+Taken over: 23 Dec 2026, 04:39
 
 **In the middle of:** nothing is running and nothing waits for a review or a check. CJ went to bed at 04:32 and goes on in the morning. Two tasks say start and share no file: M189 and M190.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
@@ -167,9 +167,6 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
-
-### New Mediator
-CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
