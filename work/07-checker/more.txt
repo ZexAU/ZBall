@@ -1,0 +1,91 @@
+# fall of the body centre while both feet are up, at the STAMPED rate (0.15 s or longer stretches, middle part)
+06 falls 3 middle 2.8 | longest five [(np.float64(9.7), np.float64(0.26), '06_15'), (np.float64(0.5), np.float64(0.17), '06_02'), (np.float64(2.8), np.float64(0.13), '06_13')]
+102 falls 11 middle 9.6 | longest five [(np.float64(2.3), np.float64(0.18), '102_28'), (np.float64(8.2), np.float64(0.15), '102_10'), (np.float64(8.5), np.float64(0.14), '102_28'), (np.float64(9.2), np.float64(0.13), '102_28'), (np.float64(11.3), np.float64(0.12), '102_06')]
+124 falls 3 middle 9.2 | longest five [(np.float64(9.6), np.float64(0.66), '124_06'), (np.float64(9.2), np.float64(0.47), '124_05'), (np.float64(8.5), np.float64(0.14), '124_06')]
+13 falls 4 middle 9.7 | longest five [(np.float64(10.1), np.float64(0.19), '13_12'), (np.float64(9.3), np.float64(0.18), '13_10'), (np.float64(10.8), np.float64(0.12), '13_12'), (np.float64(0.5), np.float64(0.12), '13_10')]
+141 falls 7 middle 0.0 | longest five [(np.float64(-0.2), np.float64(0.66), '141_04'), (np.float64(0.0), np.float64(0.66), '141_04'), (np.float64(-1.7), np.float64(0.35), '141_04'), (np.float64(40.0), np.float64(0.18), '141_04'), (np.float64(39.2), np.float64(0.18), '141_04')]
+14 falls 31 middle 9.5 | longest five [(np.float64(0.1), np.float64(0.89), '14_07'), (np.float64(0.4), np.float64(0.52), '14_07'), (np.float64(1.4), np.float64(0.41), '14_08'), (np.float64(9.8), np.float64(0.41), '14_09'), (np.float64(9.5), np.float64(0.4), '14_09')]
+86 falls 4 middle 9.3 | longest five [(np.float64(9.3), np.float64(0.46), '86_14'), (np.float64(9.4), np.float64(0.28), '86_14'), (np.float64(9.3), np.float64(0.26), '86_14'), (np.float64(9.3), np.float64(0.24), '86_14')]
+# ball: falls, own touch test
+002_015pickle_rebound_002 falls [] bounce [] met [0.18] | on 0.18 (gap L0.34 R0.16) | ball top 2.62 start 2.62
+002_015pickle_rebound_005 falls [np.float64(9.7)] bounce [] met [0.33] | on 0.33 (gap L0.15 R0.19) | ball top 2.77 start 2.77
+002_015pickle_rebound_007 falls [np.float64(9.4)] bounce [] met [0.4] | on 0.40 (gap L1.27 R0.12) | ball top 2.80 start 2.80
+002_015pickle_rebound_009 falls [np.float64(9.6)] bounce [] met [0.28] | on 0.28 (gap L1.24 R0.16) | ball top 2.60 start 2.60
+002_015pickle_rebound_012 falls [np.float64(9.9)] bounce [] met [0.33] | on 0.33 (gap L0.14 R0.75) | ball top 2.25 start 2.24
+002_015pickle_rebound_014 falls [np.float64(9.5)] bounce [] met [0.43] | on 0.43 (gap L0.39 R0.16) | ball top 2.91 start 2.91
+002_022pickle_rebound_11 falls [np.float64(9.6)] bounce [] met [0.52] | on 0.52 (gap L0.19 R0.14) | ball top 2.88 start 2.86
+002_022pickle_rebound_7 falls [] bounce [] met [0.18] | on 0.22 (gap L0.18 R0.14) | ball top 2.45 start 2.45
+002_022pickle_rebound_9 falls [np.float64(9.4)] bounce [] met [0.28] | on 0.28 (gap L0.12 R0.09) | ball top 2.86 start 2.86
+002_023pickle_rebound_3 falls [np.float64(9.8)] bounce [] met [0.53] | on 0.58 (gap L0.09 R0.13) | ball top 2.67 start 2.57
+002_023pickle_rebound_6 falls [np.float64(9.6)] bounce [] met [0.27] | on 0.27 (gap L1.42 R0.12) | ball top 2.59 start 2.59
+002_025pickle_rebound_1 falls [np.float64(9.7)] bounce [] met [0.82] | on 0.85 (gap L0.12 R0.14) | ball top 3.37 start 2.73
+002_025pickle_rebound_10 falls [np.float64(9.7)] bounce [] met [0.23] | on 0.23 (gap L0.14 R0.13) | ball top 2.69 start 2.69
+002_025pickle_rebound_11 falls [np.float64(9.5)] bounce [] met [0.4] | on 0.42 (gap L0.15 R0.11) | ball top 3.21 start 3.21
+002_025pickle_rebound_12 falls [np.float64(9.4)] bounce [] met [0.25] | on 0.28 (gap L0.13 R0.15) | ball top 3.28 start 3.28
+002_025pickle_rebound_13 falls [] bounce [] met [0.17] | on 0.17 (gap L0.09 R0.17) | ball top 2.87 start 2.87
+002_025pickle_rebound_14 falls [np.float64(9.6)] bounce [] met [0.67] | on 0.67 (gap L0.09 R0.20) | ball top 3.28 start 3.17
+002_025pickle_rebound_15 falls [np.float64(9.2)] bounce [] met [0.25] | on 0.27 (gap L0.09 R0.13) | ball top 2.83 start 2.83
+002_025pickle_rebound_16 falls [np.float64(9.8)] bounce [] met [0.55] | on 0.55 (gap L0.11 R0.13) | ball top 3.19 start 3.17
+002_025pickle_rebound_17 falls [np.float64(10.2)] bounce [] met [0.77] | on 0.78 (gap L0.12 R0.18) | ball top 3.49 start 3.34
+002_025pickle_rebound_18 falls [np.float64(8.6)] bounce [] met [0.2] | on 0.25 (gap L0.12 R0.15) | ball top 2.80 start 2.80
+002_025pickle_rebound_19 falls [] bounce [] met [0.17] | on 0.18 (gap L0.11 R0.13) | ball top 2.70 start 2.70
+002_025pickle_rebound_2 falls [] bounce [] met [0.12] | on 0.12 (gap L0.13 R0.13) | ball top 2.79 start 2.79
+002_025pickle_rebound_20 falls [np.float64(9.5)] bounce [] met [0.52] | on 0.53 (gap L0.10 R0.14) | ball top 3.11 start 3.11
+002_025pickle_rebound_3 falls [] bounce [] met [0.12] | on 0.13 (gap L0.13 R0.13) | ball top 2.66 start 2.66
+002_025pickle_rebound_4 falls [np.float64(9.8)] bounce [] met [0.57] | on 0.60 (gap L0.12 R0.28) | ball top 3.20 start 3.16
+002_025pickle_rebound_5 falls [np.float64(8.4)] bounce [] met [0.23] | on 0.25 (gap L0.11 R0.13) | ball top 2.84 start 2.84
+002_025pickle_rebound_6 falls [np.float64(9.1)] bounce [] met [0.28] | on 0.32 (gap L0.13 R0.13) | ball top 2.86 start 2.86
+002_025pickle_rebound_7 falls [np.float64(9.2)] bounce [] met [0.27] | on 0.28 (gap L0.14 R0.13) | ball top 2.80 start 2.80
+002_025pickle_rebound_8 falls [np.float64(9.7)] bounce [] met [0.62] | on 0.67 (gap L0.11 R0.11) | ball top 3.13 start 3.05
+002_025pickle_rebound_9 falls [np.float64(10.0)] bounce [] met [0.25] | on 0.25 (gap L0.10 R0.13) | ball top 2.82 start 2.82
+003_008pickle_catch_012 falls [np.float64(9.8)] bounce [0.12] met [0.68] | on 0.73 (gap L0.11 R0.13) | ball top 1.38 start 0.75
+003_008pickle_catch_013 falls [np.float64(9.7)] bounce [] met [0.63] | on 0.67 (gap L0.13 R0.13) | ball top 1.48 start 0.57
+003_008pickle_catch_014 falls [np.float64(9.8)] bounce [0.08] met [0.68] | on 0.73 (gap L0.15 R0.16) | ball top 1.52 start 0.60
+003_008pickle_catch_015 falls [np.float64(9.5)] bounce [] met [0.4] | on 0.45 (gap L0.12 R0.13) | ball top 1.95 start 1.69
+003_008pickle_catch_016 falls [np.float64(9.6)] bounce [] met [0.53] | on 0.55 (gap L0.14 R0.13) | ball top 1.85 start 1.52
+003_008pickle_catch_017 falls [np.float64(9.8)] bounce [] met [0.5] | on 0.53 (gap L0.13 R0.13) | ball top 1.88 start 1.66
+003_008pickle_catch_018 falls [np.float64(9.5)] bounce [] met [0.58] | on 0.67 (gap L0.10 R0.14) | ball top 2.57 start 2.25
+003_008pickle_catch_019 falls [np.float64(9.7)] bounce [] met [0.53] | on 0.55 (gap L0.14 R0.13) | ball top 1.95 start 1.79
+003_008pickle_catch_020 falls [np.float64(9.9)] bounce [] met [0.47] | on 0.50 (gap L0.11 R0.11) | ball top 2.20 start 2.06
+003_008pickle_catch_021 falls [np.float64(9.7)] bounce [] met [0.58] | on 0.62 (gap L1.17 R0.13) | ball top 2.37 start 1.85
+003_008pickle_catch_022 falls [np.float64(9.7)] bounce [] met [0.58] | on 0.60 (gap L1.05 R0.17) | ball top 1.94 start 1.32
+003_008pickle_catch_023 falls [np.float64(9.7)] bounce [] met [0.65] | on 0.65 (gap L0.09 R0.13) | ball top 2.57 start 1.91
+004_016pickle_pass_001 falls [np.float64(9.8)] bounce [] met [] | off 0.32 (gap L0.18 R0.14) | ball top 1.83 start 1.21
+005_014pickle_shot_001 falls [np.float64(9.7)] bounce [] met [] | off 0.98 (gap L0.38 R0.26) | ball top 2.88 start 1.03
+006_014pickle_shot_001 falls [np.float64(9.6)] bounce [] met [] | off 0.85 (gap L0.45 R0.26) | ball top 2.94 start 1.06
+006_014pickle_shot_003 falls [np.float64(9.6)] bounce [] met [] | off 0.85 (gap L0.45 R0.26) | ball top 2.94 start 1.06
+007_014pickle_shot_005 falls [np.float64(9.7)] bounce [] met [] | off 1.03 (gap L0.31 R0.32) | ball top 2.63 start 1.05
+009_006pickle_dribble2shot falls [np.float64(9.7)] bounce [0.5] met [0.73, 3.22] | off 0.42 (gap L0.47 R0.28) on 0.73 (gap L0.64 R0.22) off 2.43 (gap L0.28 R0.21) on 3.23 (gap L0.14 R0.13) | ball top 2.94 start 1.34
+011_018pickle_lrun_1 falls [] bounce [0.27, 1.37] met [0.47, 1.62] | off 0.17 (gap L0.63 R0.32) on 0.47 (gap L0.53 R0.23) off 1.25 (gap L0.36 R0.19) on 1.62 (gap L0.75 R0.12) | ball top 1.25 start 1.09
+011_018pickle_lrun_2 falls [] bounce [0.27, 1.37] met [0.47, 1.62] | off 0.17 (gap L0.63 R0.32) on 0.47 (gap L0.53 R0.23) off 1.25 (gap L0.36 R0.19) on 1.62 (gap L0.75 R0.12) | ball top 1.25 start 1.09
+012_018pickle_pick2rrun_2 falls [] bounce [1.13, 2.05] met [1.32, 2.12] | off 1.08 (gap L0.83 R0.25) on 1.32 (gap L0.58 R0.14) off 2.00 (gap L0.77 R0.22) on 2.18 (gap L0.52 R0.15) | ball top 1.23 start 1.21
+012_018pickle_pick2rrun_3 falls [] bounce [1.13, 2.05] met [1.32, 2.12] | off 1.08 (gap L0.83 R0.25) on 1.32 (gap L0.58 R0.14) off 2.00 (gap L0.77 R0.22) on 2.18 (gap L0.52 R0.15) | ball top 1.23 start 1.21
+013_018pickle_pick2run_3 falls [] bounce [0.78, 1.68] met [0.95, 1.78] | off 0.73 (gap L0.78 R0.32) on 0.95 (gap L0.61 R0.14) off 1.62 (gap L0.63 R0.30) on 1.78 (gap L0.61 R0.29) | ball top 1.24 start 1.14
+013_018pickle_run2_3 falls [] bounce [0.13, 1.03] met [0.25, 1.13] | off 0.08 (gap L0.71 R0.30) on 0.25 (gap L0.63 R0.12) off 0.97 (gap L0.72 R0.34) on 1.17 (gap L0.51 R0.21) | ball top 1.17 start 0.72
+013_018pickle_run2_5 falls [] bounce [0.13, 1.03] met [0.25, 1.13] | off 0.08 (gap L0.71 R0.30) on 0.25 (gap L0.63 R0.12) off 0.97 (gap L0.72 R0.34) on 1.17 (gap L0.51 R0.21) | ball top 1.17 start 0.72
+013_018pickle_run_3 falls [] bounce [0.3, 1.18] met [0.5] | off 0.23 (gap L0.59 R0.24) on 0.50 (gap L0.52 R0.19) off 1.08 (gap L0.66 R0.28) | ball top 1.26 start 1.12
+013_018pickle_run_4 falls [] bounce [0.3, 1.18] met [0.5] | off 0.23 (gap L0.59 R0.24) on 0.50 (gap L0.52 R0.19) off 1.08 (gap L0.66 R0.28) | ball top 1.26 start 1.12
+023pickle_layup_7 falls [] bounce [0.33] met [0.37] | off 0.28 (gap L0.28 R0.22) on 0.47 (gap L0.09 R0.14) off 2.08 (gap L0.21 R1.26) | ball top 2.73 start 0.89
+031_015pickle_layup_001_001 falls [np.float64(9.5)] bounce [0.72] met [0.87] | off 0.65 (gap L0.71 R0.25) on 0.87 (gap L0.50 R0.15) off 2.13 (gap L1.04 R0.18) | ball top 2.82 start 0.97
+031_015pickle_layup_001_006 falls [np.float64(9.5)] bounce [0.72] met [0.87] | off 0.65 (gap L0.71 R0.25) on 0.87 (gap L0.50 R0.15) off 2.13 (gap L1.04 R0.18) | ball top 2.82 start 0.97
+034_015pickle_layup_013_008 falls [np.float64(9.7)] bounce [0.52] met [0.65] | off 0.43 (gap L0.38 R0.22) on 0.65 (gap L0.14 R0.19) off 2.13 (gap L0.23 R1.20) | ball top 2.93 start 1.11
+034_023pickle_layup_007_019 falls [] bounce [0.33] met [0.37] | off 0.28 (gap L0.28 R0.22) on 0.47 (gap L0.09 R0.14) off 2.08 (gap L0.21 R1.26) | ball top 2.73 start 0.89
+040_018pickle_rturnover_30 falls [] bounce [0.63, 1.48] met [0.72, 1.63] | off 0.60 (gap L0.66 R0.25) on 0.72 (gap L0.47 R0.13) off 1.38 (gap L0.35 R0.20) on 1.63 (gap L0.17 R0.62) | ball top 1.21 start 1.12
+041_018pickle_pick2back_7 falls [] bounce [1.55, 2.23, 2.98, 3.65] met [1.73, 2.4, 3.12, 3.77] | off 1.47 (gap L0.71 R0.19) on 1.73 (gap L0.81 R0.13) off 2.18 (gap L0.43 R0.17) on 2.40 (gap L0.16 R0.52) off 2.93 (gap L0.22 R0.31) on 3.12 (gap L0.40 R0.14) off 3.62 (gap L0.46 R0.26) on 3.78 (gap L0.12 R0.57) | ball top 1.17 start 1.13
+042_018pickle_rturnover_30 falls [] bounce [0.63, 1.48] met [0.72, 1.63] | off 0.60 (gap L0.66 R0.25) on 0.72 (gap L0.47 R0.13) off 1.38 (gap L0.35 R0.20) on 1.63 (gap L0.17 R0.62) | ball top 1.21 start 1.12
+043_018pickle_llegturn_35 falls [] bounce [0.18, 0.85, 1.52] met [0.35, 0.93, 1.63] | off 0.10 (gap L0.51 R0.20) on 0.35 (gap L0.63 R0.11) off 0.82 (gap L0.29 R0.25) on 0.93 (gap L0.13 R0.47) off 1.43 (gap L0.19 R0.62) on 1.63 (gap L0.43 R0.33) | ball top 1.01 start 0.93
+044_006pickle_lleg_2 falls [] bounce [0.67, 1.37, 2.08, 2.77] met [0.75, 1.43, 2.15] | off 0.65 (gap L0.26 R0.24) on 0.75 (gap L0.14 R0.28) off 1.33 (gap L0.19 R0.25) on 1.45 (gap L0.30 R0.16) off 2.08 (gap L0.25 R0.21) on 2.20 (gap L0.17 R0.28) off 2.75 (gap L0.21 R0.24) | ball top 0.90 start 0.90
+045_017pickle_lleg_008 falls [] bounce [0.17, 0.75, 1.43] met [0.25, 0.83, 1.53] | off 0.13 (gap L0.25 R0.20) on 0.25 (gap L0.15 R0.34) off 0.73 (gap L0.24 R0.22) on 0.83 (gap L0.39 R0.13) off 1.40 (gap L0.31 R0.18) on 1.55 (gap L0.15 R0.34) | ball top 0.67 start 0.66
+# copies: same hip path (after moving the start), mean gap under 1 cm, any offset up to 60 pictures
+  001_007pickle_pick_000 = 001_007pickle_pick_000_front offset -2 over 279 gap 0.0090
+  001_007pickle_pick_001 = 001_007pickle_pick_001_back offset -2 over 324 gap 0.0074
+  001_007pickle_pick_002 = 001_007pickle_pick_002_left offset -3 over 348 gap 0.0095
+  001_007pickle_pick_003 = 001_007pickle_pick_003_right offset -2 over 339 gap 0.0075
+  006_014pickle_shot_001 = 006_014pickle_shot_003 offset -1 over 96 gap 0.0066
+  011_018pickle_lrun_1 = 011_018pickle_lrun_2 offset 0 over 111 gap 0.0000
+  012_018pickle_pick2rrun_2 = 012_018pickle_pick2rrun_3 offset 0 over 161 gap 0.0000
+  013_018pickle_run2_3 = 013_018pickle_run2_5 offset 0 over 81 gap 0.0000
+  013_018pickle_run_3 = 013_018pickle_run_4 offset 0 over 81 gap 0.0000
+  023pickle_layup_7 = 034_023pickle_layup_007_019 offset 0 over 138 gap 0.0000
+  031_015pickle_layup_001_001 = 031_015pickle_layup_001_006 offset 0 over 161 gap 0.0000
+  040_018pickle_rturnover_30 = 042_018pickle_rturnover_30 offset 0 over 136 gap 0.0000
