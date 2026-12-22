@@ -58,6 +58,8 @@ The 60-a-second people are read at 60 in all tables.
 
 ## 3. The clips, measured
 
+The three clips to rebuild first: CMU 102_19 (whole), CMU 86_14 (8.0 to 10.6 s), BallPlay-M `031_015pickle_layup_001_001` (whole).
+
 ### 3.1 Catches, ball recorded, standing
 
 | clip | seconds | pictures (at the true rate) | leg, scale | speed start / middle / end / top, m/s | way, m | strides | feet land (s) | both feet up (s) | head start / middle / end | hands apart start / middle / end / least, m |
@@ -335,7 +337,7 @@ Seen on the strips in `work/07-researcher/strips/`. Every BallPlay-M name in sho
 | 102_19, 0.18 to 0.53 s | 0.22 to 0.25 |
 | 102_18, 0.18 to 0.75 s | 0.21 to 0.27 |
 | 86_14, 8.80 to 9.55 s | 0.20 to 0.28 |
-| CMU 102_10, running without a ball | 0.31 to 0.57, middle value 0.50 |
+| CMU 102_10, running without a ball | 0.31 to 0.61, middle value 0.50 |
 
 A man's knuckles sit differently in the two sources, so the numbers of one can't be used for the other.
 

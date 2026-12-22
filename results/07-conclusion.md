@@ -80,7 +80,7 @@ Speed is the way of the hips over the floor in 0.4 s. A stride is from one landi
 ## 5. Is the ball there, and if not, how to tell
 
 - **BallPlay-M:** yes, in every file. The catch is the picture where the ball leaves its free path at the hands.
-- **CMU:** never. These signs together point to a catch: the hands reach out, stop, and close to 0.20 to 0.28 m apart, stay there, and draw in to the body. With no ball his hands are wider and keep changing (0.31 to 0.57 m in 102_10, a run without a ball).
+- **CMU:** never. These signs together point to a catch: the hands reach out, stop, and close to 0.20 to 0.28 m apart, stay there, and draw in to the body. With no ball his hands are wider and keep changing (0.31 to 0.61 m in 102_10, a run without a ball).
 - **End of holding:** the hands part and one goes down fast (a dribble), or both go up and the shooting hand goes on alone (a shot).
 - **While dribbling:** one hand stays in front or at the side and goes up and down. The other swings back as in a run.
 - This gives the moment to about 0.05 s. That is my estimate. It was not tested against a file that has the ball.
