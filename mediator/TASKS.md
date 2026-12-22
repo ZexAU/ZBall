@@ -131,8 +131,8 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 **In the middle of:**
 - **The new way of proving (shared "The build check", 23 Dec):** topics 01 to 03 on `lab` are read. **After five builds, one line each here** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
-- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M179 (says start), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M178 shares no file with them.
-- **M178** waits for CJ's notes on the motion sandbox (https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg; he was playing it again on 23 Dec, 00:14). When he says "that's it": sort them in, the fresh look, `start`.
+- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M179 (says start), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M188 and M178 share no file with them. **Told to CJ, 23 Dec 02:10: M179 may run while he plays; M181 and M185 wait for what he says about the swarm build** (its `contestHand` and `shotPhys` change what they build on).
+- **The new body, so that it does not loop (CJ's fear, 23 Dec 02:41):** M188 first: a real basketball player (CMU subject 102) beside the sandbox's man, and CJ says move by move whether that is the standard. Only then is the sandbox mended, on the branch `motion-oneshot`, one move a task, the jog first, each passing the real one's marks before CJ sees it. If one move misses twice, stop shaping him by formula and let the captured move drive the body. M178, the port into the game, comes last. The sandbox: https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
 - **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
 
 **Not sure of:** whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in. Whether the swarm's pieces play as well as they count: nobody watched.
@@ -176,17 +176,52 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M188: A real basketball player on our skeleton, beside the sandbox's man
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: shows and measures only: nothing on `main`, nothing about how our man moves; no build check. CJ looks before anything is mended
+Owner: agent
+Result: -
+Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: start | new chat | You'll watch a real captured basketball player do each move next to our sandbox man, and say if that is the standard you want.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 23 Dec 02:41: "this was meant to be "the" standard that we try and achieve"; "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent". What he saw: "jogging looks like power creep walking where there isn't much body movement and sprinting is just a fast version of it"; "zig zags has him crossing his legs like he's very drunk"; "L2 makes him do squats instead of a leaning forward prepared stance".
+Known: the data exists. The CMU motion capture library (free for all uses; the jump shot comes from it, `docs/mocap-pipeline.md`) has a basketball subject, 102, never used here: 05 RunningStraight, 10 RunningNoBall, 01 to 04, 06 to 08 and 33 turns from wide to tight, 13 and 14 OffensiveMoveGoRight and GoLeft, 18 and 19 feint one way and go the other, 11, 12 and 15 spins, 22 to 28 defence (straight, stop to stop, zig zag, side to side), 29 Pivoting, 30 to 32 drives from a stop. Beside it 16_35 run/jog, 16_08 and 16_57 run to a sudden stop, 09 runs. Labels from the library's index; nobody here has watched them. The files, as BVH: `https://raw.githubusercontent.com/Shriinivas/cmubvh/main/Sequence-102-111/102/Data/102_05.zip` (reached by the Mediator, 23 Dec); the reader and the fit onto our bones are in `tools/mocap/` (`bvh.js`, `extract.js`, `fetch.sh`). The sandbox's own test (`tools/motion-oneshot/check.js`) measures feet that slip, legs that meet, bones and joint limits: a man who walks like a robot passes it.
+Question it answers: what does a real player look like doing this, and where is our man different?
+Could never produce: a better sandbox man. It gives the mark he has to hit.
+Passes if: you can pick a move and watch a real player and our man do it side by side on the same skeleton, and the numbers beside them say our man is wrong in the places you said he is wrong.
+Spec: (1) Look at every clip first; say which are what their label says, how clean they are, and which are left out and why. (2) Put them on the sandbox's own skeleton at 1.90 m. The capture stays as it was: every correction is listed with its size. (3) In the sandbox page, a "Real player" list: jog, run, sudden stop, wide and tight turns, a feint and go (his zig zag), the defensive stance and slide, defensive zig zag, pivot, start from a stop. For each the real one and our man side by side, our man steered along the same path at the same speed; same camera, side, front and game angle, slow motion, pause and step. (4) For each move, real beside ours, with the spread over strides and clips: how far the trunk leans; how high the hips are and how much they rise and fall; how high the knee and heel come up; how much shoulders turn against hips; how far the arms swing; step length and steps a second; how wide apart the feet land and how often one crosses the other's line; how long a foot is down. (5) A mark for each move, near or far, from the real one's own spread. (6) The L2 full spin: find which input does it and write it down; do not mend it.
+Not allowed: changing how our man moves; smoothing or prettifying the capture without listing it; a mark set so that our man passes.
+Switch: none.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. The real one's marks against himself: near on every line. Our man today: far on the jog, the run, the zig zag and the L2 stance, on the lines that say what CJ said. If a mark calls one of those near, the measure is wrong: stop and show it.
+2. The page opens and plays every move on the list, looked at in the browser; one strip a move, real over ours, in the Results.
+3. A private page CJ can open (publish it as an artifact) with its link in the Results.
+Then set Waiting for CJ with `CJ: look | its chat | ...` and the link: for each move, is the real one how you want him to move? His answer a move, in his words, goes in the Results.
+Reading rule: a difference inside the real one's own spread is none. Stop condition: the clips are not what their labels say, or too poor to look at on our bones: show the worst and stop.
+Expected in CJ's game: nothing changes.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M178: The sandbox's body in the game: the footwork of 22 Dec drawn on every player
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: drawing only, a game's result must not move at all; its fresh look (rule 26) once CJ's specifics are in
 Owner: agent
 Result: -
 Area: src/motion.js (new), src/anim.js, src/skeleton.js, src/boot.js, src/bugroots.js, tools/motion-oneshot/ (new on main), docs/movement-animation.md
-CJ: wait | - | You are adding specifics; the Mediator puts them in, then it says start.
+CJ: wait | - | First a real player to compare with (M188), then the sandbox is mended against him, then this.
 Roadmap: line 2, fix what learning reveals (his feet notes of 22 Dec).
 Born from: CJ's words.
 Why: CJ, 22 Dec 13:01: "a similar sandbox, but adaptable to our game, that uses our idea (skeleton type, style) but fixes our legs, turns, pivots, etc."; 15:39, after steering it: "tried it, it feels crazy good. not perfect, and likely misses a couple "game" steps, but if i was building an olympics simulator, i'd start from this". Before: "feet get stuck on each other so often"; "two players getting tangled where their feet look identical for a time" (00:18, 00:21).
 CJ's specifics (22 Dec, from 15:40; he is still adding):
 - 15:41, arms: "arms like to swing a lot regardless of the step, because it implies i'll start running in a direction, he goes into full arm mode, instead of the "hands ready" or small movements with the legs, slow/small movements with the arms". Why (read in the code): the arms follow one run flag that a hard start turns on within 0.22 s, and the swing is at full size from 1.4 m/s, whatever the step. Wanted: arm size follows the real speed and how long he has been running; a short step, a shuffle or the first step of a start keeps the hands ready in front, moving little and slowly with the legs; the full pump only once he is really running.
+- 23 Dec 02:41, steering the sandbox again ("im going to jot all my thoughts because this was meant to be "the" standard that we try and achieve"):
+  - "jogging looks like power creep walking where there isn't much body movement and sprinting is just a fast version of it"
+  - "zig zags has him crossing his legs like he's very drunk"
+  - "L2 makes him do squats instead of a leaning forward prepared stance"
+  - "certain inputs while holding L2 can making him do a full spin"
+  - "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent"
+- **So this task waits.** The sandbox is not the standard yet; its test only measured feet that slip, never whether he moves like a person. First M188 (a real player to compare with, which CJ approves), then the sandbox mended against it, one move at a time, then this.
 Known: the Mediator's check of the branch is on "Asked for, not yet a task". `Motion.pose(S, dt)` (branch `motion-oneshot`, tools/motion-oneshot/motion.js) takes what the game knows and returns every joint; it wants 120 calls a second, the game draws once a picture (`updateAnim`, src/anim.js). It draws feet, legs, hips, trunk lean and a plain arm swing; it has no dribble, catch, shot, block or dunk arms. The switches of drawing live in `AP` (src/anim.js) with their own panel folder there.
 Lesson (docs/review-lessons.md, the T30 row): a port that brought over only "feet do not slide" was sent back, because CJ expected the sandbox as it looks. Judge this one beside the whole sandbox.
 Question it answers: do the players in my game move like the man I steered in the sandbox?
