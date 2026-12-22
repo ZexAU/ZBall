@@ -1,0 +1,140 @@
+001_022pickle_pick_5 | 0.00-7.33 s | pictures 0-440 | leg 0.827 x1.145 | speed 0.8 1.3 0.0 top 1.6 | 6.9 m | strides 8 | lands L0.10 R0.83 L1.37 R1.88 L2.41 R2.92 L3.43 R3.98 L4.56 R5.01 | air []
+    ball: bounce 5.03 ; bounce 5.35 ; taken 5.38 (flag 5.38) both; bounce 5.38 
+002_015pickle_rebound_002 | 0.00-1.75 s | pictures 0-105 | leg 0.827 x1.145 | speed 0.1 0.1 0.0 top 0.1 | 0.1 m | strides 0 | lands  | air []
+    ball: taken 0.18 (flag 0.18) both
+002_015pickle_rebound_005 | 0.00-1.00 s | pictures 0-60 | leg 0.827 x1.145 | speed 0.3 0.1 0.1 top 0.3 | 0.2 m | strides 0 | lands  | air []
+    ball: taken 0.33 (flag 0.33) both
+002_015pickle_rebound_007 | 0.00-1.17 s | pictures 0-70 | leg 0.827 x1.145 | speed 1.0 0.1 0.0 top 1.0 | 0.5 m | strides 0 | lands R0.03 L0.31 | air []
+    ball: taken 0.40 (flag 0.40) R
+002_015pickle_rebound_009 | 0.00-1.58 s | pictures 0-95 | leg 0.827 x1.145 | speed 0.5 0.1 0.0 top 0.5 | 0.3 m | strides 0 | lands R0.07 | air []
+    ball: taken 0.28 (flag 0.28) R
+002_015pickle_rebound_012 | 0.00-1.33 s | pictures 0-80 | leg 0.827 x1.145 | speed 0.9 0.6 0.2 top 0.9 | 0.7 m | strides 0 | lands L0.13 R0.56 | air []
+    ball: taken 0.33 (flag 0.33) L
+002_015pickle_rebound_014 | 0.00-0.83 s | pictures 0-50 | leg 0.827 x1.145 | speed 0.0 0.0 0.1 top 0.1 | 0.1 m | strides 0 | lands  | air []
+    ball: taken 0.43 (flag 0.43) L
+002_022pickle_rebound_11 | 0.00-0.97 s | pictures 0-58 | leg 0.827 x1.145 | speed 0.6 0.8 0.4 top 0.8 | 0.6 m | strides 0 | lands R0.33 | air []
+    ball: taken 0.52 (flag 0.52) both
+002_022pickle_rebound_7 | 0.00-1.17 s | pictures 0-70 | leg 0.827 x1.145 | speed 0.7 0.3 0.2 top 0.7 | 0.5 m | strides 0 | lands L0.65 | air []
+    ball: taken 0.18 (flag 0.22) both
+002_022pickle_rebound_9 | 0.00-0.83 s | pictures 0-50 | leg 0.827 x1.145 | speed 0.2 0.1 0.2 top 0.2 | 0.2 m | strides 0 | lands  | air []
+    ball: taken 0.27 (flag 0.28) both
+002_023pickle_rebound_3 | 0.00-1.30 s | pictures 0-78 | leg 0.827 x1.145 | speed 1.1 0.6 0.1 top 1.1 | 0.8 m | strides 0 | lands R0.34 | air []
+    ball: taken 0.55 (flag 0.58) both
+002_023pickle_rebound_6 | 0.00-1.17 s | pictures 0-70 | leg 0.827 x1.145 | speed 1.2 0.8 0.8 top 1.2 | 1.1 m | strides 0 | lands L0.11 R0.75 | air []
+    ball: taken 0.27 (flag 0.27) R
+002_025pickle_rebound_1 | 0.00-1.70 s | pictures 0-102 | leg 0.827 x1.145 | speed 0.3 1.2 0.1 top 1.6 | 1.4 m | strides 1 | lands R0.37 L1.14 R1.18 | air [(0.66, 1.14)]
+    ball: taken 0.82 (flag 0.85) both
+002_025pickle_rebound_10 | 0.00-1.57 s | pictures 0-94 | leg 0.827 x1.145 | speed 2.4 1.2 0.1 top 2.4 | 2.0 m | strides 1 | lands R0.22 L0.44 R0.84 | air []
+    ball: taken 0.23 (flag 0.23) both
+002_025pickle_rebound_11 | 0.00-1.37 s | pictures 0-82 | leg 0.827 x1.145 | speed 2.8 1.9 0.2 top 2.8 | 2.2 m | strides 1 | lands R0.05 L0.50 R0.68 | air [(0.33, 0.5)]
+    ball: taken 0.40 (flag 0.42) both
+002_025pickle_rebound_12 | 0.00-0.83 s | pictures 0-50 | leg 0.827 x1.145 | speed 0.9 0.8 0.5 top 0.9 | 0.6 m | strides 0 | lands L0.50 R0.55 | air [(0.08, 0.5)]
+    ball: taken 0.25 (flag 0.28) both
+002_025pickle_rebound_13 | 0.00-0.78 s | pictures 0-47 | leg 0.827 x1.145 | speed 1.4 1.1 0.5 top 1.4 | 0.7 m | strides 0 | lands L0.37 R0.45 | air [(0.09, 0.37)]
+    ball: taken 0.15 (flag 0.17) both
+002_025pickle_rebound_14 | 0.00-1.25 s | pictures 0-75 | leg 0.827 x1.145 | speed 0.6 1.7 0.7 top 1.7 | 1.4 m | strides 1 | lands R0.34 L0.85 R0.97 | air [(0.61, 0.85)]
+    ball: taken 0.67 (flag 0.67) both
+002_025pickle_rebound_15 | 0.00-0.75 s | pictures 0-45 | leg 0.827 x1.145 | speed 1.6 1.0 0.4 top 1.6 | 0.8 m | strides 0 | lands L0.25 R0.39 | air [(0.1, 0.25)]
+    ball: taken 0.25 (flag 0.27) both
+002_025pickle_rebound_16 | 0.00-1.20 s | pictures 0-72 | leg 0.827 x1.145 | speed 1.3 1.6 1.0 top 1.7 | 1.5 m | strides 1 | lands L0.12 R0.63 L0.87 | air [(0.43, 0.63)]
+    ball: taken 0.55 (flag 0.55) both
+002_025pickle_rebound_17 | 0.00-1.48 s | pictures 0-89 | leg 0.827 x1.145 | speed 1.3 2.7 0.8 top 2.8 | 2.6 m | strides 1 | lands R0.19 L0.82 R1.05 | air [(0.66, 0.82)]
+    ball: taken 0.77 (flag 0.78) L
+002_025pickle_rebound_18 | 0.00-1.07 s | pictures 0-64 | leg 0.827 x1.145 | speed 1.1 0.9 0.4 top 1.1 | 0.9 m | strides 1 | lands R0.12 L0.48 R0.79 | air []
+    ball: taken 0.20 (flag 0.25) L
+002_025pickle_rebound_19 | 0.00-0.92 s | pictures 0-55 | leg 0.827 x1.145 | speed 1.4 1.2 0.7 top 1.4 | 1.0 m | strides 0 | lands L0.43 R0.52 | air [(0.11, 0.43)]
+    ball: taken 0.17 (flag 0.18) both
+002_025pickle_rebound_2 | 0.00-0.83 s | pictures 0-50 | leg 0.827 x1.145 | speed 0.7 0.6 0.5 top 0.7 | 0.5 m | strides 0 | lands L0.47 R0.47 | air [(0.0, 0.47)]
+    ball: taken 0.12 (flag 0.12) both
+002_025pickle_rebound_20 | 0.00-1.25 s | pictures 0-75 | leg 0.827 x1.145 | speed 0.8 1.4 0.6 top 1.5 | 1.2 m | strides 1 | lands L0.17 L0.67 R0.81 | air [(0.48, 0.67)]
+    ball: taken 0.52 (flag 0.53) both
+002_025pickle_rebound_3 | 0.00-1.12 s | pictures 0-67 | leg 0.827 x1.145 | speed 1.0 0.5 0.1 top 1.0 | 0.6 m | strides 0 | lands L0.38 R0.38 | air [(0.0, 0.38)]
+    ball: taken 0.12 (flag 0.13) both
+002_025pickle_rebound_4 | 0.00-1.45 s | pictures 0-87 | leg 0.827 x1.145 | speed 1.5 1.1 0.0 top 1.5 | 1.2 m | strides 1 | lands R0.14 L0.82 R0.83 | air [(0.34, 0.82)]
+    ball: taken 0.57 (flag 0.60) L
+002_025pickle_rebound_5 | 0.00-0.92 s | pictures 0-55 | leg 0.827 x1.145 | speed 2.1 1.6 0.7 top 2.1 | 1.3 m | strides 0 | lands L0.33 R0.50 | air [(0.15, 0.33)]
+    ball: taken 0.23 (flag 0.25) both
+002_025pickle_rebound_6 | 0.00-1.20 s | pictures 0-72 | leg 0.827 x1.145 | speed 3.0 2.1 0.5 top 3.0 | 2.2 m | strides 1 | lands R0.20 L0.49 R0.67 | air []
+    ball: taken 0.28 (flag 0.32) both
+002_025pickle_rebound_7 | 0.00-1.07 s | pictures 0-64 | leg 0.827 x1.145 | speed 2.4 1.8 0.6 top 2.4 | 1.7 m | strides 1 | lands R0.04 L0.40 R0.59 | air [(0.26, 0.4)]
+    ball: taken 0.27 (flag 0.28) both
+002_025pickle_rebound_8 | 0.00-1.58 s | pictures 0-95 | leg 0.827 x1.145 | speed 0.4 1.0 0.1 top 1.0 | 0.9 m | strides 1 | lands R0.54 L0.88 R1.26 | air []
+    ball: taken 0.62 (flag 0.67) both
+002_025pickle_rebound_9 | 0.00-0.82 s | pictures 0-49 | leg 0.827 x1.145 | speed 2.3 1.6 1.0 top 2.3 | 1.3 m | strides 0 | lands L0.19 R0.43 | air [(0.0, 0.19)]
+    ball: taken 0.25 (flag 0.25) both
+003_008pickle_catch_012 | 0.00-1.98 s | pictures 0-119 | leg 0.827 x1.145 | speed 0.4 0.2 0.0 top 0.5 | 0.5 m | strides 0 | lands  | air []
+    ball: bounce 0.12 ; taken 0.68 (flag 0.73) both
+003_008pickle_catch_013 | 0.00-1.68 s | pictures 0-101 | leg 0.827 x1.145 | speed 0.1 0.4 0.1 top 0.4 | 0.4 m | strides 0 | lands R0.91 | air []
+    ball: taken 0.63 (flag 0.67) both
+003_008pickle_catch_014 | 0.00-2.05 s | pictures 0-123 | leg 0.827 x1.145 | speed 0.1 0.6 0.0 top 0.6 | 0.6 m | strides 0 | lands L0.39 R0.99 | air []
+    ball: bounce 0.08 ; taken 0.68 (flag 0.73) both
+003_008pickle_catch_015 | 0.00-1.80 s | pictures 0-108 | leg 0.827 x1.145 | speed 0.1 0.5 0.0 top 0.8 | 0.6 m | strides 0 | lands R0.55 L1.02 | air []
+    ball: taken 0.40 (flag 0.45) both
+003_008pickle_catch_016 | 0.00-1.93 s | pictures 0-116 | leg 0.827 x1.145 | speed 0.5 0.7 0.5 top 1.0 | 1.0 m | strides 0 | lands R0.79 | air []
+    ball: taken 0.53 (flag 0.55) both
+003_008pickle_catch_017 | 0.00-2.92 s | pictures 0-175 | leg 0.827 x1.145 | speed 0.1 0.6 0.1 top 0.7 | 1.0 m | strides 1 | lands R0.53 L0.90 R1.88 | air []
+    ball: taken 0.50 (flag 0.53) both
+003_008pickle_catch_018 | 0.00-1.63 s | pictures 0-98 | leg 0.827 x1.145 | speed 0.2 0.3 0.1 top 0.6 | 0.4 m | strides 0 | lands  | air []
+    ball: taken 0.58 (flag 0.67) L
+003_008pickle_catch_019 | 0.00-0.95 s | pictures 0-57 | leg 0.827 x1.145 | speed 0.0 0.1 0.1 top 0.1 | 0.1 m | strides 0 | lands  | air []
+    ball: taken 0.53 (flag 0.55) both
+003_008pickle_catch_020 | 0.00-1.78 s | pictures 0-107 | leg 0.827 x1.145 | speed 0.1 0.1 0.1 top 0.1 | 0.1 m | strides 0 | lands  | air []
+    ball: taken 0.47 (flag 0.50) both
+003_008pickle_catch_021 | 0.00-2.02 s | pictures 0-121 | leg 0.827 x1.145 | speed 0.1 0.6 0.0 top 0.7 | 0.6 m | strides 0 | lands L0.57 R0.96 | air []
+    ball: taken 0.58 (flag 0.62) R
+003_008pickle_catch_022 | 0.00-1.62 s | pictures 0-97 | leg 0.827 x1.145 | speed 0.2 0.6 0.2 top 0.7 | 0.6 m | strides 0 | lands R0.75 | air []
+    ball: taken 0.58 (flag 0.60) R
+003_008pickle_catch_023 | 0.00-1.98 s | pictures 0-119 | leg 0.827 x1.145 | speed 0.2 0.6 0.0 top 1.1 | 0.8 m | strides 0 | lands L0.79 R1.05 | air [(0.54, 0.79)]
+    ball: taken 0.65 (flag 0.65) both
+004_016pickle_pass_001 | 0.00-0.83 s | pictures 0-50 | leg 0.827 x1.145 | speed 0.0 0.0 0.0 top 0.1 | 0.1 m | strides 0 | lands  | air []
+    ball: let go 0.32 both
+005_014pickle_shot_001 | 0.00-1.72 s | pictures 0-103 | leg 0.827 x1.145 | speed 0.1 0.1 0.1 top 0.5 | 0.4 m | strides 1 | lands R0.24 R1.12 L1.12 | air [(0.67, 1.12)]
+    ball: let go 0.98 R
+006_014pickle_shot_001 | 0.00-1.60 s | pictures 0-96 | leg 0.827 x1.145 | speed 0.1 0.1 0.1 top 0.5 | 0.3 m | strides 0 | lands L0.95 R0.95 | air [(0.56, 0.95)]
+    ball: let go 0.85 R
+006_014pickle_shot_003 | 0.00-1.60 s | pictures 0-96 | leg 0.827 x1.145 | speed 0.1 0.1 0.1 top 0.5 | 0.3 m | strides 0 | lands L0.95 R0.95 | air [(0.56, 0.95)]
+    ball: let go 0.85 R
+007_014pickle_shot_005 | 0.00-1.65 s | pictures 0-99 | leg 0.827 x1.145 | speed 0.2 0.2 0.1 top 0.5 | 0.3 m | strides 0 | lands R1.18 L1.20 | air [(0.75, 1.18)]
+    ball: let go 1.03 L
+009_006pickle_dribble2shot | 0.00-3.33 s | pictures 0-200 | leg 0.827 x1.145 | speed 2.5 0.7 0.7 top 2.5 | 4.0 m | strides 6 | lands L0.23 R0.62 L0.97 R1.43 L1.71 L2.56 R2.58 R3.08 | air [(2.15, 2.56)]
+    ball: let go 0.42 R; bounce 0.50 ; taken 0.73 (flag 0.73) R; let go 2.43 L; taken 3.22 (flag 3.23) both
+011_018pickle_lrun_1 | 0.00-1.83 s | pictures 0-110 | leg 0.827 x1.145 | speed 2.6 1.8 1.7 top 2.6 | 3.7 m | strides 2 | lands L0.29 R0.70 L1.09 R1.47 | air [(0.98, 1.09)]
+    ball: let go 0.17 R; bounce 0.27 ; taken 0.47 (flag 0.47) R; let go 1.25 R; bounce 1.37 ; taken 1.62 (flag 1.62) R
+011_018pickle_lrun_2 | 0.00-1.83 s | pictures 0-110 | leg 0.827 x1.145 | speed 2.6 1.8 1.7 top 2.6 | 3.7 m | strides 2 | lands L0.29 R0.70 L1.09 R1.47 | air [(0.98, 1.09)]
+    ball: let go 0.17 R; bounce 0.27 ; taken 0.47 (flag 0.47) R; let go 1.25 R; bounce 1.37 ; taken 1.62 (flag 1.62) R
+012_018pickle_pick2rrun_2 | 0.00-2.67 s | pictures 0-160 | leg 0.827 x1.145 | speed 0.9 1.9 2.1 top 2.1 | 4.3 m | strides 3 | lands R0.18 L1.02 R1.52 L1.95 R2.32 | air [(1.42, 1.52)]
+    ball: let go 1.08 R; bounce 1.13 ; taken 1.32 (flag 1.32) R; let go 2.00 R; bounce 2.05 ; taken 2.12 (flag 2.18) R
+012_018pickle_pick2rrun_3 | 0.00-2.67 s | pictures 0-160 | leg 0.827 x1.145 | speed 0.9 1.9 2.1 top 2.1 | 4.3 m | strides 3 | lands R0.18 L1.02 R1.52 L1.95 R2.32 | air [(1.42, 1.52)]
+    ball: let go 1.08 R; bounce 1.13 ; taken 1.32 (flag 1.32) R; let go 2.00 R; bounce 2.05 ; taken 2.12 (flag 2.18) R
+013_018pickle_pick2run_3 | 0.00-2.17 s | pictures 0-130 | leg 0.827 x1.145 | speed 0.1 1.8 2.2 top 2.2 | 3.1 m | strides 2 | lands L0.67 R1.25 L1.65 R2.09 | air []
+    ball: let go 0.73 R; bounce 0.78 ; taken 0.95 (flag 0.95) R; let go 1.62 R; bounce 1.68 ; taken 1.78 (flag 1.78) R
+013_018pickle_run2_3 | 0.00-1.33 s | pictures 0-80 | leg 0.827 x1.145 | speed 1.3 2.5 2.8 top 2.8 | 2.9 m | strides 0 | lands R0.63 L1.02 | air []
+    ball: let go 0.08 R; bounce 0.13 ; taken 0.25 (flag 0.25) R; let go 0.97 R; bounce 1.03 ; taken 1.15 (flag 1.17) R
+013_018pickle_run2_5 | 0.00-1.33 s | pictures 0-80 | leg 0.827 x1.145 | speed 1.3 2.5 2.8 top 2.8 | 2.9 m | strides 0 | lands R0.63 L1.02 | air []
+    ball: let go 0.08 R; bounce 0.13 ; taken 0.25 (flag 0.25) R; let go 0.97 R; bounce 1.03 ; taken 1.15 (flag 1.17) R
+013_018pickle_run_3 | 0.00-1.33 s | pictures 0-80 | leg 0.827 x1.145 | speed 2.7 3.2 3.0 top 3.2 | 3.9 m | strides 2 | lands R0.12 L0.46 R0.86 L1.23 | air [(0.0, 0.12), (0.76, 0.86)]
+    ball: let go 0.23 R; bounce 0.30 ; taken 0.50 (flag 0.50) R; let go 1.08 R; bounce 1.18 
+013_018pickle_run_4 | 0.00-1.33 s | pictures 0-80 | leg 0.827 x1.145 | speed 2.7 3.2 3.0 top 3.2 | 3.9 m | strides 2 | lands R0.12 L0.46 R0.86 L1.23 | air [(0.0, 0.12), (0.76, 0.86)]
+    ball: let go 0.23 R; bounce 0.30 ; taken 0.50 (flag 0.50) R; let go 1.08 R; bounce 1.18 
+023pickle_layup_7 | 0.00-2.28 s | pictures 0-137 | leg 0.827 x1.145 | speed 1.0 1.9 1.4 top 2.5 | 4.1 m | strides 4 | lands R0.07 L0.44 L0.77 R1.02 L1.35 L2.10 | air [(1.63, 2.1)]
+    ball: let go 0.28 R; bounce 0.33 ; taken 0.37 (flag 0.47) both; let go 2.08 L
+031_015pickle_layup_001_001 | 0.00-2.67 s | pictures 0-160 | leg 0.827 x1.145 | speed 1.9 2.3 0.6 top 2.4 | 4.4 m | strides 4 | lands R0.19 L0.63 R1.21 L1.71 L2.38 R2.41 | air [(1.07, 1.21), (1.6, 1.71), (2.04, 2.38)]
+    ball: let go 0.65 R; bounce 0.72 ; taken 0.87 (flag 0.87) R; let go 2.13 R
+031_015pickle_layup_001_006 | 0.00-2.67 s | pictures 0-160 | leg 0.827 x1.145 | speed 1.9 2.3 0.6 top 2.4 | 4.4 m | strides 4 | lands R0.19 L0.63 R1.21 L1.71 L2.38 R2.41 | air [(1.07, 1.21), (1.6, 1.71), (2.04, 2.38)]
+    ball: let go 0.65 R; bounce 0.72 ; taken 0.87 (flag 0.87) R; let go 2.13 R
+034_015pickle_layup_013_008 | 0.00-2.67 s | pictures 0-160 | leg 0.827 x1.145 | speed 1.9 1.7 0.2 top 2.2 | 3.9 m | strides 5 | lands R0.23 L0.60 L0.92 R1.18 L1.50 L2.24 R2.37 | air [(1.72, 2.24)]
+    ball: let go 0.43 R; bounce 0.52 ; taken 0.65 (flag 0.65) both; let go 2.13 L
+034_023pickle_layup_007_019 | 0.00-2.28 s | pictures 0-137 | leg 0.827 x1.145 | speed 1.0 1.9 1.4 top 2.5 | 4.1 m | strides 4 | lands R0.07 L0.44 L0.77 R1.02 L1.35 L2.10 | air [(1.63, 2.1)]
+    ball: let go 0.28 R; bounce 0.33 ; taken 0.37 (flag 0.47) both; let go 2.08 L
+040_018pickle_rturnover_30 | 0.00-2.25 s | pictures 0-135 | leg 0.827 x1.145 | speed 1.3 1.4 1.2 top 2.0 | 3.4 m | strides 3 | lands R0.18 L0.67 R1.27 L1.77 R2.19 | air []
+    ball: let go 0.60 R; bounce 0.63 ; taken 0.72 (flag 0.72) R; let go 1.38 R; bounce 1.48 ; taken 1.63 (flag 1.63) L
+041_018pickle_pick2back_7 | 0.00-4.08 s | pictures 0-245 | leg 0.827 x1.145 | speed 0.1 0.3 0.1 top 0.4 | 0.8 m | strides 0 | lands L1.07 R1.87 | air []
+    ball: let go 1.47 R; bounce 1.55 ; taken 1.73 (flag 1.73) R; let go 2.18 R; bounce 2.23 ; taken 2.40 (flag 2.40) L; let go 2.93 L; bounce 2.98 ; taken 3.12 (flag 3.12) R; let go 3.62 R; bounce 3.65 ; taken 3.77 (flag 3.78) L
+042_018pickle_rturnover_30 | 0.00-2.25 s | pictures 0-135 | leg 0.827 x1.145 | speed 1.3 1.4 1.2 top 2.0 | 3.4 m | strides 3 | lands R0.18 L0.67 R1.27 L1.77 R2.19 | air []
+    ball: let go 0.60 R; bounce 0.63 ; taken 0.72 (flag 0.72) R; let go 1.38 R; bounce 1.48 ; taken 1.63 (flag 1.63) L
+043_018pickle_llegturn_35 | 0.00-1.75 s | pictures 0-105 | leg 0.827 x1.145 | speed 1.2 1.4 1.0 top 1.9 | 2.3 m | strides 2 | lands L0.24 R0.65 L0.85 R1.36 | air []
+    ball: let go 0.10 R; bounce 0.18 ; taken 0.35 (flag 0.35) R; let go 0.82 R; bounce 0.85 ; taken 0.93 (flag 0.93) L; let go 1.43 L; bounce 1.52 ; taken 1.63 (flag 1.63) R
+044_006pickle_lleg_2 | 0.00-2.80 s | pictures 0-168 | leg 0.827 x1.145 | speed 0.4 0.2 0.2 top 0.4 | 0.7 m | strides 0 | lands R0.04 L0.55 | air []
+    ball: let go 0.65 R; bounce 0.67 ; taken 0.75 (flag 0.75) L; let go 1.33 L; bounce 1.37 ; taken 1.43 (flag 1.45) R; let go 2.08 R; bounce 2.08 ; taken 2.15 (flag 2.20) L; let go 2.75 L; bounce 2.77 
+045_017pickle_lleg_008 | 0.00-1.75 s | pictures 0-105 | leg 0.827 x1.145 | speed 0.4 0.2 0.2 top 0.4 | 0.4 m | strides 0 | lands L0.06 | air []
+    ball: let go 0.13 R; bounce 0.17 ; taken 0.25 (flag 0.25) L; let go 0.73 L; bounce 0.75 ; taken 0.83 (flag 0.83) R; let go 1.40 R; bounce 1.43 ; taken 1.53 (flag 1.55) L

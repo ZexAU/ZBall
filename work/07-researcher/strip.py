@@ -1,9 +1,9 @@
 # strip.py JDIR OUT id[:t0:t1[:n]] ... : a strip a clip, top row from his left side (he goes or faces to the right), bottom row from the front. JDIR is load.js's OUT.
-# left arm and leg blue, right red, trunk and head dark, ball orange (filled: the file says it is touched; ring: not). Under each picture: seconds from the clip's start; L or R: that foot is down.
+# left arm and leg blue, right red, trunk and head dark, ball orange (filled: the file says it is touched; ring: not; an orange arrow: it is above the picture, at that height). Under each picture: seconds from the clip's start; L or R: that foot is down.
 import sys, json, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-CW, CH, SS = 150, 205, 2; PX = 78.0
+CW, CH, SS = 150, 236, 2; PX = 78.0
 BONES = [('hipR', 'kneeR', 'R', 9), ('kneeR', 'ankleR', 'R', 7), ('heelR', 'tiptoeR', 'R', 6), ('ankleR', 'heelR', 'R', 5), ('shR', 'elbowR', 'R', 6), ('elbowR', 'wristR', 'R', 5), ('wristR', 'tipR', 'R', 4),
          ('pelvis', 'spine', 'T', 14), ('spine', 'mid', 'T', 14), ('mid', 'neck', 'T', 14), ('shL', 'shR', 'T', 7), ('hipL', 'hipR', 'T', 9), ('neck', 'head', 'T', 5),
          ('hipL', 'kneeL', 'L', 9), ('kneeL', 'ankleL', 'L', 7), ('heelL', 'tiptoeL', 'L', 6), ('ankleL', 'heelL', 'L', 5), ('shL', 'elbowL', 'L', 6), ('elbowL', 'wristL', 'L', 5), ('wristL', 'tipL', 'L', 4)]
@@ -32,7 +32,9 @@ def strip(d, t0=None, t1=None, n=12):
                 elif t == 'h': x = P(J['head']); r = 0.115 * PX * SS; dr.ellipse([x[0] - r, x[1] - r, x[0] + r, x[1] + r], fill=(105, 110, 120)); y = P(J['nose']); front = np.dot(np.array(J['nose']) - np.array(J['head']), dep) > -0.03; r = 3 * SS; dr.ellipse([y[0] - r, y[1] - r, y[0] + r, y[1] + r], fill=(250, 215, 60) if front else (60, 60, 60))
                 else:
                     x = P(d['ball'][i]); r = 0.121 * PX * SS * (d['scale'] if d['scale'] else 1)
-                    if k * CW * SS < x[0] < (k + 1) * CW * SS: dr.ellipse([x[0] - r, x[1] - r, x[0] + r, x[1] + r], fill=(238, 140, 40) if d['contact'][i] else None, outline=(200, 100, 10), width=2 * SS)
+                    if x[1] - r < (row * CH + 14) * SS:   # above this row: a mark at the top with the ball's height on the 1.90 m man, never drawn into the other row
+                        X = min(max(x[0], (k * CW + 30) * SS), ((k + 1) * CW - 30) * SS); Y = (row * CH + 20) * SS; dr.polygon([(X, Y), (X - 5 * SS, Y + 8 * SS), (X + 5 * SS, Y + 8 * SS)], fill=(200, 100, 10)); dr.text((X, Y + 9 * SS), 'ball %.1f m' % d['ball'][i][1], fill=(200, 100, 10), font=font, anchor='mt')
+                    elif k * CW * SS < x[0] < (k + 1) * CW * SS: dr.ellipse([x[0] - r, x[1] - r, x[0] + r, x[1] + r], fill=(238, 140, 40) if d['contact'][i] else None, outline=(200, 100, 10), width=2 * SS)
         down = ''.join(s for s in 'LR' if any(q['s'] == s and q['i0'] <= i < q['i1'] for q in d['steps']))
         dr.text(((k + .5) * CW * SS, (CH * 2 - 1) * SS), '%.2f  %s' % (i / fps, down or '-'), fill=(40, 40, 40), font=font, anchor='mt')
     dr.text((4 * SS, 2 * SS), d['id'], fill=(0, 0, 0), font=font); return im.resize((im.width // SS, im.height // SS), Image.LANCZOS)

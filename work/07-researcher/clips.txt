@@ -1,0 +1,104 @@
+# catch, ball recorded, standing
+003_008pickle_catch_013
+003_008pickle_catch_017
+003_008pickle_catch_016
+003_008pickle_catch_012
+003_008pickle_catch_014
+003_008pickle_catch_015
+003_008pickle_catch_018
+003_008pickle_catch_019
+003_008pickle_catch_020
+003_008pickle_catch_021
+003_008pickle_catch_022
+003_008pickle_catch_023
+# catch, ball recorded, running
+002_025pickle_rebound_11
+002_025pickle_rebound_6
+002_025pickle_rebound_17
+002_025pickle_rebound_7
+002_025pickle_rebound_10
+002_025pickle_rebound_9
+002_025pickle_rebound_5
+# catch, no ball
+102_19 0 1.0
+102_19
+102_18 0 1.0
+102_18
+143_20 1.0 4.0
+143_20 5.8 9.0
+143_22 1.8 6.5
+143_22 12 15
+# catch into jump shot; jump shots
+86_14 8.0 10.6
+86_14 11.6 13.8
+86_14 15 20
+86_14 5.0 7.2
+005_014pickle_shot_001
+006_014pickle_shot_003
+007_014pickle_shot_005
+009_006pickle_dribble2shot
+06_15
+124_03 2.0 5.2
+124_04 3.0 5.3
+124_05 1.0 4.6
+# dribble, ball recorded
+013_018pickle_run_3
+013_018pickle_run2_3
+013_018pickle_pick2run_3
+012_018pickle_pick2rrun_2
+011_018pickle_lrun_1
+043_018pickle_llegturn_35
+040_018pickle_rturnover_30
+041_018pickle_pick2back_7
+044_006pickle_lleg_2
+045_017pickle_lleg_008
+# dribble, no ball
+102_01
+102_02
+102_03
+102_04
+102_05
+102_06
+102_07
+102_08
+102_10
+102_11
+102_12
+102_13
+102_14
+102_15
+102_16
+102_17
+102_30
+102_31
+102_32
+102_33
+102_20
+102_21
+06_02
+06_03
+06_04
+06_05
+06_06
+06_07
+06_08
+06_09
+06_10
+06_11
+06_12
+06_14
+# finishes
+031_015pickle_layup_001_001
+034_015pickle_layup_013_008
+034_023pickle_layup_007_019
+124_06 1.0 4.6
+002_025pickle_rebound_1
+002_025pickle_rebound_4
+002_025pickle_rebound_14
+002_025pickle_rebound_12
+002_025pickle_rebound_19
+002_025pickle_rebound_20
+002_025pickle_rebound_8
+002_025pickle_rebound_16
+002_023pickle_rebound_3
+004_016pickle_pass_001
