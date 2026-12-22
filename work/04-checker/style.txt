@@ -1,0 +1,5 @@
+1620 bvh files, 200 FR, 220 TR
+100STYLE/Rushed/Rushed_FR.bvh rate 60 top own size 3.43 on our man about 3.73
+100STYLE/Angry/Angry_FR.bvh rate 60 top own size 3.36 on our man about 3.66
+100STYLE/Neutral/Neutral_FR.bvh rate 60 top own size 1.99 on our man about 2.17
+100STYLE/StartStop/StartStop_FR.bvh rate 60 top own size 1.39 on our man about 1.52

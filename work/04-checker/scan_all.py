@@ -35,7 +35,7 @@ if __name__ == '__main__':
         if os.path.isdir(src):
             for d, _, fs in os.walk(src):
                 for f in sorted(fs):
-                    if f.lower().endswith('.bvh'): n += 1; put(one(f, open(os.path.join(d, f), errors='replace').read(), False))
+                    if f.lower().endswith('.bvh'): n += 1; put(one(f, open(os.path.join(d, f), errors='replace').read(), bool(re.match(r'\d+_\d+\.', f))))
         else:
             with tarfile.open(src, 'r|gz') as t:
                 for m in t:

@@ -1,0 +1,53 @@
+139_10.bvh flights (picture, pictures long, fall, misfit mm): (248,9,45,0.4) (269,11,47,1.5) (298,11,37,0.7) (320,9,34,1.0) (589,8,47,0.3) (608,8,25,0.6) (631,8,51,0.2) (651,9,31,0.9) (676,7,72,0.2) | left strides s: 1.06 0.56 0.41 0.54 0.69 0.99
+139_11.bvh flights (picture, pictures long, fall, misfit mm): (161,9,50,0.6) (184,9,50,0.8) | left strides s: 0.42
+139_12.bvh flights (picture, pictures long, fall, misfit mm): (168,10,49,1.0) (190,18,34,3.9) (216,10,42,0.9) (240,11,41,0.6) (286,8,35,0.3) (312,8,46,0.2) (334,10,44,0.8) (360,8,52,0.4) (383,11,46,0.6) (479,9,16,0.2) | left strides s: 0.40 0.39 0.36 0.43 0.41 0.80
+139_13.bvh flights (picture, pictures long, fall, misfit mm): (155,9,40,1.1) (179,10,48,0.6) (199,14,40,1.5) (224,8,46,0.4) (245,11,39,0.5) (268,8,38,0.3) (288,18,22,4.3) (312,12,39,1.3) (336,16,39,2.4) (361,11,41,0.9) | left strides s: 1.09 0.38 0.36 0.38 0.42 0.35
+141_01.bvh flights (picture, pictures long, fall, misfit mm): (7,12,34,1.7) (28,13,35,3.0) (42,18,4,6.8) | left strides s: 
+141_02.bvh flights (picture, pictures long, fall, misfit mm): (27,32,-8,17.5) (68,12,19,1.5) | left strides s: 
+141_03.bvh flights (picture, pictures long, fall, misfit mm): (91,12,-3,0.3) (148,12,28,2.3) (163,16,-9,3.7) (188,13,22,3.2) (204,18,4,5.8) | left strides s: 0.38 0.35
+141_34.bvh flights (picture, pictures long, fall, misfit mm): (79,22,2,0.7) (123,12,9,1.3) (141,18,8,6.0) (161,19,0,6.2) (190,14,24,2.5) (222,7,17,0.1) (273,17,-0,0.6) | left strides s: 0.36 0.41
+143_01.bvh flights (picture, pictures long, fall, misfit mm): (39,12,43,1.7) (59,11,23,0.8) (83,10,41,1.1) | left strides s: 
+143_02.bvh flights (picture, pictures long, fall, misfit mm): (35,8,43,0.6) (54,9,36,0.8) (75,8,45,0.3) | left strides s: 
+143_03.bvh flights (picture, pictures long, fall, misfit mm): (181,8,52,0.3) (203,8,46,0.3) (223,10,43,0.7) | left strides s: 0.36
+143_42.bvh flights (picture, pictures long, fall, misfit mm): (170,10,35,0.2) (194,12,34,0.8) (215,13,33,0.4) (238,11,33,0.3) (304,21,-3,1.4) (343,12,27,0.4) (364,13,33,0.5) (388,11,34,0.2) (412,7,35,0.1) | left strides s: 0.39 1.23 0.39
+75_02.bvh flights (picture, pictures long, fall, misfit mm): (60,35,37,4.0) (144,48,1,1.4) | left strides s: 0.40
+121_11.bvh flights (picture, pictures long, fall, misfit mm): (14,40,22,29.1) (65,20,35,2.6) (93,18,38,0.8) | left strides s: 
+121_12.bvh flights (picture, pictures long, fall, misfit mm):  | left strides s: 0.66 1.43 0.53 0.46 0.58
+121_13.bvh flights (picture, pictures long, fall, misfit mm): (215,19,2,0.1) (326,30,2,1.1) (360,78,0,4.0) (448,21,8,0.4) | left strides s: 1.88 0.42 1.02 1.25 0.90
+90_02.bvh flights (picture, pictures long, fall, misfit mm): (396,74,3,2.2) (523,14,3,0.1) | left strides s: 2.02 1.61
+90_03.bvh flights (picture, pictures long, fall, misfit mm): (364,14,3,0.4) (433,75,3,7.5) | left strides s: 1.99 1.62
+90_04.bvh flights (picture, pictures long, fall, misfit mm): (318,14,0,0.1) (344,33,2,0.7) (432,73,2,7.7) | left strides s: 1.77
+90_05.bvh flights (picture, pictures long, fall, misfit mm): (167,38,9,0.4) | left strides s: 1.20 0.90
+90_06.bvh flights (picture, pictures long, fall, misfit mm): (330,31,9,0.7) (392,74,10,6.8) (508,59,1,22.7) | left strides s: 1.52 0.86
+104_54.bvh flights (picture, pictures long, fall, misfit mm): (153,12,10,0.5) (185,17,11,0.9) (221,17,11,0.4) | left strides s: 0.67
+104_53.bvh flights (picture, pictures long, fall, misfit mm): (115,32,0,1.3) (176,17,7,1.1) (210,20,8,2.2) (247,19,8,1.5) | left strides s: 0.68
+104_06.bvh flights (picture, pictures long, fall, misfit mm): (99,15,-1,0.4) (138,29,7,4.8) (189,28,10,1.7) (231,34,7,7.6) (288,27,10,2.0) | left strides s: 0.83 0.83
+104_37.bvh flights (picture, pictures long, fall, misfit mm): (10,23,10,1.2) (48,30,10,4.3) (96,28,11,3.0) | left strides s: 0.74
+104_48.bvh flights (picture, pictures long, fall, misfit mm): (11,20,10,1.3) (46,28,10,2.6) (90,26,10,3.6) | left strides s: 
+127_03.bvh flights (picture, pictures long, fall, misfit mm):  | left strides s: 0.62
+127_06.bvh flights (picture, pictures long, fall, misfit mm): (52,11,11,0.2) (84,16,8,1.1) | left strides s: 0.64
+127_07.bvh flights (picture, pictures long, fall, misfit mm): (25,10,11,0.0) (59,57,-2,17.4) | left strides s: 
+127_08.bvh flights (picture, pictures long, fall, misfit mm): (65,51,-3,13.8) | left strides s: 
+102_10.bvh flights (picture, pictures long, fall, misfit mm): (29,21,10,1.4) (69,21,9,1.2) | left strides s: 
+102_30.bvh flights (picture, pictures long, fall, misfit mm): (40,23,-2,1.3) (120,13,8,0.8) (157,10,17,1.1) | left strides s: 0.56
+102_05.bvh flights (picture, pictures long, fall, misfit mm): (29,20,8,0.9) (70,18,11,1.4) | left strides s: 
+102_07.bvh flights (picture, pictures long, fall, misfit mm): (3,17,11,0.7) (33,20,2,2.5) (76,16,7,1.0) | left strides s: 0.65
+33_02.bvh flights (picture, pictures long, fall, misfit mm): (23,14,36,1.0) (47,9,38,0.1) (76,8,15,0.2) (146,25,0,3.1) (179,12,35,0.6) (199,20,23,2.0) (262,15,26,0.7) (293,15,28,1.2) (320,24,13,8.4) (350,22,10,5.9) | left strides s: 0.69 0.36 0.48 1.04 0.70 0.84
+107_10.bvh flights (picture, pictures long, fall, misfit mm): (424,66,-0,2.3) (526,25,0,0.2) | left strides s: 0.68 1.08 0.83 0.84
+107_11.bvh flights (picture, pictures long, fall, misfit mm): (469,12,3,0.2) (537,42,0,0.3) | left strides s: 1.60 0.66 0.82
+107_12.bvh flights (picture, pictures long, fall, misfit mm):  | left strides s: 
+107_13.bvh flights (picture, pictures long, fall, misfit mm):  | left strides s: 
+107_14.bvh flights (picture, pictures long, fall, misfit mm): (393,24,0,0.1) | left strides s: 0.72 0.67 0.81
+88_05.bvh flights (picture, pictures long, fall, misfit mm): (20,31,14,19.4) (56,41,46,15.1) (107,18,34,1.7) | left strides s: 0.35
+person 139 n 63 middle 40.2
+person 141 n 17 middle 7.8
+person 143 n 18 middle 34.8
+person 75 n 2 middle 18.9
+person 121 n 7 middle 7.7
+person 90 n 11 middle 2.6
+person 104 n 18 middle 10.0
+person 127 n 5 middle 7.6
+person 102 n 10 middle 8.4
+person 33 n 33 middle 21.5
+person 107 n 5 middle 0.1
+person 88 n 3 middle 34.0
