@@ -136,3 +136,34 @@ What it found, and the fix for each:
 2. Copy `build-shot.js` for the move: new marks, corrections listed with their size, same `fit` and `extract`. Emit `src/<move>ref.js` and `data/reference/<move>.json`.
 3. Drive the rig from `shotRig`-style numbers inside the move's phase in `anim.js` (blend in and out), keep the game's own anchors (release, rim) and bend the reference to them with a listed correction.
 4. Add `tools/mocap/<move>-compare.js` on the `shot-compare.js` pattern: drawn joints against the reference by RMS and max per joint, on three builds.
+
+## Whole-body clips: a real player beside the sandbox's man (M188, 23 Dec; branch `motion-oneshot`)
+
+The mark the motion sandbox has to hit. 35 CMU captures on the sandbox's own 1.90 m skeleton, played beside our man, who is steered along the same path at the same speed. Shows and measures only: `motion.js` and `body.js` are untouched.
+
+- `tools/mocap/fetch-real.sh DIR` fetches the BVH files, `tools/mocap/real.js` puts one on our bones, `node tools/motion-oneshot/real-build.js DIR` writes `real-data.js` and prints every correction with its size.
+- `node tools/motion-oneshot/real-check.js [move] [--write]`: the numbers, real beside ours, with a mark a line. `real-measure.js` is the judge: it reads joints only and looks for the feet that are down itself, in the same way for both men. `real-moves.js` says which clips make which move. `steer.js` holds our man's stick.
+- The page (`tools/motion-oneshot/index.html`), row "Real player". Strips: `node tools/motion-oneshot/sheet.js --real` (`sheets/real-*.jpg`).
+- **Mark**: near when our man's middle step is inside the real one's own spread (from the lowest to the highest of his clips' middle values, widened to the middle four fifths of all his steps), else far.
+
+**The clips, looked at one by one.** Subject 102 is a basketball player; 16 and 09 are men running. All are what the library's index says. Used: jog 16_35, 16_36, 09_01, 09_04, 09_07; run 102_05, 102_10; sudden stop 16_08, 16_57; wide turn 102_01, 02, 06, 07; tight turn 102_03, 04, 08, 33; feint and go 102_13, 14, 16 to 19; slide 102_24, 25, 27, 28; defensive zig zag 102_26; pivot 102_29 (left foot down for all 6.6 s); start 102_20, 21 (the end of each), 30, 32. 16_45 and 16_46 can be watched under Run but are not in its numbers.
+Left out: 102_09 (a calibration pose), 09_10 (broken: the body jumps a metre), 102_11, 12, 15 (spins: good, not on the list), 102_22, 23 (a defender running up the floor side-on), 102_31 (already moving at the start), the rest of 09 and 16 (more of the same).
+
+**What was changed in the capture**, and nothing else. No smoothing; the time is as captured (120 a second).
+
+| Correction | Size |
+|---|---|
+| Picture 0 of each file dropped | the converter's own T pose |
+| Made bigger by one number (our leg over his) | 102: 1.214 (his leg 0.780 m); 16: 1.132; 09: 1.101. Speeds grow by the same number |
+| One shift up or down a clip, so that a standing foot stands on the floor | -0.4 to 1.7 cm |
+| Knees: our hips are narrower and our two legs equally long (102's right shin is 5% longer than his left); the ankles stay where they were | knee turns by 2 to 5 degrees in the middle, 22 at most (102); under 1 (16, 09) |
+| A leg longer than ours is cut to ours | 19 mm at most |
+| Trunk, head, shoulders, arms: his directions, our lengths | the shrug of the shoulder blades is lost |
+| Toes in line with the foot, bent where they meet the floor | the capture's toe marker jumps about |
+| Turned and moved as one stiff piece | so that he runs down our floor |
+
+Left as it is: the sole goes under the floor by 2 cm or less when running, up to 7 cm at the edge of a wide defensive step (the foot rolls on its side there; our foot cannot).
+**Steps a second lean one way.** A man really 1.90 m tall would step about 10% slower than 102 does, and his feet would stay down about 10% longer.
+
+**L2 spins him right round** (found, not mended; `node tools/motion-oneshot/spin.js` tries all 56 pairs of directions): hold L2, go back, then push forward. His hips turn 360 degrees while the game asks for 0. Forward then back turns them 168 and back again; other flips out of a backward slide 84 to 148.
+Why: `motion.js`, "3. THE CUT". A slide is left out of the cut's own turn only when he goes sideways (`sliding`). Straight back or forward it is a cut, and the cut turns the hips by the whole way out plus what is between the way in and the hips: 180 + 180.

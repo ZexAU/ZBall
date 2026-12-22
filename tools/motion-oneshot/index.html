@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ZBall footwork sandbox</title>
-<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Pick a scripted drill or steer one yourself with a gamepad, keys or touch, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
+<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run beside a real, motion-captured player, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Pick a scripted drill or steer one yourself with a gamepad, keys or touch, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -36,10 +36,10 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 #touch div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#touch button{touch-action:none;user-select:none;-webkit-user-select:none}
 #err{position:fixed;left:12px;right:12px;top:40%;padding:16px;background:#7a2217;border-radius:6px;display:none}
 @media(max-width:760px){#how{display:none}#hud{width:196px;padding:8px 11px}#hud h1{font-size:20px}#hud dl{font-size:15px}}
-#cmp{position:fixed;right:12px;top:12px;width:372px;max-height:calc(100% - 210px);overflow:auto;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
+#cmp{position:fixed;right:12px;top:12px;width:430px;max-height:calc(100% - 190px);overflow:auto;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
 #cmp h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}#cmp p{margin:4px 0 8px;color:var(--dim)}
 #cmp table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#cmp th{font-weight:600;color:var(--dim);text-align:right;padding:0 0 4px 10px;vertical-align:bottom}#cmp th:first-child,#cmp td:first-child{text-align:left;padding-left:0}
-#cmp td{padding:3px 0 3px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}#cmp td:first-child{white-space:normal}#cmp td b{font-weight:700}#cmp small{color:var(--dim);font-size:14px;display:block}
+#cmp td{padding:2px 0 2px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}#cmp td:first-child{white-space:normal}#cmp td b{font-weight:700}
 #cmp .far{color:#ffb27f;font-weight:700}#cmp .near{color:#9fdcae}
 .who{position:fixed;padding:3px 10px;border-radius:4px;background:var(--panel);font-weight:700;font-size:19px;pointer-events:none}
 #seek{flex:1 1 180px;min-width:120px;accent-color:var(--hot);height:44px}
@@ -155,7 +155,7 @@ function compare(id, clip) {
 function leave() { cmp = null; for (const k of ['cmp', 'who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = true; $('hud').hidden = false; for (const r of rigs) r.g.visible = true; for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', false); renderer.setScissorTest(false); }
 function board() {
   const K = REAL_MARKS[cmp.id], f = (k, v) => v.toFixed(LN[k][2]), marked = K.rows.filter(r => !r.few), far = marked.filter(r => r.far).length;
-  $('cmp').innerHTML = `<h1>${cmp.m.label}</h1><p>${cmp.own ? cmp.m.note : `Our man on the real one's path, at his speed (${K.speed[0].toFixed(1)} m/s).`} He is far off on ${far} of ${marked.length} lines.</p><div class="row" style="margin-bottom:8px"><span>Clip</span>${cmp.ids.map((c, i) => `<button data-clip="${c}" aria-pressed="${c === cmp.clip}">${i + 1}</button>`).join('')}</div><table><thead><tr><th>Middle step, all clips</th><th>Real</th><th>Ours</th><th></th></tr></thead><tbody>${K.rows.map(r => `<tr><td>${LN[r.k][0]}${LN[r.k][1] ? ', ' + LN[r.k][1] : ''}</td><td><b>${f(r.k, r.real)}</b><small>${f(r.k, r.band[0])} to ${f(r.k, r.band[1])}</small></td><td><b>${f(r.k, r.ours)}</b></td><td class="${r.few ? '' : r.far ? 'far' : 'near'}">${r.few ? '' : r.far ? 'far' : 'near'}</td></tr>`).join('')}</tbody></table>`;
+  $('cmp').innerHTML = `<h1>${cmp.m.label}</h1><p>${cmp.own ? cmp.m.note : `Our man on the real one's path, at his speed. Clip ${cmp.clip} of the CMU library.`} He is far off on ${far} of ${marked.length} lines.</p><div class="row" style="margin-bottom:8px"><span>Clip</span>${cmp.ids.map((c, i) => `<button data-clip="${c}" aria-pressed="${c === cmp.clip}">${i + 1}</button>`).join('')}</div><table><thead><tr><th>Middle step, all clips</th><th>Real</th><th>His range</th><th>Ours</th><th></th></tr></thead><tbody>${K.rows.map(r => `<tr><td>${LN[r.k][0]}${LN[r.k][1] ? ',&nbsp;' + LN[r.k][1] : ''}</td><td><b>${f(r.k, r.real)}</b></td><td style="color:var(--dim)">${f(r.k, r.band[0])} to ${f(r.k, r.band[1])}</td><td><b>${f(r.k, r.ours)}</b></td><td class="${r.few ? '' : r.far ? 'far' : 'near'}">${r.few ? '' : r.far ? 'far' : 'near'}</td></tr>`).join('')}</tbody></table>`;
   for (const b of $('cmp').querySelectorAll('[data-clip]')) b.onclick = () => compare(cmp.id, b.dataset.clip);
 }
 // one man's picture at moment i, in the box x, y, w, h (from the bottom left) of the canvas
@@ -163,10 +163,10 @@ function shot(who, i, k, x, y, w, h, low) {
   const a = cmp.T[who](i), b = cmp.T[who](Math.min(cmp.n - 1, i + 1)), J = k > 0 && b !== a && Math.hypot(b.pelvis.x - a.pelvis.x, b.pelvis.z - a.pelvis.z) < 0.3 ? mixJ(a, b, k) : a, B = cmp.at[who](i), rg = rigs[1 - who], o = rigs[who], c = cmp.at[cmp.own ? who : 0](i), c1 = cmp.at[cmp.own ? who : 0](Math.min(cmp.n - 1, i + 1)); if (!J.feet) J.feet = a.feet;
   rg.g.visible = true; o.g.visible = o.ring.visible = o.arrow.visible = false; o.pin.forEach(q => q.visible = false); drawMan(rg, J, B); const near = Math.hypot(c1.x - c.x, c1.z - c.z) < 0.3 ? k : 0; look.set(c.x + (c1.x - c.x) * near, 0.86, c.z + (c1.z - c.z) * near);
   let n = 0; for (const [t, f] of cmp.falls[who]) if (show.prints && t <= i && i - t < 480 && n < prints.length && !(who === 0 && cmp.own && Math.floor(t / RealTracks.clip(cmp.clip).length) !== Math.floor(i / RealTracks.clip(cmp.clip).length))) { const m = prints[n++]; m.position.set(f.x, 0.004, f.z); m.rotation.set(-Math.PI / 2, f.yaw + Math.PI, 0); m.scale.setScalar(1); m.material.color.set(f.s > 0 ? SIDE.L : SIDE.R); m.material.opacity = 0.75; m.visible = true; } for (; n < prints.length; n++) prints[n].visible = false;
-  place(w, h, low); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam);
+  const z0 = cz; if (view === 'game' && cz === VIEWS.game[2]) cz = 6; place(w, h, low); cz = z0; renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam);
 }
 function pair(W, H, k) {
-  const bar = $('bar').offsetHeight, wide = W > 760, side = wide && numbers ? 396 : 0, w0 = W - side, h0 = H - bar, tall = w0 < h0 * 0.95, box = tall ? [[0, bar + h0 / 2, w0, h0 / 2], [0, bar, w0, h0 / 2]] : [[0, bar, w0 / 2, h0], [w0 / 2, bar, w0 / 2, h0]]; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+  const bar = $('bar').offsetHeight, wide = W > 760, side = wide && numbers ? 454 : 0, w0 = W - side, h0 = H - bar, tall = w0 < h0 * 0.95, box = tall ? [[0, bar + h0 / 2, w0, h0 / 2], [0, bar, w0, h0 / 2]] : [[0, bar, w0 / 2, h0], [w0 / 2, bar, w0 / 2, h0]]; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
   box.forEach((b, who) => { shot(who, Math.floor(cmp.i), k, ...b, 0); const l = $('who' + who).style; l.left = b[0] + 12 + 'px'; l.top = H - b[1] - b[3] + 12 + 'px'; }); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
 }
 $('reals').innerHTML = '<span>Real player</span>' + REAL_MOVES.map(m => `<button data-r="${m.id}" aria-pressed="false">${m.label}</button>`).join('');
@@ -210,7 +210,7 @@ window.SB = { compare, get cmp() { return cmp; }, set at(i) { cmp.i = i; },
   strip(id, n, views, W = 250, H = 270, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); begin(id); const [a, b] = win || run.d.win, cv = document.createElement('canvas'), rows = views.length; cv.width = W * n; cv.height = H * rows + 30; const g = cv.getContext('2d'); g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, 30); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(run.d.label + '   (blue print left foot, yellow right; ring: the foot is planted; circle and arrow: the body and facing the game gives)', 10, 21);
     for (let i = 0; i < n; i++) { const t = a + (b - a) * i / (n - 1); while (run.t < t - 1e-6) tick(); views.forEach((v, r) => { cy = v[0]; cp = v[1]; cz = v[2]; focus(true); if (v[3] !== undefined) look.y = v[3]; place(W, H); draw(); g.drawImage(canvas, W * i, 30 + H * r); g.fillStyle = 'rgba(10,20,22,.8)'; if (!r) { const B = run.men[0], f = Js[0].feet; g.fillRect(W * i, 30, W, 20); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText(`${t.toFixed(2)} s   ${Math.hypot(B.vx, B.vz).toFixed(1)} m/s   ${B.plant ? B.plant.phase : B.pivot ? 'pivot' : B.gather ? 'gather' : B.grounded ? '' : 'air'}`, W * i + 6, 45); } g.fillStyle = '#0f1d1f'; g.fillRect(W * i, 30, 2, H * rows); }); }
     return cv.toDataURL('image/jpeg', 0.88); } };
-setView('close'); begin('cut90'); requestAnimationFrame(frame);
+setView('close'); begin('cut90'); compare('jog'); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
