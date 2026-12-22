@@ -133,6 +133,7 @@ GitHub Pages deploys from `main` on every push (`.github/workflows/pages.yml`), 
 - `main`: the game, and all work (M57, 18 Dec: the Animation build became main, its /test/ settings became the defaults).
 - `legacy`: main as it was at a8641cf (18 Dec 01:08), before M57. Never changed again; served at /legacy/.
 - `Animation`: frozen at M57 (everything on it is in main). Do not commit to it; its README says so.
+- `swarm`: all of the old repo ZBallSwarm (22 Dec): the build `all3`, every report and check; read its `SWARM.md`. Never merged into `main`.
 - Many old `claude/project-thread-*` and `claude/*` branches are finished threads; they are safe to ignore or delete.
 
 ## Doc map
