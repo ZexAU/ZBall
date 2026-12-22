@@ -269,11 +269,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M189: A bot guard stops at his man instead of running past him
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: small; the fix of M179 (Not done, 23 Dec)
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: small; the fix of M179 (Not done, 23 Dec)
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | - | Red 2 and your team-mate run right past the man they should guard on your link until this is in.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the verdict of M179 (its one follow-up; rule 16)
 Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. Now they see him and run at him at full speed, and past him.
