@@ -1,6 +1,6 @@
 // real.js: a CMU motion capture put on the motion sandbox's skeleton (tools/motion-oneshot/motion.js, Motion.dims) at any height, in the world, at its own 120 pictures a second (docs/mocap-pipeline.md, "Whole-body clips").
 //   const { retarget } = require('./real.js'); retarget('102_05.bvh', { H: 1.9 }) -> { fps, frames: [J, ...], fix: { every correction with its size } }
-// Nothing is smoothed and no time is changed. What is changed, and only that:
+// Nothing is smoothed and no time is changed (SLOW: a clip whose file has the wrong speed written in it is put right). What is changed, and only that:
 //   size    everything is made bigger by one number, our leg (hip to ankle) over his. Speeds grow by the same number.
 //   floor   one shift up or down for a whole clip, so that a standing foot stands at our ankle's height.
 //   hips    our hip joints are a little closer together; the ankles stay where the capture has them, so the thigh and shin turn by a fraction of a degree.
@@ -22,8 +22,10 @@ function fk(b, f) {
     const o = j.parent ? j.off : [0, 0, 0]; P[j.name] = add(pp, ap(pm, V(o[0] + tr[0], o[1] + tr[1], o[2] + tr[2]))); R[j.name] = mm(pm, loc); for (const k of j.kids) walk(k, R[j.name], P[j.name]); })(b.root, [1, 0, 0, 0, 1, 0, 0, 0, 1], V(0, 0, 0));
   return { P, R };
 }
+const TILT = /^127_/;   // his recordings' floor climbs along his way (real-build.js prints by how much)
+const SLOW = /^143_/;   // recorded at 60 pictures a second, though the converted file says 120 (the KIT database lists its originals as 60 Hz; at 120 a body falls four times too fast, real-build.js "fall")
 function retarget(file, o = {}) {
-  const b = parse(file), H = o.H || 1.9, W = o.W || H * 1.06, D = Motion.dims(H, W), jn = Object.fromEntries(b.joints.map(j => [j.name, j])), L3 = n => Math.hypot(...jn[n].off);
+  const b = parse(file), half = SLOW.test(file.split('/').pop()); if (half) b.dt = 1 / 60; const H = o.H || 1.9, W = o.W || H * 1.06, D = Motion.dims(H, W), jn = Object.fromEntries(b.joints.map(j => [j.name, j])), L3 = n => Math.hypot(...jn[n].off);
   const F = []; for (let i = 1; i < b.frames; i++)   // picture 0 of every file is the converter's own T pose, not the man
     F.push(fk(b, i));
   const leg = { L: L3('LeftLeg') + L3('LeftFoot'), R: L3('RightLeg') + L3('RightFoot') }, k = D.leg / ((leg.L + leg.R) / 2);
@@ -31,14 +33,17 @@ function retarget(file, o = {}) {
   // the foot's own turn: where its toes point and how far they are up from flat
   const foot = (f, s) => { const d = sub(f.P[SD[s] + 'ToeBase'], f.P[SD[s] + 'Foot']); return { yaw: Math.atan2(d.x, d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) + rest[s] }; };
   // the floor: the height the ankle has while a flat foot stands still
-  const st = []; for (let i = 1; i < F.length; i++) for (const s in SD) { const a = F[i].P[SD[s] + 'Foot'], t = F[i].P[SD[s] + 'ToeBase'], p = F[i - 1].P[SD[s] + 'ToeBase'], v = Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z) * k / b.dt; if (v < 0.35) st.push(t.y * k); }
-  const toeRest = D.pad, floor = q(st.length > 8 ? st : F.flatMap(f => [f.P.LeftToeBase.y * k, f.P.RightToeBase.y * k]), st.length > 8 ? 0.5 : 0.02) - toeRest;
-  const S = p => V(p.x * k, p.y * k - floor, p.z * k), sizes = { knee: [], reach: 0, low: 9 }, out = [];
+  const st = []; for (let i = 1; i < F.length; i++) for (const s in SD) { const a = F[i].P[SD[s] + 'Foot'], t = F[i].P[SD[s] + 'ToeBase'], p = F[i - 1].P[SD[s] + 'ToeBase'], v = Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z) * k / b.dt; if (v < 0.35) st.push({ y: t.y * k, x: t.x * k, z: t.z * k }); }
+  // one person's floor is not level (TILT): a straight line through the heights of his standing feet along his way, taken out
+  const h0 = F[0].P.Hips, h1 = F[F.length - 1].P.Hips, far = Math.hypot(h1.x - h0.x, h1.z - h0.z) || 1, ux = (h1.x - h0.x) / far, uz = (h1.z - h0.z) / far; let tilt = 0;
+  if (TILT.test(file.split('/').pop()) && st.length > 8) { const s = st.map(p => p.x * ux + p.z * uz), ms = s.reduce((a, b) => a + b) / s.length, my = st.reduce((a, b) => a + b.y, 0) / s.length; tilt = s.reduce((a, v, i) => a + (v - ms) * (st[i].y - my), 0) / s.reduce((a, v) => a + (v - ms) ** 2, 0); }
+  const up = p => p.y * k - tilt * (p.x * ux + p.z * uz) * k, toeRest = D.pad, floor = q(st.length > 8 ? st.map(p => p.y - tilt * (p.x * ux + p.z * uz)) : F.flatMap(f => [up(f.P.LeftToeBase), up(f.P.RightToeBase)]), st.length > 8 ? 0.5 : 0.02) - toeRest;
+  const S = p => V(p.x * k, up(p) - floor, p.z * k), sizes = { knee: [], reach: 0, low: 9 }, out = [];
   for (const f of F) {
     const J = {}, { P, R } = f, hl0 = S(P.LeftUpLeg), hr0 = S(P.RightUpLeg), pel = V((hl0.x + hr0.x) / 2, (hl0.y + hr0.y) / 2, (hl0.z + hr0.z) / 2), hl = unit(sub(hl0, hr0)); J.pelvis = pel; J.hipLeft = hl; J.hipYaw = Math.atan2(-hl.z, hl.x);
-    const up = n => ap(R[n], UP); J.spine = add(pel, up('LowerBack'), D.spineB); J.mid = add(J.spine, up('Spine'), D.lumbar); const U3 = up('Spine1'); J.neck = add(J.mid, U3, D.thor);
+    const axis = n => ap(R[n], UP); J.spine = add(pel, axis('LowerBack'), D.spineB); J.mid = add(J.spine, axis('Spine'), D.lumbar); const U3 = axis('Spine1'); J.neck = add(J.mid, U3, D.thor);
     const cl0 = unit(sub(P.LeftArm, P.RightArm)), cl = unit(add(cl0, U3, -dot(cl0, U3))), cf = cross(cl, U3); J.chest = add(add(J.mid, U3, D.shY), cf, -0.01 * H); J.chestLeft = cl;
-    const HU = up('Head'), hF = ap(R.Head, V(0, 0, 1)); J.head = add(add(J.neck, HU, D.neck + D.headCY), hF, D.headCZ + 0.02 * H); J.nose = add(add(J.head, hF, D.headR * 0.95), HU, -0.15 * D.headR); J.headR = D.headR;
+    const HU = axis('Head'), hF = ap(R.Head, V(0, 0, 1)); J.head = add(add(J.neck, HU, D.neck + D.headCY), hF, D.headCZ + 0.02 * H); J.nose = add(add(J.head, hF, D.headR * 0.95), HU, -0.15 * D.headR); J.headR = D.headR;
     J.feet = {};
     for (const s in SD) { const n = SD[s], sg = s === 'L' ? 1 : -1, hip = add(pel, hl, sg * D.hipW); let ank = S(P[n + 'Foot']); const kn = S(P[n + 'Leg']), kd = sub(ank, hip), d = len(kd), most = D.leg * 0.9995; sizes.reach = Math.max(sizes.reach, d / D.leg); let mv = 0; if (d > most) { mv = d - most; ank = add(hip, kd, most / d); }
       { const a = D.thigh, c = D.shin, u = unit(sub(ank, hip)), LL = Math.min(d, most), cs = (a * a + LL * LL - c * c) / (2 * a * LL), sn = Math.sqrt(Math.max(0, 1 - cs * cs)); let p = sub(kn, hip); p = unit(add(p, u, -dot(p, u))); J['hip' + s] = hip; J['knee' + s] = add(add(hip, u, a * cs), p, a * sn); J['ankle' + s] = ank; }
@@ -48,6 +53,11 @@ function retarget(file, o = {}) {
       const sh = add(J.chest, cl, sg * D.shW), e = add(sh, unit(sub(P[n + 'ForeArm'], P[n + 'Arm'])), D.ua), w = add(e, unit(sub(P[n + 'Hand'], P[n + 'ForeArm'])), D.fa), hd = unit(sub(P[n + 'HandIndex1'], P[n + 'Hand'])); J['sh' + s] = sh; J['elbow' + s] = e; J['wrist' + s] = w; J['palm' + s] = add(w, hd, D.hand / 2); J['tip' + s] = add(w, hd, D.hand); }
     J.D = D; out.push(J);
   }
-  return { file: file.split('/').pop().replace('.bvh', ''), fps: Math.round(1 / b.dt), H, frames: out, fix: { size: k / 0.056444, unit: k, hisLeg: (leg.L + leg.R) / 2 * 0.056444, floor: floor, hipHalf: [(L3('LeftUpLeg'), Math.abs(jn.LeftUpLeg.off[0]) * k), D.hipW], kneeMost: Math.max(...sizes.knee), kneeMid: q(sizes.knee, 0.5), legCut: sizes.cut, reach: sizes.reach, lowest: sizes.low, lowAt: sizes.lowAt, under: sizes.under / (2 * F.length), toes: sizes.toes, footRest: [rest.L * DEG, rest.R * DEG], still: st.length } };
+  // the body's middle, in the real person's own metres, while no foot is near the floor: how fast he falls (9.81 if the clip's speed is right)
+  const WT = { Hips: 0.15, Spine1: 0.35, Head: 0.08, LeftUpLeg: 0.05, RightUpLeg: 0.05, LeftLeg: 0.12, RightLeg: 0.12, LeftFoot: 0.03, RightFoot: 0.03, LeftForeArm: 0.025, RightForeArm: 0.025, LeftHand: 0.015, RightHand: 0.015 }, com = F.map(f => { let a = 0, w = 0; for (const n in WT) { a += WT[n] * f.P[n].y; w += WT[n]; } return a / w * 0.056444; });
+  if (half) { const T = out.splice(0), mid = (A, B) => { const J = Object.assign({}, A); for (const n in A) if (A[n] && A[n].x !== undefined) J[n] = V((A[n].x + B[n].x) / 2, (A[n].y + B[n].y) / 2, (A[n].z + B[n].z) / 2); return J; }; T.forEach((J, i) => { out.push(J); if (T[i + 1]) out.push(mid(J, T[i + 1])); }); }   // brought to 120 by one picture half way between each two
+  const step = half ? 2 : 1, down = new Array(out.length).fill(false), fall = []; for (const s of require('../motion-oneshot/real-measure.js').steps(out, { slow: 1.6 })) for (let i = s.i0; i < s.i1; i++) down[i] = true;
+  for (let i = 0; i < com.length; i++) if (!down[i * step]) { let j = i; while (j < com.length && !down[j * step]) j++; const n = j - i - 2; if (i > 0 && j < com.length && n >= 6 / step + 1) { let a = 0, c = 0, e = 0, g = 0, h = 0; for (let k = i + 1; k < j; k++) { const t = (k - (i + j) / 2) * b.dt, u = t * t; a++; c += u; e += u * u; g += com[k]; h += u * com[k]; } fall.push(-2 * (a * h - c * g) / (a * e - c * c)); } i = j; }
+  return { fall, file: file.split('/').pop().replace('.bvh', ''), fps: 120, H, frames: out, fix: { tilt, size: k / 0.056444, unit: k, hisLeg: (leg.L + leg.R) / 2 * 0.056444, floor: floor, hipHalf: [(L3('LeftUpLeg'), Math.abs(jn.LeftUpLeg.off[0]) * k), D.hipW], kneeMost: Math.max(...sizes.knee), kneeMid: q(sizes.knee, 0.5), legCut: sizes.cut, reach: sizes.reach, lowest: sizes.low, lowAt: sizes.lowAt, under: sizes.under / (2 * F.length), toes: sizes.toes, footRest: [rest.L * DEG, rest.R * DEG], still: st.length } };
 }
 module.exports = { retarget, fk, V, add, sub, dot, len, unit, cross, q };

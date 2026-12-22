@@ -139,18 +139,19 @@ What it found, and the fix for each:
 
 ## Whole-body clips: a real player beside the sandbox's man (M188, 23 Dec; branch `motion-oneshot`)
 
-The mark the motion sandbox has to hit. 35 CMU captures on the sandbox's own 1.90 m skeleton, played beside our man, who is steered along the same path at the same speed. Shows and measures only: `motion.js` and `body.js` are untouched.
+The mark the motion sandbox has to hit. 40 CMU captures on the sandbox's own 1.90 m skeleton, played beside our man, who is steered along the same path at the same speed. Shows and measures only: `motion.js` and `body.js` are untouched.
 
 - `tools/mocap/fetch-real.sh DIR` fetches the BVH files, `tools/mocap/real.js` puts one on our bones, `node tools/motion-oneshot/real-build.js DIR` writes `real-data.js` and prints every correction with its size.
 - `node tools/motion-oneshot/real-check.js [move] [--write]`: the numbers, real beside ours, with a mark a line. `real-measure.js` is the judge: it reads joints only and looks for the feet that are down itself, in the same way for both men. `real-moves.js` says which clips make which move. `steer.js` holds our man's stick.
 - The page (`tools/motion-oneshot/index.html`), row "Real player". Strips: `node tools/motion-oneshot/sheet.js --real` (`sheets/real-*.jpg`).
 - **Mark**: near when our man's middle step is inside the real one's own spread (from the lowest to the highest of his clips' middle values, widened to the middle four fifths of all his steps), else far.
 
-**The clips, looked at one by one.** Subject 102 is a basketball player; 16 and 09 are men running. All are what the library's index says. Used: jog 16_35, 16_36, 09_01, 09_04, 09_07; run 102_05, 102_10; sudden stop 16_08, 16_57; wide turn 102_01, 02, 06, 07; tight turn 102_03, 04, 08, 33; feint and go 102_13, 14, 16 to 19; slide 102_24, 25, 27, 28; defensive zig zag 102_26; pivot 102_29 (left foot down for all 6.6 s); start 102_20, 21 (the end of each), 30, 32. 16_45 and 16_46 can be watched under Run but are not in its numbers.
-Added 23 Dec after CJ turned down 102_05 ("goofy": the player slows from 5.6 to 4.7 m/s and throws his arms out), to look at, not in the numbers yet: run 143_01 (7.7 m/s, two full strides), 127_08 and 127_07 (building up to 5.6 and 5.1); sudden stop 127_05 (5 m/s to under 1 in about 0.8 s, hard) and 143_02 (6.6 to 0). Subjects 127 and 143 are not basketball players. No clip looked at holds a run over 5 m/s for longer than about a second. Made bigger by 1.106 (127) and 1.284 (143, his leg 0.737 m); floor shift -3.3 to 4.3 cm; knees 14 degrees at most.
+**The clips, looked at one by one.** Subject 102 is a basketball player; 16 and 09 are men running. All are what the library's index says. Used: jog 16_35, 16_36, 09_01, 09_04, 09_07, 143_01; run 102_10, 127_08; sudden stop 16_08, 16_57; wide turn 102_01, 02, 06, 07; tight turn 102_03, 04, 08, 33; feint and go 102_13, 14, 16 to 19; slide 102_24, 25, 27, 28; defensive zig zag 102_26; pivot 102_29 (left foot down for all 6.6 s); start 102_20, 21 (the end of each), 30, 32.
+Added 23 Dec after CJ turned down 102_05 ("goofy": the player slows from 5.6 to 4.7 m/s and throws his arms out). Subjects 127 and 143 are not basketball players. Jog 143_01 (3.9 m/s, five steps). Run 127_08 from 0.4 s on (5 to 5.6 m/s; the start of it is a hard launch); 127_07 to look at. Sudden stop 127_05 (5 m/s to under 1 in about 0.8 s, hard) and 143_02 (3.4 m/s to 0, easy), to look at until CJ has said. Run 102_05, 16_45, 16_46 can be watched but are not in the run's numbers. No clip looked at holds a run over 5 m/s for much longer than a second.
+**Two faults in the recordings, found by CJ's eye ("R5 is in fast forward") and put right:** 143's files say 120 pictures a second but were recorded at 60, so he ran twice too fast (one picture put half way between each two). `real-build.js` now asks of every person how fast he falls while in the air: 143 fell at 44 m/s2 before and 11 now, the others 9 to 11 (gravity is 9.8); it fails if one is wrong. 127's floor climbs 0.5 to 1.3 cm a metre; it is levelled. Bigger by 1.106 (127) and 1.284 (143).
 Left out: 102_09 (a calibration pose), 09_10 (broken: the body jumps a metre), 102_11, 12, 15 (spins: good, not on the list), 102_22, 23 (a defender running up the floor side-on), 102_31 (already moving at the start), the rest of 09 and 16 (more of the same).
 
-**What was changed in the capture**, and nothing else. No smoothing; the time is as captured (120 a second).
+**What was changed in the capture**, and nothing else. No smoothing; the time is as captured.
 
 | Correction | Size |
 |---|---|
