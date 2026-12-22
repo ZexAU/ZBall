@@ -33,7 +33,7 @@ When it's pushed and Ready for review, run python3 mediator/check-up.py M<n>. It
 
 Work comes only from mediator/TASKS.md, never from CJ's ideas or your own findings. Work on main, not in CJ's local folder. What you push is live on his link straight away.
 
-The repo is the only record. This chat will be deleted after the verdict, so push everything worth keeping.
+The repo is the only record. This chat will be deleted after the verdict, so push everything worth keeping. If what you remember and the repo disagree, the repo is right.
 
 Talk to CJ in plain words and keep it short. He reads the console, not this chat, so a question for him goes in the task's CJ line too.
 ```
