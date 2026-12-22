@@ -614,11 +614,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M183: After a check ball a bot looks at the floor as it is now before he acts
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the first piece from ZBallSwarm; had its fresh look 22 Dec
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the first piece from ZBallSwarm; had its fresh look 22 Dec
 Owner: agent
 Result: -
 Area: src/bot.js, src/rules.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/check-ball-case.js (new), tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | At a check ball a bot will look at where everyone stands now before he acts. First of the bot fixes.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: ZBallSwarm round 3, job 5 (`placeSee`); CJ's yes: "go for it", 22 Dec 20:47
 Why: CJ, 22 Dec 20:47, "go for it" to "May the check ball fix be the first swarm piece to come into the real game?". CJ, 22 Dec 00:29: "let's just go back to basics": one piece at a time, each with its own check.
