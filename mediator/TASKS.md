@@ -213,67 +213,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M183: After a check ball a bot looks at the floor as it is now before he acts
-Status: Ready for review        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the first piece from ZBallSwarm; had its fresh look 22 Dec
-Owner: agent
-Result: mostly | A bot now sees where everybody stands at a check ball before he acts, but with a man standing in front of him he often still shoots over him, now knowing he is there: a stop line of the task, shown and not tuned.
-Area: src/bot.js, src/rules.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/check-ball-case.js (new), tools/stall-find.js (`NIGHT_OFF`)
-CJ: -
-Roadmap: line 2, fix what learning reveals
-Born from: ZBallSwarm round 3, job 5 (`placeSee`); CJ's yes: "go for it", 22 Dec 20:47
-Why: CJ, 22 Dec 20:47, "go for it" to "May the check ball fix be the first swarm piece to come into the real game?". CJ, 22 Dec 00:29: "let's just go back to basics": one piece at a time, each with its own check.
-Known: the bot who is handed the ball at a check ball acts on his first step on what he remembers of the floor before the whistle: `NEWS` (src/bot.js) is not emptied when `rulesPlaceYou` (src/rules.js) puts everybody in place. The Mediator ran the swarm's staged case on `main` at 9238c3f (2v2 half court, seeds 31 and 32): he misjudged his man by over half a metre at 36 of 37 check balls and shot first at 32. The swarm's fix is one function and one call: commit 78342675 on this repo's branch `swarm` (`git fetch origin swarm`), `newsPlaced` in src/bot.js; its case is `tools/check-ball-case.js` at that commit. On its own build, 16 games of 2v2: shots within 1 s of the check went from 522 to 0, points per 100 trips up 12. Its checker (`checks/CR3-5.md` there): holds up with a warning: at about one check in ten a bot now drives into a dunk that is blocked (98 dunks, 8 made).
-Question it answers: after a check ball, does he see who is in front of him before he decides?
-Could never produce: a bot who never shoots early after a check; if he is really open he may.
-Passes if: at a check ball the bot with the ball judges his man where he now stands, a reaction and a decision late, as after any other news, and no longer throws up a shot over a man in front of him because he took him to be far away, at once or a second later.
-Spec: (1) Bring in the swarm's fix as it is, by hand onto today's code (theirs is built on an older game with other pieces in it; take nothing else). (2) The call sits in `rulesPlaceYou`, which also sets up a free throw: say what changes there. Any other restart with the same fault is reported, not changed. This is the bot with the ball only; the guard's and the others' old pictures are M179's. (3) Count what he does instead in the first 3 s: shot (over a man or open), drive, pass, dunk, blocked, lost.
-Not allowed: a pause added after the check; a bar on early shots; mending the blocked dunks here (M154 is that task).
-Must not change: anything between two restarts, but for what follows from the restart itself; a person with the ball.
-Switch: `placeSee`, 1 by default; regression with it off equals the baseline.
-Pass lines, before the push (Agent, about 5 minutes of running in all):
-1. Switch off: the regression equals the baseline. `npm run check` once.
-2. `tools/check-ball-case.js`, 2v2, seeds 31 and 32, off and on: his man misjudged by over half a metre at how many checks, how long before his first choice, and what he chose. On: none but by what a man moves in his reaction time.
-3. The same with a person's player as his guard, standing in front of him: the same.
-4. One game each of 2v2 and 1v1, half court, off and on: the first 3 s after a check (Spec 3), and how long he stands still, in seconds, beside his reaction and decision time (about 0.4 s together).
-For the check (the director's, never the Agent's):
-a. `placeSee` off and on, ten games of 2v2 and six of 1v1, half court, and four of 5v5; seeds 111 to 120; 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
-b. Shots within 1 s and within 3 s of a check ball: how many, how open each was, how many went in.
-c. The first 3 s after a check, off and on: shot, drive, pass, dunk, blocked, lost; points of that possession; how long he stands still, in seconds (his reaction and decision time together are about 0.4 s).
-d. A game: points a possession, passes, steals, turnovers, shots by kind.
-e. Six checks as strips, off beside on, looked at; a person standing right in front of the bot at the check, and a person 2 m off.
-Reading rule: lines 1 and 2 exact; the rest the spread over games. Stop condition: he stands still longer than his reaction and decision time, shots over a man in the first 3 s do not fall, or blocked dunks come at one check in ten, as on the swarm's build: stop and show it, do not tune. (Then the Mediator puts M154, the risk of a dunk, straight after it.)
-Expected in CJ's game: at a check ball the bot looks for a moment and then plays; no more instant three with your hand in his face. He may now and then drive into a blocked dunk instead.
-Results (Agent): 22 Dec 2026, 23:25 to 23:53. **To be tested: the commit that sets this Ready for review.** Seeds used: 31, 32, 33 (and 31 to 33 with fouls on).
-**The stop condition was met, so nothing was tuned: with a person's player standing in front of him, shots over a man in the first 3 s do not fall (10 of 10 check balls off, 12 of 12 on).** The fault the task names is mended: he no longer takes that man to be far away. He looks for 0.4 s, sees him, and shoots over him by his own sums. `placeSee` stays on (Mediator rule 13). It is not what CJ was told to expect ("no more instant three with your hand in his face").
-*Built:* `newsPlaced` (src/bot.js) and its one call in `rulesPlaceYou` (src/rules.js), as on `r3-5-shot-sense`; `placeSee` in src/tuning.js and src/panel.js (Bot IQ); `tools/check-ball-case.js` (rewritten from theirs: seeds, `--size`, `--person`, `--list`); `NIGHT_OFF` in tools/stall-find.js; docs/bot-iq.md. **Outside the Area:** src/bugroots.js (generated again; one flag of `reaches`, an accessor the capture skips), tools/baseline.txt, README.md, CLAUDE.md, docs/STATE.md (register and bullet).
-*Line 1, met.* `node tools/regression.js --node --set placeSee=0` against the old baseline: "same as baseline: behaviour unchanged" (the browser run takes no `--set`). Baseline written again with it on: browser and headless the same. `npm run check` once: every step passed but the last (`gen-bugroots --check`: out of date); file generated, that step passes, and `replay-check.js` run again (2v2, 1v1) passes. The whole chain was not run a second time. Playwright 1.66 did not fit this workspace's browser: 1.63 used, not saved in package.json.
-*Line 2* (`node tools/check-ball-case.js --list`, 2v2, bots, seeds 31, 32, 2 minutes), off -> on: check balls 37 -> 36; misjudged by over 0.5 m 36 -> 13, and not explained by how far the man moved since the moment the bot saw him 35 -> 0; first choice after 0.03 -> 0.38 s (0.33 to 0.44); first choice shoot 32, drive 3, attack 2 -> shoot 19, attack 17.
-*Line 3* (`--person`: Blue 1 stands where he was put), off -> on: 10 -> 12 check balls; misjudged 10 -> 0; first choice shoot 10 of 10 -> 12 of 12, all jump shots (made 8 -> 8). Nearest man at the release 1.30 -> about 0.93 m (the bot steps toward the rim while he looks), contest 0.28 -> 0.31; he expected 0.24 -> 0.54.
-*Line 4* (seed 33, 10 minutes each), the first 3 s after a check:
-| | 2v2 off | 2v2 on | 1v1 off | 1v1 on |
-|---|---|---|---|---|
-| check balls to a bot | 70 | 72 | 67 | 87 |
-| first choice: shoot | 61 | 34 | 60 | 43 |
-| jump shots, nearest man at the release under 1.2 m (made) | 49 (13) | 2 (1) | 57 (15) | 5 (3) |
-| 1.2 to 1.8 m (made) | 14 (9) | 47 (23) | 5 (4) | 58 (35) |
-| further (made) | 5 (4) | 14 (6) | 1 (1) | 13 (10) |
-| with a contest of 0.4 or more | 64 | 39 | 61 | 56 |
-| mean contest: he expected / it was | 0.18 / 0.62 | 0.50 / 0.40 | 0.10 / 0.64 | 0.51 / 0.43 |
-| shots within 1 s / 1 to 3 s | 61 / 7 | 34 / 30 | 60 / 3 | 43 / 37 |
-| dunks, blocked dunks | 0, 0 | 1, 0 | 0, 0 | 0, 0 |
-| layups / passed / drove / lost | 0 / 7 / 3 / 0 | 0 / 19 / 3 / 1 | 0 / 0 / 5 / 0 | 4 / 0 / 12 / 2 |
-| stands still (longest), s | 0.02 (0.17) | 0.17 (0.18) | 0.02 (0.18) | 0.17 (0.18) |
-Contested shots do fall between bots, much in 2v2 (64 -> 39), little in 1v1 (61 of 67 -> 56 of 87 check balls). Part of the "further off" is the guard backing away in that 0.4 s, not the bot finding room. No freeze: he moves (0.15 m) well before his reaction and decision time (0.38 s) is over, never past it. Blocked dunks, the swarm's warning: none in 207 check balls with the switch on.
-*Why he still shoots* (a scratch script, not kept: the scores of his first choice, `--person`, seeds 31, 32, three check balls each): `shoot` 1.29, `attack` 1.10, `drive` 0.25 to 0.50. He expects a contest of 0.54 and still reckons 39% on the three, 1.18 points. The same with `catchShoot` and `catchShootAll` off, so not M161 or M172. He is not wrong by the game's numbers: over a man who only stands there 8 of 12 went in. All of these are Red's first player (balanced, three 75); Blue's bot opened with `attack` at the check balls listed in line 2.
-*Spec 2, `rulesPlaceYou` elsewhere.* It also sets up the opening ball (every mode) and free throws. Full court 2v2 with fouls, seeds 31 to 33: off and on are the same from the opening ball past the first free throws; the free throws themselves are the same (time and result); play parts 5 to 15 s after one (at 101, 96 and 126 s), and with the call left out at free throws the same moment, so the free throw is the cause. My reading, not traced: the memory is sampled 30 times a second and now starts at another moment. After a make with nobody placed (`keepAfterMake`, only with the live throw-ins off) the function returns before the call: unchanged; not looked at whether it has the fault. The live throw-ins do not use `rulesPlaceYou`.
-*A person with the ball:* nothing in the change holds him back; not measured apart.
-*Odd:* (a) on the first step after the check the guard starts toward the bot (his own old picture, M179); the bot carries that on for 0.4 s and takes him to be 0.9 m off when he is 1.3 to 1.5 (once 2.45). That is the 13 of 36. (b) While he looks he steps about 0.4 m toward the rim, with the stick that should only square him up (M145).
-*Not done:* no strips and nobody watched it (M184 line 5); one game a side in line 4, so no spread; 5v5 not run apart from `npm run check`.
-*Proposed, for the Mediator:* whether a three over a standing man should be worth more than playing on is M181's ground (how bots judge a shot) or a shooting question (a contest of 0.31 for a man 0.9 m away with his hands down); a pause or a bar on early shots would only hide it.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M179: A bot who becomes the guard sees the floor as it is now, not as it was the last time he guarded
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: had its fresh look 22 Dec; first of the two from M177: it changes where guards get to, which M181 reads
 Owner: agent
