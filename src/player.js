@@ -63,8 +63,8 @@ function stepPlayer(dt) {
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw); // forward on the floor
   const rx = -fz, rz = fx;                              // right
   stepStance(dt);                                       // square, jog, sprint (R2) or protect (L2): sets speed, rates, turning and facing
-  const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz);
-  let top = S.top() * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);
+  const S = curStance(), sp0 = Math.hypot(pl.vx, pl.vz), ballOwn = ballOwnOn();   // R3: the man with the ball on P1's body (src/movereal.js)
+  let top = (ballOwn && stance.mode === 'sprint' ? ballTopOf() : S.top()) * (ctl.state === 'held' || ctl.state === 'dribble' ? (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult) : 1);
   if (stance.mode === 'sprint') top *= fatMul(CTX.att, 'speed');   // M77: a tired body's top speed (src/fatigue.js; 1 with fatigue off or over half a bar)   // M43: the sourced dribble cost (data/reference/movement-speeds.json)
   // shooting: feet plant. No steering while the shot is loading (on the ground you stop, in the air you keep your drift)
   const shooting = (ctl.pending && ctl.pending.kind === 'shot') || pl.facingLock;   // facing lock lasts until you land
@@ -101,9 +101,10 @@ function stepPlayer(dt) {
   const vx0 = pl.vx, vz0 = pl.vz, who = (CTX.att && CTX.att.id) || 'you';
   const realOn = moveReal() && pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock();
   if (moveReal() && !realOn) { if (pl.rp) log('MOVE', who + ': plant dropped (' + (!pl.grounded ? 'in the air' : shooting ? 'shooting' : dead ? 'dead ball' : pl.finGather ? 'gather' : 'protect') + ')'); pl.rp = null; pl.plantT = 0; pl.mvPh = !pl.grounded ? 'air' : 'other'; }
-  const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true);
+  const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true, ballOwn ? P.defBrake : 0);   // R3: P1's braking for his plants
   if (!pl.grounded) rate *= shooting || (pl.reboundJump && Math.hypot(frameInput.x, frameInput.y) < 0.2) ? 0 : P.airControl;   // an assisted rebound jump keeps its take-off line unless you steer
   if (realHeld) { /* the plant or its braking steps set the velocity (src/movereal.js) */ }
+  else if (ballOwn && realOn) ballBodyAccel(pl, tx, tz, dt);   // R3: P1's start (by his quickness, falling to nothing at his own top speed), braking and grip
   else if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
@@ -112,7 +113,7 @@ function stepPlayer(dt) {
     const dp = Math.max(-pr, Math.min(pr, par)), kq = ql > cr ? cr / ql : 1;
     pl.vx += ux * dp + qx * kq; pl.vz += uz * dp + qz * kq;
   } else if (dl > 0) { const k = Math.min(1, rate * dt / dl); pl.vx += dx * k; pl.vz += dz * k; }
-  if (realOn && !realHeld) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
+  if (realOn && !realHeld && !ballOwn) realLimit(pl, vx0, vz0, dt, realRateYou(), who);
   // M63 (airKeep): in the air nothing brakes the body: the stick (at airControl, its own slider, which can be 0) may bend the line or
   // add speed, but the horizontal speed never falls below what it left the floor with. Only a body contact (below) or a wall slows it.
   // Not for shots, finishes, the dunk's grip or an assisted rebound jump, which set their own air movement. A jump with the ball keeps
