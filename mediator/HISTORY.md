@@ -2972,3 +2972,9 @@ Rule 28:
    - The checker rebuilds the two or three most important numbers with code of its own before it reads the researcher's scripts; then it looks for mistakes in them; and says of each result: holds up, holds up with a warning, or does not hold up (`QUEUE.md` rule 10).
    - No task is written from the first brief until its check is Done. Then the Mediator reads both and moves both to `REVIEWED.md`.
    - A brief that decides nothing gets no checker.
+
+## The Checker, before 22 Dec (moved from the Mediator's rule 27, 22 Dec, word for word)
+
+27. **The Checker** (a project of its own; not the check tasks of rule 18). (CJ, 20 Dec 15:47: "i agree to your question 4. assistance in making it earn its usage would be good".) It runs only when CJ asks, judges up to five closed tasks, and answers in its own chat. It writes nothing, the briefing doc included; CJ pastes its block to the Mediator.
+   - Each check goes under "Checks" at the end of `docs/review-lessons.md`: the date, the tasks it judged, each finding, and the Mediator's answer: fixed, made task M<n>, or rejected, with the reason.
+   - Every finding is answered the same turn, and marked right or wrong once that is known.
