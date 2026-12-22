@@ -892,11 +892,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M165: Check M155: is every steal off the dribble a hand on the ball
-Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
+Status: In progress        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
 Owner: agent
 Result: -
 Area: tools/check-m155.js (new, if it needs one)
-CJ: start | new chat | It plays many games to see that every steal off the dribble is a hand on the ball, and what became of steals.
+CJ: -
 Roadmap: as M155
 Born from: M155, its check (Mediator rule 18)
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot".
