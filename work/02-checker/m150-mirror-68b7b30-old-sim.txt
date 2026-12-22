@@ -1,0 +1,124 @@
+46 games, 32539 moments: {"loose":910,"pass":8696,"shot":2271,"throwin":2096,"rebound":598,"dribble":17968}
+left out: {"pass: no receiver named":371,"loose: had at once":102,"shot from behind the board":68,"shot: no result in the log":2,"pass: the game ended":7}
+the game: 68b7b30 2026-12-20 03:36:57 +1030; 30 rows a second round the moments; 10 copies a moment; read in 10 s
+
+REBOUNDS
+  WRONG  who gets it (598 moments): the shooting side / the other side / out or nobody
+           game  35.5  62.0   2.5   sim  39.3  55.0   5.7   the farthest off: the other side -7.0 points (chance: 3.0)   on their spots  40.1  56.0   3.8 more?
+           more?  the nearest man is nearer than the other side by: under 0.5 m (243): game  44.0  54.7   1.2   sim  51.4  45.7   2.9   the other side -9.1 (chance 7.1)
+           WRONG  the highest hand of the other side, against the nearest man's: lower or level (529): game  34.6  62.8   2.6   sim  37.1  56.7   6.2   the other side -6.0 (chance 3.3)
+           WRONG  shot from: under 3 m (266): game  31.6  66.2   2.3   sim  43.2  52.3   4.5   the other side -13.9 (chance 4.9)
+  WRONG  does the nearest man get it (598 moments): the nearest man / another man / out or nobody
+           game  71.2  26.3   2.5   sim  71.2  23.1   5.7   the farthest off: out or nobody +3.2 points (chance: 1.5)   on their spots  76.6  19.6   3.8 WRONG
+           more?  the nearest man is nearer than the other side by: under 0.5 m (243): game  59.3  39.5   1.2   sim  65.8  31.3   2.9   another man -8.2 (chance 6.1)
+           WRONG  shot from: under 3 m (266): game  62.8  35.0   2.3   sim  72.2  23.3   4.5   another man -11.7 (chance 5.8)
+           more?  shot from: 6.75 or more (219): game  79.5  17.8   2.7   sim  71.7  22.4   5.9   the nearest man -7.8 (chance 6.4)
+  more?  does a man who jumped get it (486 moments): one who jumped / one who stayed down / out or nobody
+           game  87.4  11.1   1.4   sim  86.8   9.5   3.7   the farthest off: out or nobody +2.3 points (chance: 1.7)   on their spots  88.7   9.3   2.1 ok?
+  WRONG  from the ring until somebody has it (598 moments): under 0.5 s / 0.5 to 0.8 / 0.8 to 1.1 / 1.1 to 1.5 / 1.5 or more
+           game  37.0  29.3  22.4   8.0   3.3   sim  43.6  25.1  20.6   4.7   6.0   the farthest off: under 0.5 s +6.7 points (chance: 3.9)   on their spots  43.5  26.8  20.9   5.0   3.8 WRONG
+           WRONG  shot from: under 3 m (266): game  58.6  27.1   5.3   4.9   4.1   sim  72.6  19.2   1.1   1.9   5.3   under 0.5 s +13.9 (chance 7.9)
+
+LOOSE BALLS
+  more?  who gets it (910 moments): the side that had it / the other side / out or nobody
+           game  28.9  52.2  18.9   sim  26.0  52.1  21.9   the farthest off: out or nobody +3.0 points (chance: 2.2)   on their spots  27.1  53.6  19.2 ok?
+  WRONG  does the nearest man get it (910 moments): the nearest man / another man / out or nobody
+           game  20.2  60.9  18.9   sim  21.4  56.7  21.9   the farthest off: another man -4.2 points (chance: 2.3)   on their spots  22.3  58.5  19.2 more?
+           WRONG  speed of the ball: 3 to 8 (533): game  24.2  59.5  16.3   sim  25.5  54.0  20.5   another man -5.4 (chance 2.7)
+  WRONG  until somebody has it (910 moments): under 0.3 s / 0.3 to 0.6 / 0.6 to 1.1 / 1.1 to 2.1 / 2.1 or more
+           game  12.9  48.6  31.0   7.1   0.4   sim  17.7  44.9  25.8   8.5   3.1   the farthest off: 0.6 to 1.1 -5.2 points (chance: 2.5)   on their spots  17.9  47.8  24.3   7.6   2.4 WRONG
+           WRONG  came loose: a poke (695): game   9.2  51.4  32.4   6.5   0.6   sim  13.7  49.4  26.3   7.5   3.2   0.6 to 1.1 -6.0 (chance 2.8)
+
+PASSES
+  WRONG  what becomes of it (8696 moments): caught / stolen / loose / out
+           game  94.6   2.4   1.7   1.4   sim  91.1   1.9   4.4   2.6   the farthest off: caught -3.5 points (chance: 0.5)   on their spots  91.5   1.9   4.2   2.4 WRONG
+           WRONG  how far: 7 to 10 (1752): game  94.5   2.9   1.1   1.5   sim  86.5   2.4   6.7   4.4   caught -8.0 (chance 1.7)
+           WRONG  how far: 10 or more (933): game  92.6   2.3   3.6   1.5   sim  82.4   1.8   8.0   7.7   caught -10.2 (chance 2.0)
+           more?  nearest opponent in its way: under 0.5 m (250): game  50.0  21.2  17.2  11.6   sim  55.6  16.0  21.2   7.2   caught +5.6 (chance 6.3)
+           WRONG  on the receiver: 3 or more (6042): game  96.1   1.6   1.4   1.0   sim  90.9   1.2   4.5   3.4   caught -5.1 (chance 0.7)
+  ok     in the air until it is caught (7721 moments): under 0.3 s / 0.3 to 0.4 / 0.4 to 0.5 / 0.5 to 0.6 / 0.6 to 0.8 / 0.8 or more
+           game  22.1  21.6  18.2  13.9  14.4   9.8   sim  22.8  21.5  18.3  13.5  14.3   9.5   the farthest off: under 0.3 s +0.7 points (chance: 0.3)   on their spots  22.8  21.3  18.4  13.7  14.2   9.6 ok
+
+THROW-INS
+  ok     what becomes of it (2096 moments): caught / stolen / loose / out
+           game  96.2   2.4   0.2   1.2   sim  97.3   1.6   0.6   0.5   the farthest off: caught +1.0 points (chance: 0.5)   on their spots  97.3   1.6   0.7   0.4 ok
+  ok     in the air until it is caught (2010 moments): under 0.3 s / 0.3 to 0.4 / 0.4 to 0.5 / 0.5 to 0.6 / 0.6 to 0.8 / 0.8 or more
+           game  12.5  23.9  24.5  18.9  14.7   5.5   sim  13.8  23.8  23.4  18.6  12.9   7.4   the farthest off: 0.8 or more +1.9 points (chance: 1.1)   on their spots  14.5  23.6  23.6  18.4  13.8   6.2 ok
+
+SHOTS
+  WRONG  what becomes of it (2271 moments): in / blocked / missed / never let go
+           game  50.0   7.7  26.5  15.9   sim  61.5   8.3  30.1   0.0   the farthest off: never let go -15.9 points (chance: 1.8)   on their spots  61.1   8.7  30.2   0.0 WRONG
+           WRONG  the game's shot was: a jump shot (938): game  48.4   3.4  40.5   7.7   sim  55.8   3.4  40.7   0.0   never let go -7.7 (chance 2.0)
+           WRONG  the game's shot was: a layup (674): game  27.9   6.4  25.4  40.4   sim  54.4   7.8  37.8   0.0   never let go -40.4 (chance 3.9)
+           more?  from: under 1.5 m (258): game  47.7  11.2  36.0   5.0   sim  59.7   8.1  32.2   0.0   in +12.0 (chance 7.5)
+           WRONG  from: 1.5 to 3 (389): game  33.4   9.3  22.4  35.0   sim  56.1   9.0  34.8   0.0   never let go -35.0 (chance 5.5)
+           WRONG  from: 3 to 5 (1023): game  59.1   9.6  15.4  15.8   sim  70.5  11.8  17.7   0.0   never let go -15.8 (chance 3.0)
+           WRONG  from: 6.75 to 8.5 (399): game  49.9   2.8  39.8   7.5   sim  53.1   2.1  44.8   0.0   never let go -7.5 (chance 3.3)
+           WRONG  nearest opponent: under 0.75 m (365): game  40.8  15.6  29.0  14.5   sim  53.9  12.9  33.2   0.0   never let go -14.5 (chance 3.7)
+           WRONG  nearest opponent: 0.75 to 1.25 (486): game  41.8  10.1  33.5  14.6   sim  55.0   9.6  35.4   0.0   never let go -14.6 (chance 3.6)
+           WRONG  nearest opponent: 1.25 to 2 (620): game  45.8   7.7  27.4  19.0   sim  59.8   8.1  32.1   0.0   never let go -19.0 (chance 4.0)
+           WRONG  nearest opponent: 2 to 3 (448): game  57.4   3.8  21.0  17.9   sim  66.5   7.1  26.4   0.0   never let go -17.9 (chance 3.3)
+           WRONG  nearest opponent: 3 or more (352): game  69.0   0.9  19.3  10.8   sim  75.1   4.0  20.9   0.0   never let go -10.8 (chance 3.3)
+  WRONG  from its start until it is in or at the ring (1737 moments): under 0.6 s / 0.6 to 1.0 / 1.0 to 1.4 / 1.4 to 1.8 / 1.8 or more
+           game   1.2  15.1  37.0  20.0  26.7   sim   0.1  17.0  39.3  16.1  27.5   the farthest off: 1.4 to 1.8 -3.9 points (chance: 1.5)   on their spots   0.1  18.2  38.8  15.3  27.6 WRONG
+           more?  the game's shot was: a layup (359): game   1.4  21.2  55.7  20.1   1.7   sim   0.0  27.3  53.4  19.3   0.0   0.6 to 1.0 +6.1 (chance 3.8)
+           WRONG  the game's shot was: a dunk (544): game   0.0  23.7  68.9   6.6   0.7   sim   0.2  28.5  71.3   0.0   0.0   1.4 to 1.8 -6.6 (chance 2.1)
+  WRONG  which shot it is (2271 moments): a jump shot / a layup / a dunk
+           game  41.3  29.7  29.0   sim  46.1  27.8  26.1   the farthest off: a jump shot +4.8 points (chance: 1.6)   on their spots  46.1  27.8  26.1 WRONG
+           more?  from: under 1.5 m (258): game  48.4  51.6   0.0   sim  59.9  40.1   0.0   a layup -11.5 (chance 6.5)
+           WRONG  from: 1.5 to 3 (389): game  10.3  76.3  13.4   sim  27.9  67.4   4.8   a jump shot +17.6 (chance 3.5)
+           more?  nearest opponent: under 0.75 m (365): game  47.1  28.8  24.1   sim  45.3  33.9  20.8   a layup +5.2 (chance 4.5)
+           WRONG  nearest opponent: 0.75 to 1.25 (486): game  41.8  33.3  24.9   sim  47.9  31.1  21.0   a jump shot +6.2 (chance 2.8)
+           WRONG  nearest opponent: 1.25 to 2 (620): game  41.6  31.6  26.8   sim  47.4  27.5  25.2   a jump shot +5.7 (chance 2.4)
+           WRONG  nearest opponent: 2 to 3 (448): game  37.7  28.8  33.5   sim  43.7  24.8  31.5   a jump shot +6.0 (chance 2.5)
+           WRONG  nearest opponent: 3 or more (352): game  38.6  23.3  38.1   sim  45.5  21.2  33.2   a jump shot +6.9 (chance 3.1)
+  WRONG  from its start until it leaves his hand (1911 moments): under 0.35 s / 0.35 to 0.45 / 0.45 to 0.65 / 0.65 to 0.85 / 0.85 or more
+           game   7.4  44.1   6.1  13.3  29.0   sim   9.4  44.0   6.1  14.5  26.0   the farthest off: 0.85 or more -3.0 points (chance: 1.9)   on their spots   9.4  44.0   6.1  14.5  26.0 WRONG
+  WRONG  how much the best placed hand bothers it, 0 to 1 (1911 moments): under 0.05  / 0.05 to 0.2 / 0.2 to 0.4 / 0.4 to 0.6 / 0.6 or more
+           game  24.0  11.3  16.1  22.2  26.4   sim  20.3  13.7  19.7  20.8  25.5   the farthest off: under 0.05  -3.7 points (chance: 1.4)   on their spots  20.4  11.9  20.7  21.4  25.6 WRONG
+           WRONG  the game's shot was: a jump shot (866): game  26.0  15.4  18.4  16.9  23.4   sim  27.7  18.9  20.9  14.2  18.2   0.6 or more -5.2 (chance 2.6)
+           more?  the game's shot was: a layup (402): game  23.1   7.2  11.4  12.9  45.3   sim  17.4   5.7  14.3  16.3  46.3   under 0.05  -5.8 (chance 3.5)
+           WRONG  the game's shot was: a dunk (643): game  21.8   8.4  16.0  35.3  18.5   sim  12.1  11.5  21.5  32.5  22.4   under 0.05  -9.7 (chance 2.6)
+
+MISSES
+  more?  how far from the ring it comes down (520 moments): under 0.75 m / 0.75 to 1.5 / 1.5 to 2.5 / 2.5 to 4 / 4 or more
+           game  33.1  25.6  27.1  12.5   1.7   sim  30.8  30.2  24.8  12.9   1.3   the farthest off: 0.75 to 1.5 +4.6 points (chance: 4.1)   on their spots  30.8  30.6  24.4  13.0   1.2 more?
+  more?  from the ring until it is down to a hand (520 moments): under 0.3 s / 0.3 to 0.6 / 0.6 to 0.9 / 0.9 to 1.2 / 1.2 or more
+           game  18.8  34.4  25.8  19.8   1.2   sim  16.5  35.1  25.6  22.4   0.4   the farthest off: 0.9 to 1.2 +2.6 points (chance: 3.4)   on their spots  17.9  34.1  25.5  22.1   0.4 more?
+           more?  from: 6.75 or more (230): game   8.3  11.7  36.1  42.2   1.7   sim   4.9   9.4  36.4  48.3   1.0   0.9 to 1.2 +6.1 (chance 7.5)
+  more?  how high it goes after the ring (520 moments): under 3.2 m / 3.2 to 3.4 / 3.4 to 3.7 / 3.7 to 4.1 / 4.1 or more
+           game  36.9  14.2  14.8  19.2  14.8   sim  39.3  11.0  15.1  21.2  13.4   the farthest off: 3.2 to 3.4 -3.3 points (chance: 2.2)   on their spots  39.4  10.8  15.0  21.8  12.8 more?
+           more?  from: 6.75 or more (230): game  10.9   6.1  16.1  37.0  30.0   sim   7.3   7.7  15.8  42.3  26.9   3.7 to 4.1 +5.3 (chance 6.7)
+
+DRIBBLES
+  WRONG  a second of it (17968 moments): keeps it / poked away / out of bounds / it gets away, both hands on it
+           game  91.1   3.5   1.0   4.5   sim  92.5   3.2   0.2   4.1   the farthest off: keeps it +1.4 points (chance: 0.6)   on their spots  92.1   3.4   0.5   4.0 ok
+           WRONG  nearest opponent: 3 or more (5782): game  91.4   1.5   1.7   5.4   sim  96.5   0.7   0.2   2.7   keeps it +5.1 (chance 0.7)
+
+BODIES
+  ok     asked to run where he ran: within 0.3 m of it after 0.5 s (39920 moments): there / not there
+           game 100.0   0.0   sim  98.4   1.6   off: not there +1.6 points (chance: 0.1)
+  WRONG  asked to run where he ran: within 0.3 m of it after 1 s (39920 moments): there / not there
+           game 100.0   0.0   sim  98.4   1.6   off: not there +1.6 points (chance: 0.1)
+           WRONG  in the air: jumped (270): game 100.0   0.0   sim  89.3  10.7   not there +10.7 (chance 4.7)
+  ok     asked to run where he ran: within 0.3 m of it after 2 s (39920 moments): there / not there
+           game 100.0   0.0   sim  98.3   1.7   off: not there +1.7 points (chance: 0.1)
+
+NOT IN THE SIM AT ALL
+
+5 of 23 lines close enough (0 of them not sure), 5 too few moments to tell, 13 WRONG. The farthest off first:
+  Shots: what becomes of it: never let go -15.9
+  Rebounds: who gets it: the other side -7.0
+  Rebounds: from the ring until somebody has it: under 0.5 s +6.7
+  Loose balls: until somebody has it: 0.6 to 1.1 -5.2
+  Shots: which shot it is: a jump shot +4.8
+  Loose balls: does the nearest man get it: another man -4.2
+  Shots: from its start until it is in or at the ring: 1.4 to 1.8 -3.9
+  Shots: how much the best placed hand bothers it, 0 to 1: under 0.05  -3.7
+  Passes: what becomes of it: caught -3.5
+  Rebounds: does the nearest man get it: out or nobody +3.2
+  Shots: from its start until it leaves his hand: 0.85 or more -3.0
+  Bodies: asked to run where he ran: within 0.3 m of it after 1 s: not there +1.6 (over all it is close; a split is not)
+  Dribbles: a second of it: keeps it +1.4 (over all it is close; a split is not)
+
+The ten worst moments, drawn: /home/user/mirrorE/mirror.html   (70 s)

@@ -2,6 +2,34 @@
 
 (In progress: the five lines for CJ come when all five are in.)
 
+## M150: the sim's rebounds, and a shot that becomes a pass (at 2c5ae44)
+
+**Mine, before reading the verdict: met on the lines it names.** Three warnings: one part of the new pass is 9 points off, loose rebounds are still left lying more than in the game, and it is true of the game the numbers came from, not of the game at the closing commit.
+
+I could not have the night of 19 Dec (it is on CJ's PC). The numbers in `numbers.json` say they come from the game at 68b7b30, seeds 1 to 350. So I played my own games there: 46 5v5 games, seeds 1001 and up, `tools/stall-hunt.js` with the night's own settings, and held the sim against them with `mirror.py` (10 copies). That is 598 rebounds, 2,271 shots, 9,061 passes: an eighth of the 350 games asked for, so splits are rough.
+| | game | sim before (68b7b30) | sim at closing |
+|---|---|---|---|
+| rebound: the other side gets it | 62.0 | 55.0 | 61.2 |
+| rebound: the shooting side | 35.5 | 39.3 | 31.8 |
+| rebound: out or nobody | 2.5 | 5.7 | 7.0 |
+| after a shot from under 3 m: the other side | 66.2 | 52.3 | 66.9 |
+| after a shot from under 3 m: the shooting side | 31.6 | 43.2 | 25.9 (chance 5.4) |
+| shot: in / blocked / missed / never let go | 50.0 / 7.7 / 26.5 / 15.9 | 61.5 / 8.3 / 30.1 / 0.0 | 51.6 / 7.4 / 26.3 / 14.6 |
+| pass: caught / stolen / loose / out | 94.6 / 2.4 / 1.7 / 1.3 | 91.1 / 1.9 / 4.4 / 2.6 | 94.8 / 1.9 / 1.9 / 1.4 |
+
+- Rebounds by side: within 5 over all (line 2). From under 3 m the other side is right; the shooting side is 5.6 off, which chance can do.
+- What becomes of a shot and of a pass: within 2 over all (1.6 and 0.6).
+- `check.py --games 128`: ALL OK. My own copy of the numbers with the height taken out is refused with a plain message.
+- `bench.py`, 1,024 games on this machine: 132 possessions a second before, 169 at closing.
+
+Warnings:
+1. The pass he throws out of a shot: "caught" 85.6 in the sim, 94.6 in the game, 9.1 too seldom (chance 3.2; 299 passes). The tool notes that the sim picks its own man for it, so part of it may be the choice of man. Pass line 3 asks for such things to be listed.
+2. "Out or nobody" of rebounds is 4.5 too often. With `--chase`, where the nearest man goes on after the ball, it is 0.2, and who gets it is within 2.5. So it is men who stop running in the replay, more than the ball.
+3. The tool calls 14 of 26 lines WRONG by its own rule. Most are not what this task names: how much a hand bothers a shot (3.8 off), loose balls (up to 5.2), how long a shot takes (3.9).
+4. Against the game at the closing commit itself (41 games, seeds 1001 and up, `m150-mirror-at-closing.txt`) it is worse: "never let go" 17.8 against 22.8, and a jump shot 66.5 against 38.8. The game's shots had changed after 68b7b30. The Data line allows for part of that (M154, M155 and others "read again" later), so I don't count it against the task, but nobody should call the sim right for the game of that evening.
+
+Read, not run: (2) of the Spec, why the other side's man was late.
+
 ## M158: a loose dribble goes to the first hand (at 0a6d4c7)
 
 **Mine, before reading the verdict: met.** One small warning, about a person's own wait.
@@ -14,7 +42,7 @@ What I ran:
 
 Warning: "The dribbler waits for nothing" (Spec 1) is not wholly true for a person. `looseLag` (src/dribble.js:146) makes a man played by a person wait `defReaction` too, before his hand sets off, with no button to beat it. With the ball at rest at his feet he has it after 0.29 to 0.30 s. The Spec gives a reaction to bots only (3) and says of a person "when his hand can be there it goes". It is the same rule for everybody and far from the old 0.9 s, so I still call it met.
 
-Not done: turnovers before and after (line 5), online play. `npm run check`: see the end of this file.
+Not done: turnovers before and after (line 5), online play..
 
 ## M160: his arms come down to the ball when he catches it (at f22c044)
 
@@ -55,10 +83,14 @@ What I ran:
 - "On the spot" shows nothing in CJ's case: 0 balls on the man with the switch off as well.
 - `node tools/dribble-away.js --games --minutes 5`, seeds 81 and 82. Pushes he saw would meet a man, and did: 5v5 off 20 of 60, on 11 of 69; 2v2 off 17 of 53, on 5 of 53. With it on he took another choice in 44 of 69 (5v5) and 43 of 53 (2v2): all four kinds were used, body between most. Body between met a man 0 times in 49. "Went on" in 5v5: 25 pushes, 10 met. Passes out of a dribble with a man in its way: 86 (5v5) and 26 (2v2).
 - My own count (`m159-probe.js`, 5-minute games, balls coming off a man per 100 pushes): 2v2 seeds 71 to 74 off 9.6, on 5.3; 5v5 seeds 71 and 72 off 8.7, on 6.9 (seed 72 alone: no change, 6.8 and 6.9). Turnovers: 2v2 59 off, 45 on; 5v5 36 off, 24 on.
-- The stop conditions did not come: his speed is the same (3.8 to 4.3 m/s both ways), he stands under 1% of the time, a hand changed and changed again within a second 4 times in the six games on, 0 off.
+- The stop conditions did not come: his speed is the same (3.8 to 4.3 m/s both ways), he stands 2% of the time or less, a hand changed and changed again within a second 4 times in the six games on, 0 off.
 - `node tools/regression.js --node`: same as the baseline. With `dribbleAway=0` against the baseline from before the task (1a3aa12): same.
 
 Read, not run: `aheadOf`, `waysFrom`, `worthThere`, `bodyCost` (src/bot.js). He runs the next bounce ahead for each way he could go and prices each. There is no distance to keep and no bonus. Two numbers are put in (`BOUNCE_MEETS`, `BOUNCE_LOST`); the code says they are measured over games. I did not measure them again.
 
 Not done: a person's man in a live game, 1v1. How it looks.
+
+## `npm run check`
+
+Exit 0 at 0a6d4c7 (M158), f22c044 (M160) and e91075d (M159). M168's commit has the same `src/` and `tools/` as M159's, so that run counts for it too.
 
