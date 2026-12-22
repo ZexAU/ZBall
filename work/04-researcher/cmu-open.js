@@ -1,0 +1,6 @@
+// cmu-open.js MOTION_CHECKOUT CMU_DATA OUTDIR id... : puts CMU clips on the project's 1.90 m man with its own real.js and saves the joints as json (120 a second).
+// People recorded at 60 though the file says 120 (found with fall.js) go through real.js under a name starting with 143_, the one it already treats so. 127's (tilting floor) rule in real.js works by itself.
+const [, , mo, dir, out, ...ids] = process.argv, fs = require('fs'), os = require('os'), path = require('path'), { retarget } = require(mo + '/tools/mocap/real.js');
+const HALF = ['33', '34', '74', '75', '77', '84', '90', '106', '107', '139', '141'], N = ['pelvis', 'mid', 'neck', 'head', 'nose', ...['hip', 'knee', 'ankle', 'heel', 'toe', 'tiptoe', 'sh', 'elbow', 'wrist', 'tip'].flatMap(n => [n + 'L', n + 'R'])], tmp = fs.mkdtempSync(os.tmpdir() + '/c');
+for (const id of ids) { const s = id.split('_')[0]; let f = `${dir}/${s.padStart(3, '0')}/${id}.bvh`; const half = HALF.includes(s); if (half) { const g = path.join(tmp, '143_' + id + '.bvh'); fs.copyFileSync(f, g); f = g; }
+  const r = retarget(f); fs.writeFileSync(`${out}/${id}.json`, JSON.stringify({ id, src: 'CMU', fps: half || s === '143' ? 60 : 120, size: r.fix.size, leg: r.fix.hisLeg, tilt: r.fix.tilt, fall: r.fall, names: N, data: r.frames.map(J => N.map(n => [J[n].x, J[n].y, J[n].z].map(v => +v.toFixed(4)))) })); }

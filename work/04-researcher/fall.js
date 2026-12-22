@@ -1,0 +1,3 @@
+// fall.js MOTION_CHECKOUT CMU_DATA LIST : how fast each CMU person falls while no foot is down (9.8 if the file's pictures a second are right), with the project's own real.js. One line a clip.
+const [, , mo, dir, list] = process.argv, fs = require('fs'), { retarget } = require(mo + '/tools/mocap/real.js');
+for (const id of fs.readFileSync(list, 'utf8').split(/\s+/).filter(Boolean)) { const s = id.split('_')[0]; try { const r = retarget(`${dir}/${s.padStart(3, '0')}/${id}.bvh`); console.log([id, r.fix.size.toFixed(3), r.fix.hisLeg.toFixed(3), r.fall.length, r.fall.map(x => x.toFixed(1)).join(' ')].join('\t')); } catch (e) { console.log(id + '\tFAILED ' + e.message); } }

@@ -1,0 +1,7 @@
+*.bvh
+*.c3d
+*.amc
+*.asf
+*.zip
+*.json
+__pycache__/
