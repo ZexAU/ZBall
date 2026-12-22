@@ -6,6 +6,15 @@
 4. One warning (M152): the elbow fault the check calls "a known bad start" is not one rare start. It comes in about 1 in 6 starts of that one shot, in the old look only.
 5. The dunk numbers (M151) can be trusted, but they name no single culprit: in my games the misses are shared, mostly between where the ball goes and where the men are.
 
+**Agree or disagree with the verdict** (added after reading the verdicts; the reasons are in the last part)
+- M148: agree. It works; nothing was tried on Windows, and the verdict says so.
+- M151: agree. No single cause, and the verdict says so; but the task's Result line still names one part as the largest.
+- M152: agree. The fault is in the old look only; the check's own printed line makes it sound rarer than it is.
+- M156: agree. The new measure is fair, and the 22 are sorted rightly.
+- M157: agree. My numbers match; a shot let go from the floor still has the old arm, and the verdict says so.
+
+I would have sent none of the five back.
+
 ## Before the verdicts were read
 
 Written from CJ's words, the Spec and the "Passes if" only. Scripts and raw output: `work/01-checker/`. Each task ran in its own copy at its commit. The cloud machine has 4 cores and is slow, and several runs shared it.
@@ -64,3 +73,31 @@ Written from CJ's words, the Spec and the "Passes if" only. Scripts and raw outp
 - I looked at one strip, `m157-strip-1.90-stand.jpg`: the drawn man lies on the recorded one from the release on.
 - Two things the tool prints but does not judge: in the pictures round the release itself the hand's speed jumps by 8.0 to 8.4 for a right-hander of 1.75 or 1.90 m with usual arms (6.8 to 7.1 before). And a left-handed shooter (a slider only) holds the ball in his right hand until the release, as before.
 - Not checked: a film of a whole game looked at by eye.
+
+## After reading the Results and Verdicts
+
+Nothing above this part was changed, but for the list "Agree or disagree" at the top, which was added. Read on main at c5d8ca3.
+
+### M148: agree, would not have sent it back
+Same test, same answer (Calm 2, Full 5, none left after Stop). Both of us only read the `.cmd`; neither ran anything on Windows. The Result line says "not yet tried on Windows", so CJ is told.
+
+### M151: agree, would not have sent it back, but the Result line should be mended
+- The verdict's 20 games, 128 misses: ball 30%, place 26%. Mine, other seeds, 61 misses: ball 33%, place 24%. Both say no part is the cause, and that his reaction time is not it.
+- The Result line, the one people read first, still says "where he thinks he and the ball will go is the largest part (38%)". That comes from 20 misses. The verdict corrects it further down ("not the largest part ... level with where the men are") and left the line as it was.
+- "None of the blocks seen" holds in mine too: 0 of 61.
+
+### M152: agree, would not have sent it back
+- My warning was known: the Results and the Verdict both have 10 of 50 starts failing, from 0.06 to 0.24 into a step. Mine: 7 of 40, from 0.075 to 0.225, and 6 of 16 at random. So it was not hidden, and I was wrong if my text above reads as if it was.
+- What stays of it: the line the check prints names one start and not the share. A few words there would do.
+- He has the reason (an elbow may turn only so far in each drawn picture) and a still; I had neither.
+
+### M156: agree, would not have sent it back
+- Every one of the 22 has its own answer in the Results' table, which I could not know before. I left one out above, the left shoulder of the 2.08 m shot: he calls it another body, with its number now inside the limit, and my run agrees (it is not among the known faults).
+- His sorting (9 real, 12 the measuring, 1 another body) fits mine: 4 shoulders, 4 elbows and 1 knee real; the 12 knees and ankles of the men who walk on not.
+- I built the new recording again and got the same file; the verdict does not say it did that for this task. That is the point the whole answer rests on, and it holds.
+
+### M157: agree, would not have sent it back
+- The same 48 shots, the same numbers. My 17 bot shots in 2v2 fit his 18 in 5v5.
+- **What my script could not see:** it counts only shots where the jump-shot pose is on. The verdict found that a shot let go from the floor, before the jump, still has the straight arm and the pulled shoulder (1 of 21 in 2v2). So "all 17" above means all 17 of that kind. Nor did I meet the arm that drops in one picture when somebody else takes the ball; he saw it with the switch off too.
+- The bigger jump at the release that I noted is in the Results with the same numbers and a reason: the ball is put at the release point in one picture, and the ball may not be moved.
+- "On every jump shot" in the task is a little more than what was reached, because of the shot from the floor. The verdict says so and put it on a list, which I did not open.
