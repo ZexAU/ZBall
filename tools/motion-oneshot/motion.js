@@ -76,7 +76,7 @@ const Motion = (() => {
   }
 
   // A reversal is two feet's work: the foot that is down takes the first of the braking, and the plant foot comes down a moment into it, well ahead of him.
-  const late = cut => 0.1 * smooth(110, 150, cut.ang);
+  const late = cut => 0.06 * smooth(110, 150, cut.ang);
   const LEFT = (yaw) => V(Math.cos(yaw), 0, -Math.sin(yaw)), FWD = yaw => V(Math.sin(yaw), 0, Math.cos(yaw));
 
   // Two bones from A toward B, bending toward pole. The end is B, or the nearest point the bones reach.
@@ -102,9 +102,14 @@ const Motion = (() => {
     return { ank, heel: at(-D.heel, -D.up), ball: at(D.ball, -D.up), tip: at(D.ball + D.toe, -D.up) };
   }
 
+  function segDist(p1, q1, p2, q2) {
+    const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2), a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r), c = dot(d1, r), b = dot(d1, d2), den = a * e - b * b; let s = den > 1e-12 ? clamp((b * f - c * e) / den, 0, 1) : 0, t = (b * s + f) / e;
+    if (t < 0) { t = 0; s = clamp(-c / a, 0, 1); } else if (t > 1) { t = 1; s = clamp((b - c) / a, 0, 1); } return len(sub(add(p1, d1, s), add(p2, d2, t)));
+  }
+
   function fresh(S) {
     const D = dims(S.H, S.W || S.H * 1.06), m = { D, run: 0, t: 0, x: S.x, z: S.z, hy: S.yaw, hv: 0, ax: 0, az: 0, pvx: S.vx, pvz: S.vz, ux: Math.sin(S.yaw), uz: Math.cos(S.yaw), moving: false, still: 9,
-      pel: { x: D.stand - 0.012 * S.H, v: 0 }, crouch: { x: 0, v: 0 }, lx: { x: 0, v: 0 }, lz: { x: 0, v: 0 }, ty: { x: 0, v: 0 }, hd: { x: S.yaw, v: 0 }, tw: { x: 0, v: 0 }, ro: { x: 0, v: 0 }, hold: 0, air: null, cut: null, td: 9, last: 1, feet: {}, arm: {}, falls: [] };
+      pel: { x: D.stand - 0.012 * S.H, v: 0 }, crouch: { x: 0, v: 0 }, lx: { x: 0, v: 0 }, lz: { x: 0, v: 0 }, ty: { x: 0, v: 0 }, hd: { x: S.yaw, v: 0 }, tw: { x: 0, v: 0 }, ro: { x: 0, v: 0 }, hold: 0, sh: { x: 0, z: 0 }, air: null, cut: null, td: 9, last: 1, feet: {}, arm: {}, falls: [] };
     for (const s of [1, -1]) {
       const h = home(S, m, s, S.yaw, 0.07 * S.H);
       m.feet[s] = { s, st: 'plant', x: h.x, z: h.z, yaw: S.yaw + s * 0.12, heel: 0, toe: 0, age: 9, rem: 0, dur: 0.3, ank: V(h.x, D.ankle, h.z), pitch: 0, why: 'stand' };
@@ -141,7 +146,12 @@ const Motion = (() => {
     }
     return q;
   }
-  const pastLine = (S, p, D) => { const q = ownSide(S, p, 0, S, D, 0.4 * T.margin * D.H); return Math.hypot(q.x - p.x, q.z - p.z); };
+  // the same for a whole foot: p is its ball, reach m of it lie ahead of that and D.ball + D.heel behind
+  function footSide(S, p, yaw, t, o, D, fore = D.toe, aft = D.ball + D.heel) {
+    if (!S.near) return p; const f = FWD(yaw); let q = p;
+    for (const k of [0, fore, -aft]) { const a = V(q.x + f.x * k, 0, q.z + f.z * k), b = ownSide(S, a, t, o, D); q = V(q.x + b.x - a.x, p.y, q.z + b.z - a.z); } return q;
+  }
+  const pastLine = (S, p, D) => { const f = FWD(p.yaw), q0 = V(p.x + f.x * D.toe, 0, p.z + f.z * D.toe), q = ownSide(S, p, 0, S, D, 0.4 * T.margin * D.H), q1 = ownSide(S, q0, 0, S, D, 0.4 * T.margin * D.H); return Math.hypot(q1.x - q0.x, q1.z - q0.z) + Math.hypot(q.x - p.x, q.z - p.z); };
 
   // The highest a hip joint can be with its planted foot where it is (the heel may be up as far as most), or -1: out of reach.
   function hipMost(F, D, hx, hz, most) {
@@ -183,17 +193,17 @@ const Motion = (() => {
       } else if (!m.cut) {
         const left = cut.dur - cut.t, end = ahead(S, m, left * 0.9), out = Math.abs(turn) > 2.6 ? 0 : turn > 0 ? -1 : 1; let best = null;
         for (const s of [1, -1]) {
-          const f = F[s]; let c = out && s !== out ? 0.05 + 0.1 * smooth(0.8, 1.6, Math.abs(turn)) : 0;   // the outside foot, unless the other is there much sooner (a crossover cut)
-          if (f.st === 'plant') c += 4 * Math.max(0, Math.hypot(f.x - end.x, f.z - end.z) - 0.25 * H) + (f.age > 0.12 ? 0.05 : 0); else c += Math.max(f.rem * 0.8, 0.13 * (1 - f.rem / f.dur));
+          const f = F[s]; let c = out && s !== out ? 0.05 + 0.1 * smooth(0.8, 1.6, Math.abs(turn)) : 0;   // the outside foot, unless the other is there much sooner (a crossover cut); to go straight back, one that ends up ahead of him
+          if (f.st === 'plant') c += 4 * Math.max(0, Math.hypot(f.x - end.x, f.z - end.z) - 0.25 * H) + (f.age > 0.12 ? 0.05 : 0) + smooth(110, 150, cut.ang) * 2 * Math.max(0, 0.13 * H - (f.x - end.x) * Math.sin(inY) - (f.z - end.z) * Math.cos(inY)); else c += Math.max(f.rem * 0.8, 0.13 * (1 - f.rem / f.dur));
           if (s === m.next) c -= 0.2;                             // the one the braking steps were timed for
           if (!best || c < best.c) best = { s, c };
         }
         const f = F[best.s], tn = Math.abs(turn) > 2.6 ? Math.abs(turn) * -best.s : turn;   // straight back: he turns away from the plant foot
         const slide = Math.abs(wrap(inY - S.yaw)) > 1 && (S.crouch || 0) > 0.3;   // sliding, he turns back without turning round
-        m.cut = slide ? { s: best.s, y0: m.hy, dy: wrap(S.yaw - m.hy), foot: S.yaw } : { s: best.s, y0: m.hy, dy: tn + wrap(inY - m.hy), foot: inY + tn * 0.5 };
-        if (f.st === 'swing') {                                // in the air: down as soon as a leg can bring it (no foot flies faster than about 13 m/s)
-          const tg = landing(S, m, f, Math.min(f.rem, 0.08), { g, wide: 0.03 * H, half: 0, shift: 0, wantYaw: m.hy, cut, sp }), fw = FWD(tg.yaw), far = Math.hypot(tg.x - fw.x * D.ball - f.ank.x, tg.z - fw.z * D.ball - f.ank.z) + Math.max(0, f.ank.y - D.ankle) * 0.7;
-          f.rem = Math.min(f.rem, Math.max(0.035, far / 11, late(cut)));
+        m.cut = slide ? { s: best.s, y0: m.hy, dy: wrap(S.yaw - m.hy), foot: S.yaw, in: inY } : { s: best.s, y0: m.hy, dy: tn + wrap(inY - m.hy), foot: inY + tn * 0.5, in: inY };
+        if (f.st === 'swing' && !f.fix) {                                // in the air: down as soon as a leg can bring it (no foot flies faster than about 13 m/s)
+          const tg = landing(S, m, f, Math.min(f.rem, 0.08), { g, wide: 0.03 * H, shift: 0, wantYaw: m.hy, cut, sp }), fw = FWD(tg.yaw), far = Math.hypot(tg.x - fw.x * D.ball - f.ank.x, tg.z - fw.z * D.ball - f.ank.z) + Math.max(0, f.ank.y - D.ankle) * 0.7;
+          f.tg = tg; f.rem = Math.min(f.rem, Math.max(0.035, far / 11, late(cut)));
         }
       }
       if (cut.phase === 'plant') { wantYaw = m.cut.y0 + m.cut.dy * smooth(0.02, 1, cut.t / cut.dur); tight = true; }
@@ -221,13 +231,12 @@ const Motion = (() => {
     const hipL = LEFT(m.hy), hipF = FWD(m.hy);
 
     /* 5. THE FEET: who lifts, who lands, where */
-    const wide = lerp(lerp(0.036, 0.02, run), 0.085, (S.crouch || 0)) * H, wStand = lerp(0.066, 0.105, Math.max(S.crouch || 0, S.hold ? 0.5 : 0)) * H, sink = (m.cut ? lerp(0.09, 0.17, smooth(60, 140, cut.ang)) : T.sink) * H;
+    const wide = lerp(lerp(0.036, 0.02, run), 0.085, (S.crouch || 0)) * H, wStand = lerp(0.066, 0.105, Math.max(S.crouch || 0, S.hold ? 0.5 : 0)) * H, sink = (m.cut ? lerp(0.09, 0.17, smooth(60, 140, cut.ang)) : lerp(T.sink, 0.07, run)) * H;
     const shift = clamp(-along * 0.02, -0.11, 0.12) * H / 1.9, half = sp * g.tc / 2;
-    m.sh = m.sh || { x: 0, z: 0 };
     const hipAt = s => V(S.x + m.sh.x + hipL.x * s * D.hipW, 0, S.z + m.sh.z + hipL.z * s * D.hipW), low = D.stand - sink;
     const lagOf = f => { const h = home(S, m, f.s, m.hy, wide); return -((f.x - h.x) * u.x + (f.z - h.z) * u.z); };
     const canReach = f => { const h = hipAt(f.s); return hipMost(f, D, h.x, h.z, 1.05) >= low; };
-    const lift = (f, rem, why) => { const h = hipAt(f.s); f.st = 'swing'; f.why = why; f.rem = f.dur = Math.max(0.05, rem); f.r0 = V(f.ank.x - h.x, f.ank.y, f.ank.z - h.z); f.p0 = f.pitch; f.y0 = clamp(wrap(f.yaw - m.hy), -0.9, 0.9); f.v0 = sp; f.tg = null; f.ext = 0; f.timed = !!m.cut; f.e = f.de = f.rel = null; f.ofs = null; f.low = why === 'settle'; f.arc = null; m.last = f.s; };
+    const lift = (f, rem, why) => { const h = hipAt(f.s); f.st = 'swing'; f.why = why; f.rem = f.dur = f.d0 = Math.max(0.05, rem); f.r0 = V(f.ank.x - h.x, f.ank.y, f.ank.z - h.z); f.p0 = f.pitch; f.y0 = clamp(wrap(f.yaw - m.hy), -0.9, 0.9); f.v0 = sp; f.tg = null; f.fix = null; f.ext = 0; f.timed = !!m.cut; f.e = f.de = f.rel = null; f.ofs = null; f.low = why === 'settle'; f.arc = null; m.last = f.s; };
     for (const s of [1, -1]) { const f = F[s]; if (f.st === 'plant') f.age += dt; }
 
     if (pv) pivotFeet(S, m, pv, dt, lift, hipAt);
@@ -235,19 +244,19 @@ const Motion = (() => {
       m.first = F[1].st === 'plant' && F[-1].st === 'plant' && F[1].age > 0.2 && F[-1].age > 0.2 && along > 1.5;   // off from standing: the first foot goes at once
       const pf = [F[1], F[-1]].filter(f => f.st === 'plant').map(f => ({ f, over: lagOf(f) - (half - shift) + (m.first ? 0.4 : 0), bad: !canReach(f), line: pastLine(S, f, D) }));
       const locked = f => (m.cut && m.cut.s === f.s && cut.t < cut.dur - dt) || (S.gather && m.off === f.s && S.gather.dur - S.gather.t < 0.24 && f.age < 0.24);
-      const go = f => { const o = F[-f.s]; let rem = o.st === 'plant' ? Math.max(minSwing, g.step - o.age) : o.rem + g.step; if (m.cut && f.s !== m.cut.s) rem = Math.max(0.16, cut.dur - cut.t); return Math.min(rem, 1.25 * (2 * g.step - g.tc) + 0.1); };
+      const go = f => { const o = F[-f.s]; let rem = o.st === 'plant' ? Math.max(minSwing, g.step - o.age) : o.rem + g.step; if (m.cut && f.s !== m.cut.s) rem = Math.max(0.16, cut.dur - cut.t); return Math.min(rem, 1.08 * (2 * g.step - g.tc) + 0.02); };
       if (pf.length === 2) {
         const c = pf.filter(q => q.bad || (!locked(q.f) && (q.over >= 0 || q.line > 0.01))).sort((a, b) => (b.bad - a.bad) || (Math.abs(a.over - b.over) < 0.02 ? (a.f.s === m.last) - (b.f.s === m.last) : b.over - a.over));
         if (c.length) lift(c[0].f, go(c[0].f), c[0].bad ? 'reach' : 'step');
       } else if (pf.length === 1) {
         const q = pf[0], o = F[-q.f.s], fly = Math.max(0, g.step - g.tc) + 0.012;
         if (q.bad || (!locked(q.f) && q.over >= 0 && (run > 0.5 ? o.rem <= fly : false))) lift(q.f, go(q.f), q.bad ? 'reach' : 'step');
-        else if (q.over > 0 && !m.cut) o.rem = Math.max(0.02, o.rem - dt * clamp(q.over / (0.07 * H), 0, 1.4));   // the body is past his standing foot: the other one hurries
+        else if ((q.over > 0 || q.line > 0.01) && !m.cut) o.rem = Math.min(o.rem, Math.max(0.02, o.rem - dt * clamp(Math.max(q.over, 3 * q.line) / (0.06 * H), 0, 2)));   // the body is past his standing foot, or another man is over it: the other one hurries
       }
-      for (const s of [1, -1]) if (m.cut && F[s].st === 'swing' && s !== m.cut.s && !F[s].timed) { F[s].timed = true; const r = Math.max(0.08, cut.dur - cut.t); F[s].rem = clamp(r, F[s].rem * 0.6, Math.max(F[s].rem, r)); F[s].dur = Math.max(F[s].dur, F[s].rem); }
+      for (const s of [1, -1]) if (m.cut && F[s].st === 'swing' && s !== m.cut.s && !F[s].timed && (F[s].timed = true) && F[s].rem > 0.09) { const r = Math.max(0.08, cut.dur - cut.t); F[s].rem = clamp(r, F[s].rem * 0.6, Math.max(F[s].rem, r)); F[s].dur = Math.max(F[s].dur, F[s].rem); }
     } else {
       // standing: a foot that is not where it belongs steps there, one at a time
-      const c = [F[1], F[-1]].map(f => { const h = ownSide(S, home(S, m, f.s, wantYaw, wStand), 0, S, D), d = Math.hypot(f.x - h.x, f.z - h.z), a = Math.abs(wrap(wantYaw - f.yaw)); return { f, e: Math.max(d / (0.05 * H), a / 0.5, pastLine(S, f, D) > 0.01 ? 1.2 : 0, canReach(f) ? 0 : 3), a }; });
+      const c = [F[1], F[-1]].map(f => { const h = ownSide(S, home(S, m, f.s, wantYaw, wStand), 0, S, D), d = Math.hypot(f.x - h.x, f.z - h.z), a = Math.abs(wrap(wantYaw - f.yaw)); return { f, e: Math.max(d / (0.05 * H), a / 0.5, pastLine(S, f, D) > 0.01 ? 3 : 0, canReach(f) ? 0 : 3), a }; });
       if (F[1].st === 'plant' && F[-1].st === 'plant') { const turn = wrap(wantYaw - m.hy), q = c.sort((a, b) => Math.abs(turn) > 0.3 ? (b.f.s === Math.sign(turn)) * (b.a > 0.35) - (a.f.s === Math.sign(turn)) * (a.a > 0.35) || b.e - a.e : b.e - a.e)[0]; if (q.e > 1 && (m.still > 0.06 || q.e > 2.5) && F[-q.f.s].age > 0.03) lift(q.f, 0.2 * g.k, 'settle'); }
     }
 
@@ -255,13 +264,14 @@ const Motion = (() => {
     for (const s of [1, -1]) {
       const f = F[s]; if (f.st !== 'swing') continue;
       f.rem -= dt * (f.why === 'pivot' || f.why === 'settle' || m.cut ? 1 : warp);
-      const rem = Math.max(0, f.rem); if (!pv) f.tg = landing(S, m, f, rem, { g, wide: m.moving ? wide : wStand, half, shift, wantYaw, cut, sp });
+      const rem = Math.max(0, f.rem); if (!pv && !f.fix && rem < 0.05 && f.tg) f.fix = f.tg;   // the last twentieth of a second: it lands where it was going to
+      if (!pv) f.tg = f.fix || landing(S, m, f, rem, { g, wide: m.moving ? wide : wStand, half, shift, wantYaw, cut, sp });
       if (f.rel && !f.arc) {                               // the plan moved the landing: the foot takes the time it needs to get there (11 m/s past the hip, a tenth of a second more at most)
         const h = hipAt(s), a = ahead(S, m, rem), fw = FWD(f.tg.yaw), q = 1 - rem / f.dur, need = Math.hypot(f.tg.x - fw.x * D.ball - a.x - (h.x - S.x) - f.rel.x, f.tg.z - fw.z * D.ball - a.z - (h.z - S.z) - f.rel.z) / 11;
         if (f.rem < need && q > 0.2 && q < 0.97 && f.ext < 0.1) { const e = Math.min(need - f.rem, 0.1 - f.ext); f.ext += e; f.rem += e; f.dur = f.rem / (1 - q); }
       }
       if (f.rem <= 0) {                                    // down: here, for as long as he stands on it
-        const h = hipAt(s); let p = reachable(f.tg, h, m.pel.x, D); if (!pv) p = ownSide(S, p, 0, S, D);
+        const h = hipAt(s); let p = reachable(f.tg, h, m.pel.x, D); if (!pv) p = footSide(S, V(p.x, 0, p.z), f.tg.yaw, 0, S, D);
         const walk = 1 - run; f.st = 'plant'; f.x = p.x; f.z = p.z; f.yaw = f.tg.yaw; f.age = 0; f.heel = 0; f.toe = m.moving && !m.cut && sp > 0.5 && dot(hipF, u) > 0.5 ? lerp(0.1, 0.24, walk) * smooth(0.5, 1.2, sp) : 0; f.timed = false; f.turning = 0;
         m.td = 0; m.stepT = g.step; m.falls.push({ s, x: f.x, z: f.z, yaw: f.yaw, why: f.why });
       }
@@ -309,7 +319,8 @@ const Motion = (() => {
       const left = Math.max(0.02, c.cut.dur - c.cut.t), a = ahead(S, m, rem), b = ahead(S, m, left), mid = ahead(S, m, (rem + left) / 2), n = Math.hypot(c.cut.vin.x, c.cut.vin.z) || 1, ox = c.cut.vin.x / n - c.cut.ux, oz = c.cut.vin.z / n - c.cut.uz, ol = Math.hypot(ox, oz) || 1;
       yaw = m.hy + clamp(wrap(m.cut.foot - m.hy), -0.8, 0.8); const fw = FWD(yaw), back = smooth(110, 150, c.cut.ang), R = lerp(0.29, 0.31, back) * H; let k = lerp(0.17 * clamp(ol / 1.2, 0.4, 1), 0.3, back) * H;
       for (let i = 0; i < 12; i++) { p = V(mid.x + ox / ol * k + fw.x * 0.03 * H, 0, mid.z + oz / ol * k + fw.z * 0.03 * H); if (Math.max(Math.hypot(p.x - a.x, p.z - a.z), Math.hypot(p.x - b.x, p.z - b.z)) < R + 0.05 * H) break; k *= 0.88; }
-      const q = ownSide(S, p, rem, o, D); return Object.assign(reachable({ x: q.x, z: q.z, yaw }, V(o.x + LEFT(m.hy).x * s * D.hipW, 0, o.z + LEFT(m.hy).z * s * D.hipW), D.stand - (0.02 + 0.09 * back) * H, D), { flat: true });
+      { const l = LEFT(Math.atan2(c.cut.vin.x, c.cut.vin.z)), lat = ((p.x - a.x) * l.x + (p.z - a.z) * l.z) * s, e = 0.03 * H - lat; if (e > 0 && c.cut.ang < 150) { p.x += l.x * s * e; p.z += l.z * s * e; } }   // on its own side of the run in, so the other leg has somewhere to go
+      const q = footSide(S, p, yaw, rem, o, D); return Object.assign(reachable({ x: q.x, z: q.z, yaw }, V(o.x + LEFT(m.hy).x * s * D.hipW, 0, o.z + LEFT(m.hy).z * s * D.hipW), D.stand - (0.02 + 0.09 * back) * H, D), { flat: true });
     }
     if (m.cut) yaw = m.cut.y0 + m.cut.dy;                     // the free foot already points the way out
     const l = LEFT(yaw), h = home(o, m, s, yaw, c.wide), dv = sp1 > 0.15 ? V(o.vx / sp1, 0, o.vz / sp1) : V(m.ux, 0, m.uz);
@@ -317,10 +328,10 @@ const Motion = (() => {
     p = V(h.x + dv.x * lead, 0, h.z + dv.z * lead);
     if (m.cut && c.cut) { const k = 0.13 * H * smooth(60, 170, c.cut.ang); p.x += c.cut.ux * k; p.z += c.cut.uz * k; }   // stepping out of a turn: toward the way he goes
     {                                                         // never across the other foot, or where it last stood
-      const lat = ((p.x - other.x) * l.x + (p.z - other.z) * l.z) * s, side = Math.abs(dv.x * l.x + dv.z * l.z), gap = lerp(0.028, 0.085, m.moving ? side : 1) * H, d = gap - lat;
+      const lat = ((p.x - other.x) * l.x + (p.z - other.z) * l.z) * s, side = Math.abs(dv.x * l.x + dv.z * l.z), gap = lerp(0.028, 0.12, m.moving ? side : 0.6) * H, d = gap - lat;
       if (d > 0 && Math.hypot(p.x - other.x, p.z - other.z) < 0.45 * H) { p.x += l.x * s * d; p.z += l.z * s * d; }
     }
-    const q = ownSide(S, p, rem, o, D), r = reachable({ x: q.x, z: q.z, yaw: yaw + s * lerp(0.12, 0.05, m.run) }, V(o.x + m.sh.x + l.x * s * D.hipW, 0, o.z + m.sh.z + l.z * s * D.hipW), m.pel.x, D);
+    const q = footSide(S, p, yaw, rem, o, D), r = reachable({ x: q.x, z: q.z, yaw: yaw + s * lerp(0.12, 0.05, m.run) }, V(o.x + m.sh.x + l.x * s * D.hipW, 0, o.z + m.sh.z + l.z * s * D.hipW), m.pel.x, D);
     return r;
   }
 
@@ -336,7 +347,14 @@ const Motion = (() => {
       const h = side(S, m.hy), d = Math.hypot(Q.x - h.x, Q.z - h.z), a = Math.abs(wrap(m.hy - Q.yaw)), hj = hipAt(-ps), far = hipMost(Q, D, hj.x, hj.z, 0.8) < D.stand - 0.11 * H;
       if (far || d > 0.11 * H || a > 0.6) { lift(Q, clamp(0.17 + 0.18 * d, 0.18, 0.3), 'pivot'); Q.arc = { a0: Math.atan2(Q.ank.x - P.x, Q.ank.z - P.z), r0: Math.hypot(Q.ank.x - P.x, Q.ank.z - P.z), y0: Q.ank.y, turn: 0 }; }
     }
-    if (Q.st === 'swing') { const e = o1(Math.max(0, Q.rem)), h = ownSide(S, side(e.o, e.y), 0, S, D); Q.tg = { x: h.x, z: h.z, yaw: e.y - ps * 0.1 }; }
+    if (Q.st === 'swing') { const e = o1(Math.max(0, Q.rem)), h = footSide(S, side(e.o, e.y), e.y, 0, S, D); Q.tg = { x: h.x, z: h.z, yaw: e.y - ps * 0.1 }; }
+  }
+
+  // A leg to its ankle. A knee that would be over the line between two men opens out sideways instead (never backwards).
+  function legTo(S, f, hip, ank, pole, D, dt) {
+    const l = LEFT(S.mem.hy), at = w => ik(hip, ank, D.thigh, D.shin, add(pole, l, w)), over = q => { const o = ownSide(S, q, 0, S, D); return Math.hypot(o.x - q.x, o.z - q.z); }; let w = 0;
+    if (S.near && S.near.length) { const o0 = over(at(0).mid); let best = o0; if (o0 > 0.004) for (let a = 0.2; a < 1.5 && best > 0.004; a += 0.2) for (const v of [a * f.s, -a * f.s]) { const o = over(at(v).mid); if (o < best - 0.002) { best = o; w = v; } } }
+    f.kn = damp(f.kn || 0, w, Math.abs(w) > Math.abs(f.kn || 0) ? 24 : 12, dt); return at(Math.abs(f.kn) > 0.005 ? f.kn : 0);   // eased in and out, so no knee jumps
   }
 
   /* DRAWING THE LEGS from the pelvis and the feet */
@@ -353,38 +371,41 @@ const Motion = (() => {
         const late = m.moving && !m.air && !S.pivot ? smooth(-0.5 * Math.max(0.15, thr), Math.max(0.04, thr), lagOf(f)) * lerp(0.42, 0.6, run) * smooth(0.4, 1.5, sp) : 0;
         f.heel = Math.max(need, damp(f.heel, Math.max(late, 0.2 * (f.turning || 0)), 28, dt)); if (f.heel > 1e-3 && need > 0) f.toe = 0; if (f.heel > 0.02) f.toe = 0;
         foot = y0(footOnFloor(f, D, f.toe > 0 ? 0 : f.heel, f.toe)); f.pitch = f.toe > 0 ? f.toe : -f.heel;
-        leg = ik(hip, foot.ank, D.thigh, D.shin, pole);
-        if (leg.L < len(sub(foot.ank, hip)) - 1e-4) { const d = sub(leg.end, foot.ank); for (const k of ['ank', 'heel', 'ball', 'tip']) foot[k] = add(foot[k], d); f.off = len(d); } else f.off = 0;
+        leg = legTo(S, f, hip, foot.ank, pole, D, dt);
+        if (leg.L < len(sub(foot.ank, hip)) - 1e-4) { const d = sub(leg.end, foot.ank); for (const k of ['ank', 'heel', 'ball', 'tip']) foot[k] = add(foot[k], d); }   // out of reach for one picture (a body thrown aside): the leg stays a leg
       } else {
         /* SWING, drawn from the hip as a leg swings: at first the foot is left behind and folds up under him, then the shin comes through and reaches for the floor */
         const q = clamp(1 - f.rem / f.dur, 0, 1), tg = f.tg || { x: f.x, z: f.z, yaw: f.yaw }, o = S.pivot ? S : ahead(S, m, Math.max(0, f.rem)), hx = hip.x - S.x, hz = hip.z - S.z, tf = FWD(tg.yaw), v = f.v0;
         const land = lerp(0.24, 0.06, run) * smooth(0.6, 1.4, sp) * (tg.flat || m.cut || f.low ? 0 : 1), ch = Math.cos(land), sH = Math.sin(land), afw = -(D.ball + D.heel) + D.heel * ch - D.up * sH, aup = D.pad + D.heel * sH + D.up * ch;   // the ankle of the foot as it lands, toes up a little
         const A1 = V(tg.x + tf.x * afw, aup, tg.z + tf.z * afw); let ank;
-        const pk = (f.low || f.arc ? 0.045 : lerp(lerp(0.02, 0.028, smooth(0.5, 1.6, sp)), lerp(0.13, 0.3, smooth(2.2, 7, sp)), run)) * H * T.lift * clamp(f.dur / 0.3, 0.45, 1), a = lerp(1, 0.95, run), b = lerp(1.35, 1.7, run), top = a / (a + b), bump = Math.pow(q, a) * Math.pow(1 - q, b) / (Math.pow(top, a) * Math.pow(1 - top, b));
+        const pk = (f.low || f.arc ? 0.045 : lerp(lerp(0.02, 0.028, smooth(0.5, 1.6, sp)), lerp(0.13, 0.3, smooth(2.2, 7, sp)), run)) * H * T.lift * clamp(f.d0 / 0.3, 0.45, 1), a = lerp(1, 0.95, run), b = lerp(1.35, 1.7, run), top = a / (a + b), bump = Math.pow(q, a) * Math.pow(1 - q, b) / (Math.pow(top, a) * Math.pow(1 - top, b));
         const y = lerp(f.r0.y, A1.y, smooth(0, 1, q)) + pk * bump;
         if (f.arc) {
           const P = m.feet[-s], a1 = Math.atan2(A1.x - P.x, A1.z - P.z), r1 = Math.hypot(A1.x - P.x, A1.z - P.z), e = q * q * (3 - 2 * q); let da = wrap(a1 - f.arc.a0); if (Math.abs(da) > 2.4 && da * m.hv < 0) da -= Math.sign(da) * 2 * PI;
           const an = f.arc.a0 + da * e, r = Math.max(lerp(f.arc.r0, r1, e), 0.1 * H); ank = V(P.x + Math.sin(an) * r, y, P.z + Math.cos(an) * r);
         } else {
           const x1 = A1.x - o.x - hx, z1 = A1.z - o.z - hz, q2 = q * q, q3 = q2 * q, h0 = 2 * q3 - 3 * q2 + 1, h1 = q3 - 2 * q2 + q, h2 = 3 * q2 - 2 * q3, h3 = q3 - q2;
-          const c0 = Math.min(0.3 * v * f.dur, 0.45), sn = Math.hypot(o.vx || 0, o.vz || 0), c1 = Math.min(sn * f.dur, lerp(0.5, 0.75, run)), dx = sn > 0.05 ? o.vx / sn : 0, dz = sn > 0.05 ? o.vz / sn : 0;   // it leaves the floor going back under him, and comes down going back at him, so it meets the floor instead of scuffing along it
+          const c0 = Math.min(0.3 * v * f.d0, 0.45), sn = Math.hypot(o.vx || 0, o.vz || 0), c1 = Math.min(sn * f.d0, lerp(0.5, 0.75, run)), dx = sn > 0.05 ? o.vx / sn : 0, dz = sn > 0.05 ? o.vz / sn : 0;   // it leaves the floor going back under him, and comes down going back at him, so it meets the floor instead of scuffing along it
           ank = V(hip.x + h0 * f.r0.x + h2 * x1 - (h1 * c0 * u.x + h3 * c1 * dx), y, hip.z + h0 * f.r0.z + h2 * z1 - (h1 * c0 * u.z + h3 * c1 * dz));
-          const O = m.feet[-s]; { const l = l0, lat = ((ank.x - O.ank.x) * l.x + (ank.z - O.ank.z) * l.z) * s, near = 1 - smooth(0.12 * H, 0.26 * H, Math.abs((ank.x - O.ank.x) * hf.x + (ank.z - O.ank.z) * hf.z)), e = (0.06 * H - lat) * near * smooth(0, 0.12, q) * smooth(0, 0.1, 1 - q); if (e > 0) { ank.x += l.x * s * e; ank.z += l.z * s * e; } }   // past the standing leg, not through it
+          if (m.cut && s !== m.cut.s) { const l = LEFT(m.cut.in), dl = (x1 - f.r0.x) * l.x + (z1 - f.r0.z) * l.z, e = dl * (smooth(0.45, 0.98, q) - h2) * smooth(0.03, 0.15, -dl * s); ank.x += l.x * e; ank.z += l.z * e; }   // a crossover: through past the standing leg first, then across in front of it
+          const O = m.feet[-s]; { const l = l0, lat = ((ank.x - O.ank.x) * l.x + (ank.z - O.ank.z) * l.z) * s, near = 1 - smooth(0.12 * H, 0.26 * H, Math.abs((ank.x - O.ank.x) * hf.x + (ank.z - O.ank.z) * hf.z)), e = ((0.06 + 0.035 * (f.out || 0) + (m.cut ? 0.025 : 0)) * H - lat) * near * smooth(0, 0.12, q) * smooth(0, 0.1, 1 - q); if (e > 0) { ank.x += l.x * s * e; ank.z += l.z * s * e; } }   // past the standing leg, not through it
         }
         /* when the plan changes under a foot in the air (a cut is called, a landing brought forward) it goes on from where it is and is on the new path by the time it lands */
         { const e = V(ank.x - hip.x, ank.y, ank.z - hip.z), o1 = f.ofs || V(0, 0, 0); let of = o1; if (f.e && f.why !== 'none') { const j = sub(sub(e, f.e), f.de || V(0, 0, 0)); if (len(j) > 0.02) of = sub(o1, j); else f.de = sub(e, f.e); } f.e = e; const k = Math.exp(-13 * dt); f.ofs = of = V(of.x * k, of.y * k, of.z * k); ank = add(ank, of, smooth(0, 0.07, f.rem)); f.rel = V(ank.x - hip.x, 0, ank.z - hip.z); }
-        ank.y += floor; ank = Object.assign(ownSide(S, ank, 0, S, D), { y: ank.y });
-        f.yaw = m.hy + lerp(f.y0, clamp(tg.yaw - m.hy, -0.9, 0.9), smooth(0.05, 0.9, q));   // the foot points where the hips do, near enough, all the way through pole = kneeDir(f.yaw);
+        ank.y += floor; ank = footSide(S, ank, f.yaw, 0, S, D, (D.ball + D.toe) * Math.max(0, Math.cos(f.pitch)), D.heel);
+        { const O = m.shin && m.shin[-s], M = m.shin && m.shin[s], c = O && M ? segDist(M[0], M[1], O[0], O[1]) : 1; f.out = damp(f.out || 0, clamp((0.055 * H - c) / (0.025 * H), 0, 1), 30, dt); }   // his own shins: the swinging knee opens out past the standing one
+        f.yaw = m.hy + lerp(f.y0, clamp(tg.yaw - m.hy, -0.9, 0.9), smooth(0.05, 0.9, q));   // the foot points where the hips do, near enough, all the way through pole = kneeDir(f.yaw); pole = unit(add(pole, l0, s * 0.8 * (f.out || 0)));
         const reachIn = () => { const d = sub(ank, hip), L = len(d), mn = 0.34 * D.leg; if (L > Lm) ank = add(hip, d, Lm / L); else if (L < mn) ank = add(hip, d, mn / L); };
         reachIn(); leg = ik(hip, ank, D.thigh, D.shin, pole);
         { const sh = sub(leg.mid, ank), ff = FWD(f.yaw), back = Math.atan2(sh.x * ff.x + sh.z * ff.z, sh.y), nat = -clamp(back, -0.35, 1.9) - lerp(0.05, 0.12, run); const to = lerp(lerp(f.p0, nat, smooth(0, 0.3, q)), land, smooth(lerp(0.55, 0.62, run), 0.97, q)); f.pitch += clamp(to - f.pitch, -16 * dt, 16 * dt); }
-        for (let i = 0; i < 2; i++) { foot = footInAir(ank, f.yaw, f.pitch, D); const lo = Math.min(foot.heel.y, foot.ball.y, foot.tip.y) - floor, cl = D.pad + (f.low ? 0.012 : m.cut || (S.crouch || 0) > 0.5 ? 0.034 : lerp(0.012, 0.026, run)) * H * Math.min(1, 6 * q, f.rem / 0.035); if (lo < cl) { ank = V(ank.x, ank.y + cl - lo, ank.z); reachIn(); } else break; }
-        foot = footInAir(ank, f.yaw, f.pitch, D); leg = ik(hip, ank, D.thigh, D.shin, pole);
+        for (let i = 0; i < 2; i++) { foot = footInAir(ank, f.yaw, f.pitch, D); const lo = Math.min(foot.heel.y, foot.ball.y, foot.tip.y) - floor, cl = D.pad + (f.low || f.arc ? 0.026 : m.cut || (S.crouch || 0) > 0.5 ? 0.034 : lerp(lerp(0.026, 0.016, smooth(0.8, 1.4, sp)), 0.026, run)) * H * Math.min(1, 6 * q, f.rem / 0.035); if (lo < cl) { ank = V(ank.x, ank.y + cl - lo, ank.z); reachIn(); } else break; }
+        foot = footInAir(ank, f.yaw, f.pitch, D); leg = legTo(S, f, hip, ank, pole, D, dt);
       }
       f.ank = V(foot.ank.x, foot.ank.y - floor, foot.ank.z);
       J['hip' + n] = hip; J['knee' + n] = leg.mid; J['ankle' + n] = foot.ank; J['heel' + n] = foot.heel; J['toe' + n] = foot.ball; J['tiptoe' + n] = foot.tip;
       const th = sub(leg.mid, hip); f.th = Math.atan2(th.x * hf.x + th.z * hf.z, -th.y);
     }
+    m.shin = {}; for (const s of [1, -1]) { const n = s > 0 ? 'L' : 'R', q = p => V(p.x - S.x, p.y, p.z - S.z); m.shin[s] = [q(J['knee' + n]), q(J['ankle' + n])]; }
     // the pelvis turns with the leading leg and dips to the swinging side
     const d = clamp((F[1].th - F[-1].th) / 2, -0.8, 0.8), wk = smooth(0.3, 1.2, sp) * bank; m.swing = d;
     spring(m.tw, -d * 0.2 * wk * (dot(u, FWD(m.hy)) > 0.3 ? 1 : 0), 30, dt);
@@ -409,7 +430,7 @@ const Motion = (() => {
       f.yaw += wrap(m.hy + s * 0.1 - f.yaw) * Math.min(1, 14 * dt); f.pitch = damp(f.pitch, lerp(free ? -0.3 : -0.75, -0.32, L), 14, dt);
       const fix = () => { const d = sub(ank, hip), Ln = len(d), Lm = D.leg * T.reach; if (Ln > Lm) ank = add(hip, d, Lm / Ln); }; fix();
       let foot = footInAir(ank, f.yaw, f.pitch, D); const lo = Math.min(foot.heel.y, foot.ball.y, foot.tip.y); if (lo < D.pad) { ank.y += D.pad - lo; fix(); foot = footInAir(ank, f.yaw, f.pitch, D); }
-      const pole = unit(add(hf, FWD(f.yaw), 0.5)), leg = ik(hip, ank, D.thigh, D.shin, pole); f.ank = V(ank.x, ank.y - S.y, ank.z);
+      const pole = unit(add(hf, FWD(f.yaw), 0.5)), leg = legTo(S, f, hip, ank, pole, D, dt); f.ank = V(ank.x, ank.y - S.y, ank.z);
       J['hip' + n] = hip; J['knee' + n] = leg.mid; J['ankle' + n] = foot.ank; J['heel' + n] = foot.heel; J['toe' + n] = foot.ball; J['tiptoe' + n] = foot.tip; const th = sub(leg.mid, hip); f.th = Math.atan2(th.x * hf.x + th.z * hf.z, -th.y);
     }
     m.swing = (F[1].th - F[-1].th) / 2; m.vy = S.vy;

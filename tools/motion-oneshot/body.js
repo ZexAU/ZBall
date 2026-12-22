@@ -72,7 +72,6 @@ const Body = (() => {
   const at = (deg, m = 1) => ({ x: Math.sin(deg * D2) * m, z: Math.cos(deg * D2) * m });
   const cut = (deg, o) => ({ label: deg + '° cut', secs: 2.6, start: { z: -4 }, sticks: [t => ({ ...at(t < 1.2 ? 0 : deg), ...o })], mark: 1.2, win: [0.95, 1.95] });
   const one = (label, secs, stick, more) => Object.assign({ label, secs, sticks: [stick], mark: 0, win: [0, secs], start: { z: -4 } }, more);
-  const spinStick = (dir, t0, rate) => t => t < t0 ? { pivot: 1 * (dir > 0 ? 1 : 1) } : { ...at(dir * Math.min(200, (t - t0) * rate)), pivot: 1 };
   const DRILLS = {
     walk: one('Walk', 4, () => ({ ...at(0), walk: 1.4 }), { win: [2, 3.1], start: { z: -3 } }),
     jog: one('Jog', 4, () => at(0), { win: [2, 2.7], start: { z: -7 } }),
@@ -81,7 +80,7 @@ const Body = (() => {
     stop: one('Stop from a sprint', 3.6, t => t < 1.6 ? { ...at(0), sprint: true } : {}, { win: [1.5, 3.0], start: { z: -7 } }),
     cut45: cut(45, {}), cut90: cut(90, {}), cut135: cut(135, {}), cut180: cut(180, {}),
     cut90s: Object.assign(cut(-90, { sprint: true }), { label: '90° cut from a sprint', start: { z: -6 } }), cut180s: Object.assign(cut(180, { sprint: true }), { label: '180° from a sprint', start: { z: -6 }, secs: 3, win: [1.1, 2.5] }),
-    frontPivot: one('Front pivot', 2.6, t => t < 0.5 ? { pivot: -1 } : { ...at(Math.min(180, (t - 0.5) * 240) * -1 * -1), pivot: -1 }, { win: [0.45, 1.75], start: { z: 0 } }),
+    frontPivot: one('Front pivot', 2.6, t => t < 0.5 ? { pivot: -1 } : { ...at(Math.min(180, (t - 0.5) * 240)), pivot: -1 }, { win: [0.45, 1.75], start: { z: 0 } }),
     reversePivot: one('Reverse pivot', 2.6, t => t < 0.5 ? { pivot: -1 } : { ...at(-Math.min(180, (t - 0.5) * 240)), pivot: -1 }, { win: [0.45, 1.75], start: { z: 0 } }),
     turnSpot: one('Turn on the spot', 2.4, t => ({ face: t < 0.4 ? 0 : Math.PI * 0.9 }), { win: [0.35, 1.4], start: { z: 0 } }),
     slide: one('Defensive slide', 3.2, t => ({ ...at(t < 1.7 ? 90 : -90), walk: 2.6, face: 0, crouch: 1 }), { win: [0.9, 2.3], start: { x: -2, z: 0 } }),
@@ -97,7 +96,7 @@ const Body = (() => {
     const see = () => { if (men.length > 1) men.forEach((A, i) => { A.near = men.filter((_, j) => j !== i).map(B => ({ x: B.x, z: B.z, vx: B.vx, vz: B.vz })); }); }; see();
     return { id, d, men, t: 0, step(dt) {
       men.forEach((B, i) => step(B, d.sticks[i](this.t, B), dt));
-      if (d.lock) { const [A, B] = men, z = 0; if (this.t < 0.35 && id === 'pair') { B.z = A.z; B.vx = A.vx; B.vz = A.vz; } A.x = -d.lock / 2; B.x = d.lock / 2; }   // held side by side
+      if (d.lock) { const [A, B] = men; if (this.t < 0.35 && id === 'pair') { B.z = A.z; B.vx = A.vx; B.vz = A.vz; } A.x = -d.lock / 2; B.x = d.lock / 2; }   // held side by side
       see(); this.t += dt; } };
   }
   return { P, make, step, DRILLS, drill };
