@@ -151,6 +151,8 @@ add(fRc, 'reachLow', 0.5, 2.5, 0.01, 'Reach above (m)', 'The hands go up for bal
 add(fRc, 'reboundAssist', 0, 1, 0.01, 'Rebound jump assist', 'Share of the take-off correction toward the ball a 99 rebounder gets (a 0 gets a quarter of that). 0 turns it off.');
 add(fRc, 'reboundAssistMax', 0, 5, 0.1, 'Most take-off push (m/s)', 'The most a rebound jump\'s take-off can be pushed toward the ball. More than that and there is no assist.');
 add(fRc, 'reboundRange', 0.5, 5, 0.1, 'Rebound range (m)', 'A ball meeting the jump further than this from where you take off gets no assist.');
+add(fRc, 'reboundPlant', 0, 1, 1, '6c: plant before the jump (0/1)', 'On: jumping for a loose ball at pace, he plants first and leaves the floor with only as much of his run as his hands need to get to the ball. Off: he keeps all of his run and flies on.');
+add(fRc, 'reboundPlantKeep', 0.2, 1, 0.01, '6c: run kept by the plant', 'The least share of his run a jump for the ball keeps. Measured two-foot jumps keep 0.49 to 0.59.');
 add(fRc, 'reboundRespect', 30, 180, 1, 'Stick wins past (°)', 'A stick pushed more than this away from the ball\'s direction turns the assist off: your input decides.');
 add(fRc, 'reachBehind', 0, 0.6, 0.01, 'Reach behind (m)', 'How far behind the body the hands can reach below head height. Overhead they reach all round.');
 const fX = gui.addFolder('Player bumps ball').close();

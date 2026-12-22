@@ -351,6 +351,8 @@ const DEFAULTS = {
   reboundAssist: 1,     // share of the rebound jump correction a 99 rebounder gets (0 = off): the take-off leans toward where the hands meet the ball
   reboundAssistMax: 2.0,// m/s: the most a take-off can be pushed toward the ball
   reboundRange: 2.5,    // m: a ball meeting the jump further than this from the take-off gets no assist
+  reboundPlant: 1,      // Round 3, 6c (switch): 1 = a jump for a loose ball plants first, as any two-foot jump does: he leaves the floor with the least of his run that still gets his hands to the ball, no less than reboundPlantKeep of it. Realistic movement only. 0 = he keeps all of his run
+  reboundPlantKeep: 0.54, // 6c: share of the run the plant of a jump leaves. Two-foot jumps off three steps: 2.91 to 1.73 m/s (hop) and 3.11 to 1.53 (step-close), 0.59 and 0.49 (Gutierrez-Davila, Campos & Navarro); used above 3 m/s too, which nobody measured
   reboundRespect: 90,   // °: a stick pushed further than this from the ball's direction turns the assist off (your input decides)     // m behind the body (below the head) the hands can still reach
   rulesMode: 'off',     // off: free play (no rules) | half: half court, check ball at the top | full: full court, inbounds
   gameMinutes: 10,      // game clock (one period), minutes

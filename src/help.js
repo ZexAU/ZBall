@@ -243,20 +243,20 @@ function ballJumpNow(p) {
   const bot = p.bot || homeBot; if (simTime - JUMPF.at < bot.react) return null;   // he has not seen yet where it is going
   const own = p.team === roles.pl, who = p === CTX.att ? 'you' : p === CTX.dfn ? 'def' : own ? 'mate' : 'help';
   if (passLeaving() || (rules.on && rulesMakeKeepOff(who)) || (own && (mate.receiving || ctl.incoming)) || (p === CTX.off && mate.cooldown > 0) || (p === CTX.att && ctl.cooldown > 0)) return null;   // a pass of his own side is its receiver's
-  const t = fivePos(p), m = fiveVel(p), z = bodySize(p), stand = 0.5 * z.h + 0.79 * z.ws, sh = REACH_SHOULDER_Y * z.h, arm = stand - sh + P.ballRadius - 0.05, g = P.gravity, v0 = jumpSpeedOf(p), up = v0 / g, T = jumpAir(v0), vx = m.vx || 0, vz = m.vz || 0;
+  const t = fivePos(p), m = fiveVel(p), z = bodySize(p), stand = 0.5 * z.h + 0.79 * z.ws, sh = REACH_SHOULDER_Y * z.h, arm = stand - sh + P.ballRadius - 0.05, g = P.gravity, v0 = jumpSpeedOf(p), up = v0 / g, T = jumpAir(v0), vx = m.vx || 0, vz = m.vz || 0, J = reboundPlant({ x: t.x, z: t.z, feetY: 0, h: z.h, ws: z.ws, vx, vz }, v0);   // J: the run he leaves the floor with (6c; all of it with reboundPlant off)
   if (Math.hypot(F[0].x - t.x, F[0].z - t.z) > 8) return null;
   // the first moment his hands are on it if he leaves the floor d s from now, going on as he is going
   const meet = (d, before) => {
     for (const q of F) {
       const a = q.t - d; if (a < P.reachHandTime) continue; if (a > T || q.t >= before) return null; if (q.rim) continue;
       const feet = a <= up ? v0 * a - 0.5 * g * a * a : v0 * up / 2 - 0.5 * g * P.fallMultiplier * (a - up) ** 2, dy = q.y - feet - sh; if (Math.abs(dy) >= arm) continue;
-      if (Math.hypot(q.x - t.x - vx * q.t, q.z - t.z - vz * q.t) <= Math.sqrt(arm * arm - dy * dy)) return q;
+      if ((J.k === 1 ? Math.hypot(q.x - t.x - vx * q.t, q.z - t.z - vz * q.t) : Math.hypot(q.x - t.x - vx * d - J.vx * a, q.z - t.z - vz * d - J.vz * a)) <= Math.sqrt(arm * arm - dy * dy)) return q;
     } return null;
   };
   const q = meet(0, 9); if (!q || q.y <= stand) return null;                                             // not on this jump; or it is low enough by then to take standing
   for (let d = 0.05; d < q.t; d += 0.05) if (meet(d, q.t)) return null;                                  // a little later he meets it sooner (higher up)
   const a = icActor(t.x, t.z, vx, vz, ownTop(p), P.defAccel, stand, HELP.grab, 0.1); if (F.some(s => s.t < q.t && !s.rim && s.y <= stand && icArrive(a, s.x, s.z) <= s.t)) return null;   // on his feet he has it sooner
-  if (rules.on && (isOut(q.x, q.z, 0) || isOut(t.x + vx * T, t.z + vz * T, 0.12))) return null;          // he would come down over the line with it
+  if (rules.on && (isOut(q.x, q.z, 0) || isOut(t.x + J.vx * T, t.z + J.vz * T, 0.12))) return null;          // he would come down over the line with it
   log('REACH', p.name + ' goes up for the ball: hands on it in ' + q.t.toFixed(2) + ' s at ' + q.y.toFixed(2) + ' m (standing reach ' + stand.toFixed(2) + ' m)');
   return q;
 }
@@ -271,14 +271,17 @@ function shotJumpNow(p) {
   if (!(h.shotAt >= 0) || simTime < h.shotAt) return false;
   h.shotAt = -1; return true;
 }
+// 6c: after a planted jump the stick in the air may bend his line, not give back the run the plant took (as src/player.js has it for the man on the ball)
+function airCapped(s) { if (s.airCap == null) return; const v = Math.hypot(s.vx, s.vz); if (v > s.airCap && v > 1e-6) { s.vx *= s.airCap / v; s.vz *= s.airCap / v; } }
 // One step of the jump of a man off the ball or helping (s: his record). press: a person's Cross, or null for a bot. Returns true while he is in the air.
 function jumpStep(p, s, press, takeoff, dt) {
   if (!jumpAllOn()) return hopStep(s, !!press, takeoff, dt, p.name);
   let why = press ? (ctl.state === 'free' ? 'ball' : 'shot') : null;
   if (press === null && !(s.jy > 0)) why = ballJumpNow(p) ? 'ball' : p.role !== 'off' && shotJumpNow(p) ? 'shot' : null;
   if (why && !(s.jy > 0)) { s.hop = why; s.hopT = simTime; }
+  if (why === 'ball' && !(s.jy > 0) && reboundPlantOn()) { const z = bodySize(p), R = reboundPlant({ x: s.x, z: s.z, feetY: 0, h: z.h, ws: z.ws, vx: s.vx, vz: s.vz }, takeoff); s.vx = R.vx; s.vz = R.vz; s.airCap = R.k < 1 ? Math.hypot(R.vx, R.vz) : null; }   // 6c (src/reach.js)
   const air = hopStep(s, !!why, takeoff, dt, p.name);
-  if (!air) s.hop = null;
+  if (!air) { s.hop = null; s.airCap = null; }
   // his hands, for the drawing: up toward the ball (a loose one: both; a shot: one) within reachHandTime, down again over REACH_LOWER
   if (air && s.hop) { const b = ballBody.translation(); Object.assign(s, { hw: Math.min(1, (s.hw || 0) + dt / Math.max(1e-3, P.reachHandTime)), hk: s.hop, hdx: b.x - s.x, hdy: b.y - s.jy, hdz: b.z - s.z }); }
   else if (s.hw > 0) s.hw = Math.max(0, s.hw - dt / REACH_LOWER);
@@ -332,7 +335,7 @@ function stepHelp(dt) {
     h.wantX = tx; h.wantZ = tz;
     const ex = tx - h.vx, ez = tz - h.vz, el = Math.hypot(ex, ez);
     if (defOwnOn() && moveReal() && !air) ownBodyAccel(h, tx, tz, dt, defStartOf(p) * fatMul(p, 'accel'), bodyTopOf(p), defBrakeOf(p));   // P1: his own start and braking, as a bot helper's
-    else if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; }
+    else if (el > 0) { const q = Math.min(1, P.defAccel * fatMul(p, 'accel') * dt * (air ? P.airControl : 1) / el); h.vx += ex * q; h.vz += ez * q; if (air) airCapped(h); }
     const vs = Math.hypot(h.vx, h.vz);
     if (l2 || vs < 0.5) h.yaw = hipTurn(h.yaw, ballYaw, vs, dt);
     else { let dy = Math.atan2(h.vx, h.vz) - h.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.yaw += dy * (1 - Math.exp(-P.turnRate * dt)); }
