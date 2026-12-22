@@ -12,7 +12,7 @@ Read by the Mediator: 22 Dec 2026, 23:15
 ## 02: Were these five tasks rightly closed? M150, M158, M160, M168, M159
 | Job | Status | Needs |
 |---|---|---|
-| 02-checker | Taken | - |
+| 02-checker | Done | - |
 
 ## 03: Does M183 do what it promises? After a check ball a bot looks at the floor as it is now before he acts
 | Job | Status | Needs |
