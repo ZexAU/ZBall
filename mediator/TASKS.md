@@ -193,11 +193,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M190: You steer the real player: his jog
-Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (60 building, 15 measuring)        For: had its fresh look 23 Dec; the first move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M188
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (60 building, 15 measuring)        For: had its fresh look 23 Dec; the first move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M188
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: look | its chat | https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU opens on "You steer the real player". Jog him straight, in wide curves both ways, slower and faster, and swap in the old man (Triangle, X or the button). What looks wrong on him? Standing, starting, stopping and sharp turns are not made yet, only a fade; a sign says so when it shows.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 03:10, on the real player: "188 is immediately infinitely better than our man"; 02:41, on ours: "jogging looks like power creep walking where there isn't much body movement"; 03:09, his worry: "im a touch worried cause all the clips aren't perfect loopable animations. a lot of them lean in and out of other things".
@@ -230,7 +230,7 @@ Results (Agent): 23 Dec. Commit 4dbc601 on `motion-oneshot`; only the status on 
 - **My choices to check:** the choice at a landing is by lot among mixes within 8% of his speed; mixes whose shoulders turn under 17.5° are not used; from landing to landing he goes at most half way from one person to the other (their heads are held 9° apart, it bobbed). On the test paths his body gets the path without the sway, as the game's has none. Full push is 4.5 m/s, the game's jog without the ball, for both men. Standing is one still picture of a start.
 - **Still wrong, not this task:** from standing, on a sharp turn (over 40° at once) or with a jump from 3 to 4.5 m/s, a knee moves too fast (133% on the jump) and in starts and sharp turns the foot gives way by up to 14 cm. With keys every change of direction is a sharp turn; a pad shows him best.
 - Old man's tests: `check.js` all targets met, `real-check.js` near on 80 of 163 (81 of 147 before the two head lines, both of which he misses nearly everywhere).
-- **CJ on the page:** -
+- **CJ on the page, 23 Dec 04:56:** "jogging? he looks fine. any sort of transition he tilts 45 degrees immediately. if i hold W then press D slowly i cna make him do crisscross. but this mostly seems correct and we're just waiting for more animations to come in".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
