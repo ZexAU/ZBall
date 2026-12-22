@@ -127,6 +127,7 @@ Don't change the project. Don't do a second job.
 The repo is the only record. This thread will be deleted, so anything not pushed is lost.
 If you can't clone or push, say what is blocked before you start.
 Write in plain words.
+Don't use memory or past chats, and never save anything to project memory: work only from the files job.py lists.
 
 Do job JOB only.
 Use your add_repo tool: owner ZexAU, repo ZBall, access "push".
