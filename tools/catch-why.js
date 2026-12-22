@@ -5,7 +5,8 @@
 //   node tools/catch-why.js --sum DIR                                                    the tables of Spec (2): worth and outcome by choice, the make expected against the make by distance
 //   node tools/catch-why.js --trace DIR                                                  Spec (4): the 2v2 reads within 1 m of men really 2 m or more off, one line each
 //   node tools/catch-why.js --read DIR                                                   what his read of the contest leaves out, against the contest there really was
-//   node tools/catch-why.js --guard --size 2 --seed 81 [--at t,t]                        how old the guard's picture of the man on the ball is just after a catch
+//   node tools/catch-why.js --guard --size 2 --seed 81 [--person] [--secs s] [--at t,t]    how old the new guard's picture of the man on the ball is, freshEyes off and on (M179)
+//   node tools/catch-why.js --guard --staged 116.9 --seed 81 --set placeSee=0,pokeHand=0      one change of the ball, off and on from the same moment: his picture and his path
 //   node tools/catch-why.js --strips OUTDIR [--size 5] [--seed 81] [--secs 300] [--shots 3] [--open 3]   catches as strips with each choice's worth written on them (headless Chromium)
 // covered: a man really within 1 m at the release of a shot off the catch (within 1.5 s), or 0.6 s after the catch where he did not shoot. open: nobody.
 'use strict';
@@ -96,18 +97,55 @@ function agree(a, b) {
 if (args.includes('--agree')) agree(args[args.indexOf('--agree') + 1], args[args.indexOf('--agree') + 2]);
 else if (args.includes('--guard')) guard();
 else if (!['--sum', '--trace', '--read', '--strips'].some(k => args.includes(k))) play();
-// What the shooter's own guard acts on just after a catch: how old his picture of the man on the ball is (Bot.hist[0] in defenceMove), and the plant feet it makes him put down. (Found while tracing the men who never came.)
-async function guard() {
-  const { createContext } = require(path.join(path.resolve(arg('--root', path.join(__dirname, '..'))), 'sim/context')), at = (arg('--at', '') || '').split(',').filter(Boolean).map(Number);
-  const g = await createContext({ seed, logMax: 1e4, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: 10, ...SET } });
-  const O = JSON.parse(g.run(GAME.replace("while (rules.phase !== 'over'", `const GO = []; let gw = null, was = null; const d0 = Bot.prototype.defenceMove, lg = window.__log.add;
+// What a new guard on the ball acts on, from the moment the ball is in a man's hands (M177; M179: with freshEyes off and on). At every step of his first 0.6 s: how old his picture of that man is (Bot.hist[0] in defenceMove, and
+// the body's own list, defSeen: where he faces), and how far it is from where that man really was his reaction (and IQ lag) ago, off the track this tool keeps itself; and his path. `had`: what he was before.
+// --at t: the change of the ball nearest t, step by step. --staged t: the same game twice, freshEyes 0 to t s, then 0 and 1, and that one change side by side. --person: Blue 1 is a person's player on a script (runs at the rim 1.5 s, then passes), the rest bots, Red 1 guarding as in CJ's games (the built-in guarding, no bot's stick: only the body's list).
+async function guardGame(SETS, from, until) {
+  const { createContext } = require(path.join(path.resolve(arg('--root', path.join(__dirname, '..'))), 'sim/context'));
+  const first = from == null ? SETS : { ...SETS, freshEyes: 0 };
+  const g = await createContext({ seed, logMax: 1e4, settings: { fiveOn: size === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: 10, ...first } });
+  const js = GAME.replace(TS.applyJs(SET), TS.applyJs(first)).replace("while (rules.phase !== 'over'", `const GO = [], TR = {}, WAS = {}; let gw = null, was = null, wasG = null, seen = null; const d0 = Bot.prototype.defenceMove, lg = window.__log.add;
+    ${args.includes('--person') ? "const ME = H1; ME.ctrl = 'pad'; A1.botDefends = false; let mineT = null, up = 0;" : ''}
     window.__log.add = function (ty, m) { if (gw && ty === 'MOVE' && /plant foot down/.test(m) && m.startsWith('defender ' + gw.id + ':')) gw.plants.push(r2(simTime - gw.t)); return lg.apply(this, arguments); };
-    Bot.prototype.defenceMove = function () { const r = d0.call(this), h = this.hist[0], on = (ctl.state === 'held' || ctl.state === 'dribble') && !rules.inbound ? CTX.att.id : ctl.state === 'free' ? null : was;
-      if (on && on !== was) { gw = { t: simTime, id: CTX.dfn.id, on, ages: [], plants: [] }; GO.push(gw); } was = on;
-      if (gw && CTX.dfn.id === gw.id && simTime - gw.t < 0.5 && h) gw.ages.push(simTime - h.t); return r; };
-    while (rules.phase !== 'over'`).replace('return JSON.stringify({', 'return JSON.stringify({ guard: GO.map(o => ({ t: r2(o.t), id: o.id, on: o.on, old: r2(o.ages[0]), oldFor: o.ages.filter(a => a > 0.5).length / 120, plants: o.plants.filter(a => a <= 0.5) })),'))).guard, n = f => O.filter(f).length;
-  console.log(`${size}v${size} seed ${seed}: the ball came to a man ${O.length} times; his guard's picture of the man on the ball was over 0.5 s old ${n(o => o.old > 0.5)} times (${mean0(O.filter(o => o.old > 0.5).map(o => o.old)).toFixed(1)} s on average, for ${mean0(O.filter(o => o.old > 0.5).map(o => o.oldFor)).toFixed(2)} s after the catch); he put a plant foot down within 0.5 s: with the old picture ${n(o => o.old > 0.5 && o.plants.length)} of ${n(o => o.old > 0.5)}, else ${n(o => !(o.old > 0.5) && o.plants.length)} of ${n(o => !(o.old > 0.5))}`);
-  for (const t of at) { const o = O.slice().sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; console.log(`   t ${t}: ${o.on} got it ${(t - o.t).toFixed(2)} s before then; ${o.id}'s picture ${o.old} s old for ${o.oldFor.toFixed(2)} s; plant feet at ${o.plants.map(a => '+' + a.toFixed(2)).join(', ') || '-'} s`); }
+    Bot.prototype.defenceMove = function () { const r = d0.call(this), h = this.hist[0]; seen = h ? { id: CTX.dfn.id, t: h.t, x: h.x, z: h.z, lag: this.react + this.iq.defLag() } : null; return r; };
+    let body = null; const sd0 = stepDefender; stepDefender = function () { const r = sd0.apply(this, arguments), b = defSeen(); body = { id: CTX.dfn.id, t: b.t, x: b.x, z: b.z, wx: def.wantX || 0, wz: def.wantZ || 0 }; return r; };   // what he went by in this step; a job he got after it has not moved him yet
+    const real = (id, t) => { const T = TR[id] || []; let a = null; for (let i = T.length - 1; i >= 0; i--) { a = T[i]; if (a[0] <= t + 1e-6) break; } return a; };
+    const guardStep_ = () => {
+      for (const p of players) if (playerOn(p)) { const t = fivePos(p); (TR[p.id] = TR[p.id] || []).push([simTime, t.x, t.z]); if (TR[p.id].length > 400) TR[p.id].splice(0, 200); }
+      const on = (ctl.state === 'held' || ctl.state === 'dribble') && !rules.inbound && rules.phase === 'live' ? CTX.att.id + CTX.dfn.id : ctl.state === 'free' || rules.phase !== 'live' ? null : was;
+      if (on && on !== was) { gw = { t: simTime, id: CTX.dfn.id, on: CTX.att.id, had: WAS[CTX.dfn.id] || 'guard', by: CTX.dfn.ctrl, bot: CTX.dfn.botDefends, s: [], plants: [] }; GO.push(gw); } was = on;
+      if (gw && CTX.dfn.id === gw.id && CTX.att.id === gw.on && simTime - gw.t < 0.6) { const t = defBody.translation(), p = playerBody.translation(), b = body && body.id === gw.id ? body : null, S = b && gw.bot && seen && seen.id === gw.id ? seen : null, off = (h, lag) => { const q = real(gw.on, simTime - lag); return h && q ? r2(Math.hypot(h.x - q[1], h.z - q[2])) : null; }, G = defGuardPoint({ x: p.x, z: p.z });
+        gw.s.push({ dt: r2(simTime - gw.t), age: S ? r2(simTime - S.t) : null, lag: S ? r2(S.lag) : null, err: S ? off(S, S.lag) : null, bage: b ? r2(simTime - b.t) : null, berr: off(b, P.defReaction), x: r2(t.x), z: r2(t.z), vx: r2(def.vx), vz: r2(def.vz), wx: b ? r2(b.wx) : 0, wz: b ? r2(b.wz) : 0, px: r2(p.x), pz: r2(p.z), gx: r2(G.x), gz: r2(G.z), yaw: r2(def.yaw) }); }
+      for (const p of players) WAS[p.id] = p.role; };
+    while (rules.phase !== 'over'`).replace('simTime < 1500) {', `simTime < ${until || 1500}) { ${from == null ? '' : `if (simTime >= ${from}) P.freshEyes = ${SETS.freshEyes};`}`)
+    .replace('D.play(1, pad);', args.includes('--person') ? `D.play(1, (() => { if (CTX.att !== ME || !(ctl.state === 'held' || ctl.state === 'dribble') || rules.phase !== 'live') { mineT = null; return CTX.off === ME || CTX.dfn === ME || CTX.help === ME ? { ...pad } : pad; } if (mineT === null) mineT = simTime; const t = simTime - mineT, H = attacks(ME.team), p = playerBody.translation();
+      return rules.inbound ? { ...pad, pass: t > 1 && Math.round(t * 120) % 60 === 0 } : t < 1.5 ? { ...pad, ...botStick(H.x - p.x, H.z - p.z) } : { ...pad, pass: Math.round(t * 120) % 60 === 0 }; })()); guardStep_();` : 'D.play(1, pad); guardStep_();')
+    .replace('return JSON.stringify({', 'return JSON.stringify({ guard: GO,');
+  return JSON.parse(g.run(js)).guard;
+}
+const wrongWay = o => { const a = o.s[0]; if (!a) return 0; let far = 0, d0 = Math.hypot(a.gx - a.x, a.gz - a.z); for (const s of o.s) far = Math.max(far, Math.hypot(s.gx - s.x, s.gz - s.z) - d0); return far; };   // m further from the place in front of the man than he began
+// the way he wants to go in the first 0.2 s against the way to his place (the most it is off, deg; over 0.5 m from it only: nearer, he is there)
+const wayOff = o => Math.max(0, ...o.s.filter(s => s.dt <= 0.2).map(s => { const gx = s.gx - s.x, gz = s.gz - s.z, d = Math.hypot(gx, gz), w = Math.hypot(s.wx, s.wz); return d < 0.5 || w < 0.5 ? 0 : Math.acos(Math.max(-1, Math.min(1, (s.wx * gx + s.wz * gz) / w / d))) * 180 / Math.PI; }));
+function guardSay(name, O) {
+  const bots = O.filter(o => o.by === 'bot' && o.s.length), say = (l, L) => { if (!L.length) return; const m = f => L.map(o => Math.max(...o.s.map(f).map(v => v == null ? 0 : v))), old = m(s => s.age == null ? 0 : s.age - s.lag), err = m(s => s.err), be = m(s => s.berr), ba = m(s => s.bage), n = a => a.filter(v => v > 0.5).length;
+    console.log(`  ${l.padEnd(34)} ${String(L.length).padStart(4)} | his picture at most ${Math.max(...old).toFixed(3)} s older than his lag, over 0.5 s older ${n(old)}; at most ${Math.max(...err).toFixed(2)} m from where the man was then, over 0.5 m ${n(err)} | the body's (facing) at most ${Math.max(...ba).toFixed(2)} s old, over 0.5 m off ${n(be)} | a plant foot within 0.5 s ${L.filter(o => o.plants.some(a => a <= 0.5)).length}`);
+    const at = t => { const v = L.filter(o => o.s[o.s.length - 1].dt >= 0.55).map(o => o.s.reduce((a, s) => s.dt <= t + 1e-6 ? s : a, o.s[0])).map(s => Math.hypot(s.gx - s.x, s.gz - s.z)); return mean0(v).toFixed(2); };
+    console.log(`  ${''.padEnd(39)} | wants to go over 45 deg off the way to his place in his first 0.2 s: ${L.filter(o => wayOff(o) > 45).length}, over 90: ${L.filter(o => wayOff(o) > 90).length} | m from his place at 0, 0.3, 0.6 s: ${at(0)}, ${at(0.3)}, ${at(0.6)} (those he guards that long)`); };
+  console.log(`${name}: ${size}v${size} seed ${seed}, the ball came to a man ${O.length} times, a bot his guard ${bots.length}`);
+  say('all', bots); for (const o of bots) { const w = o.s.filter(s => s.err > 0.5 || s.berr > 0.5); if (w.length && name.endsWith('1')) console.log(`  off the track: t ${o.t.toFixed(3)} ${o.on} guarded by ${o.id} (${o.had}): ` + w.slice(0, 4).map(s => '+' + s.dt + ' s age ' + s.age + ' err ' + s.err + ' body ' + s.berr).join('; ')); }
+  for (const h of [...new Set(bots.map(o => o.had === 'dfn' ? 'guard' : o.had))].sort()) say('he was ' + ({ guard: 'the guard already', dfn: 'the guard already', att: 'on the ball', off: 'off the ball', help: 'helping', spot: 'one of the other six' }[h] || h), bots.filter(o => (o.had === 'dfn' ? 'guard' : o.had) === h));
+  if (args.includes('--person')) { const L = bots.filter(o => o.on === 'home1'); say('the man on the ball a person\'s', L); console.log('  he got it at ' + L.map(o => o.t.toFixed(1) + ' s (guard ' + o.id + ', ' + o.had + ')').join(', ')); }
+}
+function guardPath(name, o) {
+  console.log(`${name}: ${o.on} got it at ${o.t.toFixed(3)} s; ${o.id} (he was '${o.had}') guards him; plant feet at ${o.plants.map(a => '+' + a.toFixed(2)).join(', ') || '-'} s; at most ${wrongWay(o).toFixed(2)} m further from the guard's place than he began`);
+  o.s.forEach((s, i) => { if (i % 6 && i !== o.s.length - 1) return; const gx = s.gx - s.x, gz = s.gz - s.z, d = Math.hypot(gx, gz) || 1, w = Math.hypot(s.wx, s.wz), ang = w > 0.05 ? Math.round(Math.acos(Math.max(-1, Math.min(1, (s.wx * gx + s.wz * gz) / w / d))) * 180 / Math.PI) : null;
+    console.log(`   +${s.dt.toFixed(2)} s  picture ${s.age == null ? '-' : s.age.toFixed(2)} s old, ${s.err == null ? '-' : s.err.toFixed(2)} m off (body ${s.bage == null ? '-' : s.bage.toFixed(2)}, ${s.berr == null ? '-' : s.berr.toFixed(2)})  at ${s.x.toFixed(2)}, ${s.z.toFixed(2)}  ${Math.hypot(s.px - s.x, s.pz - s.z).toFixed(2)} m from the man, ${d.toFixed(2)} m from his place  wants ${w.toFixed(1)} m/s${ang == null ? '' : ', ' + ang + ' deg off the way there'}, goes ${Math.hypot(s.vx, s.vz).toFixed(1)} (${((s.vx * gx + s.vz * gz) / d).toFixed(1)} toward it)`); });
+}
+async function guard() {
+  const near = (O, t) => O.filter(o => o.s.length).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0], st = arg('--staged', null);
+  if (st) { const t = +st; for (const on of [0, 1]) guardPath('freshEyes ' + on, near(await guardGame({ ...SET, freshEyes: on }, t - 0.5, t + 1.2), t)); return; }
+  const both = 'freshEyes' in SET ? [SET.freshEyes] : [0, 1], until = +arg('--secs', 0);
+  for (const on of both) { const O = await guardGame({ ...SET, freshEyes: on }, null, until); guardSay('freshEyes ' + on, O); for (const t of (arg('--at', '') || '').split(',').filter(Boolean)) guardPath('  t ' + t, near(O, +t)); }
 }
 function mean0(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
 

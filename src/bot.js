@@ -240,7 +240,7 @@ function newsOff(p, glass = false) { const N = NEWS; if (!p || N.a.p !== p) N.b 
 /* M183 (P.placeSee, from ZBallSwarm round 3): A CHECK BALL IS NEWS. A restart that puts every man in a new place (src/rules.js rulesPlaceYou) also puts the ball in a man's hands. What a bot remembered
    from before it, where everybody stood in the dead ball and when the last shot dropped, says nothing about the floor he is on now: with it he took the man in front of him to be metres off, or behind
    him, and shot on the first step. The memory starts again from the floor as it was set up: his reaction and his decision, then he acts on what he sees. Nobody waits any longer than after a catch. */
-function newsPlaced() { if (P.placeSee > 0) Object.assign(NEWS, { floor: [], p: null, st: '', off: simTime, wind: null }); }
+function newsPlaced() { if (freshOn()) for (const p of players) if (p.bot) p.bot.histOf = null; if (P.placeSee > 0) Object.assign(NEWS, { floor: [], p: null, st: '', off: simTime, wind: null }); }
 // A body or a hand met the ball while it was loose (src/rules.js rulesTouch).
 function newsTouch(who, p) { if (catchSeeOn() && ctl.state === 'free') newsOff((p || (who === 'you' ? CTX.att : who === 'def' ? CTX.dfn : who === 'mate' ? CTX.off : CTX.help) || {}).id || null); }
 function newsStep() {
@@ -255,6 +255,30 @@ function newsStep() {
   const F = N.floor; if (F.length && simTime - F[F.length - 1].t < 1 / 30 - 1e-9 && simTime >= F[F.length - 1].t) return;
   F.push({ t: simTime, m: players.filter(playerOn).map(q => { const t = fivePos(q), v = fiveVel(q); return { id: q.id, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; }) }); while (F.length > 2 && (F[1].t < simTime - 0.9 || F[0].t > simTime)) F.shift();
 }
+
+/* M179 (P.freshEyes): A NEW JOB, THE SAME EYES. What a bot acts on is where a man was his reaction time ago. He kept that in a list he only added to while he had the job, so on the first steps of a new one
+   (guard on the ball, or the ball in his hands) the oldest entry was from the last time he had it, seconds ago, or of another man. Whenever he takes a job up, or his man changes, the list is made again from
+   where that man really was (NEWS.floor: everybody, watched by everybody), step by step from `lag` ago to now, so he sees him exactly as late as ever. Nothing from before a man was put somewhere else
+   (a check ball, a free throw, a new game: further in a step than a body runs and two bodies in each other push apart): there he has not seen him yet until a reaction has gone by, and goes on as he was going. */
+const freshOn = () => P.freshEyes > 0;
+const wasPut = (a, b) => Math.hypot(b.x - a.x, b.z - a.z) > 2 * PR + 12 * Math.max(1 / P.hz, b.t - a.t);
+// Where the men were at every step from just over `lag` s ago to the last one: [{ t, m: [{ id, x, z, vx, vz }] }]. The floor is kept 30 times a second; between two rows, on the line between them.
+function floorPast(men, lag) {
+  const dt = 1 / P.hz, out = [], F = NEWS.floor, at = [{ t: simTime, m: men.map(q => { const t = fivePos(q), v = fiveVel(q); return { id: q.id, x: t.x, z: t.z, vx: v.vx || 0, vz: v.vz || 0 }; }) }];
+  for (let i = F.length - 1; i >= 0; i--) {
+    const f = F[i], g = at[0], m = men.map(q => f.m.find(o => o.id === q.id)); if (f.t > simTime || g.t - f.t > 0.1 || !m.every((o, j) => o && !wasPut({ ...o, t: f.t }, { ...g.m[j], t: g.t }))) break;
+    if (f.t < g.t) at.unshift({ t: f.t, m });
+  }
+  for (let n = Math.ceil(lag / dt) + 1, i = 0; n > 0; n--) {
+    const t = simTime - n * dt; if (t < at[0].t - 1e-9) continue; while (i < at.length - 2 && at[i + 1].t <= t) i++;
+    const a = at[i], b = at[i + 1], k = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))), mix = (u, v) => u + (v - u) * k;
+    out.push({ t, m: a.m.map((o, j) => { const u = b.m[j]; return { id: o.id, x: mix(o.x, u.x), z: mix(o.z, u.z), vx: mix(o.vx, u.vx), vz: mix(o.vz, u.vz) }; }) });
+  }
+  return out;
+}
+// Has he been without a look at him since `last` (the last row of a list of his), or has the man been put elsewhere since? A list is added to every step while he has the job.
+const lookGap = t => simTime < t || simTime - t > (catchSeeOn() ? 2.5 / P.hz : 0.1);
+const lookLost = (last, at) => !last || lookGap(last.t) || wasPut(last, { t: simTime, x: at.x, z: at.z });
 
 /* M149 (P.passRoom): ROOM COUNTS AS FAR AS SOMEBODY COULD TAKE IT AWAY. How far a man at m is short of being left alone for the T s until he has acted (the receiver: the ball's flight, his catch, his own decision; the handler: his decision), in m, 0 when he is: for each opponent
    the ground he could cover toward him by then, from the way he is running and at his own top speed (botCover), and then within PASS_TIGHT of him, against how far off he is now; the
@@ -306,7 +330,7 @@ class Bot {
   }
   reset() {
     this.choice = null; this.plan = null; this.thinkT = -1; this.shot = null; this.spot = null; this.since = 0;
-    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.histO = null; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null; this.eyes = null;
+    this.again = null; this.seenShot = -1; this.jumped = -1; this.hist = []; this.histO = null; this.histOf = null; this.defT = -9; this.rec = { on: null, cd: 0, until: -1 }; this.lastLog = ''; this.pend = null; this.got = null; this.eyes = null;
   }
 
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
@@ -384,7 +408,7 @@ class Bot {
       this.choice = null; this.pend = null; this.shot = null; this.spot = null;
       const F = NEWS.floor.filter((f, i, a) => i === a.length - 1 || a[i + 1].t >= simTime - lag);   // what he has watched, as late as he sees anything
       this.hist5 = { me: CTX.att, last: simTime, s: F.map(f => ({ t: f.t, m: f.m.map(({ id, ...o }) => ({ q: players.find(q => q.id === id), ...o })).filter(o => o.q.team !== CTX.att.team) })) };
-      this.hist = F.map(f => { const o = f.m.find(o => o.id === CTX.dfn.id); return o && { t: f.t, x: o.x, z: o.z }; }).filter(Boolean);
+      this.hist = F.map(f => { const o = f.m.find(o => o.id === CTX.dfn.id); return o && { t: f.t, x: o.x, z: o.z }; }).filter(Boolean); if (freshOn()) this.histOf = null;   // M179: view() makes it, the others' too
       log('BOT', this.name + ': has the ball, acts in ' + (G.ready - now).toFixed(2) + ' s (' + (put ? 'under the rim off the glass: his hands only' : 'it was ' + (N.t - N.off).toFixed(2) + ' s on its way') + ')' + (v > this.k.moveSpeed ? ', carries on at ' + v.toFixed(1) + ' m/s' : ''));
     }
     if (!G.wait || ctl.pending) return null;
@@ -527,6 +551,13 @@ class Bot {
   // Seconds of sprint, for the loose-ball study (never read by the game).
   meter(role, o) { const m = this.ic.mT, dt = Math.min(0.1, simTime - (m[role] ?? simTime)); m[role] = simTime; if (o && o.sprint) this.ic.sprintT += dt; }
 
+  // M179: his list of where `man` was (hist), made again from the floor if it is of another job or man, he has not looked for a while, or the man was put elsewhere. True if it was.
+  looksAt(job, man, lag) {
+    if (!freshOn()) return false;
+    const of = job + ' ' + man.id;
+    if (this.histOf === of && !lookLost(this.hist[this.hist.length - 1], fivePos(man))) return false;
+    this.histOf = of; this.hist = floorPast([man], lag).map(f => ({ t: f.t, ...f.m[0] })); return true;
+  }
   // PERCEPTION: what a person would read off the screen. The defender is read as it was `react` seconds ago.
   view() {
     if (laneAllOn()) return this.viewAll();
@@ -534,6 +565,7 @@ class Bot {
     const hx = H.x - p.x, hz = H.z - p.z, dRim = Math.hypot(hx, hz) || 1e-6, ux = hx / dRim, uz = hz / dRim;
     const t = defBody.translation();
     const lag = this.react + this.iq.readLag();
+    if (this.looksAt('off', CTX.dfn, lag)) { this.hist = this.hist.map(({ t, x, z }) => ({ t, x, z })); this.histO = catchShootAllOn() ? floorPast(handsOthers(), lag) : null; }   // M179: the others in the same look
     this.hist.push({ t: simTime, x: t.x, z: t.z }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
     if (catchShootAllOn()) { const O = this.histO || (this.histO = []); O.push({ t: simTime, m: handsOthers().map(q => ({ id: q.id, x: q.h.x, z: q.h.z, vx: q.h.vx || 0, vz: q.h.vz || 0 })) }); while (O.length > 2 && O[1].t < simTime - lag) O.shift(); }   // M172: the others as late as he sees his guard
     const q = def.on ? this.takes(CTX.dfn, lag) || this.hist[0] : null;
@@ -1466,14 +1498,17 @@ class Bot {
     def.swipeUntil = st.on.until;   // the poke is now a swipe it has chosen to throw: he goes down and out for it (M155), or with pokeHand 0 it lands botStealStrike after the ball is in reach (src/defender.js)
     return { x: b.x, z: b.z };
   }
-  defence() { newsStep(); const o = botTired(this, this.defenceMove(), CTX.dfn); this.meter('def', o); return o; }
+  defence() { newsStep(); const o = this.guardNow(); this.meter('def', o); return o; }
+  guardNow() { this.defT = simTime; return botTired(this, this.defenceMove(), CTX.dfn); }   // defT: when he last chose his stick as the guard (M179)
   defenceMove() {
     if (!def.on) return BOT_NEUTRAL;
     const t = defBody.translation(), p = playerBody.translation();
     const lag = this.react + this.iq.defLag();   // low defensive IQ sees the handler's moves late
+    this.looksAt('def', CTX.att, lag);   // M179
     this.hist.push({ t: simTime, x: p.x, z: p.z, vx: pl.vx, vz: pl.vz }); while (this.hist.length > 2 && this.hist[1].t < simTime - lag) this.hist.shift();
     const seen = this.hist[0];
     if (rules.on && rules.phase === 'over') return BOT_NEUTRAL;
+    if (freshOn() && seen.t > simTime - lag + 1e-6) return { ...BOT_NEUTRAL, ...botStick(def.vx, def.vz, Math.min(1, Math.hypot(def.vx, def.vz) / defTop())) };   // M179: he has not seen him yet: he goes on as he was going
     // a loose ball (a miss off the rim, a poke): go and get it; a shot on its way up: stay
     // guarding: where the handler will be (seen position plus its speed over the reaction time), and give ground to a
     // drive: the faster they come at the rim, the deeper the guard spot (sag), so a sprint doesn't go straight by

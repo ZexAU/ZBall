@@ -246,6 +246,15 @@ function defGuardPoint(h, closing = 0) {
   const gd = Math.min(P.defGuard + P.defSag * Math.max(0, closing) / 4, Math.max(DEF_GAP, d - 0.3));
   return { x: h.x + dx / d * gd, z: h.z + dz / d * gd };
 }
+// M179 (P.freshEyes, src/bot.js): the body's own list (where he faces, the built-in guarding, the ball in the dribbler's hand) is of the man on the ball now, as he could have seen him: rows of another man, or from
+// before he last had another job, go, and what is missing of the last reaction time comes from the floor everybody watched. How far the ball was from the hand then is what the man who guarded him had. Never for a person's man.
+function defLook() {
+  const need = P.defReaction + 0.1, id = CTX.att.id;   // 0.1: defSeenClosing
+  if (lookLost(def.hist[def.hist.length - 1], playerBody.translation()) || def.hist.some(r => r.of && r.of !== id)) def.hist = [];
+  const t0 = def.hist.length ? def.hist[0].t : Infinity; if (t0 <= simTime - need) return;
+  const bh = t => { for (const p of players) for (const r of (p.d && p.d.def.hist) || []) if (r.of === id && Math.abs(r.t - t) < 0.5 / P.hz) return r.bh; return null; };
+  def.hist = [...floorPast([CTX.att], need).filter(f => f.t < t0 - 0.5 / P.hz).map(f => ({ t: f.t, x: f.m[0].x, z: f.m[0].z, who: 'you', bh: bh(f.t), of: id })), ...def.hist];
+}
 // What the defender has seen: the handler as they were defReaction seconds ago.
 function defSeen() {
   const hs = def.hist, want = simTime - P.defReaction;
@@ -319,7 +328,12 @@ function stepDefender(dt) {
   const t = defBody.translation(), live = defHandler();
   def.pokeCd = Math.max(0, def.pokeCd - dt);
   if (ctl.state !== 'free') def.ghost = false;
-  def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who, bh: ballHandDist() });
+  if (freshOn() && CTX.dfn.ctrl !== 'pad' && CTX.dfn.ctrl !== 'remote') {   // M179
+    if (live.who === 'you') defLook();
+    // he got the job inside this step, after the sticks were read: what lies in def.input is his stick from the last time he guarded. One step of it turned him and put a foot down (0.4 s). He chooses now.
+    const p = CTX.dfn; if (p.ctrl === 'bot' && p.botDefends && p.bot && lookGap(p.bot.defT ?? -9)) def.input = p.bot.guardNow();
+  }
+  def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who, bh: ballHandDist(), ...(freshOn() ? { of: CTX.att.id } : {}) });
   while (def.hist.length > 2 && def.hist[1].t < simTime - 2) def.hist.shift();
   if (rulesFtLock()) { def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
   const seen = defSeen();
