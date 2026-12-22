@@ -1,0 +1,20 @@
+003_008pickle_catch_012 ball met 0.68, hands stop closing 0.75 (gap 0.29), late by 0.07
+003_008pickle_catch_013 ball met 0.63, hands stop closing 0.63 (gap 0.29), late by 0.00
+003_008pickle_catch_014 ball met 0.68, hands stop closing 0.83 (gap 0.30), late by 0.15
+003_008pickle_catch_015 ball met 0.40, hands stop closing 0.45 (gap 0.27), late by 0.05
+003_008pickle_catch_016 ball met 0.53, hands stop closing 0.55 (gap 0.33), late by 0.02
+003_008pickle_catch_017 ball met 0.50, hands stop closing 0.58 (gap 0.25), late by 0.08
+003_008pickle_catch_018 ball met 0.58, hands stop closing 0.58 (gap 0.33), late by 0.00
+003_008pickle_catch_019 ball met 0.53, hands stop closing 0.53 (gap 0.27), late by 0.00
+003_008pickle_catch_020 ball met 0.47, hands stop closing 0.60 (gap 0.22), late by 0.13
+003_008pickle_catch_021 ball met 0.58, hands stop closing 1.10 (gap 0.36), late by 0.52
+003_008pickle_catch_022 ball met 0.58, hands stop closing 1.25 (gap 0.35), late by 0.67
+003_008pickle_catch_023 ball met 0.65, hands stop closing 0.60 (gap 0.31), late by -0.05
+002_025pickle_rebound_11 ball met 0.40, hands stop closing 0.40 (gap 0.32), late by 0.00
+002_025pickle_rebound_6 ball met 0.28, hands stop closing 0.32 (gap 0.32), late by 0.03
+002_025pickle_rebound_17 ball met 0.77, hands stop closing 0.82 (gap 0.30), late by 0.05
+002_025pickle_rebound_7 ball met 0.27, hands stop closing 0.25 (gap 0.33), late by -0.02
+002_025pickle_rebound_10 ball met 0.23, hands stop closing 0.23 (gap 0.32), late by 0.00
+002_025pickle_rebound_9 ball met 0.25, hands stop closing 0.30 (gap 0.28), late by 0.05
+002_025pickle_rebound_5 ball met 0.23, hands stop closing 0.23 (gap 0.35), late by 0.00
+middle 0.03, from -0.05 to 0.67; within 0.05 s: 12 of 19

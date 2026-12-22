@@ -59,8 +59,8 @@ I found no mistake in his scripts that changes a number. One limit to know: his 
 
 ## 4. Are 102_19, 102_18 and 86_14 catches?
 
-- **86_14: most likely yes.** His hands open to 0.48 m, reach out in front, close to 0.20 m, and he shoots 1.0 s later. The same pattern comes three times, and each time the hands had been empty.
-- **102_19: likely, not proven.** Both hands shoot out to his right at up to 4 m/s, stop dead at 0.20 s and close from 0.35 to 0.24 m. His head starts 49° to the right, where the hands go, and swings away after. That fits a catch. But CMU calls it a feint, and he starts with his hands only 0.34 m apart. Another clip, 102_01, starts at 0.34 m too, and the data lists that one as starting with the ball. In 102_20, where he surely holds it, the gap stays at 0.22 to 0.27 m for two seconds, so a 0.11 m change speaks for empty hands at the start.
+- **86_14: most likely yes.** His hands open to 0.48 m, reach out in front, close to 0.20 m, and he shoots 1.0 s later. The same pattern comes three times, and each time the hands are 0.40 m or more apart just before.
+- **102_19: likely, not proven.** Both hands shoot out to his right at up to 4 m/s, slow to about 1 m/s at 0.20 s and close from 0.35 to 0.24 m. His head starts 49° to the right, where the hands go, and swings away after. That fits a catch. But CMU calls it a feint, and he starts with his hands only 0.34 m apart. Another clip, 102_01, starts at 0.34 m too, and the data lists that one as starting with the ball. In 102_20, where he surely holds it, the gap stays at 0.22 to 0.27 m for two seconds, so a 0.11 m change speaks for empty hands at the start.
 - **102_18: a little weaker.** His hands close from 0.38 to 0.24 m, but his head faces straight ahead until 0.25 s and never turns to the side the hands go.
 
 So the moment of the catch in these two is a guess from the hands, good to about 0.05 s if it is a catch at all.
@@ -97,4 +97,30 @@ The other files in the two repos that he did not fetch are getting up off the fl
 - Likely: my reading of what the nine show, from 12 pictures each.
 - Not checked: the head angles, except 102_19, 102_18 and 86_14 (within about 4° there); which hand dribbles in the 102 runs; the 51 turned-down clips by eye; the paper's counts; the sources he could not reach.
 
-Scripts and output: `work/07-checker/` (`check.py` three clips, `all.py` every row, `more.py` rates, ball and copies, `heads.py` hands and head, `extra.py` and `strip.py` the missed files, `rest.py` nearest copies and turned-down rebounds). No recording is saved.
+Scripts and output: `work/07-checker/` (`check.py` three clips, `all.py` every row, `more.py` rates, ball and copies, `heads.py` hands and head, `extra.py` and `strip.py` the missed files, `rest.py` nearest copies and turned-down rebounds, `handrule.py` the hand test of section 8). No recording is saved.
+
+## 8. Against the conclusion
+
+Written after sections 1 to 7 were pushed. For this part I also looked at the strips of rturnover_30 and 102_06.
+
+| answer | does the data support it? |
+|---|---|
+| 1. Catch, standing: catch_013, 017, 016 | **Yes.** Times, small steps and two hands are right. |
+| 1. Catch on the move: rebound_11, rebound_6, then 102_19 | **Yes, with a warning.** The two rebounds are falling balls, as it says. 102_19 is "likely", as it says. Line 1 for CJ, "You were right", is stronger than that and should be read as "likely right". |
+| 2. Catch into a jump shot: 86_14 twice, feet set | **Yes.** 1.0 s from hands closing to take-off, a low hop, no ball. |
+| 2. Stepping in: not found, nearest is dribble2shot | **Partly.** Not found is right. But `022pickle_shot_6` was missed and is a second near one, ball recorded: one dribble, right foot then left, up at 1.42. |
+| 3. Dribble at a jog, right hand: run_3, run2_3, lrun_1 | **Yes.** |
+| 3. Dribble at a run, right hand: 102_06, 102_07, 102_30 | **Speeds yes, the hand is a reading.** On the strip of 102_06 the right hand does stay in front. I did not check the other two. |
+| 3. Left hand: 102_19 from 0.75 s, 06_04, 102_04 | **Weak, and it says so.** The left hand goes down fast at 0.80 s in 102_19 (4.3 m/s). Nothing shows that it stays the left. |
+| 3. Hand change: rturnover_30, llegturn_35, 06_12 | **Yes** for the first two, the ball shows it. 06_12 rests on its CMU label. |
+| 4. Lay-up: layup_001_001, layup_013_008, 124_06 | **Yes, with a warning.** In the first the left hand never touches the ball, so it does not show a two-handed gather. layup_013_008 does. |
+| 4. Rebound: rebound_1, 4, 14 | **Yes.** |
+| 4. Chest pass: "only pass_001" | **No.** `016pickle_chestpass` and `016pickle_pass_016` are two more, longer, with the wind-up in them. I would put `016pickle_chestpass` first. "A chest pass with a step" is still missing, but for the short step in pass_016. |
+| 4. No dunk, no block | **Yes**, for what could be opened. The missed files hold none. |
+| 5. How to tell without a ball, "to about 0.05 s" | **Partly.** It says this was never tested, so I tested it on the 19 catches that have the ball: take the moment the hands stop closing and compare it with the moment the ball is met. |
+| What may still be found | **Yes, but** one place was nearer than it says: the Sigraph folder of the V2 repo, which is out now. |
+
+The test of the hand rule (`handrule.py`): for the 17 two-handed catches it is within 0.05 s in 12, and at worst 0.15 s late. For the two one-handed catches (021, 022) it fails, more than 0.5 s late. So for 102_19, 102_18 and 86_14 the moment is good to about 0.05 s most of the time, and it can be up to 0.15 s late. The rule tells when, if there was a catch. It does not prove that there was one.
+
+**What stands:** the order of the best clips for questions 1, 2 and 3, and for lay-up and rebound.
+**What to change:** the chest pass answer, and add `022pickle_shot_6` beside dribble2shot.
