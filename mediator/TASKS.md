@@ -848,9 +848,9 @@ Results (Agent): -
 Verdict (Mediator): -
 
 ## M155: A steal off the dribble is a hand on the ball
-Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
+Status: Ready for review        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
 Owner: agent
-Result: -
+Result: done | A dribble is now only poked away when a defender's hand goes to the ball and gets there, bots and your own man alike, and you can see the hand take it; about as many are poked as before.
 Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -867,7 +867,25 @@ Pass lines: 1. Off, the regression equals the baseline; `npm run check` exit 0. 
 Its check: M165
 Reading rule: lines 1 and 2 exact. Stop condition: hands almost never get there: stop and show why, before anything is made faster.
 Expected in CJ's game: you see the hand take it. Standing near is not enough.
-Results (Agent): -
+Results (Agent): built 22 Dec, about 2 hours (over its size: mostly games and two wrong versions, below). **Commit to test: f19e218.** Seeds I used: 1 and 2, in 5v5 and 2v2.
+- **What it does** (`src/defender.js`, `stepPokeHand` and what stands above it). No clock, no 0.8 m, no chance. Every defender has two hands that start from where they are. When, from the dribble as he saw it his reaction ago (`dunkLag`, as at a dunk), a hand can be at the ball, it goes: `dunkHandSpeed` by height, up to speed as at a dunk, on his own arm. He expects the ball to go on as he saw it; a stop, turn or hand change he has not seen yet makes the hand miss. Knocked loose only in a step where that hand is on the ball (2 cm of its skin at most, the game's own "palm on the ball"). In the dribbler's hand the two push against each other as in M128 (weight, strength, speed); the weaker is thrown off. The ball leaves at `defPokeForce` as before, but away from the hand.
+- **One reading of the Spec to check: how far a hand goes by itself.** First I let it go for anything an arm can get to, bending included. A man standing still with the built-in guard at 1.3 m then lost it 10 times of 10 within 0.7 s (today: 0 of 10 in 10 s), and 5v5 pokes went from 16 to 36 a game: every guard was reaching all the time, and "when a bot decides to reach" must not change. So now: by itself a hand goes for what he gets to as he stands, shoulders up; going down and out after the ball is a reach, which a bot decides as before (`reachIn`: same moments, same cost of a miss), and then he bends, no faster than a man falls. No number in it: a longer arm goes further. The same standing man: 0 of 10.
+- **What a miss costs:** as today. A bot's chosen reach that gets nothing slows him 0.4 s; a hand that went by itself costs nothing, as the clock cost nothing. If you meant that every miss should cost, that is not built: about 150 to 190 hands a game go and do not get there, and a person's man would be slowed for something he did not press.
+- **Line 1, met.** `node tools/regression.js --node --set pokeHand=0`: "same as baseline" against the baseline from before. Recorded again with it on; browser and headless agree. `npm run check` exit 0. `npm run sim:test`: three FAILs (L2 stance twice, 2v2 help on a pad), the same three on main without this.
+- **Line 2, met.** `node tools/poke-hand.js --games --size 5|2` (two 10-minute games each, IQ 100; the hand is measured by the tool, not by the code that decides):
+  | two games | pokes | hand at the ball | without | through a body | hands that went | steals a game | points a possession | who had it then: himself / team-mate / the others |
+  |---|---|---|---|---|---|---|---|---|
+  | 5v5 on | 35 | 35 | 0 | 0 | 415 | 26.5 | 0.94 | 10 / 5 / 20 |
+  | 5v5 off | 32 | 0 | 32 | - | - | 22.5 | 0.94 | 12 / 6 / 14 |
+  | 2v2 on | 35 | 35 | 0 | 0 | 359 | 21.5 | 1.19 | 10 / 5 / 20 |
+  | 2v2 off | 44 | 0 | 44 | - | - | 22.5 | 1.12 | 23 / 4 / 17 |
+
+  So hands do get there (about 1 in 11): the stop condition is not met. The furthest ball was 2 cm from the hand; no hand faster than a hand. The ball was 0.42 to 1.04 m from his middle. The dribbler's hand held on once in four games. Two games say little about steals: M165.
+- **Line 3, met.** `node tools/poke-hand.js` (exit 0), 10 starts each, a person dribbling on the spot, the man held 1.0 m off: in front of the ball 10 of 10 taken, after 0.10 to 0.35 s; the same on the far side 0 of 10, and no hand goes; his back to the ball 0; a person's man, no button, 10 of 10; 2.2 m off 0, no hand goes. For knowing: at 1.2 m 10, at 1.4 m 0; 60 degrees round 10, 90 degrees 0; he protects (L2) 0.
+- **Strips looked at** (`node tools/poke-hand-sheet.js OUT --staged`, `OUT --size 2`, `OUT --size 5 --miss --n 3`): both staged ones, five pokes of 2v2, two misses of 5v5. The hand goes out, the palm or the fingers are on the ball as it comes loose; a miss is a hand that goes out and comes back. In an earlier version the hand got there early, swung past and came back, and the drawn palm was a hand's width off the ball: it now slows down and waits for the ball. Stills, not seen in motion, and not played with a pad.
+- **What changed that the Spec does not name.** (1) Three things only stretched the clock, so with it on they do nothing: `protectPokeTime` (L2 took 2.5 times as long), handling in a front crossover (`handleExposePerPoint`), `botStealStrike`. L2 works through the body between and the ball held away; of 35 pokes in 5v5 7, in 2v2 5 of 35, came while he protected (off: 0 of 32, 1 of 44). Handling only counts through the speed he keeps. The panel and the player menu say so. **Proposal:** decide whether a better handler should see the hand coming and take the ball away from it. (2) His perimeter rating does not move the hand, as at a dunk: reaction (IQ), reach, weight and strength do. (3) A man who has just poked still waits `defPokeCooldown` (1.5 s), as today; it is an old timer on the next poke. (4) The faint ring round the guard is now the length of his arm.
+- **Not in it:** your own right-stick poke at the passing team-mate in practice (`pdefense.js`: no dribble, not touched). An online friend's screen does not show the reaching hand, as it shows no reach today. Not run: 1v1 games, fouls on (the call is asked at the touch as before; not staged), online with two machines.
+- **Files:** src/defender.js, reach.js, bot.js (comments), tuning.js, panel.js; outside the Area: dribble.js (a loose ball starts from where the hands are), menu.js (one sentence on handling; no spec change), bugroots.js (generated), baseline.txt; new tools/poke-hand.js, poke-hand-sheet.js; stall-find.js (`NIGHT_OFF`); docs rules, reach, design-principles, bot-tuning, STATE, README, CLAUDE.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
@@ -877,7 +895,7 @@ Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: tools/check-m155.js (new, if it needs one)
-CJ: wait | - | After M155 is built.
+CJ: start | new chat | It plays many games to see that every steal off the dribble is a hand on the ball, and what became of steals.
 Roadmap: as M155
 Born from: M155, its check (Mediator rule 18)
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot".
