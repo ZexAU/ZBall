@@ -36,7 +36,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 ## 06: Which recordings show standing ready, a defensive slide, running backwards and a pivot?
 | Job | Status | Needs |
 |---|---|---|
-| 06-researcher | Open | - |
+| 06-researcher | Taken | - |
 | 06-checker | Open | 06-researcher |
 
 ## 07: Which recordings show a catch, a shot off the catch, a dribble on the move and a finish?
