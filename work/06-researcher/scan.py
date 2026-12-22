@@ -12,7 +12,7 @@ def sm(v, n):
 def runs(b, mn):
     e = np.flatnonzero(np.diff(np.r_[0, b.astype(int), 0])); return [(a, z) for a, z in e.reshape(-1, 2) if z-a >= mn]
 def one(p):
-    i = os.path.basename(p)[:-4]; z = np.load(p); fps = 60 if i.split('_')[0] in ('143','141','139','77') else 120
+    i = os.path.basename(p)[:-4]; z = np.load(p); fps = 60 if i.split('_')[0] in ('143','141','106','75','88') else 120
     n = len(z['Hips']);
     if n < 40: return None
     ln = lambda a, b: np.median(np.linalg.norm(z[a]-z[b], axis=1))
