@@ -1,9 +1,9 @@
-// real-moves.js: which captures show which move (M188). Names are the CMU library's: subject_clip. 102 is a basketball player, 16 and 09 are men running. [clip, from, to]: the seconds of the clip that are the move.
+// real-moves.js: which captures show which move (M188). Names are the CMU library's: subject_clip. 102 is a basketball player, 16, 09, 127 and 143 are people running. [clip, from, to]: the seconds of the clip that are the move.
 'use strict';
 const REAL_MOVES = [
   { id: 'jog', label: 'Jog', clips: [['16_35'], ['16_36'], ['09_01'], ['09_04'], ['09_07']] },
-  { id: 'run', label: 'Run', clips: [['102_10'], ['102_05']], more: ['16_45', '16_46'] },   // more: to look at, not in the numbers (a runner, upright and slower: another man's way of running)
-  { id: 'stop', label: 'Sudden stop', clips: [['16_08', 0.2, 1.4], ['16_57', 0.2, 1.75]] },
+  { id: 'run', label: 'Run', clips: [['102_10'], ['102_05']], more: ['16_45', '16_46', '143_01', '127_08', '127_07'] },   // more: to look at, not in the numbers (16: a runner, upright and slower; 143 and 127: added 23 Dec after CJ turned down 102_05, waiting for his word)
+  { id: 'stop', label: 'Sudden stop', clips: [['16_08', 0.2, 1.4], ['16_57', 0.2, 1.75]], more: ['127_05', '143_02'] },
   { id: 'wide', label: 'Wide turn', clips: [['102_06'], ['102_07'], ['102_02'], ['102_01', 0.8]] },
   { id: 'tight', label: 'Tight turn', clips: [['102_03'], ['102_04'], ['102_08'], ['102_33', 0.8]] },
   { id: 'zig', label: 'Feint and go', clips: [['102_16'], ['102_14'], ['102_13'], ['102_17'], ['102_18', 0.4], ['102_19', 0.4]] },
