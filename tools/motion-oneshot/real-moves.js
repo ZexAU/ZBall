@@ -4,8 +4,9 @@ const REAL_MOVES = [
   { id: 'jog', label: 'Jog', clips: [['16_35'], ['16_36'], ['09_01'], ['09_04'], ['09_07'], ['143_01']] },
   { id: 'run', label: 'Run', clips: [['102_10'], ['127_08', 0.4]], more: ['102_05', '16_45', '16_46', '127_07'], nums: [1, 6, 2, 3, 4, 7] },   // CJ 23 Dec: 102_10 good but short, 127_08 "the end is a great run". more: to look at, not in the numbers: 102_05 turned down, 16_45 and 16_46 "almost identical to a jog", 127_07 on its way to a jog. nums: the buttons as he knows them (5 was 143_01, now under Jog)
   { id: 'stop', label: 'Sudden stop', clips: [['16_08', 0.2, 1.4], ['16_57', 0.2, 1.75]], more: ['127_05', '143_02'] },
-  { id: 'wide', label: 'Wide turn', clips: [['102_06'], ['102_07'], ['102_02'], ['102_01', 0.8]] },
-  { id: 'tight', label: 'Tight turn', clips: [['102_03'], ['102_04'], ['102_08'], ['102_33', 0.8]] },
+  { id: 'wide', label: 'Wide turn', clips: [['102_06'], ['102_07'], ['102_02'], ['102_01', 0.8], ['102_08']] },
+  // 102_08 was under Tight turn as 3; CJ 23 Dec: "not tight but fits a good wide"
+  { id: 'tight', label: 'Tight turn', clips: [['102_03'], ['102_04'], ['102_33', 0.8]], nums: [1, 2, 4] },
   { id: 'zig', label: 'Feint and go', clips: [['102_16'], ['102_14'], ['102_13'], ['102_17'], ['102_18', 0.4], ['102_19', 0.4]] },
   { id: 'flip', label: 'Zig zag, stick flipped', like: 'zig', note: 'Our man here is steered by a stick thrown left and right, as you play it. The real one is the feint and go: there is no capture of a zig zag this sharp.' },
   { id: 'slide', label: 'Stance and slide (L2)', side: true, clips: [['102_28', 0.3, 5.5], ['102_27', 0.25], ['102_24', 0.5, 2.0], ['102_25', 0.6, 2.2]] },
