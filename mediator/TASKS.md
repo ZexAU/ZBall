@@ -673,7 +673,7 @@ Status: Open        Issue: -        Opened: 21 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/teammate.js, src/handling.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/fumble.js (new), tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M172, which shares its files.
+CJ: wait | - | After M175's review (same files), and the Mediator rewrites it with your catch answers of 21 Dec 23:47 first.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 21 Dec 04:41: "hands out with reaction time, not snapping to the ball. so 200ms, he puts his hands out. under 200ms, he fumbles the pass. or at least based on handles rating, this time may increase or decrease. add it as a decision and one of our first gameplay skill adjustments in days". 04:50, on the rule that only another player takes the ball off you: "Yes because you never had possession, so you can't "lose" it by fumbling".
@@ -725,7 +725,7 @@ Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/botiq.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/dunk-block.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M159 is closed: the same file.
+CJ: wait | - | After M155 is built: the same file (src/bot.js).
 Roadmap: line 1, independent learning: needed before it; nothing in this task learns
 Born from: the Results of M151; CJ's yes: "sure, you can write the task", 20 Dec 21:46
 Why: CJ, 20 Dec 21:46: "sure, you can write the task, but it sounds more like you're chasing stats again which ist he model we're moving away from. or are you just proposing we add that into what they're capable of doing". It is the second: an ability, with no number to reach. CJ, 19 Dec 14:10: "pass out of a shot is a good one, if the bot gets swarmed during the decision making can adjust to pass". He can do that, and hardly ever does out of a dunk, because he cannot see the danger: he took every one of 128 dunks that were blocked for safe (M151).
@@ -774,7 +774,7 @@ Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M159 is closed: the same files.
+CJ: start | new chat | A steal off the dribble only happens when a defender's hand really touches the ball, yours and the bots' alike.
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". The second half of the answer (the first is M153): `stepPoke` (src/defender.js) knocks a dribble loose when it has been within 0.8 m of a man's middle for 0.25 s (0.12 s in a swipe), with no hand going to it: 132 times in 6 games of 5v5 (20 Dec). CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
@@ -894,7 +894,7 @@ Status: Open        Issue: -        Opened: 19 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/shotmodel.js, src/shooting.js, src/bot.js, tools/calibrate.js, tools/stall-find.js
-CJ: wait | - | After M159 is closed: the same file.
+CJ: wait | - | After M155 is built: the same file (src/bot.js).
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, inbox, 19 Dec: "backboard needs to be considered by the score and the bots. an 80% shot from behind the backboard has a 0% chance of going in. make them adjust to shoot over. this is likely our issue, not the bots AI".
