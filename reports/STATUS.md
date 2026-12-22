@@ -117,3 +117,6 @@ The zip is `git archive` of `all` (no `.git`, no `node_modules`: the game loads 
 
 ## Round 3, job 1 (22 Dec 2026): done
 `all2` is the base for round 3: `reports/before3.md`. Not done: 0.28 and 0.4 on seeds 41 to 46; the checkers' game counts on seeds 51 to 58.
+
+## Round 3, the merge (22 Dec 2026): done
+`all3` is `all2` with `planBody`, `placeSee`, `shotAllow` and `reboundPlant`. What came back, what failed and what is left: `reports/round3.md`. `defShotSee` (job 3) was merged and taken out again, because its checker said it does not hold up.
