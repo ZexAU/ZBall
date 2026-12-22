@@ -1,0 +1,95 @@
+138_54	top 8.1	long 6.5s	JUMPS; start 0.4s to 8.1 at 0.4s
+104_01	top 6.9	long 3.2s	JUMPS; start 0.2s to 6.9 at 0.3s; run-to-jog jog 0.0s (1.9) run 0.2s (top 6.9) turn-over at 0.5s
+104_18	top 6.9	long 5.6s	JUMPS; start 0.7s to 6.9 at 0.7s
+Male1_C27_CrouchToRun	top 5.6	long 2.8s	start 1.0s to 5.6 at 2.6s; jog-to-run jog 0.1s (2.0) run 0.6s (top 5.6) turn-over at 2.0s
+Female1_C17_RunTurnAround	top 5.4	long 4.7s	jog-to-run jog 0.1s (2.0) run 0.8s (top 5.4) turn-over at 3.7s; run-to-jog jog 0.1s (1.9) run 0.1s (top 4.7) turn-over at 0.9s
+Male1_C23_PutDownBoxToRun	top 5.3	long 3.7s	start 0.8s to 5.3 at 3.3s; jog-to-run jog 0.1s (1.9) run 0.5s (top 5.3) turn-over at 3.0s
+Male1_C17_RunTurnAround	top 5.2	long 3.3s	start 1.7s to 5.2 at 3.0s; jog-to-run jog 0.1s (2.0) run 0.3s (top 5.2) turn-over at 2.9s; run-to-jog jog 0.1s (2.0) run 0.1s (top 4.8) turn-over at 0.3s
+Female1_C10_RunBackwardsStopRunForward	top 5.1	long 5.1s	jog-to-run jog 0.1s (2.0) run 0.6s (top 5.1) turn-over at 4.3s
+127_05	top 5.0	long 3.2s	run-to-jog jog 0.0s (1.9) run 0.2s (top 5.0) turn-over at 0.4s
+Male1_C09_RunBackTurnRunForward	top 5.0	long 1.8s	jog-to-run jog 0.0s (3.1) run 0.3s (top 5.0) turn-over at 1.3s
+104_56	top 5.0	long 3.1s	run-to-jog jog 0.1s (1.9) run 0.1s (top 5.0) turn-over at 0.3s
+102_17	top 5.0	long 1.5s	jog-to-run jog 0.0s (2.0) run 0.1s (top 5.0) turn-over at 1.1s
+127_03	top 5.0	long 2.8s	start 1.1s to 5.0 at 2.6s; jog-to-run jog 0.0s (1.9) run 0.1s (top 5.0) turn-over at 2.5s
+Male1_C10_RunBackStopRunForward	top 5.0	long 4.8s	start 2.8s to 5.0 at 4.6s; jog-to-run jog 0.1s (2.1) run 0.3s (top 5.0) turn-over at 4.3s
+104_21	top 5.0	long 6.6s	JUMPS
+Female1_C27_CrouchToRun1	top 5.0	long 2.9s	start 0.6s to 5.0 at 2.5s; jog-to-run jog 0.1s (1.9) run 0.3s (top 5.0) turn-over at 2.4s
+Male1_C26_RunToCrouch	top 4.9	long 4.2s	run-to-jog jog 0.1s (2.0) run 0.2s (top 4.9) turn-over at 0.4s
+127_06	top 4.9	long 1.4s	jog-to-run jog 0.0s (3.2) run 0.4s (top 4.9) turn-over at 0.9s
+Male1_C15_RunTurnRight45	top 4.9	long 1.7s	jog-to-run jog 0.1s (3.7) run 0.1s (top 4.9) turn-over at 1.4s
+Female1_C23_PutDownBoxToRun	top 4.9	long 2.9s	jog-to-run jog 0.1s (2.1) run 0.1s (top 4.9) turn-over at 2.6s
+Female1_C09_RunBackwardsTurnRunForward	top 4.8	long 2.0s	jog-to-run jog 0.0s (2.8) run 0.2s (top 4.8) turn-over at 1.6s
+102_13	top 4.8	long 1.3s	jog-to-run jog 0.0s (3.2) run 0.1s (top 4.8) turn-over at 1.0s
+Male2_C23_PutDownBoxToRun	top 4.8	long 2.6s	start 0.2s to 4.8 at 2.3s; jog-to-run jog 0.1s (1.9) run 0.4s (top 4.8) turn-over at 2.0s
+104_38	top 4.8	long 22.2s	JUMPS
+102_30	top 4.8	long 1.8s	jog-to-run jog 0.0s (1.9) run 0.2s (top 4.8) turn-over at 1.4s
+Male1_C05_WalkToRun	top 4.8	long 2.7s	jog-to-run jog 0.1s (2.0) run 0.3s (top 4.8) turn-over at 2.2s
+16_55	top 4.8	long 1.5s	jog-to-run jog 0.0s (1.9) run 0.1s (top 4.8) turn-over at 1.2s
+102_19	top 4.8	long 1.9s	jog-to-run jog 0.0s (1.9) run 0.1s (top 4.8) turn-over at 1.6s
+102_22	top 4.7	long 2.0s	start 0.5s to 4.7 at 1.8s; jog-to-run jog 0.0s (1.9) run 0.1s (top 4.7) turn-over at 1.8s
+88_05	top 4.7	long 2.5s	run-to-jog jog 0.0s (2.0) run 0.1s (top 4.7) turn-over at 0.3s
+104_54	top 4.7	long 2.1s	start 0.4s to 4.7 at 1.8s; jog-to-run jog 0.0s (1.9) run 0.1s (top 4.7) turn-over at 1.8s
+127_04	top 4.7	long 3.7s	start 1.5s to 4.7 at 3.5s; jog-to-run jog 0.1s (1.9) run 0.0s (top 4.7) turn-over at 3.5s
+102_20	top 4.6	long 5.0s	start 2.1s to 4.5 at 4.6s
+Female1_C18_RunChangeDirection	top 4.6	long 4.2s	start 2.3s to 4.6 at 3.9s
+Male2_C27_CrouchToRun	top 4.6	long 2.0s	start 0.5s to 4.6 at 1.7s
+07_12	top 4.5	long 2.2s	JUMPS
+104_53	top 4.5	long 2.5s	start 0.7s to 4.5 at 2.3s
+Male2_D6_ReadyToRun	top 4.4	long 2.6s	start 0.6s to 4.4 at 2.0s
+102_21	top 4.4	long 4.3s	start 1.3s to 4.3 at 3.8s
+104_55	top 4.4	long 4.2s	start 1.6s to 4.4 at 2.9s
+102_32	top 4.2	long 2.5s	start 0.3s to 4.2 at 2.1s
+102_01	top 4.2	long 2.3s	start 0.2s to 4.2 at 2.0s
+102_33	top 4.2	long 1.8s	start 0.3s to 4.2 at 1.6s
+Male2_C10_RunBackwardsStopRunForward	top 4.1	long 3.8s	start 2.1s to 4.1 at 3.5s
+Male1_C01_StandToRun	top 4.1	long 3.5s	start 1.2s to 4.1 at 2.9s
+Male2_C16_RunTurnAround	top 4.0	long 3.5s	start 1.8s to 4.0 at 3.1s
+102_25	top 4.0	long 2.5s	start 0.3s to 4.0 at 1.4s
+09_10	top 4.0	long 1.1s	JUMPS
+127_18	top 3.9	long 3.3s	start 2.1s to 3.4 at 3.1s
+127_37	top 3.8	long 2.8s	start 0.7s to 3.8 at 2.3s
+Female1_C25_SideStepRight	top 3.8	long 4.3s	start 0.5s to 3.6 at 2.9s
+102_23	top 3.8	long 3.0s	start 0.3s to 3.8 at 1.3s
+104_16	top 3.7	long 2.7s	start 0.9s to 3.7 at 2.2s
+61_06	top 3.7	long 14.8s	start 5.7s to 3.7 at 7.9s
+Male2_C1_StandToRun	top 3.6	long 3.7s	start 1.8s to 3.6 at 3.5s
+124_06	top 3.6	long 5.8s	start 1.5s to 3.6 at 2.8s
+127_17	top 3.6	long 3.2s	start 2.0s to 3.6 at 3.0s
+61_14	top 3.5	long 16.2s	start 4.8s to 3.5 at 7.3s
+143_03	top 3.5	long 4.0s	start 2.1s to 3.5 at 3.6s
+61_03	top 3.4	long 15.2s	start 2.0s to 3.3 at 4.5s
+141_03	top 3.4	long 3.8s	start 1.2s to 3.4 at 3.3s
+Male1_C06_StandToRunBack	top 3.4	long 7.0s	start 4.0s to 3.4 at 6.2s
+134_11	top 3.4	long 2.8s	start 0.5s to 3.4 at 1.8s
+102_28	top 3.4	long 5.9s	start 2.6s to 3.4 at 5.1s
+134_10	top 3.4	long 2.8s	start 0.7s to 3.4 at 1.9s
+104_08	top 3.4	long 2.6s	start 0.6s to 3.4 at 2.3s
+61_13	top 3.3	long 18.9s	start 1.5s to 3.3 at 3.7s; start 4.2s to 3.0 at 4.6s
+61_15	top 3.3	long 17.8s	start 14.5s to 3.3 at 16.4s
+61_05	top 3.3	long 14.0s	start 5.7s to 3.1 at 7.9s; start 8.5s to 3.3 at 9.6s; start 10.0s to 3.1 at 10.5s
+Female1_C14_RunTurnRight90	top 3.2	long 4.3s	start 1.0s to 3.2 at 2.1s
+21_13	top 3.2	long 13.5s	start 10.1s to 3.2 at 11.8s
+108_28	top 3.2	long 3.0s	start 1.9s to 3.2 at 2.8s
+61_08	top 3.2	long 28.5s	start 4.0s to 3.2 at 5.8s
+61_09	top 3.2	long 21.5s	start 4.2s to 3.1 at 5.9s; start 16.9s to 3.2 at 18.8s
+61_12	top 3.2	long 14.1s	start 0.8s to 3.2 at 2.9s
+Female1_C06_StandToRunBackwards	top 3.2	long 7.5s	start 4.1s to 3.2 at 6.3s
+104_06	top 3.2	long 2.8s	start 0.4s to 3.2 at 2.0s
+142_14	top 3.2	long 13.9s	start 1.4s to 3.2 at 2.8s
+143_05	top 3.1	long 5.6s	start 1.6s to 3.1 at 3.7s
+20_10	top 3.1	long 4.3s	JUMPS
+75_15	top 3.1	long 29.1s	start 13.3s to 3.1 at 13.9s
+43_03	top 3.1	long 7.0s	start 3.5s to 3.1 at 5.2s; start 5.8s to 3.0 at 6.3s
+61_04	top 3.1	long 15.6s	start 11.7s to 3.1 at 13.8s
+143_42	top 3.1	long 8.9s	start 5.1s to 3.1 at 6.6s
+61_07	top 3.0	long 17.3s	start 8.2s to 3.0 at 10.3s
+61_02	top 3.0	long 17.5s	start 2.4s to 3.0 at 4.8s
+108_27	top 3.0	long 3.5s	start 2.3s to 3.0 at 3.3s
+61_11	top 3.0	long 17.6s	start 7.9s to 3.0 at 10.3s
+56_07	top 2.8	long 78.5s	JUMPS
+01_07	top 1.9	long 40.3s	JUMPS
+41_07	top 1.7	long 62.8s	JUMPS
+111_24	top 1.7	long 7.2s	JUMPS
+138_30	top 1.6	long 9.0s	JUMPS
+03_02	top 1.2	long 3.0s	JUMPS
+79_77	top 0.8	long 9.5s	JUMPS

@@ -19,6 +19,15 @@ def steps(J,slow=SLOW,near=.045):
     return sorted(out)
 def speed(J,w=.2):
     p=J['pelvis'][:,[0,2]];n=len(p);h=int(w*120);a=np.maximum(0,np.arange(n)-h);b=np.minimum(n-1,np.arange(n)+h);return np.hypot(*(p[b]-p[a]).T)/((b-a)/120)
+def ahead(J):
+    """the moments a foot is farthest ahead of the hips (about 0.05 s before it lands): counts strides also where the picture rate or the floor is too rough for the rule above"""
+    p=J['pelvis'][:,[0,2]];n=len(p);a=np.maximum(0,np.arange(n)-24);b=np.minimum(n-1,np.arange(n)+24);d=p[b]-p[a];d=d/np.maximum(np.hypot(*d.T)[:,None],1e-6);out=[]
+    for s in 'LR':
+        x=((J['ankle'+s][:,[0,2]]-p)*d).sum(1)
+        for i in range(6,n-6):
+            w=x[max(0,i-22):i+23]
+            if x[i]==w.max() and x[i]>.12: out.append((i,s))
+    return sorted(out)
 def fall(c,J,st):
     """for clips from bvh-open.py: the same fit as real.js, from his own pictures"""
     if 'com' not in c: return c['fall']
@@ -34,9 +43,13 @@ def line(c,J,a,b):
     for i,x in enumerate(L):
         y=next((z for z in L[i+1:] if z[2]==x[2]),None)
         if y: S.append((x[2],np.hypot(*(p[y[0]]-p[x[0]]))/((y[0]-x[0])/120),(y[0]-x[0])/120))
+    F=[x for x in ahead(J) if A<=x[0]<B];Q=[]
+    for i,x in enumerate(F):
+        y=next((z for z in F[i+1:] if z[1]==x[1]),None)
+        if y and y[0]-x[0]<150: Q.append(f"{x[1]}{np.hypot(*(p[y[0]]-p[x[0]]))/((y[0]-x[0])/120):.2f}({(y[0]-x[0])/120:.2f}s)")
     f=fall(c,J,st);q=v[A:B]
     up=J['neck']-J['pelvis'];d=p[min(len(p)-1,B-1)]-p[A];d=d/(np.hypot(*d)+1e-9);lean=np.degrees(np.arctan2(up[A:B][:,[0,2]]@d,up[A:B,1]))
-    print(f"{c['id']} [{a:.2f}-{B/120:.2f}s of {len(v)/120:.2f}] rate {c['fps']} size {c['size']:.3f} leg {c['leg']:.3f} | speed start {q[0]:.2f} mid {q[len(q)//2]:.2f} end {q[-1]:.2f} top {q.max():.2f} low {q.min():.2f} | landings {' '.join(f'{x[2]}{x[0]/120:.2f}' for x in L)} | strides {' '.join(f'{s}{x:.2f}({t:.2f}s)' for s,x,t in S)} | fall {' '.join(f'{x:.0f}' for x in f)} | lean {lean.mean():.0f}")
+    print(f"{c['id']} [{a:.2f}-{B/120:.2f}s of {len(v)/120:.2f}] rate {c['fps']} size {c['size']:.3f} leg {c['leg']:.3f} | speed start {q[0]:.2f} mid {q[len(q)//2]:.2f} end {q[-1]:.2f} top {q.max():.2f} low {q.min():.2f} | landings {' '.join(f'{x[2]}{x[0]/120:.2f}' for x in L)} | strides {' '.join(f'{s}{x:.2f}({t:.2f}s)' for s,x,t in S)} | feet ahead {' '.join(f'{x[1]}{x[0]/120:.2f}' for x in F)} | strides by that {' '.join(Q)} | fall {' '.join(f'{x:.0f}' for x in f)} | lean {lean.mean():.0f}")
     return st,v,A,B
 def strip(c,J,A,B,f,n=14,W=112,H=190):
     from PIL import Image,ImageDraw
