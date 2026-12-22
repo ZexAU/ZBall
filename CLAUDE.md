@@ -82,7 +82,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   everything passes through the repo. The rules all of CJ's projects share are in `mediator/SHARED.md` (only the console's chat writes it); ZBall's own and the section owners are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  and uses the build like a player, the director's checker runs the long tests on `lab` (shared rule "The build check"), and the Mediator tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
+  and uses the build like a player, the director's checker runs the long tests on `lab` (shared rule "Agent, then you, then the check"), and the Mediator tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
   (what to read: the top of this file). Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
@@ -116,7 +116,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 ## Testing (CJ's rule, to keep turnaround fast)
 
 - **Push early (CJ, 19 Dec):** quick checks first, about 5 minutes of running in all (the regression off and on, `npm run check` once, a game or two, stills), then push so CJ can look. Longer tests (many seeds, before-and-after tables,
-  every size, whole games, `calibrate -- --verify`) come after the push and are the director's checker's (`python3 mediator/check-up.py M<n>` puts the job up). An overnight run only takes changes to play whose check is answered.
+  every size, whole games, `calibrate -- --verify`) come after the push and are the director's checker's (the Mediator puts the job up once he has used the build). An overnight run only takes changes to play whose check is answered.
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
   pass of the changed screen. Skip bot sims and the two-tab online test; push and let CJ test.
