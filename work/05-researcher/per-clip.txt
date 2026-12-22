@@ -1,0 +1,54 @@
+| 127_05 | 1 to 175 | 120 | 7.4 (2) | 0.856, x1.106 | 5.0, 3.4, 0.7 | 3 (7 landings) | right | - | L 61, -25; R 69, +21 | head to hips -73 to +3, nose up or down -48 to -14 | nan before, 0.5 after |
+| 127_19 | 1 to 313 | 120 | 8.3 (2) | 0.856, x1.106 | 4.0, 0.7, 0.2 | 3 (7 landings) | left | - | L 64, +15; R 87, +28 | head to hips -40 to -4, nose up or down -32 to -7 | nan before, 0.7 after |
+| 127_20 | 1 to 235 | 120 | 6.5 (2) | 0.856, x1.106 | 3.6, 2.1, 0.3 | 2 (5 landings) | right | - | L 52, -30; R 71, -25 | head to hips -7 to +21, nose up or down -29 to -9 | nan before, 1.2 after |
+| 127_18 | 1 to 235 | 120 | 10.6 (1) | 0.856, x1.106 | 3.8, 1.3, 0.2 | 2 (5 landings) | left | - | L 47, -39; R 86, -41 | head to hips -16 to +4, nose up or down -21 to -4 | nan before, 0.9 after |
+| 127_17 | 1 to 380 | 120 | 8.9 (1) | 0.856, x1.106 | 4.3, 0.1, 3.7 | 2 (6 landings) | right | - | L 50, -22; R 71, -33 | head to hips -12 to +3, nose up or down -21 to -5 | nan before, nan after |
+| 128_07 | 1 to 345 | 120 | never in the air | 0.862, x1.098 | 3.9, 0.1, 4.0 | 2 (5 landings) | right | - | L 57, -31; R 71, -37 | head to hips -8 to +5, nose up or down -34 to -18 | nan before, nan after |
+| 102_25 | 85 to 296 | 120 | 10.8 (2) | 0.780, x1.214 | 2.0, 3.7, 0.2 | 2 (6 landings) | left | - | L 53, -35; R 36, -27 | head to hips -62 to -34, nose up or down -32 to -18 | 0.1 before, nan after |
+| 102_24 | 97 to 265 | 120 | 11.4 (2) | 0.780, x1.214 | 3.7, 2.8, 0.2 | 1 (4 landings) | right | - | L 21, -38; R 44, -37 | head to hips +18 to +44, nose up or down -34 to -20 | 0.9 before, 1.0 after |
+| 102_23 | 133 to 295 | 120 | 9.8 (2) | 0.780, x1.214 | 3.9, 3.0, 0.4 | 1 (4 landings) | right | - | L 47, -24; R 34, -23 | head to hips +14 to +40, nose up or down -30 to -19 | 0.7 before, 0.5 after |
+| 104_56 | 1 to 368 | 120 | 12.8 (2) | 0.801, x1.181 | 5.6, 1.0, 0.1 | 2 (6 landings) | right | - | L 73, -37; R 82, -35 | head to hips -11 to +15, nose up or down -34 to -14 | nan before, nan after |
+| 104_57 | 1 to 383 | 120 | 10.2 (2) | 0.801, x1.181 | 5.4, 0.8, 0.0 | 2 (6 landings) | right | - | L 81, -35; R 82, -36 | head to hips -11 to +16, nose up or down -42 to -8 | nan before, nan after |
+| 16_08 | 1 to 238 | 120 | 9.2 (2) | 0.836, x1.132 | 3.7, 1.5, 0.1 | 1 (4 landings) | right | - | L 40, -26; R 27, -36 | head to hips -12 to +0, nose up or down -21 to -15 | nan before, nan after |
+| 143_02 | 1 to 208 | 60 | 12.7 (2) | 0.737, x1.284 | 3.2, 0.6, 0.0 | 2 (6 landings) | left | - | L 36, -29; R 31, -42 | head to hips +0 to +88, nose up or down -25 to -15 | nan before, nan after |
+| 143_42 | 151 to 436 | 60 | 8.6 (7) | 0.737, x1.284 | 1.6, 0.3, 2.0 | 5 (11 landings) | left | - | L 48, -30; R 41, -40 | head to hips +1 to +64, nose up or down -31 to -17 | 0.3 before, 0.4 after |
+| 142_14 | 235 to 1657 | 120 | 1.5 (4) | 0.812, x1.166 | 2.1, 1.4, 0.1 | 17 (35 landings) | right | - | L 71, -31; R 58, -50 | head to hips -37 to +36, nose up or down -59 to +5 | 0.3 before, nan after |
+| 141_34 | 107 to 295 | 60 | never in the air | 0.745, x1.272 | 1.6, 2.7, 0.6 | 3 (8 landings) | right | - | L 47, -38; R 51, -57 | head to hips -5 to +21, nose up or down -49 to -29 | 0.3 before, 0.1 after |
+| 139_10 | 217 to 685 | 60 | 10.7 (9) | 0.781, x1.213 | 1.1, 0.5, 2.3 | 6 (14 landings) | right | 0.5 | L 73, +1; R 61, +13 | head to hips -174 to +165, nose up or down -87 to -39 | 0.3 before, nan after |
+| 38_03 | 9 to 565 | 120 | 10.7 (8) | 0.779, x1.216 | 1.6, 1.9, 2.5 | 6 (13 landings) | right | 0.5 | L 44, -37; R 29, -43 | head to hips -1 to +38, nose up or down -50 to -28 | nan before, 1.3 after |
+| 143_04 | 188 to 931 | 60 | 7.0 (9) | 0.737, x1.284 | 1.4, 2.3, 2.0 | 18 (38 landings) | left | 0.7 | L 50, -34; R 47, -37 | head to hips -42 to +44, nose up or down -39 to -19 | 0.3 before, 1.1 after |
+| 139_12 | 127 to 415 | 60 | 10.4 (17) | 0.781, x1.213 | 1.0, 1.5, 1.5 | 5 (11 landings) | left | 0.5 | L 64, -48; R 49, -54 | head to hips +0 to +43, nose up or down -69 to -52 | 0.1 before, 0.2 after |
+| 139_13 | 472 to 757 | 60 | 10.4 (28) | 0.781, x1.213 | 1.2, 2.1, 2.0 | 5 (12 landings) | right | 0.6 | L 63, -48; R 62, -52 | head to hips +15 to +55, nose up or down -54 to -42 | 0.7 before, 0.7 after |
+| 102_28 | 25 to 697 | 120 | 8.4 (8) | 0.780, x1.214 | 1.3, 2.5, 0.5 | 9 (19 landings) | right | 3.4 | L 54, -20; R 70, -24 | head to hips -27 to -1, nose up or down -28 to -7 | nan before, nan after |
+| 16_41 | 1 to 159 | 120 | 9.7 (3) | 0.836, x1.132 | 3.0, 1.9, 2.8 | 1 (4 landings) | left | 0.7 | L 23, -36; R 26, -31 | head to hips -11 to +15, nose up or down -34 to -14 | nan before, nan after |
+| 16_42 | 1 to 206 | 120 | 10.1 (1) | 0.836, x1.132 | 2.9, 1.9, 2.5 | 1 (4 landings) | left | 0.3 | L 15, -36; R 23, -29 | head to hips -14 to +7, nose up or down -30 to -14 | nan before, nan after |
+| 16_43 | 1 to 209 | 120 | 9.4 (4) | 0.836, x1.132 | 2.8, 2.3, 2.8 | 2 (5 landings) | left | 0.8 | L 33, -35; R 20, -33 | head to hips -39 to +3, nose up or down -34 to -22 | nan before, nan after |
+| 16_44 | 1 to 215 | 120 | 8.7 (5) | 0.836, x1.132 | 2.5, 2.3, 2.3 | 2 (5 landings) | right | 0.9 | L 20, -29; R 18, -36 | head to hips -23 to +2, nose up or down -28 to -12 | nan before, nan after |
+| 16_51 | 1 to 177 | 120 | 9.1 (1) | 0.836, x1.132 | 4.3, 2.7, 3.0 | 3 (7 landings) | left | 1.1 | L 28, -35; R 23, -39 | head to hips -21 to +11, nose up or down -35 to -26 | nan before, nan after |
+| 16_52 | 1 to 172 | 120 | never in the air | 0.836, x1.132 | 4.1, 2.7, 3.2 | 3 (7 landings) | left | 1.1 | L 34, -26; R 34, -35 | head to hips -34 to -4, nose up or down -40 to -28 | nan before, nan after |
+| 16_53 | 1 to 142 | 120 | never in the air | 0.836, x1.132 | 3.6, 2.9, 3.1 | 2 (5 landings) | right | 1.9 | L 29, -38; R 23, -35 | head to hips -13 to +18, nose up or down -41 to -31 | nan before, nan after |
+| 16_54 | 1 to 137 | 120 | 10.7 (1) | 0.836, x1.132 | 3.4, 2.7, 3.7 | 1 (4 landings) | right | 1.3 | L 33, -21; R 25, -32 | head to hips -7 to +16, nose up or down -36 to -27 | nan before, nan after |
+| 16_39 | 1 to 147 | 120 | 8.9 (3) | 0.836, x1.132 | 3.1, 3.3, 3.0 | 1 (3 landings) | left | - | L 16, -35; R 20, -39 | head to hips -16 to -6, nose up or down -28 to -19 | nan before, nan after |
+| 16_40 | 1 to 194 | 120 | 9.8 (3) | 0.836, x1.132 | 2.8, 2.7, 2.8 | 1 (4 landings) | left | 4.8 | L 21, -36; R 24, -37 | head to hips -12 to +6, nose up or down -26 to -18 | nan before, nan after |
+| 16_49 | 1 to 127 | 120 | 8.7 (3) | 0.836, x1.132 | 4.7, 4.6, 4.6 | 1 (4 landings) | right | - | L 24, -32; R 27, -35 | head to hips -8 to +6, nose up or down -31 to -21 | nan before, nan after |
+| 16_50 | 1 to 129 | 120 | 7.9 (3) | 0.836, x1.132 | 4.5, 4.1, 4.1 | 1 (3 landings) | left | - | L 23, -22; R 20, -36 | head to hips -5 to +4, nose up or down -31 to -18 | nan before, nan after |
+| 16_37 | 1 to 183 | 120 | 8.5 (4) | 0.836, x1.132 | 2.7, 2.5, 2.9 | 1 (4 landings) | left | - | L 21, -35; R 18, -36 | head to hips -8 to +4, nose up or down -22 to -15 | nan before, nan after |
+| 16_38 | 1 to 167 | 120 | 8.7 (3) | 0.836, x1.132 | 2.9, 3.1, 3.2 | 1 (3 landings) | left | - | L 23, -31; R 14, -34 | head to hips -15 to +1, nose up or down -24 to -19 | nan before, nan after |
+| 16_48 | 1 to 128 | 120 | 9.4 (4) | 0.836, x1.132 | 4.5, 4.4, 4.4 | 1 (4 landings) | left | - | L 27, -34; R 25, -38 | head to hips -9 to +4, nose up or down -31 to -24 | nan before, nan after |
+| 127_09 | 1 to 197 | 120 | 8.6 (4) | 0.856, x1.106 | 3.6, 4.2, 2.4 | 2 (5 landings) | right | 6.8 | L 42, -25; R 65, -37 | head to hips -35 to -6, nose up or down -27 to -13 | nan before, nan after |
+| 127_10 | 1 to 167 | 120 | 7.2 (4) | 0.856, x1.106 | 3.7, 4.7, 3.0 | 2 (5 landings) | right | - | L 55, -25; R 61, -36 | head to hips -38 to -5, nose up or down -29 to -23 | nan before, nan after |
+| 127_11 | 1 to 200 | 120 | 7.0 (3) | 0.856, x1.106 | 3.5, 3.1, 2.6 | 2 (6 landings) | right | 1.5 | L 43, -26; R 52, -42 | head to hips -13 to +24, nose up or down -34 to -18 | nan before, nan after |
+| 127_12 | 1 to 177 | 120 | 9.8 (4) | 0.856, x1.106 | 3.7, 4.1, 3.2 | 2 (5 landings) | left | - | L 40, -27; R 44, -31 | head to hips -13 to +10, nose up or down -26 to -13 | nan before, nan after |
+| 127_15 | 1 to 163 | 120 | 9.1 (3) | 0.856, x1.106 | 3.3, 3.9, 2.7 | 1 (4 landings) | right | 3.3 | L 36, -31; R 51, -44 | head to hips -17 to +7, nose up or down -28 to -19 | nan before, nan after |
+| 127_16 | 1 to 257 | 120 | 9.3 (3) | 0.856, x1.106 | 3.7, 3.6, 0.6 | 3 (7 landings) | left | 5.5 | L 48, -26; R 72, -35 | head to hips -26 to +18, nose up or down -36 to -14 | nan before, nan after |
+| 127_13 | 1 to 184 | 120 | 9.8 (3) | 0.856, x1.106 | 3.7, 3.1, 3.6 | 2 (5 landings) | left | - | L 58, -29; R 42, -33 | head to hips -17 to -0, nose up or down -33 to -17 | nan before, nan after |
+| 127_14 | 1 to 151 | 120 | 6.2 (3) | 0.856, x1.106 | 4.0, 4.3, 4.2 | 1 (4 landings) | left | - | L 56, -37; R 52, -40 | head to hips -13 to +9, nose up or down -33 to -21 | nan before, nan after |
+| 102_31 | 1 to 229 | 120 | 11.5 (3) | 0.780, x1.214 | 1.4, 2.6, 4.4 | 2 (6 landings) | left | 1.4 | L 78, -16; R 43, -28 | head to hips -46 to +6, nose up or down -30 to -20 | nan before, nan after |
+| 102_32 | 85 to 301 | 120 | 8.2 (3) | 0.780, x1.214 | 1.4, 3.4, 4.3 | 2 (6 landings) | right | 2.1 | L 85, -27; R 47, -25 | head to hips -30 to +27, nose up or down -34 to -13 | 0.2 before, nan after |
+| 102_26 | 73 to 433 | 120 | 9.2 (5) | 0.780, x1.214 | 2.3, 2.6, 2.5 | 5 (12 landings) | right | 0.1 | L 67, -24; R 89, -10 | head to hips -18 to +49, nose up or down -36 to -14 | 0.6 before, nan after |
+| 102_16 | 1 to 212 | 120 | 8.7 (3) | 0.780, x1.214 | 2.2, 3.9, 4.3 | 2 (5 landings) | right | 0.3 | L 69, -8; R 46, -42 | head to hips -52 to +6, nose up or down -38 to -7 | nan before, nan after |
+| 102_17 | 1 to 176 | 120 | 13.5 (1) | 0.780, x1.214 | 2.4, 3.9, 5.3 | 1 (4 landings) | left | 1.0 | L 85, -1; R 47, -27 | head to hips -68 to +58, nose up or down -41 to -16 | nan before, nan after |
+| 102_03 | 1 to 152 | 120 | 10.0 (2) | 0.780, x1.214 | 1.2, 2.8, 3.4 | 1 (4 landings) | right | 0.8 | L 77, -21; R 41, -26 | head to hips -17 to +23, nose up or down -30 to -10 | nan before, nan after |
+| 102_04 | 1 to 166 | 120 | 11.4 (2) | 0.780, x1.214 | 1.1, 3.1, 2.5 | 1 (4 landings) | left | 0.5 | L 60, -19; R 27, -46 | head to hips -44 to +8, nose up or down -30 to -17 | nan before, nan after |
+| 102_33 | 73 to 219 | 120 | never in the air | 0.780, x1.214 | 1.1, 3.2, 4.7 | 1 (3 landings) | left | 1.3 | L 94, -13; R 58, -38 | head to hips +11 to +63, nose up or down -35 to -17 | 0.1 before, nan after |
+| 102_02 | 1 to 173 | 120 | 12.9 (3) | 0.780, x1.214 | 1.8, 3.8, 3.5 | 2 (5 landings) | right | - | L 73, -23; R 41, -26 | head to hips -29 to +15, nose up or down -35 to -14 | nan before, nan after |
