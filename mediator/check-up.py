@@ -13,9 +13,10 @@ ready=lambda c:'\nStatus: Ready for review' in task(c)
 git(here,'fetch','-q','origin','main')
 if not ready('origin/main'): sys.exit(m+' is not Ready for review on GitHub yet. Push first.')
 commit=None                                                     # the commit that set it Ready for review
-for c in git(here,'log','-60','--format=%H','origin/main','--','mediator/TASKS.md').stdout.split():
+for c in git(here,'log','-60','--format=%H','origin/main','--',':/mediator/TASKS.md').stdout.split():
     if not ready(c): break
     commit=c
+if not commit: sys.exit('Cannot find the commit that set '+m+' Ready for review. Tell the Mediator; nothing was put up.')
 t=task('origin/main');title=t.split('\n')[0].split(': ',1)[1]
 more=re.search(r'(?ms)^For the check[^\n]*\n(.*?)(?=^Reading rule:|^Expected in|^Results )',t);more=more[1].rstrip() if more else 'a. Whole games with its switch off and on, on seeds of your own, and every size or body it could look different at.'
 seeds=', '.join(dict.fromkeys(re.findall(r'(?i)\bseeds? used:?\s*([\d][^\n.(]*)',t))) or 'not named: use seeds over 1000'

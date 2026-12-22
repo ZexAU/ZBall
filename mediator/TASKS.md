@@ -177,7 +177,7 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 - The ZBall Mediator project's own instructions still name the ZBall Checker project, which is gone (rule 27).
 - No learning night until the sim is close and the false rules are out of the game (CJ, 19 Dec 16:34; the old handoff, "Learning").
 
-**How CJ likes it:** short, the finding first, one question at a time with a recommendation; no start texts in chat, only which task says start; research settles what it can and leaves him the real choices; say plainly when an estimate was wrong; text for other chats ready to paste. He does several things at once, plays at night, and leans on one chat for days: take things off his list. He would rather try a first version and change it than settle everything first (22 Dec 23:16).
+**How CJ likes it**: short, the finding first, one question at a time with a recommendation; no start texts in chat, only which task says start; research settles what it can and leaves him the real choices; say plainly when an estimate was wrong; text for other chats ready to paste. He does several things at once, plays at night, and leans on one chat for days: take things off his list. He would rather try a first version and change it than settle everything first (22 Dec 23:16).
 
 ## Parked, backlog, owed
 
