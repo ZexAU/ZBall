@@ -54,6 +54,21 @@ const defSlideOf = p => Math.max(0.2, Math.min(1, P.defSide * (1 + P.defStancePe
 // What the bound on-ball defender (src/defender.js) uses: his own (P1 on) or the shared values (P1 off, as before).
 const defAccelOf = p => defOwnOn() ? defStartOf(p) : P.defAccel;
 const defRateOf = p => defOwnOn() ? quickOf(p) : realRateDef();
+// R3 (switch ballOwnBody, needs Realistic movement): THE MAN WITH THE BALL GETS P1'S BODY. The player on offence that
+// src/player.js moves (the ball handler) speeds up, brakes, plants and curves with the same functions as a P1 defender,
+// from his own Quickness (P.accel) and Speed (P.sprintSpeed): a first push of defStartAccel (6.3 / 7.0 / 7.7 m/s² at 50 / 75 /
+// 99) falling to nothing at bodyTopOf (8.0 / 8.5 / 9.0 m/s at speed 50 / 75 / 99), braking and plants at defBrake by realQ,
+// sideways no more than grip. His sprint tops at bodyTopOf (the dribble share still applies); jog, square and protect keep
+// their own tops. Off: the old 38 m/s² start, decel braking and 7.0 m/s sprint, untouched. Only while realOn in stepPlayer
+// (grounded, not shooting, pivoting, gathering or protecting): those keep their own code.
+const ballOwnOn = () => P.ballOwnBody > 0 && moveReal();
+const ballTopOf = () => bodyTopOf(CTX.att) / fatMul(CTX.att, 'speed');   // the sprint's top before fatigue (player.js applies fatMul to a sprint)
+// R3: what the bots' look-aheads (icActor in src/bot.js, src/intercept.js) take for the handler. icActor speeds up at one
+// constant rate, so under ballOwnBody it gets his first push (defStartOf, 7 m/s² at 75, an upper bound: the real push falls
+// with speed) and his own top (bodyTopOf); off, exactly the old P.accel and the caller's top.
+const ballAccelPred = () => ballOwnOn() ? defStartOf(CTX.att) : P.accel;
+const ballTopPred = old => ballOwnOn() ? bodyTopOf(CTX.att) * old / Math.max(1e-6, ownTop(CTX.att)) : old;   // keeps the caller's dribble share
+function ballBodyAccel(B, tx, tz, dt) { ownBodyAccel(B, tx, tz, dt, defStartOf(CTX.att) * fatMul(CTX.att, 'accel'), bodyTopOf(CTX.att), defBrakeOf(CTX.att)); }
 const realLerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 // The plant for a change of direction of ang degrees, for a body q better than 75: contact time (s), share of speed
 // kept into the new direction, and the fastest approach the plant can take (faster brakes first: the penultimate steps).

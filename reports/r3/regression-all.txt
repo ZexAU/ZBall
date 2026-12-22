@@ -1,0 +1,62 @@
+Headless sim: different from baseline.
+line 3
+  was: dribble right ball 0.274275,0.407746,-1.668609 player -0.257204,0.968611,-1.567464 ctl dribble score 0/0 mate 4.00000,-2.00000
+  now: dribble right ball 0.263149,0.487635,-1.648020 player -0.269079,0.969391,-1.545489 ctl dribble score 0/0 mate 4.00000,-2.00000
+line 4
+  was: dribble back ball 1.610783,0.886214,4.171996 player 1.937819,0.969765,3.748434 ctl dribble score 0/0 mate 6.83116,-0.00868
+  now: dribble back ball 1.596798,0.860941,4.184875 player 1.924479,0.970067,3.763902 ctl dribble score 0/0 mate 6.87947,0.02796
+line 5
+  was: stop ball 2.018780,0.790570,5.803982 player 2.312912,0.969969,5.248811 ctl dribble score 0/0 mate 6.83346,-0.00700
+  now: stop ball 2.001454,0.752985,5.816777 player 2.296905,0.969970,5.263979 ctl dribble score 0/0 mate 6.97977,0.09700
+line 6
+  was: chest pass ball 5.918051,0.378975,-2.300675 player 2.363013,0.969769,5.449216 ctl free score 0/0 mate 2.78393,0.72539
+  now: chest pass ball 2.673645,1.199999,0.840494 player 2.346562,0.969985,5.464046 ctl mate score 0/0 mate 3.10549,0.76559
+line 7
+  was: after ball 7.778368,0.118823,-8.868299 player 2.363198,0.966052,0.281999 ctl free score 0/0 mate -0.74872,1.35372
+  now: called back ball 2.447737,1.199986,5.871675 player 2.346562,0.969985,5.464046 ctl held score 0/0 mate -1.78981,1.61471
+line 8
+  was: bounce pass ball 9.198203,0.119872,-6.368471 player 2.363015,0.968317,-0.542717 ctl free score 0/0 mate -6.09239,2.31441
+  now: after ball 2.766738,0.917898,0.751463 player 2.346735,0.968984,1.095024 ctl dribble score 0/0 mate -1.79039,1.61482
+line 9
+  was: call 2 ball 9.858116,0.119928,-5.257047 player 2.363015,0.968317,-0.542717 ctl free score 0/0 mate -9.18597,2.88990
+  now: bounce pass ball 2.346735,0.118643,-3.042976 player 2.346735,0.967283,0.457463 ctl free score 0/0 mate 1.96896,1.34629
+line 10
+  was: lob ball 9.895222,0.119931,-5.194534 player 2.363015,0.968317,-0.542717 ctl free score 0/0 mate -6.12319,2.26547
+  now: call 2 ball 2.346735,1.197282,0.037463 player 2.346735,0.967283,0.457463 ctl held score 0/0 mate 6.69689,-0.24418
+line 11
+  was: recall ball 2.362806,1.198316,-0.962717 player 2.363015,0.968317,-0.542717 ctl held score 0/0 mate -0.73880,1.16982
+  now: lob ball 2.346734,1.190072,-6.407871 player 2.346735,0.967283,0.457463 ctl free score 0/0 mate 7.27424,0.17798
+line 12
+  was: F shot ball 13.071107,0.171813,2.261074 player 2.363015,0.969364,-0.542717 ctl free score 0/1 mate 6.33450,-0.26339
+  now: recall ball 2.346734,1.197282,0.037463 player 2.346735,0.967283,0.457463 ctl held score 0/0 mate 8.58098,5.14998
+line 13
+  was: recall 2 ball 3.016201,1.177253,-0.438245 player 2.363015,0.969364,-0.542717 ctl held score 0/1 mate 6.81725,0.24827
+  now: F shot ball 10.502281,1.713446,0.106754 player 2.346735,0.969274,0.457463 ctl free score 1/1 mate 4.78253,3.69440
+line 14
+  was: stick shot ball 8.971924,1.968626,-0.695208 player 2.363015,0.969364,-0.542717 ctl free score 0/2 mate 4.48435,3.24022
+  now: recall 2 ball 2.766304,1.199273,0.438415 player 2.346735,0.969274,0.457463 ctl held score 1/1 mate 1.36284,2.37154
+line 15
+  was: split shot ball 12.718562,1.747986,4.436201 player 2.363015,0.969364,-0.542717 ctl free score 0/3 mate -6.75388,-0.92152
+  now: stick shot ball 10.281495,2.088713,-0.142871 player 2.346735,0.969274,0.457463 ctl free score 1/2 mate -5.51002,-0.28288
+line 16
+  was: poke ball 6.557152,0.526257,0.423572 player 2.363015,0.969364,-0.542717 ctl free score 0/3 mate -6.72143,-0.49191
+  now: split shot ball 14.626075,0.672372,-0.245756 player 2.346735,0.969274,0.457463 ctl free score 1/3 mate 4.18520,3.34403
+line 17
+  was: test shot 8,0 ball 10.498448,0.656410,1.368137 player 2.363015,0.969364,-0.542717 ctl free score 1/4 mate 1.21531,3.81955
+  now: poke ball 0.893619,0.360115,1.844307 player 2.346735,0.969274,0.457463 ctl free score 1/3 mate 6.14995,3.20336
+line 18
+  was: test shot 10,3 ball 10.980302,0.655707,2.538225 player 2.363015,0.969364,-0.542717 ctl free score 2/5 mate -0.15043,3.75295
+  now: test shot 8,0 ball 8.994623,0.725936,-0.513498 player 2.346735,0.969274,0.457463 ctl free score 2/4 mate 1.76874,-1.78369
+line 19
+  was: test shot 6,-4 ball 9.257071,0.317930,-1.427212 player 2.363015,0.969364,-0.542717 ctl free score 3/6 mate -8.76906,1.14376
+  now: test shot 10,3 ball 10.938035,1.102344,2.149332 player 2.346735,0.969274,0.457463 ctl free score 2/5 mate -3.35745,-5.02234
+line 20
+  was: test shot -9,1 ball -9.772756,0.643252,0.356450 player 2.363015,0.969364,-0.542717 ctl free score 4/7 mate -8.97997,3.73344
+  now: test shot 6,-4 ball 10.445573,1.127831,-2.045618 player 2.346735,0.969274,0.457463 ctl free score 2/6 mate -3.92877,-5.41693
+line 21
+  was: test shot 12.2,0.4 ball 13.601879,0.182496,-1.015741 player 2.363015,0.969364,-0.542717 ctl free score 4/8 mate -1.31646,0.41596
+  now: test shot -9,1 ball -10.610822,0.643214,0.457898 player 2.346735,0.969274,0.457463 ctl free score 3/7 mate 5.23428,-5.20826
+line 22
+  was: drop test ball 3.561272,0.146795,-0.478076 player 2.363015,0.969364,-0.542717 ctl free score 4/8 mate 4.75204,-2.49147
+  now: test shot 12.2,0.4 ball 12.195038,0.136671,-0.299766 player 2.346735,0.969274,0.457463 ctl free score 3/8 mate 8.53500,-5.04792
+If the change is intended, run: npm run check:update (and check that the browser and the headless sim agree).

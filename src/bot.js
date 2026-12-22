@@ -587,7 +587,7 @@ class Bot {
     }
     return 0;
   }
-  runner() { const p = playerBody.translation(); return icActor(p.x, p.z, pl.vx, pl.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0); }   // the handler himself, dribbling at a sprint
+  runner() { const p = playerBody.translation(); return icActor(p.x, p.z, pl.vx, pl.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0); }   // the handler himself, dribbling at a sprint
   // M104: what a drive is worth: his best shot from the points he can get to on the way in, with the contest the five could make by then. A shot off the dribble outside
   // layup range counts K.moveShot, as the shoot option counts it.
   driveShot(V) {
@@ -1159,7 +1159,7 @@ class Bot {
       const D = E.men.map(m => { const dx = m.x - p.x, dz = m.z - p.z; return { ...m, q: players.find(q => q.id === m.id), d: Math.hypot(dx, dz), along: dx * ux + dz * uz, side: -dx * uz + dz * ux }; }), keep = { vx: pl.vx, vz: pl.vz };
       if (V.D) {
         W.D = D; W.ahead = null; W.q = null; for (const o of D) { if (!W.q || o.d < W.q.d) W.q = o; if (o.along > 0 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * o.along && (!W.ahead || o.d < W.ahead.d)) W.ahead = o; } W.dDef = W.q ? W.q.d : 99;
-        W.me = icActor(p.x, p.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+        W.me = icActor(p.x, p.z, E.me.vx, E.me.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0);
         W.near = (1 - this.iq.lane(0)) * this.laneNear(W); W.lane = Math.max(0, 1 - W.near / P.layupRange);
       } else {
         W.lane = 1; W.dDef = 99; W.along = 0; for (const o of D) { const g = o.id === CTX.dfn.id, inL = o.along > -0.2 && o.along < dRim + 0.5 && Math.abs(o.side) < 0.9 + 0.25 * Math.max(0, o.along); if (g) { W.dDef = o.d; W.along = o.along; W.side = o.side; } if (inL) W.lane = Math.min(W.lane, this.iq.lane(Math.min(1, Math.max(0, (Math.abs(o.side) - 0.2) / 0.9 + (o.along > 2.5 ? 0.25 : 0))))); }
@@ -1167,7 +1167,7 @@ class Bot {
       return this.driveWorth(W).s;
     }
     const S = this.choice && this.choice.k === k && this.spot; if (!S) return 0;
-    const me = icActor(E.me.x, E.me.z, E.me.vx, E.me.vz, ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult), P.accel, 0, 0, 0);
+    const me = icActor(E.me.x, E.me.z, E.me.vx, E.me.vz, ballTopPred(ownTop(CTX.att) * (P.ownSpeed > 0 ? P.ownDribbleShare : P.dribbleSpeedMult)), ballAccelPred(), 0, 0, 0);
     return -(E.t + icArrive(me, S.x, S.z)) * this.k.attackEarly / 16 * this.w.patience * this.w.attack;   // a second of the clock, as decide() counts it
   }
   worthThere(V, k, S, E, d0) { const v = S + this.fromThere(V, k, E) - d0, q = this.bodyOdds(E); return v - q * (Math.max(0, v) + this.k.blockLoss); }   // lost: what it was worth, and what any lost ball costs him (blockLoss)

@@ -1,0 +1,18 @@
+stop from 6.25 m/s: 0.73 s, 2.27 m, average 8.53 m/s²
+45° cut from 6.25 m/s: braking 0.00 s, plant 0.20 s, back to 4 m/s the new way after 0.00 s
+   home1: cut of 45° at 6.25 m/s (quickness 75): plant 200 ms, out at 80% of the speed
+   home1: plant foot down at 6.25 m/s, 200 ms on the foot, out at 5.00 m/s
+   home1: off the plant foot at 5.00 m/s after 0 ms braking and 200 ms on the foot
+90° cut from 6.25 m/s: braking 0.15 s, plant 0.27 s, back to 4 m/s the new way after 0.77 s
+   home1: cut of 90° at 6.25 m/s (quickness 75): braking steps to 5.00 m/s at 8.5 m/s² (147 ms), then plant 270 ms, out at 50% of the speed
+   home1: plant foot down at 5.00 m/s after 150 ms braking, 270 ms on the foot, out at 2.50 m/s
+   home1: off the plant foot at 2.50 m/s after 150 ms braking and 270 ms on the foot
+135° cut from 6.25 m/s: braking 0.38 s, plant 0.37 s, back to 4 m/s the new way after 1.37 s
+   home1: reversal of 135° at 6.25 m/s (quickness 75): braking steps to 3.00 m/s at 8.5 m/s² (383 ms), then plant 360 ms, out at 30% of the speed
+   home1: plant foot down at 3.00 m/s after 383 ms braking, 360 ms on the foot, out at 0.90 m/s
+   home1: off the plant foot at 0.90 m/s after 383 ms braking and 360 ms on the foot
+180° cut from 6.25 m/s: braking 0.38 s, plant 0.45 s, back to 4 m/s the new way after 1.53 s
+   home1: reversal of 180° at 6.25 m/s (quickness 75): braking steps to 3.00 m/s at 8.5 m/s² (383 ms), then plant 450 ms, out at 10% of the speed
+   home1: plant foot down at 3.00 m/s after 383 ms braking, 450 ms on the foot, out at 0.30 m/s
+   home1: off the plant foot at 0.30 m/s after 383 ms braking and 450 ms on the foot
+rc 0

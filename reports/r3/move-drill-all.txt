@@ -1,0 +1,23 @@
+stop from 6.16 m/s: 0.98 s, 3.13 m, average 6.26 m/s²
+   home1: braking from 6.16 m/s at 6.0 m/s² (stops in about 1027 ms, 3.16 m)
+45° cut from 6.16 m/s: braking 0.00 s, plant 0.20 s, back to 4 m/s the new way after 0.00 s
+   home1: cut of 45° at 6.16 m/s (quickness 75): plant 200 ms, out at 80% of the speed
+   home1: plant foot down at 6.16 m/s, 200 ms on the foot, out at 4.93 m/s
+   home1: off the plant foot at 4.93 m/s after 0 ms braking and 200 ms on the foot
+   home1: braking from 6.16 m/s at 6.0 m/s² (stops in about 1027 ms, 3.16 m)
+90° cut from 6.16 m/s: braking 0.20 s, plant 0.27 s, back to 4 m/s the new way after 0.52 s
+   home1: cut of 90° at 6.16 m/s (quickness 75): braking steps to 5.00 m/s at 6.0 m/s² (193 ms), then plant 270 ms, out at 50% of the speed
+   home1: plant foot down at 5.00 m/s after 200 ms braking, 270 ms on the foot, out at 2.50 m/s
+   home1: off the plant foot at 2.50 m/s after 200 ms braking and 270 ms on the foot
+   home1: braking from 6.16 m/s at 6.0 m/s² (stops in about 1027 ms, 3.16 m)
+135° cut from 6.16 m/s: braking 0.53 s, plant 0.37 s, back to 4 m/s the new way after 0.98 s
+   home1: reversal of 135° at 6.16 m/s (quickness 75): braking steps to 3.00 m/s at 6.0 m/s² (527 ms), then plant 360 ms, out at 30% of the speed
+   home1: plant foot down at 3.00 m/s after 533 ms braking, 360 ms on the foot, out at 0.90 m/s
+   home1: off the plant foot at 0.90 m/s after 533 ms braking and 360 ms on the foot
+   home1: braking from 6.16 m/s at 6.0 m/s² (stops in about 1027 ms, 3.16 m)
+180° cut from 6.16 m/s: braking 0.53 s, plant 0.45 s, back to 4 m/s the new way after 1.08 s
+   home1: reversal of 180° at 6.16 m/s (quickness 75): braking steps to 3.00 m/s at 6.0 m/s² (527 ms), then plant 450 ms, out at 10% of the speed
+   home1: plant foot down at 3.00 m/s after 533 ms braking, 450 ms on the foot, out at 0.30 m/s
+   home1: off the plant foot at 0.30 m/s after 533 ms braking and 450 ms on the foot
+   home1: braking from 6.16 m/s at 6.0 m/s² (stops in about 1027 ms, 3.16 m)
+rc 0
