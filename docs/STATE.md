@@ -13,8 +13,6 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 
 
-- **M155 (Ready for review):** a dribble is poked away only when a defender's hand goes to the ball and gets there (`pokeHand`); its check M165 may start. The baseline was recorded again.
-- **M165 (Ready for review), the check of M155:** 619 of 619 pokes had a hand on the ball; steals as before in 5v5 and 2v2, up from 9.9 to 15.4 a game in 1v1 (reason in its Results).
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
@@ -87,7 +85,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `brickByShot` (Hoop > Rim clank by the shot), with `brickLong` 6 m, `brickShort` 3 m, `brickMid` 0.5 (a feel value) | 0, 1 | 1 (M76) | testing (M76); sound only; 0 = every touch of the rim clanks |
 | `brickMissOnly` (Hoop > Only misses clank), works with `brickByShot` | 0, 1 | 1 (M112) | testing (M112); sound only; 0 = as M76: a shot that drops in off the rim clanks too |
 | `dunkCueTouch` (Hoop > Slam only on a touch) | 0, 1 | 1 (M133) | testing (M133); sound and shake only; 0 = a dunk slams at its release whatever it met, and again when its man gets the ball back |
-| `pokeHand` (Defender > A poke is a hand on the ball) | 0, 1 | 1 (M155) | testing (M155); every mode, bots and people; 0 = a dribble within `defPokeReach` of his middle for `defPokeTime` comes loose, no hand on it; in `NIGHT_OFF` until its verdict |
+| `pokeHand` (Defender > A poke is a hand on the ball) | 0, 1 | 1 (M155) | default (M155 Done, 22 Dec); every mode, bots and people; 0 = a dribble within `defPokeReach` of his middle for `defPokeTime` comes loose, no hand on it |
 | `pokeFront` (Defender > No poke behind the back) | 0, 1 | 1 (M136) | testing (M136); every mode, bots and people; 0 = a dribble within reach is poked whichever way he faces |
 | `handsAll` (Defender > Every defender's hands count) | 0, 1 | 1 (M126) | testing (M126); 2v2 and 5v5, bots and people; 0 = only the man bound to the ball contests, blocks and pokes |
 | `explore` (Player > 5v5: tries another choice), with `exploreHold` (s a tried stand lasts) | 0 to 1 | 0 (M100) | a tool for the overnight run (0.2 in half its 5v5 games), not a feel setting: stays 0; 5v5 only |

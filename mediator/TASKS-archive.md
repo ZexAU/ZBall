@@ -12106,3 +12106,83 @@ Results (Agent): built 22 Dec, about 2 hours (over its size: mostly games and tw
 Verdict (Mediator, 22 Dec 22:50): **Done**, against his words: "is it a result of dribbling or the opponent being in his space". Standing near no longer takes a dribble: a hand has to go to the ball and get there, for bots and people alike. Checked myself on the code it names (`src/` unchanged since f19e218): with `pokeHand` off the regression equals the baseline from before it, and with it on today's; the staged cases pass (`tools/poke-hand.js`: in front of the ball 10 of 10, the far side 0, out of an arm 0, a person's man the same as a bot); my own games (seeds 301 and 302, 5v5, 2v2 and 1v1, `tools/check-m155.js`): 98 of 98 pokes had a hand on the ball, and the tool calls 12 of 12 "without" when it moves the hand 10 cm away, so it can fail. The code: no clock and no chance decides it; the hand goes by what he saw his reaction ago, at a hand's speed. A person dribbling, which nobody had looked at (scripted stick, 1v1, a throwaway script, 24 starts each, only six of them different): driving straight at the guard he was poked 0 times against 4 before, driving round him 0 and 0, standing still in front of him 8 and 8. The ten pokes and two strips looked at: the hand is on the ball. **His readings of the Spec, all accepted:** a hand goes by itself only as far as he gets standing up, and going down for it is a reach he decides; a miss costs what it did (nothing for a hand that went by itself). **Accepted as small:** the build broke none of its lines but took 2 hours against 65 minutes. **Not settled, on the asked-for list:** ball handling does almost nothing against a hand, and the defender's perimeter rating nothing. Not checked: fouls on, online, a pad in a person's hands, anything in motion.
 Outside review (after two misses): -
 CJ's game: -
+
+## M165: Check M155: is every steal off the dribble a hand on the ball
+Status: Done        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
+Owner: agent
+Result: done | Every one of 619 pokes had a hand on the ball; steals are as before in 5v5 and 2v2 but about half as many again in 1v1, and more dribbles are still stolen after bouncing off a man's body than after a hand.
+Area: tools/check-m155.js (new, if it needs one)
+CJ: -
+Roadmap: as M155
+Born from: M155, its check (Mediator rule 18)
+Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot".
+Question it answers: did he really get a hand on it, every time, and what became of steals?
+Could never produce: a set number of steals.
+Passes if: every line below has its number, from the commit M155 names and from games its builder did not use.
+Spec: `pokeHand` off and on, ten games each of 5v5 and 2v2, six of 1v1, seeds 71 to 80. 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
+Pass lines:
+1. At every poke: is the hand at the ball in that step? How many without.
+2. Hands that went for it: how many got there, from where, against which dribblers (handling, shield, side).
+3. Off and on, a game: steals, balls lost off the dribble and who has them then, turnovers, points a possession. One that moves by over a quarter: the reason, if you can find it.
+4. Ten pokes and five misses as strips, looked at: can you see the hand take it?
+Reading rule: line 1 exact, the rest the spread over games. Report it at once if hands almost never get there.
+Results (Agent): run 22 Dec on a worktree of **f19e218**, 10-minute games, IQ 100, `explore` 0, the same seeds off and on: 5v5 and 2v2 seeds 71 to 80, 1v1 71 to 76, 52 games, all played to the end. Beyond the Spec, to find reasons: ten more seeds of 1v1 (81 to 90, off and on) and eight 2v2 games with unequal ball handling. About two hours, nearly all of it games.
+- **In short:** every poke has a hand on the ball, in 619 of 619. In 5v5 and 2v2 steals are as before; **in 1v1 there are about half as many again (9.9 to 15.4 a game)**, reason under line 3. And **a poke is still the smaller half of CJ's question**: more dribbles are stolen after the ball bounced off a man's body than after a hand (line 3).
+- **Line 1.** The tool works the hand out itself (his feet, facing, height, arm), not with the code that decides; with the hand moved 10 cm off the ball it counts 17 of 17 as "without", as it must.
+  | on | pokes | hand at the ball | without | furthest hand from the skin | through a body | his body between | faster than a hand |
+  |---|---|---|---|---|---|---|---|
+  | 5v5, 10 games | 137 | 137 | 0 | 1.9 cm | 0 | 0 | 0 |
+  | 2v2, 10 games | 182 | 182 | 0 | 2.0 cm | 0 | 0 | 0 |
+  | 1v1, 6 games | 105 | 105 | 0 | 2.0 cm | 0 | 0 | 0 |
+  | 1v1, the 10 more | 195 | 195 | 0 | 2.0 cm | 0 | 0 | 0 |
+
+  Off, 224 of 446 pokes (half) took a ball that was further off than a straight arm as he stands.
+  **From behind: 2 of 619** took a ball just past the line of M136 (22 and 24 cm behind his middle; the line is 20 cm; 2v2 seed 74 at 481.92 s, 1v1 seed 74 at 349.97 s). The line is asked where he expects to meet the ball, not where he then meets it.
+- **Line 2.** Hands that went, a game / got there: 5v5 213 / 13.7 (6%), 2v2 159 / 18.2 (11%), 1v1 99 / 17.5 (18%). Not "almost never": the stop condition is not met.
+  | got there, share of the hands that went | 5v5 | 2v2 | 1v1 |
+  |---|---|---|---|
+  | he stands in front of the dribbler (within 45 deg of his way) | 4% of 1011 | 5% of 481 | 8% of 154 |
+  | beside him (45 to 120) | 10% of 732 | 17% of 690 | 29% of 177 |
+  | behind him (over 120) | 7% of 389 | 9% of 419 | 15% of 265 |
+  | the ball 0.7 to 1 m from his middle when the hand sets off | 12% | 18% | 26% |
+  | the ball over 1.3 m off | 4% of 1383 | 7% of 646 | 10% of 161 |
+  | the dribbler protects (L2) / does not | 4 / 7% | 7 / 12% | 5 / 19% |
+  | the ball changes hands or a move starts while the hand is out | 3% of 178 | 10% of 169 | 11% of 27 |
+  | a reach the bot chose / by itself | 6 / 6% | 11 / 12% | 13 / 19% |
+  | his own guard / another man | 8 / 5% | 12 / 10% | - |
+
+  On the ball's side or on the far side of the dribbler makes little difference (5v5 6, 7, 7% for 0 to 45, 45 to 90, over 90 deg round from the ball; 2v2 10, 12, 12; 1v1 16, 21, 14). What ended the others: the ball or he went another way than the hand expected (about half), his body came between (a quarter), a hand change, he went up for a shot.
+  **Handling:** every player in these games has 75, so I set one team to 95 and the other to 50 (2v2, seeds 81 to 88, sides swapped each game). Pokes per 100 s of dribbling: on, 4.6 at 95 and 5.1 at 50 (67 and 78 pokes; hands got there 10 and 11%); off, 5.3 and 6.4 (77 and 96). That is within chance: **I could not measure that ball handling helps against a poke** (M155's Results say why it hardly can).
+  **In the dribbler's hand:** the ball was in his hand at 63 pokes (the 26 games with it on), and 6 times more he held on. With equal builds the defender nearly always wins that push.
+- **Line 3.** A game, off / on, mean ± spread over games; the change with its standard error, pair by pair:
+  | | 5v5 | 2v2 | 1v1 (16 seeds) |
+  |---|---|---|---|
+  | steals | 25.1 ± 3.5 / 23.3 ± 6.2 (-1.8 ± 2.3) | 20.3 ± 3.4 / 20.4 ± 4.4 (+0.1 ± 1.2) | **9.9 / 15.4 (+5.5 ± 1.2; more in 14 of 16)** |
+  | turnovers | 28.7 / 26.7 (-2.0 ± 2.3) | 25.4 / 25.2 (-0.2 ± 1.9) | **13.0 / 18.6 (+5.6 ± 1.5)** |
+  | points a possession | 0.95 / 1.04 (+0.09 ± 0.05) | 1.10 / 1.12 (+0.02 ± 0.04) | 1.47 / 1.37 (-0.09 ± 0.04) |
+  | dribbles poked | 16.0 / 13.7 (-2.3 ± 1.6) | 20.3 / 18.2 (-2.1 ± 2.1) | **14.5 / 18.8 (+4.3 ± 1.3)** |
+
+  | then has it (1v1: the six seeds of the task) | 5v5 | 2v2 | 1v1 |
+  |---|---|---|---|
+  | poked: himself | 5.3 / 5.1 | 7.4 / 7.1 | 5.8 / 5.7 |
+  | poked: a team-mate | 1.9 / 1.4 | 0.8 / 0.3 | - |
+  | poked: the man who poked it | 4.2 / 5.0 | 7.4 / 7.8 | **3.7 / 7.3** |
+  | poked: another of the others | 2.1 / 1.9 | 0.8 / 0.7 | - |
+  | poked: nobody, it goes dead | **2.5 / 0.3** | **3.9 / 2.3** | 4.3 / 4.5 |
+  | off a body: himself or a team-mate | 10.4 / 11.0 | 6.2 / 6.4 | 3.0 / 2.5 |
+  | off a body: the others | 14.8 / 12.1 | 9.7 / 10.1 | 6.2 / 8.3 |
+  | off a body: dead | 4.1 / 5.2 | 2.9 / 1.7 | 2.7 / 3.0 |
+
+  - **What steals come from, on, all games of the task:** after a poke 69, 85, 46 (5v5, 2v2, 1v1); after the dribble bounced off a man's body 121, 101, 51; off a pass 43, 18, 0. So when a dribble is stolen, a hand knocked it loose in 36, 46 and 47% of them; in the others the ball had come off a body first (M153) and a hand then picked it up. No steal off a dribble came without one or the other.
+  - **Why 1v1 has more steals, found:** (a) the ball leaves a poke softer and flatter. Off, it was always thrown away from the defender's middle and up (middle value 3.6 m/s away from him, 2.4 m/s up). On, it leaves away from his palm: 1.5 m/s away from him and flat, and when his hand came round the ball it goes toward him (65 of 211). A ball that stays with him he has next in 43 of 92; one that leaves fast in 8 of 50. In 1v1 nobody else is there to get it. (b) More pokes, mostly at a man driving past at over 5 m/s (10.2 to 12.7 a game): a hand now takes a ball 0.73 m from his middle (middle value; 0.52 off) and needs no quarter of a second near it. Such pokes also went up in 5v5 (4.9 to 8.1), but there the slow ones fell by more (11.1 to 5.6), and 1v1 has few slow ones.
+  - **Why fewer poked balls go dead in 5v5 and 2v2:** probably the same softer ball; I measured its speed in 1v1 and three games of 2v2 only.
+  - **Moved with it:** a poke straight after the ball had come off a body: 5.6 to 1.8 (5v5), 5.7 to 1.9, 4.2 to 2.7. Off, the clock ran on through that bounce.
+  - The other lines that moved by over a quarter are counts of under 2 a game, inside the spread.
+- **Line 4, looked at** (`mediator/checks/m165/`; `ten-pokes-at-the-touch.jpg` has all ten at the touch; `tools/check-m155-sheet.js`, five pokes and three misses each of 2v2 seed 72 and 5v5 seed 73, in the order they came, none left out; the game drawn is the game counted). In 7 of 10 you can see the hand on the ball, in the game's own angle or from the side (2v2 poke 2 and 5; 5v5 poke 1 to 5). In 3 (2v2 poke 1, 3, 4) a body hides the ball at the touch from both; the drawn hand measures 3, -1 and 2 cm from it. The six misses: a hand goes out, does not get there and comes back; none touches the ball.
+  **How it looks:** nearly all are two men running side by side, a hand out for 0.1 to 0.3 s, and the ball often rolls on beside them, hardly knocked away: easy to miss at full speed. In one miss (5v5 miss 3) the hand only twitches, with the ball 1.8 m off. Stills only, not seen in motion.
+  Over all games the drawn hand was more than 2 cm off the ball at 19 of 424 pokes (4 to 7.6 cm): hands out for about 0.1 s, not yet drawn all the way.
+- **Odd, not asked:** (1) 40 to 48% of the hands that go and miss are out for under 0.1 s, about 80 a game in 5v5: a twitch. (2) 5 to 8 times a game a hand is on the ball and nothing comes of it, mostly because hand and ball are already parting; the game asks for a push (by its rule; looked up in 4 minutes each of 5v5 and 2v2, 4 of 4, with a throwaway script, not kept).
+- **Not checked:** a person's own man and a person dribbling, fouls on, online. Counted, not watched: everything but the strips.
+- **Proposal** (one, for you to weigh): 1v1 is where a poke now mostly ends as a steal by the same man. Whether that is right is CJ's to judge, not a count's.
+- **Files:** `tools/check-m155.js`, `tools/check-m155-sheet.js` (outside the Area, for line 4), `mediator/checks/m165/` (strips, index.txt with the commands, all games). Nothing in `src/`.
+Verdict (Mediator, 22 Dec 22:50): **Done**: every line has its number, from games the builder did not use. Its tables come out again from its kept games (`--sum`), and my own six games agree in kind: 98 of 98 pokes with a hand; 1v1 steals 8.5 to 14 a game (it: 9.9 to 15.4), 5v5 and 2v2 inside the spread. What it found and what becomes of it: (1) **1v1 has half as many steals again**, because the ball leaves a hand softer than it left the old rule and often stays beside the man who poked it, and nobody else is there to get it. That is the physics he asked for ("the stats and physics of the situation should make the result"), so it stays; CJ is told. (2) **More dribbles are still stolen after the ball came off a body than after a hand** (121 against 69 in ten 5v5 games): not this task's; M159's left-overs hold it. (3) 2 of 619 pokes took a ball 2 to 4 cm past the "not behind him" line (M136): accepted. (4) No help from ball handling could be measured (95 against 50): asked of CJ. (5) Hands that twitch out for under 0.1 s, about 80 a game in 5v5: noted, to look at once M178 draws the arms. Took about 2 hours against 50 minutes, with 28 games more than asked; they gave the reason for 1v1.

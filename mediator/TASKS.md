@@ -373,6 +373,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
 - **From M177:** both follow-ups are tasks since CJ's yes of 22 Dec 20:38: M179 (the new guard's old picture), M181 (where the men will be). **From M175:** in a bot's 2v2 pass a quick give-back still bounces off the man who has just passed (`bindFor`, 0.4 s; mended for a person's pass only).
 - **A bot at a check ball (22 Dec):** he acts at once on where everybody stood before the whistle: `NEWS` (src/bot.js) is not emptied by `rulesPlaceYou` (src/rules.js). ZBallSwarm found it (job 5, `placeSee`, branch `r3-5-shot-sense`); the Mediator ran its staged case on `main` at 9238c3f, 2v2, seeds 31 and 32: his man misjudged by over half a metre at 36 of 37 check balls, a shot first at 32 of them. The fix is one line; its check there: holds up with a warning (he sometimes drives into a blocked dunk instead: 12 of 67 made). CJ's yes: "go for it", 22 Dec 20:47: M183, its check M184.
+- **From M155 and M165 (22 Dec, Done):** (a) a dribbler's ball handling does almost nothing against a hand (95 against 50: 4.6 and 5.1 pokes per 100 s of dribbling, inside chance), since M155 took the clock away that handling stretched; the defender's perimeter rating does nothing either. CJ asked, "Ball handling against a hand". Fits his rule that seeing it is reaction time (DECISIONS, 21 Dec 23:39), so handling would be how quickly he gets the ball out of the way, never a chance. (b) Hands that twitch out for under 0.1 s (about 80 a game in 5v5): look at it once M178 draws the arms.
 - **New legs from the one-shot motion sandbox (branch `motion-oneshot`, bdc3ce6; CJ, 22 Dec 14:43: "motion chat is done, please read and advise").** Checked by the Mediator 22 Dec, on seeds that chat did not use: `check.js` reproduces its drill table at 1.9 m, and passes at 1.75 m; at 2.21 m (CJ's body) one drill misses (a guard sliding with him, legs cross in 6 of 480 pictures). `game-check.js`, the game's own bodies drawn both ways, today -> new: legs of two men meet 34 -> 0 a minute (2v2, seed 201), 22 -> 3 (2v2, 203), 76 -> 2 (5v5, 202); planted feet that slid over 5 cm 10% -> 0, 4% -> 0, 23% -> 0 (worst single one 12.6 cm, 5v5). Scratch count, not kept: the step rate is the same as today's at every speed (3.2 to 3.4 a second at a jog), so its higher stance count is today's sliding stances breaking up, not busier feet; ankles faster than 18 m/s against the body (a foot that jumps) 62 to 106 per man a minute -> 2 to 3. Sheets looked at (cut180, pair, finish, frontPivot, slide, sprint); nobody has watched it move. Not in its report: the front pivot bends a joint over 5 deg past its limit in 63 pictures at 1.9 m. It draws legs and a plain arm swing only: no dribble, shot, catch or dunk arms. The brief's "36 to 69 cm" was the Mediator's mistake (the old classic gait; the game plays the planted one).
   **CJ, 15:39, after steering it: "tried it, it feels crazy good. not perfect, and likely misses a couple "game" steps, but if i was building an olympics simulator, i'd start from this": M178, waiting for the specifics he is adding (15:40). The port takes the whole body the sandbox draws, not only legs and hips as first advised (the T30 lesson).** Advice: bring the legs and hips into the game as one task (drawing only, so the regression must equal the baseline with it on too), behind one switch, the arms, shots, catches and dunks staying today's. It would also answer M174's follow-up (a). First CJ's eye on the sandbox (entry "New legs"). CJ, 22 Dec 15:38: "if it's still wrong then it should go back to the sandbox right? or to a research swarm to figure out what we can do, and then back to the sandbox". So: what he sees wrong is mended on `motion-oneshot` first, never in the game; a `lab` topic only where nobody knows what right looks like or two tries missed. Known faults for that round: the front pivot's joint, the 2.21 m man beside a sliding guard, plant feet down too briefly at 135 and 180 deg, half the 45 deg cuts on the inside foot, a man's own shins brushing.
 - **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. CJ, 01:30: yes. Done 22 Dec: `lab` set up (13c4b32), rules 22 and 28 rewritten (old text in HISTORY), the director's first message in `docs/PROJECT-INSTRUCTIONS.md`, two entries under "Waiting on CJ, not a task", taken off 22 Dec 14:41 (the console reads `lab` with the ZBall Director since 14:40; the director set up by CJ at 14:34). The old queue was empty (no brief left on `overnight`); CJ, 01:45: the old ZBall Research project can go.
@@ -489,7 +490,7 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
      **Round 3 (22 Dec, 17:04, CJ: "the zball research swarm #3 had follow ups that couldn't happen due to usage, but they can now so i asked it to pick it back up").** Its proposal: `proposals/round-3.md` on `claude/project-thread-jhl7zq`. Signed off with changes in that repo's BRIEF.md, "Round 3": the shot spread set to real rates (his decision of 22 Dec 00:27, which the director did not know), the ball handler's body on, his three playing notes as job 6 (a green on the move falls short; the slow step into every shot; the rebound jump past the baseline), one fix a job, each measured alone and together, 4 hours. Running: CJ sent it before 17:22 (first push of the round); at 19:16 jobs 1 to 6 all had branches (`all2`, `r3-2-plan-body` to `r3-5-shot-sense`, `r6a` to `r6c`); it stops by about 21:20. Nobody tells the Mediator when it ends: look at `reports/round3.md` on that repo's `main` at every pull. Comes back as `reports/round3.md` and the branch `all3`; the Mediator makes the play link. Pieces still come into ZBall one at a time.
   3. The second batch's options for CJ, no hurry: E1 (getting better and older), J1 (injuries), K1 (chemistry), U1 (showing why it happened). The Mediator recommended U1 first.
 - **22 Dec evening: swarm round 3 is back** (`reports/round3.md` on ZBallSwarm `main`; branch `all3`). CJ's play link (artifact 5500f0ff-e33d-47fa-bef2-c3bdc42b0bf4) holds `all3` since then. In it, new: `shotAllow`, `reboundPlant`, `planBody`, `placeSee`. Its own warning: 5v5 has too many open dunks with `planBody` (29% to 46% of shots); nobody has watched or played it. Failed and not in: the empty rim (`defShotSee`).
-- **The order of the tasks that share src/bot.js** (the Mediator's, 22 Dec): M155's review, M183 (the check ball), M179, M181, M154, M170 (rewritten first), M111; one at a time.
+- **The order of the tasks that share src/bot.js** (the Mediator's, 22 Dec): M183 (the check ball; says start since M155 closed, 22 Dec 22:50), M179, M181, M154, M170 (rewritten first), M111; one at a time.
 - **No round 4 (the Mediator's advice, 22 Dec 20:50):** the swarm's build stands on the game of 21 Dec and `main` has moved on; what is left there (the empty rim, too many open dunks) hangs on how bots judge a shot, which M181 is changing; and nobody has played `all3`. The next piece comes from what CJ feels when he plays it, never in bulk. CJ (20:47): "i'll delete the swarm project when you're ready": told him it may go: every branch, report and check is in the repo ZexAU/ZBallSwarm (looked at 20:50), which stays, and so does the play link.
 - **Swarms are a one-off for now** (CJ, 15:48): "will see how we go on friday depending on how useful it ends up being". Costs: swarm 1 about 200 million tokens, swarm 2 about 160, swarm 3 about 299; every agent on Opus.
 
@@ -552,11 +553,15 @@ Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parke
 
 ## Waiting on CJ, not a task
 
+### Ball handling against a hand
+CJ: answer | mediator | Steals now need a real hand on the ball, but a great ball handler loses it about as often as a poor one. Should a better handler pull the ball away from a reaching hand quicker? I recommend yes.
+
 
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
 
+- M155: dribble in front of a man, or guard one: a hand has to reach the ball now. In 1v1 the man who pokes it often keeps it.
 - M160: Watch 5v5, at a catch: hands to the ball, elbows bent, ball in. About once a game an arm still points at nothing (M168).
 - M158: knock the ball loose, or lose it: you can go straight back for it, and a man bends and takes it with his hand. Bots still lose it far too often until M159.
 - M145 and M146: Watch 5v5: they go as they catch and step to meet the ball. Known and being mended: open men who do not shoot (M161).
@@ -615,7 +620,7 @@ Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/rules.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/check-ball-case.js (new), tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M155 is reviewed: the same file (src/bot.js). It goes first of those.
+CJ: start | new chat | At a check ball a bot will look at where everyone stands now before he acts. First of the bot fixes.
 Roadmap: line 2, fix what learning reveals
 Born from: ZBallSwarm round 3, job 5 (`placeSee`); CJ's yes: "go for it", 22 Dec 20:47
 Why: CJ, 22 Dec 20:47, "go for it" to "May the check ball fix be the first swarm piece to come into the real game?". CJ, 22 Dec 00:29: "let's just go back to basics": one piece at a time, each with its own check.
@@ -868,86 +873,6 @@ Pass lines:
 3. Ten dunks he called off or turned into a pass, looked at: was there a man?
 Reading rule: the spread over games; say how many dunks stand in each group.
 Results (Agent): -
-Verdict (Mediator): -
-
-## M165: Check M155: is every steal off the dribble a hand on the ball
-Status: Ready for review        Issue: -        Opened: 21 Dec 2026        Branch: main        Size: 50 minutes (15 writing, 35 running)        For: changes nothing in `src/`
-Owner: agent
-Result: done | Every one of 619 pokes had a hand on the ball; steals are as before in 5v5 and 2v2 but about half as many again in 1v1, and more dribbles are still stolen after bouncing off a man's body than after a hand.
-Area: tools/check-m155.js (new, if it needs one)
-CJ: -
-Roadmap: as M155
-Born from: M155, its check (Mediator rule 18)
-Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot".
-Question it answers: did he really get a hand on it, every time, and what became of steals?
-Could never produce: a set number of steals.
-Passes if: every line below has its number, from the commit M155 names and from games its builder did not use.
-Spec: `pokeHand` off and on, ten games each of 5v5 and 2v2, six of 1v1, seeds 71 to 80. 10-minute games, IQ 100, `explore` 0, the same seeds off and on.
-Pass lines:
-1. At every poke: is the hand at the ball in that step? How many without.
-2. Hands that went for it: how many got there, from where, against which dribblers (handling, shield, side).
-3. Off and on, a game: steals, balls lost off the dribble and who has them then, turnovers, points a possession. One that moves by over a quarter: the reason, if you can find it.
-4. Ten pokes and five misses as strips, looked at: can you see the hand take it?
-Reading rule: line 1 exact, the rest the spread over games. Report it at once if hands almost never get there.
-Results (Agent): run 22 Dec on a worktree of **f19e218**, 10-minute games, IQ 100, `explore` 0, the same seeds off and on: 5v5 and 2v2 seeds 71 to 80, 1v1 71 to 76, 52 games, all played to the end. Beyond the Spec, to find reasons: ten more seeds of 1v1 (81 to 90, off and on) and eight 2v2 games with unequal ball handling. About two hours, nearly all of it games.
-- **In short:** every poke has a hand on the ball, in 619 of 619. In 5v5 and 2v2 steals are as before; **in 1v1 there are about half as many again (9.9 to 15.4 a game)**, reason under line 3. And **a poke is still the smaller half of CJ's question**: more dribbles are stolen after the ball bounced off a man's body than after a hand (line 3).
-- **Line 1.** The tool works the hand out itself (his feet, facing, height, arm), not with the code that decides; with the hand moved 10 cm off the ball it counts 17 of 17 as "without", as it must.
-  | on | pokes | hand at the ball | without | furthest hand from the skin | through a body | his body between | faster than a hand |
-  |---|---|---|---|---|---|---|---|
-  | 5v5, 10 games | 137 | 137 | 0 | 1.9 cm | 0 | 0 | 0 |
-  | 2v2, 10 games | 182 | 182 | 0 | 2.0 cm | 0 | 0 | 0 |
-  | 1v1, 6 games | 105 | 105 | 0 | 2.0 cm | 0 | 0 | 0 |
-  | 1v1, the 10 more | 195 | 195 | 0 | 2.0 cm | 0 | 0 | 0 |
-
-  Off, 224 of 446 pokes (half) took a ball that was further off than a straight arm as he stands.
-  **From behind: 2 of 619** took a ball just past the line of M136 (22 and 24 cm behind his middle; the line is 20 cm; 2v2 seed 74 at 481.92 s, 1v1 seed 74 at 349.97 s). The line is asked where he expects to meet the ball, not where he then meets it.
-- **Line 2.** Hands that went, a game / got there: 5v5 213 / 13.7 (6%), 2v2 159 / 18.2 (11%), 1v1 99 / 17.5 (18%). Not "almost never": the stop condition is not met.
-  | got there, share of the hands that went | 5v5 | 2v2 | 1v1 |
-  |---|---|---|---|
-  | he stands in front of the dribbler (within 45 deg of his way) | 4% of 1011 | 5% of 481 | 8% of 154 |
-  | beside him (45 to 120) | 10% of 732 | 17% of 690 | 29% of 177 |
-  | behind him (over 120) | 7% of 389 | 9% of 419 | 15% of 265 |
-  | the ball 0.7 to 1 m from his middle when the hand sets off | 12% | 18% | 26% |
-  | the ball over 1.3 m off | 4% of 1383 | 7% of 646 | 10% of 161 |
-  | the dribbler protects (L2) / does not | 4 / 7% | 7 / 12% | 5 / 19% |
-  | the ball changes hands or a move starts while the hand is out | 3% of 178 | 10% of 169 | 11% of 27 |
-  | a reach the bot chose / by itself | 6 / 6% | 11 / 12% | 13 / 19% |
-  | his own guard / another man | 8 / 5% | 12 / 10% | - |
-
-  On the ball's side or on the far side of the dribbler makes little difference (5v5 6, 7, 7% for 0 to 45, 45 to 90, over 90 deg round from the ball; 2v2 10, 12, 12; 1v1 16, 21, 14). What ended the others: the ball or he went another way than the hand expected (about half), his body came between (a quarter), a hand change, he went up for a shot.
-  **Handling:** every player in these games has 75, so I set one team to 95 and the other to 50 (2v2, seeds 81 to 88, sides swapped each game). Pokes per 100 s of dribbling: on, 4.6 at 95 and 5.1 at 50 (67 and 78 pokes; hands got there 10 and 11%); off, 5.3 and 6.4 (77 and 96). That is within chance: **I could not measure that ball handling helps against a poke** (M155's Results say why it hardly can).
-  **In the dribbler's hand:** the ball was in his hand at 63 pokes (the 26 games with it on), and 6 times more he held on. With equal builds the defender nearly always wins that push.
-- **Line 3.** A game, off / on, mean ± spread over games; the change with its standard error, pair by pair:
-  | | 5v5 | 2v2 | 1v1 (16 seeds) |
-  |---|---|---|---|
-  | steals | 25.1 ± 3.5 / 23.3 ± 6.2 (-1.8 ± 2.3) | 20.3 ± 3.4 / 20.4 ± 4.4 (+0.1 ± 1.2) | **9.9 / 15.4 (+5.5 ± 1.2; more in 14 of 16)** |
-  | turnovers | 28.7 / 26.7 (-2.0 ± 2.3) | 25.4 / 25.2 (-0.2 ± 1.9) | **13.0 / 18.6 (+5.6 ± 1.5)** |
-  | points a possession | 0.95 / 1.04 (+0.09 ± 0.05) | 1.10 / 1.12 (+0.02 ± 0.04) | 1.47 / 1.37 (-0.09 ± 0.04) |
-  | dribbles poked | 16.0 / 13.7 (-2.3 ± 1.6) | 20.3 / 18.2 (-2.1 ± 2.1) | **14.5 / 18.8 (+4.3 ± 1.3)** |
-
-  | then has it (1v1: the six seeds of the task) | 5v5 | 2v2 | 1v1 |
-  |---|---|---|---|
-  | poked: himself | 5.3 / 5.1 | 7.4 / 7.1 | 5.8 / 5.7 |
-  | poked: a team-mate | 1.9 / 1.4 | 0.8 / 0.3 | - |
-  | poked: the man who poked it | 4.2 / 5.0 | 7.4 / 7.8 | **3.7 / 7.3** |
-  | poked: another of the others | 2.1 / 1.9 | 0.8 / 0.7 | - |
-  | poked: nobody, it goes dead | **2.5 / 0.3** | **3.9 / 2.3** | 4.3 / 4.5 |
-  | off a body: himself or a team-mate | 10.4 / 11.0 | 6.2 / 6.4 | 3.0 / 2.5 |
-  | off a body: the others | 14.8 / 12.1 | 9.7 / 10.1 | 6.2 / 8.3 |
-  | off a body: dead | 4.1 / 5.2 | 2.9 / 1.7 | 2.7 / 3.0 |
-
-  - **What steals come from, on, all games of the task:** after a poke 69, 85, 46 (5v5, 2v2, 1v1); after the dribble bounced off a man's body 121, 101, 51; off a pass 43, 18, 0. So when a dribble is stolen, a hand knocked it loose in 36, 46 and 47% of them; in the others the ball had come off a body first (M153) and a hand then picked it up. No steal off a dribble came without one or the other.
-  - **Why 1v1 has more steals, found:** (a) the ball leaves a poke softer and flatter. Off, it was always thrown away from the defender's middle and up (middle value 3.6 m/s away from him, 2.4 m/s up). On, it leaves away from his palm: 1.5 m/s away from him and flat, and when his hand came round the ball it goes toward him (65 of 211). A ball that stays with him he has next in 43 of 92; one that leaves fast in 8 of 50. In 1v1 nobody else is there to get it. (b) More pokes, mostly at a man driving past at over 5 m/s (10.2 to 12.7 a game): a hand now takes a ball 0.73 m from his middle (middle value; 0.52 off) and needs no quarter of a second near it. Such pokes also went up in 5v5 (4.9 to 8.1), but there the slow ones fell by more (11.1 to 5.6), and 1v1 has few slow ones.
-  - **Why fewer poked balls go dead in 5v5 and 2v2:** probably the same softer ball; I measured its speed in 1v1 and three games of 2v2 only.
-  - **Moved with it:** a poke straight after the ball had come off a body: 5.6 to 1.8 (5v5), 5.7 to 1.9, 4.2 to 2.7. Off, the clock ran on through that bounce.
-  - The other lines that moved by over a quarter are counts of under 2 a game, inside the spread.
-- **Line 4, looked at** (`mediator/checks/m165/`; `ten-pokes-at-the-touch.jpg` has all ten at the touch; `tools/check-m155-sheet.js`, five pokes and three misses each of 2v2 seed 72 and 5v5 seed 73, in the order they came, none left out; the game drawn is the game counted). In 7 of 10 you can see the hand on the ball, in the game's own angle or from the side (2v2 poke 2 and 5; 5v5 poke 1 to 5). In 3 (2v2 poke 1, 3, 4) a body hides the ball at the touch from both; the drawn hand measures 3, -1 and 2 cm from it. The six misses: a hand goes out, does not get there and comes back; none touches the ball.
-  **How it looks:** nearly all are two men running side by side, a hand out for 0.1 to 0.3 s, and the ball often rolls on beside them, hardly knocked away: easy to miss at full speed. In one miss (5v5 miss 3) the hand only twitches, with the ball 1.8 m off. Stills only, not seen in motion.
-  Over all games the drawn hand was more than 2 cm off the ball at 19 of 424 pokes (4 to 7.6 cm): hands out for about 0.1 s, not yet drawn all the way.
-- **Odd, not asked:** (1) 40 to 48% of the hands that go and miss are out for under 0.1 s, about 80 a game in 5v5: a twitch. (2) 5 to 8 times a game a hand is on the ball and nothing comes of it, mostly because hand and ball are already parting; the game asks for a push (by its rule; looked up in 4 minutes each of 5v5 and 2v2, 4 of 4, with a throwaway script, not kept).
-- **Not checked:** a person's own man and a person dribbling, fouls on, online. Counted, not watched: everything but the strips.
-- **Proposal** (one, for you to weigh): 1v1 is where a poke now mostly ends as a steal by the same man. Whether that is right is CJ's to judge, not a count's.
-- **Files:** `tools/check-m155.js`, `tools/check-m155-sheet.js` (outside the Area, for line 4), `mediator/checks/m165/` (strips, index.txt with the commands, all games). Nothing in `src/`.
 Verdict (Mediator): -
 
 ## M123: Why a body cannot stop, turn or arrive: every catch, pick-up and stop in the game, measured (movement, step 1; measure only)
