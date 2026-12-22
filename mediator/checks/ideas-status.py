@@ -7,11 +7,11 @@ import re, sys, glob, os
 def states(path):
     out, cur = {}, None
     for l in open(path, encoding='utf-8'):
-        m = re.match(r'## (M\d+): ', l)
+        m = re.match(r'###? (M\d+): ', l)
         if m: cur = m[1]
         elif cur and l.startswith('Status: ') and cur not in out: out[cur] = l[8:].split('        ')[0].strip()
     return out
-now = states('mediator/TASKS-archive.md'); now.update(states('mediator/TASKS.md'))
+now = states('docs/asked-for.md'); now.update(states('mediator/TASKS-archive.md')); now.update(states('mediator/TASKS.md'))   # asked-for: the parked tasks
 def state(ms):
     if not ms: return 'READ, NO TASK YET'
     say = []

@@ -1,7 +1,7 @@
 # ZBall: context for every thread
 
-**What to read first, by role.** The **Mediator**: this file, then `mediator/TASKS.md` (stop at the parked tasks) and `docs/DECISIONS.md` (its rule 25). The **Agent**: this file, the Agent's rules at the top
-of `mediator/TASKS.md`, then its task; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and checks of verdicts run on the branch `lab` (its `HANDBOOK.md`).
+**What to read first, by role.** The **Mediator**: this file, then `mediator/TASKS.md` (stop at the parked tasks) and `docs/DECISIONS.md` (its rule 25). The **Agent**: this file, then `python3 mediator/task.py M<n>` with
+its task's number: it prints the Agent's rules and that one task, and the rest of `mediator/TASKS.md` is not needed; it searches `docs/DECISIONS.md` for its subject when it needs to. Research and the long checks of builds run on the branch `lab` (its `HANDBOOK.md`).
 How to run it, deploy, the branches and CJ's working preferences are in `docs/STATE.md`. Read the spec for the area you touch (index at the bottom). Build to the whole picture,
 not just the brief. Keep this file short: long detail belongs in `docs/`.
 
@@ -82,7 +82,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
   everything passes through the repo. Section owners and both sets of rules are at the top of `mediator/TASKS.md`. The Agent
   builds only what a task's Spec says, writes evidence under Results, never sets Done, and suggests rather than decides (its
   proposals go to the Mediator under Results or in the proposals list of `docs/STATE.md` "Now"); the Mediator checks the evidence
-  itself (a task that changes play has a second one, "Check M<n>", whose chat runs the long tests; Mediator rule 18) and tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
+  and uses the build like a player, the director's checker runs the long tests on `lab` (Mediator rules 18 and 27), and the Mediator tells CJ what he should expect; he may play work that is pushed and not yet Done ("Testing" below). a task closes on that evidence, not on his playing it; what CJ turns down in his game, however late, opens a new task (Mediator rule 23). Each chat starts cold
   (what to read: the top of this file). Nothing important
   lives in chat memory; it is written down the same turn. No new documents: a finding goes into an existing file.
   Questions only CJ can answer are asked in chat and recorded in `docs/DECISIONS.md` the same turn. All work goes on `main`
@@ -116,11 +116,11 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 ## Testing (CJ's rule, to keep turnaround fast)
 
 - **Push early (CJ, 19 Dec):** quick checks first, about 5 minutes of running in all (the regression off and on, `npm run check` once, a game or two, stills), then push so CJ can look. Longer tests (many seeds, before-and-after tables,
-  `calibrate -- --verify`) come after the push, in the build's check task, a chat of its own (`mediator/TASKS.md` Mediator rule 18, Agent rules 10 and 17). An overnight run only takes changes to play whose check is closed.
+  every size, whole games, `calibrate -- --verify`) come after the push and are the director's checker's (`python3 mediator/check-up.py M<n>` puts the job up). An overnight run only takes changes to play whose check is answered.
 
 - **UI, menus, HUD, layout, text, colours, settings** (things CJ can check by eye): `npm run check` plus at most one quick
   pass of the changed screen. Skip bot sims and the two-tab online test; push and let CJ test.
-- **Gameplay, physics or AI:** run the full regression sims (`npm run check`, `npm run sim:test`; see "Checking a change" in the README).
+- **Gameplay, physics or AI:** the regression with the switch off, `npm run check` once, and what the "Passes if" needs (Agent rule 2).
 - **Networking or online code:** also `npm run check:online`.
 - **Docs-only:** no sims or tests.
 - Work goes straight to `main` once the quick checks pass: no pull request, no asking CJ. It is live on his link at once.
@@ -133,7 +133,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - `CONTRIBUTING.md`: the board and the checks before a push.
 - `docs/menu-spec.md`: the menu flow, screens and what each mode offers (approved; with `docs/menu-spec-play.md` for the Play flow and `docs/menu-spec-players.md` for the My Player gallery).
 - `docs/design-principles.md`: the standing design rules.
-- `mediator/TASKS.md`: the work queue between the Mediator and the Agent (section owners and rules at its top); `mediator/TASKS-archive.md`: finished tasks and all tasks from before 16 Dec evening.
+- `mediator/TASKS.md`: the work queue between the Mediator and the Agent (section owners and rules at its top); `mediator/TASKS-archive.md`: finished tasks and all tasks from before 16 Dec evening; `docs/asked-for.md`: CJ's requests, the plans, parked tasks (the Mediator's).
 - `docs/DECISIONS.md`: CJ's current answer to each question; read it before asking him anything.
 - `docs/dunk-design.md`: the dunk rework (CJ 15 Dec): decide at take-off, take-off window (T13, built), hand in the air, blocks by contact (T24, T25, drafts).
 - `docs/rules.md`: possessions, fouls, pivot, dead ball.

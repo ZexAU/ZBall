@@ -54,7 +54,7 @@ changing anything.
 
 ## Checks
 
-What the Checker found when it judged closed tasks a second time, and what came of it (Mediator rule 27). Since 22 Dec it is a job on `lab`: the Mediator reads `results/NN-check.md` when the job is Done, answers every finding the same turn, and writes "right" or "wrong" once that is known. Newest check last.
+What the Checker found when it judged closed tasks a second time, and what came of it (Mediator rule 27). Since 22 Dec it is a job on `lab`, since 23 Dec one build at a time: the Mediator reads `results/NN-check.md` when the job is Done, answers every finding the same turn, and writes "right" or "wrong" once that is known. Newest check last.
 
 ### 20 Dec 2026, 01:53 (main at 61e813f)
 
