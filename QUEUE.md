@@ -49,4 +49,4 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 08-researcher | Done | - |
-| 08-checker | Stuck: The brief says I must open the sources of the five most important numbers. Claude's safety check blocked one of them as 'Unauthorized Access': the public paper https://grail.cs.washington.edu/projects/motion-fields/motion-fields.pdf (Lee and others 2010, Tables 1 and 2). It also blocked some less important pages. Everything else is saved in results/08-check.md. May a checker open that paper with the web page reader, or do you accept the check with that one number marked as not checked? | 08-researcher |
+| 08-checker | Done | 08-researcher |
