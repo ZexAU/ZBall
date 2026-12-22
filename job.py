@@ -38,7 +38,7 @@ def free(all_, r):
 def brief(job):
     n, role = split(job); b = next((HERE / 'briefs').glob(n + '-*.md')).name
     print('\nYour job: %s. It is marked Taken.\nRead only these, in this order:\n  HANDBOOK.md\n  briefs/%s' % (job, b)); [print('  results/%s-%s.md' % (n, x)) for x in READS[role] if (HERE / 'results' / ('%s-%s.md' % (n, x))).exists()]
-    if role == 'checker' and n + '-reader-a' not in [r[0] for r in rows()]: print('This brief has two chats. Once results/%s-check.md is pushed, and not before, also read results/%s-conclusion.md,\nand add a last part to your check, "Against the conclusion": which of its answers the data supports.' % (n, n))
+    if role == 'checker' and n + '-reader-a' not in [r[0] for r in rows()] and (HERE / 'results' / (n + '-conclusion.md')).exists(): print('This brief has two chats. Once results/%s-check.md is pushed, and not before, also read results/%s-conclusion.md,\nand add a last part to your check, "Against the conclusion": which of its answers the data supports.' % (n, n))
     print('Save:'); [print('  results/%s-%s.md' % (n, x)) for x in SAVES[role]]; print('Scripts and raw output go in work/%s/. When finished: python3 job.py done %s' % (job, job))
 def main(a):
     if not a: sys.exit(__doc__)

@@ -13,6 +13,14 @@ Read this first, then only what your job lists.
 The researcher saves NN-data.md (methods, tables, how sure, no interpretation) and NN-conclusion.md (what it means).
 The checker reads NN-data.md only. It rebuilds the two or three most important numbers with its own code before it reads the researcher's scripts, then looks for mistakes in them, and says of each table: holds up, holds up with a warning, or does not hold up. It saves NN-check.md and pushes it. Only then does it open NN-conclusion.md, and it adds a last part to NN-check.md, "Against the conclusion": which answers the data supports.
 
+## A verdict check: a topic with a checker and no researcher
+Its brief is `briefs/NN-verdicts.md`. The Mediator has closed up to five tasks; you judge them again. There is no NN-data.md and no NN-conclusion.md, so the paragraphs above don't apply. You review and stop: no ideas, no rules, no tasks.
+1. For each task, read only what was asked, without its Status, Result, Results and Verdict. In a copy of main called `game`: `awk '/^## M148:/{f=1} f&&/^Results \(Agent\)/{exit} f' game/mediator/TASKS-archive.md | grep -vE '^(Status|Result):'` (put your task's number in).
+2. Get the game as it was when the task was closed: `git -C game fetch --depth 1 origin <commit>` and `git -C game worktree add --detach ../at-M148 FETCH_HEAD`, with the commit from your brief. Run it there. Judge from CJ's quoted words, the Spec and the "Passes if" whether it is met: met, partly, or not met, and what you ran or looked at. Say what you could only read, not run.
+3. Write that for all five in `results/NN-check.md` and push it. Only then read each task's Results and Verdict (the same awk without the exit and the grep, up to the next `## M`).
+4. Add, for each task: does the verdict agree with yours, and if not, why not; and whether you would have sent it back. Don't change what you wrote in step 3; if you were wrong, say so below it.
+Never open the Mediator's notes (its rules, handoff and lists in `mediator/TASKS.md`), `docs/review-lessons.md` or an earlier check. Save `results/NN-check.md` and nothing else: the commands and their numbers go in it. Start it with five plain lines for CJ, then one line a task: agree or disagree, and why.
+
 ## Keeping it blind
 Don't open the branches main (except the files your brief lists) or ideas, other topics' results, or past chats. They hold decisions and findings that would steer you. If you see some by accident, say so in your file. Keep findings out of commit messages.
 
