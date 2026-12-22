@@ -1,0 +1,150 @@
+01 22 middle 3.5 quarter to three quarters 1.4 9.7 
+02 4 middle 10.1 quarter to three quarters 9.6 10.4 
+05 35 middle 4.7 quarter to three quarters 1.8 8.2 
+06 33 middle 6.6 quarter to three quarters 2.2 8.2 
+07 4 middle 0.4 quarter to three quarters -0.1 1.0 
+08 13 middle 0.8 quarter to three quarters 0.4 1.0 
+09 32 middle 10.8 quarter to three quarters 10.4 11.6 
+102 57 middle 8.7 quarter to three quarters 7.0 10.7 
+104 294 middle 2.4 quarter to three quarters 0.4 8.6 
+105 49 middle 5.0 quarter to three quarters 0.5 9.4 
+106 80 middle 3.5 quarter to three quarters 1.2 16.9 
+107 4 middle 10.5 quarter to three quarters -0.4 25.8 
+108 73 middle 9.7 quarter to three quarters 7.1 10.8 
+10 11 middle 5.8 quarter to three quarters 0.7 8.3 
+111 29 middle 0.2 quarter to three quarters 0.0 0.5 
+113 28 middle 0.3 quarter to three quarters 0.0 2.1 
+114 11 middle 0.1 quarter to three quarters -0.2 0.5 
+117 106 middle 6.6 quarter to three quarters 2.4 10.0 
+118 29 middle 10.0 quarter to three quarters 9.9 10.3 
+11 2 middle 11.2 quarter to three quarters 11.0 11.4 
+120 63 middle 2.0 quarter to three quarters 0.1 6.7 
+121 61 middle 4.5 quarter to three quarters 0.0 9.8 
+122 22 middle 9.6 quarter to three quarters 9.5 9.6 
+124 8 middle 9.3 quarter to three quarters 7.8 9.5 
+126 136 middle -0.3 quarter to three quarters -1.2 0.4 
+127 54 middle 8.1 quarter to three quarters 3.7 9.7 
+128 6 middle 15.3 quarter to three quarters 13.1 16.7 
+131 8 middle 9.1 quarter to three quarters 3.9 11.3 
+132 41 middle 8.2 quarter to three quarters 7.5 9.0 
+133 9 middle 9.8 quarter to three quarters 4.9 11.0 
+134 7 middle 1.4 quarter to three quarters 0.2 2.4 
+135 12 middle 5.0 quarter to three quarters -0.9 7.1 
+136 65 middle 0.2 quarter to three quarters -0.2 0.4 
+137 72 middle 0.6 quarter to three quarters 0.0 1.3 
+138 39 middle 2.7 quarter to three quarters 2.0 3.4 
+139 15 middle 48.4 quarter to three quarters 42.9 51.4 <-- looks like 60
+13 105 middle 9.5 quarter to three quarters 8.5 10.1 
+140 10 middle 0.1 quarter to three quarters -1.4 0.9 
+141 80 middle 3.5 quarter to three quarters 1.2 16.9 
+142 179 middle 1.5 quarter to three quarters 0.1 4.1 
+143 34 middle 37.1 quarter to three quarters 34.9 38.1 <-- looks like 60
+144 15 middle 3.4 quarter to three quarters 1.8 4.3 
+14 185 middle 9.6 quarter to three quarters 8.4 10.2 
+15 2 middle -1.1 quarter to three quarters -1.3 -0.9 
+16 46 middle 8.7 quarter to three quarters 7.1 9.9 
+17 31 middle 9.2 quarter to three quarters 8.2 11.1 
+18 3 middle 3.1 quarter to three quarters 0.6 8.1 
+19 7 middle 2.8 quarter to three quarters 0.7 5.3 
+20 14 middle 8.5 quarter to three quarters 4.9 9.1 
+21 11 middle 4.0 quarter to three quarters 1.7 8.9 
+22 10 middle 9.3 quarter to three quarters 4.5 9.4 
+23 21 middle 9.0 quarter to three quarters 1.4 9.6 
+33 7 middle 31.1 quarter to three quarters 20.8 33.5 <-- looks like 60
+35 34 middle 9.7 quarter to three quarters 9.0 10.5 
+36 60 middle 1.9 quarter to three quarters 0.6 3.4 
+38 5 middle 10.2 quarter to three quarters 8.1 10.4 
+40 6 middle 0.7 quarter to three quarters 0.3 1.2 
+41 2 middle 2.4 quarter to three quarters 1.7 3.1 
+49 42 middle 9.5 quarter to three quarters 9.4 10.0 
+54 82 middle 0.4 quarter to three quarters 0.0 4.8 
+55 120 middle 9.2 quarter to three quarters 8.0 10.1 
+56 70 middle 0.8 quarter to three quarters 0.2 8.5 
+60 24 middle 0.5 quarter to three quarters -1.0 1.4 
+61 37 middle 0.3 quarter to three quarters -3.6 4.4 
+69 4 middle -3.7 quarter to three quarters -3.8 -3.4 
+74 3 middle 36.6 quarter to three quarters 22.0 38.8 <-- looks like 60
+75 40 middle 38.4 quarter to three quarters 37.3 38.9 <-- looks like 60
+77 15 middle 48.4 quarter to three quarters 42.9 51.4 <-- looks like 60
+78 59 middle 8.7 quarter to three quarters 7.0 10.6 
+80 6 middle 1.6 quarter to three quarters 0.9 2.1 
+81 9 middle 0.5 quarter to three quarters 0.4 1.3 
+82 10 middle 0.6 quarter to three quarters 0.2 2.0 
+83 22 middle 9.6 quarter to three quarters 9.5 9.6 
+84 3 middle 36.6 quarter to three quarters 22.0 38.8 <-- looks like 60
+85 106 middle 6.6 quarter to three quarters 2.4 10.0 
+86 97 middle 9.5 quarter to three quarters 8.1 10.2 
+87 15 middle 31.1 quarter to three quarters 9.3 32.8 <-- looks like 60
+88 15 middle 37.9 quarter to three quarters 30.7 38.9 <-- looks like 60
+89 14 middle 21.6 quarter to three quarters 1.3 32.8 
+90 61 middle 4.5 quarter to three quarters 0.0 9.8 
+91 49 middle 5.0 quarter to three quarters 0.5 9.4 
+94 52 middle 9.4 quarter to three quarters 3.5 10.4 
+
+clips whose highest falls are over 25 (recorded at 60, or a swing or a push):
+106_01 41 30 35
+106_02 37 18
+106_04 41 0 -1 23 40
+106_05 45 48
+106_06 45 25 44 19 3 43 28 -1
+107_07 40 0
+121_08 37 37
+121_09 37 34
+121_11 37 39
+139_10 59
+139_11 56
+139_12 48 45 40 49 45
+139_13 50 41 50 46 52 62
+141_01 41 30 35
+141_02 37 18
+141_04 41 0 -1 23 40
+141_05 45 48
+141_06 45 25 44 19 3 43 28 -1
+143_01 45
+143_05 39 39 40
+143_06 38 38 33 38
+143_07 35 37 37 34 34 38 34 34 36
+143_08 38 37
+143_09 36 37 39
+143_31 38 40 37
+143_35 37 37
+143_42 40 35 35 35 36
+33_02 36 22 20 31 39 31 14
+34_02 30
+74_03 37
+74_04 41
+75_01 40
+75_02 -14 38
+75_03 4 26 39
+75_04 42 42 45
+75_05 -2 31 37
+75_06 38
+75_07 39 38 39 39
+75_08 39 38 38
+75_09 38
+75_10 39 39
+75_11 36 38
+75_12 39 38 40 38
+75_13 38 39 37 38
+75_14 40 39 39 38
+75_15 37 36 37
+77_10 59
+77_11 56
+77_12 48 45 40 49 45
+77_13 50 41 50 46 52 62
+84_03 37
+84_04 41
+87_03 32 33
+87_04 31 34
+87_05 33 32 37 7 31 9 31
+88_01 42
+88_02 39 38 39
+88_04 27 2 46
+88_05 30
+88_06 40
+88_10 35
+88_11 -1 37 38 39 31
+89_05 37 33 37 0 0 31 35 30 32 -8
+90_08 37 37
+90_09 37 34
+90_11 37 39

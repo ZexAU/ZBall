@@ -1,0 +1,69 @@
+01_09 in 2.2 low 0.2 out 1.7  at 13.4 s within 1.0 s turned 171  playground - climb, hang, hold self up with arms s
+01_10 in 1.7 low 0.0 out 1.7  at 23.4 s within 1.0 s turned -179  playground - climb, swing, lean back, drop
+01_13 in 2.5 low 0.2 out 2.5  at 2.2 s within 3.0 s turned -176  playground - climb, go under, jump down
+01_14 in 1.6 low 0.0 out 2.0  at 12.5 s within 0.7 s turned -178  playground - climb, jump down, dangle, legs push o
+06_13 in 2.4 low 0.0 out 2.6  at 6.7 s within 3.0 s turned -164  basketball - low, fast free style dribble, dribble
+07_12 in 2.9 low 0.5 out 2.5  at 0.1 s within 1.0 s turned 157  brisk walk
+09_10 in 6.5 low 0.5 out 4.2  at 0.0 s within 0.4 s turned 178  run
+102_28 in 3.2 low 0.0 out 3.2  at 3.5 s within 1.4 s turned -170  DefensiveMoveSideToSide
+102_29 in 1.7 low 0.1 out 1.6  at 2.8 s within 1.0 s turned 175  Pivoting
+103_06 in 1.7 low 0.1 out 1.6  at 1.3 s within 0.4 s turned 142  lindyHop2
+104_30 in 1.8 low 1.3 out 2.2  at 6.3 s within 1.8 s turned -162  SternWalk8
+104_31 in 1.8 low 1.3 out 2.0  at 6.1 s within 1.4 s turned 140  Unknown
+104_32 in 2.2 low 0.9 out 2.2  at 6.6 s within 2.4 s turned -177  SternWalkRightAngleTurns
+104_33 in 2.1 low 1.3 out 2.1  at 6.0 s within 1.8 s turned 158  Unknown
+105_03 in 1.8 low 1.2 out 1.6  at 6.5 s within 2.4 s turned 145  Walk8
+105_04 in 1.6 low 1.1 out 1.6  at 9.7 s within 2.4 s turned 145  Digital8
+111_24 in 1.7 low 0.8 out 1.7  at 2.3 s within 2.4 s turned 146  Run
+117_03 in 1.7 low 0.4 out 1.6  at 7.9 s within 1.0 s turned -162  
+120_02 in 1.8 low 0.0 out 2.5  at 6.8 s within 2.4 s turned 155  Gorilla
+121_19 in 2.2 low 0.1 out 2.8  at 3.8 s within 2.4 s turned -160  
+121_29 in 2.2 low 0.0 out 2.0  at 2.2 s within 1.4 s turned -170  
+135_05 in 1.9 low 0.0 out 1.9  at 6.6 s within 1.8 s turned 174  Gedanbarai
+135_09 in 1.8 low 0.0 out 1.8  at 8.2 s within 2.4 s turned -176  Oiduki
+135_10 in 1.7 low 0.0 out 1.7  at 8.3 s within 3.0 s turned -161  Syutouuke
+137_08 in 1.7 low 1.2 out 1.7  at 10.5 s within 2.4 s turned 143  Chicken Walk
+139_12 in 2.8 low 1.3 out 2.7  at 3.2 s within 2.4 s turned 177  Run in Circles
+139_13 in 2.8 low 1.3 out 2.8  at 9.0 s within 2.4 s turned 172  Run in Circles
+141_25 in 1.7 low 0.0 out 1.7  at 4.2 s within 2.4 s turned -171  Walk
+142_02 in 1.9 low 0.0 out 1.7  at 5.5 s within 2.4 s turned -168  Clumsy
+142_03 in 1.6 low 0.0 out 1.7  at 12.8 s within 2.4 s turned 173  Clumsy
+142_06 in 2.0 low 0.1 out 1.8  at 4.9 s within 2.4 s turned 175  Elated
+142_08 in 1.8 low 0.1 out 1.7  at 16.4 s within 3.0 s turned 173  Happy
+142_09 in 1.9 low 0.2 out 1.9  at 5.5 s within 2.4 s turned -167  Joy
+142_14 in 2.7 low 0.0 out 2.7  at 3.3 s within 1.8 s turned 178  Rushed
+142_20 in 1.8 low 0.6 out 1.8  at 4.3 s within 3.0 s turned 149  Singing in the rain jump
+143_04 in 2.2 low 1.7 out 2.2  at 9.6 s within 1.4 s turned -143  Run Figure 8
+143_07 in 2.0 low 0.1 out 2.0  at 3.7 s within 2.4 s turned -175  Jumping Sideways
+143_36 in 2.0 low 1.4 out 1.9  at 3.2 s within 1.4 s turned 143  Airplane
+143_42 in 3.0 low 0.3 out 3.0  at 3.7 s within 2.4 s turned 179  Run
+144_01 in 2.0 low 0.0 out 2.0  at 12.9 s within 2.4 s turned -176  Cartwheels
+144_02 in 2.1 low 0.1 out 2.2  at 12.8 s within 3.0 s turned 176  Cartwheels001
+18_13 in 1.6 low 0.2 out 1.6  at 0.6 s within 1.8 s turned -165  run, scramble for last seat (2 subjects - subject 
+38_03 in 3.1 low 1.3 out 3.1  at 1.5 s within 2.4 s turned 177  run around in a circle
+38_04 in 1.7 low 0.3 out 1.7  at 9.6 s within 2.4 s turned 174  walk around, frequent turns, cyclic walk along a l
+40_06 in 1.6 low 0.1 out 1.7  at 32.3 s within 2.4 s turned -174  climb, step over, sit on, jump over stepstool
+40_09 in 1.9 low 0.0 out 1.9  at 21.4 s within 3.0 s turned -173  climb, step over, jump over stepstool
+54_08 in 2.4 low 1.5 out 2.4  at 3.2 s within 1.4 s turned -150  roadrunner (human subject)
+54_14 in 1.8 low 0.8 out 1.8  at 5.0 s within 1.4 s turned -145  monkey (human subject)
+54_17 in 1.8 low 0.1 out 1.8  at 13.6 s within 2.4 s turned -151  squirrel (human subject)
+55_15 in 2.2 low 0.2 out 2.2  at 34.2 s within 2.4 s turned -168  roadrunner (human subject)
+56_03 in 1.9 low 0.8 out 1.9  at 28.6 s within 1.0 s turned -158  vignettes - fists up, wipe window, yawn, stretch, 
+56_06 in 1.7 low 0.8 out 1.7  at 11.4 s within 1.8 s turned 176  vignettes - throw punches, grab, skip, yawn, stret
+56_07 in 1.6 low 0.1 out 1.6  at 26.1 s within 3.0 s turned 174  vignettes - yawn, stretch, walk, run/jog, angrily 
+62_11 in 1.8 low 0.1 out 1.7  at 8.0 s within 0.7 s turned -168  cleaning up
+62_13 in 1.7 low 0.1 out 1.7  at 3.0 s within 0.7 s turned 174  moving a stool
+75_12 in 1.9 low 0.7 out 1.9  at 3.8 s within 1.4 s turned -159  box jump
+75_15 in 3.1 low 0.0 out 1.6  at 14.3 s within 2.4 s turned -174  long jumps
+86_02 in 1.8 low 1.2 out 1.8  at 18.0 s within 1.8 s turned -151  walk, squats, run, stretch, jumps, punches, and dr
+86_03 in 2.0 low 1.1 out 1.9  at 9.4 s within 1.8 s turned -160  walking, running, jumping, kicking, and stretching
+86_06 in 1.9 low 1.1 out 1.9  at 17.0 s within 1.8 s turned -153  walking, running, kicking, punching, knee kicking,
+86_07 in 1.7 low 1.0 out 1.7  at 58.5 s within 1.8 s turned -154  walking, swinging arms, stretching, jumping on one
+86_08 in 2.0 low 1.0 out 2.0  at 41.4 s within 1.8 s turned -169  walking, squats, stretching, kicking, and punching
+86_10 in 1.7 low 0.9 out 1.7  at 47.7 s within 1.8 s turned -159  walk around, sit, stand up, and running
+87_05 in 1.8 low 0.8 out 1.9  at 2.5 s within 1.0 s turned -162  cartwheels
+88_02 in 1.7 low 0.3 out 1.6  at 38.8 s within 1.4 s turned -175  backflips, jump onto platform, handstands, vertica
+88_04 in 2.1 low 0.3 out 2.1  at 8.3 s within 2.4 s turned 177  stretches, cartwheels, flips, spin kicks, spins, a
+89_03 in 1.7 low 0.1 out 1.7  at 1.4 s within 1.4 s turned -155  flip and stand on one hand
+89_04 in 1.7 low 0.4 out 1.8  at 20.9 s within 1.4 s turned -159  spins, flips, stand on one hand
+93_06 in 1.7 low 0.1 out 1.6  at 1.3 s within 0.4 s turned 142  lindyHop2
