@@ -214,7 +214,8 @@ Results (Agent): 23 Dec. Commit 7a72add on `motion-oneshot`; only the status on 
 - **Known to lean one way:** the basketball player is small (leg 0.78 m) and drawn 21% bigger at his own timing; a man of 1.90 m would step about 10% slower. Allowing for it, "steps a second" turns far on the jog, run, wide turn and flipped zig zag, and near on the start. No other line changes its mark.
 - **Weak:** pivot and defensive zig zag have one clip each, the stop two, and those of a runner who eases down over a second.
 - **CJ on the page, 23 Dec 03:04:** "there's like a half second pause before it starts again", "so it just looks like stutter". The pause at the end of each loop is out; the recordings are as they were. He also asked why some clips are so short: the recordings are, he crosses the capture area in a second or so.
-- **CJ, move by move:** (waiting)
+- **CJ, move by move** (his words; the number is the clip button on the page; still going):
+  - Jog 1 (16_35, about 3.2 m/s): "Good, relaxed/slow". Jog 2 (16_36, 3.0 m/s): "Good, slight variation". Jog 3 (09_01, 4.0 m/s): "Good, more intentional".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
