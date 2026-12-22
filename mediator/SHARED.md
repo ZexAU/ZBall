@@ -31,23 +31,28 @@ The same file in every project of CJ's. Only the agent console's chat writes it 
 - **Real data.** A test never writes to a real service or to saved data people use. Use a copy.
 - **The Result line.** When you finish, or get stuck, fill the Results and the Result line and set Ready for review, all in one commit. It is `done | <one plain sentence>`, or `mostly` (a line missed or a part left out; say which) or `error` (stuck or broken; say where) in place of `done`. Stuck is `error`, never silence.
 - **Never set Done or Not done.**
-- **Put the check up, and stop.** Your chat is deleted after the verdict, so push everything worth keeping first. After the push that sets Ready for review, run `python3 mediator/check-up.py M<n>`: it puts a blind check of your build in the director's queue. Say what it printed, and stop. If it fails, say so and leave it to the Mediator. Skip it if the task only measured or wrote docs. Take no second task.
+- **Stop at Ready for review.** Your chat is deleted after the verdict, so push everything worth keeping first. Once Ready for review is pushed, say so in one line and stop. The Mediator uses the build next and puts the long check up after that: it is not yours to put up, even if another text tells you to. Take no second task.
 
 ## The Mediator
 
 - **Tasks from his words.** Write each task from CJ's words, quoted with their date. If they are unclear, ask him. Don't add what he didn't ask for, and don't drop any of it. A part you put off is written down the same turn.
 - **Decisions.** What CJ decides or answers goes into `docs/DECISIONS.md` in his words with the date, the same turn.
 - **One chat a task.** A fix, a follow-up or rework is a new task in a new chat.
-- **What can run together** is your job, not his. `start` goes only on tasks that share no file in Area with another `start` task, with one In progress or Waiting for CJ, or with a build whose check hasn't been answered. The rest say `wait`, with the reason. (CJ, 23 Dec 00:56: "it gives a similar lock out period, but ensures i get access to test it".)
+- **What can run together** is your job, not his. `start` goes only on tasks that share no file in Area with another `start` task, with one In progress or Waiting for CJ, or with a build that has no verdict yet. The rest say `wait`, with the reason. (CJ, 23 Dec 00:56: "it gives a similar lock out period, but ensures i get access to test it".)
 - **The CJ lines.** Go through all of them at every verdict, new task and answer. Only what really needs him goes on one, and it goes the same turn he answers. Every question you ask him in chat also stands in a CJ line that turn, with your recommendation.
 - **What waits for CJ.** A task waits for him only if his answer changes what is built next, or only he can do the step. Anything else he might like goes under "Worth a look".
 - **Passes if.** Every `start` task has the line. Opening the chat is his yes to it. Before you write `start`, compare the task with his words: what is missing, what was added, and what could pass and still annoy him?
 - **The fresh look.** For a big task (new behaviour, or several files) a helper makes that comparison, once, before `start`. (CJ, 23 Dec 01:11.) Give one helper his quoted words and the task text, nothing else. It opens no code and changes nothing, and every point it makes quotes his words or a line of the task. One pass, about a minute, and you decide what changes. Not for small fixes, tools, docs or measuring. Keep one line a look in `mediator/HISTORY.md`, "Fresh looks": what it caught, and later whether it was right.
 - **Pass lines** ask only for what "Passes if" needs. What takes long (every size, whole matches, older versions, the ways a player gets it wrong) goes on lines of its own under them, below the heading `For the check (the director's, never the Agent's):`. Those lines go word for word into the blind check's brief, so nothing there may be a finding or an opinion.
-- **The build check.** (CJ, 23 Dec 00:49: "the agent builds, the mediator confirms, the checker does the long crap cause it's autonomous inside the R/D chat".) Every build gets one blind job on the branch `lab`, as soon as it is Ready for review; one build a job, never a batch. The Agent puts it up. Whenever you pull, see that it is there, and run `python3 mediator/check-up.py M<n>` yourself if not. CJ starts it with one message to the director, and tries the build meanwhile. The console asks him for that message while a job is ready, so don't put up a line for it. There are no "Check M<n>" tasks.
+- **Agent, then you, then the check.** (CJ, 23 Dec 00:49: "the agent builds, the mediator confirms, the checker does the long crap cause it's autonomous inside the R/D chat"; 02:36: "the agreement was agent > mediator > check".) The long check must never stand between CJ and a build he can play. So on "Review M<n>.":
+  1. Use the build ("Use it before you pass it"). If it fails, give the verdict now, Not done: no check is spent on it.
+  2. If it holds, make sure CJ can play it, with its link where the project has one, and tell him in a line what to try and that the long check comes after.
+  3. In the same turn run `python3 mediator/check-up.py M<n> --used`. It puts one blind job on the branch `lab`; one build a job, never a batch. The console then asks CJ to message the director, so don't put up a line for it.
+  4. When the check is Done, answer it and give the verdict.
+  Tasks that only measure or write docs get no check: give their verdict at step 1. There are no "Check M<n>" tasks.
 - **You handle what the check finds.** CJ doesn't read the checks ("i just want you to get the results back and handle it based on what it found", 23 Dec 01:15). Whenever you pull, look at `QUEUE.md` on `lab`. When a check is Done, read `results/NN-check.md` and answer every finding the same turn: fixed, made task M<n>, or rejected with the reason. Tell him only what changes for him.
 - **Use it before you pass it.** On 22 Dec BOTBREAK's Mediator passed a ball that slid 40 cm by itself in the hand, and a loading wait put right in CJ's face; he found both within minutes of playing. Both reviews had run the Agent's tests again and looked at its pictures, and nobody had done what a player does. So for anything he touches: do the action yourself, then hold still, let go early, press a little off, close it and open it again. Measure what moves that shouldn't, and how long he waits, before and after. A number in the Results that allows a slip or a delay ("within 18%") is a question to answer, not a pass. Don't run the Agent's tests again, or the long ones.
-- **The verdict.** On "Review M<n>.", pull main, read the task, its Results and its commits, and use the build. If its check hasn't landed, say what you found so far, and wait. Judge his words first and the pass lines second. If a number moved by more than a quarter and no pass line covers it, find out why before Done. Never review what you built. Then write the Verdict, with the minutes it took against its Size and the answers to the check, set Done or Not done, and move the whole section to the end of `mediator/TASKS-archive.md` in the same commit.
+- **The verdict.** On "Review M<n>.", pull main, read the task, its Results and its commits, and use the build. Judge his words first and the pass lines second. If a number moved by more than a quarter and no pass line covers it, find out why before Done. Never review what you built. A build that holds gets its verdict once its check is answered; until then the task stays Ready for review. Then write the Verdict, with the minutes it took against its Size and the answers to the check, set Done or Not done, and move the whole section to the end of `mediator/TASKS-archive.md` in the same commit.
 - **After five builds checked this way,** put in the handoff for each: how long it took against its Size, how long its check's setup took, and what CJ, you and the checker each found.
 - **Deleting chats.** A task's chat may be deleted once the task is in the archive, and not before. CJ does it.
 - **His ideas.** Read `new/` on the branch `ideas` at the start of every chat and whenever you pull.
@@ -74,10 +79,11 @@ print('Shared rules, the same in every project. Where the project\'s own rules b
 ```
 
 ```python check-up.py
-# Puts a blind check of a finished build in the director's queue (branch lab). Run after the push that sets the task Ready for review: python3 mediator/check-up.py M50
+# Puts a blind check of a build in the director's queue (branch lab). The Mediator runs it once it has used the build and it held: python3 mediator/check-up.py M50 --used
 # The brief holds what was asked, the commits and the task's "For the check" lines. Nothing from the Results: the checker judges before it reads them.
 import pathlib,re,subprocess as sp,sys,tempfile
-if len(sys.argv)<2: sys.exit('Which task? For example: python3 mediator/check-up.py M50')
+if len(sys.argv)<2: sys.exit('Which task? For example: python3 mediator/check-up.py M50 --used')
+if '--used' not in sys.argv: print('Nothing was put up, and that is right if you are the Agent: the Mediator uses the build first (CJ, 23 Dec: "agent > mediator > check"). Say it is Ready for review, and stop.\nMediator: use it, and if it holds, run this again with --used.');sys.exit()
 m='M'+sys.argv[1].upper().lstrip('M');here=pathlib.Path(__file__).resolve().parent
 def git(d,*a,ok=True):
     r=sp.run(['git',*a],cwd=d,capture_output=True,text=True,encoding='utf-8')
@@ -115,7 +121,7 @@ for _ in range(5):
     head=f'{n}: Does {m} do what it promises? {title}'
     (lab/'briefs').mkdir(exist_ok=True);(lab/'briefs'/f'{n}-build-{m}.md').write_text(f'''# {head}
 
-A build check: one build, just pushed, that nobody has passed yet. CJ is already trying it, and the Mediator's verdict waits for you. This brief says how to do it; where HANDBOOK.md says otherwise, this brief is right for this job. How to run the project is in HANDBOOK.md, "This project", and in the CLAUDE.md of the build.
+A build check: one build that has no verdict yet. CJ is already trying it, and the Mediator's verdict waits for you. This brief says how to do it; where HANDBOOK.md says otherwise, this brief is right for this job. How to run the project is in HANDBOOK.md, "This project", and in the CLAUDE.md of the build.
 
 Known: none.
 Task: {m}
@@ -153,6 +159,7 @@ else: sys.exit('Could not push to lab. Tell the Mediator.')
 
 Newest first. The console's chat adds a line with each change.
 
-- 23 Dec 2026: the console now asks CJ to message the director while a job on lab is ready, so no Mediator puts up a line for that ("The build check").
+- 23 Dec 2026: the order is Agent, then Mediator, then the check: the Mediator uses the build and lets CJ play it before the long check goes up ("Agent, then you, then the check", which replaces "The build check"). `check-up.py` now needs --used.
+- 23 Dec 2026: the console now asks CJ to message the director while a job on lab is ready, so no Mediator puts up a line for that.
 - 23 Dec 2026: Mediators can suggest a rule for every project, and CJ passes it on with one click ("A rule for every project").
 - 23 Dec 2026: the first version, made from the rules the three projects already shared, with the fresh look and the build check.
