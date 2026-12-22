@@ -20,3 +20,33 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 03-checker | Done | - |
+
+## 04: Which recordings show a full run, and a start into it?
+| Job | Status | Needs |
+|---|---|---|
+| 04-researcher | Open | - |
+| 04-checker | Open | 04-researcher |
+
+## 05: Which recordings show a hard stop, a turn right round and a sharp cut?
+| Job | Status | Needs |
+|---|---|---|
+| 05-researcher | Open | - |
+| 05-checker | Open | 05-researcher |
+
+## 06: Which recordings show standing ready, a defensive slide, running backwards and a pivot?
+| Job | Status | Needs |
+|---|---|---|
+| 06-researcher | Open | - |
+| 06-checker | Open | 06-researcher |
+
+## 07: Which recordings show a catch, a shot off the catch, a dribble on the move and a finish?
+| Job | Status | Needs |
+|---|---|---|
+| 07-researcher | Open | - |
+| 07-checker | Open | 07-researcher |
+
+## 08: How do others make a man steered by a stick out of recordings?
+| Job | Status | Needs |
+|---|---|---|
+| 08-researcher | Open | - |
+| 08-checker | Open | 08-researcher |
