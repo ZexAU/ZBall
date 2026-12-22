@@ -1,0 +1,45 @@
+
+Male1_C03_Run.bvh  n=46 rate=30.0 long=1.50s leg=0.923 size=1.025
+  fitted 0.4 s speed: first 4.98 middle 5.13 last 5.05 min 4.95 top 5.13; end-to-end way top 5.25; whole clip mean 5.07, own 5.00
+  held over 5.0/5.5/6.0:  0.43 0.00 0.00 (full windows only)
+  L ahead  at 0.56 1.22 | strides 0.66s 5.07m/s
+  L behind at 0.23 0.87 | strides 0.65s 5.01m/s
+  R ahead  at 0.24 0.88 | strides 0.64s 5.01m/s
+  R behind at 0.55 1.20 | strides 0.65s 5.06m/s
+  trunk lean 7 deg
+
+Female1_C03_Run.bvh  n=36 rate=30.0 long=1.17s leg=0.802 size=1.180
+  fitted 0.4 s speed: first 5.53 middle 5.37 last 5.55 min 5.34 top 5.65; end-to-end way top 5.63; whole clip mean 5.58, own 4.79
+  held over 5.0/5.5/6.0:  0.80 0.23 0.00 (full windows only)
+  L ahead  at 0.15 0.88 | strides 0.73s 5.50m/s
+  L behind at 0.51 | strides 
+  R ahead  at 0.51 | strides 
+  R behind at 0.15 0.88 | strides 0.73s 5.50m/s
+  trunk lean 7 deg
+
+Male1_C22_RunWithBox.bvh  n=36 rate=30.0 long=1.17s leg=0.923 size=1.025
+  fitted 0.4 s speed: first 5.60 middle 5.73 last 5.61 min 5.56 top 5.83; end-to-end way top 5.89; whole clip mean 5.66, own 5.69
+  held over 5.0/5.5/6.0:  0.80 0.63 0.00 (full windows only)
+  L ahead  at 0.43 0.98 | strides 0.54s 5.74m/s
+  L behind at 0.15 0.68 | strides 0.53s 5.66m/s
+  R ahead  at 0.17 0.70 | strides 0.54s 5.67m/s
+  R behind at 0.42 0.96 | strides 0.54s 5.73m/s
+  trunk lean 8 deg
+
+Male1_C27_CrouchToRun.bvh  n=86 rate=30.0 long=2.83s leg=0.923 size=1.025
+  fitted 0.4 s speed: first 0.02 middle 2.27 last 5.61 min 0.01 top 5.64; end-to-end way top 5.70; whole clip mean 2.46, own 5.50
+  held over 5.0/5.5/6.0:  0.40 0.10 0.00 (full windows only)
+  L ahead  at 1.42 2.03 2.60 | strides 0.61s 3.61m/s, 0.57s 5.21m/s
+  L behind at 1.77 2.29 | strides 0.52s 4.56m/s
+  R ahead  at 1.80 2.31 | strides 0.51s 4.62m/s
+  R behind at 1.54 2.03 2.59 | strides 0.49s 3.82m/s, 0.56s 5.21m/s
+  trunk lean 32 deg
+
+Male1_C01_StandToRun.bvh  n=106 rate=30.0 long=3.50s leg=0.923 size=1.025
+  fitted 0.4 s speed: first 0.01 middle 1.69 last 3.70 min 0.01 top 4.07; end-to-end way top 4.06; whole clip mean 1.90, own 3.97
+  held over 5.0/5.5/6.0:  0.00 0.00 0.00 (full windows only)
+  L ahead  at 1.66 2.52 3.27 | strides 0.85s 2.87m/s, 0.75s 3.92m/s
+  L behind at 2.17 2.88 | strides 0.71s 3.74m/s
+  R ahead  at 2.16 2.88 | strides 0.72s 3.73m/s
+  R behind at 1.81 2.52 3.26 | strides 0.71s 3.11m/s, 0.74s 3.93m/s
+  trunk lean 11 deg
