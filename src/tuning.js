@@ -526,6 +526,7 @@ const DEFAULTS = {
   odPoints: 30,         // places looked at each time: a fifth each anywhere, near him, round his man, between ball and rim, round where he is going
   odTrust: 0.6,         // how much a team-mate in front of a man who is not his own counts
   odStop: 0.35, odLane: 0.35,   // the share of runs at the rim one body in front of it stops; of passes one body in the line stops. Measured on 5v5 games (seeds 41, 42, M105 Results)
+  defShotSee: 1,        // round 3: 1 = a defender off the ball judges a jump shot by what the ball does (distance, hand, rating, and how far off the green that man's releases have been; needs shotPhys), so an open dunk is not the lesser danger; 0 = as if every jump shot were let go on the green (an open three 2.85 points)
   odWait: 0.7, odPick: 0.3,   // points: what the other side has if it just keeps the ball; how far below the best chance another still counts
   odLose: 0.13,         // the chance the next thing that happens is a lost ball (measured, the same games: turnovers against passes and shots)
   odSteal: 0.1,         // the share of shut passes thrown all the same

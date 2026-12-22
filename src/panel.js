@@ -567,6 +567,7 @@ add(fP, 'odThink', 0.05, 1, 0.05, '5v5 defence: looks every (s)', 'M97. How ofte
 add(fP, 'fiveDefOpen', 0, 1, 1, '5v5: defenders go anywhere (0/1)', 'M105, 5v5 only. On: every defender off the ball picks any point on the floor, weighed by what the other side can do with him there and what it brings if the ball changes hands. Off: he picks from six things to do.');
 add(fP, 'odPoints', 5, 100, 5, '5v5 defence: places looked at', 'M105. How many places on the floor a defender looks at each time.');
 add(fP, 'odTrust', 0, 1, 0.05, '5v5 defence: trusts cover', 'M105. How much a team-mate standing in front of a man who is not his own counts. 1: as much as that man\'s own guard.');
+add(fP, 'defShotSee', 0, 1, 1, '5v5 defence: sees what jump shots bring (0/1)', 'Round 3. On: a defender off the ball judges a jump shot by what the ball does from there, with that shooter\'s own releases as they have been, so a run at the rim can matter more to him than an open shooter. Off: he counts every jump shot as a perfect green.');
 add(fP, 'odStop', 0, 1, 0.05, '5v5 defence: a body stops', 'M105. The share of runs at the rim that one defender in front of it stops.');
 add(fP, 'odLane', 0, 1, 0.05, '5v5 defence: shuts a pass', 'M105. The share of passes one defender in the line stops.');
 add(fP, 'odWait', 0, 2, 0.05, '5v5 defence: they keep the ball', 'M105. What the other side has (points) if it just keeps the ball.');
