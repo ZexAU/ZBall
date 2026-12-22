@@ -105,7 +105,7 @@ When a join is said to show:
 | Cut with no blend, turn of 90° | Until within 10° of the wanted way, stick input simulated | **0.03 s** | Normoyle & Jörg 2014, sec. 4.7, Table 2 | [page] |
 | Cross-fade of 0.3 s, body turned by code | same | **0.31 s** | same | [page] |
 | State machine with recorded turns | same | **1.41 s** | same | [page] |
-| Stand to jog: cut / cross-fade / state machine | Until the change is complete | 0.03 / 0.36 / 1.3 s | same | [page] |
+| Stand to jog: cut / cross-fade / state machine | Until the whole change is done, cross-fade included. The authors say players likely see it sooner. The 1.3 s is long because the speed ramps up slowly | 0.03 / 0.36 / 1.3 s | same | [page] |
 | Jog to stand: the same three | same | 0.03 / 0.36 / 0.24 s | same | [page] |
 | Physical man on motion matching, 90° | Rise time | 1.2 s | M: DReCon 2019, Table 3 | [page] |
 | The same, −3 to +3 m/s (turning right round) | Rise time | about 1.5 s, "similar to" the plain motion matching under it | M: same, Fig. 10 | [page] |
@@ -161,7 +161,7 @@ Clavet's stated aim: "The goal is not to be as responsive as possible, the goal 
 | Motion matching in Half-Life: Alyx | Only while a foot is on the ground, to avoid seeming "to change direction in mid-air" | Waits for the foot. The delay is not given | M: van den Heuvel and others (Valve) 2021, [paper](https://history.siggraph.org/wp-content/uploads/2022/06/2021-Talks-Heuvel_The-Right-Foot-in-the-Wrong-Place.pdf) | [page] |
 | Kinema (Unity) | A term for the foot's phase, "so a jump cannot cut a stride mid-step" | Goes on in step | M: [README](https://github.com/nekuzaky/kinema) | [code] |
 | Gears of War 4 | The phase of the feet is matched first | Goes on in step | M: Bollo, [transcript](https://lilys.ai/notes/723982) | [2nd] |
-| Unreal, sync markers | Any time; clips line up on marks both share, otherwise on length | Goes on in step where marks match | M: Epic, [Sync Groups](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-sync-groups-in-unreal-engine) | [page] |
+| Unreal, sync markers | No limit named on the page; clips line up on marks both share, otherwise on length | Goes on in step where marks match | M: Epic, [Sync Groups](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-sync-groups-in-unreal-engine) | [page] |
 | Learned (PFNN) | Every frame | No joins; the stick is mixed with the network's own guess of the path | M: Holden 2017 | [page] |
 
 ## Table 5. The foot that is down
