@@ -366,7 +366,7 @@ CJ, 19 Dec 14:10: "an assigned role is just another variation of them following 
 ## Asked for, not yet a task (Mediator)
 
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
-- **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. CJ, 01:30: yes. Done 22 Dec: `lab` set up (13c4b32), rules 22 and 28 rewritten (old text in HISTORY), the director's first message in `docs/PROJECT-INSTRUCTIONS.md`, two entries under "Waiting on CJ, not a task". The old queue was empty (no brief left on `overnight`); CJ, 01:45: the old ZBall Research project can go.
+- **The research rules are out of date (CJ, 22 Dec 01:29):** "btw this exists because the current research system is out of date. not sure if the brief covers that part" (the copy text and `After: the research queue`, rule 21). Rules 22 ("A research brief", `QUEUE.md` on `overnight`) and 28 (a C-brief checks it) still describe the old queue; the console doc's example is a "New director" entry. Part 1 of the console doc (22 Dec) has the new way: a branch `lab` (README, HANDBOOK.md, QUEUE.md, `job.py` from BOTBREAK's `lab`, briefs/, results/, work/), a topic is a researcher job and a checker job, run by a director (a Claude Code project with threads, "ZBall Director", no repo of its own); Mediator rules 12 to 14 there replace our 22 (research part) and 28; the "Read by the Mediator: <date, time>" line; a "New director" entry with copy text and `After: the research queue`. CJ, 01:30: yes. Done 22 Dec: `lab` set up (13c4b32), rules 22 and 28 rewritten (old text in HISTORY), the director's first message in `docs/PROJECT-INSTRUCTIONS.md`, two entries under "Waiting on CJ, not a task", taken off 22 Dec 14:41 (the console reads `lab` with the ZBall Director since 14:40; the director set up by CJ at 14:34). The old queue was empty (no brief left on `overnight`); CJ, 01:45: the old ZBall Research project can go.
 - **From M174 (22 Dec, Done; the follow-up of CJ's feet tangling, one allowed without him, but it changes the look: feel check first):** (a) a drawn ankle reaches up to 0.53 of a man's height from his hips in every game, far past a real stride, and puts each man's feet inside the other when bodies touch; (b) after the check-ball reset the drawn feet stay away from the body for about 0.6 s; (c) the swarm build's replay crashes when restored from a later checkpoint (`helpMove`). **From M176 (22 Dec):** `npm run check:dunk` fails on main ("RIM steered along the rim: 2 of 128", air dunks of the big man; there before M176) and `dunk-window-check.js` crashes outside `npm run check`'s settings: mend or retire those two lines.
 - **Your own dunk as high as you can (CJ, 22 Dec 00:38 to 00:41):** M176.
 - **Swarm build, P5 (CJ, 22 Dec 00:41):** "physics wont let you get the hsot in if you move a lot during the wind up. ie. jump in a direction, hold the stick to shoot, green it, it'll fall short almost every time". With P5 when its turn comes: a green release on the move must allow for the body's own way (passes already aim off for it, src/passing.js 144).
@@ -535,45 +535,6 @@ Handed over: 21 Dec 2026, 18:05 (as written; the commit is 17:40)
 Moved to `mediator/HISTORY.md` (21 Dec, to keep the first reading short): "Parked, backlog, owed (from the handoffs of 18 and 19 Dec)".
 
 ## Waiting on CJ, not a task
-
-### ZBall Director
-CJ: wait | - | Once the first research topic is queued: make a Claude Code project named "ZBall Director" and start it with the text below as its first message.
-
-~~~
-You are the director for ZBall research. You run the research queue on the branch lab of https://github.com/ZexAU/ZBall exactly as CJ would by hand: one new thread per job, in place of each chat he would open. You do no research yourself.
-
-1. You can't read the repo yourself. To see the queue, start a thread and give it only this: Use your add_repo tool: owner ZexAU, repo ZBall, access "push". Run git clone --single-branch --branch lab https://github.com/ZexAU/ZBall lab, then cd lab and python3 job.py list, and reply with exactly what it prints and nothing else.
-2. For each job it lists as ready, start one new thread and give it, word for word, everything between the two lines of dashes below, with JOB replaced by the job's name. Add nothing and leave nothing out.
-3. Never tell one thread anything another thread found, and never pass on results, numbers or opinions, even in summary. If a thread asks you a question, don't answer it from anything you have seen: tell it to push what it has and use job.py stuck.
-4. Start a job only when job.py says it is ready, so a checker never starts before its researcher is done. Jobs that are ready at the same time may run side by side.
-5. If a thread stops without running done, have a thread run python3 job.py free JOB in the same way as step 1, so it can start again, and say so in your report.
-6. When nothing is ready and nothing is running, report to CJ in a few lines: which jobs finished, which are stuck and why (in the words job.py gave), and which are waiting. No findings.
-7. When CJ writes "Check the queue again and run what's ready, as in my first message.", do steps 1 to 6 again.
-
-------
-You are a researcher for ZBall. You do one research job in this thread, then stop.
-Repo: https://github.com/ZexAU/ZBall. First use your add_repo tool: owner ZexAU, repo ZBall, access "push". Use the branch lab only: git clone --single-branch --branch lab https://github.com/ZexAU/ZBall lab
-1. Read HANDBOOK.md. It has your role's rules.
-2. Run: python3 job.py take JOB. It marks it taken and lists the only files you may read.
-3. Do that job. Save results in results/ and scripts in work/, and push as you go.
-4. Run: python3 job.py done JOB. Say in one line that it's saved, without the findings, and stop.
-If you need an answer from CJ, push what you have, then run: python3 job.py stuck JOB "the whole question", with no findings in it. He reads the console, not this thread.
-Don't change the project. Don't do a second job.
-The repo is the only record. This thread will be deleted, so anything not pushed is lost.
-If you can't clone or push, say what is blocked before you start.
-Write in plain words.
-
-Do job JOB only.
-Use your add_repo tool: owner ZexAU, repo ZBall, access "push".
-------
-~~~
-
-### Console: ZBall's research queue
-CJ: start | console | Paste this into the console's chat, so it reads ZBall's research from the new branch.
-
-~~~
-ZBall's research queue has moved. Research queue: lab, QUEUE.md, jobs, run by the director "ZBall Director". The old queue (branch overnight, docs/research/overnight/QUEUE.md and REVIEWED.md) is retired: nothing new goes there.
-~~~
 
 ## Worth a look (never blocks)
 
