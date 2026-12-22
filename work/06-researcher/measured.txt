@@ -1,0 +1,411 @@
+
+77_02 0.00-7.81 s (of 7.81); size x1.213, his leg 0.781 m
+  speed start 0.06 mid 0.08 end 0.10 most 0.38 | fwd -0.1..0.1 left -0.4..0.4 | hips face -6..11, end -6
+  landings L5.92 -> 1, strides 0, first L; knees: hips 99-100 (middle 100) cm; lean -1..11; wrists over hips -7, ahead 10 cm; head turns -31..43
+  slide, 4 plants: end to end middle 1.3 most 1.3; furthest middle 1.6 most 1.7; core middle 0.9 most 2.0 cm; R0.0+7.8s:1/2/2 L1.1+0.7s:0/1/1 L2.6+3.2s:1/2/1 L5.9+1.9s:1/1/1
+  sway of hips: side-to-side spread 5.0 cm, range 24 cm; hips up and down 0.3 cm; feet apart 37 cm
+
+82_08 0.00-8.30 s (of 14.16); size x1.179, his leg 0.803 m
+  speed start 0.01 mid 0.02 end 0.06 most 0.08 | fwd -0.0..0.0 left -0.0..0.1 | hips face -3..2, end -3
+  landings  -> 0, strides 0, first -; knees: hips 96-96 (middle 96) cm; lean -4..-1; wrists over hips -8, ahead 8 cm; head turns -35..65
+  slide, 2 plants: end to end middle 0.2 most 0.2; furthest middle 0.7 most 0.8; core middle 0.7 most 0.8 cm; L0.0+8.3s:0/1/1 R0.0+8.3s:0/1/1
+  sway of hips: side-to-side spread 1.7 cm, range 6 cm; hips up and down 0.1 cm; feet apart 26 cm
+
+144_11 5.00-18.50 s (of 28.57); size x1.268, his leg 0.747 m
+  speed start 0.23 mid 0.20 end 0.34 most 1.10 | fwd -0.9..1.0 left -0.6..0.6 | hips face -14..6, end -3
+  landings L6.08 R6.38 R7.22 L7.55 L8.75 R9.07 R9.88 L10.22 L11.32 R11.99 L12.57 L13.62 R14.67 L15.03 L16.30 R16.57 R17.33 L17.68 -> 18, strides 9, first L; knees: hips 53-99 (middle 96) cm; lean -2..17; wrists over hips 9, ahead 21 cm; head turns 12..30
+  slide, 21 plants: end to end middle 1.2 most 2.7; furthest middle 2.2 most 3.4; core middle 0.5 most 1.6 cm; L5.0+0.7s:1/1/0 R5.0+1.0s:1/1/1 L6.1+1.0s:1/2/1 R6.4+0.4s:0/1/1 R7.2+1.5s:1/2/0 L7.5+0.8s:1/2/0 L8.8+1.0s:2/3/0 R9.1+0.4s:1/1/1 R9.9+1.6s:0/2/1 L10.2+0.8s:1/2/0 L11.4+0.8s:1/3/1 R12.0+1.6s:1/3/1 L12.6+0.7s:1/3/0 L13.7+0.9s:1/3/0 R14.7+0.4s:3/3/2 L15.0+0.9s:1/3/0
+  sway of hips: side-to-side spread 21.4 cm, range 69 cm; hips up and down 14.5 cm; feet apart 47 cm
+
+144_07 5.00-14.50 s (of 20.40); size x1.268, his leg 0.747 m
+  speed start 0.83 mid 0.84 end 0.36 most 0.95 | fwd -0.7..0.7 left -0.8..0.8 | hips face -25..18, end 7
+  landings R5.03 L5.48 L6.16 R6.81 L7.24 L7.96 R8.55 L8.97 L9.77 R10.28 L10.86 L11.68 R12.16 L12.68 L13.48 R14.07 -> 16, strides 9, first R; knees: hips 92-100 (middle 98) cm; lean 2..15; wrists over hips 26, ahead 27 cm; head turns 8..47
+  slide, 17 plants: end to end middle 0.9 most 1.6; furthest middle 2.0 most 3.0; core middle 0.6 most 1.6 cm; L5.0+0.1s:1/1/1 R5.0+1.3s:2/2/1 L5.5+0.4s:1/3/1 L6.2+0.7s:1/3/0 R6.8+1.2s:2/2/2 L7.2+0.4s:1/3/1 L8.0+0.7s:1/2/0 R8.6+1.3s:0/1/1 L9.0+0.4s:1/3/1 L9.8+0.7s:0/2/0 R10.3+1.6s:1/2/1 L10.9+0.5s:1/2/0 L11.7+0.6s:1/2/0 R12.2+1.5s:1/3/2 L12.7+0.5s:1/3/0 L13.6+0.6s:1/2/0
+  sway of hips: side-to-side spread 11.4 cm, range 37 cm; hips up and down 2.0 cm; feet apart 65 cm
+
+113_21 0.00-11.39 s (of 11.39); size x1.196, his leg 0.792 m
+  speed start 0.06 mid 0.08 end 0.03 most 0.28 | fwd -0.1..0.1 left -0.3..0.2 | hips face -7..7, end 5
+  landings  -> 0, strides 0, first -; knees: hips 97-101 (middle 98) cm; lean -5..0; wrists over hips -7, ahead 7 cm; head turns -82..-5
+  slide, 2 plants: end to end middle 0.4 most 0.4; furthest middle 2.2 most 2.4; core middle 2.3 most 2.8 cm; L0.0+11.4s:0/2/2 R0.0+11.4s:0/2/3
+  sway of hips: side-to-side spread 10.1 cm, range 28 cm; hips up and down 0.9 cm; feet apart 26 cm
+
+137_41 0.00-11.00 s (of 43.28); size x1.171, his leg 0.809 m
+  speed start 0.01 mid 0.02 end 0.00 most 0.20 | fwd -0.1..0.2 left -0.2..0.1 | hips face -24..31, end 9
+  landings  -> 0, strides 0, first -; knees: hips 96-97 (middle 96) cm; lean -9..5; wrists over hips -4, ahead 6 cm; head turns -41..25
+  slide, 2 plants: end to end middle 7.4 most 8.8; furthest middle 8.6 most 10.1; core middle 4.7 most 5.9 cm; L0.0+11.0s:6/7/6 R0.0+11.0s:9/10/4
+  sway of hips: side-to-side spread 3.9 cm, range 13 cm; hips up and down 0.3 cm; feet apart 31 cm
+
+Female1_A02_Sway 0.00-12.03 s (of 12.03); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 0.05 end 0.01 most 0.29 | fwd -0.1..0.1 left -0.3..0.2 | hips face -19..8, end 5
+  landings  -> 0, strides 0, first -; knees: hips 99-104 (middle 103) cm; lean -1..8; wrists over hips 3, ahead 14 cm; head turns 1..18
+  slide, 2 plants: end to end middle 0.5 most 0.7; furthest middle 2.3 most 3.0; core middle 1.9 most 2.3 cm; L0.0+12.0s:1/3/2 R0.0+12.0s:0/2/1
+  sway of hips: side-to-side spread 7.3 cm, range 24 cm; hips up and down 1.5 cm; feet apart 25 cm
+
+Male1_A1_Stand 0.00-5.00 s (of 6.19); size x1.141, his leg 0.000 m
+  speed start 0.00 mid 0.00 end 0.05 most 0.05 | fwd -0.0..0.0 left -0.0..0.0 | hips face -0..0, end 0
+  landings  -> 0, strides 0, first -; knees: hips 104-104 (middle 104) cm; lean 7..8; wrists over hips 4, ahead 12 cm; head turns -0..1
+  slide, 2 plants: end to end middle 0.1 most 0.2; furthest middle 0.1 most 0.2; core middle 0.1 most 0.1 cm; L0.0+5.0s:0/0/0 R0.0+5.0s:0/0/0
+  sway of hips: side-to-side spread 0.3 cm, range 2 cm; hips up and down 0.0 cm; feet apart 21 cm
+
+Neutral_ID 0.00-14.99 s (of 14.99); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 0.01 end 0.00 most 0.01 | fwd -0.0..0.0 left -0.0..0.0 | hips face 0..3, end 2
+  landings  -> 0, strides 0, first -; knees: hips 104-104 (middle 104) cm; lean -1..1; wrists over hips -1, ahead 6 cm; head turns -12..-2
+  slide, 2 plants: end to end middle 0.1 most 0.1; furthest middle 0.1 most 0.1; core middle 0.1 most 0.1 cm; L0.0+15.0s:0/0/0 R0.0+15.0s:0/0/0
+  sway of hips: side-to-side spread 0.8 cm, range 3 cm; hips up and down 0.0 cm; feet apart 27 cm
+
+140_07 0.00-10.29 s (of 10.29); size x1.222, his leg 0.775 m
+  speed start 0.05 mid 0.13 end 0.13 most 0.29 | fwd -0.1..0.1 left -0.3..0.3 | hips face -14..11, end -4
+  landings  -> 0, strides 0, first -; knees: hips 83-86 (middle 85) cm; lean 35..41; wrists over hips -4, ahead 45 cm; head turns -18..30
+  slide, 2 plants: end to end middle 1.6 most 2.5; furthest middle 2.1 most 3.4; core middle 0.9 most 0.9 cm; L0.0+10.3s:1/1/1 R0.0+10.3s:2/3/1
+  sway of hips: side-to-side spread 5.6 cm, range 23 cm; hips up and down 0.8 cm; feet apart 51 cm
+
+140_06 2.70-29.68 s (of 29.68); size x1.222, his leg 0.775 m
+  speed start 0.25 mid 0.04 end 0.10 most 0.68 | fwd -0.2..0.3 left -0.7..0.6 | hips face -12..18, end 3
+  landings L8.23 R8.73 L13.12 R13.74 R18.68 R23.45 R27.12 -> 7, strides 4, first L; knees: hips 75-91 (middle 87) cm; lean 32..38; wrists over hips -7, ahead 42 cm; head turns -26..37
+  slide, 9 plants: end to end middle 1.6 most 11.8; furthest middle 1.9 most 13.0; core middle 0.7 most 13.7 cm; L2.7+5.3s:5/5/1 R2.7+5.9s:2/2/1 L8.2+4.5s:1/2/1 R8.8+4.8s:1/2/1 L13.2+16.5s:12/13/14 R13.7+4.6s:2/3/1 R18.8+4.4s:1/1/1 R23.4+3.5s:11/11/1 R27.1+2.6s:0/1/1
+  sway of hips: side-to-side spread 17.1 cm, range 49 cm; hips up and down 3.0 cm; feet apart 54 cm
+
+140_06 0.00-2.70 s (of 29.68); size x1.222, his leg 0.775 m
+  speed start 0.08 mid 0.02 end 0.17 most 0.28 | fwd -0.1..0.1 left -0.2..0.3 | hips face -1..7, end -1
+  landings L2.00 R2.52 -> 2, strides 0, first L; knees: hips 82-99 (middle 99) cm; lean -0..32; wrists over hips -8, ahead 9 cm; head turns 2..7
+  slide, 3 plants: end to end middle 2.1 most 7.4; furthest middle 2.1 most 7.4; core middle 0.5 most 1.5 cm; L0.0+1.9s:7/7/0 L2.1+0.6s:2/2/1 R2.6+0.1s:0/0/1
+  sway of hips: side-to-side spread 2.7 cm, range 11 cm; hips up and down 3.8 cm; feet apart 32 cm
+
+77_03 2.00-8.20 s (of 8.20); size x1.213, his leg 0.781 m
+  speed start 0.17 mid 0.25 end 0.08 most 0.67 | fwd -0.1..0.1 left -0.5..0.7 | hips face -15..12, end -3
+  landings L3.01 -> 1, strides 0, first L; knees: hips 91-94 (middle 92) cm; lean 37..43; wrists over hips -6, ahead 42 cm; head turns -25..64
+  slide, 3 plants: end to end middle 2.0 most 3.6; furthest middle 2.4 most 3.6; core middle 1.1 most 2.7 cm; L2.0+0.8s:1/1/1 R2.0+6.2s:4/4/3 L3.0+5.2s:2/2/1
+  sway of hips: side-to-side spread 6.8 cm, range 34 cm; hips up and down 0.8 cm; feet apart 52 cm
+
+15_13 2.00-20.00 s (of 77.75); size x1.105, his leg 0.857 m
+  speed start 0.07 mid 0.69 end 0.32 most 0.95 | fwd -0.4..0.9 left -0.8..0.9 | hips face -47..39, end -4
+  landings R2.78 R3.63 R4.42 R5.32 R7.20 R7.94 L8.35 L8.89 R9.87 L10.73 R11.15 L12.20 R13.03 L15.18 R16.96 R17.86 R18.74 R19.88 -> 18, strides 12, first R; knees: hips 80-100 (middle 92) cm; lean 3..27; wrists over hips 50, ahead 25 cm; head turns -53..-3
+  slide, 20 plants: end to end middle 3.8 most 9.2; furthest middle 4.1 most 15.4; core middle 1.6 most 15.1 cm; L2.0+6.2s:4/8/10 R2.0+0.6s:5/5/1 R2.8+0.7s:4/4/1 R3.6+0.7s:4/4/1 R4.4+0.8s:3/6/1 R5.3+1.8s:4/4/4 R7.2+0.6s:4/4/1 R8.0+1.8s:9/15/13 L8.3+0.2s:2/3/3 L8.9+1.4s:2/3/1 R9.9+1.0s:2/3/2 L10.7+1.4s:3/4/1 R11.2+1.8s:8/13/12 L12.2+2.8s:5/6/11 R13.0+3.8s:2/15/15 L15.2+4.8s:5/5/4
+  sway of hips: side-to-side spread 13.8 cm, range 54 cm; hips up and down 3.5 cm; feet apart 71 cm
+
+143_23 0.00-13.56 s (of 13.56); size x1.284, his leg 0.737 m
+  speed start 0.01 mid 0.09 end 0.00 most 0.17 | fwd -0.2..0.1 left -0.1..0.1 | hips face -36..16, end -1
+  landings  -> 0, strides 0, first -; knees: hips 90-98 (middle 97) cm; lean 9..25; wrists over hips 40, ahead 33 cm; head turns -18..18
+  slide, 7 plants: end to end middle 0.3 most 3.0; furthest middle 2.7 most 3.6; core middle 2.0 most 2.6 cm; L0.0+3.6s:3/3/2 R0.0+2.2s:0/1/1 R2.7+2.4s:0/4/3 L4.1+5.9s:0/3/2 R5.6+2.7s:0/2/2 R8.8+2.6s:0/3/2 L10.3+3.2s:1/3/2
+  sway of hips: side-to-side spread 2.2 cm, range 9 cm; hips up and down 1.7 cm; feet apart 35 cm
+
+Male2_E8_Bounce 0.00-7.53 s (of 7.53); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 0.29 end 0.05 most 0.70 | fwd -0.3..0.2 left -0.7..0.6 | hips face -14..2, end 0
+  landings R0.71 L0.84 L1.23 R1.25 R1.55 L1.66 R2.02 L2.03 L2.46 L2.83 R2.84 L3.62 L4.04 L4.39 L4.84 L5.22 L5.67 L6.02 L6.56 -> 19, strides 13, first R; knees: hips 90-105 (middle 97) cm; lean 7..11; wrists over hips 47, ahead 38 cm; head turns -41..-23
+  slide, 22 plants: end to end middle 1.4 most 14.3; furthest middle 2.6 most 15.2; core middle 1.4 most 13.1 cm; L0.0+0.7s:2/2/1 R0.0+0.6s:1/2/1 R0.7+0.4s:1/3/2 L0.8+0.2s:1/2/1 L1.2+0.2s:1/2/1 R1.3+0.2s:3/3/2 R1.6+0.4s:1/2/1 L1.7+0.2s:1/3/2 R2.0+0.8s:14/14/13 L2.0+0.2s:1/2/1 L2.5+0.3s:1/3/1 L2.8+0.7s:3/3/5 R2.8+4.7s:4/15/13 L3.6+0.4s:2/3/1 L4.0+0.2s:1/2/1 L4.4+0.4s:2/3/1
+  sway of hips: side-to-side spread 9.9 cm, range 33 cm; hips up and down 3.4 cm; feet apart 64 cm
+
+Crouched_ID 0.00-11.36 s (of 11.36); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 0.01 end 0.01 most 0.05 | fwd -0.0..0.0 left -0.0..0.0 | hips face -0..4, end 3
+  landings  -> 0, strides 0, first -; knees: hips 90-92 (middle 91) cm; lean 21..26; wrists over hips -7, ahead 27 cm; head turns 6..8
+  slide, 2 plants: end to end middle 0.5 most 0.7; furthest middle 0.5 most 0.7; core middle 0.4 most 0.4 cm; L0.0+11.4s:1/1/0 R0.0+11.4s:0/0/0
+  sway of hips: side-to-side spread 0.7 cm, range 3 cm; hips up and down 0.4 cm; feet apart 12 cm
+
+102_28 0.00-5.86 s (of 5.86); size x1.214, his leg 0.780 m
+  speed start 0.64 mid 2.03 end 0.41 most 3.50 | fwd -0.6..1.0 left -3.2..3.5 | hips face -31..8, end -18
+  landings R0.23 L0.68 R0.89 R1.46 L1.62 R1.92 L2.02 R2.26 L2.30 R2.44 L3.12 R3.29 L3.58 R3.67 R4.67 L4.83 R5.16 L5.28 R5.62 -> 19, strides 10, first R; knees: hips 63-97 (middle 80) cm; lean 40..62; wrists over hips -7, ahead 41 cm; head turns -31..-2
+  slide, 20 plants: end to end middle 4.4 most 15.1; furthest middle 4.7 most 19.1; core middle 2.7 most 16.8 cm; L0.0+0.4s:2/2/1 R0.3+0.2s:8/8/4 L0.7+0.7s:5/7/6 R0.9+0.3s:4/5/3 R1.5+0.2s:3/5/2 L1.6+0.1s:3/3/2 R1.9+0.1s:2/4/3 L2.0+0.1s:2/2/0 R2.3+0.1s:5/5/4 L2.3+0.6s:2/3/1 R2.5+0.5s:0/3/5 L3.1+0.2s:1/1/1 R3.3+0.1s:7/7/3 L3.6+0.9s:15/19/17 R3.7+0.7s:15/17/7 R4.7+0.2s:4/4/2
+  sway of hips: side-to-side spread 109.0 cm, range 341 cm; hips up and down 7.7 cm; feet apart 70 cm
+
+102_27 0.00-1.43 s (of 1.43); size x1.214, his leg 0.780 m
+  speed start 0.60 mid 2.86 end 2.78 most 3.64 | fwd -0.3..1.1 left -3.6..-0.3 | hips face -16..4, end -13
+  landings R0.25 L0.71 R0.82 L1.17 R1.29 -> 5, strides 2, first R; knees: hips 71-92 (middle 80) cm; lean 45..62; wrists over hips 6, ahead 49 cm; head turns -41..10
+  slide, 6 plants: end to end middle 2.0 most 9.0; furthest middle 2.9 most 9.0; core middle 2.0 most 3.8 cm; L0.0+0.4s:1/2/1 R0.3+0.2s:9/9/3 L0.7+0.2s:0/3/4 R0.8+0.2s:5/5/2 L1.2+0.2s:2/2/2 R1.3+0.1s:2/2/1
+  sway of hips: side-to-side spread 114.0 cm, range 368 cm; hips up and down 4.9 cm; feet apart 80 cm
+
+102_24 0.00-2.72 s (of 2.72); size x1.214, his leg 0.780 m
+  speed start 0.28 mid 3.31 end 0.64 most 3.98 | fwd -0.1..3.1 left -0.8..2.6 | hips face -19..4, end -19
+  landings L0.51 R0.93 L1.12 R1.43 L1.56 -> 5, strides 2, first L; knees: hips 67-93 (middle 81) cm; lean 10..59; wrists over hips -10, ahead 34 cm; head turns 7..44
+  slide, 7 plants: end to end middle 4.2 most 6.9; furthest middle 5.3 most 12.8; core middle 2.6 most 11.9 cm; L0.0+0.2s:3/3/1 R0.0+0.6s:5/7/6 L0.5+0.3s:5/5/3 R0.9+0.2s:2/5/3 L1.1+0.1s:2/2/1 R1.4+1.3s:7/13/12 L1.6+1.1s:4/5/1
+  sway of hips: side-to-side spread 162.0 cm, range 420 cm; hips up and down 6.8 cm; feet apart 58 cm
+
+102_25 0.00-2.47 s (of 2.47); size x1.214, his leg 0.780 m
+  speed start 0.02 mid 3.84 end 0.17 most 4.18 | fwd -0.0..3.4 left -2.6..0.0 | hips face 0..29, end 11
+  landings R0.68 L1.13 R1.29 L1.60 R1.70 L1.86 R1.95 -> 7, strides 3, first R; knees: hips 73-95 (middle 82) cm; lean 8..61; wrists over hips -8, ahead 27 cm; head turns -66..-35
+  slide, 8 plants: end to end middle 3.8 most 7.3; furthest middle 5.0 most 7.5; core middle 2.9 most 7.0 cm; L0.0+0.8s:3/8/7 R0.0+0.5s:1/1/1 R0.7+0.3s:6/6/3 L1.1+0.2s:1/1/1 R1.3+0.1s:3/3/1 R1.7+0.1s:7/7/4 L1.9+0.6s:5/6/3 R2.0+0.5s:4/4/4
+  sway of hips: side-to-side spread 165.8 cm, range 422 cm; hips up and down 6.7 cm; feet apart 47 cm
+
+102_23 0.00-2.97 s (of 2.97); size x1.214, his leg 0.780 m
+  speed start 0.09 mid 3.73 end 0.38 most 3.89 | fwd 0.0..3.1 left -0.3..2.7 | hips face -28..0, end -28
+  landings L0.82 R1.26 L1.46 R1.73 L1.84 R2.65 -> 6, strides 2, first L; knees: hips 71-97 (middle 82) cm; lean 8..57; wrists over hips -9, ahead 27 cm; head turns -33..40
+  slide, 8 plants: end to end middle 3.8 most 22.4; furthest middle 4.0 most 22.4; core middle 2.3 most 10.5 cm; L0.0+0.6s:4/4/2 R0.0+0.9s:8/9/6 L0.8+0.3s:3/3/3 R1.3+0.2s:2/4/3 L1.5+0.1s:2/2/2 R1.8+0.8s:22/22/10 L1.9+1.1s:5/6/1 R2.7+0.3s:2/2/0
+  sway of hips: side-to-side spread 182.6 cm, range 447 cm; hips up and down 7.5 cm; feet apart 49 cm
+
+102_22 0.00-2.05 s (of 2.05); size x1.214, his leg 0.780 m
+  speed start 0.02 mid 1.71 end 3.55 most 4.79 | fwd 0.0..4.1 left -0.0..2.9 | hips face -25..0, end -16
+  landings L1.10 R1.52 L1.73 -> 3, strides 1, first L; knees: hips 75-99 (middle 90) cm; lean 9..50; wrists over hips -7, ahead 14 cm; head turns -23..34
+  slide, 5 plants: end to end middle 3.2 most 3.9; furthest middle 3.4 most 6.0; core middle 1.7 most 4.0 cm; L0.0+0.8s:3/3/1 R0.0+1.1s:3/6/4 L1.1+0.3s:4/4/2 R1.5+0.2s:2/3/2 L1.7+0.1s:3/3/1
+  sway of hips: side-to-side spread 133.4 cm, range 434 cm; hips up and down 6.3 cm; feet apart 28 cm
+
+102_26 0.00-3.73 s (of 3.73); size x1.214, his leg 0.780 m
+  speed start 0.46 mid 2.29 end 1.86 most 2.61 | fwd -1.7..0.2 left -2.6..2.6 | hips face -75..9, end 5
+  landings L0.22 R0.72 L0.85 L1.17 R1.23 R1.55 L1.93 R2.04 L2.35 R2.42 L2.98 R3.28 L3.44 -> 13, strides 6, first L; knees: hips 68-96 (middle 82) cm; lean 29..56; wrists over hips 2, ahead 36 cm; head turns -26..49
+  slide, 14 plants: end to end middle 3.6 most 8.4; furthest middle 3.9 most 10.2; core middle 1.8 most 5.5 cm; R0.0+0.4s:8/10/5 L0.2+0.3s:7/7/4 R0.7+0.2s:5/5/2 L0.9+0.2s:3/3/2 L1.2+0.4s:4/5/3 R1.2+0.2s:4/4/2 R1.6+0.2s:3/3/2 L1.9+0.2s:2/2/1 R2.1+0.2s:5/5/2 L2.4+0.3s:3/5/5 R2.4+0.6s:2/2/2 L3.0+0.2s:3/3/1 R3.3+0.2s:4/4/1 L3.5+0.2s:3/3/1
+  sway of hips: side-to-side spread 151.5 cm, range 472 cm; hips up and down 6.3 cm; feet apart 70 cm
+
+06_08 0.00-2.85 s (of 2.85); size x1.093, his leg 0.866 m
+  speed start 0.63 mid 1.41 end 1.18 most 1.90 | fwd -0.4..0.4 left 0.4..1.9 | hips face 0..23, end 12
+  landings R0.46 L0.89 R1.23 L1.49 R1.95 L2.20 R2.66 -> 7, strides 3, first R; knees: hips 89-102 (middle 93) cm; lean 34..46; wrists over hips -7, ahead 23 cm; head turns -23..11
+  slide, 9 plants: end to end middle 3.2 most 8.2; furthest middle 3.2 most 8.2; core middle 0.8 most 4.6 cm; L0.0+0.5s:3/3/1 R0.0+0.1s:8/8/5 R0.5+0.5s:5/5/1 L0.9+0.2s:3/3/1 R1.2+0.4s:3/3/1 L1.5+0.3s:5/5/1 R2.0+0.4s:4/4/1 L2.2+0.3s:3/3/1 R2.7+0.2s:1/1/0
+  sway of hips: side-to-side spread 107.3 cm, range 360 cm; hips up and down 3.4 cm; feet apart 44 cm
+
+06_09 0.00-2.51 s (of 2.51); size x1.093, his leg 0.866 m
+  speed start 1.02 mid 1.74 end 1.03 most 2.07 | fwd -0.2..0.4 left 0.7..2.1 | hips face -5..13, end 9
+  landings R0.41 L0.68 R1.05 L1.31 R1.74 L1.96 R2.38 -> 7, strides 3, first R; knees: hips 89-101 (middle 94) cm; lean 35..44; wrists over hips -6, ahead 23 cm; head turns -10..7
+  slide, 9 plants: end to end middle 3.8 most 5.0; furthest middle 3.8 most 5.0; core middle 0.7 most 0.9 cm; L0.0+0.3s:3/3/1 R0.0+0.1s:1/1/1 R0.4+0.4s:5/5/1 L0.7+0.3s:3/3/1 R1.1+0.4s:4/4/1 L1.3+0.3s:4/4/1 R1.7+0.3s:4/4/1 L2.0+0.3s:5/5/1 R2.4+0.1s:2/2/0
+  sway of hips: side-to-side spread 115.0 cm, range 381 cm; hips up and down 3.4 cm; feet apart 52 cm
+
+Male1_C24_QuickSideStepLeft 0.00-2.96 s (of 2.96); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 2.24 end 0.02 most 2.36 | fwd -0.5..0.7 left -0.0..2.4 | hips face -8..13, end 5
+  landings L1.50 R1.68 -> 2, strides 0, first L; knees: hips 75-105 (middle 103) cm; lean 3..18; wrists over hips 2, ahead 11 cm; head turns -0..25
+  slide, 4 plants: end to end middle 5.3 most 10.0; furthest middle 6.6 most 10.2; core middle 5.0 most 6.2 cm; L0.0+1.0s:7/7/4 R0.0+1.3s:4/6/4 L1.5+1.4s:0/6/6 R1.7+1.3s:10/10/6
+  sway of hips: side-to-side spread 73.3 cm, range 168 cm; hips up and down 11.1 cm; feet apart 28 cm
+
+Male1_C25_QuickSideStepRight 0.00-3.29 s (of 3.29); size x1.141, his leg 0.000 m
+  speed start 0.00 mid 2.16 end 0.03 most 2.37 | fwd -0.4..0.5 left -2.4..0.1 | hips face -6..6, end -1
+  landings R0.86 R1.57 L1.83 R1.90 -> 4, strides 2, first R; knees: hips 73-105 (middle 102) cm; lean 2..23; wrists over hips 2, ahead 10 cm; head turns -2..16
+  slide, 7 plants: end to end middle 5.0 most 14.7; furthest middle 5.1 most 14.7; core middle 2.4 most 9.4 cm; L0.0+0.4s:2/2/2 R0.0+0.8s:5/5/0 L0.7+0.7s:5/7/5 R0.9+0.2s:15/15/9 R1.6+0.2s:2/2/1 L1.8+1.4s:7/8/5 R1.9+1.4s:2/3/2
+  sway of hips: side-to-side spread 86.3 cm, range 196 cm; hips up and down 10.0 cm; feet apart 39 cm
+
+Male2_C24_QuickSidestepLeft 0.00-1.99 s (of 1.99); size x1.141, his leg 0.000 m
+  speed start 0.31 mid 0.57 end 0.27 most 1.79 | fwd -0.5..0.1 left -0.3..1.8 | hips face -5..8, end -3
+  landings L0.50 R0.75 -> 2, strides 0, first L; knees: hips 80-102 (middle 101) cm; lean 10..19; wrists over hips 24, ahead 16 cm; head turns -7..9
+  slide, 5 plants: end to end middle 4.6 most 6.5; furthest middle 5.4 most 7.1; core middle 3.1 most 5.6 cm; L0.0+0.1s:4/4/2 R0.0+0.5s:2/5/6 L0.5+0.5s:5/7/4 R0.8+1.1s:6/6/3 L1.0+1.0s:5/5/2
+  sway of hips: side-to-side spread 39.0 cm, range 109 cm; hips up and down 6.3 cm; feet apart 43 cm
+
+Male2_E9_SideStepLeft 0.00-2.26 s (of 2.26); size x1.141, his leg 0.000 m
+  speed start 0.01 mid 0.90 end 0.16 most 1.25 | fwd -0.2..0.9 left -0.0..0.8 | hips face -8..6, end -7
+  landings L0.98 R1.21 -> 2, strides 0, first L; knees: hips 90-100 (middle 92) cm; lean 8..15; wrists over hips 46, ahead 38 cm; head turns -40..-24
+  slide, 4 plants: end to end middle 2.8 most 3.9; furthest middle 3.1 most 4.3; core middle 1.2 most 2.9 cm; L0.0+0.7s:2/2/1 R0.0+1.0s:3/4/3 L1.0+1.3s:1/1/2 R1.2+0.9s:4/4/1
+  sway of hips: side-to-side spread 30.4 cm, range 73 cm; hips up and down 3.6 cm; feet apart 70 cm
+
+Male1_C09_RunBackTurnRunForward 0.00-1.82 s (of 1.82); size x1.141, his leg 0.000 m
+  speed start 2.33 mid 3.49 end 3.69 most 5.15 | fwd -3.2..5.1 left -2.8..0.9 | hips face -184..0, end -175
+  landings L0.04 R0.29 L0.51 R0.79 L1.12 R1.39 L1.70 -> 7, strides 3, first L; knees: hips 84-98 (middle 90) cm; lean 5..30; wrists over hips 11, ahead 8 cm; head turns -57..20
+  slide, 5 plants: end to end middle 2.6 most 7.5; furthest middle 4.2 most 7.5; core middle 2.5 most 6.2 cm; L0.0+0.1s:4/4/4 L0.5+0.2s:7/7/6 R0.8+0.2s:1/3/2 L1.1+0.1s:3/4/2 R1.4+0.1s:2/3/2
+  sway of hips: side-to-side spread 198.3 cm, range 690 cm; hips up and down 3.0 cm; feet apart 53 cm
+
+Male2_C9_RunBackwardsTurnRunForward 0.00-2.89 s (of 2.89); size x1.141, his leg 0.000 m
+  speed start 2.17 mid 1.80 end 2.73 most 3.84 | fwd -3.2..3.8 left -0.5..1.9 | hips face 0..198, end 189
+  landings R0.24 L0.62 R0.97 L1.32 R1.90 L2.35 R2.71 -> 7, strides 3, first R; knees: hips 86-106 (middle 100) cm; lean 10..32; wrists over hips 15, ahead 13 cm; head turns -38..80
+  slide, 6 plants: end to end middle 2.9 most 5.6; furthest middle 3.7 most 8.6; core middle 2.3 most 5.1 cm; L0.0+0.2s:2/2/2 R0.2+0.2s:5/5/2 L0.6+0.2s:3/4/2 R1.0+0.4s:6/9/5 L1.3+0.6s:2/3/2 R1.9+0.3s:3/3/3
+  sway of hips: side-to-side spread 221.2 cm, range 818 cm; hips up and down 4.7 cm; feet apart 55 cm
+
+Female1_C09_RunBackwardsTurnRunForward 0.00-1.96 s (of 1.96); size x1.141, his leg 0.000 m
+  speed start 2.21 mid 3.67 end 3.66 most 5.11 | fwd -2.9..5.1 left -3.0..0.9 | hips face -192..4, end -166
+  landings R0.15 L0.47 R0.77 L1.12 R1.48 L1.84 -> 6, strides 2, first R; knees: hips 89-103 (middle 95) cm; lean 0..20; wrists over hips 36, ahead 18 cm; head turns -29..51
+  slide, 6 plants: end to end middle 2.4 most 4.1; furthest middle 3.7 most 4.9; core middle 2.5 most 3.8 cm; R0.1+0.2s:1/3/1 L0.5+0.2s:1/3/2 R0.8+0.2s:3/5/3 L1.1+0.1s:4/5/4 R1.5+0.1s:3/4/4 L1.8+0.1s:2/2/2
+  sway of hips: side-to-side spread 207.1 cm, range 717 cm; hips up and down 3.5 cm; feet apart 60 cm
+
+Male1_C10_RunBackStopRunForward 0.00-4.79 s (of 4.79); size x1.141, his leg 0.000 m
+  speed start 2.32 mid 0.68 end 3.81 most 4.95 | fwd -3.5..4.9 left -1.2..1.1 | hips face -36..1, end -14
+  landings L0.24 R0.52 L0.81 R1.04 L1.31 R1.54 L1.78 R2.10 L2.36 L3.28 R3.77 L4.03 R4.31 L4.61 -> 14, strides 7, first L; knees: hips 84-101 (middle 93) cm; lean 13..35; wrists over hips 4, ahead 12 cm; head turns -11..19
+  slide, 15 plants: end to end middle 2.2 most 6.9; furthest middle 3.8 most 8.7; core middle 2.6 most 4.0 cm; R0.0+0.1s:1/2/2 L0.2+0.2s:3/3/3 R0.5+0.1s:2/4/2 L0.8+0.1s:4/4/4 R1.1+0.1s:0/3/2 L1.3+0.1s:2/4/3 R1.5+0.2s:2/4/1 L1.8+0.2s:2/5/2 R2.1+1.4s:7/9/3 L2.4+0.6s:1/5/1 L3.4+0.3s:4/7/4 R3.8+0.1s:1/3/2 L4.0+0.2s:2/3/3 R4.3+0.1s:3/4/3 L4.6+0.1s:4/4/3
+  sway of hips: side-to-side spread 209.9 cm, range 678 cm; hips up and down 3.8 cm; feet apart 41 cm
+
+Male2_C10_RunBackwardsStopRunForward 0.00-3.83 s (of 3.83); size x1.141, his leg 0.000 m
+  speed start 2.25 mid 0.60 end 3.08 most 4.36 | fwd -3.4..4.3 left -0.7..0.5 | hips face -5..14, end 4
+  landings R0.23 L0.62 R0.93 L1.33 R1.54 L2.07 R2.59 L3.01 R3.35 L3.73 -> 10, strides 4, first R; knees: hips 84-103 (middle 95) cm; lean 15..40; wrists over hips 15, ahead 15 cm; head turns -5..16
+  slide, 10 plants: end to end middle 3.4 most 13.3; furthest middle 4.2 most 18.1; core middle 2.7 most 8.2 cm; L0.0+0.1s:2/2/1 R0.2+0.3s:5/6/3 L0.6+0.2s:2/5/3 R0.9+0.2s:6/6/3 L1.3+0.2s:5/6/2 R1.5+0.8s:13/18/8 L2.1+0.6s:2/3/3 R2.6+0.3s:3/3/2 L3.0+0.2s:2/4/3 R3.4+0.2s:3/3/3
+  sway of hips: side-to-side spread 148.6 cm, range 491 cm; hips up and down 3.8 cm; feet apart 48 cm
+
+Female1_C10_RunBackwardsStopRunForward 0.00-5.06 s (of 5.06); size x1.141, his leg 0.000 m
+  speed start 1.80 mid 1.51 end 4.03 most 5.45 | fwd -3.5..5.4 left -1.1..0.9 | hips face -5..23, end 4
+  landings R0.20 L0.55 R0.85 L1.17 R1.51 L1.80 R2.17 L2.51 R2.76 R3.16 L3.62 R4.00 L4.36 R4.72 -> 14, strides 7, first R; knees: hips 84-102 (middle 93) cm; lean -4..30; wrists over hips 35, ahead 20 cm; head turns -10..20
+  slide, 13 plants: end to end middle 2.2 most 5.3; furthest middle 2.9 most 6.2; core middle 1.6 most 5.3 cm; L0.0+0.1s:1/1/1 R0.2+0.2s:1/3/1 L0.6+0.2s:1/2/1 R0.8+0.2s:3/5/1 L1.2+0.2s:2/4/1 R1.5+0.2s:1/2/2 L1.9+0.2s:2/3/3 R2.2+0.4s:3/3/5 L2.5+0.7s:4/5/5 R3.2+0.3s:4/6/2 L3.7+0.2s:4/5/4 R4.0+0.1s:5/6/5 R4.7+0.1s:1/1/2
+  sway of hips: side-to-side spread 242.4 cm, range 760 cm; hips up and down 4.5 cm; feet apart 64 cm
+
+Male2_C6_StandToRunBackwards 0.00-5.42 s (of 5.42); size x1.141, his leg 0.000 m
+  speed start 0.11 mid 0.01 end 2.37 most 3.12 | fwd -3.1..0.1 left -0.6..0.1 | hips face -17..2, end -3
+  landings R3.72 L4.17 R4.53 L4.92 R5.28 -> 5, strides 2, first R; knees: hips 88-107 (middle 104) cm; lean 8..21; wrists over hips 8, ahead 9 cm; head turns -27..8
+  slide, 7 plants: end to end middle 2.2 most 5.1; furthest middle 4.2 most 5.4; core middle 1.7 most 2.5 cm; L0.0+3.7s:1/5/0 R0.0+3.4s:2/2/0 R3.7+0.3s:2/4/2 L4.2+0.2s:0/3/2 R4.5+0.2s:2/2/2 L4.9+0.2s:2/5/2 R5.3+0.1s:5/5/2
+  sway of hips: side-to-side spread 139.0 cm, range 499 cm; hips up and down 3.6 cm; feet apart 31 cm
+
+Male2_C7_RunBackwards 0.00-2.56 s (of 2.56); size x1.141, his leg 0.000 m
+  speed start 1.61 mid 3.49 end 2.71 most 3.65 | fwd -3.6..-1.1 left -0.8..-0.1 | hips face 0..18, end 18
+  landings L0.18 R0.49 L0.72 R1.03 L1.39 R1.76 L2.09 R2.43 -> 8, strides 3, first L; knees: hips 92-104 (middle 99) cm; lean 13..23; wrists over hips 19, ahead 14 cm; head turns -23..33
+  slide, 6 plants: end to end middle 2.8 most 4.0; furthest middle 4.2 most 5.9; core middle 2.3 most 2.8 cm; L0.7+0.2s:2/4/2 R1.0+0.2s:3/4/1 L1.4+0.2s:3/5/3 R1.8+0.2s:2/4/3 L2.1+0.2s:4/6/2 R2.4+0.1s:4/4/1
+  sway of hips: side-to-side spread 245.3 cm, range 821 cm; hips up and down 3.2 cm; feet apart 55 cm
+
+Male1_C07_RunBack 0.00-2.49 s (of 2.49); size x1.141, his leg 0.000 m
+  speed start 2.13 mid 3.47 end 2.46 most 3.55 | fwd -3.5..-1.4 left -0.4..0.8 | hips face -0..27, end 27
+  landings L0.03 R0.28 L0.48 R0.72 L1.00 R1.24 L1.52 R1.77 L2.05 R2.33 -> 10, strides 4, first L; knees: hips 86-100 (middle 94) cm; lean 12..27; wrists over hips 5, ahead 8 cm; head turns -9..106
+  slide, 7 plants: end to end middle 2.3 most 3.7; furthest middle 3.1 most 4.2; core middle 2.1 most 3.6 cm; R0.7+0.1s:0/3/2 L1.0+0.1s:4/4/4 R1.2+0.1s:1/2/1 L1.5+0.1s:3/3/2 R1.8+0.1s:1/4/2 L2.1+0.1s:3/3/2 R2.3+0.2s:2/3/1
+  sway of hips: side-to-side spread 240.2 cm, range 809 cm; hips up and down 3.3 cm; feet apart 44 cm
+
+Female1_C07_RunBackwards 0.00-3.09 s (of 3.09); size x1.141, his leg 0.000 m
+  speed start 1.62 mid 3.49 end 2.33 most 3.65 | fwd -3.6..-0.9 left -0.2..0.6 | hips face -17..0, end -5
+  landings L0.19 R0.52 L0.87 R1.16 L1.49 R1.78 L2.12 R2.43 L2.77 R3.03 -> 10, strides 4, first L; knees: hips 92-103 (middle 98) cm; lean -2..12; wrists over hips 39, ahead 20 cm; head turns -1..90
+  slide, 10 plants: end to end middle 1.2 most 2.7; furthest middle 3.4 most 4.8; core middle 1.9 most 3.7 cm; R0.0+0.1s:1/2/2 L0.2+0.2s:2/3/1 R0.5+0.2s:1/4/2 L0.9+0.2s:1/4/1 R1.2+0.2s:1/5/1 L1.5+0.2s:0/3/2 R1.8+0.2s:1/4/2 L2.1+0.2s:1/4/2 R2.4+0.2s:2/2/2 L2.8+0.1s:3/3/4
+  sway of hips: side-to-side spread 290.4 cm, range 960 cm; hips up and down 2.7 cm; feet apart 55 cm
+
+Male2_C8_RunBackwardsToStand 0.00-3.19 s (of 3.19); size x1.141, his leg 0.000 m
+  speed start 2.32 mid 1.40 end 0.05 most 3.23 | fwd -3.2..-0.0 left -0.7..0.1 | hips face 0..18, end 16
+  landings L0.43 R0.77 L1.10 R1.41 L1.96 R2.38 -> 6, strides 2, first L; knees: hips 94-107 (middle 101) cm; lean 9..24; wrists over hips 14, ahead 9 cm; head turns -22..11
+  slide, 6 plants: end to end middle 4.2 most 5.7; furthest middle 5.5 most 8.4; core middle 2.2 most 2.6 cm; L0.4+0.2s:2/3/1 R0.8+0.3s:5/6/2 L1.1+0.3s:5/8/2 R1.4+0.7s:6/6/3 L2.0+1.2s:3/5/2 R2.4+0.8s:3/4/1
+  sway of hips: side-to-side spread 158.5 cm, range 509 cm; hips up and down 3.1 cm; feet apart 37 cm
+
+06_13 35.70-38.20 s (of 40.88); size x1.093, his leg 0.866 m
+  speed start 1.20 mid 1.99 end 0.79 most 2.23 | fwd -2.1..-0.1 left -1.0..1.3 | hips face -7..18, end 3
+  landings L35.75 L36.17 R36.23 R36.61 L36.79 R37.14 L37.34 R37.64 L37.74 R38.11 -> 10, strides 4, first L; knees: hips 79-99 (middle 87) cm; lean 30..50; wrists over hips -9, ahead 44 cm; head turns -5..19
+  slide, 10 plants: end to end middle 2.4 most 3.9; furthest middle 2.4 most 3.9; core middle 1.0 most 2.5 cm; R35.7+0.1s:2/2/1 L35.8+0.3s:3/3/1 L36.2+0.1s:2/2/1 R36.2+0.2s:4/4/2 R36.6+0.2s:2/2/1 L36.8+0.2s:2/2/1 R37.1+0.3s:2/2/2 L37.4+0.2s:3/3/0 R37.6+0.4s:3/3/3 L37.7+0.5s:2/2/1
+  sway of hips: side-to-side spread 105.0 cm, range 299 cm; hips up and down 4.9 cm; feet apart 71 cm
+
+21_13 4.00-10.00 s (of 13.47); size x1.075, his leg 0.881 m
+  speed start 0.34 mid 0.52 end 0.33 most 1.91 | fwd -1.9..0.9 left -1.1..0.8 | hips face -206..0, end -186
+  landings L4.19 R4.54 L4.81 R5.17 L5.61 R6.03 L6.50 R6.72 R7.26 L7.58 R7.78 L7.96 R8.37 R9.09 L9.88 -> 15, strides 7, first L; knees: hips 69-99 (middle 89) cm; lean -4..26; wrists over hips -3, ahead 16 cm; head turns -0..53
+  slide, 15 plants: end to end middle 2.1 most 4.7; furthest middle 2.5 most 4.7; core middle 1.1 most 4.9 cm; R4.0+0.4s:3/3/1 L4.2+0.4s:5/5/0 R4.5+0.3s:4/4/2 L4.8+0.5s:5/5/5 R5.2+0.5s:5/5/1 L5.6+0.3s:1/2/2 R6.0+0.5s:3/3/1 L6.5+0.8s:1/1/2 R7.3+0.2s:0/1/1 L7.6+0.2s:1/1/1 R7.8+0.2s:2/2/1 L8.0+0.3s:3/4/2 R8.4+0.2s:1/1/2 R9.1+0.1s:1/1/0 L9.9+0.1s:1/1/0
+  sway of hips: side-to-side spread 123.5 cm, range 399 cm; hips up and down 5.9 cm; feet apart 54 cm
+
+141_31 0.00-11.00 s (of 11.18); size x1.272, his leg 0.745 m
+  speed start 0.22 mid 0.39 end 0.02 most 1.75 | fwd -1.8..0.3 left -0.4..0.4 | hips face -190..12, end -150
+  landings R0.44 L1.10 R1.58 L2.09 R2.56 L3.12 R3.58 L4.11 R4.63 L5.31 R6.07 L6.67 R7.12 L7.68 R8.09 L8.67 R9.13 L9.67 R10.23 -> 19, strides 9, first R; knees: hips 90-96 (middle 93) cm; lean 2..14; wrists over hips -7, ahead 10 cm; head turns -31..46
+  slide, 22 plants: end to end middle 8.4 most 15.9; furthest middle 9.4 most 15.9; core middle 3.9 most 6.9 cm; L0.0+0.6s:5/6/4 R0.0+0.2s:5/5/3 R0.5+0.7s:10/10/3 L1.1+0.5s:8/8/6 R1.6+0.6s:9/9/3 L2.1+0.5s:4/4/3 R2.6+0.6s:12/12/4 L3.1+0.6s:7/7/3 R3.6+0.8s:14/14/3 L4.1+0.1s:9/9/7 L4.3+0.8s:8/8/2 R4.9+0.8s:13/13/7 L5.3+0.9s:2/10/6 R6.1+0.7s:10/10/4 L6.7+0.5s:4/7/4 R7.1+0.6s:13/13/5
+  sway of hips: side-to-side spread 194.2 cm, range 554 cm; hips up and down 1.5 cm; feet apart 40 cm
+
+Neutral_BR 0.00-19.99 s (of 19.99); size x1.141, his leg 0.000 m
+  speed start 0.72 mid 1.09 end 0.80 most 1.60 | fwd -1.5..0.2 left -0.8..1.0 | hips face -0..823, end 573
+  landings L0.03 R0.38 L0.71 R1.10 L1.34 R1.75 L2.12 R2.46 L2.81 R3.13 L3.46 R3.83 L4.17 R4.53 L4.77 L5.48 R5.76 L6.15 R6.47 L6.78 R7.14 L7.52 R7.86 L8.23 -> 57, strides 28, first L; knees: hips 93-108 (middle 101) cm; lean 8..24; wrists over hips 19, ahead 31 cm; head turns -95..88
+  slide, 57 plants: end to end middle 4.0 most 16.1; furthest middle 4.0 most 16.1; core middle 1.5 most 5.8 cm; L0.0+0.3s:3/3/1 R0.4+0.3s:4/6/4 L0.7+0.3s:5/5/2 R1.1+0.4s:6/6/2 L1.3+0.3s:6/6/1 R1.8+0.3s:3/4/1 L2.1+0.3s:3/3/1 R2.5+0.3s:4/4/2 L2.8+0.3s:4/4/1 R3.1+0.3s:4/4/2 L3.5+0.3s:4/4/2 R3.8+0.3s:5/5/2 L4.2+0.2s:3/3/1 R4.5+0.9s:4/8/5 L4.8+0.4s:3/3/1 L5.5+0.3s:2/3/1
+  sway of hips: side-to-side spread 102.2 cm, range 335 cm; hips up and down 2.7 cm; feet apart 31 cm
+
+102_29 0.00-6.65 s (of 6.65); size x1.214, his leg 0.780 m
+  speed start 0.04 mid 0.38 end 0.73 most 1.61 | fwd -1.2..1.1 left -1.4..1.5 | hips face -113..208, end 39
+  landings R0.97 R1.67 R2.27 R3.07 R3.93 R4.49 R5.42 R6.16 -> 8, strides 7, first R; knees: hips 71-103 (middle 90) cm; lean 4..71; wrists over hips 11, ahead 39 cm; head turns -94..51
+  slide, 10 plants: end to end middle 2.4 most 27.1; furthest middle 3.8 most 28.3; core middle 2.4 most 39.4 cm; L0.0+6.7s:27/28/39 R0.0+0.6s:3/4/3 R1.0+0.3s:3/5/4 R1.7+0.3s:1/4/1 R2.3+0.4s:1/3/1 R3.1+0.5s:2/3/2 R3.9+0.3s:2/3/2 R4.5+0.2s:3/4/3 R5.4+0.5s:3/4/2 R6.2+0.2s:2/4/2
+  sway of hips: side-to-side spread 23.7 cm, range 101 cm; hips up and down 6.3 cm; feet apart 57 cm
+
+139_33 1.50-3.50 s (of 24.98); size x1.213, his leg 0.781 m
+  speed start 1.18 mid 0.99 end 1.41 most 1.53 | fwd 0.1..1.3 left -1.1..0.5 | hips face -7..194, end 190
+  landings L1.93 R2.52 R3.26 -> 3, strides 1, first L; knees: hips 88-95 (middle 93) cm; lean 37..48; wrists over hips -15, ahead 27 cm; head turns -4..47
+  slide, 4 plants: end to end middle 3.5 most 10.6; furthest middle 4.1 most 10.6; core middle 1.9 most 11.3 cm; R1.5+0.7s:3/3/2 L2.1+1.4s:11/11/11 R2.5+0.5s:3/4/2 R3.3+0.2s:4/4/2
+  sway of hips: side-to-side spread 26.6 cm, range 95 cm; hips up and down 2.0 cm; feet apart 42 cm
+
+139_33 8.50-11.60 s (of 24.98); size x1.213, his leg 0.781 m
+  speed start 0.91 mid 0.47 end 1.03 most 1.12 | fwd 0.0..1.0 left -0.6..1.0 | hips face -188..0, end -178
+  landings R8.84 L9.65 L10.82 R11.41 -> 4, strides 1, first R; knees: hips 87-93 (middle 90) cm; lean 46..53; wrists over hips -19, ahead 32 cm; head turns -62..56
+  slide, 6 plants: end to end middle 4.3 most 9.5; furthest middle 4.4 most 9.5; core middle 2.3 most 10.0 cm; L8.5+0.8s:3/3/1 R8.5+0.1s:1/1/1 R8.8+2.3s:9/9/10 L9.7+0.9s:6/7/3 L10.9+0.7s:6/6/3 R11.4+0.2s:3/3/2
+  sway of hips: side-to-side spread 28.8 cm, range 99 cm; hips up and down 1.7 cm; feet apart 41 cm
+
+139_33 18.30-20.90 s (of 24.98); size x1.213, his leg 0.781 m
+  speed start 0.69 mid 0.61 end 0.64 most 1.03 | fwd 0.1..1.0 left -0.5..0.9 | hips face -188..1, end -173
+  landings R18.42 L19.12 L20.18 R20.76 -> 4, strides 1, first R; knees: hips 86-96 (middle 90) cm; lean 43..61; wrists over hips -21, ahead 38 cm; head turns -67..10
+  slide, 6 plants: end to end middle 2.2 most 10.9; furthest middle 2.2 most 10.9; core middle 1.4 most 12.1 cm; L18.3+0.5s:2/2/1 R18.4+2.1s:11/11/12 L19.1+0.5s:5/5/3 L20.2+0.2s:2/2/1 L20.4+0.5s:2/2/2 R20.8+0.1s:2/2/1
+  sway of hips: side-to-side spread 28.5 cm, range 95 cm; hips up and down 2.9 cm; feet apart 42 cm
+
+102_15 0.00-1.49 s (of 1.49); size x1.214, his leg 0.780 m
+  speed start 2.83 mid 2.88 end 2.58 most 3.69 | fwd -2.4..3.7 left -3.6..2.4 | hips face 0..300, end 300
+  landings R0.14 R0.43 L0.63 R0.94 L1.27 -> 5, strides 2, first R; knees: hips 76-95 (middle 88) cm; lean 29..46; wrists over hips 4, ahead 32 cm; head turns -32..73
+  slide, 6 plants: end to end middle 2.4 most 3.0; furthest middle 2.7 most 3.3; core middle 1.3 most 3.5 cm; L0.0+0.2s:2/2/1 R0.1+0.2s:2/2/2 R0.4+0.2s:2/3/4 L0.6+0.2s:3/3/1 R0.9+0.2s:2/3/1 L1.3+0.2s:2/2/1
+  sway of hips: side-to-side spread 111.3 cm, range 411 cm; hips up and down 4.4 cm; feet apart 58 cm
+
+102_11 0.00-1.45 s (of 1.45); size x1.214, his leg 0.780 m
+  speed start 3.02 mid 2.22 end 2.73 most 4.00 | fwd -3.4..3.4 left -2.3..4.0 | hips face -291..0, end -291
+  landings L0.33 R0.54 L0.81 R1.07 -> 4, strides 1, first L; knees: hips 77-92 (middle 87) cm; lean 25..60; wrists over hips -9, ahead 26 cm; head turns -99..-7
+  slide, 5 plants: end to end middle 2.0 most 3.0; furthest middle 2.5 most 3.0; core middle 1.2 most 2.3 cm; L0.0+0.2s:3/3/1 L0.3+0.1s:2/2/1 R0.6+0.2s:2/3/2 L0.8+0.2s:2/2/1 R1.1+0.3s:2/2/2
+  sway of hips: side-to-side spread 92.5 cm, range 346 cm; hips up and down 4.2 cm; feet apart 60 cm
+
+102_12 0.00-1.43 s (of 1.43); size x1.214, his leg 0.780 m
+  speed start 3.01 mid 3.63 end 3.29 most 4.21 | fwd -3.0..4.2 left -3.2..3.6 | hips face -314..0, end -312
+  landings L0.05 L0.35 R0.54 L0.90 R1.18 -> 5, strides 2, first L; knees: hips 72-92 (middle 85) cm; lean 17..38; wrists over hips 0, ahead 29 cm; head turns -120..10
+  slide, 5 plants: end to end middle 3.1 most 4.4; furthest middle 3.8 most 4.4; core middle 1.8 most 3.6 cm; L0.1+0.2s:3/4/2 L0.4+0.1s:4/4/3 R0.5+0.3s:3/4/4 L0.9+0.2s:2/2/1 R1.2+0.2s:3/4/1
+  sway of hips: side-to-side spread 135.2 cm, range 491 cm; hips up and down 4.2 cm; feet apart 56 cm
+
+135_02 12.10-16.39 s (of 43.35); size x1.130, his leg 0.838 m
+  speed start 1.12 mid 0.15 end 0.03 most 1.29 | fwd -1.0..0.9 left -0.8..0.5 | hips face -2..160, end 157
+  landings R12.22 L12.37 L12.68 L15.52 -> 4, strides 2, first R; knees: hips 67-90 (middle 77) cm; lean 7..34; wrists over hips 25, ahead 28 cm; head turns -42..31
+  slide, 5 plants: end to end middle 3.3 most 19.6; furthest middle 4.0 most 22.9; core middle 3.2 most 5.9 cm; R12.2+0.6s:1/4/2 L12.4+0.1s:3/4/3 L12.7+1.9s:20/23/6 R12.9+3.5s:3/4/5 L15.5+0.9s:5/5/1
+  sway of hips: side-to-side spread 27.8 cm, range 88 cm; hips up and down 5.6 cm; feet apart 77 cm
+
+40_03 5.00-7.50 s (of 51.57); size x1.075, his leg 0.881 m
+  speed start 0.98 mid 0.10 end 0.93 most 1.11 | fwd -0.2..1.0 left -0.9..0.2 | hips face 0..229, end 229
+  landings R5.26 L5.83 R6.23 R7.44 -> 4, strides 2, first R; knees: hips 93-97 (middle 95) cm; lean 6..16; wrists over hips -6, ahead 9 cm; head turns -21..30
+  slide, 5 plants: end to end middle 5.4 most 7.6; furthest middle 6.0 most 7.6; core middle 2.9 most 3.6 cm; L5.0+0.6s:8/8/3 R5.3+0.9s:2/3/3 L5.8+0.7s:2/6/4 R6.2+0.8s:6/6/2 L6.8+0.7s:5/6/2
+  sway of hips: side-to-side spread 18.5 cm, range 67 cm; hips up and down 0.7 cm; feet apart 29 cm
+
+06_11 1.20-4.80 s (of 9.55); size x1.093, his leg 0.866 m
+  speed start 1.00 mid 0.08 end 0.16 most 1.01 | fwd -0.1..1.0 left -0.2..0.4 | hips face -203..3, end -203
+  landings R1.35 L1.82 L3.67 R4.74 -> 4, strides 1, first R; knees: hips 95-97 (middle 97) cm; lean 10..17; wrists over hips 2, ahead 16 cm; head turns -27..10
+  slide, 6 plants: end to end middle 6.4 most 16.0; furthest middle 6.7 most 16.7; core middle 2.5 most 15.2 cm; L1.2+0.3s:3/3/1 R1.4+0.8s:4/5/4 L1.8+1.7s:16/17/15 R2.2+1.0s:8/8/1 R3.2+1.4s:9/9/6 L3.7+1.1s:2/5/0
+  sway of hips: side-to-side spread 12.6 cm, range 64 cm; hips up and down 0.5 cm; feet apart 17 cm
+
+102_20 0.00-5.05 s (of 5.05); size x1.214, his leg 0.780 m
+  speed start 0.07 mid 0.17 end 3.24 most 4.66 | fwd -0.2..4.7 left -1.0..0.7 | hips face -41..31, end 3
+  landings R1.62 R2.50 R3.11 L3.33 R3.39 R3.71 L4.03 R4.33 L4.61 R4.95 -> 10, strides 6, first R; knees: hips 71-97 (middle 92) cm; lean 7..54; wrists over hips 4, ahead 31 cm; head turns -56..5
+  slide, 11 plants: end to end middle 2.6 most 5.5; furthest middle 3.4 most 5.5; core middle 1.4 most 2.7 cm; L0.0+3.3s:3/3/1 R0.0+1.5s:6/6/1 R1.6+0.7s:3/4/2 R2.5+0.3s:3/3/1 R3.1+0.2s:2/2/2 L3.3+0.3s:4/5/1 R3.4+0.1s:2/2/3 R3.7+0.3s:4/4/3 L4.0+0.2s:3/3/1 R4.3+0.2s:2/3/2 L4.6+0.2s:4/4/1
+  sway of hips: side-to-side spread 140.9 cm, range 551 cm; hips up and down 6.8 cm; feet apart 39 cm
+
+102_21 0.00-4.33 s (of 4.33); size x1.214, his leg 0.780 m
+  speed start 0.09 mid 0.15 end 3.45 most 4.47 | fwd -0.1..4.4 left -1.2..0.6 | hips face -9..34, end -4
+  landings R2.07 R2.71 L3.01 R3.33 L3.65 R3.96 -> 6, strides 3, first R; knees: hips 73-97 (middle 91) cm; lean 18..56; wrists over hips 11, ahead 38 cm; head turns -50..-2
+  slide, 7 plants: end to end middle 2.9 most 6.1; furthest middle 3.8 most 11.1; core middle 2.3 most 10.2 cm; L0.0+2.8s:6/6/2 R0.0+1.8s:5/11/10 R2.7+0.3s:3/4/2 L3.0+0.3s:4/4/2 R3.3+0.2s:3/3/3 L3.7+0.2s:1/1/1 R4.0+0.2s:3/3/1
+  sway of hips: side-to-side spread 123.0 cm, range 482 cm; hips up and down 6.9 cm; feet apart 33 cm
+
+== rawslide.py (own size, before retargeting) ==
+77_02 0.00-7.81: 2 plants; end to end middle 1.3 most 1.4; furthest middle 1.8 most 2.1; inner middle 1.7 most 1.7 | L0.00+7.81:1/2/2 R0.00+7.81:1/1/2
+82_08 0.00-8.30: 2 plants; end to end middle 0.2 most 0.2; furthest middle 0.6 most 0.7; inner middle 0.6 most 0.7 | L0.00+8.30:0/1/1 R0.00+8.30:0/0/1
+113_21 0.00-11.39: 2 plants; end to end middle 0.3 most 0.4; furthest middle 1.8 most 2.0; inner middle 1.9 most 2.4 | L0.00+11.39:0/2/1 R0.00+11.39:0/2/2
+140_07 0.00-10.29: 2 plants; end to end middle 1.2 most 1.9; furthest middle 1.6 most 2.4; inner middle 0.7 most 0.8 | L0.00+10.29:1/1/1 R0.00+10.29:2/2/1
+140_06 2.70-29.68: 6 plants; end to end middle 7.7 most 13.5; furthest middle 8.2 most 14.4; inner middle 5.9 most 23.1 | L2.70+5.37:6/6/0 L8.27+4.47:1/1/0 L13.20+16.48:9/10/11 R2.70+15.71:12/13/12 R18.69+4.47:4/4/1 R23.32+6.36:13/14/23
+77_03 2.00-8.20: 3 plants; end to end middle 2.7 most 3.0; furthest middle 3.0 most 3.0; inner middle 0.8 most 2.2 | L2.00+0.89:2/2/1 L2.94+5.26:3/3/1 R2.00+6.20:3/3/2
+102_28 0.00-5.86: 12 plants; end to end middle 2.9 most 13.4; furthest middle 3.6 most 15.9; inner middle 2.1 most 14.0 | L0.00+0.41:1/2/1 L0.68+0.66:5/7/6 L2.03+0.12:2/2/0 L2.30+0.57:1/3/1 L3.13+0.18:1/1/1 L3.58+0.93:13/16/14 L5.28+0.58:8/8/6 R0.89+0.35:4/5/3 R1.50+0.18:1/1/2 R2.40+0.58:4/7/5 R3.67+0.74:13/15/6 R4.71+0.17:2/2/1
+102_27 0.00-1.43: 6 plants; end to end middle 2.1 most 4.7; furthest middle 2.8 most 4.7; inner middle 1.5 most 4.8 | L0.00+0.42:1/1/1 L0.70+0.20:0/3/5 L1.18+0.16:2/2/2 R0.38+0.17:4/4/1 R0.84+0.18:5/5/2 R1.31+0.12:3/3/1
+102_24 0.00-2.72: 9 plants; end to end middle 2.1 most 5.7; furthest middle 2.8 most 5.7; inner middle 1.2 most 4.9 | L0.00+0.23:2/2/1 L0.55+0.24:5/5/2 L1.13+0.11:2/2/1 L1.56+1.16:4/5/0 R0.00+0.60:5/6/5 R0.93+0.14:1/3/2 R1.48+0.12:6/6/2 R1.73+0.58:1/1/1 R2.48+0.22:0/1/1
+102_25 0.00-2.47: 8 plants; end to end middle 2.2 most 5.6; furthest middle 2.3 most 5.7; inner middle 1.5 most 5.4 | L0.00+0.80:3/6/5 L1.13+0.14:1/1/1 L2.11+0.36:1/1/1 R0.00+0.45:1/1/0 R0.76+0.19:3/3/2 R1.30+0.12:2/2/1 R1.72+0.12:6/6/4 R1.96+0.51:3/3/3
+102_23 0.00-2.97: 8 plants; end to end middle 3.3 most 18.7; furthest middle 3.4 most 18.7; inner middle 2.1 most 7.5 | L0.00+0.55:3/3/1 L0.85+0.30:4/4/3 L1.48+0.12:2/2/2 L1.85+1.12:4/6/1 R0.00+0.93:6/7/5 R1.27+0.14:3/3/3 R1.77+0.79:19/19/8 R2.73+0.12:0/0/0
+102_26 0.00-3.73: 13 plants; end to end middle 3.2 most 4.5; furthest middle 3.3 most 4.5; inner middle 1.4 most 4.6 | L0.23+0.33:5/5/3 L0.86+0.19:3/3/2 L1.17+0.43:4/4/2 L1.93+0.20:2/2/1 L2.36+0.32:3/4/5 L2.99+0.17:3/3/1 L3.49+0.16:3/3/1 R0.09+0.34:2/4/1 R0.73+0.18:3/3/1 R1.62+0.10:1/1/1 R2.07+0.16:3/3/2 R2.43+0.55:1/1/1 R3.28+0.21:3/3/1
+06_08 0.00-2.85: 8 plants; end to end middle 2.4 most 7.3; furthest middle 2.4 most 7.3; inner middle 0.5 most 4.1 | L0.00+0.53:3/3/1 L0.89+0.23:3/3/1 L1.56+0.28:2/2/1 L2.24+0.23:1/1/1 R0.00+0.15:7/7/4 R0.47+0.51:5/5/1 R1.27+0.35:1/1/0 R2.05+0.21:1/1/0
+06_09 0.00-2.51: 8 plants; end to end middle 1.1 most 2.7; furthest middle 1.1 most 3.3; inner middle 0.5 most 1.1 | L0.00+0.27:3/3/1 L0.71+0.26:2/2/0 L1.39+0.18:0/0/1 L2.07+0.12:0/0/0 R0.00+0.14:1/1/1 R0.44+0.33:3/3/0 R1.15+0.23:1/1/1 R1.81+0.21:1/1/0
+06_13 35.70-38.20: 5 plants; end to end middle 1.7 most 2.5; furthest middle 1.9 most 2.5; inner middle 1.1 most 1.9 | L37.36+0.19:3/3/0 L37.75+0.44:2/2/1 R36.62+0.21:2/2/1 R37.17+0.24:2/2/1 R37.76+0.18:2/2/2
+21_13 4.00-10.00: 5 plants; end to end middle 2.9 most 6.2; furthest middle 2.9 most 6.2; inner middle 0.5 most 5.7 | L4.20+0.40:5/5/0 L4.81+0.49:6/6/6 R4.00+0.35:2/2/1 R4.55+0.28:3/3/1 R5.38+0.17:1/1/0
+102_29 0.00-6.65: 16 plants; end to end middle 3.2 most 14.9; furthest middle 3.5 most 17.1; inner middle 1.9 most 13.5 | L0.44+0.35:4/4/2 L1.39+0.25:3/3/2 L1.98+0.68:8/8/7 L2.79+0.55:8/8/5 L3.51+1.14:15/17/13 L4.82+0.38:6/7/3 L5.88+0.78:3/3/2 R0.00+0.55:3/4/3 R1.00+0.24:3/4/3 R1.68+0.24:2/3/1 R2.27+0.41:0/3/1 R3.08+0.44:1/3/2 R3.92+0.31:3/4/1 R4.49+0.23:3/3/2 R5.43+0.53:3/3/1 R6.19+0.15:1/2/1
+139_33 8.50-11.60: 6 plants; end to end middle 3.6 most 7.7; furthest middle 3.7 most 7.7; inner middle 1.9 most 8.3 | L8.50+0.78:2/2/1 L9.63+0.96:5/6/2 L10.85+0.75:5/5/3 R8.50+0.12:1/1/0 R8.83+2.33:8/8/8 R11.41+0.19:2/2/2
+139_33 18.30-20.90: 5 plants; end to end middle 4.0 most 8.8; furthest middle 4.1 most 9.1; inner middle 2.4 most 9.8 | L18.30+0.52:1/1/1 L19.12+0.61:4/4/3 L20.16+0.74:4/4/2 R18.42+2.07:9/9/10 R20.76+0.14:2/2/1
+102_15 0.00-1.49: 6 plants; end to end middle 2.3 most 2.8; furthest middle 2.4 most 3.0; inner middle 1.2 most 2.4 | L0.00+0.19:2/2/1 L0.63+0.23:2/2/1 L1.27+0.21:2/2/1 R0.15+0.17:1/1/2 R0.43+0.20:3/3/2 R0.94+0.18:2/3/1
+102_11 0.00-1.45: 5 plants; end to end middle 2.2 most 2.4; furthest middle 2.2 most 2.5; inner middle 1.1 most 1.9 | L0.00+0.14:2/2/1 L0.33+0.14:2/2/1 L0.82+0.16:2/2/1 R0.55+0.13:1/2/2 R1.07+0.27:2/2/2
+135_02 12.10-16.39: 6 plants; end to end middle 2.5 most 16.6; furthest middle 2.5 most 19.5; inner middle 1.2 most 4.5 | L12.71+1.89:17/20/4 L15.57+0.82:2/2/1 R12.23+0.18:2/2/1 R12.61+0.24:3/3/2 R12.93+1.47:3/3/1 R14.56+1.83:1/2/1
+
+== turns.py ==
+Male1_C09_RunBackTurnRunForward 0.00-1.60: change -185; 10/50/90 % at 0.38 0.69 0.93 s (0.56 s); fastest 350 a second; speed then 3.2 2.8 3.6; slowest 2.8; feet down each 0.05 s R--LLLLL-RRR
+Male2_C9_RunBackwardsTurnRunForward 0.60-2.40: change 180; 10/50/90 % at 1.11 1.46 1.81 s (0.70 s); fastest 236 a second; speed then 2.5 1.7 2.1; slowest 1.5; feet down each 0.05 s RRRRRBBLLLLLLLL
+Female1_C09_RunBackwardsTurnRunForward 0.00-1.60: change -194; 10/50/90 % at 0.42 0.75 1.43 s (1.01 s); fastest 309 a second; speed then 3.0 3.0 4.5; slowest 2.7; feet down each 0.05 s --LLLL-RRRR----LLL---
+21_13 6.40-8.19: change 30; 10/50/90 % at 6.47 6.58 6.73 s (0.27 s); fastest 136 a second; speed then 1.5 1.1 0.4; slowest 0.4; feet down each 0.05 s RBLLLL
+09_12 9.50-12.00: change -163; 10/50/90 % at 9.97 10.47 10.94 s (0.97 s); fastest 161 a second; speed then 1.1 0.7 0.4; slowest 0.4; feet down each 0.05 s LLLLBBBBRRRRRRRBBBBB
+102_29 0.00-1.95: change 38; 10/50/90 % at 1.80 1.87 1.93 s (0.13 s); fastest 300 a second; speed then 0.7 0.7 0.8; slowest 0.6; feet down each 0.05 s BBB
+102_29 1.90-3.45: change -42; 10/50/90 % at 2.92 2.98 3.05 s (0.13 s); fastest 402 a second; speed then 1.0 0.9 0.7; slowest 0.7; feet down each 0.05 s LLL
+102_29 3.40-6.65: change 63; 10/50/90 % at 3.44 3.55 3.64 s (0.20 s); fastest 348 a second; speed then 0.7 0.9 1.1; slowest 0.7; feet down each 0.05 s BBLLL
+139_33 1.50-3.50: change 190; 10/50/90 % at 2.26 2.58 3.00 s (0.74 s); fastest 296 a second; speed then 0.7 1.2 0.7; slowest 0.4; feet down each 0.05 s LLLLLLBBBBBBBBB
+139_33 8.70-11.40: change -170; 10/50/90 % at 9.20 9.64 10.03 s (0.83 s); fastest 206 a second; speed then 0.8 0.9 0.5; slowest 0.5; feet down each 0.05 s BBRRRRRRRBBBBBBBB
+139_33 18.30-20.70: change -177; 10/50/90 % at 18.80 19.19 19.79 s (0.99 s); fastest 225 a second; speed then 1.0 0.8 0.8; slowest 0.5; feet down each 0.05 s BRRRRRRBBBBBBBBBBRRR
+102_15 0.00-1.10: change 277; 10/50/90 % at 0.14 0.47 0.94 s (0.80 s); fastest 451 a second; speed then 3.6 2.4 3.5; slowest 2.3; feet down each 0.05 s BRRR--RRRRLLLLL-R
+102_11 0.00-1.20: change -284; 10/50/90 % at 0.11 0.42 0.98 s (0.88 s); fastest 427 a second; speed then 3.6 3.3 2.5; slowest 2.1; feet down each 0.05 s L----LLLLRRRR-LLLL
+135_02 12.10-16.30: change 157; 10/50/90 % at 12.67 12.93 14.49 s (1.82 s); fastest 332 a second; speed then 0.4 0.3 1.1; slowest 0.0; feet down each 0.05 s RBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+40_03 5.00-7.20: change 226; 10/50/90 % at 5.28 5.97 6.74 s (1.46 s); fastest 170 a second; speed then 1.1 0.2 0.4; slowest 0.0; feet down each 0.05 s BBBBBBRRRRRBBBBBBLLBBBBBBBBBBB
+69_40 4.30-7.50: change 180; 10/50/90 % at 4.91 5.48 6.12 s (1.22 s); fastest 152 a second; speed then 0.5 0.4 0.2; slowest 0.1; feet down each 0.05 s BBBBBBBBBBBBBBBBBRRRRRBBB
+41_05 47.30-49.70: change -206; 10/50/90 % at 47.68 48.40 49.10 s (1.42 s); fastest 146 a second; speed then 0.6 0.2 0.0; slowest 0.0; feet down each 0.05 s BLLLLLLLLLBBBBBBBBBBBBBBBBBBB
+86_04 50.50-52.20: change 238; 10/50/90 % at 50.65 51.40 52.04 s (1.39 s); fastest 174 a second; speed then 0.3 0.3 0.5; slowest 0.0; feet down each 0.05 s BBBBBBBBBBBBBBBBBBLLLLLLLLLB
+131_08 2.40-3.30: change 326; 10/50/90 % at 2.80 3.06 3.24 s (0.44 s); fastest 826 a second; speed then 1.0 0.4 0.3; slowest 0.1; feet down each 0.05 s LLLLLLLLL
+140_06 1.00-4.00: change -19; 10/50/90 % at 2.25 2.50 2.71 s (0.46 s); fastest 39 a second; speed then 0.3 0.1 0.2; slowest 0.0; feet down each 0.05 s BLLLLLBBBB
+    1.00:99 1.25:99 1.50:99 1.75:99 2.00:99 2.25:97 2.50:89 2.75:80 3.00:75 3.25:76 3.50:77 3.75:78
+77_03 0.00-2.00: change -7; 10/50/90 % at 0.94 1.19 1.48 s (0.54 s); fastest 17 a second; speed then 0.9 0.3 0.5; slowest 0.3; feet down each 0.05 s BBBBLLLBBBB
+    0.00:100 0.25:100 0.50:101 0.75:100 1.00:99 1.25:96 1.50:94 1.75:93
+102_24 0.00-0.95: change -10; 10/50/90 % at 0.12 0.30 0.37 s (0.25 s); fastest 76 a second; speed then 0.4 0.9 1.0; slowest 0.4; feet down each 0.05 s BBBRRR
+    0.00:93 0.25:90 0.50:75 0.75:81
+102_25 0.00-1.20: change -12; 10/50/90 % at 0.27 0.50 0.58 s (0.32 s); fastest 65 a second; speed then 0.2 0.7 0.9; slowest 0.2; feet down each 0.05 s BBBBLLL
+    0.00:95 0.25:94 0.50:89 0.75:76 1.00:88
+102_23 0.00-1.20: change -13; 10/50/90 % at 0.28 0.63 0.72 s (0.44 s); fastest 71 a second; speed then 0.3 0.8 1.1; slowest 0.3; feet down each 0.05 s BBBBBBRRR
+    0.00:94 0.25:93 0.50:91 0.75:81 1.00:73
+102_23 1.20-2.97: change 15; 10/50/90 % at 1.58 2.59 2.87 s (1.28 s); fastest 74 a second; speed then 3.5 0.4 0.4; slowest 0.4; feet down each 0.05 s L--RRRBBBBBBBBBBBBBBLLBBBB
+    1.20:82 1.45:80 1.70:82 1.95:72 2.20:80 2.45:84 2.70:93 2.95:96
+102_28 4.90-5.85: change 8; 10/50/90 % at 4.92 4.98 5.60 s (0.68 s); fastest 83 a second; speed then 3.3 3.5 0.8; slowest 0.8; feet down each 0.05 s LL---RRRBBLLLL
+    4.90:86 5.15:89 5.40:80 5.65:96
+Male2_D1_StandToReady 0.00-2.92: change -9; 10/50/90 % at 0.74 1.29 1.77 s (1.02 s); fastest 12 a second; speed then 0.3 0.1 0.1; slowest 0.0; feet down each 0.05 s RRRRBBBBBBBBBBBBBBBBB
+    0.00:102 0.25:102 0.50:102 0.75:101 1.00:99 1.25:98 1.50:97 1.75:94 2.00:93 2.25:93 2.50:93 2.75:93
+Male2_D4_ReadyToRelax 0.00-4.06: change 8; 10/50/90 % at 1.41 1.72 1.83 s (0.42 s); fastest 32 a second; speed then 0.2 0.3 0.2; slowest 0.2; feet down each 0.05 s BBBBBBLLL
+    0.00:96 0.25:96 0.50:96 0.75:96 1.00:96 1.25:96 1.50:96 1.75:101 2.00:103 2.25:103 2.50:103 2.75:102 3.00:103 3.25:104 3.50:103 3.75:103 4.00:104
+Male1_C24_QuickSideStepLeft 0.00-1.30: change -23; 10/50/90 % at 0.73 0.88 0.98 s (0.25 s); fastest 89 a second; speed then 0.5 0.6 0.7; slowest 0.5; feet down each 0.05 s BBBBBB
+    0.00:104 0.25:104 0.50:103 0.75:101 1.00:82 1.25:79
+Male1_C24_QuickSideStepLeft 1.50-2.90: change 23; 10/50/90 % at 1.86 1.98 2.13 s (0.28 s); fastest 86 a second; speed then 0.4 0.3 0.3; slowest 0.3; feet down each 0.05 s BBBBBB
+    1.50:81 1.75:77 2.00:95 2.25:105 2.50:105 2.75:104
+102_20 2.00-3.70: change -17; 10/50/90 % at 2.61 3.07 3.37 s (0.76 s); fastest 69 a second; speed then 0.2 0.5 0.6; slowest 0.2; feet down each 0.05 s BBBBLLLLLLBBBB-L
+    2.00:93 2.25:94 2.50:92 2.75:89 3.00:87 3.25:81 3.50:71
