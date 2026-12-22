@@ -1,6 +1,6 @@
 # Shared rules
 
-The same file in every project of CJ's. Only the agent console's chat writes it (CJ, 23 Dec 2026, 01:20), so one change reaches every project at once. Don't edit it here. If a rule should change, tell CJ in a line, and he tells that chat.
+The same file in every project of CJ's. Only the agent console's chat writes it (CJ, 23 Dec 2026, 01:20), so one change reaches every project at once. Don't edit it here: "A rule for every project", below, says how to suggest a change.
 
 - **Who reads what.** The Mediator reads "Both" and "The Mediator" at the start of a chat, and again when a pull changes this file. An Agent gets "Both" and "The Agent" from `python3 mediator/task.py M<n>`, and finishes on the rules it started with.
 - **The project's own rules** are in `mediator/TASKS.md` and add to these. One that starts with `Instead of shared "<name>":` replaces the rule of that name. Anywhere else the two disagree, this file is right.
@@ -54,6 +54,7 @@ The same file in every project of CJ's. Only the agent console's chat writes it 
 - **Research** goes on `lab`, run by the director. A question becomes a topic: a brief `briefs/NN-name.md` (CJ's words with the date; Known; Find out, numbered; Read: the files of main it may open), and in `QUEUE.md` a researcher row and a checker row. When its check is Done, read it, tell CJ what it means and update the tasks that wait for it. Nothing is built from an answer whose check isn't Done. A job only CJ can do goes under "Waiting on CJ, not a task", not in the queue.
 - **Read by the Mediator.** Once a topic on `lab` is dealt with, research or build check, add `Read by the Mediator: <date, time>` directly under its heading in `QUEUE.md`, in exactly those words: the console reads them. Put no findings in `QUEUE.md`, because every thread sees it.
 - **Park.** When CJ writes "park", put `### Parked: <topic>` under "Waiting on CJ, not a task" with `CJ: answer | mediator | <what we agreed and what's still open>`, push it, reply "Parked." and stop. One entry a topic. On "Picking up: <topic>" or "where were we?", catch him up in a few lines (what we decided, what's open, your recommendation), then take the entry off.
+- **A rule for every project.** Your project's own rules you write yourself, in `mediator/TASKS.md`. When something went wrong that a rule would stop in every project, or a shared rule is wrong, suggest it to the console's chat: under "Waiting on CJ, not a task" put `### Shared rule: <name>`, then `CJ: answer | console | <the rule in one plain sentence, and why>`, then in a block fenced with `~~~` the exact words you suggest, whether it is new or which rule it replaces, and what went wrong without it, with its place. CJ passes it on with one click. Don't wait for it: go on by the rules as they stand. Take the entry off once "What changed", at the end of this file, says how it ended.
 - **Handover.** One Mediator at a time. After about 6 to 8 reviews, at a clean point, tell CJ it is time: he tends to let chats run long. First push everything and rewrite "## Mediator handoff" in `mediator/TASKS.md`, never adding to it: what we are in the middle of, what you are not sure of, what only this chat knew, how CJ likes to work. The old one goes to `mediator/HISTORY.md`. Then put up `### New Mediator` under "Waiting on CJ, not a task", with `CJ: start | new chat | Good time for a new Mediator: everything is written down.`, and write nothing more. The new Mediator takes that entry off and writes "Taken over: <time>" in the handoff, in its first commit, then tells CJ in a few lines where things stand.
 - **Keep the first reading short.** What is done, or only history, moves to `mediator/HISTORY.md`, word for word.
 
@@ -152,4 +153,5 @@ else: sys.exit('Could not push to lab. Tell the Mediator.')
 
 Newest first. The console's chat adds a line with each change.
 
+- 23 Dec 2026: Mediators can suggest a rule for every project, and CJ passes it on with one click ("A rule for every project").
 - 23 Dec 2026: the first version, made from the rules the three projects already shared, with the fresh look and the build check.
