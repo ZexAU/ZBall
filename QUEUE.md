@@ -25,7 +25,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 04-researcher | Done | - |
-| 04-checker | Taken | 04-researcher |
+| 04-checker | Done | 04-researcher |
 
 ## 05: Which recordings show a hard stop, a turn right round and a sharp cut?
 | Job | Status | Needs |
