@@ -95,7 +95,7 @@ The rules as they stood until 22 Dec, with CJ's words and the reason behind each
    - **Before:** the handoff rewritten, never added to, with `Handed over:` and the time, **In the middle of**, **Not sure of**, **Only this chat knew**, **How CJ likes it**; the old one moved to `mediator/HISTORY.md`; all pushed; `python3 mediator/checks/handover.py` says READY.
    - **The line:** `### New Mediator` under "Waiting on CJ, not a task", and `CJ: start | new chat | Good time for a new Mediator: everything is written down.` The console holds the text he pastes. After that the old one writes nothing more.
    - **The new one:** takes that entry off, writes `Taken over:` with the time in the handoff and deletes its `Mediator chat:` line, in one commit, before anything else; then both idea places; then tells CJ where things stand. CJ deletes the old chat once that answer is right.
-26. **A fresh look before `start` (on trial).** Once, for a task that changes how the game plays: one helper gets CJ's words and the task text, nothing else, and says what he asked for that is missing, what was added, and what could pass and still annoy him, each point quoting his words or a line. One pass, 5 minutes at most; the Mediator decides. One line a look in `mediator/HISTORY.md`, "Fresh looks", with whether it was right.
+26. **A fresh look before `start`.** (Kept by CJ, 23 Dec 01:11: "yup keep the helper".) Once, for a big task that changes how the game plays (new behaviour or several files; not a small fix to one fact): one helper gets CJ's words and the task text, nothing else, and says what he asked for that is missing, what was added, and what could pass and still annoy him, each point quoting his words or a line. One pass, 5 minutes at most; the Mediator decides. One line a look in `mediator/HISTORY.md`, "Fresh looks", with whether it was right.
 27. **The Checker is a job on `lab`, one build at a time.** (CJ, 23 Dec 00:49: "that way i get a build ASAP, i can look at it and point them in the right direction. a quick message to R/D confirms it and reports back accordingly".)
    - **When:** as soon as a build is Ready for review. The Agent puts it up with `python3 mediator/check-up.py M<n>`; the Mediator looks at every pull that it is there, and puts it up itself if not. The script writes a brief that says only what was asked, the commit, and the task's "For the check" lines: no findings, no opinions. Measure-only tasks get none.
    - **How the thread does it:** HANDBOOK.md on `lab`, "A build check". Its results start with one line: how many minutes the setup took before checking began. It reviews and stops: no ideas, no rules.
@@ -165,7 +165,6 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 - **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M183, M179, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M178 shares no file with them.
 - **M178** waits for CJ's notes on the motion sandbox (https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg; he was playing it again on 23 Dec, 00:14). When he says "that's it": sort them in, the fresh look, `start`.
 - **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
-- **The fresh looks (rule 26)** have had twelve lines since 20 Dec; asked of CJ on 23 Dec whether they stay.
 
 **Not sure of:** whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in. Whether the swarm's pieces play as well as they count: nobody watched.
 
@@ -184,9 +183,6 @@ Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
-
-### Fresh looks
-CJ: answer | mediator | Before a gameplay task starts, a helper compares it with your words. It has changed nearly all 12 tasks it read, at about a minute each. Keep it? I recommend yes, but only for big tasks.
 
 ## Worth a look (never blocks)
 
