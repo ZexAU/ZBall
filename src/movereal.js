@@ -103,15 +103,15 @@ function planTime(B, u, cap, d) {
   for (let i = 0; i < 5; i++) { const e = (B.v - u) * Math.exp(-B.a * t / B.v), s = B.v * t - B.v / B.a * (B.v - u - e) - d; t -= s / (B.v - e); if (Math.abs(s) < 1e-4) break; }
   return t;
 }
-// The fastest he gets on a way he has to be standing at the end of: f (metres or seconds up to w and down again) reaches x; slope: how f grows with w.
-function planPeak(B, x, w, f, slope) { for (let i = 0; i < 6; i++) { const e = f(w) - x; w -= e / slope(w); if (Math.abs(e) < 1e-3) break; } return Math.max(1e-3, w); }
+// The fastest he gets on a way he has to be standing at the end of: f (metres or seconds up to w and down again) reaches x; slope: how f grows with w. Never past his top speed: on a long way (from about 21 m) a step could jump over it, and the sum gave no number.
+function planPeak(B, x, w, f, slope) { for (let i = 0; i < 6; i++) { const e = f(w) - x; w = Math.min(0.995 * B.v, w - e / slope(w)); if (Math.abs(e) < 1e-3) break; } return Math.max(1e-3, w); }
 function planStop(B, d) {
   if (d <= 0) return 0; const c = planCap(B, B.v), D = w => planUpD(B, 0, w) + w * w / (2 * B.D);
-  const w = planPeak(B, d, Math.min(0.9 * c, Math.sqrt(2 * d / (1 / B.a + 1 / B.D))), D, w => w / (B.a * (1 - w / B.v)) + w / B.D); return planUpT(B, 0, w) + w / B.D;
+  const w = planPeak(B, d, Math.min(0.9 * c, Math.sqrt(2 * d / (1 / B.a + 1 / B.D))), D, w => w / (B.a * (1 - w / B.v)) + w / B.D); return planUpT(B, 0, w) + w / B.D + (w < c ? 0 : Math.max(0, d - D(w)) / c);   // so far that he runs at his top for a while
 }
 function planStopDist(B, t) {
   if (t <= 0) return 0; const c = planCap(B, B.v), T = w => planUpT(B, 0, w) + w / B.D;
-  const w = planPeak(B, t, Math.min(0.9 * c, t / (1 / B.a + 1 / B.D)), T, w => 1 / (B.a * (1 - w / B.v)) + 1 / B.D); return planUpD(B, 0, w) + w * w / (2 * B.D);
+  const w = planPeak(B, t, Math.min(0.9 * c, t / (1 / B.a + 1 / B.D)), T, w => 1 / (B.a * (1 - w / B.v)) + 1 / B.D); return planUpD(B, 0, w) + w * w / (2 * B.D) + (w < c ? 0 : Math.max(0, t - T(w)) * c);
 }
 // An icActor (src/intercept.js) of man p with his own body: share, what he keeps of his top speed (a dribble, a poor reader's misjudgement).
 function planActor(a, p, share = 1) { const B = planBodyOf(p); return B ? { ...a, top: B.v * share, accel: B.a, body: B } : a; }
