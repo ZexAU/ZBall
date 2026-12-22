@@ -6,4 +6,4 @@ Status is one of: Open, Taken, Done, or Stuck with a reason. No findings in this
 ## 01: Were these five tasks rightly closed? M148, M151, M152, M156, M157
 | Job | Status | Needs |
 |---|---|---|
-| 01-checker | Taken | - |
+| 01-checker | Done | - |
