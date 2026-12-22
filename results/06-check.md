@@ -49,7 +49,7 @@ The turn, the foot and the strip hold up: right foot down from 8.84 to 11.13 s o
 
 Nobody who creeps along at 0.65 m/s swings his foot through in 0.29 s. At 60 it is 0.58 s, like the others.
 
-Why the data missed it: `fall.py` throws away every flight shorter than 9 pictures, and the flights of 139_10 are 8 pictures long. It was left with one flight reading 5.9, which was not a proof of 120. The other argument, "1.6-2.1 steps a second", fits a quick walk but not a creep.
+Why the data missed it: `fall.py` throws away every flight shorter than 9 pictures, and the flights of 139_10 are 8 pictures long. It was left with one flight reading 5.9, which was not a proof of 120. I ran it both ways: with 9 pictures it gives that one flight, with 5 pictures it gives seven flights and 49.6. The other argument, "1.6-2.1 steps a second", fits a quick walk but not a creep.
 
 One of his clips does not fit: in 139_28 ("Walking") the foot is in the air 0.59 s as stamped, so that clip may be at 120. The pace is therefore a matter of the clip, not only of the man. 139_33 is tested by itself above.
 
@@ -120,3 +120,20 @@ The marker on the outer edge of the foot moves more, up to 8 cm for Male2, becau
 - Most strips: of the researcher's I looked at the four of the three main clips only.
 - The first-hand 100STYLE files. Its page on Zenodo answers (`100STYLE.zip`, 1.47 GB), but I did not fetch it, so the other 95 styles are still unopened.
 - HDM05: its site refused me too.
+
+## Against the conclusion
+
+Opened only after the check above was pushed (`06-conclusion.md`).
+
+| Answer | Does the data support it? |
+|---|---|
+| 1. At ease: 77_02, 113_21, 82_08 | Yes for 113_21 and 82_08, and the pace of 82 is now supported by his steps. 77_02 with a warning: at 60 pictures a second he lasts 15.6 s and is calmer still. That does not spoil the choice, but it must not be played at 120 before the pace is settled. |
+| 1. Ready: 140_07, 140_06, 77_03 | Yes for the first two. 77_03 has the same doubt about its pace. "Nobody holds high, wide hands" is true of the clips opened, no more. |
+| 2. Slide: 102_28, then 102_23, then 102_24 with 102_25 | Yes. The changes of side, the stop and the rise are all there in my own numbers. This is the surest answer of the five. |
+| 3. Hips opening: Male1_C09, Female1_C09, Male2_C9 | Yes, and now surer than it says: speeds, turn and side are the same in the first-hand files. The files are no longer missing. "3.7 m/s at the end" is too low, he leaves at 4.9. |
+| 4. Pivot: 139_33 first | **Only half.** Right foot, forward, half a turn and a walk out of it: yes. But it is a slow creep, 4 to 5 s on the foot and about 0.35-0.5 m/s out of it, not 2.3 s and 0.6-1.0 m/s. The reason to put it first (low, and he walks on) stands, the order is a matter of taste. Used as it is stamped, it would play at double speed. |
+| 4. 102_15 second, 135_02 third, 102_29 the only basketball pivot | 102_29: yes, rebuilt. 102_15 and 135_02: not rebuilt by me. |
+| 5. Foot slide: 2-4 cm as a rule, 13-19 cm at most in a slide | Yes for the usual foot and for 102_28. The 19 cm of 102_23 is weak: my rule gives 10. |
+| 5. "Runs backwards: not known" | **Out of date.** First-hand markers give mostly 0.2 to 2.5 cm, most 4 cm from landing to lift and 6 cm at the furthest (Male2, in the turn). |
+
+"Fairly sure" for person 102 is fair. Under "Less sure" the conclusion names 140 and 82, but the one whose pace was wrong is 139 = 77, and it is not named there.
