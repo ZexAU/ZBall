@@ -20,10 +20,10 @@ function arrive(B, x, z, vx, vz, px, pz, most) {
     const side = (mv ? 9 : up) * dt, k = ql > side ? side / ql : 1; vx += ux * par + qx * k; vz += uz * par + qz * k; x += vx * dt; z += vz * dt;
   } return Infinity;
 }
-const ROWS = [];
+const ROWS = [], RUNS = [];
 let games = 0, shots = 0, dunks = 0, trips = 0;
 for (const f of files) {
-  const o = JSON.parse(fs.readFileSync(f)); games++; const body = Object.fromEntries(o.body.map(b => [b.id, b])); trips += o.poss.filter(p => !p.skipped).length;
+  const o = JSON.parse(fs.readFileSync(f)); games++; const body = Object.fromEntries(o.body.map(b => [b.id, b])); for (const q of o.RUNS || []) { const s = o.shots.find(s => !s.ft && s.team === q.team && s.t >= q.t && s.t <= q.t + 3); q.shot = s ? s.kind : null; q.pts = s && s.made && !s.noBasket ? (s.three ? 3 : 2) : 0; q.rim = !!s && (s.kind === 'dunk' || s.kind === 'layup'); RUNS.push(q); } trips += o.poss.filter(p => !p.skipped).length;
   for (const s of o.shots) {
     if (s.ft || s.fouled || s.noBasket) continue; shots++; if (s.kind !== 'dunk') continue; dunks++;
     const C = o.CLIPS[s.clip], H = C.H, F = C.F, me = q => q.p.find(p => p[0] === s.player), rim = p => hyp(p[1] - H.x, p[2] - H.z), team = body[s.player].team;
@@ -60,5 +60,6 @@ tab(['who he was', 'n'], count(K, r => r.best.onBall ? 'guarding the ball' : r.b
 console.log('last chance after the ball was picked up for the finish: ' + pc(K.filter(r => r.best.gathered).length, K.length) + '; median s from the run starting to the last chance: ' + (med(K.map(r => r.best.last)) / 20).toFixed(2) + '; men who could: ' + med(K.map(r => r.n)));
 const T = K.filter(r => r.think); if (T.length) { const m = f => med(T.map(f)).toFixed(2); console.log(`what he believed then (${T.length}): the run at the rim with nobody there ${m(r => r.think.fin)} points, still worth ${m(r => r.think.onVal)} past his team-mates, his own man ${m(r => r.think.man[1])} (open ${m(r => r.think.manOpen)}); the best place at the rim scored ${m(r => r.think.s - r.think.rimS)} below the one he took; fin 0 in ${T.filter(r => r.think.fin === 0).length}`); }
 const V = K.map(r => r.think && r.think.v).filter(Boolean); if (V.length) tab(['One belief changed, at his last chance', 'median margin of the rim over the place he took, points', 'he would have gone'], Object.keys(V[0]).map(k => [k, med(V.map(v => v[k])).toFixed(2), pc(V.filter(v => v[k] > 0).length, V.length)]));
+if (RUNS.length) { console.log('Runs at the rim: the man with the ball crosses 6 m, dribbling, at 2 m/s or more (' + RUNS.length + '). What came of them within 3 s, by the bodies in front of him then:'); tab(['in front', 'runs', 'a dunk or layup', 'made', 'points a run'], [['none', q => q.ahead === 0], ['one', q => q.ahead === 1], ['two or more', q => q.ahead > 1]].map(([n, f]) => { const L = RUNS.filter(f); return [n, L.length, pc(L.filter(q => q.rim).length, L.length), pc(L.filter(q => q.rim && q.pts).length, L.length), (L.reduce((x, q) => x + q.pts, 0) / (L.length || 1)).toFixed(2)]; })); }
 if (list) for (const r of R) console.log([r.seed, r.t, r.who, r.how, 'age ' + r.age, 'run ' + r.run + 's from ' + r.len + 'm', 'goal ' + r.goal0, r.kind, r.best ? r.best.id + ' ' + r.best.at[6] + ' at -' + (r.t - r.best.t).toFixed(2) + (r.best.gathered ? ' ga' : '') : '', r.think ? 'fin ' + r.think.fin + ' onVal ' + r.think.onVal + ' man ' + r.think.man[1] + '/' + r.think.manOpen + ' margin ' + (r.think.s - r.think.rimS).toFixed(2) : ''].join(' | '));
 if (jo) fs.writeFileSync(jo, JSON.stringify(ROWS));
