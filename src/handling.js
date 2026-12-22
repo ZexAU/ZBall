@@ -240,8 +240,8 @@ const shotPassWait = S => Math.max(passWait(), Math.abs(S.turn) * S.R / Math.max
 function shotPassAsk() {
   if (!shotPassOpen()) return false;
   const p = playerBody.translation(), d = P.mateOn ? Math.hypot(mate.x - p.x, mate.z - p.z) : 0, g = pl.finGather;
-  if (d < 1.5) { log('INPUT', 'Square in a shot: nobody to pass to, the shot goes on'); return false; }
-  const was = g ? 'the gather for a ' + g.kind : 'a ' + (ctl.pending.finish || 'jump shot') + (pl.grounded ? '' : ' in the air'), b = ballBody.translation(), dir = { x: (mate.x - p.x) / d, z: (mate.z - p.z) / d };
+  if (!P.mateOn || (d < 1.5 && !yourPass())) { log('INPUT', 'Square in a shot: nobody to pass to, the shot goes on'); return false; }
+  const was = g ? 'the gather for a ' + g.kind : 'a ' + (ctl.pending.finish || 'jump shot') + (pl.grounded ? '' : ' in the air'), b = ballBody.translation(), dir = { x: (mate.x - p.x) / (d || 1), z: (mate.z - p.z) / (d || 1) };
   if (ctl.state !== 'held') setState('held', 'gathered, then a pass');   // a jump shot straight off the dribble
   ctl.pending = { kind: 'chest', target: 'mate', dir, t: 0, fromShot: was, R: null };
   pl.jumpHeld = !pl.grounded;                      // up with the ball in his hands: it has to be gone before he lands (src/player.js)
@@ -327,7 +327,7 @@ function stepBallControl(dt) {
         if (stickShot.held) { log('INPUT', 'Buffered shot (right stick held from ' + ms + '): shot starts on the catch'); return requestShot(null, true); }
         log('INPUT', 'Buffered shot dropped: right stick let go before the catch');
       } else if (bf.kind === 'dribble') { log('INPUT', 'Buffered dribble from ' + ms + ': starts on the catch'); handleInput.dribble = true; }
-      else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); return bf.kind === 'shoot' ? requestShot() : requestPass(bf.kind === 'pass' ? 'chest' : bf.kind); }
+      else { log('INPUT', 'Buffered ' + bf.kind + ' from ' + ms + ': done on the catch'); if (bf.kind === 'shoot') return requestShot(); if (requestPass(bf.kind === 'pass' ? 'chest' : bf.kind) !== false) return; }
     } else log('INPUT', 'Buffered ' + bf.kind + ' expired (' + (age * 1000).toFixed(0) + ' ms before the catch, window ' + (P.inputBuffer * 1000).toFixed(0) + ' ms)');
   }
   if (inp.stickShot) {
@@ -342,9 +342,8 @@ function stepBallControl(dt) {
   }
   if (inp.move) { const f = flickMove(inp.move.x, inp.move.y); requestMove(f.type, 'right stick flick ' + (inp.move.ms * 1000).toFixed(0) + ' ms, ' + f.a.toFixed(0) + '° toward the ' + (f.a >= 0 ? 'empty' : 'ball') + ' hand side'); }
   if (inp.shoot) return requestShot();
-  if (inp.pass) return requestPass('chest');
-  if (inp.bounce) return requestPass('bounce');
-  if (inp.lob) return requestPass('lob');
+  const pass = inp.pass ? 'chest' : inp.bounce ? 'bounce' : inp.lob ? 'lob' : null;
+  if (pass && requestPass(pass) !== false) return;   // false: nobody to pass to (M175), he plays on
   const moving = Math.hypot(frameInput.x, frameInput.y) > 0.2;
   // jumping ends the dribble: the ball is gathered to the chest (no bouncing it in mid-air)
   if (ctl.state === 'dribble' && !pl.grounded && pl.vy > 0) { setState('held', 'jumped: gathered to chest'); }

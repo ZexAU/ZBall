@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
+- **M175 (Ready for review):** a person's Square, bounce pass and lob always go to the team-mate (`passAlwaysMate`); with no team-mate nothing is thrown. The baseline was recorded again: the regression's script plays as a person and presses Square facing away from him.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
@@ -77,6 +78,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `dunkBlock` (Dunks and layups > Dunks can be blocked) | 0, 1 | 1 (M128) | testing (M128); every mode, bots and people; with `dunkHandSpeed` 6.5 and `dunkHandPush` 0.025, both estimates; 0 = nothing stops a dunk once he gathers |
 | `dunkWall` (Dunks and layups > Both hands up at a dunk) | 0, 1 | 1 (M139) | testing (M139); every mode, bots and people, inside `dunkBlock`; 0 = always one hand at a dunk |
 | `passFromShot` (Dribble and passing > Pass out of a shot), with `passArms` 0.62 (measured on overarm throwers, not chest passes) | 0, 1 | 1 (M130) | testing (M130); every mode, bots and people; 0 = a shot or finish once begun goes on |
+| `passAlwaysMate` (Teammate > Your pass always goes to them) | 0, 1 | 1 (M175) | testing (M175); a person's passes only (pad or online friend), every mode; 0 = only within `passAssist` of the team-mate and 1.5 m or more away, else into space `passRange` ahead |
 | `boardSolid` (Dunks and layups > Solid board, real take-off) | 0, 1 | 1 (M131) | testing (M131); 0 = a held ball and the arm pass through the backboard, and a dunk or layup goes straight at the rim from any run |
 | `hoopBack` (Hoop and shot quality > Hoop stands back) | 0, 1 | 1 (M115) | testing (M115); 0 = the old pole and padded base over the end line, and bots walk round it |
 | `brickByShot` (Hoop > Rim clank by the shot), with `brickLong` 6 m, `brickShort` 3 m, `brickMid` 0.5 (a feel value) | 0, 1 | 1 (M76) | testing (M76); sound only; 0 = every touch of the rim clanks |

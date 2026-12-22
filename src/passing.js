@@ -3,8 +3,8 @@
 
 /* ---------- PASSING ----------
    passTo(kind, target): target is a world point to deliver the ball to (a teammate's hands later).
-   With no target yet, the aim point is passRange metres ahead at chest height, so the same code
-   produces a flat, fast line now and will aim at real targets later without changes. */
+   With no target the aim point is passRange metres ahead at chest height. A person's pass always has one, the team-mate, and with
+   nobody to pass to nothing is thrown (M175, passAlwaysMate). */
 const PASS_KINDS = { chest: 'Chest pass', bounce: 'Bounce pass', lob: 'Lob', shot: 'Shot' };
 // lowest launch angle that reaches (D across, dy up) at speed s; null if out of range
 function launchAngle(D, dy, s, g) {
@@ -24,9 +24,10 @@ function passDirection() {
 }
 function requestPass(kind, target) {
   if (typeof rulesEndLineIn === 'function' && rulesEndLineIn()) { if (rules.inbound.saidNoPass !== simTime) log('RULES', 'No pass yet: step behind the end line first'); rules.inbound.saidNoPass = simTime; return; }   // M81
+  if (!target && !P.mateOn && yourPass()) { log('PASS', 'No team-mate to pass to'); return false; }   // M175: he keeps the ball and plays on
   let dir = passDirection();
   if (!target && passTarget(dir) === 'mate') {     // square up to the teammate and let them know
-    const p = playerBody.translation(), l = Math.hypot(mate.x - p.x, mate.z - p.z);
+    const p = playerBody.translation(), l = Math.hypot(mate.x - p.x, mate.z - p.z) || 1;
     dir = { x: (mate.x - p.x) / l, z: (mate.z - p.z) / l }; target = 'mate';
   }
   const wait = passWait(), yaw0 = pl.yaw;
@@ -105,6 +106,7 @@ function passTo(kind, target, dir, hands = null, gone = P.passWindup) {   // gon
     const intent = meet ? meet.intent : mateChooseIntent();
     if (meet) meetCommit(meet); else mateCommit(intent);
     mate.receiving = true; mate.recvT = simTime;
+    if (yourPass()) mate.cooldown = 0;             // M175: this pass is for him, also straight back to the man who just gave it you: his 0.4 s pause is for not snatching his own pass, and the ball came off his body (as fiveBindOff)
     let t = 0.5, q = matePlanAt(t);
     for (let i = 0; i < 4; i++) {
       q = matePlanAt(t);

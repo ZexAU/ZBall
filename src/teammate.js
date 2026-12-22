@@ -497,9 +497,13 @@ function callForBall() {
   log('CALL', 'Called for the ball (teammate passes in ' + P.mateReaction + ' s)');
   toast('Ball!');
 }
+// M175 (P.passAlwaysMate; CJ 22 Dec: "it should always target your ally"): a person has the ball (the pad here, or the online friend): his pass goes to the team-mate whatever the stick or his facing
+// says, however near or far he is. A bot's pass is read as it always was.
+const yourPass = () => P.passAlwaysMate > 0 && !!CTX.att && inpDrives(CTX.att);
 // does a pass in direction dir go to the teammate?
 function passTarget(dir) {
   if (!P.mateOn) return null;
+  if (yourPass()) return 'mate';
   const p = playerBody.translation(), dx = mate.x - p.x, dz = mate.z - p.z, d = Math.hypot(dx, dz);
   if (d < 1.5) return null;
   const ang = Math.acos(Math.max(-1, Math.min(1, (dx * dir.x + dz * dir.z) / d))) * 180 / Math.PI;

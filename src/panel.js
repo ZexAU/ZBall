@@ -348,7 +348,8 @@ add(fM, 'mateCatch', 0.2, 1.5, 0.01, 'Catch reach (m)', 'How close a pass must c
 add(fM, 'mateReaction', 0, 1, 0.01, 'Reaction time (s)', 'Delay between you calling for the ball and the teammate passing.');
 add(fM, 'mateLead', 0, 1.5, 0.01, 'Pass lead', 'How far ahead of you the teammate passes when you are moving. 1 meets you exactly if you keep going.');
 add(fM, 'mateFlat', 1, 2, 0.05, 'Hard pass', 'A long pass to you may be thrown harder than the pass speed, up to this times the least speed that reaches that far, so the line stays flat instead of looping.');
-add(fM, 'passAssist', 0, 180, 1, 'Pass assist (°)', 'Your passes within this angle of the teammate go straight to them.');
+add(fM, 'passAlwaysMate', 0, 1, 1, 'Your pass always goes to them (0/1)', 'M175. 1: Square, the bounce pass and the lob go to your team-mate whatever the stick says, near or far; with no team-mate they throw nothing. 0: only when you aim within Pass assist of them, else into space ahead of you. Bots are not touched.');
+add(fM, 'passAssist', 0, 180, 1, 'Pass assist (°)', 'With the setting above off: your passes within this angle of the teammate go straight to them.');
 const fDef = gui.addFolder('Defender');
 fDef.add(P, 'defOn').name('Defender on').onChange(v => defSetOn(v)).onFinishChange(() => save()).domElement.title = 'Turn the defender on or off. Turning it on puts it straight on its guard spot.';
 add(fDef, 'defGuard', 0.65, 4, 0.05, 'Guard distance (m)', 'How far in front of the ball handler the defender stands, on the line to the basket they attack. Centre to centre.');

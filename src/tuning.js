@@ -304,7 +304,8 @@ const DEFAULTS = {
   mateReaction: 0.25,   // s between you calling and the teammate passing
   mateLead: 1.0,        // how much the teammate's pass leads you when you're moving (0 = to where you are now)
   mateFlat: 1.3,        // a long pass to you may be thrown harder than passSpeed, up to this times the least speed that reaches that far
-  passAssist: 70,       // °: passes within this angle of the teammate go to the teammate
+  passAlwaysMate: 1,    // M175 (a person's passes only, pad or online friend): 1 = Square, bounce and lob always go to the team-mate, whatever the stick or your facing says, near or far; with no team-mate nothing is thrown; 0 = only within passAssist of him and 1.5 m or more away, else passRange ahead
+  passAssist: 70,       // °: passes within this angle of the teammate go to the teammate (a person's only with passAlwaysMate 0)
   // YOUR DEFENCE (src/pdefense.js): right stick off the ball. Up: arm up. Left / right: poke with that hand.
   stealRating: 70,      // your hands rating, 0-99
   mateSecurity: 60,     // the teammate's ball security, 0-99 (the handler you can poke today)
