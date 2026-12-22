@@ -1,4 +1,4 @@
-# Switches on `all`: what each one does, so you can turn them on and off while you play
+# Switches on `all2`: what each one does, so you can turn them on and off while you play
 
 Every piece of this run sits behind its own switch in the tuning panel (the gear menu). Turn a switch to 0 and that piece is gone: with every switch below at 0, the game is `start` (the game as you play it today) to the digit (`node tools/regression.js --node`, shown in `reports/STATUS.md`). The sliders under a switch are only read while it is on.
 
@@ -16,6 +16,8 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 | `shotPhys` (Shot stats > Shots by physics) | P5 | on | No make roll for jump shots, set shots, free throws and layups: your release flies, the rim decides. | Holds up with a warning |
 | `shotPhysBotGuess` (Shot stats > Physics: bots judge by the ball) | P5, sub-switch | **off** | With `shotPhys` on: bots choose shots by what the ball would do instead of the old make chance. Off because its guess over-rates jump shots and bots stop passing. | Keep it off (checker) |
 | `shotNoWait` (Stance and dribble moves > Shot starts on the tilt) | P6 shot-wait | on | A right-stick jump shot starts the step you tilt, not 108 to 117 ms later (the wait was for flick moves, which are off). | Holds up with a warning |
+| `shotLoadTime` (Stance and dribble moves > Shot leg load) | R1, slider | 0.083 s | With `shotNoWait` on: the legs load this long before the hop, and he keeps his drift while they do. 0: the hop at the tilt, as on `all`. | Holds up with a warning, after a mend |
+| `ballOwnBody` (Defender > R3: ball handler on P1 body) | R3 | on | The man with the ball starts, brakes and sprints by his own Quickness and Speed, as defenders do. | Holds up with a warning |
 | `goaltend` (Defender > Goaltending rule) | P6 goaltend | on | A defender who touches a shot on its way down above the ring (or after the glass) gives the basket away; a team-mate who does is basket interference. | **Holds up** |
 | `crashRead` (Bot IQ > Crash or get back by the read) | P6 crash-read | on | After his shot a bot follows it in only if he would beat every opponent to the rebound spot, instead of a random draw. | Holds up with a warning |
 
@@ -45,7 +47,7 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 
 ### P5: a jump shot and layup with no roll (`shotPhys`, `shotPhysBotGuess`)
 - **What you'll feel:** a late release goes long, an early one short, and the rim decides. A hand in your face lifts your arc, widens a mistimed release and pushes the ball aside.
-- **Sliders (Shot stats folder):** `shotPhysTimeSpeed` 0.28 (how much timing error goes into the ball's speed: **this is how hard shooting is, your call**; at 0.5 threes go in 35 to 42%), `shotPhysContestArc` 2°, `shotPhysContestSpread` 0.25 (+25% spread under a full hand, measured), `shotPhysContestSide` 1°, `shotPhysDriftCarry` 0.3, `shotPhysLayupCarry` 0.06, `shotPhysLayupRush` 0.079 s, `shotPhysFormSpeed` 9.0 m/s and `shotPhysFormFall` 10 (deep heaves lose precision), and for the bots' guess (only with it on) `shotPhysFeelPrior` 5, `shotPhysBotHope` 0.1, `shotPhysBotTol` 0.22 m, `shotPhysBotTolLong` 0.15 m.
+- **Sliders (Shot stats folder):** `shotPhysTimeSpeed` 0.5 (how much timing error goes into the ball's speed: how hard shooting is; 0.28 in rounds 1 and 2; set in round 3 to the size nearest the NBA's make rates, `reports/before3.md`), `shotPhysContestArc` 2°, `shotPhysContestSpread` 0.25 (+25% spread under a full hand, measured), `shotPhysContestSide` 1°, `shotPhysDriftCarry` 0.3, `shotPhysLayupCarry` 0.06, `shotPhysLayupRush` 0.079 s, `shotPhysFormSpeed` 9.0 m/s and `shotPhysFormFall` 10 (deep heaves lose precision), and for the bots' guess (only with it on) `shotPhysFeelPrior` 5, `shotPhysBotHope` 0.1, `shotPhysBotTol` 0.22 m, `shotPhysBotTolLong` 0.15 m.
 - **Checker's warning:** a well-timed shot barely feels a hand (a green goes in about 88 to 91% open or contested in 2v2). Keep `shotPhysBotGuess` off.
 
 ### P6 shot-wait (`shotNoWait`)
@@ -62,4 +64,4 @@ Every switch is on by default except the two marked **off**. The "checker" colum
 - **Checker's warning:** the race is very close: on threes the shooter loses by 0.14 s (median), so moving the opponent's time by 0.1 s gives anywhere from 8 to 170 crashes in 475 shots. The race's turn uses the game's old `turnRate`, not P3's `turnTop`, so with P3 on a man's real turn is slower than the race reckons (see `reports/STATUS.md`).
 
 ## To get back to the game as you play it today
-Set to 0: `defOwnBody`, `passRead`, `turnRateOn`, `contestHand`, `shotPhys`, `shotNoWait`, `goaltend`, `crashRead`. (The sub-switches are not read with their piece off.)
+Set to 0: `ballOwnBody`, `defOwnBody`, `passRead`, `turnRateOn`, `contestHand`, `shotPhys`, `shotNoWait`, `goaltend`, `crashRead`. (The sub-switches are not read with their piece off.)
