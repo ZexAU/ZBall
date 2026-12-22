@@ -30,7 +30,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 ## 05: Which recordings show a hard stop, a turn right round and a sharp cut?
 | Job | Status | Needs |
 |---|---|---|
-| 05-researcher | Taken | - |
+| 05-researcher | Done | - |
 | 05-checker | Open | 05-researcher |
 
 ## 06: Which recordings show standing ready, a defensive slide, running backwards and a pivot?
