@@ -113,3 +113,7 @@ The zip is `git archive` of `all` (no `.git`, no `node_modules`: the game loads 
 
   Four games only, so a direction at most: shots go up a little and steals down (the shooter goes up 83 ms after the tilt now, as with the old wait, so his release is no longer past the top of his hop). These games are bots alone; make rates are far above any real game's on `all` as well.
 - **R2 (r2-measure, 05:51 UTC):** all seven runs done on seeds 11-14, 5v5 and 2v2 half court: default and each of defOwnBody, passRead, turnRateOn, contestHand, shotPhys, crashRead off alone. Write-up in reports/R2.md. Not run: repeats, more seeds, pieces off in pairs.
+
+
+## Round 3, job 1 (22 Dec 2026): done
+`all2` is the base for round 3: `reports/before3.md`. Not done: 0.28 and 0.4 on seeds 41 to 46; the checkers' game counts on seeds 51 to 58.
