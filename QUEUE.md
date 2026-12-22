@@ -24,7 +24,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 ## 04: Which recordings show a full run, and a start into it?
 | Job | Status | Needs |
 |---|---|---|
-| 04-researcher | Taken | - |
+| 04-researcher | Done | - |
 | 04-checker | Open | 04-researcher |
 
 ## 05: Which recordings show a hard stop, a turn right round and a sharp cut?
