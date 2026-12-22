@@ -215,11 +215,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M179: A bot who becomes the guard sees the floor as it is now, not as it was the last time he guarded
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: had its fresh look 22 Dec; first of the two from M177: it changes where guards get to, which M181 reads
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: had its fresh look 22 Dec; first of the two from M177: it changes where guards get to, which M181 reads
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | When the ball changes hands, the bot who picks up the ball handler goes to where he is now, with no step the wrong way first.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "It comes with a small one for guards who act on an old picture just after a catch". CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
