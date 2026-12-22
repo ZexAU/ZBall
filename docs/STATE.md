@@ -13,6 +13,8 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **M175 (Ready for review):** a person's Square, bounce pass and lob always go to the team-mate (`passAlwaysMate`); with no team-mate nothing is thrown. The baseline was recorded again: the regression's script plays as a person and presses Square facing away from him.
 
+- **M177 (Ready for review, measured only):** why bots shoot over men: the contest a shooter reads goes by the side each man is on now, not where he will be at the release, so the really smothered shots look like 51% and are 26%. Also found: a new guard acts on a picture of the ball handler that is seconds old for 0.18 s after a catch.
+
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
 - The game counts only the guard's contest on a shot (`defContestAt`, src/defender.js), while a 5v5 bot now respects all five: let any defender near the shot contest it (M104 Results).

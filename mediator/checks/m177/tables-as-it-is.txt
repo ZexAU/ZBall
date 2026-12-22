@@ -1,0 +1,136 @@
+
+=== 5v5: 6 games, seeds 81 82 83 84 85 86; {}  ===
+catches 813, a decision within 1.5 s of 805; shots off the catch 129; under 9.5 m from the rim 357
+from the choice to the ball leaving his hand 0.485 s, he reads 0.480 s ahead; check-m172.js's "release" comes 0.090 s after the ball has left (within 1 m there 86, as it leaves 87)
+
+T2a 5v5 COVERED, caught under 9.5 m from the rim: 213 catches (35.5 ± 6.8 a game); possession after them 1.28 ± 0.36 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      213    1.12 ± 0.09      |   73   35 ± 8    %          | 1.58 ± 0.17         1.53 ± 0.51
+  drive      213    1.04 ± 0.10      |   67   30 ± 9    %          | 1.49 ± 0.15         0.93 ± 0.33
+  pass       178    0.38 ± 0.20      |   38   17 ± 5    %          | 1.96 ± 0.12         1.32 ± 0.85
+  attack     213    1.02 ± 0.01      |   35   17 ± 7    %          | 1.02 ± 0.03         1.37 ± 0.42
+  reset        5    0.75 ± 0.00      |    0   0 ± 0     %          | -                   -
+  shot off the catch 83: the shot itself 1.58 ± 0.40 points, its worth to him 1.65 ± 0.11; best other choice then 1.18 ± 0.07 (drive 31, pass 6, attack 46, hold 0, reset 0)
+
+T2a 5v5 OPEN, caught under 9.5 m from the rim: 141 catches (23.5 ± 2.3 a game); possession after them 1.40 ± 0.33 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      141    1.03 ± 0.12      |   41   29 ± 7    %          | 1.55 ± 0.15         1.95 ± 0.47
+  drive      141    1.06 ± 0.08      |   46   33 ± 7    %          | 1.51 ± 0.15         1.22 ± 0.58
+  pass       122    0.24 ± 0.13      |   20   14 ± 5    %          | 1.66 ± 0.22         1.10 ± 0.80
+  attack     141    1.00 ± 0.01      |   34   24 ± 4    %          | 1.00 ± 0.02         1.15 ± 0.27
+  reset        2    0.75 ± 0.00      |    0   0 ± 0     %          | -                   -
+  shot off the catch 41: the shot itself 1.78 ± 0.20 points, its worth to him 1.56 ± 0.19; best other choice then 1.15 ± 0.08 (drive 16, pass 0, attack 25, hold 0, reset 0)
+
+T2a 5v5 COVERED, every catch: 256 catches (42.7 ± 7.3 a game); possession after them 1.29 ± 0.36 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      256    0.98 ± 0.05      |   74   29 ± 6    %          | 1.58 ± 0.16         1.51 ± 0.53
+  drive      256    0.95 ± 0.10      |   78   30 ± 9    %          | 1.46 ± 0.13         0.95 ± 0.26
+  pass       219    0.41 ± 0.20      |   48   18 ± 4    %          | 1.95 ± 0.14         1.34 ± 0.82
+  attack     256    1.02 ± 0.01      |   56   22 ± 6    %          | 1.02 ± 0.02         1.41 ± 0.38
+  reset        5    0.75 ± 0.00      |    0   0 ± 0     %          | -                   -
+  shot off the catch 87: the shot itself 1.54 ± 0.44 points, its worth to him 1.63 ± 0.09; best other choice then 1.17 ± 0.07 (drive 32, pass 6, attack 49, hold 0, reset 0)
+
+T2a 5v5 OPEN, every catch: 549 catches (91.5 ± 8.6 a game); possession after them 1.23 ± 0.25 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      549    0.32 ± 0.02      |   41   7 ± 2     %          | 1.55 ± 0.15         1.95 ± 0.47
+  drive      549    -0.04 ± 0.05     |   68   13 ± 3    %          | 1.45 ± 0.11         1.49 ± 0.35
+  pass       428    0.58 ± 0.09      |   41   7 ± 4     %          | 1.82 ± 0.26         0.98 ± 0.43
+  attack     549    1.00 ± 0.00      |  399   73 ± 2    %          | 1.00 ± 0.00         1.14 ± 0.29
+  reset        2    0.75 ± 0.00      |    0   0 ± 0     %          | -                   -
+  shot off the catch 42: the shot itself 1.81 ± 0.22 points, its worth to him 1.56 ± 0.20; best other choice then 1.16 ± 0.08 (drive 17, pass 0, attack 25, hold 0, reset 0)
+
+T2b 5v5 SHOTS OFF THE CATCH by the man really nearest as the ball leaves:
+  nearest      n | he read (m)   | contest: seen -> real           | green: thought -> was | block: seen -> was | make: he expected   chance in the game   went in     | threes
+  0-0.6       0
+  0.6 to 1    87 | 0.73 ± 0.04 | 0.38 ± 0.03 -> 0.38 ± 0.05 | 0.71 ± 0.01 -> 0.57 ± 0.12 | 0.00 ± 0.00 -> 0.03 ± 0.04 | 0.56 ± 0.04   0.49 ± 0.07   0.52 ± 0.15 | 81
+  1 to 1.5    25 | 0.96 ± 0.25 | 0.33 ± 0.07 -> 0.32 ± 0.10 | 0.73 ± 0.02 -> 0.68 ± 0.18 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.58 ± 0.08   0.58 ± 0.13   0.48 ± 0.25 | 22
+  1.5 to 2.5   14 | 0.81 ± 0.16 | 0.23 ± 0.11 -> 0.16 ± 0.12 | 0.75 ± 0.02 -> 0.93 ± 0.09 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.71 ± 0.16   0.82 ± 0.15   0.86 ± 0.43 | 12
+  over 2.5     3 | 1.30 ± 0.07 | 0.13 ± 0.14 -> 0.03 ± 0.06 | 0.77 ± 0.00 -> 1.00 ± 0.00 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.79 ± 0.04   0.93 ± 0.05   1.00 ± 0.00 | 3
+  0 to 1      87 | 0.73 ± 0.04 | 0.38 ± 0.03 -> 0.38 ± 0.05 | 0.71 ± 0.01 -> 0.57 ± 0.12 | 0.00 ± 0.00 -> 0.03 ± 0.04 | 0.56 ± 0.04   0.49 ± 0.07   0.52 ± 0.15 | 81
+  over 1      42 | 0.94 ± 0.19 | 0.28 ± 0.06 -> 0.25 ± 0.06 | 0.74 ± 0.01 -> 0.79 ± 0.13 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.64 ± 0.06   0.69 ± 0.08   0.64 ± 0.04 | 37
+  all        129 | 0.80 ± 0.06 | 0.35 ± 0.04 -> 0.34 ± 0.04 | 0.72 ± 0.00 -> 0.64 ± 0.09 | 0.00 ± 0.00 -> 0.02 ± 0.03 | 0.58 ± 0.04   0.56 ± 0.05   0.56 ± 0.10 | 118
+
+T2c 5v5 WHERE THE MAKE GOES (jump shots off the catch): as he had it at the choice -> with the green as narrow as that contest makes it -> with the contest really there -> the game's chance (its real timing) -> went in
+  0 to 1      87 | 0.56 ± 0.04 -> 0.55 ± 0.05 -> 0.53 ± 0.04 -> 0.49 ± 0.07 -> 0.52 ± 0.15 | green share that contest allows 0.66 ± 0.01, was 0.57 ± 0.12 | tired x1.00 ± 0.00 | the man whose hand counted: jump 72%, stand 25%, late 2%
+  1 to 2.5    39 | 0.63 ± 0.06 -> 0.61 ± 0.06 -> 0.64 ± 0.09 -> 0.67 ± 0.10 -> 0.62 ± 0.13 | green share that contest allows 0.70 ± 0.02, was 0.77 ± 0.14 | tired x1.00 ± 0.00 | the man whose hand counted: jump 54%, stand 46%, late 0%
+  over 2.5     3 | 0.79 ± 0.04 -> 0.77 ± 0.06 -> 0.85 ± 0.07 -> 0.93 ± 0.05 -> 1.00 ± 0.00 | green share that contest allows 0.76 ± 0.01, was 1.00 ± 0.00 | tired x1.00 ± 0.00 | the man whose hand counted: jump 0%, stand 100%, late 0%
+  all        129 | 0.58 ± 0.04 -> 0.57 ± 0.04 -> 0.57 ± 0.03 -> 0.56 ± 0.05 -> 0.56 ± 0.10 | green share that contest allows 0.68 ± 0.01, was 0.64 ± 0.09 | tired x1.00 ± 0.00 | the man whose hand counted: jump 65%, stand 33%, late 2%
+T2d 5v5 covered, shot (a man within 1 m as the ball left): 87; his points for it (make x points) 1.62 ± 0.11, times 1.02 ± 0.04 for his plan and for being on the move; still the best choice with the green as narrow as the contest he read makes it: 77, and with the contest really there: 51; the make at which something else would have been better 0.42 ± 0.05; moving over 2.5 m/s as he chose 4 (went in 4; chance 0.95, slower 0.47)
+T2d 5v5 open, shot: 42; his points for it (make x points) 1.85 ± 0.23, times 0.87 ± 0.11 for his plan and for being on the move; still the best choice with the green as narrow as the contest he read makes it: 39, and with the contest really there: 36; the make at which something else would have been better 0.49 ± 0.04; moving over 2.5 m/s as he chose 17 (went in 12; chance 0.75, slower 0.65)
+T2e 5v5 the shots over a man within 1 m, by the real contest (seen and real go together: r = 0.46)
+  under 0.2      31 (a game 5.2 ± 2.2) | contest seen 0.29, real 0.05 | make he expected 0.64, the game's chance 0.72, went in 0.61 | worth to him 1.78, at the game's chance 2.03, best other choice 1.27 | still the best with the real contest 30 | the hand that counted: his guard's 16, another's 15, off the floor 11; near 0.53, in front 0.49, hand height 0.74
+  0.2 to 0.55    18 (a game 3.0 ± 1.3) | contest seen 0.38, real 0.35 | make he expected 0.52, the game's chance 0.57, went in 0.72 | worth to him 1.68, at the game's chance 1.86, best other choice 1.19 | still the best with the real contest 17 | the hand that counted: his guard's 13, another's 5, off the floor 14; near 0.83, in front 0.73, hand height 0.87
+  0.55 and over  38 (a game 6.3 ± 1.4) | contest seen 0.45, real 0.67 | make he expected 0.51, the game's chance 0.26, went in 0.34 | worth to him 1.49, at the game's chance 0.77, best other choice 1.08 | still the best with the real contest 4 | the hand that counted: his guard's 21, another's 17, off the floor 38; near 0.99, in front 0.98, hand height 0.95
+  the strongest contest he ever saw in these: 0.63; really: 0.76
+T2d 5v5 open behind the arc at the catch (1.8 m) and 0.6 s on, not shot: 16; took drive 10, attack 6; the shot was worth 0.87 ± 0.16 to him, what he took 1.39 ± 0.20, the possession brought 1.40 ± 0.59
+   he read a man within 1 m: 13, within 1.5 m: 14; really nearest 0.6 s on 2.09 ± 0.42 m; moving over 2.5 m/s (the shot counted x0.6): 12; caught over 8 m out 13
+   he would have shot if: nobody were read near him 10; the x0.6 for moving were not there 6; both 15; the drive were worth 0.6 less 5
+
+T3 5v5 a game: shots off the catch 21.5 ± 3.4, over a man within 1 m 14.5 ± 3.3; behind the arc: covered catches shot 42 ± 11% (n 186), open 29 ± 9% (n 122); as M163 sorts them, by the gap at the catch (1.8 m): covered 36 ± 6% (n 242), open 41 ± 14% (n 66)
+   threes 30.8 ± 1.9, points a possession 1.057 ± 0.137; per seed shots over a man within 1 m 15 12 16 11 13 20
+
+=== 2v2: 6 games, seeds 81 82 83 84 85 86; {}  ===
+catches 599, a decision within 1.5 s of 593; shots off the catch 67; under 9.5 m from the rim 138
+from the choice to the ball leaving his hand 0.493 s, he reads 0.480 s ahead; check-m172.js's "release" comes 0.043 s after the ball has left (within 1 m there 11, as it leaves 9)
+
+T2a 2v2 COVERED, caught under 9.5 m from the rim: 27 catches (4.5 ± 2.2 a game); possession after them 1.30 ± 0.74 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot       27    1.23 ± 0.28      |    7   26 ± 23   %          | 1.92 ± 0.39         2.00 ± 1.32
+  drive       27    1.56 ± 0.15      |   19   72 ± 23   %          | 1.75 ± 0.17         0.95 ± 0.86
+  pass         7    1.32 ± 0.09      |    0   0 ± 0     %          | -                   -
+  attack      27    0.98 ± 0.02      |    1   2 ± 5     %          | 1.00 ± 0.00         3.00 ± 0.00
+  shot off the catch 8: the shot itself 1.38 ± 1.37 points, its worth to him 1.57 ± 0.65; best other choice then 1.19 ± 0.23 (drive 4, pass 0, attack 4, hold 0, reset 0)
+
+T2a 2v2 OPEN, caught under 9.5 m from the rim: 110 catches (18.3 ± 3.5 a game); possession after them 1.80 ± 0.55 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      110    1.45 ± 0.18      |   52   48 ± 11   %          | 1.92 ± 0.30         2.40 ± 0.67
+  drive      110    1.37 ± 0.08      |   45   40 ± 14   %          | 1.71 ± 0.19         1.11 ± 0.69
+  pass        29    1.30 ± 0.18      |    5   5 ± 4     %          | 1.45 ± 0.24         1.80 ± 1.73
+  attack     110    0.99 ± 0.01      |    8   8 ± 6     %          | 1.01 ± 0.04         1.75 ± 1.25
+  shot off the catch 54: the shot itself 2.46 ± 0.64 points, its worth to him 1.88 ± 0.30; best other choice then 1.35 ± 0.15 (drive 34, pass 7, attack 13, hold 0, reset 0)
+
+T2a 2v2 COVERED, every catch: 161 catches (26.8 ± 1.9 a game); possession after them 0.92 ± 0.30 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      161    0.23 ± 0.12      |    7   4 ± 4     %          | 1.92 ± 0.39         2.00 ± 1.32
+  drive      161    0.95 ± 0.05      |   70   43 ± 6    %          | 1.42 ± 0.09         0.76 ± 0.50
+  pass        51    1.33 ± 0.05      |   32   20 ± 6    %          | 1.37 ± 0.06         0.88 ± 0.51
+  attack     161    1.00 ± 0.01      |   52   32 ± 6    %          | 1.01 ± 0.01         1.00 ± 0.45
+  shot off the catch 9: the shot itself 1.56 ± 1.24 points, its worth to him 1.60 ± 0.63; best other choice then 1.18 ± 0.22 (drive 5, pass 0, attack 4, hold 0, reset 0)
+
+T2a 2v2 OPEN, every catch: 432 catches (72.0 ± 7.5 a game); possession after them 1.32 ± 0.35 points
+  choice   offered  worth to him     | won         share of catches | worth when it won   points of the possession then
+  shoot      432    0.40 ± 0.07      |   52   12 ± 3    %          | 1.92 ± 0.30         2.40 ± 0.67
+  drive      432    0.95 ± 0.05      |  158   37 ± 5    %          | 1.43 ± 0.08         1.18 ± 0.22
+  pass       148    1.34 ± 0.02      |  104   24 ± 4    %          | 1.38 ± 0.04         1.10 ± 0.66
+  attack     432    1.00 ± 0.00      |  118   27 ± 6    %          | 1.01 ± 0.01         1.23 ± 0.40
+  shot off the catch 58: the shot itself 2.40 ± 0.65 points, its worth to him 1.85 ± 0.29; best other choice then 1.33 ± 0.12 (drive 34, pass 7, attack 17, hold 0, reset 0)
+
+T2b 2v2 SHOTS OFF THE CATCH by the man really nearest as the ball leaves:
+  nearest      n | he read (m)   | contest: seen -> real           | green: thought -> was | block: seen -> was | make: he expected   chance in the game   went in     | threes
+  0-0.6       0
+  0.6 to 1     9 | 1.16 ± 0.58 | 0.31 ± 0.13 -> 0.31 ± 0.11 | 0.76 ± 0.01 -> 0.67 ± 0.41 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.64 ± 0.10   0.59 ± 0.24   0.56 ± 0.45 | 8
+  1 to 1.5     5 | 1.96 ± 0.62 | 0.16 ± 0.08 -> 0.28 ± 0.18 | 0.76 ± 0.01 -> 0.40 ± 0.48 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.80 ± 0.04   0.62 ± 0.21   0.80 ± 0.25 | 3
+  1.5 to 2.5   21 | 1.40 ± 0.41 | 0.34 ± 0.08 -> 0.22 ± 0.06 | 0.76 ± 0.01 -> 0.62 ± 0.23 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.64 ± 0.03   0.71 ± 0.10   0.76 ± 0.31 | 19
+  over 2.5    32 | 1.98 ± 0.51 | 0.20 ± 0.11 -> 0.02 ± 0.02 | 0.77 ± 0.00 -> 0.72 ± 0.20 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.72 ± 0.07   0.82 ± 0.08   0.84 ± 0.15 | 31
+  0 to 1       9 | 1.16 ± 0.58 | 0.31 ± 0.13 -> 0.31 ± 0.11 | 0.76 ± 0.01 -> 0.67 ± 0.41 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.64 ± 0.10   0.59 ± 0.24   0.56 ± 0.45 | 8
+  over 1      58 | 1.77 ± 0.31 | 0.24 ± 0.08 -> 0.12 ± 0.06 | 0.76 ± 0.01 -> 0.66 ± 0.16 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.70 ± 0.05   0.76 ± 0.09   0.81 ± 0.20 | 53
+  all         67 | 1.69 ± 0.23 | 0.25 ± 0.06 -> 0.14 ± 0.06 | 0.76 ± 0.00 -> 0.66 ± 0.12 | 0.00 ± 0.00 -> 0.00 ± 0.00 | 0.69 ± 0.04   0.74 ± 0.07   0.78 ± 0.16 | 61
+
+T2c 2v2 WHERE THE MAKE GOES (jump shots off the catch): as he had it at the choice -> with the green as narrow as that contest makes it -> with the contest really there -> the game's chance (its real timing) -> went in
+  0 to 1       9 | 0.64 ± 0.10 -> 0.62 ± 0.11 -> 0.63 ± 0.13 -> 0.59 ± 0.24 -> 0.56 ± 0.45 | green share that contest allows 0.69 ± 0.03, was 0.67 ± 0.41 | tired x1.00 ± 0.00 | the man whose hand counted: jump 22%, stand 67%, late 11%
+  1 to 2.5    26 | 0.67 ± 0.02 -> 0.64 ± 0.02 -> 0.72 ± 0.05 -> 0.69 ± 0.09 -> 0.77 ± 0.28 | green share that contest allows 0.71 ± 0.02, was 0.58 ± 0.23 | tired x1.00 ± 0.00 | the man whose hand counted: jump 19%, stand 81%, late 0%
+  over 2.5    32 | 0.72 ± 0.07 -> 0.70 ± 0.08 -> 0.84 ± 0.04 -> 0.82 ± 0.08 -> 0.84 ± 0.15 | green share that contest allows 0.76 ± 0.00, was 0.72 ± 0.20 | tired x1.00 ± 0.01 | the man whose hand counted: jump 0%, stand 100%, late 0%
+  all         67 | 0.69 ± 0.04 -> 0.67 ± 0.05 -> 0.77 ± 0.05 -> 0.74 ± 0.07 -> 0.78 ± 0.16 | green share that contest allows 0.73 ± 0.02, was 0.66 ± 0.12 | tired x1.00 ± 0.00 | the man whose hand counted: jump 10%, stand 88%, late 1%
+T2d 2v2 covered, shot (a man within 1 m as the ball left): 9; his points for it (make x points) 1.87 ± 0.42, times 0.84 ± 0.23 for his plan and for being on the move; still the best choice with the green as narrow as the contest he read makes it: 6, and with the contest really there: 6; the make at which something else would have been better 0.56 ± 0.37; moving over 2.5 m/s as he chose 3 (went in 1; chance 0.54, slower 0.61)
+T2d 2v2 open, shot: 58; his points for it (make x points) 2.02 ± 0.20, times 0.93 ± 0.09 for his plan and for being on the move; still the best choice with the green as narrow as the contest he read makes it: 53, and with the contest really there: 55; the make at which something else would have been better 0.53 ± 0.06; moving over 2.5 m/s as he chose 12 (went in 7; chance 0.71, slower 0.78)
+T2e 2v2 the shots over a man within 1 m, by the real contest (seen and real go together: r = 0.72)
+  under 0.2       2 (a game 0.3 ± 0.5) | contest seen 0.01, real 0.00 | make he expected 0.87, the game's chance 0.96, went in 1.00 | worth to him 2.48, at the game's chance 2.74, best other choice 1.03 | still the best with the real contest 2 | the hand that counted: his guard's 0, another's 2, off the floor 0; near 0.00, in front 1.00, hand height 0.62
+  0.2 to 0.55     6 (a game 1.0 ± 0.6) | contest seen 0.36, real 0.35 | make he expected 0.62, the game's chance 0.52, went in 0.50 | worth to him 1.39, at the game's chance 1.32, best other choice 1.25 | still the best with the real contest 4 | the hand that counted: his guard's 6, another's 0, off the floor 1; near 1.00, in front 0.94, hand height 0.72
+  0.55 and over   1 (a game 0.2 ± 0.4) | contest seen 0.63, real 0.70 | make he expected 0.34, the game's chance 0.22, went in 0.00 | worth to him 1.09, at the game's chance 0.72, best other choice 1.05 | still the best with the real contest 0 | the hand that counted: his guard's 1, another's 0, off the floor 1; near 1.00, in front 1.00, hand height 1.00
+  the strongest contest he ever saw in these: 0.63; really: 0.70
+T2d 2v2 open behind the arc at the catch (1.8 m) and 0.6 s on, not shot: 38; took drive 30, pass 4, attack 4; the shot was worth 1.14 ± 0.21 to him, what he took 1.62 ± 0.22, the possession brought 1.37 ± 0.67
+   he read a man within 1 m: 23, within 1.5 m: 28; really nearest 0.6 s on 2.19 ± 0.24 m; moving over 2.5 m/s (the shot counted x0.6): 21; caught over 8 m out 7
+   he would have shot if: nobody were read near him 27; the x0.6 for moving were not there 14; both 31; the drive were worth 0.6 less 15
+
+T3 2v2 a game: shots off the catch 11.2 ± 2.6, over a man within 1 m 1.5 ± 0.5; behind the arc: covered catches shot 38 ± 18% (n 21), open 53 ± 13% (n 91); as M163 sorts them, by the gap at the catch (1.8 m): covered 0 ± 0% (n 5), open 52 ± 11% (n 107)
+   threes 19.3 ± 2.0, points a possession 1.051 ± 0.098; per seed shots over a man within 1 m 1 1 2 1 2 2
