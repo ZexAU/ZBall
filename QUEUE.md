@@ -4,6 +4,12 @@
 Status is one of: Open, Taken, Done, or Stuck with a reason. No findings in this file, because every thread sees it.
 
 ## 01: Were these five tasks rightly closed? M148, M151, M152, M156, M157
+Read by the Mediator: 22 Dec 2026, 23:15
 | Job | Status | Needs |
 |---|---|---|
 | 01-checker | Done | - |
+
+## 02: Were these five tasks rightly closed? M150, M158, M160, M168, M159
+| Job | Status | Needs |
+|---|---|---|
+| 02-checker | Open | - |
