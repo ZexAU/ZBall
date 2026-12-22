@@ -11,7 +11,6 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
-- **M175 (Ready for review):** a person's Square, bounce pass and lob always go to the team-mate (`passAlwaysMate`); with no team-mate nothing is thrown. The baseline was recorded again: the regression's script plays as a person and presses Square facing away from him.
 
 
 - **M155 (Ready for review):** a dribble is poked away only when a defender's hand goes to the ball and gets there (`pokeHand`); its check M165 may start. The baseline was recorded again.
