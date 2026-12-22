@@ -846,11 +846,11 @@ Results (Agent): -
 Verdict (Mediator): -
 
 ## M155: A steal off the dribble is a hand on the ball
-Status: Open        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
+Status: In progress        Issue: -        Opened: 20 Dec 2026        Branch: main        Size: 65 minutes (60 building, 5 running)        For: gets its fresh look (rule 26) before it says start
 Owner: agent
 Result: -
 Area: src/defender.js, src/reach.js, src/pdefense.js, src/bot.js, src/tuning.js, src/panel.js, docs/rules.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: start | new chat | A steal off the dribble only happens when a defender's hand really touches the ball, yours and the bots' alike.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: CJ's words
 Why: CJ, 20 Dec 21:46: "when he loses the ball, is it a result of dribbling or the opponent being in his space, i noticed that a lot". The second half of the answer (the first is M153): `stepPoke` (src/defender.js) knocks a dribble loose when it has been within 0.8 m of a man's middle for 0.25 s (0.12 s in a swipe), with no hand going to it: 132 times in 6 games of 5v5 (20 Dec). CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".
