@@ -3,8 +3,8 @@
 A build check (HANDBOOK.md, "A build check"). CJ, 23 Dec 2026, 00:49: "the agent builds, the mediator confirms, the checker does the long crap".
 
 Known: none.
-Task: M183. Commit to test: None
-Seeds its builder used (use others): 31, 32, 33 
+Task: M183. Commit to test: 20549b1b0d3a47af1e2e65e0c0076827eb0fa5cb
+Seeds its builder used (use others): 31, 32, 33
 
 Find out:
 1. Is its "Passes if" met? Judge from CJ's quoted words, the Spec and the "Passes if", and from using the game the way a player would, before you read its Results.
