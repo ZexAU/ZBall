@@ -78,3 +78,23 @@ Every BVH of CMU (2,548 files; ten are too short or have no legs to measure) and
 - Sure: speeds, strides and rate of A, B and C; no steady 6 m/s in CMU or ACCAD; the starts.
 - Not checked: heights (a guess from leg length in the data too), foot heights on the man, the HDM05 clips, clips under "Opened and turned down" beyond the five named, the leads.
 - Not looked at: about 60 of the 77 strips. I looked at 15: the three runs, 102_10, 127_08, 127_06, 127_03, 104_06, 104_37, 104_53, 104_54, 102_30, ericrun, Male 1 C1, C5 and C27, Female 1 C17.
+
+## Against the conclusion
+
+*Added after this file was pushed and 04-conclusion.md was opened.*
+
+| Its answer | Does the data support it? |
+| --- | --- |
+| 1. Male 1 C3 first: two whole strides at a steady 5 m/s, a man close to our size | **Yes, with a warning.** Two strides, 5.0 and 5.06. "Steady 5" is right as an average; it is not "5 or more" all along. Putting it first is a choice for size and calm arms, not for speed: B and C are both faster and just as steady |
+| 1. Female 1 C3 second, Male 1 C22 third | **Yes.** 5.5 and 5.7, two strides each, arms as described. "8% slower steps" is the usual rule for a longer leg, worked out and not measured |
+| 1. Nothing at 6, 7 or 8 m/s | **Yes** for CMU and ACCAD, searched again. For HDM05 only 34 takes were searched, so "nothing we may use" means "nothing in what was searched". Time at 6 m/s is 0.09 s over full windows, "under 0.3" is generous |
+| 2. Starts into a jog: 104_06, 104_08, Male 1 C1 | **Yes.** Male 1 C1 tops at 4.1 and is back at 3.7 at the end; the conclusion leaves that out |
+| 2. Starts into a fast run: 104_54, 127_03, Male 1 C27 | **Yes.** All three are still speeding up when they end, so none runs on into a steady run by itself. "The best join to the best run" (C27 to C3) fits by man and by speed, he passes 5.0 at about 2.2 s, but nobody has tried the join |
+| 2. ericrun beside them | **Yes.** 0.8 to 6.2 m/s, five steps, arms straight out at first |
+| 3. No jog to sprint, or back, with both parts whole | **Yes**, by my own search and not by the "jog" lengths in found.txt, which are wrong. The pieces listed, and their speeds, are right |
+| 4. Only CMU 102 is a basketball player; nobody known to be 1.90 m | **Yes** as far as the data goes. Heights are guesses from leg length |
+| Missing: 6 to 8 m/s must be recorded, bought or drawn | **A guess**, and marked as one. The data shows only that these libraries lack it |
+| Missing: a longer run at 5 m/s "can probably be found" | **Not shown.** It rests on one treadmill set nobody opened, without arms and with unclear terms |
+| Missing: "a runner has 5 to 9 m" of room; players' recordings have no clear terms | **Not in 04-data.md.** The first fits the lengths of the clips (5 m/s for 1.5 s is about 7.5 m), the second is from motion brief 11 |
+
+In short: the answers to the four questions stand. The one line to read with care is "steady 5 m/s" for the best clip.
