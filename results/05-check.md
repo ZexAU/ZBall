@@ -22,9 +22,9 @@ Data / mine. Speeds are m/s at game size.
 |---|---|---|---|
 | Leg m, scale | 0.856, 1.106 / the same | 0.737, 1.284 / 0.737, 1.285 | 0.836, 1.132 / the same |
 | Pictures a second | 120 / 120 | 60 / 60 | 120 / 120 |
-| How I know | Too little time in the air in this clip. Other clips of the same man fall at 6.6 to 9.8 | Falls at 7.4 if read at 60, at 28.9 if read at 120 (seven flights) | One flight of 6 pictures, too short to use. Other clips of the same man fall at 6.8 to 12.9 |
+| How I know | Too little time in the air in this clip. Other clips of the same man fall at 5.0 to 10.0 | Falls at 7.4 if read at 60, at 28.9 if read at 120 (seven flights) | One flight of 6 pictures, too short to use. Other clips of the same man fall at 6.8 to 12.9 |
 | Speed | top 4.5 / 4.4 | in 3.2, least 0.2, out 3.4 / 3.1, 0.3, 3.35 | in 3.9, least 2.3, out 3.3 / 3.7 to 4.1, 2.4, 3.3 |
-| Main number | 4 to 1 m/s in 0.58 s and 1.45 m / 0.62 s and 1.56 m | path turns 187°, hips 184° / 179° over the turn, about 180° for the hips | path turns 88°, hips 79° / 89°, 79° |
+| Main number | 4 to 1 m/s in 0.58 s and 1.45 m / 0.62 s and 1.56 m | path turns 187°, hips 184° / 179° (4.17 to 5.75 s); hips 164° in that shorter time | path turns 88°, hips 79° / 89°, 79° |
 | Landings, whole strides | 5, 2 / 5, 2 | 11, 5 / 11, 5 | 7, 3 / 7, 3 |
 | Landing times | all within 0.01 s | all within 0.05 s | all within 0.01 s |
 | On the strip | Brakes over three steps, ends upright, left foot in front, then walks on | Runs in, sets the feet, swings to his left, runs out | Short braking steps, then a bend spread over four steps |
@@ -39,12 +39,12 @@ Data / mine. Speeds are m/s at game size.
 
 **How it was measured: holds up with a warning.**
 - The text says the search ran over all 2,548 files. The first search did. The second one, for out-and-back runs, leaves out a list of persons (05, 20, 21, 43, 60, 61, 94, and the doubled numbers) in `scan_back.py`, and the data file does not say so.
-- That hid one clip: **94_15**, labelled "Unknown". He runs to and fro at up to 3.1 m/s (real man 2.5) and turns right round several times, at a true 120 pictures a second (many flights near 9). I drew two of its turns: he moves with leaps and arms held wide, like a dance, and spins about 220 to 300° with his body. It is no better than 143_42 for this purpose, but it should be on the list.
+- That hid one clip: **94_15**, labelled "Unknown". He runs to and fro at up to 3.1 m/s (real man 2.5) and turns right round several times, at a true 120 pictures a second (many flights near 9). I drew two of its turns: he moves with leaps and arms held wide, like a dance, and in the one I measured his body spins about 300°, more than the turn needs. It is no better than 143_42 for this purpose, but it should be on the list.
 - The persons called 60 a second: I tested 143 myself and agree. I used the rest of that list as given.
 - Person 142 is safer than the data says. Four long flights in 142_21 fall at 9.0 to 9.9, so 120 is right for him, unless 142_14 was recorded differently from his other clips.
 
 **Table 1: holds up with a warning.**
-- Scale, speed, strides and first foot match in the three clips above. In 28 other clips I compared scale and speed only, and saw no gap that changes an answer.
+- Scale, speed, strides and first foot match in the three clips above. In 31 other clips I compared scale and speed only, and saw no gap that changes an answer.
 - The fall in one single clip is weak evidence: my values and the data's differ by several m/s² where he is in the air for under 0.1 s. It is still enough to tell 60 from 120.
 - I did not check the columns for the head.
 
@@ -91,3 +91,16 @@ Data / mine. Speeds are m/s at game size.
 - The head columns, the tightest bend, and most strips.
 - Anything in ACCAD, 100STYLE or the other sources. Every "none found" here means "none in CMU".
 - A cut whose sharp moment is blurred: both of us smooth the hips' path over 0.1 s twice, so a very sudden change of way looks a little rounder than it was.
+
+## Against the conclusion
+
+Read after the check above was pushed.
+
+| Question | Does the data support the answer? |
+|---|---|
+| 1. Stops | **Yes.** 127_20 first is well backed: hardest, upright, clean feet. 127_19 as "fright, but he does stand" is backed too. One correction: 127_05 does not stay pitched forward. He is upright by about 2 s and then shuffles, so the reason to put it behind 127_19 is the shuffling, not the pitch. "Balanced" rests on the wrongly labelled column, so take it from the strips (I looked at 127_20 and 127_19: both stand). |
+| 2. Right round | **Partly.** 143_42 as the best of CMU: yes. "On one planted foot, and nearly the whole turn happens on it": no. For the first 0.5 s both feet are down and share it. The conclusion's own warning, too slow for a fast pivot, is right and should weigh more than the first place. "CMU has no turn from 4 m/s or more": yes, my search agrees. The list lacks 94_15 (dance-like, no better). |
+| 3. Cuts | **Yes.** No cut on one step at speed and no 135° in CMU, by my search too. The order of the 90° clips fits the numbers. All of them are bends over several steps, and 16_52 drops to about 2.4 m/s, so none answers CJ's question as asked (3 m/s or more all through). The inside-foot answer I did not test. |
+| 4. Tight turns | **Yes for the path and speed** of 16_41, 16_42 and 16_44. That the arms are calm and even is from the data's numbers; I did not check it. |
+| 5. Plant foot | **Yes for the three main clips**, within 0.05 s and 3 cm. The ranges for the other clips are the researcher's alone. |
+| Can the rest be found? | **Open, and easier now.** The conclusion says ACCAD and Zenodo may be out of reach. Their pages open from this machine today, so the next step it names, ACCAD first, can be tried. What those clips show is still unknown. |
