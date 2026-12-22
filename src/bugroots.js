@@ -28,7 +28,7 @@ const BUG_ROOTS = [
   ['mateGroup', 'let'], ['mateRing', 'let'], ['mateHand', 'let'], ['mateBody', 'let'], ['mateCol', 'let'], ['mateCC', 'let'], ['OFFB', 'const', 1],
   ['DEF_ARM_R', 'const', 1], ['DEF_GAP', 'const', 1], ['defMat', 'let'], ['defGroup', 'let'], ['defBodyMesh', 'let'], ['defNose', 'let'],
   ['defRing', 'let'], ['defArm', 'let'], ['defHand', 'let'], ['defReachRing', 'let'], ['defBody', 'let'], ['defCol', 'let'], ['defCC', 'let'],
-  ['def', 'let'], ['HANDS', 'const'], ['DUNKB', 'const'], ['DUNK_ARM', 'const', 1], ['DUNK_SWING', 'const', 1], ['DUNK_LINE', 'const', 1],
+  ['def', 'let'], ['HANDS', 'const'], ['DUNKB', 'const', 1], ['DUNK_ARM', 'const', 1], ['DUNK_SWING', 'const', 1], ['DUNK_LINE', 'const', 1],
   ['DUNK_GRIP', 'const', 1], ['shotContest', 'let'], ['shotContestAt', 'let'], ['pdef', 'let'], ['plArm', 'let'], ['REACH_SHOULDER_Y', 'const', 1],
   ['REACH_SHOULDER_W', 'const', 1], ['REACH_KINDS', 'const', 1], ['reachFade', 'const', 1], ['REACH_LOWER', 'const', 1], ['REACH_IN', 'const', 1],
   ['reachShotT', 'let', 1], ['reaches', 'let', 1], ['score', 'const'], ['track', 'let'], ['lastRimHit', 'let'], ['netBall', 'let', 1],

@@ -90,8 +90,11 @@ function stepPlayer(dt) {
   const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded && !pl.finGather;   // a gather's two steps are the finish's own (src/finishing.js)
   if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
-  const tx = shooting ? 0 : wx * top;
-  const tz = shooting ? 0 : wz * top;
+  // R1: while the legs load for a shot that started on the tilt (hopIn, src/shooting.js) he keeps the drift he leaves the floor with, as in the air:
+  // no steering and no braking. Braked here, every shot on the move went straight up (0 m/s at take-off, where the capped drift is up to 2.5).
+  const loading = shooting && pl.grounded && !!ctl.pending && ctl.pending.hopIn > 0;
+  const tx = loading ? pl.vx : shooting ? 0 : wx * top;
+  const tz = loading ? pl.vz : shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;
