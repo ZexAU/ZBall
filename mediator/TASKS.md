@@ -177,11 +177,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M188: A real basketball player on our skeleton, beside the sandbox's man
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: shows and measures only: nothing on `main`, nothing about how our man moves; no build check. CJ looks before anything is mended
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: shows and measures only: nothing on `main`, nothing about how our man moves; no build check. CJ looks before anything is mended
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | You'll watch a real captured basketball player do each move next to our sandbox man, and say if that is the standard you want.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 02:41: "this was meant to be "the" standard that we try and achieve"; "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent". What he saw: "jogging looks like power creep walking where there isn't much body movement and sprinting is just a fast version of it"; "zig zags has him crossing his legs like he's very drunk"; "L2 makes him do squats instead of a leaning forward prepared stance".
