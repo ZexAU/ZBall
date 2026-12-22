@@ -45,6 +45,34 @@ The first check (`checks/R6.md`) found that he still flew out if the ball was le
 - The same person pressing jump just before landing skips the plant.
 - A defender who catches the ball in the air can speed up a little again (`roleClear`, `src/players.js`).
 
+## In bot games: each fix alone against `all2`
+16 games a setting, seeds 31 to 46, 10 minutes each, one commit base (`all2` 5602e23, base games from job 1). `shotAllow` at 0d5e4ca, `reboundPlant` at c021705. Played with `reports/measure/round3.sh`, counted with `table3.js`. The games with everything on together belong to the `all3` merge.
+
+| 5v5 | `all2` | `shotAllow` alone | `reboundPlant` alone |
+|---|---:|---:|---:|
+| Points per 100 trips (spread between games) | 98.4 (16.8) | 102.8 (18.1) | 103.3 (16.2) |
+| Steals / turnovers per 100 trips | 26.8 / 32.3 | 26.1 / 31.3 | 28.4 / 32.8 |
+| Shots, made | 730, 55% | 747, 57% | 726, 60% |
+| Dunks, made | 209, 84% | 209, 83% | 217, 86% |
+| Layups, made | 81, 78% | 96, 77% | 72, 88% |
+| Jump shots, made | 440, 38% | 442, 40% | 437, 43% |
+| Threes, made | 341, 32% | 350, 36% | 339, 40% |
+| Jump shots, somebody within 4 ft, made | 105, 34% | 116, 43% | 114, 38% |
+
+| 2v2 half court | `all2` | `shotAllow` alone | `reboundPlant` alone |
+|---|---:|---:|---:|
+| Points per 100 trips (spread between games) | 98.0 (14.5) | 92.9 (12.7) | 98.6 (12.1) |
+| Steals / turnovers per 100 trips | 7.3 / 9.7 | 7.3 / 8.9 | 6.9 / 8.4 |
+| Shots, made | 1516, 39% | 1565, 36% | 1543, 38% |
+| Dunks, made | 114, 56% | 102, 52% | 103, 50% |
+| Layups, made | 141, 86% | 163, 86% | 158, 84% |
+| Jump shots, made | 1261, 32% | 1300, 29% | 1282, 31% |
+| Jump shots, somebody within 4 ft, made | 518, 20% | 541, 16% | 519, 21% |
+
+- **Neither fix moves the points beyond luck.** Two settings can differ by about 12 points in 5v5 and 9 to 10 in 2v2 by chance.
+- **Two counts moved by about a quarter, and I can't explain either.** Contested jump shots made with `shotAllow` in 5v5 (34% to 43%) rest on about 110 shots, and 2v2 went the other way. Threes made with `reboundPlant` in 5v5 (32% to 40%) are at the edge of chance, and 2v2 shows nothing like it. That fix does not touch shooting.
+- `shotAllow` lowers 2v2 jump shots from 32% to 29%. A wider miss on the move would do that, because bots now shoot while drifting, but the gap is within chance.
+
 ## Checked
 - Switch off: whole bot games, 2v2 seed 71 and 5v5 seed 72, three minutes each, are identical to `all2`. (`tools/regression.js` is identical too, but it never reaches this code.)
 - Bot games barely test this: only a handful of fast jumps a game, and nobody landed past the line with it on or off.
