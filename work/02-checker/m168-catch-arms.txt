@@ -1,0 +1,64 @@
+5v5 seed 21: 105 times a man got the ball (other side 10, Chest pass 83, Bounce pass 1, Loose ball 5, steal 3, own 3), 8 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 2% of pictures, in 17 of 105; the free one 2% of pictures, in 19 of 105. Dribbling later: 5%, 1% of 3482 pictures
+  fastest hand between two pictures, in the limit: 1.05; over it 1 men. The game: -54863.884903
+5v5 seed 22: 89 times a man got the ball (own 6, other side 13, Chest pass 65, Loose ball 3, steal 1, Shot 1), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 18 of 89; the free one 3% of pictures, in 19 of 89. Dribbling later: 8%, 2% of 4146 pictures
+  fastest hand between two pictures, in the limit: 1.01; over it 0 men. The game: -91221.967236
+5v5 seed 23: 88 times a man got the ball (other side 12, Chest pass 67, Shot 1, steal 1, own 6, Loose ball 1), 2 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 2% of pictures, in 19 of 88; the free one 1% of pictures, in 12 of 88. Dribbling later: 4%, 2% of 4124 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -234865.972846
+5v5 seed 24: 87 times a man got the ball (own 6, other side 15, Chest pass 62, Loose ball 2, steal 2), 3 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 2% of pictures, in 16 of 87; the free one 1% of pictures, in 15 of 87. Dribbling later: 4%, 1% of 4735 pictures
+  fastest hand between two pictures, in the limit: 1.08; over it 1 men. The game: 503141.960020
+5v5 seed 25: 91 times a man got the ball (other side 14, Chest pass 69, Loose ball 2, own 5, steal 1), 4 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 21 of 91; the free one 1% of pictures, in 10 of 91. Dribbling later: 4%, 2% of 4846 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -893952.717360
+5v5 seed 26: 93 times a man got the ball (own 7, Chest pass 68, Loose ball 6, other side 10, steal 1, Shot 1), 4 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 17 of 93; the free one 1% of pictures, in 15 of 93. Dribbling later: 5%, 0% of 4446 pictures
+  fastest hand between two pictures, in the limit: 2.00; over it 2 men. The game: 358644.011769
+5v5 seed 51: 96 times a man got the ball (other side 11, Chest pass 72, own 6, steal 4, Shot 1, Loose ball 2), 2 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 21 of 96; the free one 2% of pictures, in 17 of 96. Dribbling later: 6%, 1% of 3966 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -344219.995921
+5v5 seed 52: 99 times a man got the ball (other side 17, Chest pass 75, own 2, steal 2, Shot 1, Loose ball 2), 6 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 2% of pictures, in 16 of 99; the free one 2% of pictures, in 14 of 99. Dribbling later: 6%, 1% of 4285 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -572549.139399
+2v2 seed 21: 73 times a man got the ball (Chest pass 50, own 10, other side 12, steal 1), 9 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 14 of 73; the free one 3% of pictures, in 14 of 73. Dribbling later: 8%, 2% of 4445 pictures
+  fastest hand between two pictures, in the limit: 1.11; over it 2 men. The game: 486278.985007
+2v2 seed 22: 82 times a man got the ball (Chest pass 68, Bounce pass 1, other side 8, own 4, Loose ball 1), 8 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 15 of 82; the free one 2% of pictures, in 12 of 82. Dribbling later: 10%, 3% of 3153 pictures
+  fastest hand between two pictures, in the limit: 1.02; over it 0 men. The game: -215187.699577
+2v2 seed 23: 76 times a man got the ball (other side 15, Chest pass 51, own 8, steal 1, Loose ball 1), 5 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 2% of pictures, in 12 of 76; the free one 1% of pictures, in 12 of 76. Dribbling later: 7%, 2% of 5223 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -226171.157634
+2v2 seed 24: 73 times a man got the ball (Loose ball 2, Chest pass 49, own 9, other side 12, steal 1), 6 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 14 of 73; the free one 2% of pictures, in 15 of 73. Dribbling later: 11%, 3% of 4265 pictures
+  fastest hand between two pictures, in the limit: 1.31; over it 3 men. The game: 526498.951466
+2v2 seed 25: 63 times a man got the ball (Chest pass 48, other side 8, own 6, steal 1), 12 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 6% of pictures, in 17 of 63; the free one 6% of pictures, in 15 of 63. Dribbling later: 6%, 2% of 4909 pictures
+  fastest hand between two pictures, in the limit: 2.17; over it 2 men. The game: -252717.481193
+2v2 seed 26: 81 times a man got the ball (own 5, Chest pass 63, other side 13), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 15 of 81; the free one 2% of pictures, in 13 of 81. Dribbling later: 12%, 2% of 4971 pictures
+  fastest hand between two pictures, in the limit: 1.02; over it 0 men. The game: 676503.839456
+2v2 seed 53: 59 times a man got the ball (other side 11, Chest pass 43, Loose ball 1, own 3, steal 1), 3 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 13 of 59; the free one 3% of pictures, in 15 of 59. Dribbling later: 8%, 2% of 4616 pictures
+  fastest hand between two pictures, in the limit: 1.00; over it 0 men. The game: -848764.184510
+2v2 seed 54: 71 times a man got the ball (Chest pass 49, other side 15, steal 2, own 4, Loose ball 1), 5 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  straight arm (over 165): the ball's 3% of pictures, in 13 of 71; the free one 2% of pictures, in 14 of 71. Dribbling later: 6%, 2% of 5543 pictures
+  fastest hand between two pictures, in the limit: 1.10; over it 2 men. The game: 621031.975903

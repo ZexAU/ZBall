@@ -1,0 +1,13 @@
+// own strips: a man at a given moment of a seeded bot game, 9 pictures 1/30 s apart, drawn as the game draws him.
+// node strip.js <game folder> size seed out.png "key=val" t1:id t2:id ...
+const [root, size, seed, out, sets, ...at] = process.argv.slice(2), { open, launch } = require(root + '/tools/page'), fs = require('fs');
+(async () => { const S = {}; for (const kv of sets.split(',').filter(Boolean)) { const [k, v] = kv.split('='); S[k] = +v; } const W = at.map(a => a.split(':')).map(([t, id]) => [+t, id]);
+  const b = await launch(), { page } = await open(b, root, { freeze: true, noTitle: true });
+  const u = await page.evaluate(`(() => { let s=${seed}>>>0; const game=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}, own=Math.random; Math.random=game;
+    Object.assign(P, ${JSON.stringify(S)}); gameMenu.stopBackdrop(); gameMenu.close(); ${size === '5' ? 'fiveWatch();' : "P.rulesMode='full'; teamSizeSet(2); if(!P.defOn) defSetOn(true,true); watchSet(true,true);"}
+    Math.random=own; const pad={x:0,y:0,sprint:false,protect:false,rs:{x:0,y:0,m:0}}, L=${JSON.stringify(W)}, w=220,h=280,c=document.createElement('canvas'); c.width=w*9; c.height=h*L.length; const X=c.getContext('2d'); renderer.setPixelRatio(1); renderer.setSize(w,h); const cam=new THREE.PerspectiveCamera(34,w/h,0.1,100);
+    const end=Math.max(...L.map(l=>l[0]))+0.6; Math.random=game; let ang=L.map(()=>null), n=L.map(()=>0);
+    for(let k=0;simTime<end;k++){ window.__demo.play(1,pad); window.__demo.play(1,pad); const {bp,pp}=renderState(1,1/60); Math.random=own; let hp=playerHandPos(pp,player.rotation.y,bp); if(!ctl.pending) hp=reachHandMarker('you',hp); handMesh.position.set(hp.x,hp.y,hp.z); drawFinishArm(pp,player.rotation.y,hp); drawSkeletons(pp,player.rotation.y);
+      L.forEach((l,i)=>{ if(simTime<l[0]-0.034||n[i]>=9||k%2) return; const p=players.find(q=>q.id===l[1]), f=fivePos(p); if(ang[i]===null) ang[i]=(p===CTX.att?pl.yaw:p===CTX.off?mate.yaw:p.h.yaw)+1.1; cam.position.set(f.x+Math.sin(ang[i])*4.4,1.7,f.z+Math.cos(ang[i])*4.4); cam.lookAt(f.x,1.1,f.z);
+        const hid=players.filter(o=>o!==p&&playerOn(o)&&o.skel).map(o=>[o.skel.g,o.skel.g.visible]); for(const [o] of hid) o.visible=false; renderer.render(scene,cam); for(const [o,v] of hid) o.visible=v; X.drawImage(renderer.domElement,n[i]*w,i*h,w,h); X.fillStyle='#fff'; X.font='12px sans-serif'; X.fillText(simTime.toFixed(2)+' '+l[1]+' '+ctl.state,n[i]*w+4,i*h+14); n[i]++; }); Math.random=game; }
+    return c.toDataURL('image/jpeg',0.85); })()`); fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); await b.close(); })();

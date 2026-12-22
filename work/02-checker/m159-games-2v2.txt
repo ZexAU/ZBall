@@ -1,0 +1,21 @@
+2v2, seeds 81-82, {"dribbleAway":0}: touches 51, lost off a body 27, poked 30, turnovers 34, possessions 97, points each 0.99, passes 171 (0 out of a dribble with a man in its way); hand changed twice within 1 s 11, way and back within 1 s 0; standing 1% of 355 s of dribbling
+  would meet: 53 pushes, 17 met a man (32%), 12 lost
+      went on: 53 pushes, 17 met a man (32%), 12 lost
+  close: 56 pushes, 7 met a man (13%), 4 lost
+      went on: 56 pushes, 7 met a man (13%), 4 lost
+  clear: 505 pushes, 20 met a man (4%), 7 lost
+  a man square in front, both facing: 6 pushes, 0 met a man (0%), 0 lost
+2v2, seeds 81-82, {"dribbleAway":1}: touches 36, lost off a body 19, poked 23, turnovers 20, possessions 81, points each 1.10, passes 146 (26 out of a dribble with a man in its way); hand changed twice within 1 s 10, way and back within 1 s 1; standing 1% of 388 s of dribbling
+  would meet: 53 pushes, 5 met a man (9%), 3 lost
+      went on: 10 pushes, 1 met a man (10%), 0 lost
+      the other hand: 5 pushes, 0 met a man (0%), 0 lost
+      body between: 19 pushes, 0 met a man (0%), 0 lost
+      another way: 19 pushes, 4 met a man (21%), 3 lost
+  close: 63 pushes, 9 met a man (14%), 5 lost
+      went on: 18 pushes, 5 met a man (28%), 3 lost
+      the other hand: 17 pushes, 1 met a man (6%), 1 lost
+      body between: 6 pushes, 0 met a man (0%), 0 lost
+      another way: 21 pushes, 3 met a man (14%), 1 lost
+      slower: 1 pushes, 0 met a man (0%), 0 lost
+  clear: 567 pushes, 21 met a man (4%), 11 lost
+  a man square in front, both facing: 2 pushes, 0 met a man (0%), 0 lost

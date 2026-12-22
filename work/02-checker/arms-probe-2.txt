@@ -1,0 +1,4 @@
+at-M160 5 42 {} 1 {"n":92,"bad":0,"badPics":0,"stiffPics":79,"pics":1840,"later":[0,3547],"sum":-87165.79153654374,"list":[]}
+at-M160 5 43 {} 1 {"n":120,"bad":0,"badPics":0,"stiffPics":97,"pics":2400,"later":[0,3532],"sum":-22988.491188376283,"list":[]}
+at-M160 2 44 {} 1 {"n":80,"bad":0,"badPics":0,"stiffPics":61,"pics":1600,"later":[52,5345],"sum":96315.02236562375,"list":[]}
+at-M160 2 45 {} 1 {"n":83,"bad":1,"badPics":1,"stiffPics":87,"pics":1660,"later":[0,5502],"sum":85655.0200742985,"list":[]}

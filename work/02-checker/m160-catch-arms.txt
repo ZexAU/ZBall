@@ -1,0 +1,24 @@
+5v5 seed 51: 101 times a man got the ball (other side 18, Chest pass 70, own 1, Loose ball 8, Shot 1, steal 3), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 1 men (12 pictures, the furthest 16.7 m too far)
+  fastest hand between two pictures, in the limit: 1.15; over it 2 men. The game: -674250.250258
+5v5 seed 52: 97 times a man got the ball (other side 18, Chest pass 63, own 6, Loose ball 6, steal 2, Shot 2), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  fastest hand between two pictures, in the limit: 1.21; over it 3 men. The game: 567000.464250
+5v5 seed 51: 101 times a man got the ball (other side 18, Chest pass 70, own 1, Loose ball 8, Shot 1, steal 3), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 6 men (51 pictures, the furthest 17.4 m too far)
+  fastest hand between two pictures, in the limit: 7.86; over it 73 men. The game: -674250.250258
+5v5 seed 52: 97 times a man got the ball (other side 18, Chest pass 63, own 6, Loose ball 6, steal 2, Shot 2), 7 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 4 men (30 pictures, the furthest 21.6 m too far)
+  fastest hand between two pictures, in the limit: 7.65; over it 67 men. The game: 567000.464250
+2v2 seed 53: 80 times a man got the ball (other side 20, own 9, Chest pass 50, Loose ball 1), 10 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 0 men (0 pictures, the furthest 0.0 m too far)
+  fastest hand between two pictures, in the limit: 1.20; over it 3 men. The game: 348721.839854
+2v2 seed 54: 87 times a man got the ball (Chest pass 57, other side 21, own 7, steal 1, Loose ball 1), 9 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 2 men (3 pictures, the furthest 0.7 m too far)
+  fastest hand between two pictures, in the limit: 1.24; over it 3 men. The game: -647572.380947
+2v2 seed 53: 80 times a man got the ball (other side 20, own 9, Chest pass 50, Loose ball 1), 10 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 9 men (141 pictures, the furthest 19.6 m too far)
+  fastest hand between two pictures, in the limit: 6.90; over it 65 men. The game: 348721.839854
+2v2 seed 54: 87 times a man got the ball (Chest pass 57, other side 21, own 7, steal 1, Loose ball 1), 9 shot within the 20 pictures
+  a hand sent further than his arm to anything but the ball: 7 men (66 pictures, the furthest 15.0 m too far)
+  fastest hand between two pictures, in the limit: 7.41; over it 66 men. The game: -647572.380947

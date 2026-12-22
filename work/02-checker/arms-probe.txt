@@ -1,0 +1,4 @@
+at-M160 5 41 {"catchArms":0} 1 {"n":46,"bad":3,"badPics":41,"stiffPics":92,"pics":918,"later":[62,1647],"sum":92039.4782513114,"list":[{"t":51.43,"id":"home5","n":20,"bad":20,"stiff":20},{"t":113.98,"id":"away3","n":20,"bad":20,"stiff":20}]}
+real	0m27.625s
+at-M160 5 41 {"catchArms":1} 1 {"n":46,"bad":0,"badPics":0,"stiffPics":35,"pics":918,"later":[22,1647],"sum":92039.4782513114,"list":[]}
+real	0m29.486s
