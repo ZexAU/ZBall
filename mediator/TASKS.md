@@ -193,11 +193,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M190: You steer the real player: his jog
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (60 building, 15 measuring)        For: had its fresh look 23 Dec; the first move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M188
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (60 building, 15 measuring)        For: had its fresh look 23 Dec; the first move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M188
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | - | The first time you steer the real player yourself. It may run beside M189.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 03:10, on the real player: "188 is immediately infinitely better than our man"; 02:41, on ours: "jogging looks like power creep walking where there isn't much body movement"; 03:09, his worry: "im a touch worried cause all the clips aren't perfect loopable animations. a lot of them lean in and out of other things".
