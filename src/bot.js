@@ -296,7 +296,7 @@ function botAsDef(q, f) { if (q === CTX.dfn || !q.kit || !q.kit.def) return f();
    (stepDefender, "no faster than it can stop"): over the way still to go, toward his place, no faster than his own body brakes (guardBrakes: P.realDecel by his quickness). His place moves with the man (u: how it moves, from the man as he
    sees him, a reaction late): where it runs from him he may go as fast as still lets him stop where his man would if he braked now (never slower than his man goes); where it comes at him he gives ground with it. As a share of what he can do that way as he stands now (guardCan). */
 const guardArriveOn = () => P.guardArrive > 0;
-// A man with the ball in his hands is stopping, however fast he was: a pivot foot (rules on), two steps at most (src/pivot.js; at rest within 0.25 s in 168 of 168 spells). Not one in the steps of a finish.
+// A man with the ball in his hands is stopping, however fast he was: a pivot foot (rules on), two steps at most (src/pivot.js; men who caught at a run were under 0.7 m/s 0.25 s later, two 2v2 games). Not one in the steps of a finish.
 const manHeld = () => rules.on && ctl.state === 'held' && pl.grounded && !pl.finGather && !ctl.pending;
 const guardBrakes = () => moveReal() ? P.realDecel * (1 + realQ(realRateDef())) : P.defAccel;
 const guardCan = (vx, vz) => (P.ownSpeed > 0 ? ownTop(CTX.dfn) : P.defSpeed * fatMul(CTX.dfn, 'speed')) * (def.stance === 'open' ? 1 : (P.ownSpeed > 0 ? stanceMult : dirMult)(Math.atan2(vx, vz) - def.yaw, defSlideShare(), P.defBack));
