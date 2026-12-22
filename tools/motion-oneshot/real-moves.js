@@ -1,0 +1,16 @@
+// real-moves.js: which captures show which move (M188). Names are the CMU library's: subject_clip. 102 is a basketball player, 16 and 09 are men running. [clip, from, to]: the seconds of the clip that are the move.
+'use strict';
+const REAL_MOVES = [
+  { id: 'jog', label: 'Jog', clips: [['16_35'], ['16_36'], ['09_01'], ['09_04'], ['09_07']] },
+  { id: 'run', label: 'Run', clips: [['102_10'], ['102_05']], more: ['16_45', '16_46'] },   // more: to look at, not in the numbers (a runner, upright and slower: another man's way of running)
+  { id: 'stop', label: 'Sudden stop', clips: [['16_08', 0.2, 1.4], ['16_57', 0.2, 1.75]] },
+  { id: 'wide', label: 'Wide turn', clips: [['102_06'], ['102_07'], ['102_02'], ['102_01', 0.8]] },
+  { id: 'tight', label: 'Tight turn', clips: [['102_03'], ['102_04'], ['102_08'], ['102_33', 0.8]] },
+  { id: 'zig', label: 'Feint and go', clips: [['102_16'], ['102_14'], ['102_13'], ['102_17'], ['102_18', 0.4], ['102_19', 0.4]] },
+  { id: 'flip', label: 'Zig zag, stick flipped', like: 'zig', note: 'Our man here is steered by a stick thrown left and right, as you play it. The real one is the feint and go: there is no capture of a zig zag this sharp.' },
+  { id: 'slide', label: 'Stance and slide (L2)', side: true, clips: [['102_28', 0.3, 5.5], ['102_27', 0.25], ['102_24', 0.5, 2.0], ['102_25', 0.6, 2.2]] },
+  { id: 'defzig', label: 'Defensive zig zag (L2)', side: true, clips: [['102_26', 0.2]] },
+  { id: 'pivot', label: 'Pivot', pivot: -1, clips: [['102_29', 0.3]] },
+  { id: 'start', label: 'Start from a stop', clips: [['102_30', 0.2], ['102_32', 0.8, 2.0], ['102_20', 3.7], ['102_21', 3.2]] }
+];
+if (typeof module !== 'undefined') module.exports = REAL_MOVES;

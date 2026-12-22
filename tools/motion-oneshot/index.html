@@ -36,6 +36,15 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 #touch div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#touch button{touch-action:none;user-select:none;-webkit-user-select:none}
 #err{position:fixed;left:12px;right:12px;top:40%;padding:16px;background:#7a2217;border-radius:6px;display:none}
 @media(max-width:760px){#how{display:none}#hud{width:196px;padding:8px 11px}#hud h1{font-size:20px}#hud dl{font-size:15px}}
+#cmp{position:fixed;right:12px;top:12px;width:372px;max-height:calc(100% - 210px);overflow:auto;padding:10px 14px 12px;background:var(--panel);border-radius:6px}
+#cmp h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}#cmp p{margin:4px 0 8px;color:var(--dim)}
+#cmp table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#cmp th{font-weight:600;color:var(--dim);text-align:right;padding:0 0 4px 10px;vertical-align:bottom}#cmp th:first-child,#cmp td:first-child{text-align:left;padding-left:0}
+#cmp td{padding:3px 0 3px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}#cmp td:first-child{white-space:normal}#cmp td b{font-weight:700}#cmp small{color:var(--dim);font-size:14px;display:block}
+#cmp .far{color:#ffb27f;font-weight:700}#cmp .near{color:#9fdcae}
+.who{position:fixed;padding:3px 10px;border-radius:4px;background:var(--panel);font-weight:700;font-size:19px;pointer-events:none}
+#seek{flex:1 1 180px;min-width:120px;accent-color:var(--hot);height:44px}
+[hidden]{display:none!important}
+@media(max-width:760px){#cmp{left:12px;width:auto;max-height:46%}}
 </style>
 <section id="hud" aria-live="off"><h1 id="name">Walk</h1><dl>
 <dt>Speed</dt><dd id="o-sp">0</dd>
@@ -48,9 +57,11 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <dt>Left stick, WASD</dt><dd>move</dd><dt>R2, Shift</dt><dd>sprint</dd><dt>Cross, Space</dt><dd>jump</dd><dt>Square, F</dt><dd>two strides and up</dd>
 <dt>L1 / R1, Q / E</dt><dd>hold to pivot on the left or right foot, and move to step round it</dd><dt>L2, C</dt><dd>hold to slide on defence</dd></dl></section>
 <div id="touch"><div id="stick"><i></i></div><div><button data-k="ShiftLeft">Sprint</button><button data-k="KeyC">Slide</button><button data-k="KeyF">Finish</button><button data-k="Space">Jump</button><button data-k="KeyQ">Pivot L</button><button data-k="KeyE">Pivot R</button></div></div>
+<section id="cmp" hidden></section><div class="who" id="who0" hidden>Real player</div><div class="who" id="who1" hidden>Our man</div>
 <section id="bar">
+<div class="row" id="reals"></div>
 <div class="row" id="drills"></div>
-<div class="row" id="tools"><button id="b-play" aria-pressed="false">Pause</button><button id="b-step">Step</button>
+<div class="row" id="tools"><button id="b-play" aria-pressed="false">Pause</button><button id="b-back" hidden>Step back</button><button id="b-step">Step</button><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Place in the clip" hidden><button id="b-nums" aria-pressed="true" hidden>Numbers</button>
 <span>Speed</span><button data-s="1" aria-pressed="true">1</button><button data-s=".5" aria-pressed="false">1/2</button><button data-s=".2" aria-pressed="false">1/5</button>
 <span>Camera</span><button data-c="game" aria-pressed="false">Game</button><button data-c="close" aria-pressed="true">Close</button><button data-c="side" aria-pressed="false">Side</button><button data-c="front" aria-pressed="false">Front</button><button data-c="top" aria-pressed="false">Top</button>
 <span>Show</span><button id="b-prints" aria-pressed="true">Footprints</button><button id="b-body" aria-pressed="true">Game's body</button></div>
@@ -58,6 +69,12 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <div id="err" role="alert"></div>
 <script src="motion.js"></script>
 <script src="body.js"></script>
+<script src="real-measure.js"></script>
+<script src="real-moves.js"></script>
+<script src="real-data.js"></script>
+<script src="real-marks.js"></script>
+<script src="real-tracks.js"></script>
+<script src="steer.js"></script>
 <script type="module">
 // The sandbox page: it draws what Motion.pose returns and nothing else. body.js stands in for the game.
 let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { const d = document.getElementById('err'); d.style.display = 'block'; d.textContent = 'The 3D library did not load. Check the connection and reload the page.'; throw e; }
@@ -103,6 +120,7 @@ function print(f, k) { const m = prints[pi++ % prints.length]; m.position.set(f.
 const show = { prints: true, body: true }; let mode = 'cut90', run, Js = [], prev = [], paused = false, speed = 1, acc = 0, time = 0, worst = 0, reach = 0, crossings = 0, st = {}, view = 'close';
 const live = () => mode === 'live';
 function begin(id) {
+  if (cmp) leave();
   mode = id; time = acc = worst = reach = crossings = 0; st = {}; for (const p of prints) p.visible = false, p.userData.t = undefined;
   if (live()) { const B = Body.make({}); run = { men: [B], t: 0, d: { label: 'You play', secs: 1e9 }, step(dt) { Body.step(B, stick(B), dt); for (const [k, v, w] of [['x', 'vx', CZ + 1], ['z', 'vz', CX + 1]]) if (Math.abs(B[k]) > w) { B[k] = Math.sign(B[k]) * w; B[v] = 0; } this.t += dt; } }; } else run = Body.drill(id);
   prev = Js = run.men.map(B => Motion.pose(B, DT)); $('name').textContent = run.d.label; $('how').hidden = !live(); $('touch').classList.toggle('on', live() && matchMedia('(pointer:coarse)').matches); rigs[1].g.visible = run.men.length > 1; $('t-lg').hidden = $('o-lg').hidden = run.men.length < 2;
@@ -126,6 +144,35 @@ function focus(snap) { let x = 0, z = 0; for (const B of run.men) { x += B.x / r
 function place(w, h, low = 0) { const a = cy * Math.PI / 180, p = cp * Math.PI / 180, asp = w / h, hh = cz / 2 * Math.max(1, 0.8 / asp); cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh * (1 - low), bottom: -hh * (1 + low) }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look); }
 function draw(k = 1) { run.men.forEach((B, i) => drawMan(rigs[i], k < 1 ? mixJ(prev[i], Js[i], k) : Js[i], B)); for (let i = run.men.length; i < 2; i++) { rigs[i].ring.visible = rigs[i].arrow.visible = false; rigs[i].pin.forEach(p => p.visible = false); } for (const p of prints) { const a = p.userData.t === undefined ? 9 : time - p.userData.t; p.visible = show.prints && a < 5; p.material.opacity = 0.75 * Math.min(1, (5 - a) / 2); } renderer.render(scene, cam); }
 
+/* REAL PLAYER beside our man (M188): a capture (real-tracks.js) and our man steered along its path (steer.js), both worked out beforehand, shown at the same moment by the same camera */
+let cmp = null, numbers = innerWidth > 760; const LN = RealMeasure.LINES;
+function compare(id, clip) {
+  const m = REAL_MOVES.find(x => x.id === id), src = m.like ? REAL_MOVES.find(x => x.id === m.like) : m, ids = [...src.clips.map(c => c[0]), ...(src.more || [])]; clip = clip || ids[0]; const real = RealTracks.clip(clip), p = Steer.plan(real, m), r = m.like ? Steer.flip() : Steer.follow(real, m), n = m.like ? 576 : real.length, ours = Steer.track(r, n), H = 1.9;
+  const at = [i => { i = Math.min(real.length - 1, i % real.length); return { H, x: p.x[i], z: p.z[i], yaw: p.face[i] }; }, i => ours.at[Math.min(n - 1, i)]], T = [i => real[i % real.length], i => ours[Math.min(n - 1, i)]];
+  const falls = [[], []]; for (let i = 0; i < n; i++) for (const w of [0, 1]) for (const f of T[w](i).falls) falls[w].push([i, f]);
+  cmp = { id, m, clip, ids, n, T, at, falls, i: 0, wait: 0, own: !!m.like }; mode = 'real'; acc = 0; $('cmp').hidden = !numbers; $('hud').hidden = true; $('how').hidden = true; $('touch').classList.remove('on'); for (const k of ['who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = false; $('seek').max = n - 1; for (const b of $('drills').children) b.setAttribute('aria-pressed', false); for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.r === id); look.set(NaN, 0.86, 0); board();
+}
+function leave() { cmp = null; for (const k of ['cmp', 'who0', 'who1', 'b-back', 'seek', 'b-nums']) $(k).hidden = true; $('hud').hidden = false; for (const r of rigs) r.g.visible = true; for (const b of $('reals').querySelectorAll('button')) b.setAttribute('aria-pressed', false); renderer.setScissorTest(false); }
+function board() {
+  const K = REAL_MARKS[cmp.id], f = (k, v) => v.toFixed(LN[k][2]), marked = K.rows.filter(r => !r.few), far = marked.filter(r => r.far).length;
+  $('cmp').innerHTML = `<h1>${cmp.m.label}</h1><p>${cmp.own ? cmp.m.note : `Our man on the real one's path, at his speed (${K.speed[0].toFixed(1)} m/s).`} He is far off on ${far} of ${marked.length} lines.</p><div class="row" style="margin-bottom:8px"><span>Clip</span>${cmp.ids.map((c, i) => `<button data-clip="${c}" aria-pressed="${c === cmp.clip}">${i + 1}</button>`).join('')}</div><table><thead><tr><th>Middle step, all clips</th><th>Real</th><th>Ours</th><th></th></tr></thead><tbody>${K.rows.map(r => `<tr><td>${LN[r.k][0]}${LN[r.k][1] ? ', ' + LN[r.k][1] : ''}</td><td><b>${f(r.k, r.real)}</b><small>${f(r.k, r.band[0])} to ${f(r.k, r.band[1])}</small></td><td><b>${f(r.k, r.ours)}</b></td><td class="${r.few ? '' : r.far ? 'far' : 'near'}">${r.few ? '' : r.far ? 'far' : 'near'}</td></tr>`).join('')}</tbody></table>`;
+  for (const b of $('cmp').querySelectorAll('[data-clip]')) b.onclick = () => compare(cmp.id, b.dataset.clip);
+}
+// one man's picture at moment i, in the box x, y, w, h (from the bottom left) of the canvas
+function shot(who, i, k, x, y, w, h, low) {
+  const a = cmp.T[who](i), b = cmp.T[who](Math.min(cmp.n - 1, i + 1)), J = k > 0 && b !== a && Math.hypot(b.pelvis.x - a.pelvis.x, b.pelvis.z - a.pelvis.z) < 0.3 ? mixJ(a, b, k) : a, B = cmp.at[who](i), rg = rigs[1 - who], o = rigs[who], c = cmp.at[cmp.own ? who : 0](i), c1 = cmp.at[cmp.own ? who : 0](Math.min(cmp.n - 1, i + 1)); if (!J.feet) J.feet = a.feet;
+  rg.g.visible = true; o.g.visible = o.ring.visible = o.arrow.visible = false; o.pin.forEach(q => q.visible = false); drawMan(rg, J, B); const near = Math.hypot(c1.x - c.x, c1.z - c.z) < 0.3 ? k : 0; look.set(c.x + (c1.x - c.x) * near, 0.86, c.z + (c1.z - c.z) * near);
+  let n = 0; for (const [t, f] of cmp.falls[who]) if (show.prints && t <= i && i - t < 480 && n < prints.length && !(who === 0 && cmp.own && Math.floor(t / RealTracks.clip(cmp.clip).length) !== Math.floor(i / RealTracks.clip(cmp.clip).length))) { const m = prints[n++]; m.position.set(f.x, 0.004, f.z); m.rotation.set(-Math.PI / 2, f.yaw + Math.PI, 0); m.scale.setScalar(1); m.material.color.set(f.s > 0 ? SIDE.L : SIDE.R); m.material.opacity = 0.75; m.visible = true; } for (; n < prints.length; n++) prints[n].visible = false;
+  place(w, h, low); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.render(scene, cam);
+}
+function pair(W, H, k) {
+  const bar = $('bar').offsetHeight, wide = W > 760, side = wide && numbers ? 396 : 0, w0 = W - side, h0 = H - bar, tall = w0 < h0 * 0.95, box = tall ? [[0, bar + h0 / 2, w0, h0 / 2], [0, bar, w0, h0 / 2]] : [[0, bar, w0 / 2, h0], [w0 / 2, bar, w0 / 2, h0]]; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+  box.forEach((b, who) => { shot(who, Math.floor(cmp.i), k, ...b, 0); const l = $('who' + who).style; l.left = b[0] + 12 + 'px'; l.top = H - b[1] - b[3] + 12 + 'px'; }); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+}
+$('reals').innerHTML = '<span>Real player</span>' + REAL_MOVES.map(m => `<button data-r="${m.id}" aria-pressed="false">${m.label}</button>`).join('');
+$('reals').onclick = e => { const b = e.target.closest('button'); if (b) { compare(b.dataset.r); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } };
+$('seek').oninput = e => { pause(true); cmp.i = +e.target.value; }; $('b-back').onclick = () => { pause(true); cmp.i = Math.max(0, Math.floor(cmp.i) - 2); }; $('b-nums').onclick = () => { numbers = !numbers; $('cmp').hidden = !numbers; $('b-nums').setAttribute('aria-pressed', numbers); }; $('b-nums').setAttribute('aria-pressed', numbers);
+
 /* STICK: pad, keys or thumb, as the camera sees it */
 const keys = new Set(), hits = new Set(); let thumb = null, edge = {};
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; if (e.code === 'KeyP' && !e.repeat) $('b-play').click(); if (!live()) return; if (/^(Space|Arrow)/.test(e.code)) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); } if (!e.repeat) hits.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -142,7 +189,7 @@ function stick(B) {
 /* BUTTONS */
 $('drills').innerHTML = '<button data-d="live">You play</button>' + Object.entries(Body.DRILLS).map(([k, d]) => `<button data-d="${k}">${d.label}</button>`).join('');
 $('drills').onclick = e => { const b = e.target.closest('button'); if (b) { begin(b.dataset.d); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); if (live()) b.blur(); } };
-const pause = p => { paused = p; $('b-play').textContent = p ? 'Play' : 'Pause'; $('b-play').setAttribute('aria-pressed', p); }; $('b-play').onclick = () => pause(!paused); $('b-step').onclick = () => { pause(true); for (let i = 0; i < 2; i++) tick(); };
+const pause = p => { paused = p; $('b-play').textContent = p ? 'Play' : 'Pause'; $('b-play').setAttribute('aria-pressed', p); }; $('b-play').onclick = () => pause(!paused); $('b-step').onclick = () => { pause(true); if (cmp) { cmp.i = Math.min(cmp.n - 1, Math.floor(cmp.i) + 2); return; } for (let i = 0; i < 2; i++) tick(); };
 for (const b of document.querySelectorAll('[data-s]')) b.onclick = () => { speed = +b.dataset.s; for (const o of document.querySelectorAll('[data-s]')) o.setAttribute('aria-pressed', o === b); };
 for (const b of document.querySelectorAll('[data-c]')) b.onclick = () => setView(b.dataset.c);
 for (const [i, k] of [['b-prints', 'prints'], ['b-body', 'body']]) $(i).onclick = () => { show[k] = !show[k]; $(i).setAttribute('aria-pressed', show[k]); };
@@ -153,9 +200,13 @@ let hud = 0; function readout() {
   const J = Js[0], B = run.men[0], d = [1, -1].filter(s => J.feet[s].st === 'plant'), now = Math.max(0, ...Object.values(st).filter(Boolean).map(s => s.d));
   $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings;
 }
-let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
+let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (cmp) { if (!paused) { if (cmp.wait > 0) { cmp.wait -= dt; if (cmp.wait <= 0) cmp.i = 0; } else { cmp.i += dt * speed * 120; if (cmp.i >= cmp.n - 1) { cmp.i = cmp.n - 1; cmp.wait = 0.5; } } } $('seek').value = Math.floor(cmp.i); pair(w, h, cmp.i % 1); return; } if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
 // for tools/motion-oneshot/sheet.js: one drill as a strip of pictures, each from two sides
-window.SB = { begin, tick, setView, get run() { return run; }, get Js() { return Js; }, hold: v => hold = v,
+window.SB = { compare, get cmp() { return cmp; }, set at(i) { cmp.i = i; },
+  // one move: the real one's row over ours, from each side
+  pairStrip(id, clip, n, views, W = 200, H = 236, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); compare(id, clip); const rows = views.length * 2, a = Math.round((win ? win[0] : 0) * 120), b = Math.min(cmp.n - 1, Math.round((win ? win[1] : 99) * 120)), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W * n + 74; cv.height = H * rows + 30; g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(cmp.m.label + '   (red: the real player, CMU ' + cmp.clip + '; blue: our man' + (cmp.own ? ', the stick flipped every 0.6 s' : ' on the same path at the same speed') + ')', 10, 21);
+    for (let i = 0; i < n; i++) { const t = Math.round(a + (b - a) * i / (n - 1)); views.forEach((v, r) => { for (const who of [0, 1]) { cy = v[0]; cp = v[1]; cz = v[2]; shot(who, t, 0, 0, 0, W, H, 0); g.drawImage(canvas, 74 + W * i, 30 + H * (r * 2 + who)); if (!i) { g.fillStyle = who ? '#8fb0ff' : '#ff9a86'; g.fillText(who ? 'Ours' : 'Real', 14, 30 + H * (r * 2 + who) + H / 2); } } }); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText((t / 120).toFixed(2) + ' s', 80 + W * i, 46); g.font = '600 19px "Barlow Condensed",sans-serif'; }
+    renderer.setScissorTest(false); return cv.toDataURL('image/jpeg', 0.86); }, begin, tick, setView, get run() { return run; }, get Js() { return Js; }, hold: v => hold = v,
   strip(id, n, views, W = 250, H = 270, win) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); begin(id); const [a, b] = win || run.d.win, cv = document.createElement('canvas'), rows = views.length; cv.width = W * n; cv.height = H * rows + 30; const g = cv.getContext('2d'); g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, 30); g.fillStyle = '#f3efe6'; g.font = '600 19px "Barlow Condensed",sans-serif'; g.fillText(run.d.label + '   (blue print left foot, yellow right; ring: the foot is planted; circle and arrow: the body and facing the game gives)', 10, 21);
     for (let i = 0; i < n; i++) { const t = a + (b - a) * i / (n - 1); while (run.t < t - 1e-6) tick(); views.forEach((v, r) => { cy = v[0]; cp = v[1]; cz = v[2]; focus(true); if (v[3] !== undefined) look.y = v[3]; place(W, H); draw(); g.drawImage(canvas, W * i, 30 + H * r); g.fillStyle = 'rgba(10,20,22,.8)'; if (!r) { const B = run.men[0], f = Js[0].feet; g.fillRect(W * i, 30, W, 20); g.fillStyle = '#f3efe6'; g.font = '600 15px "Barlow Condensed",sans-serif'; g.fillText(`${t.toFixed(2)} s   ${Math.hypot(B.vx, B.vz).toFixed(1)} m/s   ${B.plant ? B.plant.phase : B.pivot ? 'pivot' : B.gather ? 'gather' : B.grounded ? '' : 'air'}`, W * i + 6, 45); } g.fillStyle = '#0f1d1f'; g.fillRect(W * i, 30, 2, H * rows); }); }
     return cv.toDataURL('image/jpeg', 0.88); } };
