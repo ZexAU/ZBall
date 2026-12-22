@@ -31,16 +31,8 @@ function offDefSpot(m, H, b, worth) {
   const dx = H.x - m.x, dz = H.z - m.z, d = Math.hypot(dx, dz) || 1, sag = Math.min(P.odSag, HELP.sag * d) * (1 - P.odTight * Math.min(1, worth / 1.2)), off = Math.max(Math.min(0.9, d * 0.4), sag);
   return { x: m.x + dx / d * off + (b.x - m.x) * P.odBall, z: m.z + dz / d * off + (b.z - m.z) * P.odBall };
 }
-// Round 3 (P.defShotSee, with shotPhys): WHAT A DEFENDER THINKS A JUMP SHOT IS WORTH. fiveShotOf (src/bot.js) counts every one as let go on the green, so an open three was 2.85 points
-// and an open dunk 1.96: he stayed with a shooter and let the run at the rim go. With it on he judges a jump shot by what the ball does (physShotGuess, src/shotphys.js): the distance, the
-// hand, the shooter's rating, and how far off the green his releases have really been (shotFeltSd; everybody on the floor sees them), so it follows shotPhysTimeSpeed by itself. Only what
-// a defender off the ball believes: the shooter's and the passer's own read is fiveShotOf still. Under closeRange (a finish) it is fiveShotOf too.
-function defShotOf(q, m, H, gap) {
-  const dist = Math.hypot(m.x - H.x, m.z - H.z); if (!(P.defShotSee > 0 && P.shotPhys > 0) || dist < P.closeRange) return fiveShotOf(q, m, H, gap);
-  const three = isThreeSpot(m, H), k = q.kit.off; return (three ? 3 : 2) * physShotGuess(dist, 0.6 * Math.max(0, 1 - gap / 2.5), three ? k.rateThree : k.rateMid, shotFeltSd(q.id, P.botTiming, 0));
-}
 // What his man is worth now: the points of his open shot from there, times how easily the ball gets to him.
-function offDefWorth(q, m, H, b) { return defShotOf(q, m, H, 9) * (0.35 + 0.65 * Math.max(0, 1 - Math.hypot(m.x - b.x, m.z - b.z) / 16)); }
+function offDefWorth(q, m, H, b) { return fiveShotOf(q, m, H, 9) * (0.35 + 0.65 * Math.max(0, 1 - Math.hypot(m.x - b.x, m.z - b.z) / 16)); }
 // How far past his guard the handler is, 0 to 1 (0: the guard is still nearer the rim than he is).
 function offDefPast(S, H, iq) {
   const a = S.m[CTX.att.id], g = S.m[CTX.dfn.id]; if (!a || !g || !offDefLive() || rules.inbound) return 0;
@@ -81,7 +73,7 @@ function offDefOptions(p) {
   // HELP
   if (live && past > 0 && aRim < P.odHelpIn * iq.helpIn() && aRim > 0.8) {
     const r = Math.min(HELP.wall, aRim * 0.6), g = { x: H.x + (a.x - H.x) / aRim * r, z: H.z + (a.z - H.z) / aRim * r }, d = far(p, g), nearer = free.filter(q => far(q, g) < d - 0.3).length;
-    add('help', P.odHelp * past * defShotOf(CTX.att, { x: H.x + (a.x - H.x) / aRim * Math.min(aRim, 1.5), z: H.z + (a.z - H.z) / aRim * Math.min(aRim, 1.5) }, H, 9) * Math.max(0.1, Math.min(1.15, 1.4 - d / 6)) / (1 + P.odCrowd * helping) / (1 + P.odNearer * nearer), g);
+    add('help', P.odHelp * past * fiveShotOf(CTX.att, { x: H.x + (a.x - H.x) / aRim * Math.min(aRim, 1.5), z: H.z + (a.z - H.z) / aRim * Math.min(aRim, 1.5) }, H, 9) * Math.max(0.1, Math.min(1.15, 1.4 - d / 6)) / (1 + P.odCrowd * helping) / (1 + P.odNearer * nearer), g);
   }
   // PROTECT THE RIM: the ball coming at it, nobody between, my reach there; in transition M47's own score, whichever is more
   if (live) {
@@ -171,7 +163,7 @@ function offDefFacts(p) {
     const s = S.m[q.id], on = q === lead && !loose, x = Math.max(-COURT_X, Math.min(COURT_X, s.x + s.vx * ahead)), z = Math.max(-COURT_Z, Math.min(COURT_Z, s.z + s.vz * ahead)), m = { x, z }, dr = Math.hypot(H.x - x, H.z - z) || 1, db = on ? 0 : Math.hypot(x - b.x, z - b.z);
     const top = ownTop(q), v = top * P.ownDribbleShare, tb = on ? 0 : P.passWindup + db / P.passSpeed, e = { x: H.x - (H.x - x) / dr * Math.min(dr, 1.2), z: H.z - (H.z - z) / dr * Math.min(dr, 1.2) };
     const B = planBodyOf(q), u = B ? (s.vx * (H.x - x) + s.vz * (H.z - z)) / dr : 0, path = [0.1, 0.4, 0.7, 1].map(k => { const r = Math.max(0, dr - 0.8) * k; return { x: x + (H.x - x) / dr * r, z: z + (H.z - z) / dr * r, t: tb + (B ? planTime(B, u, B.v * P.ownDribbleShare, r) : r / v) }; });
-    return { q, x, z, vx: s.vx, vz: s.vz, on, dr, tb, top, path, open: defShotOf(q, m, H, 9), tight: defShotOf(q, m, H, 0), fin: on && deadBall() ? 0 : defShotOf(q, e, H, 1.5),
+    return { q, x, z, vx: s.vx, vz: s.vz, on, dr, tb, top, path, open: fiveShotOf(q, m, H, 9), tight: fiveShotOf(q, m, H, 0), fin: on && deadBall() ? 0 : fiveShotOf(q, e, H, 1.5),
       ease: on ? (thrower ? 0 : 1) : db > 16 ? 0.1 : 0.35 + 0.65 * (1 - db / 16), line: on || db < 1 ? [] : [0.35, 0.65, 0.9].map(k => ({ x: b.x + (x - b.x) * k, z: b.z + (z - b.z) * k, t: P.passWindup + db * k / P.passSpeed })), gap: 9, past: 1, lane: 1 };
   });
   const F = { p, iq, S, H, G, b, M, lead, up, loose, mates, A, top: ownTop(p), body: planBodyOf(p), me: fivePos(p), bar: p.fat && fatigueOn() ? p.fat.s : 1 };
@@ -180,10 +172,10 @@ function offDefFacts(p) {
   for (const d of F.D) for (const a of A) { const c = offDefCover(d, a, a.q === guardOf(d.q) ? 1 : P.odTrust, offDefWall(d.q)); a.gap = Math.min(a.gap, c.gap); a.past *= c.past; a.lane *= c.lane; }
   F.wall = offDefWall(p);
   // what changing hands brings: who is how far from the other rim, and how likely it is
-  F.foeG = Math.min(...A.map(a => Math.hypot(a.x - G.x, a.z - G.z) / a.top)); F.finG = defShotOf(p, { x: G.x - G.s * 1.2, z: 0 }, G, 1.5);
+  F.foeG = Math.min(...A.map(a => Math.hypot(a.x - G.x, a.z - G.z) / a.top)); F.finG = fiveShotOf(p, { x: G.x - G.s * 1.2, z: 0 }, G, 1.5);
   if (up) {
     const f = track.from || playerBody.translation(), three = isThreeSpot(f, H), L = offDefLanding(iq), gd = fivePos(CTX.dfn), at = playerBody.translation();
-    F.L = L; F.miss = 1 - Math.min(1, defShotOf(CTX.att, { x: f.x, z: f.z }, H, Math.hypot(gd.x - at.x, gd.z - at.z)) / (three ? 3 : 2)); F.from = L;
+    F.L = L; F.miss = 1 - Math.min(1, fiveShotOf(CTX.att, { x: f.x, z: f.z }, H, Math.hypot(gd.x - at.x, gd.z - at.z)) / (three ? 3 : 2)); F.from = L;
     const w = (x, z, top) => Math.exp(-Math.max(0, Math.hypot(x - L.x, z - L.z) - HELP.grab) / Math.max(1, top) / 0.3); F.w = w;
     F.ours = F.D.reduce((s, d) => s + w(d.x, d.z, d.top), 0); for (const a of A) a.w = w(a.x, a.z, a.top); F.theirs = A.reduce((s, a) => s + a.w, 0);
   } else { F.from = b; F.lose = loose ? 0.5 : thrower ? P.odLose : Math.min(0.5, P.odLose * (1 + offNeed(lead))); }

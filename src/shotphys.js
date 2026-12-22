@@ -136,10 +136,10 @@ function physShotGuess(dist, c, rating, sd) {
    believes his spread a little smaller than it is (players lean to "it's going in", D1); its size is a choice. No dice. */
 const SHOT_FEEL = new Map();
 function shotFeelAdd(id, e) { const f = SHOT_FEEL.get(id) || { n: 0, ss: 0 }; f.n++; f.ss += e * e; SHOT_FEEL.set(id, f); }
-function shotFeltSd(id, sd0, hope = P.shotPhysBotHope) {   // hope 0: as somebody else sees his releases (defShotOf, src/offdef.js)
+function shotFeltSd(id, sd0) {
   const f = SHOT_FEEL.get(id), n0 = Math.max(0, P.shotPhysFeelPrior);
   const sd = f && f.n ? Math.sqrt((n0 * sd0 * sd0 + f.ss) / (n0 + f.n)) : sd0;
-  return sd * (1 - Math.max(0, Math.min(0.9, hope)));
+  return sd * (1 - Math.max(0, Math.min(0.9, P.shotPhysBotHope)));
 }
 // A layup's guess: its error is fixed (the run it keeps, the rush a hand makes), so it is in when that error is inside the window,
 // read with the bot's uncertainty about where the hand will be (shotPhysBotTol / 4 either way).
