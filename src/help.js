@@ -255,7 +255,7 @@ function ballJumpNow(p) {
   };
   const q = meet(0, 9); if (!q || q.y <= stand) return null;                                             // not on this jump; or it is low enough by then to take standing
   for (let d = 0.05; d < q.t; d += 0.05) if (meet(d, q.t)) return null;                                  // a little later he meets it sooner (higher up)
-  const a = icActor(t.x, t.z, vx, vz, ownTop(p), P.defAccel, stand, HELP.grab, 0.1); if (F.some(s => s.t < q.t && !s.rim && s.y <= stand && icArrive(a, s.x, s.z) <= s.t)) return null;   // on his feet he has it sooner
+  const a = planActor(icActor(t.x, t.z, vx, vz, ownTop(p), P.defAccel, stand, HELP.grab, 0.1), p); if (F.some(s => s.t < q.t && !s.rim && s.y <= stand && icArrive(a, s.x, s.z) <= s.t)) return null;   // on his feet he has it sooner
   if (rules.on && (isOut(q.x, q.z, 0) || isOut(t.x + vx * T, t.z + vz * T, 0.12))) return null;          // he would come down over the line with it
   log('REACH', p.name + ' goes up for the ball: hands on it in ' + q.t.toFixed(2) + ' s at ' + q.y.toFixed(2) + ' m (standing reach ' + stand.toFixed(2) + ' m)');
   return q;

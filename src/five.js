@@ -127,7 +127,7 @@ function fivePassRead(q, foes, lm, spot = null, from = null, now = null, hands =
   if (rules.on && isOut(m.x, m.z, 0.3)) return { why: 'out' };   // a man out of bounds is no receiver
   if (Math.hypot(m.x - b0.x, m.z - b0.z) < 1.5) return { why: 'near' };   // the game aims no pass at a man this close (passTarget, src/teammate.js): it would go straight ahead
   const A = foes.map(f => { const v = f.v || fiveVel(f.q), s = bodySize(f.q), top = (ownSpeedOn() ? ownTop(f.q) : P.defSpeed) * lm, stand = 0.5 * s.h + 0.79 * s.ws;
-    const hands = icActor(f.t.x, f.t.z, v.vx || 0, v.vz || 0, top, P.defAccel, stand + P.defVertical * 0.8, (f.q === CTX.dfn ? P.defSecureReach : HELP.grab) * lm, 0.1 - wu);
+    const hands = planActor(icActor(f.t.x, f.t.z, v.vx || 0, v.vz || 0, top, P.defAccel, stand + P.defVertical * 0.8, (f.q === CTX.dfn ? P.defSecureReach : HELP.grab) * lm, 0.1 - wu), f.q, lm);
     return { q: f.q, hands, v, h: s.h }; });
   // his body in the way as the ball leaves: the ball's path between two samples against where he is by then
   const body = (a, S) => S.some((s, i) => { const o = S[i + 1]; if (!o || s.y - P.ballRadius > a.h) return false; const t = s.t + wu; return offSegDist(a.hands.x + (a.v.vx || 0) * t, a.hands.z + (a.v.vz || 0) * t, s.x, s.z, o.x, o.z) < (P.ballRadius + PR) * lm; });
@@ -244,10 +244,10 @@ function fiveActor(p) {
   const t = fivePos(p), v = fiveVel(p), s = bodySize(p), stand = 0.5 * s.h + 0.79 * s.ws, o = p.kit.off.jumpSpeed || P.jumpSpeed;
   if (jumpAllOn() && p !== CTX.att && p !== CTX.dfn) {   // M127: he can jump for it; in the air he starts when he is down
     const r = p === CTX.off ? mate : p.h, v0 = ownTakeoff(p), down = r.jy > 0 ? (Math.max(0, r.jvy) + Math.sqrt(Math.max(0, r.jvy) ** 2 + 2 * P.gravity * r.jy)) / P.gravity : 0;
-    return icActor(t.x + (v.vx || 0) * down, t.z + (v.vz || 0) * down, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, stand + v0 * v0 / (2 * P.gravity) * 0.8, p === CTX.off ? P.mateCatch : HELP.grab, 0.1 + down);
+    return planActor(icActor(t.x + (v.vx || 0) * down, t.z + (v.vz || 0) * down, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, stand + v0 * v0 / (2 * P.gravity) * 0.8, p === CTX.off ? P.mateCatch : HELP.grab, 0.1 + down), p);
   }
   const high = p === CTX.dfn ? stand + P.defVertical * 0.8 : p === CTX.att || p === CTX.off ? stand + o * o / (2 * P.gravity) * 0.8 : HELP.grabHigh;
-  return icActor(t.x, t.z, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, high, p === CTX.att ? 0.65 : p === CTX.dfn ? P.defSecureReach : p === CTX.off ? P.mateCatch : HELP.grab, 0.1);
+  return planActor(icActor(t.x, t.z, v.vx || 0, v.vz || 0, ownTop(p), P.defAccel, high, p === CTX.att ? 0.65 : p === CTX.dfn ? P.defSecureReach : p === CTX.off ? P.mateCatch : HELP.grab, 0.1), p);
 }
 const fiveLoose = () => fiveFreeOn() && rules.on && rules.phase === 'live' && ctl.state === 'free' && !mouse.drag && !rules.afterMake && !(rules.inbound && rules.inbound.stage === 'fetch') && !(track && track.kind === 'shot' && !track.rim && !track.board) && !ballInNet();
 function fiveChaser(team) {
