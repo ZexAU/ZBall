@@ -192,6 +192,6 @@ Why: `motion.js`, "3. THE CUT". A slide is left out of the cut's own turn only w
 
 **Mixing.** Two strides of different people mixed swing their shoulders less than either; such mixes under 17.5 degrees are not used. Persons 16 and 09 hold their heads 9 degrees apart; he goes at most half way from one to the other from landing to landing, or the head bobs.
 
-**The lean is physics.** In the five wide turns (4 to 14 degrees asked) the line from foot to hips leans 1.03 of atan(speed x turning / 9.81), trunk 0.57, hips 0.63, head 0.65 of it. No wide turn bends sharper than about 6 m from the middle; tighter than that the rule is carried on, not seen.
+**The lean is physics.** In the five wide turns (4 to 14 degrees asked) the line from foot to hips leans 1.03 of atan(speed x turning / 9.81), trunk 0.57, hips 0.63, head 0.65 of it. No wide turn bends sharper than about 6 m from the middle; tighter than that the rule is carried on, not seen. It was measured over whole strides, so it is asked over the last stride (0.7 s) and never more than he is turning at that moment. Asked of each moment by itself, a quick 45 degree change of direction tipped his legs by 42 degrees at once and threw his feet across each other by up to 69 cm (CJ, 23 Dec); now 19 degrees, and no crossing in one such turn. Flicking the stick to and fro still crosses by up to 29 cm: that needs the sharp turn's own recordings.
 
 **Not made:** standing (one picture of 102_32), the fade to and from it, starts, stops, sharp turns, sprint, changing his mind in a step.

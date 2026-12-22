@@ -16,7 +16,7 @@ const RealMan = (() => {
   const D = Mo.dims(1.9, 1.9 * 1.06), G = 9.81, DEG = 180 / Math.PI, SD = ['L', 'R'], wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), long = (a, l) => { const k = l / (len(a) || 1e-9); return V(a.x * k, a.y * k, a.z * k); };
   const turnY = (a, c, s) => V(a.x * c + a.z * s, a.y, a.z * c - a.x * s), roll = (a, c, s) => V(a.x * c + a.y * s, a.y * c - a.x * s, a.z);   // roll: about the way he goes, + = to his left (x)
-  const CLIPS = ['16_35', '16_36', '09_01', '16_45', '16_46'], LEAN = { legs: 1.03, trunk: 0.57, hips: 0.63, head: 0.65 };
+  const CLIPS = ['16_35', '16_36', '09_01', '16_45', '16_46'], LEANOVER = 0.7, LEAN = { legs: 1.03, trunk: 0.57, hips: 0.63, head: 0.65 };
   const TILT = { 16: 1 };   // person 16's back and head hang to his right in all six of his clips, standing still too (3 and 10 degrees): his own back or the markers, not the jog. Taken out as one fixed turn
   // the bones: every one is a joint seen from the joint before it, with its length
   const LEN = { spine: D.spineB, mid: D.lumbar, neck: D.thor, chest: 0, headV: 0, noseV: 0, cl: 1, hl: 1 }, TRUNK = ['spine', 'mid', 'neck', 'chest', 'cl'], ARM = ['ua', 'fa', 'hd'], FOOT = ['ank', 'heel', 'tip'];
@@ -83,11 +83,12 @@ const RealMan = (() => {
   /* EVERY STEP */
   function pose(B, dt) {
     const v = Math.hypot(B.vx, B.vz); let m = B.rm;
-    if (!m) { m = B.rm = { u: 0.05, w: STRIDES.map((_, i) => i ? 0 : 1), last: [], seed: B.lot || 4711, picks: 0, go: v > 1 ? 1 : 0, h: v > 0.5 ? Math.atan2(B.vx, B.vz) : B.yaw, turn: 0, lean: 0, leanV: 0, vs: v, feet: {}, gave: { n: 0, most: 0, heel: 0 }, t: 0 }; m.from = m.to = m.w; pick(m, v); m.w = m.from = m.to; for (const S of SD) m.feet[S] = { down: false, off: V(0, 0, 0) }; }
+    if (!m) { m = B.rm = { u: 0.05, w: STRIDES.map((_, i) => i ? 0 : 1), last: [], seed: B.lot || 4711, picks: 0, go: v > 1 ? 1 : 0, h: v > 0.5 ? Math.atan2(B.vx, B.vz) : B.yaw, turn: 0, lean: 0, leanV: 0, vs: v, way: 0, ways: [0], feet: {}, gave: { n: 0, most: 0, heel: 0 }, t: 0 }; m.from = m.to = m.w; pick(m, v); m.w = m.from = m.to; for (const S of SD) m.feet[S] = { down: false, off: V(0, 0, 0) }; }
     m.t += dt;
     // the way he goes: his path's while he moves, the body's facing when he hardly does
     const k0 = ease(0.4, 1.4, v), vy = v > 0.05 ? Math.atan2(B.vx, B.vz) : B.yaw, h = B.yaw + wrap(vy - B.yaw) * k0, om = clamp(wrap(h - m.h) / dt, -8, 8); m.h = h; m.turn += (om - m.turn) * (1 - Math.exp(-dt / 0.06));
-    const ask = Math.atan(v * m.turn / G), W = 14; m.leanV += (W * W * (ask - m.lean) - 2 * W * m.leanV) * dt; m.lean += m.leanV * dt;
+    // the lean: the rule was measured over whole strides (lean-fit.js), so what counts is how far he has turned in the last stride (0.7 s), and no more than he is turning now: when the turn is over, so is the lean. A quick change of direction is no long curve (CJ 23 Dec: "tilts 45 degrees immediately")
+    m.way += om * dt; m.ways.push(m.way); const back = Math.min(m.ways.length - 1, Math.round(LEANOVER * 120)); if (m.ways.length > 400) m.ways.splice(0, 200); const all = (m.way - m.ways[m.ways.length - 1 - back]) / LEANOVER, ask = Math.atan(v * (all * m.turn > 0 ? Math.sign(all) * Math.min(Math.abs(all), Math.abs(m.turn)) : 0) / G), W = 14; m.leanV += (W * W * (ask - m.lean) - 2 * W * m.leanV) * dt; m.lean += m.leanV * dt;
     const bend = v > 0.6 ? clamp(m.turn / v, -0.8, 0.8) : 0;
     m.go += clamp(ease(0.25, 2, v) - m.go, -dt / 0.25, dt / 0.25);
     // 2, 3. the clock
