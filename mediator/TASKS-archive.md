@@ -11914,3 +11914,109 @@ Results (Agent): commits: the code and docs, then "M172: baseline re-recorded" (
 Verdict (Mediator, 22 Dec 04:15): **Not done (M177 carries the rest)**, against his words and its own "Expected in CJ's game". The read is what the Spec asked: he now reads every man who can be on him at the release, as late as he sees them (5v5: 136 of 158 men really within 1 m read within 1 m, was 45; M173, ten games a side, seeds he did not use). But what CJ was to see is the other way round: "one a helper is flying at drives or passes instead of shooting over him", and in 5v5 he shoots over a man within 1 m more often, 12.8 to 15.8 a game, covered catches shot 32% to 47% against open ones 49% to 41%; and in 2v2 open men shot off the catch less (72% to 60%) with 25 of 134 reads seeing a man who did not come, which runs back toward his "catch and shoot was essentially eliminated". The Spec is mine: its part (2) took the smother out, and nothing else turns a shot into three men away (strip s71-shot-03 in `mediator/checks/m173/`). Actual time: about 60 minutes against a size of 60. Checked myself: the Results and M173's numbers line by line; the strip looked at. Line 1 met (regression off equals the baseline but for the new key's line; `gen-bugroots --check` flips on `reachFade` by itself, not this task's). Line 2 met, and showed that the guard is read 0.4 m long because the game's guard does not brake as a body must. Line 3 met, with the reading above. `catchShootAll` stays on in his game for now: it is the read the next step needs; M177 says what holds a contested shot back.
 Outside review (after two misses): -
 CJ's game: -
+
+## M177: Why he shoots into men who are there: the worth of each choice at the catch (measure only)
+Status: Done        Issue: -        Opened: 22 Dec 2026        Branch: main (tools only; nothing in `src/` pushed)        Size: 60 minutes (20 building, 40 running)        For: the follow-up of M172 (Not done); measuring, no check task
+Owner: agent
+Result: done | He shoots over men because he expects too small a hand on just the shots that are really smothered: he thinks 51% go in, the game gives them 26%, and he takes about six a game in 5v5; in 2v2 open men pass it up mostly because he reads a guard on him who in truth stops 2 to 3 m off.
+Area: tools/catch-why.js (new)
+CJ: -
+Roadmap: line 2, fix what learning reveals.
+Born from: M172's Results and M173 (one follow-up, allowed without CJ).
+Why: CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated"; M172 was to give "an open man still lets it go off the catch; one a helper is flying at drives or passes instead of shooting over him". M173 (seeds 71 to 80, ten games a side): in 5v5 covered catches are shot 47% of the time against open ones 41%, shots over a man within 1 m 12.8 to 15.8 a game, and those covered shots still go in 44% (open 52%); in 2v2 open men shot 72% to 60%, with 25 of 134 reads seeing a man within 1 m who was really 2 m or more off. Strip `mediator/checks/m173/s71-shot-03-home5.jpg`: he shoots 7.6 m out as three men close round him, hands up.
+Known: M172 took the smother (x0.35) out of the shot's worth, so a man near the release counts only through the contest and the block (`contestHere`, `blockHere` in src/bot.js); M161's Results said the smother counted the same hand twice. Whether contest and block are too weak, or the worth of drive and pass too low, or the read wrong, nobody has measured.
+Question it answers: when he catches with a man there, what made shooting look best, and is that what really happens to such shots?
+Could never produce: a fix. It says which number is wrong, so the next task mends the right one.
+Passes if: one table says, for covered and for open catches, what each choice was worth to him at the catch and what really came of it; one says how far the make he expected is from the make that happened, by how near the man was; and the 2v2 men he saw who never came are traced one by one.
+Spec: (1) A tool, `tools/catch-why.js`, plays games (5v5 and 2v2, seeds 81 to 86, 10 minutes, IQ 100, `explore` 0, defaults on) and at every catch a bot decides on logs: each choice's worth as `decide` had it (shoot, drive, pass, stay, and any other), its parts for the shot (make, contest, block, the read nearest at the release), and what was chosen; then what really came of it (for a shot: the man really nearest at the release and in or out; for a drive or a pass: points of that possession). (2) Tables, covered (a man really within 1 m at the release, or for a choice not taken, at 0.6 s) and open, 5v5 and 2v2: the mean worth of each choice and how often each won; and for shots off the catch by the distance of the nearest man at the release (under 0.6 m, 0.6 to 1, 1 to 1.5, 1.5 to 2.5, over 2.5): the make he expected, the make that happened, how many. (3) The same games once more with the smother put back (x0.35, on M172's read) in a scratch copy of `src/` that is never committed, to say how much of the change it alone would undo. (4) The 2v2 reads that saw a man within 1 m who was really 2 m or more off at the release (M173: 25 of 134; find them again in seeds 81 to 86): each one, who he read, where that man was and how he was moving when read, where he really went, and whether a body could have got there (`defAccel`, `realDecel`, his top speed) or simply did not go.
+Not allowed: pushing any change in `src/`.
+Pass lines (about 40 minutes of running):
+1. The tool's read of a catch agrees with `tools/check-m172.js` on one game (seed 81, 2v2: the same catches and the same shots).
+2. Tables (2) and (3), with the spread over the six seeds beside each number.
+3. Table (4), one line a read, and how many could not have got there against did not go.
+4. One strip of a covered shot and one of an open man who did not shoot, with each choice's worth written on it, looked at.
+Reading rule: a difference smaller than the spread over seeds is called no difference. Stop condition: if line 1 does not agree, stop and say where they part.
+Expected in CJ's game: nothing changes.
+Results (Agent): measured 22 Dec, 13:22 to 14:45, on **223ed59** (main as I started; M175 came in later and changes a person's pass only), seeds 81 to 86, 10-minute games, IQ 100, `explore` 0, defaults. 36 games: as it is, with the smother back, and `catchShootAll` 0 (M161 alone, not asked: without it (3) has nothing to compare with on these seeds). Nothing in `src/` changed. ± is the spread (sd) of the six games' own means.
+**The answer.** In 5v5 shooting over a man looks best because the hand he expects is too small on exactly the shots where it matters. Of his 87 shots over a man within 1 m, 38 (6.3 a game) had a real contest of 0.55 or more: he saw 0.45, it was 0.67; he expected 51%, the game gave 26%, 34% went in. They looked worth 1.49 against 1.08 for the next best; at the game's chance they are worth 0.77. With the contest that was really there, 4 of the 38 would still have been his best choice. Of the other 49 it was still his best choice in 47: the man near him was beside or behind him, or late. **On average nothing shows** (contest seen 0.38, real 0.38), which is why M172 and M173 could not see it. The wrong number is the contest read (`contestHere`), and in it mostly WHERE the men will be: it takes how near each will be at the release, but the side he comes from as it is now. In 2v2 the same read errs the other way: it puts a man on him who stops short (below).
+- **Line 1, met.** `node tools/catch-why.js --agree`: seed 81, 2v2, against `tools/check-m172.js`: 89 / 89 catches, 9 / 9 shots off them, 62 / 62 shots, every field the same.
+- **Line 2, worth and outcome** (`--sum`; caught under 9.5 m from the rim; every catch, and the rest, in `mediator/checks/m177/tables-*.txt`). "Brought" = points of that possession. "Stay" is not a choice at the catch: he weighs it before the ball comes (`meetPlan`); at the catch the others are pass, attack (go to a spot), hold, reset.
+
+| | choice | worth to him, all catches | chosen | worth when chosen | brought |
+|---|---|---|---|---|---|
+| 5v5 covered (213) | shoot | 1.12 ± 0.09 | 35 ± 8% | 1.58 ± 0.17 | 1.53 ± 0.51 |
+| | drive | 1.04 ± 0.10 | 30 ± 9% | 1.49 ± 0.15 | 0.93 ± 0.33 |
+| | pass | 0.38 ± 0.20 | 17 ± 5% | 1.96 ± 0.12 | 1.32 ± 0.85 |
+| | attack | 1.02 ± 0.01 | 17 ± 7% | 1.02 ± 0.03 | 1.37 ± 0.42 |
+| 5v5 open (141) | shoot | 1.03 ± 0.12 | 29 ± 7% | 1.55 ± 0.15 | 1.95 ± 0.47 |
+| | drive | 1.06 ± 0.08 | 33 ± 7% | 1.51 ± 0.15 | 1.22 ± 0.58 |
+| | pass | 0.24 ± 0.13 | 14 ± 5% | 1.66 ± 0.22 | 1.10 ± 0.80 |
+| | attack | 1.00 ± 0.01 | 24 ± 4% | 1.00 ± 0.02 | 1.15 ± 0.27 |
+| 2v2 covered (27) | shoot | 1.23 ± 0.28 | 26 ± 23% | 1.92 ± 0.39 | 2.00 ± 1.32 |
+| | drive | 1.56 ± 0.15 | 72 ± 23% | 1.75 ± 0.17 | 0.95 ± 0.86 |
+| 2v2 open (110) | shoot | 1.45 ± 0.18 | 48 ± 11% | 1.92 ± 0.30 | 2.40 ± 0.67 |
+| | drive | 1.37 ± 0.08 | 40 ± 14% | 1.71 ± 0.19 | 1.11 ± 0.69 |
+| | pass | 1.30 ± 0.18 | 5 ± 4% | 1.45 ± 0.24 | 1.80 ± 1.73 |
+| | attack | 0.99 ± 0.01 | 8 ± 6% | 1.01 ± 0.04 | 1.75 ± 1.25 |
+
+  By the reading rule only the 5v5 covered drive is a difference (thought 1.49, brought 0.93), and it did not hold in the other two sets of games (1.32 and 1.26 brought). Over all 36 games drives brought less than thought (5v5 1.46 against 1.25 ± 0.33; 2v2 1.71 against 1.21 ± 0.55) and shots no less (5v5 1.64 against 1.70; 2v2 2.02 against 2.37): the way it points, not shown.
+- **Line 2, the make by distance** (shots off the catch, the man really nearest as the ball leaves):
+
+| | nearest | n | contest seen -> real | make he expected | the game's chance | went in |
+|---|---|---|---|---|---|---|
+| 5v5 | under 0.6 m | 0 (bodies stop at 0.65) | | | | |
+| | 0.6 to 1 | 87 | 0.38 -> 0.38 | 56 ± 4% | 49 ± 7% | 52 ± 15% |
+| | 1 to 1.5 | 25 | 0.33 -> 0.32 | 58 ± 8% | 58 ± 13% | 48 ± 25% |
+| | 1.5 to 2.5 | 14 | 0.23 -> 0.16 | 71 ± 16% | 82 ± 15% | 86 ± 43% |
+| | over 2.5 | 3 | 0.13 -> 0.03 | 79 ± 4% | 93 ± 5% | 100% |
+| 2v2 | 0.6 to 1 | 9 | 0.31 -> 0.31 | 64 ± 10% | 59 ± 24% | 56 ± 45% |
+| | 1 to 1.5 | 5 | 0.16 -> 0.28 | 80 ± 4% | 62 ± 21% | 80 ± 25% |
+| | 1.5 to 2.5 | 21 | 0.34 -> 0.22 | 64 ± 3% | 71 ± 10% | 76 ± 31% |
+| | over 2.5 | 32 | 0.20 -> 0.02 | 72 ± 7% | 82 ± 8% | 84 ± 15% |
+
+  5v5's 87, by the real contest: under 0.2: 31 (seen 0.29, real 0.05; expected 64%, chance 72%); 0.2 to 0.55: 18 (0.38, 0.35; 52%, 57%); 0.55 and over: 38 (0.45, 0.67; 51%, 26%). The block: he saw 0.00 every time, 3 of the 87 were blocked.
+- **What the contest read leaves out** (`--read`, `contestHere`'s own sum worked out again, right to 0.02 on average): how well it goes with the real contest, r = 0.53 as it is, **0.91 with the men where they really were as the ball left**, 0.50 with only the jumps put in. On the 38: he saw 0.45 (0.48 worked out again); with the right places 0.55; with everybody near going up too 0.58; really 0.67 (I did not work out the rest; the bonus for a man closing out is not in his sum). Its line "only the guard jumps at a jump shot" is out of date: since M127 any man within 2.5 m goes up (`shotJumpNow`), and on all 38 the hand was off the floor (17 of them not his guard's). Some of where they end up nobody could know: 0.91 is a ceiling, not what a better read would reach. Three men round him count as one: the game takes the strongest hand, not the sum.
+- **Line 2, (3) the smother back** (x0.35 on M172's read, one line of `decide` in a scratch copy), a game:
+
+| | M161 alone | as it is | smother back |
+|---|---|---|---|
+| 5v5 shots over a man within 1 m | 11.3 ± 2.9 | 14.5 ± 3.3 | 4.0 ± 1.1 |
+| of them a real contest of 0.55 or more | 5.3 ± 1.4 | 6.3 ± 1.4 | 1.3 ± 0.8 |
+| 5v5 shots off the catch | 20.5 ± 1.6 | 21.5 ± 3.4 | 7.3 ± 2.3 |
+| 5v5 covered / open shot, behind the arc | 39 ± 14 / 34 ± 7% | 42 ± 11 / 29 ± 9% | 10 ± 2 / 11 ± 6% |
+| 5v5 threes | 28.2 ± 1.9 | 30.8 ± 1.9 | 9.5 ± 3.4 |
+| 5v5 points a possession | 1.01 ± 0.05 | 1.06 ± 0.14 | 0.93 ± 0.16 |
+| 2v2 open shot, behind the arc | 71 ± 11% | 53 ± 13% | 48 ± 5% |
+
+  It would undo the whole rise three times over and take catch and shoot with it in 5v5 (open men too, 29% to 11%), and does nothing for 2v2's open men. On these seeds M172's rise itself (11.3 to 14.5) is about the spread; M173 had 12.8 to 15.8 over ten.
+- **Why open men in 2v2 pass it up:** 38 men open behind the arc at the catch and 0.6 s on did not shoot: 30 drove, 4 passed, 4 attacked. The shot was worth 1.14 ± 0.21 to them, what they took 1.62 ± 0.22. 23 of the 38 read a man within 1 m; really the nearest was 2.19 m off. With nobody read near, 27 of the 38 would have shot; without the x0.6 on a shot on the move (`moveShot`; 21 were moving), 14; without either, 31. The x0.6 did not show in the game: open shots taken on the move had a chance of 75% (5v5, 17) and 71% (2v2, 12) against 65% and 78% for the slower ones; few, and they are the ones he liked anyway.
+- **Line 3, (4) the 2v2 men who never came:** 16 of 67 shots (15 as `check-m172.js` counts them). **9 could have got within 1 m and did not go, 7 could not have** (4 of those 7 by under 0.3 m). 12 were his guard, 4 the helper. 15 were read as coming at him, 1 because he stood nearer him than his own man. "Best" = as near as a body could be if he had done nothing but go (`defAccel`, `realDecel`, his own top speed). Whole lines in `mediator/checks/m177/traced-reads.txt`.
+
+| seed, time | who | read at | he was, going | really at | best | |
+|---|---|---|---|---|---|---|
+| 81, 117.2 | guard | 0.95 m | 3.3 m, 3.0 m/s at him | 2.3 m | 0.88 | did not go |
+| 81, 468.4 | guard | 0.65 | 3.1, 2.8 | 2.6 | 0.80 | did not go |
+| 81, 633.4 | helper | 0.65 | 1.5, 3.6 (5.9 in all) | 2.0, ran on past | 0.67 | did not go |
+| 82, 8.1 | guard | 0.94 | 3.6, 4.0 | 2.4 | 0.95 | did not go |
+| 82, 351.6 | helper | 0.96 | 3.7, 3.3 (4.9) | 3.6, ran on past | 2.27 | could not |
+| 82, 443.4 | guard | 0.78 | 3.2, 2.8 | 3.1 | 1.10 | could not |
+| 83, 119.3 | helper | 0.65 | 2.8, 0.6 | 2.8, stood | 0.87 | did not go |
+| 83, 508.1 | guard | 0.65 | 2.9, 2.3 | 2.4 | 0.71 | did not go |
+| 84, 236.5 | guard | 0.68 | 3.4, 3.4 | 2.9 | 1.22 | could not |
+| 84, 366.6 | guard | 0.75 | 3.2, 3.0 | 3.4 | 1.29 | could not |
+| 84, 423.5 | guard | 0.65 | 3.0, 2.0 | 2.7 | 0.89 | did not go |
+| 84, 560.9 | guard | 0.65 | 3.1, 2.4 | 2.2 | 0.89 | did not go |
+| 84, 606.1 | guard | 0.91 | 3.6, 2.8 | 2.4 | 1.65 | could not |
+| 85, 375.4 | helper | 0.77 | 3.3, 3.5 (4.9) | 2.9, ran on past | 2.01 | could not |
+| 86, 216.6 | guard | 0.65 | 3.0, 2.4 | 2.7 | 1.03 | could not |
+| 86, 512.6 | guard | 0.65 | 2.8, 1.5 | 2.1 | 0.76 | did not go |
+
+- **Found on the way: the new guard acts on an old picture.** For the first 0.18 s after a catch, a bot who has just become the guard on the ball goes by where the man on the ball was when he last guarded him (`this.hist[0]` in `defenceMove`; the list is not emptied when he changes jobs). Over the six 2v2 games it was over 0.5 s old at 993 of 1292 changes of the ball, 3.5 to 4.0 s on average; one 5v5 game 225 of 247, 10.8 s. In all 12 guard cases above it was 1.3 to 11.8 s old. Followed step by step in one (81, 117.2): he steers to the side, plants, turns back at 0.2 s, plants again and is at 1.5 m/s when he should be arriving. That it is why the guards stop short I have shown in that one only: over all changes he plants about as often without it (63% against 57%). `--guard`.
+- **Line 4, strips looked at** (stills only, `mediator/checks/m177/`; I watched nothing moving). `5v5-s81-shot-t175-home4`: three red men round him, the nearest 0.6 m, hands up; shoot 1.49, attack 1.10, pass 0.60, drive 0.32; contest read 0.44, real 0.69; expected 45%, chance 15%. `5v5-s81-shot-t27-away3`: a man in front and one at his side, hands up; shoot 1.24 over attack 1.00; 0.58 read, 0.68 real; 38%, 32%. `2v2-s84-open-t298-away2`: open by 2.5 m at the arc, the guard still 2.4 m off as he takes it; drive 2.53, shoot 1.23, attack 1.00; read a man at 0.65 m, nobody within 1.7 m at 0.6 s. `5v5-s81-open-t160-home3`: open by 3.1 m, 9.1 m out; drive 1.56, shoot 0.39. The strips are the game in the page, so not the headless games' moments.
+- Two things about the check tools: `check-m172.js` (and `check-m161.js`) take the release 0.09 s (5v5) and 0.04 s (2v2) after the ball has left; it hardly moves the counts (86 within 1 m, 87 as it leaves). Covered is judged at 0.6 s where he did not shoot, as the Spec says, so a man who drove past his guard may count as open.
+- Not checked: how much of "where they will be" a man could read; other seeds; other builds (every shooter here had a rating of 75, every defender 50).
+- Files: `tools/catch-why.js` (new); outside the Area: `mediator/checks/m177/` (the tables, the traced reads, four strips, the 36 games, gzipped: `--sum`, `--trace`, `--read` take them as they are), the M177 bullet in `docs/STATE.md`. Commands at the top of the tool. Took about 80 minutes against 60: twelve games more than asked, and the guard's picture.
+- **Proposed follow-up (one, for the Mediator): the contest he reads is taken where each man will be at the release, not only how near** (`botManAt` works the place out and throws it away; `contestHere` then uses the side he is on now), with every man near going up as the game has it, and a guard read to the place he guards from rather than to the shooter's chest. Its test is here: `--sum`'s T2e (the 38) and `--read`'s r, before and after. Second, a small one of its own: empty the guard's picture when he changes jobs.
+Verdict (Mediator, 22 Dec 19:30): **Done**, against its question: it says which number is wrong. He shoots over men because he reads the hand too small on exactly the smothered shots: he sees how near each man will be at the release but takes the side he comes from as it is now. In 2v2 open men pass the shot up because he reads a guard on him who stops 2 to 3 m short. Checked myself, from the kept games: `--read` and `--sum` on `mediator/checks/m177/games/as-it-is` give the same tables: the 38 shots with a real contest of 0.55 or more, seen 0.45 against 0.67, expected 51% against the game's 26%, still his best choice in 4 of 38 once the hand is right; seen against real r = 0.53, and 0.91 with the men where they really were. The strip `5v5-s81-shot-t175-home4.jpg` looked at: three red men round him with their hands up, and he shoots 1.49 over 1.10. The code: `view()` in src/bot.js fills `hist` and reads `hist[0]`, and only a dead ball empties it, so the old picture is possible as reported. Line 1 met (every catch and shot the same as `check-m172.js`). Lines 2 to 4 met. Putting the smother back is shown to be the wrong answer: it takes catch and shoot away with it (open men 29% to 11%). Actual time: 60 minutes by its commits (its own text says 80) against a size of 60, with twelve games it was not asked for and the guard's old picture; both were worth it. Its proposal (the contest read where each man will be, and the guard's picture emptied when he changes jobs) is a second follow-up of M172, so it waits for CJ's yes (rule 16). Not checked: other seeds, other builds.
+Outside review (after two misses): -
+CJ's game: -
