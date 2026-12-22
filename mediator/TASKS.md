@@ -124,33 +124,52 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 
 ## Mediator handoff (the next Mediator reads this after CLAUDE.md, DECISIONS and the rules above)
 
-Taken over: 21 Dec 2026, 17:43
-Handed over: 21 Dec 2026, 18:05 (that one, whole, is in `mediator/HISTORY.md`, "Handoff of 21 Dec 18:05, with its additions to 23 Dec")
+Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Mediator chat: https://claude.ai/chat/b7fae905-66cb-3a38-a3de-78d565722f02
 
-**In the middle of:**
-- **The new way of proving (shared "Agent, then you, then the check", 23 Dec):** topics 01 to 03 on `lab` are read. **After five builds, one line each here** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
-  1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
-- **The order of the tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M189 (says start; the fix of M179, Not done 23 Dec 04:10: guards see right but ran past their man), M187, M181, M185, M154, M170 (the Mediator rewrites it first with CJ's catch answers of 21 Dec 23:47), M111. M190 and M178 share no file with them. **Told to CJ, 23 Dec 02:10: M179 (now M189) may run while he plays; M181 and M185 wait for what he says about the swarm build** (its `contestHand` and `shotPhys` change what they build on).
-- **The new body, so that it does not loop (CJ's fear, 23 Dec 02:41):** the recordings of a real player take our man's place in the sandbox, one move a task, each steered and judged by CJ in its own chat (as in M188, Done 23 Dec 04:45), all on the branch `motion-oneshot`. The formula man is not shaped once more. The order: **M190 the jog (start)**; then start and stop, with his rule for changing his mind in a step (the short moment, on to 70%, the blend) and its three sliders (Start 1 and 2, Stop 1, and Stop 3 without the flailing arms); tight turns (only 102_03 is plain movement); the run (thin: Run 1 and the end of Run 6; look for more first); stance, slide and defensive zig zag; the feint and the flicked stick, with a goal for his eyes, so that a flick moves him across and does not turn him round (FG1 to 3; CJ: "our man has no context of purpose"); the pivot; feint clips 5 and 6 as catch, look, bring across, go. Last M178, the port, rewritten for it. What each clip is good for, in his words: M188 in the archive, "CJ, move by move". Never ask him for a number; ask him what looks wrong. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
-- **The swarm build:** everything of ZBallSwarm is on the branch `swarm` (`SWARM.md` there); CJ may delete the old repo and its chat. His play link (https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd) holds `all3`. Pieces come in one at a time, picked from what he feels; no round 4. Its own warning: too many open dunks in 5v5 with `planBody`.
+**In the middle of:** nothing is running and nothing waits for a review or a check. CJ went to bed at 04:32 and goes on in the morning. Two tasks say start and share no file: M189 and M190.
+- **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
+  1. **M190, the jog (start).** Only the jog counts; standing and starting are a plain fade there.
+  2. Start and stop, with his rule for changing his mind in a step (`docs/DECISIONS.md`, "The new body": a short moment, on to 70%, then the blend) and its three sliders. Start 1 and 2, Stop 1, and Stop 3 without the flailing arms.
+  3. Tight turns: only 102_03 is plain movement; 2 and 4 are dribble moves to him.
+  4. The run. Thin: Run 1 and the end of Run 6; look for more first.
+  5. Stance, slide and defensive zig zag.
+  6. The feint and the flicked stick (FG1 to 3), with a goal for his eyes, so that a flick moves him across and does not turn him round. CJ: "our man has no context of purpose".
+  7. The pivot. Feint clips 5 and 6 as catch, look, bring across, go.
+  8. M178, the port into the game, rewritten for the new body first.
 
-**Not sure of:** whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in. Whether the swarm's pieces play as well as they count: nobody watched.
+  What each clip is good for, in his words: M188 in the archive, "CJ, move by move"; his ideas for later: `docs/asked-for.md`. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours; M190 publishes there), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
+- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M189 (start)**, M187, M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M189 mends M179, which was Not done: guards see right but run past their man. It is live on his link like that, and he knows. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
+- **The swarm build (`all3`).** Everything is on the branch `swarm` (`SWARM.md`); CJ may delete the old repo and its chat. He plays it at https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd and jots thoughts; they are saved in `docs/asked-for.md`. Pieces come in one at a time, picked from what he feels; no round 4. My pick for the first: real bodies together with `planBody` (the cool passing and the hard stops he liked). Its own warning: too many open dunks in 5v5 with `planBody`. The question for him before shots by physics: does a miss feel fair?
+- **After five builds checked the new way, one line each** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
+  1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
+  - M179 failed in the Mediator's own use, so no check was spent: 55 minutes against 35. M188 only measured: no check.
+
+**Not sure of:**
+- Whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in.
+- Whether the swarm's pieces play as well as they count: nobody watched.
+- Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. M189's check counts it.
+- Whether recorded strides hold up under a stick at 4.5 m/s. M190 finds out; its stop condition says to show the worst.
 
 **Only this chat knew:**
-- CJ, 21 Dec 02:07: "feels like you're doing work that should've been a task": tracing a cause is an Agent's. Take what he answered off his list the same turn.
+- Tracing a cause is an Agent's work (CJ, 21 Dec 02:07: "feels like you're doing work that should've been a task"). Using M179 took me over half an hour, most of it runs that were too long: stage the same moment twice (`mediator/checks/new-guard.js`), not whole games.
+- That script plays CJ's give-and-go at the check ball; `BD=1` is a guard on a bot's stick (Red 2, his team-mate), `BD=0` Red 1's own guarding. The two are different code: try both.
+- For the sandbox: `git worktree add --detach <dir> origin/motion-oneshot`, link `node_modules`, `node tools/motion-oneshot/real-check.js`. Its page stays empty in a browser here (the 3D library comes from outside); the strips in `sheets/` show it.
 - A push once failed in silence for three hours (22 Dec): never hide a push's errors; after each, `git status -sb` must not say "ahead".
 - The sim and `tools/regression.js` read only the first `--set`: every key in one, comma-separated. Never run a tool with `--help`: `stall-hunt.js` starts a whole night. More than two heavy programs on two cores is slow, not broken.
-- Running things: `CHROMIUM_PATH` set to the browser under `/opt/pw-browsers/`; a switch's off-check wants the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`). More of it: the old handoff, "Reviewing, what works" and "Only this chat knew" (CJ's PC as a workshop, the sim's review, the data kept there).
-- No learning night until the sim is close and the false rules are out of the game (CJ, 19 Dec 16:34; the old handoff, "Learning").
+- `CHROMIUM_PATH` is the browser under `/opt/pw-browsers/`. A switch's off-check wants the baseline from before its commit (`git show <commit>~1:tools/baseline.txt`). More: the older handoffs, "Reviewing, what works" and "Only this chat knew" (CJ's PC as a workshop, the sim's review, the data kept there).
+- No learning night until the sim is close and the false rules are out of the game (CJ, 19 Dec 16:34).
 
-**How CJ likes it**: short, the finding first, one question at a time with a recommendation; no start texts in chat, only which task says start; research settles what it can and leaves him the real choices; say plainly when an estimate was wrong; text for other chats ready to paste. He does several things at once, plays at night, and leans on one chat for days: take things off his list. He would rather try a first version and change it than settle everything first (22 Dec 23:16).
+**How CJ likes it:** short, the finding first, one question at a time with a recommendation; no start texts in chat, only which task says start; say plainly when you were wrong; text for other chats ready to paste. On movement never ask him for a number: ask what looks wrong, also the obvious ("so obvious to me that i didnt feel it important to mention it"), and believe his eye, which was right three times against the numbers in M188. He does several things at once, plays at night, and leans on one chat for days: take what he answered off his list the same turn. He would rather try a first version and change it than settle everything first (22 Dec 23:16).
 
 ## Parked, backlog, owed
 
 Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
+
+### New Mediator
+CJ: start | new chat | Good time for a new Mediator: everything is written down.
 
 ## Worth a look (never blocks)
 
