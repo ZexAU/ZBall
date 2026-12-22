@@ -31,7 +31,7 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | Job | Status | Needs |
 |---|---|---|
 | 05-researcher | Done | - |
-| 05-checker | Open | 05-researcher |
+| 05-checker | Taken | 05-researcher |
 
 ## 06: Which recordings show standing ready, a defensive slide, running backwards and a pivot?
 | Job | Status | Needs |
