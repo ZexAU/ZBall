@@ -47,6 +47,8 @@ const GAME = (size, SET, TS, off) => `(() => {
       else { const S = ['r', 'l'].map(n => arm(B, null, n)); rec.over = r2(Math.min(...S.map(a => Math.hypot(b.x - a.S.x, b.y - a.S.y, b.z - a.S.z) - a.len - P.ballRadius))); }   // off: m the ball is beyond a straight arm as he stands
       PK.push(rec); }
     left = c; const r = kl0.apply(this, arguments);
+    if (rec) { const b = ballBody.translation(), v = ballBody.linvel(), p = NOW, t = fivePos(p), q = playerBody.translation(), w = fiveVel(p), f = (o, ox, oz) => { const x = o.x - b.x, z = o.z - b.z, l = Math.hypot(x, z) || 1; return r2(((v.x - ox) * x + (v.z - oz) * z) / l); }, o = p === CTX.dfn ? def : p.h;   // how the ball leaves: m/s toward the man who poked it, toward the dribbler (each from where he goes), up; how far in front of the man it was
+      Object.assign(rec, { toMan: f(t, w.vx || 0, w.vz || 0), toDrib: f(q, pl.vx, pl.vz), up: r2(v.y), vm: r2(Math.hypot(w.vx || 0, w.vz || 0)), fwd: r3((b.x - t.x) * Math.sin(o.yaw) + (b.z - t.z) * Math.cos(o.yaw)) }); }
     if (r && (drb || /in the gather/.test(why))) { cause = c; L = { c, me, t: simTime, by: poke ? PK[PK.length - 1].who : null }; LOST.push(L); if (rec) L.rec = rec; }
     return r; };
   const ss0 = setState; setState = function (a, w) { if (a !== ctl.state) { if (ctl.state === 'dribble') { const k = String(w || '').replace(/[0-9.]+/g, '#').slice(0, 60); if (a !== 'free' || !/knocked loose/.test(w || '')) left = a === 'held' ? 'picked up' : k; X.ends[a + ': ' + k] = (X.ends[a + ': ' + k] || 0) + 1; } if (a === 'free' && !/knocked loose/.test(w || '')) cause = 'other: ' + String(w || ''); } return ss0.apply(this, arguments); };
