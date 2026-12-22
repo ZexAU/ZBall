@@ -62,3 +62,9 @@ if (require.main === module) {
     row('**Total**', f(mean(r.trips.map(t => t.sim)), 2), f(mean(r.slow.map(t => t.sim)), 2), f(mean(r.quick.map(t => t.sim)), 2), f(all, 2), '', '');
   }
 }
+// the first folder against each of the others, seed by seed: the change in the mean time to half way, and its standard error
+if (require.main === module && RS.length > 1) {
+  head('Against ' + path.basename(RS[0].dir) + ', seed by seed', ['mean s', 'change, s (± standard error)', 'quicker in', 'over 8 s', 'over 8 s, NBA count', 'lost before half way', 'shielding, s a trip', 'passes ahead or back, s a trip', 'under 80% of top speed, s a trip']);
+  for (const r of RS) { const D = r.perGame.map((x, i) => x - RS[0].perGame[i]); if (r.seeds.join() !== RS[0].seeds.join()) { console.error('seeds differ: ' + r.dir); continue; } const n = r.trips.length;
+    row(path.basename(r.dir), f(mean(r.trips.map(t => t.clock)), 2), r === RS[0] ? '-' : f(mean(D), 2) + ' (± ' + f(se(D), 2) + ')', r === RS[0] ? '-' : D.filter(d => d < 0).length + ' of ' + D.length, f(100 * r.slow.length / n, 0) + '%', f(100 * r.trips.filter(t => t.nba > 8).length / n, 0) + '%', f(100 * r.lost / (n + r.lost), 0) + '%', f((sumBy(r.trips, 'shield') + sumBy(r.trips, 'between')) / n, 2), f(sumBy(r.trips, 'passing') / n, 2), f(sumBy(r.trips, 'speedup') / n, 2)); }
+}

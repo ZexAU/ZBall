@@ -31,3 +31,9 @@ for (const d of process.argv.slice(2)) {
   const NN = (n, L) => console.log(n + ': ' + L.length + ', mean ' + f(mean(L.map(r => r.sec)), 2) + ' s, set off at ' + f(mean(L.map(r => r.v0))) + ' m/s, top speed reached ' + f(mean(L.map(r => r.top))) + ' m/s; ended by: ' + Object.entries(L.reduce((a, s) => (a[s.next] = (a[s.next] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + pct(v, L.length)).join(', '));
   NN('Runs with the ball', N); NN('  in slow trips', N.filter(r => r.slow)); console.log('  runs a trip: slow ' + f(N.filter(r => r.slow).length / R.slow.length, 1) + ', quick ' + f(N.filter(r => !r.slow).length / R.quick.length, 1));
 }
+// where the ball is picked up after a made basket: the handler's distance from the basket he attacks the first time an opponent is within 6 ft (1.83 m) of him in play
+for (const d of process.argv.slice(2)) {
+  const T = read(d).trips.filter(t => /made basket/.test(t.why)), HOOP = 14 - 1.575, L = []; let none = 0, all = 0, n = 0;
+  for (const t of T) { let hit = null; for (const s of t.S) if (s[I.id] && !s[I.ib]) { all++; if (s[I.near] < 1.83) n++; if (hit === null && s[I.near] < 1.83) hit = Math.hypot(HOOP - s[I.px], s[I.pz]) / 0.3048; } if (hit === null) none++; else L.push(hit); }
+  L.sort((a, b) => a - b); console.log('\nPick-up after a make, ' + path.basename(d) + ': ' + T.length + ' trips; a man within 6 ft before half way in ' + pct(L.length, T.length) + ', first at a median ' + f(L[L.length >> 1], 0) + ' ft from the basket (half way is 41 ft); within 6 ft ' + pct(n, all) + ' of the time he has it');
+}
