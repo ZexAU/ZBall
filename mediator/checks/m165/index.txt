@@ -1,2 +1,5 @@
 M165, the check of M155 (commit f19e218). Strips: node tools/check-m155-sheet.js OUT --size 2 --seed 72 --secs 260 --n 5 --miss 3; --size 5 --seed 73 the same.
 Taken in the order they came, 5 s apart, none left out. Above: from the side, only the two men. Below: everybody, from the angle of the game's own camera. A frame every 1/30 s; cm: the drawn hand (wrist to finger tips) from the skin of the drawn ball.
+ten-pokes-at-the-touch.jpg: the ten pokes, the picture 1/30 s before the touch and the one at it, side view over game view; 2v2 pokes 1 to 5 in the first two rows, 5v5 pokes 1 to 5 in the last two.
+games/: one line a game (xz). m165-52-games: the task's seeds. handling: 2v2 seeds 81 to 88, one team 95 and the other 50 (--handle 95,50; blue 95 on odd seeds). extra-1v1: seeds 81 to 90 off and on, and 1v1 74, 2v2 71, 72, 74 again with how the ball leaves the poke.
+Tables: xz -dc FILE > f.jsonl; node tools/check-m155.js --sum f.jsonl

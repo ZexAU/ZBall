@@ -14,6 +14,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 
 - **M155 (Ready for review):** a dribble is poked away only when a defender's hand goes to the ball and gets there (`pokeHand`); its check M165 may start. The baseline was recorded again.
+- **M165 (Ready for review), the check of M155:** 619 of 619 pokes had a hand on the ball; steals as before in 5v5 and 2v2, up from 9.9 to 15.4 a game in 1v1 (reason in its Results).
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
