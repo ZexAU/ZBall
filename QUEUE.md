@@ -78,13 +78,40 @@ Read by the Mediator: 23 Dec 2026, 23:55
 | 11-checker | Done | 11-researcher |
 
 ## 12: Trial B: a man driven by hand-picked moves joined by recorded ones
+Read by the Mediator: 24 Dec 2026, 00:20
 | Job | Status | Needs |
 |---|---|---|
 | 12-researcher | Done | - |
 | 12-checker | Done | 12-researcher |
 
 ## 13: Where else are there recordings of a man who changes direction quickly?
+Read by the Mediator: 24 Dec 2026, 00:20
 | Job | Status | Needs |
 |---|---|---|
 | 13-researcher | Done | - |
 | 13-checker | Done | 13-researcher |
+
+## 14: How does a jogging man get into a set move with no seam?
+| Job | Status | Needs |
+|---|---|---|
+| 14-researcher | Open | - |
+| 14-checker | Open | 14-researcher |
+
+## 15: How does he break off a set move, and flow out of it?
+| Job | Status | Needs |
+|---|---|---|
+| 15-researcher | Open | - |
+| 15-checker | Open | 15-researcher |
+
+## 16: While a set move plays, which body parts may still be calculated, and who leads?
+| Job | Status | Needs |
+|---|---|---|
+| 16-researcher | Open | - |
+| 16-checker | Open | 16-researcher |
+
+## 17: For and against: a set move carries the man, our calculations build the bridges
+| Job | Status | Needs |
+|---|---|---|
+| 17-reader-a | Open | 14-checker, 15-checker, 16-checker |
+| 17-reader-b | Open | 14-checker, 15-checker, 16-checker |
+| 17-referee | Open | 17-reader-a, 17-reader-b |
