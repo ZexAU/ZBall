@@ -106,7 +106,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 ## 16: While a set move plays, which body parts may still be calculated, and who leads?
 | Job | Status | Needs |
 |---|---|---|
-| 16-researcher | Open | - |
+| 16-researcher | Taken | - |
 | 16-checker | Open | 16-researcher |
 
 ## 17: For and against: a set move carries the man, our calculations build the bridges
