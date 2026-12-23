@@ -156,6 +156,7 @@ Read by the Mediator: 24 Dec, 01:56
 | 22-checker | Done | 22-researcher |
 
 ## 23: Ball trials E and F
+Read by the Mediator: 24 Dec, 02:25
 | Job | Status | Needs |
 |---|---|---|
 | 23-researcher | Done | - |
@@ -163,6 +164,7 @@ Read by the Mediator: 24 Dec, 01:56
 
 ## 24: The shortest way to get the new man into the real game
 Read by the Mediator: 24 Dec, 02:12
+The page "In the game 1" did not work for CJ (24 Dec 02:14: "nothing like any of our tests", the button dead): `start.js` reads `$('netbtn')`, which is not there where WebRTC is blocked, as on claude.ai, so it stopped before the new man was switched on. He steered today's man only; his words say nothing about the new one. Mend: `if ($('netbtn')) ...`, tried by the Mediator with WebRTC taken away.
 | Job | Status | Needs |
 |---|---|---|
 | 24-researcher | Done | - |

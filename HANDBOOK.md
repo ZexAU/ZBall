@@ -25,6 +25,8 @@ A finding is a fact with its place: a file and line, a source you opened, or a c
 ## A page for CJ
 Publish it private to him and, if your tools can, file it at once in his folder ZBall > Play now (move_to_folder, folder_id 24abe636-8cc7-4d99-ad8f-8d7460c96209). A second version of the same page is published over the first, not beside it. Test pages of your own that he is not meant to open: don't publish them. Delete nothing of his; the Mediator moves a page on to "Trials, done" once he has judged it.
 
+Before you publish a page made from the game, open it once as claude.ai shows it: with `window.RTCPeerConnection` taken away (an init script in Playwright), press every button on it, and read back that what the page is about is really switched on. (24 Dec: "In the game 1" showed CJ the old man all along.)
+
 ## This project
 ZBall is a basketball game in the browser (Three.js, Rapier physics, no build step): a realistic feel shown arcade style. Its code is on the branch main of https://github.com/ZexAU/ZBall (`src/`; the headless sim and tools in `sim/` and `tools/`).
 - To run the game's code, take a separate copy of main: `git clone --depth 1 https://github.com/ZexAU/ZBall game`, then `cd game && npm ci` (add `--ignore-scripts` if the browser download is refused). Say in your file which commit of main you studied.
