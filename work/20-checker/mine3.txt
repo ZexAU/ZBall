@@ -1,0 +1,22 @@
+page holds pool-turns.js word for word: true
+page holds man2.js word for word: false
+old pool is the first part of the new one: true | new pieces 40 seconds 113.8
+man2 with the old pool against man.js, 40 s of my stick, largest difference m 0
+old joint acceleration m/s2: mid 15 99% 88 99.9% 149 | hardest pieces 16_15 782, 102_15 432, 102_30 286, 102_08 273, 104_06 272, 102_19 265 | bone length changes at most cm 0.2
+ACCAD joint acceleration m/s2: mid 20 99% 101 99.9% 140 | hardest pieces F1_C11 382, F1_C17 196, M1_C9 191, M1_C24 184, F1_C9 173, F1_C15 171 | bone length changes at most cm 0.2
+starts, 48 ways, A 1.5 m/s 0.18 (0.12-0.22) | 4 m/s 0.65 (0.50-0.68)
+starts, 48 ways, A2 1.5 m/s 0.15 (0.08-0.20) | 4 m/s 0.63 (0.36-0.76)
+his 12 moments, side to side 0.3 s, A: different runs 10 of 12 | poor % by moment 0 21 33 50 21 44 29 36 50 29 44 27
+his 12 moments, side to side 0.3 s, A2: different runs 6 of 12 | poor % by moment 23 23 29 36 23 36 23 36 36 29 31 15
+his 12 moments, side to side 0.6 s, A: different runs 11 of 12 | poor % by moment 52 39 35 37 30 20 30 22 32 30 24 35
+his 12 moments, side to side 0.6 s, A2: different runs 8 of 12 | poor % by moment 50 25 50 50 39 50 30 43 50 33 32 25
+his 12 moments, side to side 0.8 s, A: different runs 10 of 12 | poor % by moment 60 70 41 44 48 36 48 48 36 48 45 30
+his 12 moments, side to side 0.8 s, A2: different runs 8 of 12 | poor % by moment 11 30 37 44 26 37 30 43 44 32 39 25
+his 12 moments, side to side 1 s, A: different runs 10 of 12 | poor % by moment 46 38 48 56 46 44 46 41 50 46 48 50
+his 12 moments, side to side 1 s, A2: different runs 11 of 12 | poor % by moment 16 20 21 27 38 13 20 15 29 4 4 16
+his stick from standing, gaps 10% more or less, 40 runs, 0.6 s, A: poor 34.1%, by run 35.00 (23.81-45.00) | metres 0.85 (0.50-1.32)
+his stick from standing, gaps 10% more or less, 40 runs, 0.6 s, A2: poor 44.2%, by run 45.83 (33.33-54.55) | metres 0.48 (0.34-0.83)
+his stick from standing, gaps 10% more or less, 40 runs, 0.8 s, A: poor 46.2%, by run 45.83 (38.46-54.17) | metres 0.99 (0.67-1.27)
+his stick from standing, gaps 10% more or less, 40 runs, 0.8 s, A2: poor 35.3%, by run 35.00 (26.09-45.83) | metres 0.92 (0.58-1.32)
+his 12 moments, W then S, A: different runs 12 of 12
+his 12 moments, W then S, A2: different runs 10 of 12

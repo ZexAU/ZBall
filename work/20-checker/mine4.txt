@@ -1,0 +1,3 @@
+page man against measured man, 40 s, largest difference m 0
+A starts, his stick, 48 ways: 1.5 m/s 0.23 (0.18-0.28) | 4 m/s 0.72 (0.59-0.77) | only his 8 ways 0.72 (0.59-0.76)
+A2 starts, his stick, 48 ways: 1.5 m/s 0.23 (0.17-0.31) | 4 m/s 0.72 (0.69-0.94) | only his 8 ways 0.81 (0.70-0.83)
