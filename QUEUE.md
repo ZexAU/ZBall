@@ -121,18 +121,21 @@ Read by the Mediator: 24 Dec 2026, 01:12
 | 17-referee | Done | 17-reader-a, 17-reader-b |
 
 ## 18: Ball trial C
+Read by the Mediator: 24 Dec 2026, 01:18
 | Job | Status | Needs |
 |---|---|---|
 | 18-researcher | Done | - |
 | 18-checker | Done | 18-researcher |
 
 ## 19: Ball trial D
+Read by the Mediator: 24 Dec 2026, 01:18
 | Job | Status | Needs |
 |---|---|---|
 | 19-researcher | Done | - |
 | 19-checker | Done | 19-researcher |
 
 ## 20: Does Trial A get better with more recordings, and which would help most?
+Read by the Mediator: 24 Dec 2026, 01:18
 | Job | Status | Needs |
 |---|---|---|
 | 20-researcher | Done | - |
@@ -150,3 +153,9 @@ Read by the Mediator: 24 Dec 2026, 01:14
 |---|---|---|
 | 22-researcher | Taken | - |
 | 22-checker | Open | 22-researcher |
+
+## 23: Ball trials E and F
+| Job | Status | Needs |
+|---|---|---|
+| 23-researcher | Open | - |
+| 23-checker | Open | 23-researcher |
