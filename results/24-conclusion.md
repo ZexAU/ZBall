@@ -66,7 +66,7 @@ Each is something you can play. Everything stays behind one switch, off by defau
 | 2 | The same with ball and hoop, after mending the feet at hand-overs | Dribble, shot, layup. Do you see the change? | R2, dunks from speed |
 | 3 | Quickness and height as sliders | How quick is quick enough? | |
 | 4 | 1v1, both of his kind, the defender with today's sliding when close | Is it a duel? | bot strength ratings, online |
-| 5 | R2 and running dunks, once there are recordings of fast runs; until then the game's own run above 4.5 m/s | Speed | |
+| 5 | R2 and running dunks, once there are recordings of fast runs; until then perhaps the game's own run above 4.5 m/s, untried | Speed | |
 | 6 | Teammates and helpers, then online | | 2v2 and 5v5 with him until then |
 
 **Why the ball second:** it already runs, it is what makes this a basketball game, and the hand-overs are the biggest open question.
