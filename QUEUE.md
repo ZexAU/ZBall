@@ -94,7 +94,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 ## 14: How does a jogging man get into a set move with no seam?
 | Job | Status | Needs |
 |---|---|---|
-| 14-researcher | Taken | - |
+| 14-researcher | Done | - |
 | 14-checker | Open | 14-researcher |
 
 ## 15: How does he break off a set move, and flow out of it?
