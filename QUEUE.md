@@ -135,4 +135,4 @@ Read by the Mediator: 24 Dec 2026, 01:00
 | Job | Status | Needs |
 |---|---|---|
 | 20-researcher | Done | - |
-| 20-checker | Open | 20-researcher |
+| 20-checker | Taken | 20-researcher |
