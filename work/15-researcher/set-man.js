@@ -66,7 +66,7 @@ const SetMan = (() => {
     return L;
   }
 
-  const DEF = { clip: 'm1', early: 0.15, late: 0.7, half: 0.1, fade: 0.25, lean: 0, small: false, brake: 3.2, push: 8 };
+  const DEF = { clip: 'm1', early: 0.15, late: 0.7, half: 0.1, fade: 0.25, lean: 0, small: false, brake: 3.2, push: 8, gap: 0.08 };
   function make(way = 'C', opt = {}) {
     const o = Object.assign({}, DEF, opt), M = { way, o, mode: 'run', t: 0, log: [], pct: null }, L = M.L = layer(o.half); let B = M.B = Bo.make({ x: o.x || 0, z: o.z || 0, vz: o.v === undefined ? 0 : o.v, yaw: 0 }), set = null, plan = null, hold = null, fade = null, turnTo = null;
     const note = (e, x) => M.log.push(Object.assign({ t: M.t, e }, x)); let lastTh = 0;
@@ -108,17 +108,17 @@ const SetMan = (() => {
       const free = other(set.T.m.plant), v = vNow(r), pct = M.share(); note('out', { pct, kind: I.crouch ? 'crouch' : I.V ? 'go' : 'stop', speed: Math.hypot(v.x, v.z) });
       const yaw = yawOf(L.W.hl), plant = L.F[set.T.m.plant], pk = 'toe' + set.T.m.plant;
       if (I.crouch || !I.V) { const P = I.crouch ? crouchPic : standPic, done_ = pel => { if (I.crouch) { hold = { W: shift(P(yaw), V(pel.x, 0, pel.z)) }; M.mode = 'hold'; set = plan = null; } else standAt(yaw, pel); };
-        if (way === 'C') { const W1 = P(yaw), pT = V(plant.x - W1[pk].x, 0, plant.z - W1[pk].z), T = clamp(0.3 + 0.35 * Math.hypot(pT.x - L.W.pel.x, pT.z - L.W.pel.z), 0.3, 0.5); step(free, T, v, V(0, 0, 0), pT, () => W1, null, () => done_(pT)); return; }
+        if (M.way === 'C') { const W1 = P(yaw), pT = V(plant.x - W1[pk].x, 0, plant.z - W1[pk].z), T = clamp(0.3 + 0.35 * Math.hypot(pT.x - L.W.pel.x, pT.z - L.W.pel.z), 0.3, 0.5); step(free, T, v, V(0, 0, 0), pT, () => W1, null, () => done_(pT)); return; }
         const pel = V(L.W.pel.x + v.x * 0.1, 0, L.W.pel.z + v.z * 0.1); const old = set; done_(pel); join(old); return; }
       const s = start(free, I.th), c = s.c, k = I.V / c.ref, kR = clamp(Math.max(R.FEEL.start / (c.acc * k), k / R.TUNE.stretch), 0.85, 1.15); note('next', { clip: c.id, gap: s.g });
-      if (way === 'C') { const rel = wrap(I.th - head(sub(V(L.W.pel.x, 0, L.W.pel.z), V(plant.x, 0, plant.z)))), T = 0.28 + 0.14 * ease((Math.abs(rel) - 1) / 1.6), full = c.vz[s.l.q] * k, v1 = long(V(Math.sin(I.th), 0, Math.cos(I.th)), Math.min(full, o.push * T * 0.8)); step(free, T, v, v1, null, t => trackPic(c, s.l.q - t * 120 * kR, I.th), null, () => startAt(v1, I.th, c, s.l.q + 0.5, I.V)); return; }
+      if (M.way === 'C') { const rel = wrap(I.th - head(sub(V(L.W.pel.x, 0, L.W.pel.z), V(plant.x, 0, plant.z)))), T = 0.28 + 0.14 * ease((Math.abs(rel) - 1) / 1.6), full = c.vz[s.l.q] * k, v1 = long(V(Math.sin(I.th), 0, Math.cos(I.th)), Math.min(full, o.push * T * 0.8)); step(free, T, v, v1, null, t => trackPic(c, s.l.q - t * 120 * kR, I.th), null, () => startAt(v1, I.th, c, s.l.q + 0.5, I.V)); return; }
       const old = set; startAt(v, I.th, c, Math.max(0, s.l.q - 0.25 * 120 * kR), I.V); join(old);
     }
-    function join(old) { if (way === 'A') { fade = { s: old, t: 0 }; L.free = true; L.off = null; } else L.cut(o.half); }
+    function join(old) { if (M.way === 'A') { fade = { s: old, t: 0 }; L.free = true; L.off = null; } else L.cut(o.half); }
     function early(I, r) {   // before 15 %: the leg is on its way out
       const S = set.T.m.plant, v = vNow(r), h = head(v), pct = M.share(), u0 = S === 'L' ? 0.5 : 0, u = (u0 + 0.12 + 0.13 * clamp(pct / 0.15, 0, 1.4)) % 1, sp = Math.hypot(v.x, v.z), d = I.V ? wrap(I.th - h) : 0; note('early', { pct, kind: I.V ? 'go' : 'stop', speed: sp });
-      if (way === 'A') { jogAt(v, u, { V: Math.max(sp, 2.2), th: h }); L.cut(o.half); return; }
-      if (way === 'B') { if (I.V) jogAt(v, u, I); else jogAt(v, u, { V: Math.max(sp, 2.2), th: h }); L.cut(o.half); return; }
+      if (M.way === 'A') { jogAt(v, u, { V: Math.max(sp, 2.2), th: h }); L.cut(o.half); return; }
+      if (M.way === 'B') { if (I.V) jogAt(v, u, I); else jogAt(v, u, { V: Math.max(sp, 2.2), th: h }); L.cut(o.half); return; }
       const T = 0.2 + 0.06 * Math.abs(d);
       if (I.V) { const a = clamp(d, -1, 1), th = h + a * 0.55, sp1 = clamp(sp + 6 * T * Math.cos(d), 1.4, I.V), i = R.STRIDES.reduce((b, s, i) => Math.abs(s.v - sp1) < Math.abs(R.STRIDES[b].v - sp1) ? i : b, 0), sj = R.STRIDES[i], uL = S === 'L' ? 1 : 0.5, v1 = V(Math.sin(th) * sp1, 0, Math.cos(th) * sp1), kz = Math.pow(sp1 / sj.v, 0.7);
         const next = t => { const w = {}; for (const k of KEYS) w[k] = R.frame(sj, uL - t * sj.rate / 2, k); for (const q of ['toeL', 'toeR']) w[q] = V(w[q].x, w[q].y, w[q].z * kz); return about(shift(w, V(-w.pel.x, 0, -w.pel.z)), th, V(0, 0, 0)); };
@@ -126,11 +126,11 @@ const SetMan = (() => {
       let best = null; for (const c of R.CUTS.stops) for (const l of c.land) if (l.s === S) { const g = apart(pic(L.W), trackPic(c, Math.max(0, l.q - 24), h)) + 25 * Math.abs(Math.log(sp * 0.9 / Math.max(0.3, c.vz[l.q]))); if (!best || g < best.g) best = { g, c, l }; }
       const v1 = V(v.x * 0.85, 0, v.z * 0.85); step(S, 0.2, v, v1, null, t => trackPic(best.c, best.l.q - t * 120, h), null, () => hand(v1, h, m => { const c = best.c, k = clamp(Math.hypot(v1.x, v1.z) / c.vz[best.l.q], 0.6, 1.5), kR = clamp(R.FEEL.brake / (c.acc * k), 1, 1.2); m.A = { t: 'cut', c, q: best.l.q + 0.5, k, kR, kL: k / kR, th: h }; m.V = 0; m.th = m.aim = m.h = h; m.go = 1; }));
     }
-    let pend = null, asked = false, lookA = 0, was = null;
+    let lastI = null, gone = 0, pend = null, asked = false, lookA = 0, was = null;
     M.bump = (x, z) => { M.hit = V(x, 0, z); };
     M.step = (stick, dt) => {
       L.stand = M.mode === 'hold' || (M.mode === 'run' && !!B.rm && !B.rm.N && B.rm.A.t === 'stand');
-      M.t += dt; const mag = Math.min(1, Math.hypot(stick.x || 0, stick.z || 0)), I = { x: stick.x || 0, z: stick.z || 0, V: mag < 0.06 ? 0 : 4.5 * mag, th: mag < 0.06 ? lastTh : head(stick), crouch: !!stick.crouch }; if (I.V) lastTh = I.th; let r;
+      M.t += dt; const mag = Math.min(1, Math.hypot(stick.x || 0, stick.z || 0)); let I = { x: stick.x || 0, z: stick.z || 0, V: mag < 0.06 ? 0 : 4.5 * mag, th: mag < 0.06 ? lastTh : head(stick), crouch: !!stick.crouch }; if (I.V) { lastTh = I.th; lastI = I; gone = 0; } else if (lastI && !I.crouch && (gone += dt) < o.gap) I = lastI; let r;   // a stick on its way over passes the middle: he waits 0.08 s before he takes it for let go
       if (M.mode === 'run') {
         const v = Math.hypot(B.vx, B.vz), h = head(V(B.vx, 0, B.vz)), m = B.rm, jog = m && !m.N && m.A.t === 'jog';
         if (!pend && jog && v > (o.min || 2.8) && I.V > 1.5 && Math.abs(wrap(I.th - h)) > 2.4) { pend = { th: h, t: 0 }; note('ask'); }
@@ -139,10 +139,10 @@ const SetMan = (() => {
         else r = run(I, dt);
         if (M.hit) { B.vx += M.hit.x; B.vz += M.hit.z; M.hit = null; }
       } else if (M.mode === 'set') {
-        r = setPic(dt); const p = M.share(), turned = I.V ? Math.abs(wrap(I.th - set.way)) : 0, back = I.V && turned > 2.4 && !I.crouch;
+        r = setPic(dt); if (mag >= 0.06) set.gone = undefined; else if (set.gone === undefined) set.gone = M.share();   /* where he let go: that is what counts for the 15 % */ const p = M.share(), turned = I.V ? Math.abs(wrap(I.th - set.way)) : 0, back = I.V && turned > 2.4 && !I.crouch;
         if (M.hit) { const b = M.hit; M.hit = null; note('hit', { pct: p }); set.bump = add(set.bump, b); if (len(b) > 0.7 ) set.push = 0.06; }
         if (set.push !== undefined) { set.push -= dt; if (set.push <= 0) { r = Object.assign({}, r); const J = L.draw(r.W, r.on, r.eta, dt), v = r.v, th = head(v), sp = Math.hypot(v.x, v.z), S = other(L.F.L.down && !L.F.R.down ? 'L' : L.F.R.down && !L.F.L.down ? 'R' : ((L.F.L.x - L.W.pel.x) * v.x + (L.F.L.z - L.W.pel.z) * v.z) > ((L.F.R.x - L.W.pel.x) * v.x + (L.F.R.z - L.W.pel.z) * v.z) ? 'L' : 'R'), face = yawOf(L.W.hl), v1 = V(v.x * 0.45, 0, v.z * 0.45), W1 = standPic(face), dirn = V(Math.sin(th), 0, Math.cos(th)), wide = Object.assign({}, W1, { ['toe' + S]: add(W1['toe' + S], dirn, 0.28), pel: V(0, W1.pel.y - 0.08, 0) }); note('catch', { S }); step(S, 0.24, v, v1, null, () => wide, null, () => { if (I0.V) { const s = start(other(S), I0.th); startAt(v1, I0.th, s.c, Math.max(0, s.l.q - 34), I0.V); } else standAt(face); L.cut(0.12); }); return finish(J, r, I, dt); } }
-        else if (p <= o.early + 1e-6 && !back) { early(I, r); r = M.mode === 'plan' ? planPic(dt) : run(I, dt); }
+        else if (!back && (p <= o.early + 1e-6 || (!I.V && set.gone !== undefined && set.gone <= o.early + 1e-6))) { early(I, r); r = M.mode === 'plan' ? planPic(dt) : run(I, dt); }
         else if (p >= o.late && !back && set.q < set.T.m.join - 1 && !(M.gone)) { out(I, r); r = M.mode === 'plan' ? planPic(dt) : M.mode === 'hold' ? { W: hold.W, on: { L: true, R: true }, eta: { L: 0.16, R: 0.16 }, v: V(0, 0, 0) } : run(I, dt); }
         else if (set.q >= set.T.m.join) { const S = set.T.land.find(l => l.q === set.T.m.join).s, v = r.v; note('join', { speed: Math.hypot(v.x, v.z) }); keepLean(); jogAt(v, S === 'L' ? 0.004 : 0.504, I); L.cut(o.half); r = run(I, dt); }
       } else if (M.mode === 'plan') { r = planPic(dt); if (r.end) { const J = L.draw(r.W, { L: true, R: true }, r.eta, dt); I0 = I; plan.then(); note('landed'); L.cut(o.half); return finish(J, r, I, dt); } }
@@ -153,7 +153,7 @@ const SetMan = (() => {
     };
     let I0 = { V: 0, th: 0 };
     // the small answer inside the lock: head and shoulders toward the stick, his weight a little that way (o.small); o.lean: from 40 %, in m
-    function finish(J, r, I, dt) { M.v = r.v; M.pct = M.share(); let want = 0, lx = 0, lz = 0; const face = yawOf(L.W.hl), chest = yawOf(L.W.cl); if (o.small && (M.mode === 'set' || pend) && I.V) want = clamp(wrap(I.th - chest), -1.1, 1.1); lookA += (want - lookA) * (1 - Math.exp(-dt / 0.07)); if (set && o.lean && M.pct > 0.4 && I.V && !I.crouch) { set.leanNow = Math.min(1, set.leanNow + dt / 0.2); }
+    function finish(J, r, I, dt) { M.v = r.v; M.pct = M.share(); let want = 0, lx = 0, lz = 0; const face = yawOf(L.W.hl), chest = yawOf(L.W.cl); if (o.small && (M.mode === 'set' || pend) && I.V) { const d = wrap(I.th - chest); let T = set && set.T; if (pend) { const u = M.B.rm.u; T = MOVES[o.clip][u >= 0.16 && u < 0.66 ? 'L' : 'R']; } want = Math.abs(d) > 2 && T ? 1.1 * Math.sign(wrap(yawOf(T.W[T.m.to].hl) - yawOf(T.W[T.m.from].hl))) : clamp(d, -1.1, 1.1); }   /* straight behind him: the way this turn goes round */ lookA += (want - lookA) * (1 - Math.exp(-dt / 0.07)); if (set && o.lean && M.pct > 0.4 && I.V && !I.crouch) { set.leanNow = Math.min(1, set.leanNow + dt / 0.2); }
       const k = set && M.mode === 'set' ? ease(set.leanNow) : 0; M.leanK = (M.leanK || 0) + (k - (M.leanK || 0)) * (1 - Math.exp(-dt / 0.05)); if (Math.abs(lookA) > 0.003 || M.leanK > 0.003) { const W = Object.assign({}, L.W), sh = lookA * 0.22; for (const q of ['cl', 'uaL', 'uaR', 'faL', 'faR', 'hdL', 'hdR', 'chest']) W[q] = turn(W[q], sh); for (const q of ['headV', 'noseV']) W[q] = turn(W[q], lookA * 0.8); if (M.leanK > 0.003) { const e = V(Math.sin(I.th), 0, Math.cos(I.th)), a = o.lean * M.leanK; W.pel = add(W.pel, e, a); for (const q of ['spine', 'mid', 'neck']) W[q] = add(W[q], e, a * 0.35); M.leaned = W; } const f = J.falls; J = Object.assign(build(W, J.on, { gave: {} }), { falls: f, on: J.on }); }
       M.J = J; return J; }
     M.run = () => B; return M;

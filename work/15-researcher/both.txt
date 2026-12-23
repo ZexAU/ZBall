@@ -1,0 +1,52 @@
+m1 late 0.7 side 1 locked from move start s 0.58 leaves v 0.23 to1.5 0.21 to3.5 0.60 push 10.9 slide 0.0 cross 0.00 jerk 13.2
+m1 late 0.7 side -1 locked from move start s 0.58 leaves v 0.23 to1.5 0.23 to3.5 0.50 push 10.9 slide 1.4 cross 0.33 jerk 13.2
+m1 late 0.7 ahead 1 locked from move start s 0.58 leaves v 0.23 to1.5 0.20 to3.5 0.53 push 12.2 slide 0.0 cross 0.32 jerk 6.3
+m1 late 0.7 stop 1 locked from move start s 0.58 leaves v 0.23 to1.5 0.37 to3.5 NaN push 8.3 slide 0.0 cross 0.00 jerk 5.3
+m1 late 0.6 side 1 locked from move start s 0.50 leaves v 0.54 to1.5 0.23 to3.5 0.60 push 10.9 slide 0.0 cross 0.00 jerk 13.2
+m1 late 0.6 side -1 locked from move start s 0.50 leaves v 0.54 to1.5 0.22 to3.5 0.50 push 10.9 slide 1.4 cross 0.31 jerk 13.2
+m1 late 0.6 ahead 1 locked from move start s 0.50 leaves v 0.54 to1.5 0.17 to3.5 0.53 push 12.2 slide 0.0 cross 0.36 jerk 5.9
+m1 late 0.6 stop 1 locked from move start s 0.50 leaves v 0.54 to1.5 0.38 to3.5 NaN push 8.4 slide 0.0 cross 0.00 jerk 4.2
+m1 late 0.5 side 1 locked from move start s 0.42 leaves v 1.30 to1.5 0.24 to3.5 0.58 push 10.9 slide 0.0 cross 0.00 jerk 13.2
+m1 late 0.5 side -1 locked from move start s 0.42 leaves v 1.30 to1.5 0.19 to3.5 0.50 push 10.9 slide 1.5 cross 0.28 jerk 14.0
+m1 late 0.5 ahead 1 locked from move start s 0.42 leaves v 1.30 to1.5 0.10 to3.5 0.62 push 10.9 slide 0.0 cross 0.42 jerk 13.2
+m1 late 0.5 stop 1 locked from move start s 0.42 leaves v 1.30 to1.5 0.39 to3.5 NaN push 10.4 slide 0.0 cross 0.00 jerk 2.7
+f1 late 0.7 side 1 locked from move start s 0.99 leaves v 1.08 to1.5 0.18 to3.5 0.53 push 10.9 slide 0.0 cross 0.43 jerk 13.2
+f1 late 0.7 side -1 locked from move start s 0.99 leaves v 1.08 to1.5 0.23 to3.5 0.50 push 14.1 slide 0.0 cross 0.05 jerk 14.1
+f1 late 0.7 ahead 1 locked from move start s 0.99 leaves v 1.08 to1.5 0.23 to3.5 0.50 push 10.9 slide 0.0 cross 0.17 jerk 13.2
+f1 late 0.7 stop 1 locked from move start s 0.99 leaves v 1.08 to1.5 0.36 to3.5 NaN push 6.3 slide 0.0 cross 0.20 jerk 2.5
+f1 late 0.45 side 1 locked from move start s 0.64 leaves v 1.40 to1.5 0.24 to3.5 0.51 push 13.2 slide 0.0 cross 0.50 jerk 13.2
+f1 late 0.45 side -1 locked from move start s 0.64 leaves v 1.40 to1.5 0.00 to3.5 0.53 push 14.1 slide 0.0 cross 0.00 jerk 14.1
+f1 late 0.45 ahead 1 locked from move start s 0.64 leaves v 1.40 to1.5 0.22 to3.5 0.50 push 10.9 slide 1.4 cross 0.20 jerk 13.2
+f1 late 0.45 stop 1 locked from move start s 0.64 leaves v 1.40 to1.5 0.42 to3.5 NaN push 12.2 slide 0.0 cross 0.08 jerk 1.3
+A early 0.15 side 1 ask,in,wait,early to1.5 0.53 to3.5 0.76 push 18.9 slide 0.0 cross 0.00 jerk 9.4 kneeL
+C early 0.15 side 1 ask,in,wait,early,plan,landed to1.5 0.26 to3.5 0.62 push 12.3 slide 0.6 cross 0.00 jerk 7.7 ankleR
+A early 0.15 side -1 ask,in,wait,early to1.5 0.66 to3.5 0.84 push 18.9 slide 0.0 cross 0.00 jerk 8.6 kneeL
+C early 0.15 side -1 ask,in,wait,early,plan,landed to1.5 0.23 to3.5 0.83 push 11.1 slide 0.6 cross 0.00 jerk 7.7 ankleR
+A early 0.15 ahead 1 ask,in,wait,early to1.5 0.00 to3.5 0.00 push 9.4 slide 0.0 cross 0.00 jerk 9.9 kneeR
+C early 0.15 ahead 1 ask,in,wait,early,plan,landed to1.5 0.00 to3.5 0.00 push 8.8 slide 0.6 cross 0.00 jerk 14.5 ankleL
+A early 0.15 stop 1 ask,in,wait,early to1.5 0.98 to3.5 NaN push 10.6 slide 0.9 cross 0.00 jerk 6.2 kneeL
+C early 0.15 stop 1 ask,in,wait,early,plan,landed to1.5 0.87 to3.5 NaN push 7.6 slide 0.9 cross 0.00 jerk 7.0 kneeL
+A early 0.2 side 1 ask,in,wait,early to1.5 0.50 to3.5 0.72 push 18.9 slide 0.0 cross 0.00 jerk 9.0 ankleR
+C early 0.2 side 1 ask,in,wait,early,plan,landed to1.5 0.33 to3.5 0.63 push 12.6 slide 0.7 cross 0.00 jerk 7.3 kneeL
+A early 0.2 side -1 ask,in,wait,early to1.5 0.63 to3.5 0.82 push 18.9 slide 0.0 cross 0.00 jerk 9.4 kneeL
+C early 0.2 side -1 ask,in,wait,early,plan,landed to1.5 0.26 to3.5 0.84 push 11.3 slide 0.7 cross 0.00 jerk 11.2 kneeL
+A early 0.2 ahead 1 ask,in,wait,early to1.5 0.00 to3.5 0.05 push 9.2 slide 0.0 cross 0.00 jerk 19.1 kneeR
+C early 0.2 ahead 1 ask,in,wait,early,plan,landed to1.5 0.00 to3.5 0.07 push 8.8 slide 0.7 cross 0.00 jerk 8.5 ankleR
+A early 0.2 stop 1 ask,in,wait,early to1.5 0.98 to3.5 NaN push 10.0 slide 0.9 cross 0.00 jerk 6.4 ankleR
+C early 0.2 stop 1 ask,in,wait,early,plan,landed to1.5 0.82 to3.5 NaN push 10.0 slide 0.9 cross 0.00 jerk 11.2 ankleL
+A early 0.3 side 1 ask,in,wait,early to1.5 0.50 to3.5 0.71 push 18.9 slide 0.0 cross 0.00 jerk 13.9 kneeR
+C early 0.3 side 1 ask,in,wait,early,plan,landed to1.5 0.39 to3.5 0.66 push 12.8 slide 0.0 cross 0.00 jerk 13.6 kneeL
+A early 0.3 side -1 ask,in,wait,early to1.5 0.64 to3.5 0.83 push 18.9 slide 0.0 cross 0.00 jerk 11.8 ankleR
+C early 0.3 side -1 ask,in,wait,early,plan,landed to1.5 0.40 to3.5 0.83 push 11.6 slide 0.0 cross 0.03 jerk 13.6 kneeL
+A early 0.3 ahead 1 ask,in,wait,early to1.5 0.00 to3.5 0.18 push 13.3 slide 0.0 cross 0.00 jerk 7.5 kneeR
+C early 0.3 ahead 1 ask,in,wait,early,plan,landed to1.5 0.00 to3.5 0.17 push 12.1 slide 0.0 cross 0.00 jerk 13.3 kneeL
+A early 0.3 stop 1 ask,in,wait,early to1.5 0.96 to3.5 NaN push 9.4 slide 0.0 cross 0.00 jerk 11.3 kneeL
+C early 0.3 stop 1 ask,in,wait,early,plan,landed to1.5 0.63 to3.5 NaN push 6.9 slide 0.0 cross 0.00 jerk 11.3 kneeL
+A early 0.36 side 1 ask,in,wait,early to1.5 0.50 to3.5 0.72 push 19.0 slide 0.0 cross 0.00 jerk 16.2 ankleR
+C early 0.36 side 1 ask,in,wait,early,plan,landed to1.5 0.44 to3.5 0.72 push 12.7 slide 0.0 cross 0.00 jerk 9.2 ankleL
+A early 0.36 side -1 ask,in,wait,early to1.5 0.63 to3.5 0.82 push 18.9 slide 0.0 cross 0.00 jerk 15.2 ankleR
+C early 0.36 side -1 ask,in,wait,early,plan,landed to1.5 0.24 to3.5 0.80 push 12.3 slide 0.0 cross 0.04 jerk 21.2 ankleL
+A early 0.36 ahead 1 ask,in,wait,early to1.5 0.00 to3.5 0.23 push 14.9 slide 0.0 cross 0.00 jerk 7.9 ankleR
+C early 0.36 ahead 1 ask,in,wait,early,plan,landed to1.5 0.00 to3.5 0.26 push 13.4 slide 0.0 cross 0.00 jerk 10.0 ankleL
+A early 0.36 stop 1 ask,in,wait,early to1.5 0.87 to3.5 NaN push 12.7 slide 0.0 cross 0.00 jerk 12.3 ankleR
+C early 0.36 stop 1 ask,in,wait,early,plan,landed to1.5 0.72 to3.5 NaN push 13.2 slide 1.0 cross 0.00 jerk 8.4 kneeR
