@@ -123,7 +123,7 @@ Read by the Mediator: 24 Dec 2026, 01:00
 | Job | Status | Needs |
 |---|---|---|
 | 18-researcher | Done | - |
-| 18-checker | Open | 18-researcher |
+| 18-checker | Taken | 18-researcher |
 
 ## 19: Ball trial D
 | Job | Status | Needs |
