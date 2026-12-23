@@ -1,0 +1,4 @@
+// slip0.js CONVDIR: the researcher's slide (turns.js 'slip'), with plants in which no picture was measured (toe always over 4 cm) left out instead of counted as 0 cm. Run in parallel, one session each: node slip0.js DIR D54_014
+const GAME=process.env.GAME||'/home/user/game',{retarget}=require(GAME+'/tools/mocap/real.js'),M=require(GAME+'/tools/motion-oneshot/real-measure.js'),[,,D,n]=process.argv,T=retarget(D+'/'+n+'.bvh',{H:1.9}).frames,q=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.floor(p*(a.length-1)+.5)].toFixed(1),all=[],real=[];
+for(const s of M.steps(T).filter(s=>!s.open&&!s.cut)){let m=0,o=null;for(let i=s.i0+2;i<s.i1-2;i++){const p=T[i]['toe'+s.s];if(p.y>.04)continue;o=o||p;m=Math.max(m,100*Math.hypot(p.x-o.x,p.z-o.z));}all.push(m);if(o)real.push(m);}
+console.log(n,'plants',all.length,'as he counts',q(all,.5)+'/'+q(all,.9),'| nothing measured in',all.length-real.length,'| without those',q(real,.5)+'/'+q(real,.9));

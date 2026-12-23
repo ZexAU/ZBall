@@ -1,0 +1,7 @@
+D45_003 speed99 2.0 | hips moving, lowest 5% / middle 187 / 193 | tall 199 | turns 21 in 1.4 (1.8)
+D47_012 speed99 2.2 | hips moving, lowest 5% / middle 84 / 92 | tall 100 | turns 0 
+D53_001 speed99 2.1 | hips moving, lowest 5% / middle 93 / 97 | tall 102 | turns 4 in 1.1 (1.3)
+D53_003 speed99 2.2 | hips moving, lowest 5% / middle 89 / 93 | tall 97 | turns 0 
+D55_001 speed99 1.6 | hips moving, lowest 5% / middle 83 / 88 | tall 98 | turns 15 in 1.4 (1.7)
+D55_002 speed99 1.5 | hips moving, lowest 5% / middle 81 / 87 | tall 97 | turns 6 in 1.3 (1.6)
+D53_014 speed99 2.5 | hips moving, lowest 5% / middle 87 / 92 | tall 99 | turns 0 

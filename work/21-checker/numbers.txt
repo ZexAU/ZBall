@@ -1,0 +1,43 @@
+FREE FALL, standing jumps D31: hips speed up downwards by (m/s2, unscaled, at 120 a second); true is 9.8
+D31_001.bvh jumps 16 median 9.3 quartiles [9.13 9.42]
+D31_002.bvh jumps 8 median 9.15 quartiles [9.11 9.22]
+D31_003.bvh jumps 16 median 9.56 quartiles [9.4  9.62]
+D31_007.bvh jumps 10 median 8.9 quartiles [8.85 9.  ]
+D54
+D54_001        scale 1.03 speed99  2.0 top  2.2 | turns  12 in  1.4 ( 1.9) out  1.6 ( 1.8) slow<0.7 0.61s hips   91 (  89) of standing  100 acc  5.2 | slide  0.8/ 3.1 lost   1%
+D54_002        scale 1.12 speed99  2.8 top  3.3 | turns  29 in  2.0 ( 2.9) out  2.0 ( 2.4) slow<0.7 0.53s hips   95 (  88) of standing  101 acc  5.2 | slide  1.3/ 4.7 lost   1%
+D54_003        scale 1.00 speed99  2.3 top  2.7 | turns  25 in  1.4 ( 2.5) out  1.8 ( 2.2) slow<0.7 0.50s hips   90 (  85) of standing   96 acc  4.4 | slide  2.4/ 5.4 lost   0%
+D54_004        scale 1.16 speed99  2.1 top  2.3 | turns  25 in  1.3 ( 1.9) out  1.7 ( 1.9) slow<0.7 0.61s hips   93 (  87) of standing   99 acc  4.5 | slide  2.4/ 3.4 lost   1%
+D54_005        scale 1.12 speed99  2.3 top  2.5 | turns   7 in  1.2 ( 1.4) out  1.7 ( 1.9) slow<0.7 0.93s hips   96 (  94) of standing  100 acc  4.6 | slide  2.3/ 4.1 lost   1%
+D54_006        scale 1.11 speed99  1.3 top  1.4 | turns   0 in  nan ( nan) out  nan ( nan) slow<0.7  nans hips  nan ( nan) of standing  103 acc  nan | slide  2.3/ 3.8 lost   0%
+D54_007        scale 1.25 speed99  2.4 top  2.6 | turns  19 in  1.9 ( 2.3) out  1.9 ( 2.2) slow<0.7 0.24s hips   92 (  89) of standing  102 acc  6.3 | slide  2.1/ 2.9 lost   4%
+D54_008        scale 1.14 speed99  2.3 top  2.6 | turns  10 in  1.2 ( 2.0) out  1.5 ( 2.2) slow<0.7 0.91s hips   95 (  90) of standing  101 acc  3.6 | slide  1.8/ 4.7 lost   0%
+D54_009        scale 1.19 speed99  2.1 top  2.2 | turns  11 in  1.6 ( 1.9) out  1.8 ( 1.9) slow<0.7 0.38s hips   91 (  88) of standing  100 acc  7.3 | slide  2.3/ 3.0 lost   1%
+D54_010        scale 1.21 speed99  2.1 top  2.2 | turns  23 in  1.4 ( 1.8) out  1.7 ( 2.0) slow<0.7 0.56s hips   96 (  93) of standing  102 acc  4.3 | slide  1.6/ 6.0 lost   0%
+D54_011        scale 1.21 speed99  1.6 top  1.8 | turns   0 in  nan ( nan) out  nan ( nan) slow<0.7  nans hips  nan ( nan) of standing  105 acc  nan | slide  1.7/ 5.4 lost   0%
+D54_012        scale 1.18 speed99  2.1 top  2.2 | turns  34 in  1.6 ( 1.9) out  1.6 ( 2.0) slow<0.7 0.40s hips   93 (  91) of standing   99 acc  4.6 | slide  2.5/ 3.1 lost   0%
+D54_013        scale 1.18 speed99  1.3 top  1.5 | turns   0 in  nan ( nan) out  nan ( nan) slow<0.7  nans hips  nan ( nan) of standing  103 acc  nan | slide  2.5/ 2.8 lost   2%
+D54_014        scale 1.25 speed99  1.8 top  1.9 | turns  11 in  1.3 ( 1.9) out  1.3 ( 1.7) slow<0.7 0.04s hips   93 (  91) of standing  100 acc  3.7 | slide  2.5/ 3.0 lost   0%
+D53
+D53_014        scale 1.22 speed99  2.5 top  2.8 | turns   0 in  nan ( nan) out  nan ( nan) slow<0.7  nans hips  nan ( nan) of standing   99 acc  nan | slide  2.5/ 7.0 lost   1%
+D56
+D56_001        scale 1.05 speed99  1.6 top  1.8 | turns  22 in  1.2 ( 1.6) out  1.2 ( 1.7) slow<0.7 0.65s hips   93 (  89) of standing  100 acc  4.3 | slide  1.3/ 3.1 lost   1%
+D56_002        scale 1.00 speed99  1.4 top  1.6 | turns   3 in  1.0 ( 1.1) out  1.2 ( 1.2) slow<0.7 1.07s hips   91 (  89) of standing   97 acc  5.7 | slide  2.3/ 3.5 lost   1%
+D56_003        scale 1.14 speed99  1.9 top  2.1 | turns  25 in  1.2 ( 1.6) out  1.4 ( 2.0) slow<0.7 0.95s hips   96 (  92) of standing  101 acc  4.7 | slide  2.4/ 4.0 lost   0%
+D56_007        scale 1.10 speed99  2.2 top  2.5 | turns  18 in  1.4 ( 1.8) out  1.4 ( 2.1) slow<0.7 0.42s hips   95 (  89) of standing  100 acc  4.7 | slide  1.9/ 3.1 lost   0%
+D43
+D43_001        scale 1.03 speed99  2.1 top  2.7 | turns  26 in  1.3 ( 2.5) out  1.8 ( 2.0) slow<0.7 0.61s hips   89 (  88) of standing  100 acc  4.6 | slide  0.8/ 5.1 lost   1%
+D43_003        scale 1.16 speed99  1.6 top  1.8 | turns   5 in  1.1 ( 1.5) out  1.4 ( 1.7) slow<0.7 0.05s hips   93 (  90) of standing  101 acc  3.5 | slide  1.9/ 2.5 lost   0%
+D43_007        scale 1.11 speed99  1.0 top  1.2 | turns   0 in  nan ( nan) out  nan ( nan) slow<0.7  nans hips  nan ( nan) of standing  104 acc  nan | slide  1.9/ 3.0 lost   0%
+D43_014        scale 1.17 speed99  1.3 top  1.4 | turns   1 in  1.3 ( 1.3) out  1.1 ( 1.1) slow<0.7 0.00s hips   99 (  99) of standing  105 acc  4.1 | slide  2.5/ 2.9 lost   1%
+POOL of Trial A2, by person
+102   speed99  5.6 turns  10 in  2.5 ( 3.6) out  3.3 ( 4.8) hips   70 (  61) acc  9.0 slow 0.02 slide  1.5/ 3.0
+16    speed99  4.8 turns  11 in  3.1 ( 4.1) out  2.8 ( 3.5) hips   83 (  81) acc 19.9 slow 0.00 slide  1.8/ 3.4
+143   speed99  4.1 turns   1 in  2.5 ( 2.5) out  1.7 ( 1.7) hips   86 (  86) acc  7.5 slow 0.58 slide  1.7/ 3.6
+M1    speed99  5.6 turns   7 in  4.3 ( 4.8) out  4.1 ( 4.7) hips   78 (  71) acc 12.7 slow 0.00 slide  2.1/ 3.7
+M2    speed99  4.2 turns   6 in  3.3 ( 3.7) out  3.3 ( 3.8) hips   74 (  71) acc 10.1 slow 0.29 slide  1.6/ 2.9
+F1    speed99  5.1 turns   7 in  3.2 ( 4.0) out  3.4 ( 3.9) hips   81 (  54) acc 10.6 slow 0.00 slide  2.6/ 4.3
+D54 all turns 206 in 1.48 out 1.74 hips 93 in>=2.5: 1 hips<=80: 0 both>=2.5: 0 fastest [('D54_002', 3.6, 2.9, 2.1, 88), ('D54_002', 9.2, 2.5, 2.1, 92), ('D54_003', 4.0, 2.5, 2.2, 87), ('D54_002', 19.8, 2.4, 2.0, 91), ('D54_002', 31.1, 2.4, 1.9, 93)]
+D53 no turns
+D56 all turns 68 in 1.18 out 1.32 hips 94 in>=2.5: 0 hips<=80: 0 both>=2.5: 0 fastest [('D56_007', 41.3, 1.8, 1.7, 90), ('D56_007', 101.8, 1.6, 1.2, 93), ('D56_003', 81.7, 1.6, 1.1, 99), ('D56_007', 37.1, 1.6, 2.1, 89), ('D56_003', 30.6, 1.6, 1.0, 96)]
+D43 all turns 32 in 1.31 out 1.77 hips 91 in>=2.5: 0 hips<=80: 0 both>=2.5: 0 fastest [('D43_001', 6.6, 2.5, 1.7, 91), ('D43_001', 4.1, 1.8, 1.7, 89), ('D43_001', 11.8, 1.6, 1.8, 93), ('D43_001', 49.5, 1.6, 1.8, 93), ('D43_003', 7.6, 1.5, 1.4, 90)]

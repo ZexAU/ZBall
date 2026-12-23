@@ -1,0 +1,15 @@
+D54_001 plants 82 as he counts 1.7/9.0 | nothing measured in 3 | without those 1.8/9.0
+D54_002 plants 153 as he counts 2.5/8.0 | nothing measured in 19 | without those 2.7/8.2
+D54_003 plants 151 as he counts 1.8/9.2 | nothing measured in 2 | without those 1.9/9.2
+D54_004 plants 124 as he counts 1.4/2.6 | nothing measured in 29 | without those 1.8/2.8
+D54_005 plants 120 as he counts 3.1/9.8 | nothing measured in 13 | without those 3.2/12.7
+D54_006 plants 109 as he counts 2.4/7.1 | nothing measured in 14 | without those 3.0/8.1
+D54_007 plants 75 as he counts 2.2/5.0 | nothing measured in 4 | without those 2.3/5.0
+D54_008 plants 113 as he counts 2.0/9.0 | nothing measured in 15 | without those 2.2/10.0
+D54_009 plants 66 as he counts 1.6/3.5 | nothing measured in 7 | without those 1.6/3.5
+D54_010 plants 145 as he counts 1.5/13.3 | nothing measured in 29 | without those 2.0/15.0
+D54_011 plants 131 as he counts 5.0/10.8 | nothing measured in 28 | without those 6.0/13.1
+D54_012 plants 192 as he counts 1.7/3.7 | nothing measured in 48 | without those 2.5/3.8
+D54_013 plants 126 as he counts 3.0/5.1 | nothing measured in 12 | without those 3.1/5.3
+D54_014 plants 68 as he counts 0.0/0.8 | nothing measured in 47 | without those 0.6/1.0
+D53_014 plants 55 as he counts 0.3/2.9 | nothing measured in 24 | without those 1.1/8.3
