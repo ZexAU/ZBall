@@ -128,7 +128,7 @@ Read by the Mediator: 24 Dec 2026, 01:00
 ## 19: Ball trial D
 | Job | Status | Needs |
 |---|---|---|
-| 19-researcher | Taken | - |
+| 19-researcher | Done | - |
 | 19-checker | Open | 19-researcher |
 
 ## 20: Does Trial A get better with more recordings, and which would help most?
