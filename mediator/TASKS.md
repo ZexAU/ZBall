@@ -169,8 +169,8 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
-### Play "In the game 1"
-CJ: look | mediator | The new man on the real court, Practice, you alone, no ball: https://claude.ai/artifact/Qso9K6ofYrpaX3GM2SL51W. Does he still feel like Trial A2? What got lost on the way? (A first version; its research is not finished.)
+### Play "Ball trial E and F"
+CJ: look | mediator | https://claude.ai/artifact/37LFBcJE8vAfQqEE64HcFk. Spam moves, go side to side, try to lose the ball: E or F, by first feel? (Topic 23; which is which stands in `results/23-conclusion.md` on `lab`, not told to him before he has picked.)
 
 ## Worth a look (never blocks)
 
@@ -258,6 +258,7 @@ CJ's specifics (22 Dec, from 15:40; he is still adding):
   - "certain inputs while holding L2 can making him do a full spin"
   - "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent"
 - **So this task waits.** The sandbox is not the standard yet; its test only measured feet that slip, never whether he moves like a person. First M188 (a real player to compare with, which CJ approves), then the sandbox mended against it, one move at a time, then this.
+- **The next version in the game (24 Dec 02:32).** "In the game 1" (topic 24, `lab`) never showed CJ the new man: its start script stopped where claude.ai blocks online play (`$('netbtn')` missing), so he steered today's man (02:14: "if you told me it was the old game 1:1 i'd believe you"). It is not mended but replaced: the next page carries Trial A3 (A4 once M196 is through), not A2, with `if ($('netbtn'))` in `work/24-researcher/page/start.js`, and is opened with `RTCPeerConnection` taken away and every button pressed before CJ gets it. Still to ask him there: does he feel right on the real court, and is his slower start all right?
 Known: the Mediator's check of the branch is on "Asked for, not yet a task". `Motion.pose(S, dt)` (branch `motion-oneshot`, tools/motion-oneshot/motion.js) takes what the game knows and returns every joint; it wants 120 calls a second, the game draws once a picture (`updateAnim`, src/anim.js). It draws feet, legs, hips, trunk lean and a plain arm swing; it has no dribble, catch, shot, block or dunk arms. The switches of drawing live in `AP` (src/anim.js) with their own panel folder there.
 Lesson (docs/review-lessons.md, the T30 row): a port that brought over only "feet do not slide" was sent back, because CJ expected the sandbox as it looks. Judge this one beside the whole sandbox.
 Question it answers: do the players in my game move like the man I steered in the sandbox?
