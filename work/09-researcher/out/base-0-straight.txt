@@ -1,0 +1,41 @@
+931 off catch 6.60 guard away1 role since 0.00 s (away1,4.28,held) | from place 0 .2 .4 .6 .8 1: 2.94/6.3 2.16/3.7 1.66/2.2 1.06/3.0 1.98/2.4* 3.12/1.1* | lane open YES nearest rim 2.7
+     on  catch 6.60 guard away1 role since 0.00 s (away1,4.41,held) | from place 0 .2 .4 .6 .8 1: 3.07/6.6 1.92/5.5 0.53/4.3 0.64/2.1 - - | lane open no nearest rim 5.5
+931 off catch 15.65 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.42/2.8 0.83/0.4 0.82/0.5 1.35/3.8* 1.63/3.5* | lane open YES nearest rim 0.0
+     on  catch 15.65 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.34/3.0 0.50/2.9 - - - | lane open no nearest rim 6.0
+931 off catch 35.83 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.6 1.28/2.5 0.77/0.6 0.95/1.0 1.71/2.9* 2.05/5.2* | lane open YES nearest rim 2.1
+     on  catch 35.83 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.7 1.18/2.8 0.40/2.7 - - - | lane open no nearest rim 6.0
+931 off catch 37.26 guard away1 role since -1.42 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.43/6.2* 0.15/2.6 0.06/2.7 - - - | lane open YES nearest rim 0.0
+     on  none
+931 off catch 58.33 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.66/3.6 1.29/2.5 0.79/0.5 0.99/0.9 1.58/3.3* 1.96/4.5* | lane open YES nearest rim 0.0
+     on  catch 58.33 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.66/3.7 1.20/2.8 0.45/2.7 - - - | lane open no nearest rim 6.0
+931 off catch 143.87 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.6 1.35/2.5 0.83/0.5 0.95/0.8 - - | lane open no nearest rim 4.6
+     on  catch 143.87 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.27/2.9 0.47/2.8 - - - | lane open no nearest rim 6.0
+931 off catch 182.08 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.6 1.29/2.5 0.79/0.6 0.99/0.9 1.64/2.1* 2.22/3.3* | lane open YES nearest rim 0.3
+     on  catch 182.08 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.7 1.20/2.8 0.45/2.7 - - - | lane open no nearest rim 6.0
+932 off catch 12.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.35/2.6 0.81/0.4 0.91/0.8 1.66/2.7* 2.10/2.2* | lane open YES nearest rim 0.0
+     on  catch 12.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.27/2.9 0.47/2.8 - - - | lane open no nearest rim 6.0
+932 off catch 27.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.6 1.35/2.5 0.83/0.5 0.95/0.8 - - | lane open no nearest rim 4.6
+     on  catch 27.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.27/2.9 0.47/2.8 - - - | lane open no nearest rim 6.0
+932 off catch 46.37 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.35/2.6 0.81/0.4 0.85/0.8 1.38/3.3* 1.58/3.6* | lane open YES nearest rim 0.0
+     on  catch 46.37 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.25/2.9 0.41/2.8 - - - | lane open no nearest rim 6.0
+932 off catch 110.83 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.6 1.29/2.5 0.76/0.6 1.01/0.6 1.81/1.7* 2.54/3.8* | lane open YES nearest rim 0.0
+     on  catch 110.83 guard away1 role since 0.00 s (away1,2.69,held) | from place 0 .2 .4 .6 .8 1: 1.67/3.7 1.20/2.8 0.46/2.7 - - - | lane open no nearest rim 6.0
+932 off catch 119.94 guard away1 role since 0.00 s (away1,3.04,held) | from place 0 .2 .4 .6 .8 1: 1.93/3.8 1.48/2.8 0.82/0.5 0.80/0.4 1.49/1.9* 2.03/4.0* | lane open YES nearest rim 0.2
+     on  catch 119.94 guard away1 role since 0.00 s (away1,3.04,held) | from place 0 .2 .4 .6 .8 1: 1.93/3.9 1.41/3.1 0.51/3.0 - - - | lane open no nearest rim 6.1
+932 off catch 139.40 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.42/2.8 0.83/0.4 0.82/0.5 1.54/3.7* 1.93/4.1* | lane open YES nearest rim 0.0
+     on  catch 139.40 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.34/3.0 0.50/2.9 - - - | lane open no nearest rim 6.0
+932 off catch 192.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.35/2.6 0.81/0.5 0.92/0.7 - - | lane open no nearest rim 4.7
+     on  catch 192.62 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.27/2.9 0.47/2.8 - - - | lane open no nearest rim 6.0
+933 off catch 26.19 guard away1 role since 0.00 s (away1,3.04,held) | from place 0 .2 .4 .6 .8 1: 1.93/3.8 1.48/2.8 0.85/0.5 0.76/0.4 - - | lane open no nearest rim 5.2
+     on  catch 26.19 guard away1 role since 0.00 s (away1,3.04,held) | from place 0 .2 .4 .6 .8 1: 1.93/3.9 1.41/3.1 0.52/3.0 - - - | lane open no nearest rim 6.1
+933 off catch 140.12 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.35/2.6 0.82/0.4 0.91/0.8 1.66/2.7* 1.98/4.3* | lane open YES nearest rim 0.1
+     on  catch 140.12 guard away1 role since 0.00 s (away1,2.8,held) | from place 0 .2 .4 .6 .8 1: 1.75/3.7 1.27/2.9 0.47/2.8 - - - | lane open no nearest rim 6.0
+933 off catch 188.15 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.42/2.8 0.83/0.4 0.82/0.5 1.54/3.7* 1.93/4.1* | lane open YES nearest rim 0.0
+     on  catch 188.15 guard away1 role since 0.00 s (away1,2.93,held) | from place 0 .2 .4 .6 .8 1: 1.85/3.8 1.34/3.0 0.50/2.9 - - - | lane open no nearest rim 6.0
+drive: 16 pairs, freshEyes 0 / 1; the lane to the rim open 12 / 0
+  0.0 s, 16: from his place 1.85 / 1.85 m, his speed 3.85 / 3.92 m/s, run past the man 0 / 0
+  0.2 s, 16: from his place 1.41 / 1.32 m, his speed 2.70 / 3.07 m/s, run past the man 0 / 0
+  0.4 s, 16: from his place 0.86 / 0.47 m, his speed 0.59 / 2.92 m/s, run past the man 0 / 0
+  0.6 s, 1: from his place 1.06 / 0.64 m, his speed 2.97 / 2.13 m/s, run past the man 0 / 0
+  0.8 s, 0: from his place - / - m, his speed - / - m/s, run past the man 0 / 0
+  1.0 s, 0: from his place - / - m, his speed - / - m/s, run past the man 0 / 0
