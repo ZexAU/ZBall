@@ -1,0 +1,24 @@
+A2
+  0.3: new way after 0.20 s, 51/64, hips 0.75, poor joins 27%, new pieces 0%
+  0.45: new way after 0.09 s, 32/64, hips 0.77, poor joins 10%, new pieces 0%
+  0.6: new way after 0.35 s, 61/64, hips 0.81, poor joins 42%, new pieces 0%
+  0.8: new way after 0.44 s, 64/64, hips 0.85, poor joins 34%, new pieces 0%
+  s to 1.5/3.5 m/s: W 0.23/0.67, D 0.22/0.65, A 0.19/0.63, S 0.14/0.40, W>S 0.81/1.28, W>D 0.19/0.68, W>A 0.21/0.57
+with them, others
+  0.3: new way after 0.20 s, 51/64, hips 0.75, poor joins 27%, new pieces 0%
+  0.45: new way after 0.23 s, 54/64, hips 0.80, poor joins 34%, new pieces 9%
+  0.6: new way after 0.35 s, 60/64, hips 0.81, poor joins 38%, new pieces 5%
+  0.8: new way after 0.40 s, 64/64, hips 0.85, poor joins 28%, new pieces 9%
+  s to 1.5/3.5 m/s: W 0.23/0.67, D 0.22/0.65, A 0.19/0.63, S 0.34/0.76, W>S 0.81/1.28, W>D 0.19/0.68, W>A 0.21/0.57
+with them, as his own
+  0.3: new way after 0.15 s, 36/64, hips 0.79, poor joins 29%, new pieces 38%
+  0.45: new way after 0.23 s, 57/64, hips 0.80, poor joins 33%, new pieces 27%
+  0.6: new way after 0.34 s, 63/64, hips 0.80, poor joins 32%, new pieces 23%
+  0.8: new way after 0.43 s, 64/64, hips 0.83, poor joins 25%, new pieces 21%
+  s to 1.5/3.5 m/s: W 0.23/0.67, D 0.22/0.65, A 0.19/0.63, S 0.34/0.76, W>S 0.81/1.28, W>D 0.19/0.68, W>A 0.21/0.57
+and first when busy
+  0.3: new way after 0.15 s, 40/64, hips 0.79, poor joins 29%, new pieces 33%
+  0.45: new way after 0.21 s, 53/64, hips 0.80, poor joins 37%, new pieces 47%
+  0.6: new way after 0.31 s, 56/64, hips 0.80, poor joins 22%, new pieces 37%
+  0.8: new way after 0.41 s, 64/64, hips 0.83, poor joins 28%, new pieces 27%
+  s to 1.5/3.5 m/s: W 0.23/0.67, D 0.22/0.65, A 0.19/0.63, S 0.34/0.76, W>S 0.81/1.28, W>D 0.19/0.68, W>A 0.21/0.57
