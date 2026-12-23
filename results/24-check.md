@@ -90,3 +90,26 @@ Also checked: with the patch in and `manIn` 0, `node tools/regression.js --node`
 A real pad and whether it feels right, other browsers, a phone, a real guest online, full court, 2v2 and 5v5.
 
 **Seen by accident:** the names of the other result files, and three commit titles on lab. No findings in them.
+
+# Against the conclusion
+
+Written after the part above was pushed. The data as checked supports this much of `24-conclusion.md`.
+
+| Its answer | Supported? |
+|---|---|
+| Let him lead (parts 1 and 7) | **Yes.** My own numbers say the same, and it is the only way that keeps the sandbox's man. How he feels on a real pad is still open, as it says. |
+| By the moment: "the start is still today's" | **Yes** for the body. |
+| "Nothing has to be torn out", one place to change | **Mostly.** One thing must be added: something that ends the man when his role changes. Without it a game with him on the ball only draws the defender in the wrong place. Contact needs work too. Neither is in its list of broken things. |
+| Whole bot games play through | **Yes for the rules and the score.** To look at, not with him on one side only. |
+| No sprint, so dunks nearly vanish | **Mostly.** The sprint explains about 24 of the 30 lost dunks. |
+| Shots, layups, dunks and L2 left to the game: "in the stills it looks believable" | **Partly.** There are stills for a dribble, a jump shot, a layup and a dunk, none of L2. The dunk's are with both men of his kind. |
+| The feet at the hand-over are the first thing to mend | **Yes, on thin numbers:** one game of 90 s. The half metre is how far apart the two poses are; the blend spreads it out, and a low foot then moves about 4 cm a picture. The two cures are marked untried, rightly. |
+| He loses the ball about twice as often against today's defender, and not when both are his kind | **The numbers say so** (81 against 43 in six games; 21 in four). Too few games to build on, as it says itself. |
+| The bots' list (part 4) | Points 1, 3 and 4 are measured, 3 and 4 on two games a cell. Points 2, 5 and 6 come from reading the code. |
+| Two of him touching "is safe for the bodies" | **Yes.** To be added: a heavy man hardly moves him when he stands. |
+| All three heights now; tempo for quickness | **Yes as a trial.** The heights are not shown to differ from each other. The settings for 40 and 99 are marked as a guess. |
+| Same inputs, same game | **Yes** for a minute at a time. "The fifteenth place" is right for places. In his joints, speeds and facings I found differences up to the twelfth. It makes the rounding it proposes more worth doing, not less. |
+| Ten men: no worry in the browser | **Its own numbers say so,** on this machine. I did not time the browser, and nobody has tried a phone. |
+| The order of steps | **Reasonable, and nothing in the data speaks against it.** It is a judgement, not a result. Three things to put into it: before or in step 2, dribble moves must slow him, since today they do not; before step 4, the change of ball and the shove; and tiredness belongs in the "off" column until it reaches him. |
+
+**In short:** the main choice stands. What is missing is the change of ball, the shove, and that dribble moves and tiredness do not reach him. The data did list the last two; the conclusion leaves them out.
