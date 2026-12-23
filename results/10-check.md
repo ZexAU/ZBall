@@ -1,4 +1,4 @@
-Setup took 1 minute before checking began; the check took 29 minutes.
+Setup took 1 minute before checking began; the check took 36 minutes.
 
 - M187 is **partly met**. At a check ball it does exactly what it promises: he stays on his spot (0.00 m in all 1,000-odd checks I counted), where before he walked 0.36 m into the man in front of him.
 - After a catch made standing he also turns on the spot, but only when his own guard is within 4 m. With the guard further off he still steps, 0.2 m in the middle and 0.3 m at most (seen in 5v5, 14 of 16 such catches). A catch on the run is untouched.
@@ -97,3 +97,23 @@ Also tried as a player: backing off, side-stepping, stepping in late, flicking t
 # Not checked
 
 A real pad in a real hand, online play, bots below IQ 100, full-court 1v1 and 2v2, and fouls. The person was always a script. The bot games with a coin are my own addition.
+
+# Against the Results
+
+Written after everything above was pushed. I ran its three commands again.
+
+**We agree on**
+- Why the stick moved him, and that the switched-off game is the old one.
+- A check with a person 1.0 m in front: 0.34 m to 0.00 m, the man 0.66 m and then 1.00 m off. Its command gives me the same with it off (12 checks), and 9 checks where it says 10 with it on; the distances are the same.
+- Its ten catches come out the same: five standing (one goes 0.16 m with it on, four stay), five on the run the same with it off and on.
+- He looks no longer than before, but stands still more. Its numbers come out again: 0 of 239 to 14 of 244 catches. It put this up for the stop condition openly.
+- The man whose guard is over 4 m off still steps. It says so, gives its reason, and built nothing, as the Spec asks. That does not change my verdict on the promise as it is written.
+
+**We differ on**
+- "Nobody near to walk into": not always. In 7 of my 16 such catches another opponent was within 4 m, the nearest 0.6 m off, because the test asks only about the guard on the ball. In those 7 he moved 0.01 to 0.27 m.
+- How far he then steps: it says 0.13 m in the middle, I have 0.20 m. Both are small counts (6 and 16 catches), and I left out looks under 0.05 s.
+- The lost balls after a check ball (finding 1) are not in its Results. It ran no whole games off against on and said so; that was left for this check. It could not have seen it in its own case, where the person stands still.
+- `npm run check`: its last step failed until `src/bugroots.js` was made again. In the pushed build all steps pass. That also explains the two changed marks I listed.
+
+**A correction to mine.** I wrote that the few guarded standing catches that still moved had speed left or were pushed. For the 2v2 one (0.16 m, a turn of about 100 degrees) its reason, the body swinging round its planted foot, fits as well. I did not test which it is.
+**Something it says that I had not listed.** A man who came in on the run and braked to under 1 m/s still takes the step. My counts have him under "over 2.5 m/s", where the stick is the same off and on, so they agree with it; I did not count how often it happens.
