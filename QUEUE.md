@@ -92,18 +92,21 @@ Read by the Mediator: 24 Dec 2026, 00:20
 | 13-checker | Done | 13-researcher |
 
 ## 14: How does a jogging man get into a set move with no seam?
+Read by the Mediator: 24 Dec 2026, 01:00
 | Job | Status | Needs |
 |---|---|---|
 | 14-researcher | Done | - |
 | 14-checker | Done | 14-researcher |
 
 ## 15: How does he break off a set move, and flow out of it?
+Read by the Mediator: 24 Dec 2026, 01:00
 | Job | Status | Needs |
 |---|---|---|
 | 15-researcher | Done | - |
 | 15-checker | Done | 15-researcher |
 
 ## 16: While a set move plays, which body parts may still be calculated, and who leads?
+Read by the Mediator: 24 Dec 2026, 01:00
 | Job | Status | Needs |
 |---|---|---|
 | 16-researcher | Done | - |
