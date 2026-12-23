@@ -86,4 +86,4 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 13-researcher | Done | - |
-| 13-checker | Open | 13-researcher |
+| 13-checker | Taken | 13-researcher |
