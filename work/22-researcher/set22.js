@@ -1,7 +1,7 @@
   // set22.js : pasted into man2.js by hooks.js; it sees everything in there (F, V, ROOT, TOE, DOWN, search, change, draw ...).
   //   make({ kind: 'A2' | 'found' | 'ordered' })   A2: Trial A2's man, only the slide (crab walk) kept short.   found: the plants lie in his pool; thrown back at a run the search leans toward one and he is held from the reaching leg to the halt.   ordered: thrown back at a run, a rule starts the 180.
   //   both: the stick is heard so that a stick on its way over is neither a stick let go nor a half-way stick; the way out is the plain mix of 0.25 s, the foot he stands on held until the next one lands, arms turned over and not drawn through themselves.
-  const SET = { min: 2.8, back: 2.4, reach: 0.12, lean: 0.8, soon: 0.55, gaveUp: 0.7, crab: 0.25, wait: 24, waitCost: 10, mix: 0.25, early: 0.15, keepMost: 0.45, rise: 0.95, wayIn: 'wait', far: 16, order: /^M1_C17x$/, stepMix: 0.18, yaw: 0.3, slerp: false, footV: 12 };
+  const SET = { min: 2.8, back: 2.4, reach: 0.12, lean: 0.8, soon: 0.55, gaveUp: 0.7, crab: 0.25, crabOut: 0.35, spin: 2, goOn: 1, wait: 24, waitCost: 10, mix: 0.25, early: 0.15, keepMost: 0.45, rise: 0.95, wayIn: 'wait', far: 16, order: /^M1_C17x$/, stepMix: 0.18, yaw: 0.3, slerp: false, footV: 12 };
   Object.assign(SET, O.SET || {});
   const headOf = (x, z) => Math.atan2(x, z), world = (x, z, y) => { const c = Math.cos(y), s = Math.sin(y); return [x * c + z * s, -x * s + z * c]; }, feat = g => F.subarray(g * NF, g * NF + NF), say = (m, e, x) => (m.says = m.says || []).push(Object.assign({ t: m.t, e }, x));
 
@@ -20,11 +20,12 @@
   const onPlant = m => { const p = NEXT[m.c.f0 + Math.floor(m.i)]; return p < 0 ? null : PLANTS[p]; };
 
   /* what the search is told: null = not to be had, otherwise what it costs or saves */
+  const SPIN = clips.map(c => c.id === '102_12' ? 1 : 0);   // the back spin out of the slide: liked a little from there
   const NEW = clips.map(c => /x$/.test(c.id)), OLD17 = clips.map(c => c.id === 'M1_C17');
   function like(m, g) {
-    const c = CLIP[g]; if (m.kind === 'A2' || !m.kind ? NEW[c] : OLD17[c]) return null; if (m.noSlide && SLIDE[g]) return null; if (m.kind === 'ordered' && m.noPlant && NEW[c]) return null;
-    if (m.want) { const p = NEXT[g]; if (p >= 0) { const q = PLANTS[p], left = q.land - (g - clips[c].f0); if (left >= m.want.min) { let d = q.way - ROOT[g * 3 + 2]; d = Math.abs(wrap(d - m.want.d)); if (d < 0.7) return -SET.lean + 2 * d * d + 4 * Math.max(0, g < clips[c].f0 + q.from ? (clips[c].f0 + q.from - g) / FPS : 0); } } } return 0; }
-  const likeSame = (m, g) => { const x = like(m, g); return x === null ? 50 : x; };
+    const c = CLIP[g]; if (m.kind === 'A2' || !m.kind ? NEW[c] : OLD17[c]) return null; if (m.noSlide && SLIDE[g]) return null; let k = SPIN[c] && m.crabT > 0 && slideAt(m) ? -SET.spin : 0; 
+    if (m.want) { const p = NEXT[g]; if (p >= 0) { const q = PLANTS[p], left = q.land - (g - clips[c].f0); if (left >= m.want.min) { let d = q.way - ROOT[g * 3 + 2]; d = Math.abs(wrap(d - m.want.d)); if (d < 0.7) return k - SET.lean + 2 * d * d + 4 * Math.max(0, g < clips[c].f0 + q.from ? (clips[c].f0 + q.from - g) / FPS : 0); } } } return k; }
+  const likeSame = (m, g) => { const x = like(m, g); return x === null ? 50 : x + (m.goOn ? SET.goOn : 0); };
 
   /* THE STICK. A stick on its way through the middle is not heard until it is clear where it goes: past the middle (thrown back), off the line (aside), or resting (let go) */
   function hear(m, x, z, dt) {
@@ -58,10 +59,10 @@
 
   /* ORDERED: when, and over which foot */
   const POSE = (a, b) => { let c = 0, d; for (let k = 0; k < 6; k++) { d = a[k] - b[k]; c += S.wFoot * d * d; } for (let k = 6; k < 12; k++) { d = a[k] - b[k]; c += S.wFootV * 0.25 * d * d; } d = a[14] - b[14]; c += S.wHip * d * d; for (let k = 16; k < 18; k++) { d = a[k] - b[k]; c += S.wLean * d * d; } for (let k = 18; k < 24; k++) { d = a[k] - b[k]; c += S.wHand * d * d; } return c; };
-  const SETS = PLANTS.filter(p => SET.order.test(p.id));
-  function bestIn(m) { let b = null; const f = m.c.f0 + Math.floor(m.i), most = Math.min(SET.wait, m.c.n - 2 - Math.floor(m.i)); for (let k = 0; k <= Math.max(0, most); k++) for (const p of SETS) for (let j = -SET.far; j <= 4; j++) { const c = POSE(feat(Math.min(f + k, m.c.f0 + m.c.n - 1)), feat(clips[p.ci].f0 + p.from + j)) + SET.waitCost * k / 60 + SET.waitCost * Math.max(0, -j) / 60; if (!b || c < b.c) b = { c, k, p, j }; } return b; }
+  const sets = () => { const R = String(SET.order); if (sets.of !== R) { sets.of = R; const r = typeof SET.order === 'string' ? new RegExp(SET.order) : SET.order; sets.is = PLANTS.filter(p => r.test(p.id) && !PLANTS.some(q => q.ci === p.ci && q.ahead > p.ahead)); } return sets.is; };
+  function bestIn(m) { let b = null; const f = m.c.f0 + Math.floor(m.i), most = Math.min(SET.wait, m.c.n - 2 - Math.floor(m.i)); for (let k = 0; k <= Math.max(0, most); k++) for (const p of sets()) for (let j = -SET.far; j <= 4; j++) { const c = POSE(feat(Math.min(f + k, m.c.f0 + m.c.n - 1)), feat(clips[p.ci].f0 + p.from + j)) + SET.waitCost * k / 60 + SET.waitCost * Math.max(0, -j) / 60; if (!b || c < b.c) b = { c, k, p, j }; } return b; }
   // the mixed last step: at once. The foot that is down, or lands next, becomes the one he stands on while the other is kicked out; the jog's last step is mixed with the 180's own recorded one
-  function stepIn(m) { const f = m.c.f0 + Math.floor(m.i), left = m.c.n - 2 - Math.floor(m.i); let b = null; for (const p of SETS) { const u = 1 - p.s, g0 = clips[p.ci].f0; 
+  function stepIn(m) { const f = m.c.f0 + Math.floor(m.i), left = m.c.n - 2 - Math.floor(m.i); let b = null; for (const p of sets()) { const u = 1 - p.s, g0 = clips[p.ci].f0; 
       if (m.foot[u].down) { for (let i = p.sup; i <= p.from + 4; i++) { const c = POSE(feat(f), feat(g0 + i)) + 4 * Math.max(0, p.from - i) / 60; if (!b || c < b.c) b = { c, p, i, T: SET.stepMix, rate: 1 }; } }
       else { let k = 1; while (k < Math.min(left, 24) && !(DOWN[f + k] >> u & 1)) k++; if (k >= Math.min(left, 24)) continue; const n = Math.max(4, Math.round(k / 1.15)), i = p.sup - n; if (i < 0) continue; const c = POSE(feat(f + k), feat(g0 + p.sup)) * 0.6 + POSE(feat(f), feat(g0 + i)) * 0.4 + 8 * n / 60; if (!b || c < b.c) b = { c, p, i, T: Math.max(SET.stepMix, n / 60), rate: k / n }; } } return b; }
   function enter(m, p, i, mix) { const off = Float32Array.from(m.off), g = clips[p.ci].f0 + i, h = headOf(m.vx, m.vz), y = h - (p.way - ROOT[g * 3 + 2]), old = m.c, oi = m.i; m.yawLeft = wrap(y - m.yaw); m.yawT = 0; change(m, g); if (mix) { mixFrom(m, old, oi, off, mix.T, mix.rate); m.mix.soft = true; } hold(m, p); say(m, 'in', { foot: p.s ? 'R' : 'L', id: p.id, fit: m.info.fit, way: mix ? 'mixed' : 'waited' }); }
@@ -73,9 +74,9 @@
   // let out at the halt: the search picks, the old and the new are mixed, the foot he stands on is held
   function out(m, st) { const off = Float32Array.from(m.off), old = m.c, i = m.i, s = m.p.s; say(m, 'out', { pct: share(m), kind: Math.hypot(st.x, st.z) > 0.1 ? 'go' : 'stop' }); m.mix = null; m.noPlant = true; search(m, st); m.noPlant = false; loose(m); if (m.c !== old || Math.abs(m.i - i) > 1.5) { keep(m, s); mixFrom(m, old, i, off); } m.since = 0; say(m, 'next', { clip: m.c.id, at: m.c.from + m.i / FPS, fit: m.info.fit }); }
 
-  function crab(m, st, dt) {   // through a slide only as a short bridge: 0.25 s from when he came into it or the stick last went somewhere new
-    if (m.crabRef === undefined || Math.hypot(st.x - m.crabRef.x, st.z - m.crabRef.z) > 0.7) { m.crabRef = { x: st.x, z: st.z }; m.crabT = 0; } if (slideAt(m) && Math.hypot(st.x, st.z) > 0.35) m.crabT += dt; else if (!slideAt(m)) m.crabT = 0;
-    m.noSlide = m.crabT > SET.crab; if (m.noSlide && slideAt(m) && !m.lock) { m.must = true; say(m, 'slide ended'); } }
+  // through a slide only as a short bridge: 0.25 s in all, and he has to have been out of it for 0.35 s before it may be used again. A stick at rest leaves him where he is
+  function crab(m, st, dt) { const at_ = slideAt(m), idle = Math.hypot(st.x, st.z) < 0.12; m.idle = idle ? (m.idle || 0) + dt : 0; if (at_) { m.crabOut = 0; if (m.idle < 0.3) m.crabT = (m.crabT || 0) + dt; } else { m.crabOut = (m.crabOut || 0) + dt; if (m.crabOut > SET.crabOut) m.crabT = 0; }
+    m.noSlide = m.crabT > SET.crab - 0.02 && m.idle < 0.3; if (m.noSlide && at_ && !m.lock) { m.must = true; say(m, 'slide ended'); } }
 
   const makeB = (o = {}) => { const m = make(o); m.kind = o.kind || 'A2'; m.mode = 'run'; return m; };
   function step(m, stick, dt) {
@@ -89,9 +90,11 @@
         if (m.pend) { if (m.pend.left <= 1e-6) { const b = m.pend.b; m.pend = null; enter(m, b.p, b.p.from + b.j); } else { m.pend.left -= dt; return stepA(m, { x: m.pend.x, z: m.pend.z }, dt); } } }
       else if (SET.lean > 0) { if (!m.want && back && !m.wasBack) { say(m, 'ask'); m.want = { h, t: m.t, d: 0, min: 5 }; m.must = true; } m.wasBack = back; if (m.want) m.want.d = wrap(m.want.h - m.yaw);
         const p = onPlant(m); if (m.want && p && Math.abs(wrap(p.way - ROOT[(m.c.f0 + Math.floor(m.i)) * 3 + 2] + m.yaw - m.want.h)) < 0.8 && m.i >= p.land - SET.reach * FPS && m.i < p.halt) { m.way0 = m.want.h; hold(m, p); say(m, 'in', { foot: p.s ? 'R' : 'L', id: p.id, fit: m.info.fit, way: 'found' }); } } }
+    if (m.goOn) m.goOn = Math.max(0, m.goOn - dt);   // back up from the halt: he need not wait out the recording's own pause
     if (m.mode === 'set') { if (m.kind === 'ordered' && m.way0 === undefined) m.way0 = h; const p = m.p, back = go && Math.abs(wrap(th - m.way0)) > SET.back - 0.2;
       if (m.kind === 'ordered' && !back && m.i < p.land - SET.reach * FPS) { say(m, 'early', { pct: share(m) }); m.noPlant = true; search(m, st); m.noPlant = false; m.mix = null; loose(m); m.since = 0; }
-      else if (m.i >= p.halt) { if (!back) out(m, go ? st : { x: 0, z: 0 }); else if (m.kind === 'found') { say(m, 'free'); loose(m); } else { m.still = false; if (m.i >= Math.min(clips[p.ci].n - 14, p.lift + 16)) { say(m, 'join'); loose(m); } } } }
+      else if (m.i >= p.halt) { if (!back) out(m, go ? st : { x: 0, z: 0 }); else if (m.kind === 'found') { say(m, 'free'); loose(m); m.must = true; m.goOn = 0.3; } else { m.still = false; if (m.i >= Math.min(clips[p.ci].n - 14, p.lift + 16)) { say(m, 'join'); loose(m); } } } }
     else m.way0 = undefined;
+    if (SET.lower && m.kind === 'ordered') { const p = m.p, w = m.mode === 'set' ? (m.i < p.halt ? clamp((m.i - p.from) / (p.land - p.from), 0, 1) : clamp(1 - (m.i - p.halt) / (p.lift - p.halt + 12), 0, 1)) : 0; m.lowBy = (m.lowBy || 0) + clamp(SET.lower * w * w * (3 - 2 * w) - (m.lowBy || 0), -0.6 * dt, 0.8 * dt); }
     if (m.yawLeft) { const E = u => u * u * (3 - 2 * u), a = m.yawT || 0, b = m.yawT = Math.min(1, a + dt / SET.yaw); swing(m, m.yawLeft * (E(b) - E(a))); if (b >= 1) m.yawLeft = m.yawT = 0; }
     return stepA(m, st, dt); }

@@ -1,0 +1,17 @@
+full, held                               A   0% longest 0.00                       | B   0% longest 0.00                       | C   0% longest 0.00                       
+pressed 0.8                              A   0% longest 0.00                       | B   0% longest 0.00                       | C   0% longest 0.00                       
+pressed 0.65                             A   1% longest 0.68 102_28                | B   1% longest 0.68 102_28                | C   1% longest 0.68 102_28                
+pressed 0.5                              A   1% longest 0.51 102_28 102_26         | B   1% longest 0.51 102_28 102_26         | C   1% longest 0.51 102_28 102_26         
+pressed 0.35                             A   1% longest 0.63 102_28 102_26         | B   1% longest 0.63 102_28 102_26         | C   1% longest 0.63 102_28 102_26         
+pressed 0.2                              A   0% longest 0.00                       | B   0% longest 0.00                       | C   0% longest 0.00                       
+full, wobbled 20 deg twice a s           A   0% longest 0.00                       | B   0% longest 0.00                       | C   0% longest 0.00                       
+full, wobbled 45 deg twice a s           A   4% longest 0.36 102_23 102_25         | B   2% longest 0.43 102_26 102_28         | C   0% longest 0.00                       
+rolled round in 2 s                      A   1% longest 0.29 102_26                | B   1% longest 0.29 102_26                | C   0% longest 0.00                       
+rolled round in 4 s                      A   0% longest 0.00                       | B   1% longest 0.48 102_28 102_25         | C   0% longest 0.00                       
+side to side every 0.4 s                 A  65% longest 2.90 102_28 102_27         | B  57% longest 2.62 102_28 102_27         | C  63% longest 3.76 102_28 102_27         
+side to side every 0.6 s                 A  49% longest 1.71 102_28 102_27         | B  44% longest 2.36 102_28 102_27         | C  39% longest 1.12 102_28 102_26         
+pressed 0.5, side to side every 0.6 s    A  64% longest 5.09 102_28 102_26         | B  64% longest 5.09 102_28 102_26         | C  64% longest 5.09 102_28 102_26         
+tapped (0.15 s) every 0.5 s              A  79% longest 6.30 102_23 102_28         | B  79% longest 6.72 102_23 102_28         | C  79% longest 7.74 102_23 102_28         
+tapped side to side                      A  87% longest 7.78 102_28 102_24         | B  90% longest 7.78 102_28 102_24         | C  89% longest 7.78 102_28 102_24         
+standing, then pressed 0.5               A   4% longest 0.99 102_28 102_26         | B   4% longest 0.99 102_28 102_26         | C   4% longest 0.99 102_28 102_26         
+standing, then full                      A   1% longest 0.43 102_24 102_23         | B   1% longest 0.43 102_24 102_23         | C   1% longest 0.43 102_24 102_23         

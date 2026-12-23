@@ -1,0 +1,6 @@
+// strip22.js OUT.json case label=kind[|settings] ... : strips for ../11-researcher/strips.py, seen from the side, every 0.07 s from the throw. case: name:over:t0[:second stick after s:its angle]
+'use strict';
+const fs = require('fs'), { play, W, B, H, DT } = require('./measure22.js'), Man = H.Man, base = Object.assign({}, Man.SET), [, , out, ...a] = process.argv, rows = [];
+for (const c of a.filter(x => !x.includes('='))) { const [n, over, t0, t2, ang] = c.split(':'), pl = [[0, W], [+t0, B]]; if (t2) pl.push([+t0 + +t2, ang === 'stop' ? [0, 0] : [Math.sin(ang * Math.PI / 180), Math.cos(ang * Math.PI / 180)]]);
+  for (const x of a.filter(x => x.includes('='))) { const [l, r] = x.split('='), [k, o] = r.split('|'); Object.assign(Man.SET, base, o ? JSON.parse(o) : {}); const R = play(k === 'page' ? require('../15-researcher/a-patch.js').Man : Man, k, pl, +t0 + 2, +over), fr = []; for (let i = Math.round((+t0 + (+process.env.FROM || 0)) / DT), j = 0; j < (+process.env.N || 17); i += 9, j++) { const T = R.T[i], s = R.says.filter(s => s.t <= T.t).pop(); fr.push({ t: T.t - t0, note: T.id.replace('_', '') + (T.mir ? 'm' : '') + ' ' + Math.hypot(T.vx, T.vz).toFixed(1), J: T.J }); } rows.push({ label: l + ' ' + n, view: process.env.VIEW || 'side', yaw: 0, frames: fr }); } }
+fs.writeFileSync(out, JSON.stringify(rows));

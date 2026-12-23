@@ -1,0 +1,17 @@
+A: 174 of 192 plays were in the slide when the stick was held; 14 of them left it with a spin of 140 degrees or more
+    12x 102_26 > 102_12 | e.g. every 0.35, 5 throws, then 158 deg (-196); every 0.35, 5 throws, then 180 deg (-174); every 0.35, 5 throws, then 203 deg (141)
+    1x 102_27 > 102_12 | e.g. every 0.5, 3 throws, then 45 deg (199)
+    1x 102_28 > 102_12 | e.g. every 0.5, 5 throws, then 338 deg (193)
+B: 180 of 192 plays were in the slide when the stick was held; 14 of them left it with a spin of 140 degrees or more
+    13x 102_26 > 102_12 | e.g. every 0.35, 5 throws, then 158 deg (-196); every 0.35, 5 throws, then 180 deg (-174); every 0.35, 5 throws, then 203 deg (141)
+    1x 102_27 > 102_12 | e.g. every 0.5, 3 throws, then 45 deg (199)
+C: 169 of 192 plays were in the slide when the stick was held; 10 of them left it with a spin of 140 degrees or more
+    10x 102_26 > 102_12 | e.g. every 0.35, 5 throws, then 158 deg (-196); every 0.35, 5 throws, then 180 deg (-174); every 0.35, 5 throws, then 203 deg (141)
+A2: 48 of 192 plays were in the slide when the stick was held; 4 of them left it with a spin of 140 degrees or more
+    2x 102_26 > 102_12 | e.g. every 0.35, 4 throws, then 180 deg (145); every 0.42, 4 throws, then 158 deg (-148)
+    2x 102_24 > M2_C16a | e.g. every 0.42, 5 throws, then 203 deg (142); every 0.42, 6 throws, then 158 deg (-144)
+found: 71 of 192 plays were in the slide when the stick was held; 2 of them left it with a spin of 140 degrees or more
+    2x 102_26 > 102_12 | e.g. every 0.35, 4 throws, then 203 deg (142); every 0.5, 5 throws, then 248 deg (-141)
+ordered: 87 of 192 plays were in the slide when the stick was held; 2 of them left it with a spin of 140 degrees or more
+    1x 102_26 > 102_12 | e.g. every 0.35, 4 throws, then 203 deg (142)
+    1x 102_28 > M2_C16a | e.g. every 0.42, 5 throws, then 0 deg (-145)
