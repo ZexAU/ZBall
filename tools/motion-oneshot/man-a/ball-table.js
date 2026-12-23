@@ -1,0 +1,2 @@
+// ball-table.js FILE ... : lines of ball-check.js beside each other
+const L=process.argv.slice(2).map(f=>[f.replace(/.*\/|\.json$/g,''),JSON.parse(require('fs').readFileSync(f,'utf8'))]),only=process.env.CASE||'ALL';const K=Object.keys(L[0][1][only]),s=v=>v===null||v===undefined?'-':Array.isArray(v)?v.join('/'):String(v);console.log(''.padEnd(13)+L.map(l=>l[0].padStart(18)).join(''));for(const k of K)console.log(k.padEnd(13)+L.map(l=>s((l[1][only]||{})[k]).slice(0,46).padStart(18)).join(''));

@@ -1,3 +1,3 @@
-// build-page.js: pool.js and man.js put into page.html, as one file: trial-a4.html (what is said in comments stays here)
-const fs=require('fs'),OUT=process.argv[2]||__dirname+'/trial-a4.html',R=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),bare=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[ \t;])\/\/ ?[^\n]*/gm,(m,a)=>a.trim()?a:'').replace(/\n\s*\n+/g,'\n');
-fs.writeFileSync(OUT,R('page.html').replace('/*POOL*/',()=>bare(R('pool.js'))).replace('/*MAN*/',()=>bare(R('man.js'))));console.log((fs.statSync(OUT).size/1e6).toFixed(2)+' MB');
+// build-page.js: pools, arms, man.js and ball.js put into page.html, as one file: trial-a5.html (what is said in comments stays here)
+const fs=require('fs'),OUT=process.argv[2]||__dirname+'/trial-a5.html',R=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),bare=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[ \t;])\/\/ ?[^\n]*/gm,(m,a)=>a.trim()?a:'').replace(/\n\s*\n+/g,'\n');
+fs.writeFileSync(OUT,R('page.html').replace('/*POOL*/',()=>bare(R('pool.js'))+bare(R('pool-ball.js'))+bare(R('arms.js'))).replace('/*MAN*/',()=>bare(R('man.js'))).replace('/*BALL*/',()=>bare(R('ball.js'))+'\nconst Ball=BallOf(Man);'));console.log((fs.statSync(OUT).size/1e6).toFixed(2)+' MB');
