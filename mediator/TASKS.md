@@ -201,10 +201,10 @@ Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-on
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ (new files for Trial A's man), docs/mocap-pipeline.md, on the branch motion-oneshot
-CJ: start | new chat | Trial A's man stops using the defensive stance when you just run about, takes over the casual movement you liked in Trial B, and gets down when you hold L2.
+CJ: start | new chat | Trial A's man stops using the defensive stance when you just run about, takes over the good animations of Trial B, and gets down when you hold L2.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
-Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; "Trial B has some good spots though for more casual movement"; 00:15: "trial A, no question"
+Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; "Trial B has some good spots though for more casual movement"; 00:17: "Trial A feels better. Trial B has good animations we need still"; 00:15: "trial A, no question"
 Known:
 - Trial A: branch `lab`, `work/11-researcher/` (`man.js`, `pool.js`, `build-data.js` with the list of recordings, `run.js`, `measure.js`, `page.html`, `build-page.js`), results 11 with its check. All 89 pieces lie in one pool with nothing that says what they are for, but for one stand he may rest in, a list of runs (`RUNS`) and of clips CJ liked (`LIKED`, the slide 102_28 among them).
 - Counted (`node mediator/checks/pool-jobs.js <that folder>`, on `main`): a defensive stance or slide clip (102_23 to 28) is on the screen 2% of the time he moves with a new way every 1 to 3 s, 16% with one every 0.4 to 1 s, 6% in starts, **49% with the stick thrown side to side every 0.8 s**; and in quick play 26% of his standing is out of one.
@@ -218,6 +218,7 @@ Passes if: without L2 no movement of a defender is ever seen, and with L2 held h
 Spec:
 (1) Bring Trial A's man into the sandbox as its own files, playing exactly as on his page (same stick, same picture). From here on the new body is built there.
 (2) Look at every piece of the pool as a strip and write down what job it is for: casual movement, hard movement (a burst, a run, a cut, a feint), defence (L2), walk, stand; one line a piece, in the list the pool is built from. A piece can have parts with different jobs. Where a look is not enough, CJ's words of M188 count.
+**Then Trial B:** the same stick through both men, and list every piece B plays that A hardly or never plays. All of them are to be seen in A's man, each where its job comes up, not only the casual ones. A's way of choosing stays.
 (3) The search takes only pieces that fit the job at hand. Without L2: no defence. **Casual or hard comes from his stick:** a stick held or turned gently, or pushed part of the way, is casual (the calm jog, gentle turns, a trot to a stop, a loose stand); thrown over, thrown back or off from standing at full push is hard. He goes from casual to hard at once, never waits for it. With L2 held: stance and slides, hips to where he looked as L2 was pressed; what that small set cannot do, say so.
 (4) His stand without L2 is a player's easy stand, arms loose, not a crouch; L2 takes him down.
 (5) The ready look with the stick thrown about stays, from the player's own feints, not lower than those are at that moment. Look at it beside the L2 stance: they have to be told apart at a glance.
@@ -229,8 +230,8 @@ Pass lines (the Agent's, only what "Passes if" needs):
 2. `pool-jobs.js` on the new files: a defence piece without L2 0% in every row, moving and standing (before 2, 16, 6, 0 and 49%); 3.5 m/s no later than 0.05 s after today's.
 3. With L2 held, the stick each of eight ways, 2 s: only defence pieces; which ways it has nothing good for.
 4. Older test: `measure.js`, starts and cuts: inside the spread the check of topic 11 gives.
-5. Casual beside hard: a steady jog, a slow wide turn and a gentle let go beside Trial B's; then the stick thrown over out of each: hard at once, 1.5 m/s the new way no later than today. Strips, looked at: stand, stand with L2, side to side every 0.45 and 0.8 s, the same with L2.
-Then a page of its own, private to CJ, and `CJ: look | its chat | ...`: run about easily, then hard, then hold L2; does anything he does still belong to another job, and are the casual bits you liked in Trial B there? His words under Results.
+5. The list of B's pieces: how often each was on the screen in A before and after, under a stick that calls for its job. Casual beside hard: a steady jog, a slow wide turn and a gentle let go beside Trial B's; then the stick thrown over out of each: hard at once, 1.5 m/s the new way no later than today. Strips, looked at: stand, stand with L2, side to side every 0.45 and 0.8 s, the same with L2.
+Then a page of its own, private to CJ, and `CJ: look | its chat | ...`: run about easily, then hard, then hold L2; does anything he does still belong to another job, and are the animations you liked in Trial B there? His words under Results.
 Reading rule: a difference inside the check's spread of topic 11 is none. Stop condition: without the defence pieces a move he likes gets clearly worse: show it and stop.
 Expected in CJ's game: nothing yet. In the sandbox: he jogs about loosely, explodes when you throw the stick, waits like a player; press L2 and he gets down and slides.
 Results (Agent): -
