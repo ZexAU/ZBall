@@ -131,7 +131,7 @@ Distance to the nearest recorded way in, cm a joint, with 0.1 s of speed differe
 | 52: also all pictures of the last 0.33 s before the standing foot lands | 30 | 30 |
 | 130: every picture tried of all five | 28 | 30 |
 
-- Waiting up to 0.2 s takes 1 to 5 cm off.
+- Waiting up to 0.2 s takes 1 to 5 cm off (one way in alone: up to 4 in the middle, 11 at the worst moment).
 - Before the kicking foot lands, no recorded man comes closer to our jog than 22 cm. The turning recordings stay 26 to 41 cm away even 0.5 s before (`far.txt`, end).
 - **Worked out, not recorded:** his own jog against itself. A way in 1/32 of a stride off is 7 cm away; 1/16, 12 to 15 cm; 1/8, 21 to 27 cm; 1/4, 35 to 45 cm. The same moment at 3 and at 4.5 m/s is 17 cm apart.
 - Speed left out: from 4.5 m/s into m1 (recorded at 2.2) e brakes at 1.36 g where m1 itself has 1.06, and into p9 at 1.94 against 1.94.
@@ -159,7 +159,7 @@ Same code, nothing tuned for them. Way e, jog 4.5 m/s, middle [most].
 - It plays by itself from six moments a sixth of a stride apart, each at full and half speed. With stick, keys or finger he steers all three. Only a throw of more than 135° off his way, at over 2.5 m/s, gives the set move; it always turns 180°. While it plays the stick is not heard.
 - Which is which is in 14-conclusion.md, so that the page can be judged first.
 - The way back into the jog after the turn is a plain one I made for the page. It is not judged here.
-- Checked: all six moments' code path by steering with keys and playing on; no errors; pictures looked at from moments 1, 2, 4 and 5. One step of all three men takes 0.07 ms on average here. A real pad, a phone and a real graphics card were not tried.
+- Checked: it plays through all six moments at both speeds and takes keys, without errors; pictures looked at from moments 1, 2, 4 and 5. One step of all three men takes 0.07 ms on average here. A real pad, a phone and a real graphics card were not tried.
 
 ## 7. How sure, and what was not checked
 
