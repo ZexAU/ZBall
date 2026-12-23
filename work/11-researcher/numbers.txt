@@ -1,0 +1,131 @@
+REAL, his own recordings (feints 102_13 14 16 17, slide 102_28, starts 102_30 32)
+102_13 hips low 0.79 mid 0.86 feet apart most 1.13 step mid 1.34 most 1.53 time 0.32 | toe moves while down cm mid/p90 2.0 3.3 worst jump m/s 5.6 legs touch% 0.0 crossed% 12.0
+102_14 hips low 0.76 mid 0.89 feet apart most 1.08 step mid 1.38 most 1.51 time 0.31 | toe moves while down cm mid/p90 1.0 4.5 worst jump m/s 5.1 legs touch% 0.0 crossed% 3.6
+102_16 hips low 0.74 mid 0.85 feet apart most 1.22 step mid 1.44 most 1.61 time 0.30 | toe moves while down cm mid/p90 2.3 5.5 worst jump m/s 5.4 legs touch% 0.0 crossed% 5.2
+102_17 hips low 0.73 mid 0.79 feet apart most 1.27 step mid 1.33 most 1.41 time 0.29 | toe moves while down cm mid/p90 4.3 6.3 worst jump m/s 5.1 legs touch% 0.0 crossed% 7.5
+102_28 hips low 0.63 mid 0.80 feet apart most 1.14 step mid 0.98 most 1.32 time 0.22 | toe moves while down cm mid/p90 4.5 8.4 worst jump m/s 9.6 legs touch% 0.0 crossed% 0.0
+102_30 hips low 0.79 mid 0.85 feet apart most 1.18 step mid 1.20 most 1.56 time 0.30 | toe moves while down cm mid/p90 2.0 2.3 worst jump m/s 14.7 legs touch% 0.0 crossed% 0.0
+102_32 hips low 0.76 mid 0.88 feet apart most 1.12 step mid 1.17 most 1.51 time 0.29 | toe moves while down cm mid/p90 2.3 4.0 worst jump m/s 4.9 legs touch% 0.0 crossed% 3.6
+
+STARTS from standing. first = first thing that moves (3 cm), then 1.5 m/s and 4 m/s that way
+W   0.6 first 0.03 1.5 m/s 0.22 4 m/s 0.71 rec% 74 blend% 23 ours% 17 slide 0
+W   0.8 first 0.06 1.5 m/s 0.26 4 m/s 0.74 rec% 75 blend% 22 ours% 22 slide 1
+W   1.1 first 0.06 1.5 m/s 0.27 4 m/s 0.76 rec% 68 blend% 28 ours% 23 slide 3
+WD  0.6 first 0.03 1.5 m/s 0.23 4 m/s 0.69 rec% 69 blend% 21 ours% 23 slide 0
+WD  0.8 first 0.06 1.5 m/s 0.30 4 m/s 0.87 rec% 69 blend% 23 ours% 25 slide 1
+WD  1.1 first 0.07 1.5 m/s 0.29 4 m/s 0.63 rec% 72 blend% 24 ours% 22 slide 1
+D   0.6 first 0.03 1.5 m/s 0.18 4 m/s 0.68 rec% 57 blend% 25 ours% 39 slide 0
+D   0.8 first 0.06 1.5 m/s 0.25 4 m/s 0.77 rec% 53 blend% 29 ours% 45 slide 0
+D   1.1 first 0.06 1.5 m/s 0.32 4 m/s 0.63 rec% 50 blend% 40 ours% 42 slide 1
+SD  0.6 first 0.02 1.5 m/s 0.18 4 m/s 0.77 rec% 61 blend% 23 ours% 36 slide 3
+SD  0.8 first 0.06 1.5 m/s 0.33 4 m/s 0.69 rec% 55 blend% 35 ours% 37 slide 2
+SD  1.1 first 0.05 1.5 m/s 0.21 4 m/s 0.80 rec% 65 blend% 27 ours% 32 slide 0
+S   0.6 first 0.02 1.5 m/s 0.22 4 m/s 0.74 rec% 63 blend% 31 ours% 28 slide 2
+S   0.8 first 0.05 1.5 m/s 0.25 4 m/s 0.75 rec% 63 blend% 31 ours% 29 slide 2
+S   1.1 first 0.05 1.5 m/s 0.24 4 m/s 0.75 rec% 63 blend% 31 ours% 29 slide 2
+SA  0.6 first 0.02 1.5 m/s 0.29 4 m/s 0.63 rec% 60 blend% 33 ours% 33 slide 1
+SA  0.8 first 0.05 1.5 m/s 0.31 4 m/s 0.62 rec% 60 blend% 34 ours% 34 slide 0
+SA  1.1 first 0.05 1.5 m/s 0.32 4 m/s 0.71 rec% 49 blend% 39 ours% 44 slide 1
+A   0.6 first 0.03 1.5 m/s 0.22 4 m/s 0.55 rec% 62 blend% 32 ours% 33 slide 0
+A   0.8 first 0.07 1.5 m/s 0.26 4 m/s 0.58 rec% 53 blend% 38 ours% 37 slide 0
+A   1.1 first 0.07 1.5 m/s 0.26 4 m/s 0.58 rec% 53 blend% 37 ours% 37 slide 0
+WA  0.6 first 0.03 1.5 m/s 0.22 4 m/s 0.72 rec% 69 blend% 23 ours% 22 slide 0
+WA  0.8 first 0.06 1.5 m/s 0.18 4 m/s 0.75 rec% 71 blend% 28 ours% 22 slide 2
+WA  1.1 first 0.06 1.5 m/s 0.19 4 m/s 0.74 rec% 65 blend% 30 ours% 29 slide 2
+
+LET GO from a jog
+2.4 first 0.07 stands after 1.05 way 2.12 m rec% 48 slide 0
+2.5 first 0.06 stands after 0.97 way 1.96 m rec% 12 slide 0
+2.6 first 0.06 stands after 1.33 way 2.37 m rec% 45 slide 0
+2.7 first 0.06 stands after 1.13 way 2.30 m rec% 51 slide 0
+2.8 first 0.06 stands after 1.03 way 2.13 m rec% 49 slide 0
+
+W THEN S, W THEN D
+S 2.4 first 0.03 1.5 m/s 0.95 4 m/s 1.33 overrun 1.50 m hips low 0.87 feet 0.89 rec% 36 blend% 49 ours% 57 slide 0 to 143_02 127_18m 143_42 102_11m 102_30 16_46
+S 2.5 first 0.04 1.5 m/s 0.95 4 m/s 1.29 overrun 1.47 m hips low 0.87 feet 0.90 rec% 36 blend% 48 ours% 54 slide 0 to 127_16m 127_18m 143_42 102_11m 102_18 16_46 16_45
+S 2.6 first 0.04 1.5 m/s 1.02 4 m/s 1.47 overrun 1.47 m hips low 0.68 feet 0.99 rec% 34 blend% 57 ours% 63 slide 0 to 102_04 143_42m 127_18m 102_20 102_26m 102_11 127_06
+S 2.7 first 0.03 1.5 m/s 1.01 4 m/s 1.52 overrun 1.63 m hips low 0.78 feet 0.86 rec% 36 blend% 38 ours% 63 slide 0 to 143_02m 143_42m 143_42m 102_19m 16_46m
+S 2.8 first 0.03 1.5 m/s 0.93 4 m/s 1.50 overrun 1.16 m hips low 0.72 feet 0.98 rec% 37 blend% 53 ours% 53 slide 1 to 143_02m 127_17m 143_42m 102_27 102_12 16_46m 16_45m
+D 2.4 first 0.03 1.5 m/s 0.38 4 m/s 1.02 overrun 1.98 m hips low 0.77 feet 1.14 rec% 47 blend% 40 ours% 41 slide 1 to 102_31 102_33 127_07 127_07m 16_46m
+D 2.5 first 0.03 1.5 m/s 0.39 4 m/s 0.74 overrun 1.93 m hips low 0.79 feet 1.13 rec% 65 blend% 30 ours% 27 slide 0 to 127_11m 102_32m 16_45m 16_45m
+D 2.6 first 0.02 1.5 m/s 0.19 4 m/s 0.75 overrun 1.99 m hips low 0.81 feet 1.05 rec% 63 blend% 27 ours% 22 slide 0 to 127_16 102_18m 16_46m 16_45m
+D 2.7 first 0.02 1.5 m/s 0.17 4 m/s 0.59 overrun 2.36 m hips low 0.79 feet 1.16 rec% 62 blend% 34 ours% 33 slide 0 to 102_02m 102_04 102_32m 16_45m 16_45m 16_46m
+D 2.8 first 0.03 1.5 m/s 0.24 4 m/s 0.70 overrun 2.08 m hips low 0.77 feet 1.12 rec% 62 blend% 36 ours% 31 slide 1 to 102_04 102_32m 102_18m 16_46m 16_46m 16_46m
+A 2.4 first 0.03 1.5 m/s 0.17 4 m/s 0.68 overrun 2.21 m hips low 0.80 feet 1.18 rec% 55 blend% 35 ours% 42 slide 0 to 102_04m 102_02 102_19m 16_45m 16_45m
+A 2.5 first 0.03 1.5 m/s 0.29 4 m/s 0.69 overrun 1.87 m hips low 0.78 feet 1.13 rec% 63 blend% 35 ours% 35 slide 0 to 102_02 102_04m 102_32 16_45 16_45 16_45
+A 2.6 first 0.02 1.5 m/s 0.21 4 m/s 0.63 overrun 1.52 m hips low 0.80 feet 1.13 rec% 66 blend% 31 ours% 25 slide 0 to 102_04m 102_32 16_45 16_45 16_45
+A 2.7 first 0.02 1.5 m/s 0.18 4 m/s 0.52 overrun 1.53 m hips low 0.84 feet 1.13 rec% 66 blend% 32 ours% 33 slide 1 to 102_04m 102_32 16_45 16_45 16_45
+A 2.8 first 0.03 1.5 m/s 0.36 4 m/s 1.01 overrun 1.85 m hips low 0.76 feet 1.14 rec% 49 blend% 42 ours% 41 slide 0 to 102_31m 102_33m 127_08m 127_07m 16_45m 16_45m
+SD 2.4 first 0.03 1.5 m/s 0.62 4 m/s 1.02 overrun 1.46 m hips low 0.76 feet 0.99 rec% 47 blend% 30 ours% 51 slide 1 to 143_02 16_41m 102_14m 16_45 16_45
+SD 2.5 first 0.04 1.5 m/s 0.63 4 m/s 1.16 overrun 1.49 m hips low 0.78 feet 0.87 rec% 44 blend% 42 ours% 45 slide 1 to 127_16m 16_41m 102_03m 102_30m 16_45 16_46
+SD 2.6 first 0.04 1.5 m/s 0.61 4 m/s 1.14 overrun 1.26 m hips low 0.78 feet 0.99 rec% 46 blend% 43 ours% 44 slide 0 to 102_04 16_41m 102_03m 102_30m 16_46 16_46
+SD 2.7 first 0.03 1.5 m/s 0.60 4 m/s 1.18 overrun 1.39 m hips low 0.76 feet 0.99 rec% 63 blend% 29 ours% 34 slide 0 to 143_02m 16_43 102_14m 16_45m
+SD 2.8 first 0.03 1.5 m/s 0.64 4 m/s 1.28 overrun 1.40 m hips low 0.81 feet 0.87 rec% 52 blend% 39 ours% 37 slide 1 to 143_02m 16_43 102_31 127_07 16_45 16_45
+
+SIDE TO SIDE
+stand 0.3 gets 0.19 m a flip, top 1.5 m/s, push p90 9.9 steps a flip 1.2 | hips low 0.71 mid 0.75 feet most 0.91 step 0.85 most 1.07 time 0.03 | then held: 1.5 at 0.46 4 at 0.99 | rec% 11 blend% 74 ours% 80 crossed% 0 changes/s 6.7
+  jump side 0.45 toeR 5.33 9.7
+stand 0.45 gets 0.92 m a flip, top 3.7 m/s, push p90 10.2 steps a flip 1.3 | hips low 0.63 mid 0.81 feet most 0.93 step 0.90 most 1.39 time 0.38 | then held: 1.5 at 0.67 4 at 1.18 | rec% 15 blend% 75 ours% 75 crossed% 0 changes/s 6.2
+stand 0.6 gets 1.09 m a flip, top 3.7 m/s, push p90 10.1 steps a flip 1.9 | hips low 0.71 mid 0.79 feet most 0.91 step 0.97 most 1.37 time 0.17 | then held: 1.5 at 0.53 4 at 1.05 | rec% 19 blend% 57 ours% 74 crossed% 1 changes/s 4.5
+  jump side 0.8 toeR 3.63 13.6
+stand 0.8 gets 1.00 m a flip, top 3.4 m/s, push p90 9.5 steps a flip 2.4 | hips low 0.71 mid 0.82 feet most 1.01 step 0.97 most 1.54 time 0.35 | then held: 1.5 at 0.75 4 at 1.30 | rec% 14 blend% 61 ours% 83 crossed% 3 changes/s 3.8
+stand 1 gets 1.37 m a flip, top 4.0 m/s, push p90 10.1 steps a flip 3.0 | hips low 0.68 mid 0.86 feet most 1.03 step 0.74 most 1.56 time 0.32 | then held: 1.5 at 0.60 4 at 1.08 | rec% 24 blend% 58 ours% 67 crossed% 0 changes/s 3.5
+  jump side 0.3 jog toeR 3.53 9.1
+jog   0.3 gets 0.27 m a flip, top 1.9 m/s, push p90 10.4 steps a flip 0.8 | hips low 0.73 mid 0.83 feet most 0.99 step 0.80 most 0.81 time 0.03 | then held: 1.5 at 0.46 4 at 0.94 | rec% 14 blend% 72 ours% 81 crossed% 0 changes/s 7.2
+jog   0.45 gets 0.53 m a flip, top 2.4 m/s, push p90 9.0 steps a flip 1.9 | hips low 0.68 mid 0.81 feet most 0.99 step 1.02 most 1.26 time 0.21 | then held: 1.5 at 0.66 4 at 1.14 | rec% 21 blend% 66 ours% 72 crossed% 0 changes/s 5.4
+jog   0.6 gets 0.58 m a flip, top 2.6 m/s, push p90 9.7 steps a flip 2.1 | hips low 0.63 mid 0.82 feet most 0.99 step 0.96 most 1.86 time 0.23 | then held: 1.5 at 0.37 4 at 0.76 | rec% 16 blend% 60 ours% 76 crossed% 3 changes/s 4.5
+jog   0.8 gets 1.66 m a flip, top 4.0 m/s, push p90 10.2 steps a flip 2.8 | hips low 0.68 mid 0.85 feet most 1.10 step 1.03 most 1.71 time 0.28 | then held: 1.5 at 0.74 4 at 1.25 | rec% 23 blend% 58 ours% 66 crossed% 2 changes/s 3.8
+jog   1 gets 1.36 m a flip, top 4.1 m/s, push p90 9.9 steps a flip 3.5 | hips low 0.75 mid 0.88 feet most 1.05 step 1.05 most 1.38 time 0.27 | then held: 1.5 at 0.71 4 at 1.26 | rec% 22 blend% 62 ours% 67 crossed% 1 changes/s 3.5
+
+HELD FROM EACH MOMENT: D and A in turn every 0.45, then held, the last change 0.1 to 0.45 after the one before
+0.1 1.5 at 0.38 4 at 1.15 first 0.02
+0.15 1.5 at 0.37 4 at 1.13 first 0.02
+0.2 1.5 at 0.43 4 at 0.94 first 0.02
+0.25 1.5 at 0.52 4 at 1.03 first 0.02
+0.3 1.5 at 0.58 4 at 1.14 first 0.03
+0.35 1.5 at 0.65 4 at 1.15 first 0.03
+  jump held 0.4 toeR 3.43 10.1
+0.4 1.5 at 0.67 4 at 1.19 first 0.03
+0.45 1.5 at 0.76 4 at 1.28 first 0.02
+
+LET GO, THEN OFF AGAIN
+D 0.1 first 0.04 1.5 at 0.32 4 at 0.63 rec% 59 slide 0
+D 0.2 first 0.04 1.5 at 0.28 4 at 0.91 rec% 62 slide 1
+D 0.3 first 0.04 1.5 at 0.24 4 at 0.65 rec% 49 slide 1
+D 0.4 first 0.05 1.5 at 0.20 4 at 0.84 rec% 66 slide 1
+D 0.5 first 0.03 1.5 at 0.37 4 at 0.77 rec% 56 slide 1
+S 0.1 first 0.22 1.5 at 1.05 4 at 1.51 rec% 33 slide 0
+S 0.2 first 0.10 1.5 at 0.81 4 at 1.28 rec% 35 slide 0
+S 0.3 first 0.06 1.5 at 0.64 4 at 1.18 rec% 45 slide 1
+S 0.4 first 0.06 1.5 at 0.60 4 at 1.10 rec% 42 slide 1
+S 0.5 first 0.04 1.5 at 0.54 4 at 1.09 rec% 46 slide 1
+
+ALL 210s recorded only % 42.9 some blend % 44.3 some of ours % 49.3 | changes a second 2.73 pose cost mid/p90/most 2.73 7.15 12.20 | first mid/p90/most 0.03 0.06 0.22 | toe slide cm mid/p90/p98/most 0.0 0.4 2.2 6.4 | jump% 4.52 worst 13.6 legs touch% 0.2 crossed% 1.9
+MEANS start 1.5 0.25 4 0.70 stop 1.10 2.18 m turn 1.5 0.53 4 1.01 back 0.97 1.42 side 0.19 0.92 1.09 1.00 1.37 0.27 0.53 0.58 1.66 1.36
+
+WORST FITS
+side 0.8 at 3.63 102_12 0.79 > 102_23m 1.63 body 12.20 way 5.31
+side 1 jog at 6.97 127_18 1.06 > 102_27 0.02 body 10.84 way 6.13
+start S at 0.63 102_20 0.95 > 102_15 0.38 body 10.65 way 5.22
+side 1 at 3.44 102_32 0.32 > 102_26m 0.02 body 10.65 way 5.02
+start S at 0.86 102_20 1.18 > 102_15 0.40 body 10.63 way 5.11
+side 0.6 jog at 5.66 102_12 0.65 > 102_28 3.88 body 10.24 way 3.87
+start S at 1.16 102_20 0.91 > 102_15 0.40 body 10.20 way 4.60
+side 0.8 at 5.23 102_12 0.78 > 102_23m 1.63 body 10.13 way 5.71
+side 0.45 jog at 4.88 102_16m 0.74 > 127_16 1.62 body 10.08 way 2.99
+side 0.45 at 4.38 102_12 0.83 > 127_20m 0.78 body 10.03 way 2.66
+side 1 at 3.26 102_20m 3.88 > 102_32 0.13 body 10.03 way 9.89
+gap 0.1 S at 3.25 127_17m 0.93 > 102_26m 0.02 body 9.88 way 7.42
+side 0.6 jog at 4.43 102_30m 0.71 > 143_02 1.20 body 9.87 way 4.16
+side 1 at 5.44 127_18m 0.82 > 102_28m 4.08 body 9.67 way 4.68
+side 0.45 jog at 3.98 102_03m 0.56 > 127_18m 0.70 body 9.59 way 3.51
+start SD at 0.63 102_20 0.95 > 102_15m 0.43 body 9.56 way 4.89
+side 0.8 at 4.43 102_25m 0.83 > 102_25m 1.73 body 9.46 way 2.70
+side 0.45 jog at 3.08 127_16 0.74 > 127_16 1.40 body 9.38 way 2.96
+side 1 at 5.26 102_30 0.80 > 127_18m 0.63 body 9.30 way 7.55
+side 0.6 jog at 4.52 143_02 1.28 > 102_28 3.98 body 9.13 way 5.04
+start SD at 1.16 102_20 0.91 > 102_15m 0.45 body 9.01 way 4.12
+side 1 jog at 6.66 102_30 0.68 > 127_18 0.75 body 8.93 way 7.57
+held 0.4 at 3.43 102_12 0.77 > 102_23m 1.63 body 8.79 way 4.66
+side 1 at 4.28 102_04 0.95 > 143_42 3.90 body 8.79 way 6.01
+side 0.8 jog at 6.89 127_18 0.82 > 102_24 2.13 body 8.78 way 6.63
