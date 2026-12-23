@@ -281,11 +281,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M187: He looks up at the ball without walking into his man
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
-CJ: start | new chat | A bot at a check ball squares up and looks where he stands, with no half step into your chest.
+CJ: -
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M183 and its check (its one follow-up)
 Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.
