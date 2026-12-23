@@ -1,0 +1,16 @@
+
+## ALL
+tries                                       132                          132                          132
+lost                                          6                            4                           17
+inHandPct                                  60.1                           61                         57.9
+pullPct                                     0.4                          0.2                          0.4
+handUnderPct                                0.3                          0.4                          0.5
+underNotRisingPct                           0.1                          0.1                          0.2
+touches                                     800                          808                          756
+downUp                                        0                            0                            0
+floorToFloor                                821                          818                          821
+floorFreeDownUp                               0                            0                            0
+flights                                     880                          900                          842
+helpedPct                                     0                            0                            0
+helpCm                                        0                            0                            0
+helpMostCm                                    0                            0                            0

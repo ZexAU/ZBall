@@ -1,0 +1,6 @@
+C-help-swap      tries of 20 s 40 | lost in 1 | flights 1336 | helped over 2 cm 13% | bent over 10 / 30 / 100 cm [141, 81, 25] | most cm 548.74 | pull 44.4% | down and up 35 of 1335 | palm off most 24.22
+E-help-swap      tries of 20 s 40 | lost in 1 | flights 1180 | helped over 2 cm 22% | bent over 10 / 30 / 100 cm [194, 74, 17] | most cm 861.98 | pull 1.4% | down and up 0 of 1164 | palm off most 16
+E-nohelp-stick   tries of 20 s 27 | lost in 14 | flights 580 | helped over 2 cm 0% | bent over 10 / 30 / 100 cm [0, 0, 0] | most cm 0 | pull 1.1% | down and up 0 of 647 | palm off most 13.55
+F-help-swap      tries of 20 s 40 | lost in 1 | flights 1163 | helped over 2 cm 22% | bent over 10 / 30 / 100 cm [208, 84, 23] | most cm 634.26 | pull 1.6% | down and up 0 of 1148 | palm off most 14.63
+F-nohelp-stick   tries of 20 s 27 | lost in 19 | flights 437 | helped over 2 cm 0% | bent over 10 / 30 / 100 cm [0, 0, 0] | most cm 0 | pull 1.1% | down and up 0 of 560 | palm off most 12.54
+N-nohelp-stick   tries of 20 s 27 | lost in 16 | flights 460 | helped over 2 cm 0% | bent over 10 / 30 / 100 cm [0, 0, 0] | most cm 0 | pull 1.2% | down and up 0 of 561 | palm off most 7.99

@@ -1,0 +1,15 @@
+C side to side every 0.45 | hips answered 97 of 192 after 0 / 0.05 | floor to floor 134 down and up again 20 15% | arm bone too long by at most 0.0 cm
+C side to side every 0.8 | hips answered 112 of 112 after 0.52 / 0.63 | floor to floor 141 down and up again 11 8% | arm bone too long by at most 0.0 cm
+C side to side every none: starts, cuts, stops | hips answered 0 of 0 after null / null | floor to floor 145 down and up again 4 3% | arm bone too long by at most 0.0 cm
+D side to side every 0.45 | hips answered 140 of 192 after 0.16 / 0.36 | floor to floor 166 down and up again 31 19% | arm bone too long by at most 0.0 cm
+D side to side every 0.8 | hips answered 108 of 112 after 0.42 / 0.7 | floor to floor 148 down and up again 40 27% | arm bone too long by at most 0.0 cm
+D side to side every none: starts, cuts, stops | hips answered 0 of 0 after null / null | floor to floor 149 down and up again 16 11% | arm bone too long by at most 0.0 cm
+E side to side every 0.45 | hips answered 148 of 192 after 0.23 / 0.4 | floor to floor 154 down and up again 0 0% | arm bone too long by at most 6.2 cm
+E side to side every 0.8 | hips answered 105 of 112 after 0.46 / 0.68 | floor to floor 136 down and up again 0 0% | arm bone too long by at most 5.1 cm
+E side to side every none: starts, cuts, stops | hips answered 0 of 0 after null / null | floor to floor 122 down and up again 0 0% | arm bone too long by at most 5.6 cm
+F side to side every 0.45 | hips answered 115 of 192 after 0.03 / 0.39 | floor to floor 158 down and up again 0 0% | arm bone too long by at most 5.2 cm
+F side to side every 0.8 | hips answered 107 of 112 after 0.44 / 0.68 | floor to floor 134 down and up again 0 0% | arm bone too long by at most 6.4 cm
+F side to side every none: starts, cuts, stops | hips answered 0 of 0 after null / null | floor to floor 126 down and up again 0 0% | arm bone too long by at most 0.0 cm
+N side to side every 0.45 | hips answered 153 of 192 after 0.23 / 0.38 | floor to floor 155 down and up again 0 0% | arm bone too long by at most 4.7 cm
+N side to side every 0.8 | hips answered 112 of 112 after 0.43 / 0.59 | floor to floor 136 down and up again 0 0% | arm bone too long by at most 5.0 cm
+N side to side every none: starts, cuts, stops | hips answered 0 of 0 after null / null | floor to floor 128 down and up again 0 0% | arm bone too long by at most 4.9 cm
