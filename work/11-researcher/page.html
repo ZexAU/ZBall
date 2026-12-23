@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trial A</title>
+<meta name="claude:search" content="Trial A: a stick-drawn basketball player on a wooden court, seen from above at an angle. Steer him with the keys W A S D, a gamepad's left stick or a finger.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:600 17px/1.3 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1{position:fixed;left:12px;top:12px;margin:0;padding:8px 14px 34px;background:rgba(10,20,22,.84);border-radius:6px;font-size:26px;line-height:1.1;min-width:210px}
+p{position:fixed;left:26px;top:50px;margin:0;color:#b9c7c4}
+#pad{position:fixed;left:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:rgba(243,239,230,.16);touch-action:none;display:none}
+#pad i{position:absolute;left:40px;top:40px;width:52px;height:52px;border-radius:50%;background:#f3efe6}
+@media(pointer:coarse){#pad{display:block}}
+#err{position:fixed;left:16px;right:16px;top:40%;padding:16px;background:#7a2217;border-radius:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A basketball court with one player on it"></canvas>
+<h1>Trial A</h1><p>W A S D, or the left stick</p>
+<div id="pad"><i></i></div>
+<div id="err" role="alert" hidden></div>
+<script>/*POOL*/</script>
+<script>/*MAN*/</script>
+<script type="module">
+const $ = i => document.getElementById(i), fail = t => { $('err').hidden = false; $('err').textContent = t; };
+let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { fail('The 3D library did not load. Check the connection and reload the page.'); throw e; }
+const canvas = $('c'), DT = 1 / 120, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#13262a'); scene.add(new THREE.HemisphereLight('#fff3df', '#2a2018', 1.4));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 50 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+
+/* the court, as in the footwork sandbox */
+const CX = 14, CZ = 7.5, WX = 16, WZ = 9.5;
+{ const S = 64, cv = document.createElement('canvas'); cv.width = WX * 2 * S; cv.height = WZ * 2 * S; const g = cv.getContext('2d'), X = x => (x + WX) * S, Z = z => (z + WZ) * S, px0 = X(-CX), pz0 = Z(-CZ), pw = CX * 2 * S, ph = CZ * 2 * S;
+  g.fillStyle = '#1f4a4a'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#d9a46a'; g.fillRect(px0, pz0, pw, ph); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, plank = 0.18 * S;
+  for (let z = pz0; z < pz0 + ph; z += plank) { let x = px0 - rnd() * 3 * S; while (x < px0 + pw) { const len = (1.5 + rnd() * 2.5) * S, l = 62 + rnd() * 10; g.fillStyle = `hsl(30 ${55 + rnd() * 10}% ${l}%)`; g.fillRect(Math.max(x, px0), z, Math.min(len, px0 + pw - x), plank - 1); x += len; } }
+  g.fillStyle = '#127c74'; for (const s of [-1, 1]) g.fillRect(X(s > 0 ? CX - 5.8 : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.fill();
+  g.strokeStyle = '#fbf7ef'; g.lineWidth = 0.05 * S; g.strokeRect(px0, pz0, pw, ph); g.beginPath(); g.moveTo(X(0), Z(-CZ)); g.lineTo(X(0), Z(CZ)); g.stroke(); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.stroke(); const t0 = Math.asin(6.6 / 6.75);
+  for (const s of [-1, 1]) { const bx = s * (CX - 1.575), ft = s * (CX - 5.8), cx = s * (CX - 1.575 - Math.sqrt(6.75 ** 2 - 6.6 ** 2)); g.strokeRect(X(s > 0 ? ft : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(ft), Z(0), 1.8 * S, 0, 7); g.stroke(); for (const zz of [-6.6, 6.6]) { g.beginPath(); g.moveTo(X(s * CX), Z(zz)); g.lineTo(X(cx), Z(zz)); g.stroke(); } g.beginPath(); if (s > 0) g.arc(X(bx), Z(0), 6.75 * S, Math.PI - t0, Math.PI + t0); else g.arc(X(bx), Z(0), 6.75 * S, -t0, t0); g.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const f = new THREE.Mesh(new THREE.PlaneGeometry(WX * 2, WZ * 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
+
+/* the drawn man, as in the footwork sandbox */
+const H = 1.9, BONES = [['hipL', 'hipR'], ['pelvis', 'spine'], ['spine', 'mid'], ['mid', 'neck'], ['shL', 'shR'], ['neck', 'head']];
+for (const s of ['L', 'R']) BONES.push(['sh' + s, 'elbow' + s], ['elbow' + s, 'wrist' + s], ['wrist' + s, 'tip' + s], ['hip' + s, 'knee' + s], ['knee' + s, 'ankle' + s], ['ankle' + s, 'heel' + s], ['heel' + s, 'toe' + s], ['toe' + s, 'tiptoe' + s], ['ankle' + s, 'toe' + s]);
+const JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'mid', 'neck'], FEET = ['heelL', 'toeL', 'tiptoeL', 'heelR', 'toeR', 'tiptoeR'], FOOT = /heel|toe/;
+const CYL = new THREE.CylinderGeometry(1, 1, 1, 10), BALL = new THREE.SphereGeometry(1, 18, 12), UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), mat = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), blue = mat('#2f5bd3'), white = mat('#fbf7ef'), dark = mat('#1b3688');
+const add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; scene.add(o); return o; }, bones = BONES.map(([, b]) => add(CYL, FOOT.test(b) ? white : blue)), joints = JOINTS.map(() => add(BALL, white)), feet = FEET.map(() => add(BALL, white)), head = add(BALL, dark), nose = add(BALL, white);
+function drawMan(J) {
+  BONES.forEach(([a, b], i) => { const A = J[a], C = J[b], m = bones[i], w = (FOOT.test(b) ? 0.013 : 0.018) * H; dir.set(C.x - A.x, C.y - A.y, C.z - A.z); const L = dir.length() || 1e-6; m.position.set((A.x + C.x) / 2, (A.y + C.y) / 2, (A.z + C.z) / 2); m.scale.set(w, L, w); m.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / L)); });
+  JOINTS.forEach((n, i) => { joints[i].position.copy(J[n]); joints[i].scale.setScalar(0.026 * H); }); FEET.forEach((n, i) => { feet[i].position.copy(J[n]); feet[i].scale.setScalar(0.014 * H); });
+  head.position.copy(J.head); head.scale.setScalar(J.headR); nose.position.copy(J.nose); nose.scale.setScalar(J.headR * 0.35);
+}
+
+/* the stick: up the screen is away from the camera */
+const keys = new Set(), CAM = 0, touch = { x: 0, y: 0 };
+addEventListener('keydown', e => { if (/^(Key[WASD]|Arrow)/.test(e.code) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+{ const p = $('pad'), k = p.firstElementChild, put = (x, y) => { const l = Math.hypot(x, y), q = l > 1 ? 1 / l : 1; touch.x = x * q; touch.y = y * q; k.style.transform = `translate(${touch.x * 44}px,${touch.y * 44}px)`; }, at = e => { const r = p.getBoundingClientRect(); put((e.clientX - r.left - 66) / 50, (e.clientY - r.top - 66) / 50); }; p.onpointerdown = e => { p.setPointerCapture(e.pointerId); at(e); }; p.onpointermove = e => { if (p.hasPointerCapture(e.pointerId)) at(e); }; p.onpointerup = p.onpointercancel = () => put(0, 0); }
+function stick() {
+  const on = (...c) => c.some(k => keys.has(k)) ? 1 : 0; let x = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + touch.x, y = on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp') + touch.y;
+  for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const l = Math.hypot(g.axes[0], g.axes[1]); if (l > 0.18) { const k = Math.min(1, (l - 0.18) / 0.72) / l; x += g.axes[0] * k; y += g.axes[1] * k; } }
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  const a = cam.userData.yaw, c = Math.cos(a), s = Math.sin(a); let wx = x * c + y * s, wz = -x * s + y * c;   // right on the screen, and towards the camera
+  if (Math.abs(man.x) > CX - 0.3 && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - 0.3 && wz * man.z > 0) wz = 0; return { x: wx, z: wz };
+}
+
+const man = Man.make({ yaw: -Math.PI / 4 + Math.PI / 2 }), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3(man.x, 0.8, man.z); cam.userData.yaw = Math.PI / 4;
+let J = Man.step(man, { x: 0, z: 0 }, DT), P = J, last = performance.now(), acc = 0;
+const mix = (a, b, k) => { const o = { headR: b.headR }; for (const n in b) { const q = b[n], p = a[n]; if (q && q.x !== undefined) o[n] = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k }; } return o; };
+function frame(now) {
+  const el = Math.min(0.1, (now - last) / 1000); last = now; acc += el; const s = stick(); while (acc >= DT) { P = J; J = Man.step(man, s, DT); acc -= DT; }
+  drawMan(mix(P, J, acc / DT)); const w = innerWidth, h = innerHeight, asp = w / h, hh = 2.3 * Math.max(1, 0.8 / asp), a = cam.userData.yaw, p = 24 * Math.PI / 180, k = 1 - Math.exp(-7 * el); look.x += (man.x + man.vx * 0.12 - look.x) * k; look.z += (man.z + man.vz * 0.12 - look.z) * k;
+  if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look);
+  renderer.render(scene, cam); requestAnimationFrame(frame);
+}
+Object.assign(window, { man, stickNow: stick }); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+// plays.js PLAN: which recordings play, as one line
+const {run}=require('./run.js');for(const p of process.argv.slice(2)){const r=run(JSON.parse(p));console.log(p,'\n  ',r.log.map(l=>`${l.t.toFixed(2)}:${l.to.id}${l.to.mir?'m':''}@${l.to.t.toFixed(2)}(${l.pose.toFixed(1)},${l.look.toFixed(1)})`).join(' '));const v=r.B.slice(-240).map(b=>Math.hypot(b.vx,b.vz));console.log('   last 2 s: speed',Math.min(...v).toFixed(1),'to',Math.max(...v).toFixed(1));}
