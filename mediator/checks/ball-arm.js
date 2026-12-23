@@ -1,0 +1,10 @@
+// CJ on Ball trial C, 24 Dec 01:30: "there's a wide arc move where his arm goes way out and i was pulling against it, and the arm extends a little past full". How long are the bones of the drawn arms against his own, and how far is the ball off the palm in the hand?
+// node mediator/checks/ball-arm.js <folder with run.js, ball.js, man.js (lab: work/18-researcher)>
+const P=require('path').resolve(process.argv[2]||'.')+'/';process.chdir(P);const {Man,Ball}=require(P+'run.js');const DT=1/120;const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+let full=0;const over=[],ev=[],fore=[],up=[],gap=[];let n=0,hits=0;
+for(let s=1;s<=40;s++){let sd=s*7919;const R=()=>(sd=sd*16807%2147483647)/2147483647;const m=Man.make({});let J=Man.step(m,{x:0,z:0},DT);const b=Ball.make(m,J);let st={x:0,z:0},to=st,nx=.3,ns=.5,was=false;
+for(let i=0;i<20*120;i++){const t=i/120;if(t>=nx){const a=R()*6.283;to={x:Math.sin(a),z:Math.cos(a)};nx=t+.3+R()*.7;}if(t>=ns){Ball.swap(b);ns=t+.3+R()*.5;}const d=Math.hypot(to.x-st.x,to.z-st.z),k=d>DT/.1*1.5?DT/.1*1.5/d:1;st={x:st.x+(to.x-st.x)*k,z:st.z+(to.z-st.z)*k};J=Man.step(m,st,DT);const K=Ball.step(b,m,J,DT);if(!K||!K.shL)continue;
+ for(const q of ['L','R']){const o=J,u0=D(o['sh'+q],o['elbow'+q]),f0=D(o['elbow'+q],o['wrist'+q]),u=D(K['sh'+q],K['elbow'+q]),f=D(K['elbow'+q],K['wrist'+q]),r=D(K['sh'+q],K['wrist'+q]);const e=Math.max(u-u0,f-f0,r-(u0+f0));n++;if(e>0.005)over.push(e);if(r>0.985*(u0+f0))hits++;full=u0+f0;}
+ if(b.state==='hand'){const h=b.hand;const g=b.info.apart||0;gap.push(g);if(g>0.05&&!was){was=true;ev.push('run '+s+' '+t.toFixed(2)+' s: ball '+(g*100).toFixed(0)+' cm off the palm, speed '+Math.hypot(m.vx,m.vz).toFixed(1));}if(g<0.02)was=false;}}}
+const q=(a,p)=>{a.sort((x,y)=>x-y);return a.length?(a[Math.floor(p*(a.length-1))]*100).toFixed(1):'-';};
+console.log('arm',(full*100).toFixed(0),'cm shoulder to wrist | bones longer than they are, over 0.5 cm:',(100*over.length/n).toFixed(2)+'% of the time, middle',q(over,.5),'most',q(over,1),'cm | arm dead straight',(100*hits/n).toFixed(1)+'% | in the hand, ball off the palm: 99%',q(gap,.99),'most',q(gap,1),'cm');console.log(ev.slice(0,5).join('\n'),ev.length);
