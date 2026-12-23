@@ -10,6 +10,7 @@ Words used here:
 Known:
 - The recordings of a 180 (topic 13's data and check say where, how to load them with `work/13-researcher/to_bvh.py`, and which seconds): ACCAD Female1 C17 (deep, slow: in 3.0 to 3.4 m/s, one foot down 1.2 s), ACCAD Male1 C17 (upright, quick: in 2.7 to 2.9, 0.54 s), football PP11 trials 8 and 9 (4.5 and 5.5 m/s in, 0.7 s; legs and hips only). 135s: ACCAD Male1 C16 and C13, Male2 C13.
 - The man under the stick: `tools/motion-oneshot/` on the branch `motion-oneshot` at 2e70826: `real-man.js` (his jog out of five recorded clips, one clock for all strides: left foot lands at 0, right at a half; planted feet; the leg worked out to them), `body.js`, `steer.js`. CJ calls the jog "near perfect". He jogs at 4.5 m/s, a stride is about 0.7 s.
+- **A second man under the stick: Trial A** (`work/11-researcher/`: `man.js`, `pool.js`, `page.html`; results 11 with its check). CJ steered him on 24 Dec, 00:14: "huh yeah trial A is kinda sick". He has not judged the other trial yet. Trial A has no planted 180: thrown back, he brakes upright and turns. **He is the man to try this on first;** the jogger of `real-man.js` second.
 - The stick goes over in about 0.1 s. Something should be seen within 0.1 s, the leg on its way within about 0.25 s.
 - What others do about joins: results 08, with its check. It has no trial on our own recordings.
 
@@ -23,12 +24,13 @@ Find out, by trying it on the 180:
    e. anything better you find, mixtures too.
 3. For each: the time from the stick to the leg going out and to the halt; how far he runs on; feet that slide; joints that jump, in place and in speed; how much of the picture is recorded; and what a person sees at the join. Which moments of the stride does no way solve?
 4. How many recorded ways in would do away with the join (one for each foot, two moments, two speeds)? Show it by leaving out and putting in the ones there are.
-5. Does the best way still work if the set move is another one: a 135, a hard stop, a start?
+5. In Trial A the next piece is searched for many times a second. Can a set move simply lie in that pool and be chosen like any other, with his lock on top, or does it need a way in of its own? Try both.
+6. Does the best way still work if the set move is another one: a 135, a hard stop, a start?
 
 Deliver a page private to CJ: the 180 done two or three ways that clearly differ, called only A, B, C, under his stick or, if that takes too long, played from six moments of the stride at full and half speed, side by side. Nothing to set. Its address in the conclusion, its file in `work/14-researcher/`.
 
 How: about three hours. Judge by strips and film first, then by numbers. Push at least every 30 minutes.
 
-Read, on `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08, 11 and 13 with their checks, and the scripts of 13. Not `mediator/`, `docs/`, commit texts.
+Read, on `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08, 11 and 13 with their checks, and the scripts of 11 and 13. Not `mediator/`, `docs/`, commit texts.
 
 The checker looks at the page first and writes what he sees, then throws the stick at moments of his own and rebuilds question 3 for the two best ways.

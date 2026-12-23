@@ -10,6 +10,7 @@ Words used here:
 Known:
 - In the game the body leads today: `src/player.js` and `src/movereal.js` decide speed and place, 120 times a second, and the drawing follows (`src/anim.js`, `src/skeleton.js`). Its hands go to the ball by calculation (dribble, catch, shot, block, poke), its feet are planted by calculation, two bodies push each other (`src/contact.js`), and bots reckon ahead how a body will move (`legsStep` in `src/bot.js`).
 - The jump shot in the air is posed from a recording already (`src/shotpose.js`, `docs/mocap-pipeline.md`), and a dunk, layup and gather are moves with marks on a time line (`src/moves.js`, `src/finishing.js`). There the question has been met before, for the arms.
+- A man driven wholly by searched recordings exists: Trial A (`work/11-researcher/`, results 11 with its check). CJ, 24 Dec, 00:14: "huh yeah trial A is kinda sick". There the recording carries the body. Question 1 and 3 count for him too.
 - Online, one computer's game is the real one and the other draws what it is sent (`src/net.js`, `docs/online.md`).
 - Men differ: 1.65 to 2.25 m, long and short arms, ratings from 25 to 99 for quickness and speed.
 
@@ -25,6 +26,6 @@ Conclusion: a plain table, body part by body part: recorded, calculated, or hand
 
 How: about three hours. Push at least every 30 minutes.
 
-Read, on main (say which commit): the files named above, `src/dribble.js`, `src/handling.js`, `src/stance.js`, `src/tuning.js`, `docs/movement-animation.md`, `docs/mocap-pipeline.md`, `docs/online.md`. On `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08 and 13 with their checks, and the scripts of 13. Not `mediator/`, `docs/DECISIONS.md`, `docs/STATE.md`, commit texts.
+Read, on main (say which commit): the files named above, `src/dribble.js`, `src/handling.js`, `src/stance.js`, `src/tuning.js`, `docs/movement-animation.md`, `docs/mocap-pipeline.md`, `docs/online.md`. On `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08, 11 and 13 with their checks, and the scripts of 11 and 13. Not `mediator/`, `docs/DECISIONS.md`, `docs/STATE.md`, commit texts.
 
 The checker rebuilds question 1 for four parts of his choice and the distances of question 3, and tries to break the table: one part it calls free that is not, one it calls recorded that need not be.

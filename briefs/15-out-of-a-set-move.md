@@ -12,6 +12,7 @@ His rule: before 15% a new direction breaks the move off; from 15 to 70% it play
 Known:
 - The recordings of a 180 (topic 13's data and check say where, how to load them with `work/13-researcher/to_bvh.py`, and which seconds): ACCAD Female1 C17 (deep, slow: in 3.0 to 3.4 m/s, one foot down 1.2 s), ACCAD Male1 C17 (upright, quick: in 2.7 to 2.9, 0.54 s), football PP11 trials 8 and 9 (4.5 and 5.5 m/s in, 0.7 s; legs and hips only). 135s: ACCAD Male1 C16 and C13, Male2 C13.
 - The man under the stick: `tools/motion-oneshot/` on the branch `motion-oneshot` at 2e70826: `real-man.js` (his jog out of five recorded clips, one clock for all strides: left foot lands at 0, right at a half; planted feet; the leg worked out to them), `body.js`, `steer.js`. CJ calls the jog "near perfect". He jogs at 4.5 m/s, a stride is about 0.7 s.
+- **A second man under the stick: Trial A** (`work/11-researcher/`: `man.js`, `pool.js`, `page.html`; results 11 with its check). CJ steered him on 24 Dec, 00:14: "huh yeah trial A is kinda sick". He has not judged the other trial yet. Trial A has no planted 180: thrown back, he brakes upright and turns. **He is the man to try this on first;** the jogger of `real-man.js` second.
 - The stick goes over in about 0.1 s. Something should be seen within 0.1 s, the leg on its way within about 0.25 s.
 - With a foot down for 0.7 s, 15 to 70% is about 0.4 s.
 - What others do: results 08, with its check.
@@ -22,12 +23,13 @@ Find out, by trying it on the 180:
 3. **From 70%.** He may want: back at a sprint, a side, another 180, a stop, a crouch. For each: which picture and which speed does he leave with, what is the nearest recorded thing after it, and what has to be calculated to get there? Try at least: a fade; the leftover dying out; our calculations placing the next foot and leading hips and arms to the next move's own first landing.
 4. **A held stick against a tapped one:** what he holds at 70% counts. How does it feel if he already leans toward it from 40%, within what the recorded pose allows? Is there a small answer to the stick inside the lock (head, shoulders, arms) that is true to a body and does not break the move?
 5. A bump by another man at 30, 50 and 60%: what must the set move give up, and how does he go on from there?
-6. Two 180s in a row, and ten at random moments: what adds up (drift, wrong foot, crossed legs)?
+6. In Trial A: is the search, let loose again at 70%, a good way out by itself? And before 15%?
+7. Two 180s in a row, and ten at random moments: what adds up (drift, wrong foot, crossed legs)?
 
 Deliver a page private to CJ: the 180 with two or three ways out that clearly differ, called only A, B, C, under his stick or, if that takes too long, played at full and half speed for six cases. Nothing to set. Its address in the conclusion, its file in `work/15-researcher/`.
 
 How: about three hours. Use the simplest way in there is; that is another topic's work. Judge by strips and film first, then by numbers. Push at least every 30 minutes.
 
-Read, on `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08, 12 and 13 with their checks, and the scripts of 13. Not `mediator/`, `docs/`, commit texts.
+Read, on `motion-oneshot` at 2e70826: `tools/motion-oneshot/`, `tools/mocap/`. On this branch: results 08, 11, 12 and 13 with their checks, and the scripts of 11 and 13. Not `mediator/`, `docs/`, commit texts.
 
 The checker looks at the page first and writes what he sees, then tries break-offs and ways out at moments of his own, and rebuilds questions 1 and 3.
