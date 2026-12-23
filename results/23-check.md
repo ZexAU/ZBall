@@ -7,6 +7,8 @@ For CJ, in five lines:
 4. The hidden help is bigger than the data file says. With that stick it bends about 1 flight in 5, and 40 flights of 2,343 by more than a metre. That is about what C does.
 5. The arm still gets drawn too long: with that stick over 1 cm for 7% of the time, 15 cm at most. You had asked for that to end, and the data file does not mention it.
 
+**CJ: steer both before you read on. Below it says which letter is which.**
+
 Written by the checker, 23 December 2026. I steered the page and wrote `work/23-checker/seen-first.md` before any number of mine. After that I saw in the page's own code which letter is which: **E leans (a), F waits (b)**. I built my numbers before I read the researcher's scripts.
 
 How: the page's own code (the copy in the repo) and Ball trial C's page, run without pictures, with a stick of my own that jumps at once as keys do. 132 tries each on the brief's cases, 40 tries of 20 s with random stick and hand changes, 27 of 20 s with the help off. I take only "is it in a hand, and which" from the inside; the rest comes from where the ball and the joints are. Scripts and raw tables: `work/23-checker/`.
@@ -42,11 +44,12 @@ How: the page's own code (the copy in the repo) and Ball trial C's page, run wit
 | bent over 30 cm / over 1 m | 81 / 25 of 1,336 | 74 / 17 of 1,180 | 84 / 23 of 1,163 |
 | down and up again without the floor | 35 of 1,335 | 0 of 1,164 | 0 of 1,148 |
 
-| wild stick, no hand changes, help off, 27 tries of 20 s | E | F | new hand, no say |
+| help off, tries in which it was lost | E | F | new hand, no say |
 |---|---|---|---|
-| tries in which it was lost | 14 | 19 | 16 |
+| wild stick, no hand changes, 27 tries of 20 s | 14 | 19 | 16 |
+| the brief's cases, 132 tries | 6 | 4 | 17 |
 
-That comes to some 2 to 4 losses a minute, as they found.
+The wild stick comes to some 2 to 4 losses a minute, as they found.
 
 | hips answer the throw, side to side every 0.45 s | C | E | F | no say | D |
 |---|---|---|---|---|---|
@@ -66,7 +69,7 @@ That comes to some 2 to 4 losses a minute, as they found.
    - Arm jerks: **does not hold up as a gain over C.** "7.3 against 5.7" is measured between steps of 1/120 s. Between pictures of 1/60 s, which is what is seen, and against his body, it is 3.7 for C, 4.0 for E and 3.9 for F. Side to side it is worse than C: 4.4 to 4.6 against 3.4 to 3.6.
    - Side to side, hips answer: **holds up.** Leaning costs nothing or little, waiting costs answers. Neither beats the new hand with no say.
    - Hand change by the button, ball in a leg, bend of the trunk: not rebuilt. In the pictures the ball does go through a leg and the trunk does fold.
-6. **Help off, on a wild stick: holds up with a warning.** 2 to 4 losses a minute, and which of the three is best cannot be told from this. The help-on lines leave out how far the ball was bent; their own `fuzz.txt` has 3.0 to 7.1 m as the most, 0.16 to 0.21 m in the middle.
+6. **Help off, on a wild stick: holds up with a warning.** 2 to 4 losses a minute. That a say helps at all shows in my fixed cases (17 lost without, 6 and 4 with), hardly on my wild stick. Which of E and F keeps the ball better cannot be told. The help-on lines leave out how far the ball was bent; their own `fuzz.txt` has 3.0 to 7.1 m as the most, 0.16 to 0.21 m in the middle.
 7. **Strips and film: holds up.** I saw the same faults, and the ball at or over his head after a cut, which they do not name.
 8. **The page: holds up.** No errors in 22 films with real keys. My numbers come from the page's own code and agree with theirs, so the page is the man they measured. I used the copy in the repo and did not open the published link.
 
@@ -79,3 +82,18 @@ That comes to some 2 to 4 losses a minute, as they found.
 - A real pad, a phone, full speed by eye.
 - Whether a referee would call the high ball after a cut. The test for a pull passes it.
 - Which pieces were brought over from D, and what each one does.
+
+## Against the conclusion
+
+Opened only after everything above was pushed. Then I added the row with the brief's cases, help off, and the sentence on it in table 6 (numbers I had, but had left out), and the line that asks CJ to steer first.
+
+- **"The carrying is gone in both": supported only for the pull.** The hand no longer drags the ball. What is left to see is the ball held high and taken along after a cut or a stop, and at times at or over his head. No table measures that. "Gone" is too strong until CJ has looked.
+- **"So are the double dribbles": supported.** None in mine either, on sticks they did not use.
+- **"About as quick as with C": supported.**
+- **"C is cleaner" in bend, palm and leg: supported** for the palm by my numbers, for the other two by the pictures and their table.
+- **Leaning halves the losses with help off: partly.** 36 against 69 is theirs. In mine a say helps on the brief's cases (6 and 4 against 17), but on a wild stick leaning lost in 14 tries and no say in 16. That it helps is likely, that it halves is not shown.
+- **"Fairly sure: E keeps the ball better than F": not supported.** Theirs is 36 against 49, and 10 against 15 of 180. Their data file says differences under about 10 mean little, and mine go both ways (14 against 19, and 6 against 4).
+- **F answers fewer throws in quick side to side: supported.** 60% against 77% for E in mine. C comes out lower in mine (51%) than in theirs (77%), so do not lean on where C stands.
+- **Help cannot go to nothing: supported.** But "with it he keeps it" needs two things added: he still lost it once in 40 tries with each on CJ's own kind of stick, and he keeps it by bending some flights by metres. The conclusion says how often it helps, not how far.
+- **Its pick, E: reasonable, for one reason only.** E answers the stick more often. It is not shown to be safer with the ball. The conclusion rightly calls the feel a guess.
+- **Missing from the conclusion:** the arm that still gets too long, CJ's own way to lose the ball, and that the arm jerks are no better than C's to the eye.
