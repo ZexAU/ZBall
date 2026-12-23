@@ -1,0 +1,13 @@
+start: first joint 3 cm, s         - (---)
+start: seen hips 3 cm, s           0.04 (0.03-0.04)
+start: body 1.5 / 3.5 m/s, s       0.04 (0.03-0.05) / 0.08 (0.07-0.09)
+start: seen man 1.5 / 3.5 m/s, s   0.03 (0.03-0.04) / 0.07 (0.07-0.08)
+right back: body 1.5 / 3.5, s      0.68 (0.68-0.68) / 0.72 (0.72-0.72)
+right back: seen 1.5 / 3.5, s      0.68 (0.68-0.68) / 0.72 (0.72-0.72)
+right back: runs on, body / seen m 1.77 (1.72-1.77) / 1.77 (1.72-1.77)
+right back: plants %, tall s       NaN, -
+cut 90: seen 1.5 / 3.5, s          0.13 (0.13-0.13) / 0.41 (0.29-0.41)
+let go: stands after s, way m (body) 0.64 (0.63-0.64), 1.86 (1.81-1.86) (1.86)
+side 0.45: m a throw seen / body, turns s 1.63 (0.97-1.66) / 1.63 (0.97-1.66), 9.00
+side 0.8: m a throw seen / body, turns s 1.76 (1.72-1.76) / 1.76 (1.72-1.76), 0.63
+side 1: m a throw seen / body, turns s 1.77 (1.72-1.77) / 1.77 (1.72-1.77), 0.63

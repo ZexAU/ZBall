@@ -1,4 +1,4 @@
-way 1  seeds 1..2, 3 min each; live time 5.9 min; points 16,42; shots 65; 11x real time
+way 1  seeds 1..2, 3 min each; live time 5.9 min; points 16,42; shots 65; 13x real time
  the man (or, way 0, the floor) has him 63% of live time; otherwise, s a live minute: in the air 8.6, L2 protect 8.3, dead ball, pivot foot 3, gather for dunk or layup 2.1, shot 0.1, other 0.1
  seconds by ball: dribble man 136, free man 87, dribble game 58, held game 47, free game 25
  hand-overs a live minute: L2 protect 16, dead ball, pivot foot 13.2, in the air 5.3, gather for dunk or layup 2.5 | back to him 37.3

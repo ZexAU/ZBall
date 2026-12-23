@@ -1,0 +1,4 @@
+manIn 0 snapshot at 0.5 s: 0.11 MB, 12 ms; plays on the same to the last bit
+manIn 0 snapshot at 3 s: 0.11 MB, 7 ms; plays on the same to the last bit
+manIn 1 snapshot at 0.5 s: 0.12 MB, 5 ms; plays on the same to the last bit
+manIn 1 snapshot at 3 s: 0.13 MB, 5 ms; plays on the same to the last bit

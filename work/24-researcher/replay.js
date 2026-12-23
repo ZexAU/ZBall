@@ -1,0 +1,7 @@
+// replay.js: does the bug log's snapshot carry him? Capture in one copy of the game, restore into a fresh one, play on in both on the same stick
+const G = require('./drive.js'), { NEUTRAL } = require(G.GAME + '/sim/sim.js');
+(async () => { for (const way of [0, 1]) for (const from of [0.5, 3]) { const A = await G.make({ manIn: way }), B = await G.make({ manIn: way }), st = (s, t) => { const a = Math.floor(t / 0.7) * 2.2, k = s.stick(Math.sin(a), Math.cos(a)); s.api.step({ ...NEUTRAL, x: k.x, y: k.y }); };
+  for (let i = 0; i < from * 120; i++) st(A, i / 120); let snap, size = 0, err = ''; const t0 = Date.now(); try { snap = A.run('JSON.stringify(bugCapture())'); size = snap.length; } catch (e) { err = 'capture: ' + e.message; }
+  const ms = Date.now() - t0; if (snap) try { B.run('s => { const r = bugRestore(JSON.parse(s)); return r; }')(snap); } catch (e) { err = 'restore: ' + e.message; }
+  let w = 0, at = -1; for (let i = from * 120; i < (from + 4) * 120 && !err; i++) { try { st(A, i / 120); st(B, i / 120); } catch (e) { err = 'playing on after ' + (i / 120 - from).toFixed(2) + ' s: ' + e.message; break; } const p = A.state().you, q = B.state().you, d = Math.hypot(p.x - q.x, p.z - q.z); if (d > 0 && at < 0) at = i / 120 - from; w = Math.max(w, d); }
+  console.log('manIn', way, 'snapshot at', from, 's:', (size / 1e6).toFixed(2), 'MB,', ms, 'ms;', err || (w === 0 ? 'plays on the same to the last bit' : 'DIFFERENT from ' + at.toFixed(2) + ' s on, by up to ' + w.toFixed(2) + ' m')); } })();

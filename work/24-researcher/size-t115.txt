@@ -1,0 +1,32 @@
+start: first joint 3 cm, s         0.03 (0.02-0.05)
+start: seen hips 3 cm, s           0.07 (0.06-0.10)
+start: body 1.5 / 3.5 m/s, s       0.16 (0.11-0.17) / 0.41 (0.33-0.45)
+start: seen man 1.5 / 3.5 m/s, s   0.15 (0.11-0.17) / 0.41 (0.33-0.45)
+right back: body 1.5 / 3.5, s      0.71 (0.62-0.78) / 0.98 (0.91-1.06)
+right back: seen 1.5 / 3.5, s      0.71 (0.61-0.77) / 0.97 (0.90-1.06)
+right back: runs on, body / seen m 1.11 (0.78-1.24) / 1.11 (0.78-1.24)
+right back: plants %, tall s       60, 0.00
+cut 90: seen 1.5 / 3.5, s          0.12 (0.06-0.22) / 0.40 (0.33-0.52)
+let go: stands after s, way m (body) 0.72 (0.47-0.79), 1.32 (1.21-1.65) (1.32)
+side 0.45: m a throw seen / body, turns s 0.59 (0.27-0.82) / 0.59 (0.27-0.82), 0.26
+side 0.8: m a throw seen / body, turns s 0.87 (0.74-1.39) / 0.87 (0.74-1.39), 0.41
+side 1: m a throw seen / body, turns s 1.38 (1.01-1.50) / 1.38 (1.01-1.50), 0.43
+joins start: fit mid, poor %       0.42, 6  of 159
+joins back: fit mid, poor %        1.88, 0  of 25
+joins cut: fit mid, poor %         0.70, 0  of 42
+joins stop: fit mid, poor %        0.74, 0  of 27
+joins side 0.45: fit mid, poor %   2.55, 16  of 83
+joins side 0.8: fit mid, poor %    3.18, 31  of 100
+joins side 1: fit mid, poor %      2.74, 23  of 105
+joins easy: fit mid, poor %        0.61, 3  of 132
+joins quick: fit mid, poor %       2.18, 13  of 200
+body to man start, cm mid/p90/most 0 / 0 / 0
+body to man back, cm mid/p90/most  0 / 0 / 0
+body to man cut, cm mid/p90/most   0 / 0 / 0
+body to man stop, cm mid/p90/most  0 / 0 / 0
+body to man side 0.45, cm mid/p90/most 0 / 0 / 0
+body to man side 0.8, cm mid/p90/most 0 / 0 / 0
+body to man side 1, cm mid/p90/most 0 / 0 / 0
+body to man easy, cm mid/p90/most  0 / 0 / 0
+body to man quick, cm mid/p90/most 0 / 0 / 0
+planted toe slides cm, mid/p90/p98 0.0 / 0.0 / 0.4

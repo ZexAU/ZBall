@@ -1,0 +1,12 @@
+full stick, fastest in 2 s                                     today 4.50 m/s               he leads 5.05 m/s
+the same with R2 (sprint)                                      today 7.00 m/s               he leads 5.05 m/s
+half stick                                                     today 2.25 m/s               he leads 3.12 m/s
+a tenth of the stick                                           today 0.45 m/s               he leads 0.59 m/s
+tired out (bar at 5%), R2                                      today 7.00 m/s               he leads 5.05 m/s
+stamina bar after 2 s of R2                                    today 0.81                   he leads 0.95
+L2 (protect), fastest                                          today 3.15 m/s               he leads 5.05 m/s
+speed rating 99 (jog 4.99)                                     today 4.99 m/s               he leads 5.05 m/s
+quickness 99 (accel 48): 1.5 m/s after                         today 0.04 s                 he leads 0.10 s
+camera turned a quarter: goes                                  today -7.6, 6.6              he leads -6.6, 5.9
+jump at 1 s: feet up for, lands at speed                       today 0.82 s, 4.50 m/s       he leads 0.82 s, 4.59 m/s
+put down elsewhere by the rules (6 m off): after one step he is today 0.00 m from the spot   he leads 0.01 m from the spot, his hips 0.01 m
