@@ -169,6 +169,9 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
+### Steer Ball trials C and D
+CJ: look | mediator | He dribbles now, two ways: C https://claude.ai/artifact/76uzpsmUR6x6TT47R56CTE and D https://claude.ai/artifact/T51iwFXvtTvsVhsC1p1hsd. First impression, no overthinking: which one feels like he has the ball, and what is off?
+
 ### Steer Trial A2
 CJ: look | mediator | Trial A's man with a fuller pool: https://claude.ai/artifact/53eE9kzfAZLTpiqaCpzc6m. Better or worse than Trial A (https://claude.ai/artifact/CxsxhfoKRSU752CUCLBMHn), and where?
 
