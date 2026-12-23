@@ -24,7 +24,7 @@ const info=nodes.map((n,i)=>{const f=F[0][i],t=TR.tracks[n.t];const w=t.R[n.q*3+
 const stage=o.stage,joinCost=o.joinCost;
 function solve(g){const pen=nodes.map(n=>o.pen(g,TR.tracks[n.t].id,TR.tracks[n.t].kind));let V=new Float32Array(N*TH).fill(1);const at=(V,i,th)=>{let k=th/(2*Math.PI)*TH;k=((k%TH)+TH)%TH;const a=Math.floor(k),r=k-a;return V[i*TH+a%TH]*(1-r)+V[i*TH+(a+1)%TH]*r;};
  for(let it=0;it<260;it++){let ch=0;for(let i=N-1;i>=0;i--){const f=info[i],e=last(i);for(let k=0;k<TH;k++){const th=k*2*Math.PI/TH;let b=1e9;
-    if(!e){let t2=wrap(th-f.w);if(g==='run'){const s=o.steer(f.v)*DT;t2-=Math.max(-s,Math.min(s,t2));}b=(stage(g,f,wrap(th))+pen[i])*DT+o.gamma*at(V,i+1,t2);}
+    if(!e){let t2=wrap(th-f.w),bc=0;if(g==='run'){const s=o.steer(f.v)*DT,u=Math.max(-s,Math.min(s,t2));t2-=u;bc=o.bendCost*Math.abs(u);}b=bc+(stage(g,f,wrap(th))+pen[i])*DT+o.gamma*at(V,i+1,t2);}
     for(const[d,j,m]of ED[i]){const c=joinCost(d)+V[j*TH+(m?(TH-k)%TH:k)];if(c<b)b=c;}
     if(b>50)b=50;const u=i*TH+k;ch=Math.max(ch,Math.abs(V[u]-b));V[u]=b;}}
   if(ch<.005){console.log(g,'settled after',it);break;}}

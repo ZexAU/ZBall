@@ -1,0 +1,6 @@
+2433 places, 35.0 joins each; without any: 5
+nearest join, cm: 10% 50% 90% 4.9 11.1 16.7
+run settled after 23
+stop settled after 19
+ready settled after 66
+worst value 6.871298789978027

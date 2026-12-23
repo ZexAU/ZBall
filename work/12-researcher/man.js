@@ -6,7 +6,7 @@
 (function(root){
 const DT=1/120,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v,SD=['L','R'],len=(x,y,z)=>Math.hypot(x,y,z);
 const b64=s=>typeof Buffer!=='undefined'?new Uint8Array(Buffer.from(s,'base64')):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const FEEL={half:.075,gap:.12,from:.15,over:.35,flip:1.15};
+const FEEL={half:.075,gap:.12,hedge:.1,from:.15,over:.35,flip:1.15};
 function make(TRACKS,PLAN,P,opt={}){
  const K=TRACKS.keys,nk=K.length,TR=TRACKS.tracks,N=PLAN.N,TH=PLAN.TH,V={},I=Object.fromEntries(K.map((k,i)=>[k,i])),FL=K.map(k=>I[k.replace(/[LR]$/,c=>c==='L'?'R':'L')]),nodeT=new Int16Array(N),nodeQ=new Int16Array(N);
  for(const g in PLAN.V)V[g]=PLAN.V[g].buffer?PLAN.V[g]:new Uint16Array(b64(PLAN.V[g]).slice().buffer);
@@ -25,13 +25,14 @@ function make(TRACKS,PLAN,P,opt={}){
  const m={x:0,z:0,yaw:0,t:0,ti:0,q:0,mir:0,rate:1,since:9,goal:'stop',joins:0,log:[],feet:{L:{},R:{}},stick:{x:0,z:0},FEEL,TR,info,nodeT,PLAN};
  const B=new Float32Array(nk*3),Bp=new Float32Array(nk*3),D=new Float32Array(nk*3),Dw=new Float32Array(nk*3),Dv=new Float32Array(nk*3),ox=new Float64Array(nk*3),ov=new Float64Array(nk*3),tmp=new Float32Array(nk*3),tmp2=new Float32Array(nk*3);
  m.reset=(clip=opt.from||'102_32',x=0,z=0,yaw=0)=>{m.ti=TR.findIndex(t=>t.id===clip);m.q=0;m.mir=0;m.x=x;m.z=z;m.yaw=yaw;m.t=0;m.since=9;m.goal='stop';m.th=0;m.flips=[];m.push=-9;m.mix=0;m.still=9;m.lastDir=null;m.joins=0;m.log=[];ox.fill(0);ov.fill(0);sample(m.ti,0,0,B);D.set(B);m.first=true;m.feet={L:{},R:{}};m.stuck=0;return m;};
- // WHAT THE STICK WANTS. A stick thrown over (more than 100 degrees) shortly after it was last thrown over, or shortly after it was first pushed, is a man making up his mind: the low, ready look, from which, as the stick stays, the run takes over little by little (FEEL.from, FEEL.over)
- function want(s){const mag=Math.hypot(s.x,s.z);if(mag>.35){const d=Math.atan2(s.x,s.z);if(m.still>.12){m.push=m.t;m.lastDir=d;}else if(Math.abs(wrap(d-m.lastDir))>1.75){m.flips.push(m.t);m.lastDir=d;m.changed=true;}
+ // WHAT THE STICK WANTS. A stick thrown over (more than 100 degrees) shortly after it was last thrown over, or shortly after it was first pushed, is a man making up his mind: the low, ready look, from which, as the stick stays, the run takes over little by little (FEEL.from, FEEL.over); a push out of a stand to the side or back begins the same way (FEEL.hedge)
+ const d_=m=>m.th;
+ function want(s){const mag=Math.hypot(s.x,s.z);if(mag>.35){const d=Math.atan2(s.x,s.z);if(m.still>.12){m.push=m.t;m.fromStand=Math.hypot(Dv[0],Dv[2])<.8;m.lastDir=d;}else if(Math.abs(wrap(d-m.lastDir))>1.75){m.flips.push(m.t);m.lastDir=d;m.changed=true;}
    if(Math.abs(wrap(d-m.th))>.35)m.changed=true;if(Math.abs(wrap(d-m.lastDir))<=1.75&&Math.abs(wrap(d-m.th))<.05)m.lastDir=d;m.th=d;m.still=0;}else m.still+=DT;
-  let g='run';if(m.still>.06&&(mag<=.35))g=m.still>.08?'stop':m.goal;const f=m.flips,l=f[f.length-1],p=f.length>1?f[f.length-2]:-9;if(g==='run'&&l!==undefined&&(l-p<FEEL.flip||l-m.push<.7)&&m.t-l<FEEL.from+FEEL.over)g='ready';m.mix=g==='ready'?cl((m.t-l-FEEL.from)/FEEL.over,0,1):0;if(g!==m.goal){m.goal=g;m.changed=true;}}
+  let g='run';if(m.still>.06&&(mag<=.35))g=m.still>.08?'stop':m.goal;const f=m.flips,l=f[f.length-1],p=f.length>1?f[f.length-2]:-9;if(g==='run'&&l!==undefined&&(l-p<FEEL.flip||l-m.push<.7)&&m.t-l<FEEL.from+FEEL.over)g='ready';m.mix=g==='ready'?cl((m.t-l-FEEL.from)/FEEL.over,0,1):0;if(g==='run'&&FEEL.hedge&&m.t-m.push<FEEL.hedge&&m.fromStand&&Math.abs(wrap(d_(m)-m.yaw))>.8){g='ready';m.mix=.5;}if(g!==m.goal){m.goal=g;m.changed=true;}}
  function val(g,i,mir,th){return m.mix>0?(1-m.mix)*at(g,i,mir,th)+m.mix*at('run',i,mir,th):at(g,i,mir,th);}
  function decide(){const node=PLAN.start[m.ti]+Math.floor(m.q/2),e=PLAN.ED[node]||[],g=m.goal,th=wrap(m.th-m.yaw),f=mirInfo(info[node],m.mir),end=node+1>=N||nodeT[node+1]!==m.ti;
-  let best=1e9,pick=null;if(!end){let t2=wrap(th-f.w);if(g==='run'){const s=P.steer(f.v)/30;t2-=cl(t2,-s,s);}best=((1-m.mix)*P.stage(g,f,th)+(m.mix>0?m.mix*P.stage('run',f,th):0)+P.pen(g,TR[m.ti].id,TR[m.ti].kind))/30+P.gamma*val(g,node+1,m.mir,t2)-.012;}
+  let best=1e9,pick=null;if(!end){let t2=wrap(th-f.w),bc=0;if(g==='run'){const s=P.steer(f.v)/30,u=cl(t2,-s,s);t2-=u;bc=P.bendCost*Math.abs(u);}best=bc+((1-m.mix)*P.stage(g,f,th)+(m.mix>0?m.mix*P.stage('run',f,th):0)+P.pen(g,TR[m.ti].id,TR[m.ti].kind))/30+P.gamma*val(g,node+1,m.mir,t2)-.012;}
   if(!end&&best<9&&m.since<(m.changed?.05:FEEL.gap))return;
   for(let k=0;k<e.length;k+=2){const j=e[k+1]>>1,mi=(e[k+1]&1)^m.mir,c=P.joinCost(e[k]/10)+val(g,j,mi,th);if(c<best){best=c;pick=[j,mi,e[k]/10];}}
   if(!pick&&end){m.stuck++;let b=1e9;for(let j=0;j<N;j++)for(const mi of[0,1]){if(j%3)continue;const c=info[j],w=at(g,j,mi,th)+.4*Math.abs(c.v-f.v)+(c.c&&f.c?0:.5);if(w<b){b=w;pick=[j,mi,30];}}}
