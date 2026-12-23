@@ -1,7 +1,7 @@
 # 16 check: does the data on calculated parts in a set 180 hold up?
 
 For CJ, in five lines:
-1. The main numbers hold up. From the raw recordings, with my own code, I get the same leg reach (within about 4 cm at the largest changes, mostly within 2) and the same distances.
+1. The main numbers hold up. From the raw recordings, with my own code, I get the same leg reach (mostly within 3 cm, 6 at worst) and the same distances.
 2. One big number does not hold up: "the game's own stopping law leaves the leg 1.6 to 1.9 m short". That test started the game's plant when the foot leaves the floor. Started when the foot lands, the body is at most 17 cm off and the leg is never too short.
 3. A part called free that is not, as written: hips up to 15 cm lower. Eased in as fast as the test did (0.1 s), the floor would have to push with over 4 times his weight. Eased in over 0.35 s it is fine. Turned shoulders have the same problem.
 4. A part called not free that partly is: the body's place. Moved together with the push foot's landing spot, 10 cm on or short costs the leg nothing. The two are one choice, made before the foot lands.
@@ -76,7 +76,7 @@ The spread comes almost wholly from the moment of the stride: in one set of 24 m
 
 ## 4. Does not hold up: "the game's law leaves the leg 1.6 to 1.9 m short"
 
-`parts.py`, `gamepath`, starts the game's plant at 0%, when the foot **leaves** the floor. In the game the plant is the time the foot is **on** the floor (`src/movereal.js`, `realPlantDown`). So the game's man was done with his plant when the recorded foot had been down for only about 0.1 to 0.15 s, and then ran away at full speed for the rest of the test. Most of the 1.6 to 1.9 m is that run.
+`parts.py`, `gamepath`, starts the game's plant at 0%, when the foot **leaves** the floor. In the game the plant is the time the foot is **on** the floor (`src/movereal.js`, `realPlantDown`). So the game's man was done with his plant when the recorded foot had been down for only 0.08 to 0.15 s, and then ran away at full speed for the rest of the test. Most of the 1.6 to 1.9 m is that run.
 
 I put the same law on the same feet twice (`align.py`):
 
@@ -149,7 +149,7 @@ Body and the push foot's landing spot moved **together**, the inside foot left a
 
 - My foot must be slower before I call it down, so I start later. That explains the 3 cm.
 - "The same at any speed" is true because these men all brake to 0.4 to 2.3 m/s before the foot lands. A man who lands faster goes further on. A set move therefore needs a fixed **landing speed**, not just a fixed distance.
-- The smallest values are doubtful. In five trials his footfall finder leaves only 0.03 to 0.11 s, and in one more 0.15 s, between the turning foot's last two times down. That is one landing cut in two, or a shuffle.
+- The smallest values are doubtful. In five trials his footfall finder leaves only 0.03 to 0.11 s, and in two more 0.15 s, between the turning foot's last two times down. That is one landing cut in two, or a shuffle.
 
 ## 8. Playing it faster or slower
 
@@ -177,3 +177,51 @@ The CMU clip, the ball tables with my own code, the sandbox's steered man beyond
 ## 11. How to do it again
 
 In `work/16-checker/`: put the two ACCAD zips in `/tmp/a` (folders `Male1Running-c3d`, `Male2Running-c3d`), run `rebuild.py`, `breakit.py`, `ease.py`, `align.py`, `law.py`. For football `fetch_fb.py` takes only the 33 files it needs, then `fb.py`. The `.txt` files are the output used here.
+
+## Against the conclusion
+
+Written after opening `16-conclusion.md`. Nothing above was changed because of it.
+
+**In short:** the advice (the recording has the body from 0% to 100%, the game before and after, head and arms calculated) is supported. The strongest-sounding reason given for it is not.
+
+### The table, part by part
+
+| Part | Conclusion says | Does the data support it? |
+|---|---|---|
+| Head | Calculated, all the time | **Yes**, though the test in the data could not have failed. Mine could |
+| Free arm | Calculated or recorded, eased in slowly | **Yes.** "Slowly" matters: 0.1 s is too fast |
+| Ball arm | Calculated | **Yes** that it must be. Nothing shows how it looks |
+| Swinging leg | Path free, landing not | **Yes** by his numbers; I did not rebuild it. In M1 our own path left the leg up to 3.4 cm short |
+| Push foot | Spot chosen by 0%, held from 40% | **Yes, and there is more room than it says** if the body is aimed with the foot: 10 cm on is then possible too |
+| Inside foot | Recorded | **Yes** in M2, weak in M1, as he says |
+| Hips' height | Lower is safe, "Sure" | **Only in part.** Lower is safe for the leg. It is not safe if it comes in 0.1 s |
+| Lean | 5°, or 15° toward the way out | **Partly.** Fits the balance number, but middling balance numbers are not firm |
+| Trunk's turning | Shoulders 10° | **Yes if eased in over about 0.35 s**; not in 0.1 s |
+| Body's place | 3 cm, "Sure" | **Yes against planted feet. No as a flat rule:** up to the landing it can move about 10 cm together with the foot |
+
+### The other answers
+
+| Answer | Supported? |
+|---|---|
+| "Today's stopping law throws him back while the recorded man still stands on his push foot" | **No.** That comes from starting the plant when the foot leaves the floor. Started at the landing, the game's man is slightly too far on, not back |
+| Way B fails: "more than a metre and a half short" | **Not for that reason.** With the right start the leg reaches. What is left against B is the balance, 18 to 32 cm off. A better law that follows the recorded path would be B and C at once |
+| "Even 10 cm costs 2 to 4 cm of leg" | **Roughly.** Mine says 6 to 7 cm |
+| Way A leaves the distance to the stride | **Yes** for the sandbox's man, 0.9 to 2.8 m |
+| Way C is best | **Supported as the safest of the three, not proved.** It rests on braking steps that arrive with the right foot and the right speed, which nobody has tried. He says so himself |
+| The stop becomes 0.4 to 0.5 m longer | **Yes as a sum**, with braking at 6 m/s² up to 0% and these two recordings |
+| "From the landing on about 20 cm further, however fast he came" | **Yes for running speed**, but only if he lands at about the same speed each time |
+| About 10% faster or slower is the limit | **For one of the two recordings.** The other gives more room in my rebuild |
+| A quick player needs a quicker recording or quicker braking | **Likely.** Real men do have the foot down for about half as long |
+| One bounce between landing and push | **Yes** by time: 0.46 s of 0.53 s |
+| "On the push side the ball goes through his own hip or knee" | **For M2, yes. For M1 only if pushed before about 40%**; later it is 0 to 11 cm clear. The inside hand also touches in M1 if pushed at 10 to 20% |
+| A low bounce works "from about the landing on" | **For M1. For M2 a little later**, about 53% |
+| Held ball and raised hands work on the recorded chest | **For balance in M2.** Weaker in M1 (7.3 and 4.9 against 2.8). Whether it looks right was not tested |
+| Scale length by height, time by its root | **Yes as physics**, not looked at |
+| "Same seconds for everyone is also harmless" | **A guess.** The tall man must push 13% harder; nobody looked |
+| Allowances add up, one shared budget | **Likely.** I did not rebuild it |
+
+### What I would change in the conclusion
+1. Take out "more than a metre and a half short" and "throws him back".
+2. Add to every row how fast the change may come in, not only how large it may be.
+3. Write body and push foot as one choice: aimed together until the landing, fixed after it.
+4. Add the speed at the landing to what each set move must carry.
