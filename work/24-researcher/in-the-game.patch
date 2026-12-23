@@ -1,0 +1,202 @@
+diff --git a/src/boot.js b/src/boot.js
+index c57e35c..defd337 100644
+--- a/src/boot.js
++++ b/src/boot.js
+@@ -9,7 +9,7 @@ import RAPIER from 'rapier';
+ import GUI from 'lil-gui';
+ 
+ export const FILES = [
+-  'core', 'tuning', 'limits', 'ratings', 'movereal', 'shotmodel', 'shotmap', 'input', 'scene', 'kit', 'physics', 'hoop', 'ball', 'player',
++  'core', 'tuning', 'limits', 'ratings', 'movereal', 'shotmodel', 'shotmap', 'input', 'scene', 'kit', 'physics', 'hoop', 'ball', 'manpool', 'man', 'manin', 'player',
+   'handling', 'stance', 'pivot', 'dribble', 'passing', 'shooting', 'teammate', 'defender', 'pdefense', 'reach', 'scoring', 'moves', 'shotref', 'shotraw', 'shotpose', 'finishing', 'oop', 'rules', 'fouls', 'contact', 'botiq', 'intercept', 'botprofiles', 'bot', 'skeleton', 'charrig', 'sbody',
+   'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'dircam', 'loop', 'players', 'help', 'offdef', 'five', 'offball', 'fatigue', 'stats', 'statsdash', 'live', 'animview', 'bugroots', 'bugstate', 'bugsummary', 'buglog', 'main'
+ ];
+diff --git a/src/loop.js b/src/loop.js
+index 8eac627..9064b60 100644
+--- a/src/loop.js
++++ b/src/loop.js
+@@ -5,6 +5,7 @@ function stepPhysics(dt) {
+   stepContact(dt);               // bodies that touch: how they push each other this step (src/contact.js)
+   stepPlayer(dt);
+   stepReach(dt);                 // who is reaching for the ball, and where their hands are going (src/reach.js)
++  if (P.manNoBall > 0) manNoBall(); else
+   stepBallControl(dt);
+   stepMate(dt);
+   stepDefender(dt);
+@@ -73,6 +74,7 @@ function stepOnce(h) {
+ // the frame's blend of the last two physics states into the meshes, and the locomotion poses drawn from them (src/anim.js).
+ // a is how far the frame is between them, animDt the time the poses move on. The bug log's replay runs it too, so the feet it records are the drawn ones.
+ function renderState(a, animDt) {
++  MANIN.a = a;
+   const bp = vTmp.copy(prev.b).lerp(cur.b, a);
+   ballMesh.position.copy(bp);
+   ballMesh.quaternion.copy(tmpQ.slerpQuaternions(prev.bq, cur.bq, a));
+diff --git a/src/manin.js b/src/manin.js
+new file mode 100644
+index 0000000..ed02d83
+--- /dev/null
++++ b/src/manin.js
+@@ -0,0 +1,90 @@
++// manin.js: THE MAN IN THE GAME (research topic 24, a copy, not main). The man picked out of recordings (src/man.js, Trial A2) and the game's body, for whoever is on the ball.
++//   P.manIn 0 the game as it is | 1 HE LEADS: his recording says where the body goes; walls, lines and other men can stop it | 2 THE GAME LEADS: the body moves as today and he goes after it
++//           3 HANDED OVER: the game leads, but from the moment the plant foot is down until he is on his new way, he does
++// He moves only on the floor and with nothing else going on (a shot, a finish, a pivot, a jump, L2, a free throw): then the game's own animation draws him, and he is put back into the run of play afterwards.
++// All of it is game state, stepped in stepPlayer (src/player.js); only manDraw and what it fades is drawing. Nothing here calls Math.random.
++'use strict';
++let manLib = null;                                          // the pool, unpacked at the first use
++const MANIN = { a: 0 };
++const manGet = () => manLib || (manLib = ManOf(POOL_DATA, { own: /^(102_|[MF]\d_)/ }));
++const manNew = () => ({ m: null, act: false, lead: false, t: 0, gx: 0, gz: 0, J: null, Jp: null, wx: 0, wz: 0, places: 0, shown: 0, last: null, off: null });
++const manOf = p => p.man || (p.man = manNew());
++// his size and tempo: lengths by height, times by its root (topic 16), and how much quicker than recorded he is played
++const manK = h => h / 1.9;
++
++// before the body is moved. ok: the floor is his. Returns the speed the body should have now, or null when the game decides it
++function manWant(p, B, pos, h, wx, wz, dt, ok) {
++  const R = manOf(p), mode = P.manIn;
++  if (!ok) { if (R.act) { R.act = R.lead = false; } return null; }
++  const M = manGet(), k = manK(h), q = Math.sqrt(k), u = P.manTempo / q;   // his own metres and seconds
++  if (!R.m) { R.m = M.make({}); R.m.wait = true; }
++  const m = R.m; m.jog = P.manJog / k / u;
++  const put = () => { M.place(m, { x: pos.x / k, z: pos.z / k, yaw: B.yaw, vx: B.vx / k / u, vz: B.vz / k / u }, { x: wx, z: wz }); R.J = R.Jp = null; R.places++; };
++  if (!R.act) { put(); R.act = true; R.lead = mode === 1; R.t = 0; R.gx = R.gz = 0; }
++  let sx = wx, sz = wz; const l = Math.hypot(sx, sz); if (l > 1) { sx /= l; sz /= l; }
++  // stopped by something: he does not run on against it
++  if (R.wx || R.wz) { const into = sx * R.wx + sz * R.wz; if (into > 0) { sx -= R.wx * into; sz -= R.wz * into; } }
++  if (mode === 3) {
++    if (!R.lead && B.rp && B.rp.phase === 'plant') { R.lead = true; R.t = 0; R.gx = m.x * k - pos.x; R.gz = m.z * k - pos.z; }
++    else if (R.lead) { R.t += dt; const al = l > 0.3 ? (B.vx * wx + B.vz * wz) / l : 9; if ((R.t > 0.25 && al > 2.5) || (l <= 0.3 && R.t > 0.25) || R.t > 1.5) { R.lead = false; if (B.rp) B.rp = null; } }
++  }
++  if (!R.lead) {   // he goes after the body: the person's stick, bent a little toward it
++    const ex = pos.x - m.x * k, ez = pos.z - m.z * k, d = Math.hypot(ex, ez);
++    if (d > P.manFar) put();
++    else { sx += ex * P.manLeanTo; sz += ez * P.manLeanTo; const n = Math.hypot(sx, sz); if (n > 1) { sx /= n; sz /= n; } }
++  }
++  M.step(m, { x: sx, z: sz }, dt * u);
++  if (!R.lead) return null;
++  B.rp = null; B.plantT = 0;
++  // what was still between them when he took over is closed at a walk (P.manPullMost), the body going to him
++  { const g = Math.hypot(R.gx, R.gz), c = g > 0 ? Math.max(0, g - P.manPullMost * dt) / g : 0; R.gx *= c; R.gz *= c; }
++  let vx = (m.x * k - R.gx - pos.x) / dt, vz = (m.z * k - R.gz - pos.z) / dt;
++  const g = Math.hypot(vx, vz), most = 9; if (g > most) { vx *= most / g; vz *= most / g; }
++  return { vx, vz };
++}
++// after the body moved to (x, z): he is where it is (he leads), or is pulled after it (the game leads); then his joints
++function manDone(p, B, x, z, want, h, dt) {
++  const R = manOf(p); if (!R.act) return; const M = manGet(), m = R.m, k = manK(h), u = P.manTempo / Math.sqrt(k);
++  if (R.lead) {
++    const sx = (x + R.gx) / k - m.x, sz = (z + R.gz) / k - m.z, s = Math.hypot(sx, sz); m.x += sx; m.z += sz;
++    if (s * k > 0.25 * Math.max(0.004, Math.hypot(want.vx, want.vz) * dt) && Math.hypot(want.vx, want.vz) > 0.3) { const w = Math.hypot(sx, sz); R.wx = -sx / w; R.wz = -sz / w; m.vx = B.vx / k / u; m.vz = B.vz / k / u; } else R.wx = R.wz = 0;
++    B.yaw = Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw));
++  } else {
++    R.wx = R.wz = 0; const ex = x / k - m.x, ez = z / k - m.z, d = Math.hypot(ex, ez), over = d - P.manStray / k;
++    if (over > 0) { const g = Math.min(P.manPull * over * dt * u, P.manPullMost * dt / k) / d; m.x += ex * g; m.z += ez * g; }
++  }
++  R.off = Math.hypot(x - m.x * k, z - m.z * k);
++  R.Jp = R.J; const J = M.finish(m); R.J = {}; for (const n of M.keys) { const a = J[n]; R.J[n] = { x: a.x * k, y: a.y * k, z: a.z * k }; } if (!R.Jp) R.Jp = R.J;
++}
++
++/* DRAWING ONLY. His joints between the last two steps, as the joint object the skinned body is hung on (src/charrig.js), faded over P.manFade s to and from the game's own pose */
++const MAN_V = (a, b) => new THREE.Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
++function manJoints(G, D) {
++  const J = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} }, up = new THREE.Vector3(0, 1, 0), X = q => new THREE.Vector3(1, 0, 0).applyQuaternion(q), Y = q => new THREE.Vector3(0, 1, 0).applyQuaternion(q);
++  J.P0 = _SV(G.pelvis); const trunk = MAN_V(G.neck, G.pelvis), pq = sbFrame(MAN_V(G.hipL, G.hipR), MAN_V(G.spine, G.pelvis).normalize().multiplyScalar(0.5).add(trunk.clone().normalize().multiplyScalar(0.5))), cq = sbFrame(MAN_V(G.shL, G.shR), MAN_V(G.neck, G.mid));
++  J.PL = X(pq); J.PU = Y(pq); J.cq = cq; J.CL = X(cq); J.CU = Y(cq); const CF = new THREE.Vector3(0, 0, 1).applyQuaternion(cq); J.qL = pq.clone().slerp(cq, 0.5);
++  J.sb = J.P0.clone().addScaledVector(J.PU, D.spineB);
++  const sc = _SV(G.shL).add(_SV(G.shR)).multiplyScalar(0.5); J.mid = sc.addScaledVector(J.CU, -D.shY).addScaledVector(CF, 0.01 * D.H); J.nb = J.mid.clone().addScaledVector(J.CU, D.thor);
++  const hf = MAN_V(G.nose, G.head), hu = MAN_V(G.head, G.neck).normalize(), hl = new THREE.Vector3().crossVectors(hu, hf); J.hq = sbFrame(hl, hu);
++  J.nt = J.nb.clone().add(new THREE.Vector3(0, D.neck, 0).applyQuaternion(J.hq)); J.head = J.nt.clone().add(new THREE.Vector3(0, D.headCY, D.headCZ).applyQuaternion(J.hq));
++  for (const s of [1, -1]) { const n = s > 0 ? 'L' : 'R'; J.hip[s] = _SV(G['hip' + n]); J.knee[s] = _SV(G['knee' + n]); J.ank[s] = _SV(G['ankle' + n]); J.heel[s] = _SV(G['heel' + n]); J.ball[s] = _SV(G['toe' + n]); J.toeA[s] = J.ball[s].clone().add(new THREE.Vector3(0, -0.004 * D.H, 0)); J.tip[s] = _SV(G['tiptoe' + n]);
++    const ff = MAN_V(G['toe' + n], G['heel' + n]).setY(0); J.fl[s] = new THREE.Vector3().crossVectors(up, ff).normalize();
++    J.sh[s] = _SV(G['sh' + n]); J.el[s] = _SV(G['elbow' + n]); J.wr[s] = _SV(G['wrist' + n]); J.hd[s] = _SV(G['tip' + n]); const sd = new THREE.Vector3().crossVectors(MAN_V(J.el[s], J.sh[s]), MAN_V(J.wr[s], J.el[s])).negate(); J.side[s] = sd.lengthSq() > 1e-6 * D.H * D.H ? sd.normalize() : J.CL.clone(); }
++  return J;
++}
++function manBlend(A, B, w) {   // joint object A to B by w: places along a line, turns by the short way
++  const o = {}; for (const n in B) { const a = A[n], b = B[n]; if (!a) { o[n] = b; continue; } if (b.isQuaternion) o[n] = a.clone().slerp(b, w); else if (b.isVector3) o[n] = a.clone().lerp(b, w); else { o[n] = {}; for (const s in b) { o[n][s] = a[s].clone().lerp(b[s], w); if (n === 'fl' || n === 'side') o[n][s].normalize(); } } } return o;
++}
++// for sbDraw (src/sbody.js): the joints this figure is drawn with; game: the game's own
++function manDrawn(p, game, D) {
++  const R = p && p.man; if (!R || !(P.manIn > 0)) return game;
++  const to = R.act && R.J ? 1 : 0, dt = Math.max(0, Math.min(0.1, simTime - (R.dT ?? simTime))); R.dT = simTime; R.shown += Math.max(-dt / P.manFade, Math.min(dt / P.manFade, to - R.shown)); 
++  if (R.shown <= 0) return game;
++  if (R.J) { const a = MANIN.a, I = {}; for (const n in R.J) { const u = R.Jp[n], v = R.J[n]; I[n] = { x: u.x + (v.x - u.x) * a, y: u.y + (v.y - u.y) * a, z: u.z + (v.z - u.z) * a }; } R.last = manJoints(I, D); }
++  if (!R.last) return game; if (R.shown >= 1) return R.last;
++  // while he hands over to the game his last pose goes with the body
++  const s = R.shown * R.shown * (3 - 2 * R.shown), L = R.last, d = R.act ? null : game.P0.clone().sub(L.P0).setY(0), H = d ? manMove(L, d) : L; return manBlend(game, H, s);
++}
++function manMove(L, d) { const o = {}; for (const n in L) { const b = L[n]; if (b.isVector3) o[n] = n === 'PL' || n === 'PU' || n === 'CL' || n === 'CU' ? b : b.clone().add(d); else if (b.isQuaternion) o[n] = b; else { o[n] = {}; for (const s in b) o[n][s] = n === 'fl' || n === 'side' ? b[s] : b[s].clone().add(d); } } return o; }
++// NO BALL (P.manNoBall): the ball is kept under the floor below him, where nothing reaches it
++function manNoBall() { if (!(P.manNoBall > 0)) return; const t = playerBody.translation(); if (ctl.state !== 'free') setState('free', 'no ball'); ctl.cooldown = 1; ctl.pending = null; ballBody.setTranslation({ x: t.x, y: -4, z: t.z }, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); }
+diff --git a/src/player.js b/src/player.js
+index 8e58ae0..0a0b80e 100644
+--- a/src/player.js
++++ b/src/player.js
+@@ -99,11 +99,14 @@ function stepPlayer(dt) {
+   // REALISTIC MOVEMENT (src/movereal.js): braking steps and a plant foot hold the body; otherwise the speed change below is
+   // kept within what a body can brake and curve. Not while shooting, gathering, pivoting, protecting or in the air.
+   const vx0 = pl.vx, vz0 = pl.vz, who = (CTX.att && CTX.att.id) || 'you';
+-  const realOn = moveReal() && pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock();
++  // THE MAN (src/manin.js, topic 24): where he leads, his recording gives the speed and none of the game's own movement rules run
++  const man = P.manIn > 0 ? manWant(CTX.att, pl, playerBody.translation(), P.plHeight, wx, wz, dt, pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock() && !(pl.jumpBuf > 0) && !(ctl.pending && ctl.pending.finish)) : null;
++  const realOn = !man && moveReal() && pl.grounded && !shooting && !dead && !pl.finGather && stance.mode !== 'protect' && !rulesFtLock();
+   if (moveReal() && !realOn) { if (pl.rp) log('MOVE', who + ': plant dropped (' + (!pl.grounded ? 'in the air' : shooting ? 'shooting' : dead ? 'dead ball' : pl.finGather ? 'gather' : 'protect') + ')'); pl.rp = null; pl.plantT = 0; pl.mvPh = !pl.grounded ? 'air' : 'other'; }
+   const realHeld = realOn && realStep(pl, who, tx, tz, dt, realRateYou(), true);
+   if (!pl.grounded) rate *= shooting || (pl.reboundJump && Math.hypot(frameInput.x, frameInput.y) < 0.2) ? 0 : P.airControl;   // an assisted rebound jump keeps its take-off line unless you steer
+-  if (realHeld) { /* the plant or its braking steps set the velocity (src/movereal.js) */ }
++  if (man) { pl.vx = man.vx; pl.vz = man.vz; pl.mvPh = 'man'; }
++  else if (realHeld) { /* the plant or its braking steps set the velocity (src/movereal.js) */ }
+   else if (pl.grounded && stance.mode !== 'protect' && sp0 > P.jogSpeed + 0.05 && dl > 0) {
+     // faster than a jog: speeding up along your line builds at sprintAccel, while slowing down and cutting sideways
+     // both use the reduced sprint braking, so a cut from a sprint is a smooth wide arc at any angle
+@@ -182,6 +185,7 @@ function stepPlayer(dt) {
+   if (pl.grounded && pl.vy < 0) pl.vy = 0;
+   const p = playerBody.translation();
+   playerBody.setNextKinematicTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z });
++  if (P.manIn > 0) manDone(CTX.att, pl, p.x + m.x, p.z + m.z, man, P.plHeight, dt);
+ 
+   const sp = Math.hypot(pl.vx, pl.vz);
+   // shot types can lock facing: the normal jump shot stays squared to the basket from wind-up until landing
+@@ -194,7 +198,8 @@ function stepPlayer(dt) {
+   // pivoting: the body faces where the stick steps, not where the swing round the planted foot happens to carry it
+   const target = squareUp ? stance.focusYaw : stance.mode === 'protect' ? stance.faceYaw : pivoting ? (Math.hypot(wx, wz) > 0.3 ? Math.atan2(wx, wz) : null) : (sp > 0.25 ? Math.atan2(pl.vx, pl.vz) : null);
+   const yaw0 = pl.yaw;
+-  if (squareUp) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
++  if (man) { /* he faces as he faces (manDone) */ }
++  else if (squareUp) pl.yaw = hipTurn(pl.yaw, stance.focusYaw, sp, dt);
+   else if (target !== null && !locked) {
+     let d = target - pl.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+     pl.yaw += d * (1 - Math.exp(-S.turn() * dt));
+diff --git a/src/sbody.js b/src/sbody.js
+index 20aee5d..0835afd 100644
+--- a/src/sbody.js
++++ b/src/sbody.js
+@@ -92,7 +92,7 @@ function sbDraw(rig, pose) {
+     rig.sb = { key, body };
+   }
+   sbShow(rig, true);
+-  rig.sb.body.update(sbJointsFrom(pose.J, k));
++  rig.sb.body.update(manDrawn(P.manIn > 0 && typeof players !== 'undefined' ? players.find(p => p.skel === rig) : null, sbJointsFrom(pose.J, k), D));
+   return true;
+ }
+ // The stick figure or the new body, never both.
+diff --git a/src/tuning.js b/src/tuning.js
+index b7e3178..7dc3f88 100644
+--- a/src/tuning.js
++++ b/src/tuning.js
+@@ -54,6 +54,16 @@ const DEFAULTS = {
+   plantTime: 0.08,      // s the feet are down braking before going the new way
+   // REALISTIC MOVEMENT (T36, src/movereal.js, docs/research/movement-realism.md). 'real': braking, curves and plants within what a
+   // body can do; 'arcade': the movement above as it always was (none of the real* values apply). Values are for a 75-quickness body.
++  manIn: 0,             // topic 24: 0 the game as it is | 1 the recorded man leads the body | 2 the game leads and he follows | 3 handed over at the plant (src/manin.js)
++  manNoBall: 0,         // topic 24: 1 = no ball on the floor
++  manJog: 4.5,          // m/s he asks for at full stick
++  manTempo: 1,          // how fast his recordings are played, 1 = as recorded
++  manStray: 0.15,       // m he may stand from the body before he is pulled (the game leads)
++  manPull: 4,           // per s: how hard he is pulled back over that
++  manPullMost: 1.5,     // m/s: the most that pull may move him
++  manLeanTo: 0.8,       // stick per m: how far his stick is bent toward the body
++  manFar: 2.5,          // m: further apart than this he is put down at the body anew
++  manFade: 0.18,        // s the drawing fades between him and the game's own animation
+   moveModel: 'real',
+   realDecel: 6.0,       // m/s² the hardest a body brakes (maximal stops average -4.4 and reach -6 late in the stop, peaks -8.5; Harper 2022)
+   realGrip: 10.0,       // m/s² the sideways push in a curve (court shoes grip about 1 g): faster means a wider curve
