@@ -1,0 +1,6 @@
+// let.js FOLDER : let go 0.45 s after the throw, 16 moments: when his hips are over 0.92 m again after the halt, and how he stands later
+const {play,M,DT}=require('./vary.js'),path=require('path'),Man=require(path.resolve(process.argv[2])+'/man.js');for(const kv of(process.argv[3]||'').split(',').filter(Boolean)){const[a,b]=kv.split('=');(a in(Man.T||{})?Man.T:Man.S)[a]=+b;}
+M.play(M.H.Man,'A2',[[0,[0,0]]],.02);let ok=0;
+for(let k=0;k<16;k++){const t0=1.6+k*.045,r=play(Man,[[0,[0,1]],[t0,[0,-1]],[t0+.45,[0,0]]],t0+7,.1);let i=Math.round(t0/DT);while(r.T[i].vz>.1)i++;const h=(i*DT-t0);let u=i;while(u<r.T.length&&r.T[u].J.pelvis[1]<.92)u++;const up=(u-i)*DT,at=s=>r.T[Math.min(r.T.length-1,i+Math.round(s/DT))],w=s=>{const J=at(s).J;return Math.hypot(J.ankleL[0]-J.ankleR[0],J.ankleL[2]-J.ankleR[2]);};if(up<=1.2)ok++;
+const j=M.jumps(r.T,i-20,i+300);console.log(t0.toFixed(2),'halt',h.toFixed(2),'up after',up.toFixed(2),'hips',[.3,.6,1.2,3,6].map(s=>at(s).J.pelvis[1].toFixed(2)).join(' '),'feet',[.3,.6,1.2,3,5.5].map(s=>w(s).toFixed(2)).join(' '),'jump',j.cm.toFixed(0),'|',r.log.filter(l=>l.t>=t0).map(l=>(l.t-t0).toFixed(2)+' '+l.to.id+(l.to.mir?'m':'')+'@'+l.to.t.toFixed(2)+' p'+(+l.pose).toFixed(1)).join(', '));}
+console.log('over 0.92 within 1.2 s of the halt:',ok,'of 16');

@@ -2,6 +2,7 @@
 // A part is 'from-to tag tag' in the recording's own seconds ('-to' from its start, 'from-' to its end); a part carries as many tags as fit, 'casual.4' carries it a little. Tags lean, they shut nothing out (man.js).
 //   casual  loose, nobody is after him        hard   he means it: a push, a hard brake       run  jog and run alike        cut    a cut, a feint, a turn on a foot
 //   defence stance and slide, arms out, low   walk   a walk                                  stand  he may rest in it (1: easy, arms hanging; .4: hands on a ball, or bent)     stop  he comes to a halt
+//   contact only makes sense against somebody: dear while nobody is near him (looked at too, and left alone: 127_20 round .8, one arm out for balance as he stops; F1_C10 round 3.9, a sprinter's arms)
 'use strict';
 module.exports = [
   // the basketball player
@@ -19,7 +20,7 @@ module.exports = [
   ['102_15', 0, 0, '-.7 cut hard | .7- run hard.8'], ['102_16', 0, 0, '-.9 cut hard | .9- run hard'], ['102_17', 0, 0, '-.8 cut hard | .8- run hard'],
   ['102_18', .45, 0, '-.9 cut hard | .9-1.3 run hard | 1.3- run hard.5 casual.5'], ['102_19', .45, 0, '-.9 cut hard | .9-1.4 run hard | 1.4- run hard.5 casual.4'],   // "into a good fast jog"
   ['102_20', 0, 1.6, '- stand.4'], ['102_20', 2.9, 0, '-3.8 cut hard | 3.8- run hard'], ['102_21', 2.3, 0, '-3.1 cut hard | 3.1- run hard'],
-  ['102_22', 0, 0, '-.6 stand casual | .6-1.3 hard run.5 | 1.3- run hard defence.4'],               // runs with his arms out wide
+  ['102_22', 0, 0, '-.6 stand casual | .6-1.2 hard run.5 | 1.2-1.3 hard run.5 contact | 1.3-1.95 run hard defence.4 contact | 1.95- run hard defence.4'],   // runs with both hands up at the shoulders, as if squeezing past a man (CJ, 24 Dec: "looks funny against no one")
   // his defence. 23 to 25 begin in an easy stand, but it leads into the stance: some defence there too
   ['102_23', 0, 0, '-.5 stand.7 defence.5 | .5-.9 hard defence.7 | .9-1.7 run hard defence.8 | 1.7-2.5 defence | 2.5- stand.6 defence.3'],
   ['102_24', 0, 0, '-.3 stand.7 defence.5 | .3-1.4 run.5 hard defence.8 | 1.4- defence'],

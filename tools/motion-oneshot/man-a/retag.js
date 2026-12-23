@@ -1,0 +1,9 @@
+// retag.js [SET-DATA.js] : what can be put into pool.js without the recordings: the tags as they stand in clips.js now, and with SET-DATA (branch lab, work/15-researcher/set-data.js) the 180: ACCAD Male1 C17 with its right foot, 10 to 14 degrees wrong in the recording's skeleton, turned back
+const fs=require('fs'),P=require('./pool.js'),{tagsOf}=require('./tags.js'),L=require('./clips.js'),K=P.keys;let d=Buffer.from(P.d,'base64');const clips=P.clips.filter(c=>c.id!=='M1_C17x'),w=K.length*6;d=d.subarray(0,clips.reduce((a,c)=>a+c.n,0)*w);
+clips.forEach(c=>{const e=L.filter(x=>x[0]===c.id&&Math.abs((x[1]||0)-c.from)<.02);if(e.length!==1)throw c.id+' '+c.from+' '+e.length;c.tags=tagsOf(c.from,c.tags[c.tags.length-1][1],e[0][3]);});
+const old=P.clips.find(c=>c.id==='M1_C17x');let add=null,bits='';const tags='-.93 run hard | .93-2.23 cut hard stop.5 | 2.23- run hard';
+if(process.argv[2]){const c=require(require('path').resolve(process.argv[2])).m1,r=Buffer.from(c.d,'base64'),v=new Int16Array(r.buffer.slice(r.byteOffset,r.byteOffset+r.length)),nk=c.keys.length,a=40,b=Math.min(c.n,392),o=[],pe=(a*nk+c.keys.indexOf('pelvis'))*3,dn=(s,i)=>c.steps.some(t=>t.s===s&&i>=t.i0&&i<t.i1);
+ for(let i=a;i<b;i+=2){for(const k of K){const q=(i*nk+c.keys.indexOf(k))*3;o.push(v[q]-v[pe],v[q+1],v[q+2]-v[pe+2]);}bits+=(dn('L',i)?1:0)+(dn('R',i)?2:0);}add=Buffer.from(Int16Array.from(o).buffer);}
+else if(old){bits=old.c;add=Buffer.from(P.d,'base64').subarray(-old.n*w);}
+if(add){clips.push({id:'M1_C17x',from:.33,n:bits.length,tags:tagsOf(.33,.33+(bits.length-1)/60,tags),c:bits});d=Buffer.concat([d,add]);}
+const head=fs.readFileSync(__dirname+'/pool.js','utf8').split('\n')[0];fs.writeFileSync(__dirname+'/pool.js',head+'\nconst POOL_DATA='+JSON.stringify({keys:K,clips,d:d.toString('base64')})+';\nif(typeof module!=="undefined")module.exports=POOL_DATA;\n');console.log(clips.length,'pieces',(d.length/w/60).toFixed(1),'s');

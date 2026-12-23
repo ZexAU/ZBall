@@ -1,0 +1,7 @@
+// rise.js FOLDER-OF-A3 : a new direction in the middle of the rise (0.15, 0.3, 0.5 s after he is let out), eight ways; against A3's stand
+const path=require('path'),{play,M,DT}=require('./vary.js'),N=require('../man.js'),A=require(path.resolve(process.argv[2])+'/man.js');M.play(M.H.Man,'A2',[[0,[0,0]]],.02);
+const q=a=>{const s=a.map(x=>Number.isFinite(x)?x:9).sort((x,y)=>x-y);return s[s.length>>1].toFixed(2)+' (most '+s[s.length-1].toFixed(2)+')';},dir=k=>[Math.sin(k*Math.PI/4),Math.cos(k*Math.PI/4)];
+const st={};for(let k=0;k<8;k++){st[k]=[];for(const t of[2.6,2.8,3,3.2]){const r=play(A,[[0,[0,1]],[1.2,[0,0]],[1.2+t,dir(k)]],1.2+t+2,.1);st[k].push(M.when(r.T,Math.round((1.2+t)/DT),dir(k),1.5));}}
+const S=[].concat(...Object.values(st));console.log('from A3\'s stand, 1.5 m/s:',q(S));
+for(const w of[.15,.3,.5,.8]){const o=[],j=[];let late=0;const mean=k=>{const s=st[k].slice().sort((a,b)=>a-b);return s[2];};for(let k=0;k<8;k++)for(let n=0;n<4;n++){const t0=1.6+n*.17,g=t0+.45,r0=play(N,[[0,[0,1]],[t0,[0,-1]],[g,[0,0]]],g+1,.1),ou=r0.says.find(x=>x.e==='out'),t1=ou.t+w,r=play(N,[[0,[0,1]],[t0,[0,-1]],[g,[0,0]],[t1,dir(k)]],t1+2,.1),i=Math.round(t1/DT),a=M.when(r.T,i,dir(k),1.5);o.push(a);j.push(M.jumps(r.T,i,i+200).cm);}console.log('in the rise,',w,'s after he is let out:',q(o),'| joint leaps most',Math.max(...j).toFixed(0),'cm | by way',[...Array(8)].map((_,k)=>(k*45)+'° '+Math.max(...o.slice(k*4,k*4+4)).toFixed(2)).join(' '));}
+console.log('stand by way',[...Array(8)].map((_,k)=>(k*45)+'° '+Math.max(...st[k]).toFixed(2)).join(' '));

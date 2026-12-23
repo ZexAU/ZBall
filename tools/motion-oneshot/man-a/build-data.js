@@ -1,8 +1,9 @@
 // build-data.js GAME RAW ACCAD OUT.js : ACCAD is Trial A2's pool (lab, work/20-researcher/pool-turns.js), whose ACCAD pieces are taken over as they are.
+// The 180 (M1_C17x) is put in after it: node retag.js SET-DATA.js
 // the pool. Every recording (or the part of it that is a man on his feet without a shot), on our skeleton, 60 pictures a second, millimetres, with which foot is down.
 const [,,GAME,RAW,ACCAD,OUT]=process.argv,{retarget}=require(GAME+'/tools/mocap/real.js'),M=require(GAME+'/tools/motion-oneshot/real-measure.js');
 const POOL=require('./clips.js');   // which recordings, which part of each, and what every part is (the tags)
-const tagsOf=(a,end,s)=>s.split('|').map(p=>{const[r,...w]=p.trim().split(/\s+/),[u,v]=r.split('-');return[+(+u||a).toFixed(2),+(+v||end).toFixed(2),Object.fromEntries(w.map(x=>{const m=/^([a-z]+)(\.\d+)?$/.exec(x);if(!m)throw x;return[m[1],+(m[2]||1)];}))];});
+const {tagsOf}=require('./tags.js');
 const K=['pelvis','spine','mid','neck','head','nose','chest'];for(const s of 'LR')for(const k of['hip','knee','ankle','heel','toe','tiptoe','sh','elbow','wrist','tip'])K.push(k+s);
 const clips=[],parts=[];let n=0;
 const AC=require(require('path').resolve(ACCAD)),acc=(()=>{const b=Buffer.from(AC.d,'base64'),src=new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),w=AC.keys.length*3;let o=0;return AC.clips.map(c=>{const r={c,d:src.slice(o*w,(o+c.n)*w)};o+=c.n;return r;});})();

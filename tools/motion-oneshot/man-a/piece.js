@@ -1,0 +1,4 @@
+// piece.js OUT.json ID[:from:to:step] ... : strips of the recordings themselves, for strips.py: side and front, with the second in the recording
+const M=require('./man.js'),P=require('./pool.js'),K=P.keys,b=Buffer.from(P.d,'base64'),v=new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),rows=[];
+for(const a of process.argv.slice(3)){const[id,f=0,t=99,s=.1]=a.split(':');let o=0;for(const c of P.clips){if(c.id===id&&c.from+c.n/60>+f)for(const view of['side','front']){const fr=[];for(let i=Math.max(0,Math.round((f-c.from)*60));i<c.n&&i/60+c.from<=+t&&fr.length<20;i+=Math.round(s*60)){const J=Object.fromEntries(K.map((k,j)=>[k,[0,1,2].map(q=>v[(o+i*K.length+j)*3+q]/1e3)])),hx=J.hipL[0]-J.hipR[0],hz=J.hipL[2]-J.hipR[2];fr.push({yaw:Math.atan2(-hz,hx),t:i/60+c.from,note:'',J});}rows.push({label:id,view,frames:fr});}o+=c.n*K.length;}}
+require('fs').writeFileSync(process.argv[2],JSON.stringify(rows));

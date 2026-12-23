@@ -229,3 +229,13 @@ Trial A2's man (branch `lab`, `work/11-researcher` and `work/20-researcher`) is 
 - **Sources:** CMU, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0; it has to be named wherever this is shown). 102_29, the pivot, came over from Trial B, its first 1.15 s.
 - Build: `node build-data.js GAME BVH-FOLDER A2-POOL pool.js` (A2-POOL: `pool-turns.js` in `lab`, for ACCAD's cleaned pieces), then `node build-page.js OUT.html`. Checks: `page-same.js` (is the page this man), `tune.js` (joins, defence without L2, how soon he is under way), `l2.js` (the eight ways with L2), `b-pieces.js` (Trial B's pieces in him), `measure.js`.
 
+### The 180, started by a rule (M196, 24 Dec; Trial A4)
+
+CJ steered three men behind letters and picked the one whose 180 is ordered, not found (topic 22 on `lab`). It is now in `man.js`, section "THE 180"; its settings are the line `const T`.
+
+- **When:** a run of 2.8 m/s or more and the stick thrown right back (over 137 degrees), without L2. He plays on, 0.4 s at most, to the step that fits, then ACCAD Male1 C17 (`M1_C17x` in the pool, its right foot turned back) plays without a search. The search itself can never find that recording. In the first 28% he can call it off; at the halt (74%) the stick is heard again.
+- **The stick is heard at once, as in A3.** That it is thrown back is known 0.06 s after it left the edge. By then the search has begun a stop; he goes back to the run he was in and starts the 180 from there. So nothing changes for a stick that is let go or thrown aside. Man A lived 10% faster to make up that time, and that made joints leap; it is gone.
+- **The way out:** the search picks, old and new are mixed for 0.25 s, and the foot he stands on is held until the other one lands. Let go: the same, mixed for 0.4 s. A3's tags already make an easy stand cheap, so he comes up by himself; no step had to be worked out.
+- **Arms at every change of piece:** what is left over is a turn of each arm bone that only gets smaller. Before, a hand could leap to the other side.
+- **Tag `contact`:** a part that only makes sense against somebody, dear while `m.near` is not set (nothing sets it yet). Only 102_22 from 1.2 to 1.95 s has it.
+- `retag.js` puts changed tags, and the 180, into `pool.js` without the recordings. Checks: `check-180/` (each file says what it does; `LAB=` a checkout of `lab`).
