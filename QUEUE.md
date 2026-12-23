@@ -165,4 +165,4 @@ Read by the Mediator: 24 Dec, 01:56
 | Job | Status | Needs |
 |---|---|---|
 | 24-researcher | Done | - |
-| 24-checker | Open | 24-researcher |
+| 24-checker | Taken | 24-researcher |
