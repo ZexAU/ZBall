@@ -1,0 +1,10 @@
+p9 0% to landing 0.16 to halt 0.52 to 100% 0.86 | slide 107.2 most 83.7 dv 4.2 toeR acc 104 brake 1.94 drop 1.1 shins 20 hips at support, 0%, low 80 80 69
+p8 0% to landing 0.20 to halt 0.52 to 100% 0.89 | slide 47.0 most 32.4 dv 5.8 kneeR acc 67 brake 1.67 drop 0.9 shins 19 hips at support, 0%, low 87 86 79
+m1 0% to landing 0.20 to halt 0.50 to 100% 0.76 | slide 36.1 most 31.3 dv 1.9 ankleR acc 70 brake 1.06 drop 0.7 shins 23 hips at support, 0%, low 92 90 83
+m2 0% to landing 0.14 to halt 0.35 to 100% 0.73 | slide 13.8 most 10.7 dv 1.4 kneeR acc 49 brake 0.84 drop 0.7 shins 18 hips at support, 0%, low 101 96 78
+f1 0% to landing 0.19 to halt 0.45 to 100% 0.96 | slide 30.8 most 15.6 dv 4.2 wristL acc 82 brake 1.37 drop 1.0 shins 29 hips at support, 0%, low 88 88 60
+c135a 0% to landing 0.13 to halt 0.52 to 100% 0.56 | slide 23.6 most 12.9 dv 3.4 toeL acc 103 brake 1.24 drop 0.8 shins 30 hips at support, 0%, low 83 79 74
+c135b 0% to landing 0.13 to halt 0.43 to 100% 0.75 | slide 41.4 most 34.0 dv 3.2 toeL acc 98 brake 0.98 drop 0.9 shins 33 hips at support, 0%, low 85 81 74
+c135c 0% to landing 0.17 to halt 0.67 to 100% 0.78 | slide 33.7 most 18.7 dv 1.3 toeL acc 72 brake 1.00 drop 1.0 shins 16 hips at support, 0%, low 93 89 73
+jog 3 dv 4.3 elbowR acc 61 hips 93 106 steps a second 2.46
+jog 4.5 dv 2.5 kneeL acc 95 hips 94 104 steps a second 3.12

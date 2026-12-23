@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three ways into the 180</title>
+<meta name="claude:search" content="Three stick-figure basketball players labelled A, B and C jog on wooden courts side by side and turn round on the same push of the stick. Watch them from six moments of the stride at full and half speed, or steer all three at once with a gamepad, keys or a finger. A motion comparison page, also called an animation test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:500 18px/1.3 "Barlow Condensed",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.name{position:fixed;font-size:52px;line-height:1;font-weight:700;padding:0 14px;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none}
+#foot{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:rgba(10,20,22,.84);display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;pointer-events:none}
+#foot b{font-weight:700;font-size:20px}#foot span{color:#b9c7c4}
+#dial{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(243,239,230,.16);position:relative}#dial i{position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;background:#ff7a2f}
+#msg{position:fixed;left:16px;right:16px;top:42%;text-align:center;font-size:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Three men, A, B and C, jogging and turning round"></canvas>
+<div class="name" id="n0">A</div><div class="name" id="n1">B</div><div class="name" id="n2">C</div>
+<div id="foot"><div id="dial" aria-hidden="true"><i></i></div><b id="what">Loading</b><span>Stick, WASD or a finger on the picture: you steer all three. Let go for a few seconds and they play by themselves again.</span></div>
+<div id="msg">Loading the recordings</div>
+<!--SCRIPTS-->
+<script type="module">
+const $ = i => document.getElementById(i); let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { $('msg').textContent = 'The 3D library did not load. Check the connection and reload the page.'; throw e; }
+const SET = '/*SET*/', WAYS = ['a', 'e', 'b'], DT = 1 / 120, canvas = $('c');   // A, B, C; what they are is in results/14-conclusion.md, not on the page
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#13262a'); scene.add(new THREE.HemisphereLight('#fff3df', '#2a2018', 1.4));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 30 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+{ // a wooden floor that goes on for ever: one tile of planks, with a line every 5 m to see him travel by
+  const S = 100, cv = document.createElement('canvas'); cv.width = cv.height = 10 * S; const g = cv.getContext('2d'); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; g.fillStyle = '#b9854f'; g.fillRect(0, 0, 1000, 1000);
+  for (let z = 0; z < 1000; z += 20) { let x = -rnd() * 300; while (x < 1000) { const l = 150 + rnd() * 250; g.fillStyle = `hsl(30 ${50 + rnd() * 8}% ${57 + rnd() * 9}%)`; g.fillRect(x, z, l - 1, 19); x += l; } } g.fillStyle = '#fbf7ef'; g.fillRect(0, 0, 5, 1000); g.fillRect(500, 0, 5, 1000); g.fillRect(0, 0, 1000, 5);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(40, 40); const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
+/* the stick man as in the sandbox (tools/motion-oneshot/index.html) */
+const BONE = new THREE.CylinderGeometry(1, 1, 1, 10), BALL = new THREE.SphereGeometry(1, 18, 12), UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'mid', 'neck'], FOOT = /heel|toe/, SIDE = { L: '#9fd3f5', R: '#ffd23f' }, H = 1.9;
+const shoe = (() => { const s = new THREE.Shape(); s.moveTo(-0.045, 0.1); s.quadraticCurveTo(-0.045, 0.145, 0, 0.145); s.quadraticCurveTo(0.045, 0.145, 0.045, 0.1); s.lineTo(0.032, -0.02); s.lineTo(0.036, -0.17); s.quadraticCurveTo(0, -0.225, -0.036, -0.17); s.lineTo(-0.032, -0.02); return new THREE.ShapeGeometry(s); })();
+function rig() { const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }), mats = { L: M('#4f86ff'), R: M('#d8432e'), m: M('#2f5bd3') }, jm = M('#fbf7ef'), hm = M('#1b3688'), add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); return o; };
+  const r = { g, bones: Motion.BONES.map(([, b]) => add(BONE, FOOT.test(b) ? jm : /R$/.test(b) && !/^(sh|hip)/.test(b) ? mats.R : /L$/.test(b) && !/^(sh|hip)/.test(b) ? mats.L : mats.m)), joints: JOINTS.map(() => add(BALL, jm)), feet: ['heelL', 'toeL', 'tiptoeL', 'heelR', 'toeR', 'tiptoeR'].map(k => [k, add(BALL, jm)]), head: add(BALL, hm), nose: add(BALL, jm), n: 0 };
+  r.prints = Array.from({ length: 24 }, () => { const m = new THREE.Mesh(shoe, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.rotation.order = 'YXZ'; m.visible = false; m.renderOrder = 2; g.add(m); return m; }); scene.add(g); return r; }
+function draw(r, J) { Motion.BONES.forEach(([a, b], i) => { const A = J[a], C = J[b], m = r.bones[i], w = (FOOT.test(b) ? 0.013 : 0.018) * H; dir.set(C.x - A.x, C.y - A.y, C.z - A.z); const L = dir.length() || 1e-6; m.position.set((A.x + C.x) / 2, (A.y + C.y) / 2, (A.z + C.z) / 2); m.scale.set(w, L, w); m.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / L)); });
+  JOINTS.forEach((n, i) => { r.joints[i].position.copy(J[n]); r.joints[i].scale.setScalar(0.026 * H); }); for (const [k, o] of r.feet) { o.position.copy(J[k]); o.scale.setScalar(0.014 * H); } r.head.position.copy(J.head); r.head.scale.setScalar(J.headR); r.nose.position.copy(J.nose); r.nose.scale.setScalar(J.headR * 0.35); }
+function print(r, f) { const m = r.prints[r.n++ % 24]; m.visible = true; m.position.set(f.x, 0.004, f.z); m.rotation.set(-Math.PI / 2, f.yaw + Math.PI, 0); m.material.color.set(f.s > 0 ? SIDE.L : SIDE.R); m.material.opacity = 0.75; }
+const mix = (A, B, r) => { const o = { headR: B.headR }; for (const k in B) { const a = A[k], b = B[k]; if (b && b.x !== undefined && a) o[k] = { x: a.x + (b.x - a.x) * r, y: a.y + (b.y - a.y) * r, z: a.z + (b.z - a.z) * r }; } return o; };
+
+/* THREE MEN, one stick. He runs along x: to the right of the picture and back */
+const men = WAYS.map(w => ({ m: Player.make(w, SET), r: rig(), cam: { x: 0, z: 0 } }));
+const MOMENTS = 6, SLOWS = [1, 0.5], RUNUP = 0.75, BACK = 2.35; let show = 0, t = 0, thrown = 0, acc = 0, idle = 99, mine = false, stick = { x: 1, z: 0 }, u0 = 0;
+const step1 = () => 1 / 6 * 0.64;   // a sixth of a stride at 4.5 m/s, s; the men are the same up to the throw, so one number serves all three
+function begin() { for (const p of men) { p.m.reset({ x: 0, z: 0, th: Math.PI / 2, v: 4.5 }); for (const q of p.r.prints) q.visible = false; for (let i = 0; i < 90; i++) p.m.step(DT, { x: 1, z: 0 }); p.cam.x = p.m.J.pelvis.x - 0.7; p.cam.z = p.m.J.pelvis.z; } t = 0; }
+function step(I) { for (const p of men) { p.m.step(DT, I); for (const f of p.m.J.falls || []) print(p.r, f); const k = 1 - Math.exp(-DT / 0.16), v = p.m.J.pelvis; p.cam.x += (v.x - p.cam.x) * k; p.cam.z += (v.z - p.cam.z) * k; } }
+const keys = new Set(), KEY = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }; let touch = null;
+addEventListener('keydown', e => { if (KEY[e.code]) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+canvas.addEventListener('pointerdown', e => { touch = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', e => { if (touch && touch.id === e.pointerId) { touch.dx = (e.clientX - touch.x) / 50; touch.dy = (e.clientY - touch.y) / 50; } }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => touch = null);
+function hear() { let x = 0, z = 0; for (const k of keys) { x += KEY[k][0]; z += KEY[k][1]; } if (touch) { x += touch.dx; z += touch.dy; } let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { pads = []; } for (const p of pads) if (p && Math.hypot(p.axes[0], p.axes[1]) > 0.2) { x += p.axes[0]; z += p.axes[1]; } const l = Math.hypot(x, z); return l > 1 ? { x: x / l, z: z / l } : { x, z }; }
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100), look = new THREE.Vector3();
+let W = 0, Hh = 0; function size() { W = innerWidth; Hh = innerHeight; R.setSize(W, Hh, false); } addEventListener('resize', size); size();
+function render(r = 1) { const low = $('foot').offsetHeight, h = Hh - low, wide = W > h * 0.95; R.setScissorTest(true); men.forEach((p, i) => { const w = wide ? W / 3 : W, hh = wide ? h : h / 3, x = wide ? i * w : 0, y0 = wide ? 0 : i * hh, y = Hh - y0 - hh; $('n' + i).style.left = x + 'px'; $('n' + i).style.top = y0 + 8 + 'px';
+    for (const q of men) q.r.g.visible = q === p; draw(p.r, r < 1 && p.m.J0 ? mix(p.m.J0, p.m.J, r) : p.m.J); const v = Math.max(2.4, 2.9 * hh / w) , hw = v * w / hh / 2; Object.assign(cam, { left: -hw, right: hw, top: v / 2, bottom: -v / 2 }); cam.updateProjectionMatrix();
+    look.set(p.cam.x, 0.92, p.cam.z); const a = 0.42, e = 0.24; cam.position.set(look.x + 20 * Math.sin(a) * Math.cos(e), look.y + 20 * Math.sin(e), look.z + 20 * Math.cos(a) * Math.cos(e)); cam.lookAt(look); sun.target.position.set(p.cam.x, 0, p.cam.z); sun.position.set(p.cam.x + 3, 9, p.cam.z + 4);
+    R.setViewport(x + (i && wide ? 1 : 0), y, w - (wide ? 1 : 0), hh - (wide ? 0 : 2)); R.setScissor(x + (i && wide ? 1 : 0), y, w - (wide ? 1 : 0), hh - (wide ? 0 : 2)); R.render(scene, cam); });
+  const d = $('dial').firstElementChild; d.style.transform = `translate(${stick.x * 13}px,${stick.z * 13}px)`; }
+function advance(sec, dry) { const I = hear(), push = Math.hypot(I.x, I.z) > 0.2; idle = push ? 0 : idle + sec; if (push && !mine) { mine = true; $('what').textContent = 'You steer all three'; } if (mine && idle > 4) { mine = false; begin(); }
+  const k = Math.floor(show / 2) % MOMENTS, sp = mine ? 1 : SLOWS[show % 2]; if (!mine) $('what').textContent = `Moment ${k + 1} of ${MOMENTS}, ${sp === 1 ? 'full' : 'half'} speed`; acc += Math.min(sec, 0.1) * sp;
+  while (acc >= DT) { acc -= DT; if (mine) { stick = I; step(I); } else { const T0 = RUNUP + k * step1(); stick = { x: t < T0 ? 1 : -1, z: 0 }; step(stick); t += DT; if (t > T0 + BACK) { show = (show + 1) % (2 * MOMENTS); begin(); } } } if (!dry) render(acc / DT); }
+$('msg').hidden = true; begin(); window.page = { men, advance, render, step, begin, stop: false, set show(v) { show = v; begin(); }, get t() { return t; } }; let last = 0; requestAnimationFrame(function f(n) { if (!window.page.stop) advance(last ? (n - last) / 1000 : 0); last = n; requestAnimationFrame(f); });
+</script>
+</body>
+</html>

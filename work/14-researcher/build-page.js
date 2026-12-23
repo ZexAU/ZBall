@@ -1,0 +1,7 @@
+// build-page.js GAME SET OUT.html : the page in one file: page-src.html with the game's own scripts (unchanged), the clips they use and this job's scripts put in
+'use strict';
+const fs = require('fs'), [,, GAME, SET, OUT] = process.argv, G = GAME + '/tools/motion-oneshot/', R = require(G + 'real-data.js'), M = require('./moves-data.js'), read = f => fs.readFileSync(f, 'utf8');
+const need = new Set(read(G + 'real-man.js').match(/'\d\d\d?_\d\d'/g).concat(read(G + 'real-cuts.js').match(/'\d\d\d?_\d\d'/g)).map(x => x.slice(1, -1))), clips = Object.fromEntries(Object.entries(R.clips).filter(([k]) => need.has(k)));
+const data = `// from real-data.js: only the clips real-man.js uses. CMU motion capture (mocap.cs.cmu.edu)\nconst REAL_DATA = ${JSON.stringify({ ...R, clips })};`, moves = `// from moves-data.js. ACCAD (Open Motion Project, The Ohio State University, CC BY 3.0) and Wilmes et al. (Zenodo 3732988, CC BY 4.0), changed\nconst MOVES_DATA = ${JSON.stringify({ keys: M.keys, moves: { m1: M.moves.m1, [SET]: M.moves[SET] } })};`;
+const parts = [read(G + 'motion.js'), read(G + 'body.js'), read(G + 'real-measure.js'), data, read(G + 'real-tracks.js'), read(G + 'real-cuts.js'), read(G + 'real-man.js'), moves, read('way-in.js'), read('player.js')];
+const html = read('page-src.html').replace('<!--SCRIPTS-->', () => parts.map(p => '<script>\n' + p.replace(/<\/script/g, '<\\/script') + '\n</script>').join('\n')).replace('/*SET*/', SET); fs.writeFileSync(OUT, html); console.log(OUT, (html.length / 1e6).toFixed(2) + ' MB', Object.keys(clips).join(' '));

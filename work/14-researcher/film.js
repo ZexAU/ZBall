@@ -1,0 +1,7 @@
+// film.js PAGE.html THREE.module.min.js OUTPREFIX moment(0-5) t0 t1 every [W H]: frames of the page, its clock stepped, into OUTPREFIX-NN.jpg
+const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'); (async () => { const [,, P, T, OUT, k, t0, t1, ev, w = 900, h = 420] = process.argv;
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: +w, height: +h } }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('console', m.text()); });
+  await p.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') ? r.continue() : u.includes('three') ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(T) }) : r.abort(); });
+  await p.goto('file://' + P); await p.waitForFunction(() => window.page, { timeout: 60000 }); await p.evaluate(k => { page.stop = true; page.show = 2 * k; }, +k); let n = 0;
+  for (let t = 0; t <= +t1 + 1e-6; t += +ev) { if (t >= +t0 - 1e-6) { await p.evaluate(() => page.render()); await p.screenshot({ path: `${OUT}-${String(n++).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 80 }); } await p.evaluate(n => { for (let i = 0; i < n; i++) page.advance(1 / 120, 1); }, Math.round(+ev * 120)); }
+  console.log(n, 'frames'); await b.close(); })();
