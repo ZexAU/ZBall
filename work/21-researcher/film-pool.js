@@ -1,0 +1,4 @@
+// film-pool.js OUT.json CLIP:from:to:step ... : the same strips from Trial A2's pool (ACCAD, CMU)
+const P=require('../20-researcher/pool-turns.js'),{unpack}=require('../20-researcher/hard.js'),K=P.keys,C=unpack(P),[,,out,...a]=process.argv,rows=[];
+for(const s of a){const[n,f,t,st]=s.split(':'),c=C.find(c=>c.id===n&&f>=c.from),G=(i,k)=>{const o=(i*K.length+K.indexOf(k))*3;return[c.d[o]/1e3,c.d[o+1]/1e3,c.d[o+2]/1e3];},i0=Math.round((f-c.from)*60),p=G(i0,'pelvis'),w=G(Math.min(c.n-1,i0+15),'pelvis'),fr=[];for(let i=i0;i<Math.min(c.n-4,(t-c.from)*60);i+=Math.round(st*60)){const u=G(Math.max(0,i-3),'pelvis'),v=G(i+3,'pelvis');fr.push({t:c.from+i/60,note:(Math.hypot(v[0]-u[0],v[2]-u[2])*10).toFixed(1)+' m/s',J:Object.fromEntries(K.map(k=>[k,G(i,k)]))});}rows.push({label:(/^[MF]\d/.test(n)?'ACCAD ':'CMU ')+n,view:'side',yaw:Math.atan2(w[0]-p[0],w[2]-p[2]),frames:fr});}
+require('fs').writeFileSync(out,JSON.stringify(rows));

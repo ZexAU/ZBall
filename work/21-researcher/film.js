@@ -1,0 +1,4 @@
+// film.js CMUDIR OUT.json SESSION:from:to:step:label ... : strips of the recordings on our man, for ../11-researcher/strips.py. Seen from the side of the way he goes in
+const GAME=process.env.GAME||'/home/user/game',{retarget}=require(GAME+'/tools/mocap/real.js'),[,,D,out,...a]=process.argv,rows=[],C={};
+for(const s of a){const[n,f,t,st,lab]=s.split(':'),T=(C[n]=C[n]||retarget(D+'/'+n+'.bvh',{H:1.9}).frames),i0=Math.round(f*120),w=T[Math.min(T.length-1,i0+30)].pelvis,p=T[i0].pelvis,fr=[];for(let i=i0;i<Math.min(T.length-7,t*120);i+=Math.round(st*120)){const J=T[i],o={};for(const k in J)if(J[k]&&J[k].x!==undefined)o[k]=[J[k].x,J[k].y,J[k].z];const u=T[Math.max(0,i-6)].pelvis,v=T[i+6].pelvis;fr.push({t:i/120,note:(Math.hypot(v.x-u.x,v.z-u.z)*10).toFixed(1)+' m/s',J:o});}rows.push({label:n+' '+(lab||''),view:'side',yaw:Math.atan2(w.x-p.x,w.z-p.z),frames:fr});}
+require('fs').writeFileSync(out,JSON.stringify(rows));

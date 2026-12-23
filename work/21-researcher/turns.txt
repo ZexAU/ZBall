@@ -1,0 +1,209 @@
+session          seconds      lost s   speed 99%  hips 5/50%  slip 50/90       turns   in (most)  out (most)     brake s steps in itlow (lowest)  one foot %    ahead cm    its slip       stops   in (most)      time s       steps         low
+D54_001               54         0.6         2.0       88/93     1.7/8.4           6   1.5 (1.9)   1.8 (1.8)        0.54         1.0     89 (88)         100          36    8.7/13.8           2   2.0 (2.0)        1.30         3.0     90 (90)
+    4.09 an 174  vi 1.9  vo 1.8  slow 0.2  brake 0.69  back 0.68  steps 1  low 89  one 100  ahead 29  slip 9.4
+    12.50 an 173  vi 1.5  vo 1.6  slow 0.0  brake 0.48  back 0.68  steps 1  low 88  one 82  ahead 44  slip 3.8
+    18.23 an 173  vi 1.5  vo 1.5  slow 0.1  brake 0.49  back 0.70  steps 1  low 91  one 89  ahead 36  slip 4.6
+    31.67 an 155  vi 1.5  vo 1.8  slow 0.3  brake 0.54  back 0.65  steps 1  low 89  one 100  ahead 17  slip 13.8
+    34.33 an 177  vi 1.3  vo 1.8  slow 0.0  brake 0.46  back 0.72  steps 0  low 91  one 74  ahead 42  slip 4.4
+    36.92 an 170  vi 1.6  vo 1.8  slow 0.1  brake 0.69  back 0.72  steps 1  low 89  one 100  ahead 27  slip 8.7
+D54_002               94         0.6         2.8       89/94     2.5/8.0          27   2.0 (2.8)   2.0 (2.4)        0.68         1.0     93 (87)          52          18    4.5/16.6           0       - (-)         NaN           -       - (-)
+    3.63 an 169  vi 2.8  vo 2.0  slow 0.3  brake 0.70  back 0.62  steps 2  low 87  one 66  ahead 52  slip 8.6
+    6.53 an 178  vi 1.9  vo 2.4  slow 0.0  brake 0.57  back 0.62  steps 0  low 94  one 0  ahead 0  slip NaN
+    9.18 an 165  vi 2.5  vo 2.1  slow 0.3  brake 0.68  back 0.69  steps 1  low 92  one 59  ahead 27  slip 3.1
+    11.98 an 166  vi 2.3  vo 2.2  slow 0.2  brake 0.68  back 0.61  steps 0  low 94  one 0  ahead 0  slip NaN
+    14.58 an 176  vi 2.1  vo 2.2  slow 0.3  brake 0.58  back 0.70  steps 1  low 90  one 67  ahead 18  slip 2.6
+    17.26 an 180  vi 1.9  vo 2.1  slow 0.1  brake 0.55  back 0.60  steps 0  low 93  one 0  ahead 0  slip NaN
+    19.83 an 166  vi 2.4  vo 2.0  slow 0.4  brake 0.60  back 0.66  steps 1  low 90  one 66  ahead 21  slip 6.0
+    22.65 an 174  vi 2.3  vo 1.8  slow 0.1  brake 0.71  back 0.68  steps 0  low 94  one 0  ahead 0  slip NaN
+    25.41 an 172  vi 2.4  vo 2.0  slow 0.5  brake 0.70  back 0.63  steps 1  low 92  one 59  ahead 24  slip 5.3
+    28.13 an 167  vi 2.2  vo 1.7  slow 0.0  brake 0.70  back 0.57  steps 0  low 96  one 0  ahead 0  slip NaN
+    31.11 an 157  vi 2.3  vo 1.9  slow 0.1  brake 0.68  back 0.61  steps 1  low 93  one 100  ahead 42  slip 16.6
+    34.21 an 175  vi 1.9  vo 2.0  slow 0.0  brake 0.70  back 0.67  steps 0  low 98  one 0  ahead 0  slip NaN
+    37.33 an 160  vi 1.6  vo 2.0  slow 0.3  brake 0.68  back 0.73  steps 1  low 91  one 100  ahead 36  slip 45.0
+    40.58 an 164  vi 1.6  vo 2.0  slow 0.1  brake 0.71  back 0.56  steps 0  low 96  one 0  ahead 0  slip NaN
+    43.58 an 167  vi 1.7  vo 2.2  slow 0.2  brake 0.60  back 0.68  steps 1  low 89  one 66  ahead 23  slip 3.2
+    46.46 an 159  vi 2.1  vo 1.9  slow 0.3  brake 0.73  back 0.66  steps 0  low 96  one 0  ahead 0  slip NaN
+    49.21 an 168  vi 2.3  vo 2.1  slow 0.1  brake 0.63  back 0.63  steps 2  low 91  one 80  ahead 37  slip 9.3
+    52.22 an 164  vi 1.3  vo 1.9  slow 0.2  brake 0.56  back 0.56  steps 0  low 96  one 0  ahead 0  slip NaN
+    55.18 an 164  vi 1.4  vo 2.1  slow 0.3  brake 0.59  back 0.62  steps 1  low 92  one 52  ahead 22  slip 4.5
+    60.67 an 176  vi 2.3  vo 2.0  slow 0.1  brake 0.70  back 0.68  steps 2  low 89  one 87  ahead 36  slip 3.8
+    63.69 an 175  vi 1.4  vo 2.0  slow 0.1  brake 0.72  back 0.52  steps 0  low 93  one 9  ahead -6  slip 0.0
+    69.36 an 177  vi 1.8  vo 1.6  slow 0.0  brake 0.42  back 0.63  steps 0  low 96  one 0  ahead 0  slip NaN
+    72.28 an 159  vi 2.0  vo 1.6  slow 0.1  brake 0.58  back 0.69  steps 1  low 94  one 100  ahead 33  slip 12.8
+    75.40 an 169  vi 2.1  vo 1.9  slow 0.1  brake 0.69  back 0.69  steps 0  low 97  one 0  ahead 0  slip NaN
+    78.53 an 156  vi 1.6  vo 1.9  slow 0.2  brake 0.60  back 0.57  steps 1  low 91  one 56  ahead 30  slip 2.9
+    81.67 an 175  vi 1.8  vo 1.9  slow 0.1  brake 0.71  back 0.68  steps 0  low 99  one 0  ahead 0  slip NaN
+    84.76 an 158  vi 1.8  vo 1.6  slow 0.3  brake 0.57  back 0.53  steps 1  low 91  one 58  ahead 32  slip 3.7
+D54_003               99         0.0         2.3       89/94     1.8/9.2          18   1.5 (2.4)   1.8 (2.2)        0.38         1.0     91 (87)         100          37    7.9/22.1           7   2.0 (2.4)        1.18         3.0     91 (89)
+    4.00 an 162  vi 2.4  vo 2.2  slow 0.2  brake 0.58  back 0.60  steps 2  low 90  one 67  ahead 40  slip 2.3
+    6.37 an 177  vi 2.0  vo 1.7  slow 0.1  brake 0.38  back 0.55  steps 0  low 88  one 100  ahead 26  slip 23.0
+    8.85 an 172  vi 1.8  vo 1.9  slow 0.1  brake 0.41  back 0.69  steps 1  low 91  one 84  ahead 47  slip 2.5
+    11.46 an 178  vi 1.4  vo 1.8  slow 0.1  brake 0.36  back 0.71  steps 0  low 89  one 100  ahead 31  slip 7.6
+    13.99 an 176  vi 1.9  vo 1.8  slow 0.2  brake 0.51  back 0.61  steps 1  low 87  one 100  ahead 31  slip 11.0
+    16.54 an 178  vi 1.4  vo 1.9  slow 0.2  brake 0.35  back 0.57  steps 0  low 88  one 100  ahead 27  slip 7.8
+    18.96 an 175  vi 1.5  vo 1.9  slow 0.2  brake 0.39  back 0.56  steps 0  low 90  one 100  ahead 30  slip 7.0
+    21.44 an 176  vi 1.3  vo 2.0  slow 0.2  brake 0.32  back 0.53  steps 0  low 87  one 100  ahead 34  slip 13.5
+    27.10 an 154  vi 1.9  vo 1.7  slow 0.3  brake 0.42  back 0.62  steps 1  low 89  one 79  ahead 54  slip 9.2
+    34.54 an 162  vi 1.8  vo 1.8  slow 0.2  brake 0.41  back 0.55  steps 0  low 91  one 100  ahead 39  slip 22.1
+    48.83 an 168  vi 1.5  vo 1.8  slow 0.2  brake 0.33  back 0.65  steps 1  low 91  one 71  ahead 52  slip 9.2
+    51.47 an 178  vi 1.3  vo 1.8  slow 0.1  brake 0.34  back 0.68  steps 0  low 93  one 100  ahead 37  slip 7.9
+    54.17 an 178  vi 1.3  vo 1.8  slow 0.2  brake 0.34  back 0.70  steps 1  low 94  one 77  ahead -46  slip 2.8
+    57.09 an 155  vi 1.1  vo 1.9  slow 0.0  brake 0.38  back 0.64  steps 0  low 89  one 100  ahead 37  slip 22.5
+    59.81 an 166  vi 1.1  vo 1.8  slow 0.2  brake 0.33  back 0.63  steps 0  low 94  one 100  ahead 40  slip 9.1
+    62.58 an 178  vi 1.1  vo 1.6  slow 0.1  brake 0.33  back 0.65  steps 1  low 94  one 99  ahead -23  slip 3.4
+    74.39 an 176  vi 1.3  vo 1.6  slow 0.2  brake 0.35  back 0.67  steps 1  low 93  one 84  ahead -29  slip 6.0
+    84.37 an 168  vi 1.6  vo 1.4  slow 0.2  brake 0.48  back 0.68  steps 1  low 93  one 79  ahead 54  slip 7.9
+D54_004               89         0.6         2.1       93/97     1.4/2.5          21   1.4 (1.9)   1.7 (1.9)        0.57         1.0     93 (88)          56          30     1.9/3.0           0       - (-)         NaN           -       - (-)
+    4.22 an 176  vi 1.9  vo 1.9  slow 0.4  brake 0.60  back 0.57  steps 0  low 89  one 27  ahead 8  slip 1.4
+    6.98 an 175  vi 1.8  vo 1.8  slow 0.3  brake 0.63  back 0.54  steps 0  low 90  one 23  ahead -5  slip 0.6
+    10.08 an 170  vi 1.4  vo 1.9  slow 0.2  brake 0.55  back 0.62  steps 1  low 91  one 64  ahead 30  slip 2.8
+    13.26 an 171  vi 1.3  vo 1.7  slow 0.1  brake 0.60  back 0.58  steps 0  low 90  one 26  ahead 30  slip 1.6
+    16.55 an 163  vi 1.2  vo 1.9  slow 0.2  brake 0.66  back 0.60  steps 1  low 94  one 74  ahead 32  slip 2.9
+    19.31 an 156  vi 1.7  vo 1.4  slow 0.6  brake 0.58  back 0.51  steps 2  low 92  one 39  ahead 28  slip 1.6
+    22.21 an 175  vi 1.6  vo 1.6  slow 0.0  brake 0.38  back 0.55  steps 0  low 88  one 84  ahead 48  slip 0.9
+    28.68 an 162  vi 1.5  vo 1.8  slow 0.0  brake 0.57  back 0.69  steps 1  low 95  one 61  ahead 30  slip 3.2
+    35.27 an 165  vi 1.2  vo 1.8  slow 0.2  brake 0.55  back 0.61  steps 1  low 91  one 56  ahead 31  slip 1.2
+    38.08 an 168  vi 1.5  vo 1.6  slow 0.4  brake 0.59  back 0.53  steps 1  low 93  one 47  ahead 26  slip 1.5
+    41.21 an 160  vi 1.4  vo 1.8  slow 0.4  brake 0.66  back 0.57  steps 0  low 96  one 31  ahead 40  slip 1.6
+    44.16 an 175  vi 1.3  vo 1.7  slow 0.1  brake 0.39  back 0.59  steps 0  low 95  one 22  ahead -17  slip 0.6
+    47.39 an 163  vi 1.2  vo 1.7  slow 0.1  brake 0.60  back 0.70  steps 1  low 94  one 80  ahead 30  slip 2.7
+    53.99 an 155  vi 1.3  vo 1.8  slow 0.1  brake 0.65  back 0.64  steps 1  low 96  one 73  ahead 30  slip 2.8
+    57.08 an 160  vi 1.3  vo 1.6  slow 0.2  brake 0.56  back 0.57  steps 0  low 94  one 32  ahead 31  slip 1.9
+    60.20 an 154  vi 1.2  vo 1.6  slow 0.3  brake 0.53  back 0.55  steps 1  low 91  one 63  ahead 30  slip 2.0
+    66.39 an 150  vi 1.4  vo 1.7  slow 0.3  brake 0.50  back 0.52  steps 1  low 90  one 71  ahead 35  slip 2.5
+    69.45 an 164  vi 1.2  vo 1.8  slow 0.0  brake 0.57  back 0.58  steps 0  low 94  one 31  ahead 31  slip 1.8
+    72.47 an 171  vi 1.5  vo 1.6  slow 0.2  brake 0.57  back 0.63  steps 1  low 91  one 70  ahead 34  slip 3.4
+    75.65 an 167  vi 1.4  vo 1.7  slow 0.1  brake 0.66  back 0.61  steps 0  low 94  one 22  ahead 33  slip 2.3
+    78.66 an 165  vi 1.3  vo 1.8  slow 0.2  brake 0.51  back 0.63  steps 1  low 94  one 65  ahead 30  slip 3.0
+D54_005               89         0.6         2.3       91/96     3.1/9.8           1   1.3 (1.3)   1.7 (1.7)        0.44         0.0     96 (96)          38          28   13.0/13.0          15   2.1 (2.3)        1.22         1.0     92 (90)
+    67.53 an 170  vi 1.3  vo 1.7  slow 0.0  brake 0.44  back 0.70  steps 0  low 96  one 38  ahead 28  slip 13.0
+D54_006               84         0.0         1.3       97/99     2.4/7.1           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           0       - (-)         NaN           -       - (-)
+D54_007               59         2.1         2.4       91/96     2.3/5.0          19   1.9 (2.3)   1.9 (2.2)        0.59         1.0     91 (88)          38          -3     1.0/2.0           1   2.2 (2.2)        1.32         1.0     94 (94)
+    4.67 an 150  vi 1.9  vo 1.7  slow 0.4  brake 0.53  back 0.51  steps 1  low 89  one 44  ahead 31  slip 1.4
+    7.12 an 160  vi 1.9  vo 2.2  slow 0.4  brake 0.55  back 0.53  steps 0  low 91  one 13  ahead -15  slip 0.3
+    9.51 an 154  vi 1.8  vo 2.1  slow 0.6  brake 0.52  back 0.54  steps 1  low 89  one 44  ahead 31  slip 1.4
+    12.07 an 136  vi 1.7  vo 1.8  slow 0.5  brake 0.63  back 0.54  steps 1  low 95  one 19  ahead -6  slip 0.5
+    14.58 an 156  vi 2.1  vo 2.2  slow 0.3  brake 0.60  back 0.50  steps 1  low 88  one 45  ahead 36  slip 1.0
+    17.02 an 145  vi 1.9  vo 2.0  slow 0.5  brake 0.59  back 0.50  steps 0  low 93  one 12  ahead -14  slip 0.5
+    19.48 an 160  vi 1.8  vo 2.1  slow 0.4  brake 0.57  back 0.50  steps 1  low 90  one 54  ahead 31  slip 1.3
+    21.85 an 142  vi 1.5  vo 1.8  slow 0.5  brake 0.43  back 0.46  steps 0  low 91  one 11  ahead -10  slip 1.1
+    24.37 an 149  vi 1.8  vo 1.7  slow 0.4  brake 0.59  back 0.53  steps 1  low 90  one 42  ahead 33  slip 2.0
+    26.82 an 147  vi 2.3  vo 1.8  slow 0.4  brake 0.58  back 0.51  steps 0  low 93  one 12  ahead -15  slip 0.3
+    29.34 an 153  vi 1.9  vo 1.7  slow 0.3  brake 0.59  back 0.49  steps 2  low 91  one 52  ahead -3  slip 12.9
+    32.02 an 142  vi 1.7  vo 2.1  slow 0.1  brake 0.73  back 0.57  steps 0  low 95  one 17  ahead -20  slip 0.1
+    34.48 an 140  vi 1.6  vo 1.9  slow 0.3  brake 0.49  back 0.50  steps 1  low 90  one 42  ahead 34  slip 4.9
+    36.92 an 149  vi 1.9  vo 1.8  slow 0.6  brake 0.59  back 0.44  steps 0  low 93  one 8  ahead -12  slip 0.5
+    39.42 an 145  vi 1.9  vo 1.8  slow 0.5  brake 0.61  back 0.56  steps 1  low 91  one 38  ahead 30  slip 1.3
+    41.98 an 143  vi 2.2  vo 1.8  slow 0.4  brake 0.64  back 0.47  steps 0  low 92  one 5  ahead -13  slip 0.3
+    44.58 an 140  vi 2.0  vo 2.0  slow 0.5  brake 0.63  back 0.51  steps 1  low 90  one 43  ahead 34  slip 1.7
+    47.01 an 145  vi 2.0  vo 2.2  slow 0.5  brake 0.54  back 0.44  steps 0  low 92  one 7  ahead -6  slip 0.5
+    49.32 an 138  vi 2.1  vo 2.0  slow 0.7  brake 0.49  back 0.43  steps 1  low 88  one 44  ahead 36  slip 1.0
+D53_001               54         0.0         2.1       92/97     1.3/6.3           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           4   2.1 (2.3)        0.99         2.0     94 (91)
+D53_003               49         0.0         2.2       91/95    2.2/17.1           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           6   1.7 (2.6)        0.91         2.0     93 (90)
+D53_014               75         0.6         2.5       89/93     0.2/1.8           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           6   2.6 (2.8)        0.82         2.0     89 (86)
+D55_001               49         0.0         1.6       85/90     1.1/4.9          14   1.4 (1.7)   1.5 (1.8)        0.43         1.0     87 (80)          97          42     1.1/2.3           3   1.6 (1.7)        1.07         2.0     89 (88)
+    3.64 an 178  vi 1.7  vo 1.8  slow 0.0  brake 0.60  back 0.26  steps 3  low 80  one 55  ahead 32  slip 1.3
+    4.95 an 174  vi 1.5  vo 1.4  slow 0.0  brake 0.28  back 0.29  steps 1  low 87  one 32  ahead 35  slip 0.0
+    9.93 an 178  vi 1.6  vo 1.6  slow 0.0  brake 0.50  back 0.25  steps 2  low 86  one 62  ahead 30  slip 1.1
+    11.22 an 175  vi 1.3  vo 1.6  slow 0.1  brake 0.32  back 0.34  steps 0  low 86  one 14  ahead 5  slip 1.3
+    16.10 an 175  vi 1.4  vo 1.5  slow 0.1  brake 0.47  back 0.23  steps 2  low 87  one 95  ahead 42  slip 1.1
+    17.50 an 172  vi 1.3  vo 1.4  slow 0.1  brake 0.35  back 0.33  steps 1  low 86  one 12  ahead -3  slip 0.0
+    22.55 an 173  vi 1.4  vo 1.6  slow 0.1  brake 0.57  back 0.24  steps 2  low 86  one 97  ahead 51  slip 3.7
+    23.65 an 176  vi 1.6  vo 1.1  slow 0.0  brake 0.62  back 0.21  steps 2  low 87  one 98  ahead 54  slip 0.0
+    29.21 an 171  vi 1.1  vo 1.6  slow 0.0  brake 0.22  back 0.34  steps 1  low 85  one 98  ahead 39  slip 2.1
+    30.62 an 173  vi 1.2  vo 1.5  slow 0.0  brake 0.29  back 0.28  steps 0  low 87  one 100  ahead 55  slip 0.5
+    35.54 an 178  vi 1.5  vo 1.4  slow 0.0  brake 0.39  back 0.35  steps 1  low 88  one 100  ahead 45  slip 1.1
+    37.23 an 173  vi 1.2  vo 1.4  slow 0.1  brake 0.47  back 0.24  steps 2  low 87  one 75  ahead 40  slip 0.0
+    42.12 an 179  vi 1.4  vo 1.4  slow 0.0  brake 0.41  back 0.33  steps 1  low 90  one 100  ahead 45  slip 2.3
+    43.69 an 180  vi 1.7  vo 1.5  slow 0.1  brake 0.43  back 0.35  steps 1  low 88  one 100  ahead 42  slip 0.2
+D54_008              109         0.0         2.3       92/96     2.0/9.0           2   2.0 (2.0)   2.1 (2.1)        0.67         1.0     93 (90)          91          52     9.0/9.0          16   2.1 (2.4)        1.25         2.0     93 (90)
+    3.98 an 180  vi 1.7  vo 2.1  slow 0.1  brake 0.47  back 0.71  steps 1  low 90  one 83  ahead 45  slip 5.4
+    33.22 an 176  vi 2.0  vo 1.7  slow 0.1  brake 0.67  back 0.72  steps 1  low 93  one 91  ahead 52  slip 9.0
+D54_009               59         0.5         2.1       91/96     1.6/3.5          11   1.6 (1.9)   1.8 (1.9)        0.48         0.0     91 (88)          35           1     2.7/4.7           1   2.2 (2.2)        0.82         0.0     92 (92)
+    3.73 an 171  vi 1.7  vo 1.8  slow 0.1  brake 0.56  back 0.47  steps 1  low 89  one 62  ahead 34  slip 0.9
+    6.08 an 172  vi 1.9  vo 1.7  slow 0.0  brake 0.39  back 0.53  steps 0  low 92  one 0  ahead 0  slip NaN
+    8.53 an 165  vi 1.6  vo 1.6  slow 0.5  brake 0.50  back 0.52  steps 1  low 90  one 35  ahead 1  slip 2.7
+    11.03 an 167  vi 1.6  vo 1.9  slow 0.1  brake 0.60  back 0.53  steps 0  low 93  one 0  ahead 0  slip NaN
+    13.48 an 178  vi 1.5  vo 1.5  slow 0.4  brake 0.50  back 0.47  steps 1  low 91  one 44  ahead 20  slip 4.7
+    16.09 an 178  vi 1.6  vo 1.8  slow 0.0  brake 0.30  back 0.53  steps 0  low 91  one 0  ahead 0  slip NaN
+    18.58 an 179  vi 1.7  vo 1.8  slow 0.6  brake 0.46  back 0.53  steps 1  low 89  one 41  ahead 13  slip 2.9
+    21.13 an 170  vi 1.4  vo 1.8  slow 0.0  brake 0.23  back 0.52  steps 0  low 92  one 0  ahead 0  slip NaN
+    23.94 an 158  vi 1.3  vo 1.9  slow 0.2  brake 0.49  back 0.49  steps 1  low 88  one 59  ahead 31  slip 1.4
+    26.77 an 171  vi 1.1  vo 1.7  slow 0.1  brake 0.48  back 0.54  steps 0  low 94  one 0  ahead 0  slip NaN
+    48.30 an 174  vi 1.9  vo 1.7  slow 0.1  brake 0.35  back 0.51  steps 0  low 89  one 82  ahead 38  slip 1.2
+D54_010              119         0.5         2.1       93/96    1.5/13.3          16   1.4 (1.8)   1.8 (2.0)        0.41         0.0     96 (92)         100          35   17.9/21.4           6   1.9 (2.1)        1.24         1.0     94 (93)
+    3.85 an 180  vi 1.6  vo 1.6  slow 0.1  brake 0.72  back 0.50  steps 1  low 92  one 100  ahead 41  slip 13.6
+    9.93 an 177  vi 1.5  vo 1.6  slow 0.0  brake 0.48  back 0.66  steps 0  low 94  one 100  ahead 31  slip 22.5
+    30.27 an 174  vi 1.4  vo 1.8  slow 0.0  brake 0.42  back 0.61  steps 0  low 98  one 10  ahead -1  slip 0.0
+    33.02 an 167  vi 1.5  vo 1.8  slow 0.1  brake 0.49  back 0.66  steps 1  low 96  one 88  ahead 48  slip 5.7
+    60.13 an 174  vi 1.3  vo 1.7  slow 0.0  brake 0.39  back 0.63  steps 0  low 94  one 100  ahead 35  slip 14.6
+    65.77 an 173  vi 1.8  vo 1.7  slow 0.0  brake 0.71  back 0.55  steps 1  low 93  one 100  ahead 38  slip 21.4
+    68.39 an 177  vi 1.5  vo 1.7  slow 0.2  brake 0.46  back 0.63  steps 0  low 96  one 0  ahead 0  slip NaN
+    88.59 an 172  vi 1.4  vo 2.0  slow 0.1  brake 0.38  back 0.63  steps 0  low 95  one 88  ahead 42  slip 3.7
+    91.29 an 177  vi 1.4  vo 1.9  slow 0.0  brake 0.55  back 0.62  steps 0  low 96  one 0  ahead 0  slip NaN
+    93.91 an 180  vi 1.4  vo 1.9  slow 0.1  brake 0.38  back 0.69  steps 0  low 94  one 100  ahead 36  slip 19.8
+    96.53 an 169  vi 1.4  vo 1.8  slow 0.0  brake 0.37  back 0.66  steps 0  low 98  one 0  ahead 0  slip NaN
+    99.22 an 179  vi 1.4  vo 1.8  slow 0.0  brake 0.41  back 0.71  steps 0  low 95  one 100  ahead 37  slip 18.3
+    101.91 an 167  vi 1.2  vo 1.9  slow 0.1  brake 0.33  back 0.70  steps 0  low 98  one 0  ahead 0  slip NaN
+    104.59 an 178  vi 1.3  vo 1.8  slow 0.1  brake 0.39  back 0.67  steps 0  low 96  one 100  ahead 35  slip 17.9
+    107.22 an 167  vi 1.4  vo 1.7  slow 0.0  brake 0.35  back 0.69  steps 0  low 98  one 0  ahead 0  slip NaN
+    109.93 an 179  vi 1.3  vo 1.7  slow 0.0  brake 0.38  back 0.70  steps 0  low 94  one 100  ahead 39  slip 19.8
+D54_011              129         0.6         1.6       90/95    5.2/10.8           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-          18   1.6 (1.7)        0.94         2.0     91 (88)
+D54_012              129         0.0         2.1       93/97     1.7/3.7          29   1.6 (1.9)   1.6 (2.0)        0.55         1.0     94 (92)          35          26     0.5/3.5           2   1.8 (1.8)        1.33         3.0     96 (94)
+    3.74 an 149  vi 1.7  vo 1.7  slow 0.8  brake 0.43  back 0.46  steps 0  low 93  one 27  ahead 10  slip 1.6
+    6.32 an 138  vi 1.7  vo 1.5  slow 0.5  brake 0.53  back 0.51  steps 1  low 94  one 68  ahead 37  slip 3.4
+    9.04 an 151  vi 1.4  vo 1.7  slow 0.5  brake 0.53  back 0.51  steps 1  low 94  one 60  ahead 34  slip 2.3
+    14.18 an 159  vi 1.6  vo 1.5  slow 0.4  brake 0.58  back 0.51  steps 1  low 94  one 61  ahead 39  slip 3.0
+    19.47 an 178  vi 1.4  vo 1.6  slow 0.1  brake 0.63  back 0.63  steps 1  low 97  one 63  ahead 28  slip 0.2
+    32.61 an 137  vi 1.8  vo 1.1  slow 0.5  brake 0.55  back 0.19  steps 1  low 93  one 79  ahead 39  slip 2.2
+    44.23 an 119  vi 1.9  vo 1.3  slow 0.4  brake 0.47  back 0.39  steps 1  low 94  one 50  ahead 38  slip 0.0
+    45.09 an 75  vi 1.3  vo 2.0  slow 1.3  brake 0.00  back 0.14  steps 0  low 93  one 0  ahead 0  slip NaN
+    47.10 an 151  vi 1.6  vo 1.5  slow 0.5  brake 0.59  back 0.53  steps 1  low 95  one 36  ahead 37  slip 0.0
+    49.53 an 157  vi 1.6  vo 1.7  slow 0.7  brake 0.63  back 0.56  steps 1  low 96  one 27  ahead 20  slip 0.4
+    51.92 an 173  vi 1.5  vo 1.8  slow 0.2  brake 0.58  back 0.55  steps 1  low 96  one 18  ahead 24  slip 0.0
+    54.08 an 168  vi 1.8  vo 1.5  slow 0.4  brake 0.59  back 0.57  steps 0  low 94  one 25  ahead -9  slip 0.0
+    56.60 an 178  vi 1.6  vo 1.7  slow 0.3  brake 0.59  back 0.64  steps 0  low 97  one 18  ahead 38  slip 0.0
+    59.10 an 138  vi 1.3  vo 1.6  slow 0.8  brake 0.48  back 0.45  steps 0  low 95  one 15  ahead 24  slip 0.5
+    61.38 an 167  vi 1.6  vo 1.5  slow 0.4  brake 0.51  back 0.60  steps 0  low 93  one 25  ahead 41  slip 0.0
+    69.47 an 88  vi 1.1  vo 1.7  slow 1.0  brake 0.00  back 0.22  steps 0  low 94  one 90  ahead 20  slip 1.4
+    72.12 an 146  vi 1.3  vo 1.8  slow 1.0  brake 0.07  back 0.42  steps 0  low 93  one 68  ahead 26  slip 2.5
+    74.16 an 177  vi 1.9  vo 1.6  slow 0.3  brake 0.63  back 0.49  steps 1  low 92  one 60  ahead 40  slip 3.5
+    76.13 an 179  vi 1.8  vo 1.4  slow 0.7  brake 0.41  back 0.74  steps 1  low 92  one 35  ahead 37  slip 1.3
+    78.84 an 178  vi 1.5  vo 1.8  slow 0.1  brake 0.64  back 0.55  steps 1  low 93  one 69  ahead 35  slip 3.9
+    81.14 an 170  vi 1.7  vo 1.7  slow 0.5  brake 0.51  back 0.61  steps 2  low 93  one 43  ahead 12  slip 3.6
+    83.68 an 167  vi 1.2  vo 1.7  slow 0.3  brake 0.57  back 0.52  steps 1  low 93  one 70  ahead 32  slip 3.6
+    96.37 an 110  vi 1.1  vo 1.6  slow 0.9  brake 0.07  back 0.41  steps 0  low 95  one 23  ahead 14  slip 0.3
+    99.00 an 170  vi 1.4  vo 1.9  slow 0.3  brake 0.57  back 0.61  steps 1  low 95  one 35  ahead 25  slip 0.0
+    101.18 an 156  vi 1.8  vo 1.3  slow 0.5  brake 0.54  back 0.60  steps 0  low 94  one 25  ahead 1  slip 0.0
+    104.03 an 180  vi 1.3  vo 1.8  slow 0.3  brake 0.57  back 0.58  steps 1  low 96  one 35  ahead 22  slip 0.0
+    106.22 an 163  vi 1.7  vo 1.4  slow 0.4  brake 0.57  back 0.53  steps 0  low 94  one 26  ahead -3  slip 0.0
+    111.12 an 171  vi 1.9  vo 1.0  slow 0.7  brake 0.50  back 0.42  steps 0  low 94  one 20  ahead 13  slip 0.5
+    113.92 an 172  vi 1.6  vo 1.5  slow 0.2  brake 0.58  back 0.48  steps 1  low 95  one 32  ahead 34  slip 0.0
+D54_013               89         1.5         1.3       94/97     3.0/5.1           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           0       - (-)         NaN           -       - (-)
+D54_014               52         0.0         1.8       94/98     0.0/0.8           1   1.4 (1.4)   1.7 (1.7)        0.00         0.0     92 (92)          33          18     0.8/0.8           0       - (-)         NaN           -       - (-)
+    28.63 an 89  vi 1.4  vo 1.7  slow 1.2  brake 0.00  back 0.34  steps 0  low 92  one 33  ahead 18  slip 0.8
+D55_002               54         0.6         1.5       84/89     2.2/5.4           1   1.3 (1.3)   1.8 (1.8)        0.46         0.0     83 (83)         100          48     4.2/4.2           4   1.6 (1.8)        0.65         2.0     84 (81)
+    4.02 an 172  vi 1.3  vo 1.8  slow 0.1  brake 0.46  back 0.60  steps 0  low 83  one 100  ahead 48  slip 4.2
+D55_013               44         0.6         1.8       85/92     0.0/0.5           9   1.4 (1.7)   1.7 (1.9)        0.34         0.0     88 (83)          11           0     0.0/0.4           2   1.9 (1.9)        1.33         2.0     87 (86)
+    3.29 an 163  vi 1.6  vo 1.8  slow 0.1  brake 0.62  back 0.29  steps 1  low 86  one 14  ahead -55  slip 0.0
+    9.53 an 178  vi 1.4  vo 1.9  slow 0.0  brake 0.28  back 0.33  steps 1  low 83  one 11  ahead -17  slip 0.0
+    16.23 an 175  vi 1.4  vo 1.8  slow 0.0  brake 0.26  back 0.25  steps 0  low 84  one 0  ahead 0  slip NaN
+    22.79 an 177  vi 1.5  vo 1.8  slow 0.1  brake 0.34  back 0.31  steps 0  low 87  one 0  ahead 0  slip NaN
+    24.27 an 174  vi 1.2  vo 1.2  slow 0.0  brake 0.30  back 0.26  steps 0  low 94  one 100  ahead 45  slip 0.0
+    29.28 an 176  vi 1.5  vo 1.7  slow 0.0  brake 0.33  back 0.27  steps 0  low 88  one 0  ahead 0  slip NaN
+    30.82 an 173  vi 1.3  vo 1.2  slow 0.0  brake 0.38  back 0.35  steps 0  low 92  one 100  ahead 45  slip 0.1
+    35.73 an 170  vi 1.7  vo 1.6  slow 0.0  brake 0.38  back 0.30  steps 0  low 88  one 0  ahead 0  slip NaN
+    37.31 an 172  vi 1.3  vo 1.1  slow 0.0  brake 0.38  back 0.28  steps 0  low 93  one 100  ahead 46  slip 0.4
+D47_001               49         0.6         1.3       84/95     1.0/2.8           4   1.4 (1.4)   1.4 (1.4)        0.52         1.0     87 (78)         100          35     0.6/0.7           0       - (-)         NaN           -       - (-)
+    2.42 an 172  vi 1.3  vo 1.4  slow 0.1  brake 0.48  back 0.47  steps 1  low 81  one 100  ahead 46  slip 0.7
+    26.37 an 164  vi 1.4  vo 1.3  slow 0.1  brake 0.54  back 0.32  steps 1  low 78  one 66  ahead 2  slip 0.6
+    27.63 an 172  vi 1.1  vo 1.4  slow 0.0  brake 0.47  back 0.53  steps 0  low 88  one 100  ahead 35  slip 0.4
+    40.62 an 167  vi 1.4  vo 1.3  slow 0.0  brake 0.52  back 0.51  steps 1  low 87  one 100  ahead 35  slip 0.6
+D47_002               59         0.6         1.6       83/93     2.7/5.9           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-          13   1.6 (1.9)        0.63         2.0     89 (87)
+D47_012               59         0.6         2.2       85/95     0.0/0.6           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-          11   2.1 (2.4)        0.49         1.0     92 (89)
+D45_001               64         0.0         1.0       94/96    8.1/34.3           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-           0       - (-)         NaN           -       - (-)
+D45_003               89        11.5         2.0       88/94     1.2/3.6           3   1.1 (1.1)   1.5 (1.8)        0.42         0.0     92 (89)         100          39     0.0/0.0          18   1.9 (2.2)        0.96         3.0     89 (83)
+    19.47 an 178  vi 1.1  vo 1.5  slow 0.1  brake 0.42  back 0.52  steps 0  low 93  one 100  ahead 39  slip 0.0
+    25.18 an 175  vi 1.1  vo 1.8  slow 0.0  brake 0.42  back 0.45  steps 0  low 89  one 100  ahead 44  slip 0.0
+    62.23 an 173  vi 1.1  vo 1.5  slow 0.1  brake 0.40  back 0.55  steps 0  low 92  one 100  ahead 34  slip 0.0
+D45_014              122         0.6         1.9       90/95     0.2/2.7           0       - (-)       - (-)        0.00           -       - (-)           -           -         -/-          16   1.9 (2.1)        0.95         2.0     91 (88)
