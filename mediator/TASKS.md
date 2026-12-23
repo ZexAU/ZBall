@@ -334,11 +334,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M195: With L2 you stop, and then you stand
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the fix of M193 after his try; small
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the fix of M193 after his try; small
 Owner: agent
 Result: -
 Area: src/defender.js, src/skeleton.js, src/tuning.js, src/panel.js, src/menu.js, tools/menu-test.js, docs/menu-spec.md, docs/stance-and-movement.md, tools/l2-stop.js
-CJ: start | new chat | L2 on defence stops you, and then you really stand: no more drifting on, he sinks into his stance as he brakes, and there is one L2 instead of four settings.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: the verdict of M193 (its one follow-up)
 Why: CJ, 23 Dec 23:18: "none of the settings feel intentional with how floaty our player feels. both gives the best feeling, but i'm not confident enough in the setting to conclude exactly how it's helping, even while reading what they do"
