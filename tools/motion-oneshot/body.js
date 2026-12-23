@@ -36,6 +36,7 @@ const Body = (() => {
 
   // One 120 Hz step. c: { x, z: the stick in the world (0..1), sprint, walk: top speed instead of a jog, jump, finish, pivot: +1 right | -1 left | 0, face: a facing to hold, crouch }
   function step(B, c, dt) {
+    if (B.rm && B.rm.drive && !B.rm.off) { c = B.rm.drive(B, c, dt); if (!c) { B.t += dt; return B; } }   // the real player under the stick (real-man.js, M191): in a start, a stop and a turn his steps carry the body, and a jog hears of a change when his step lets it
     B.t += dt; const sp = Math.hypot(B.vx, B.vz); let wx = c.x || 0, wz = c.z || 0; const m = Math.hypot(wx, wz); if (m > 1) { wx /= m; wz /= m; }
     B.crouch = c.crouch || 0; B.hold = !!(B.pivot || B.gather || c.hold || (!B.grounded && B.held));
     const top = c.walk || (c.sprint ? P.sprintSpeed : P.jogSpeed) * (c.ball === false ? 1 : P.dribble);
@@ -48,11 +49,11 @@ const Body = (() => {
       else if (c.jump) { B.vy = P.jumpSpeed; B.grounded = false; B.plant = null; B.pivot = null; }
       else if (!B.pivot) {
         const tx = wx * top, tz = wz * top, vx0 = B.vx, vz0 = B.vz;
-        if (!cutStep(B, tx, tz, dt)) {
+        if (c.free || !cutStep(B, tx, tz, dt)) {
           const dx = tx - B.vx, dz = tz - B.vz, dl = Math.hypot(dx, dz), braking = tx * B.vx + tz * B.vz < 0 || Math.hypot(tx, tz) < sp - 1e-3;
           if (sp > P.jogSpeed + 0.05 && dl > 0) { const ux = B.vx / sp, uz = B.vz / sp, par = dx * ux + dz * uz, qx = dx - par * ux, qz = dz - par * uz, ql = Math.hypot(qx, qz), pr = (par > 0 ? P.sprintAccel : P.decel * P.sprintDecel) * dt, cr = P.decel * P.sprintDecel * dt, dp = clamp(par, -pr, pr), k = ql > cr ? cr / ql : 1; B.vx += ux * dp + qx * k; B.vz += uz * dp + qz * k; }
-          else if (dl > 0) { const k = Math.min(1, (braking ? P.decel : P.accel) * dt / dl); B.vx += dx * k; B.vz += dz * k; }
-          if (sp > 0.3) { const ux = vx0 / sp, uz = vz0 / sp, ex = B.vx - vx0, ez = B.vz - vz0, par = ex * ux + ez * uz, qx = ex - par * ux, qz = ez - par * uz, ql = Math.hypot(qx, qz), p2 = Math.max(-P.realDecel * dt, par), k = ql > P.realGrip * dt ? P.realGrip * dt / ql : 1; B.vx = vx0 + ux * p2 + qx * k; B.vz = vz0 + uz * p2 + qz * k; }
+          else if (dl > 0) { const k = Math.min(1, (braking ? P.decel : c.accel || P.accel) * dt / dl); B.vx += dx * k; B.vz += dz * k; }
+          if (sp > 0.3) { const ux = vx0 / sp, uz = vz0 / sp, ex = B.vx - vx0, ez = B.vz - vz0, par = ex * ux + ez * uz, qx = ex - par * ux, qz = ez - par * uz, ql = Math.hypot(qx, qz), p2 = Math.max(-P.realDecel * dt, par), gr = c.grip || P.realGrip, k = ql > gr * dt ? gr * dt / ql : 1; B.vx = vx0 + ux * p2 + qx * k; B.vz = vz0 + uz * p2 + qz * k; }
         }
       }
     }

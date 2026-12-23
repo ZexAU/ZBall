@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ZBall footwork sandbox</title>
-<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run beside a real, motion-captured player, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Steer the real player's jog yourself with a gamepad, keys or touch, or pick a scripted drill, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
+<meta name="claude:search" content="ZBall footwork sandbox: a 3D test page where stick-skeleton basketball players run beside a real, motion-captured player, stop, cut, pivot, slide and jump on a wooden court with feet that stay planted. Steer the real player yourself, standing, starting, jogging, stopping and turning round, with a gamepad, keys or touch, or pick a scripted drill, slow it down, step it, and read how far a planted foot slides. Also called a motion sandbox or animation lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -44,6 +44,7 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 .who{position:fixed;padding:3px 10px;border-radius:4px;background:var(--panel);font-weight:700;font-size:19px;pointer-events:none}
 #seek{flex:1 1 180px;min-width:120px;accent-color:var(--hot);height:44px}
 #mine{position:fixed;right:12px;top:12px;width:340px;padding:10px 14px 14px;background:var(--panel);border-radius:6px}#mine h1{margin:0 0 6px;font-size:22px;line-height:1.1;font-weight:700}#mine p{margin:0 0 8px}#mine dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 8px}#mine dt{color:#ffb27f;font-weight:700}#mine dd{margin:0}#fade{left:50%;transform:translateX(-50%);top:12px;background:#5a2d12}
+#mine .wrap{flex-wrap:wrap}#mine details{margin-top:8px}#mine summary{cursor:pointer;min-height:32px;color:#ffb27f;font-weight:700}#sliders label{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin-top:6px}#sliders output{font-weight:700;font-variant-numeric:tabular-nums}#sliders input{grid-column:1/3;width:100%;height:28px;accent-color:var(--hot)}
 @media(max-width:760px){#mine h1,#mine p,#mine dl{display:none}#mine{width:auto;padding:6px;top:172px;left:12px;right:auto}#fade{top:auto;left:12px;right:auto;transform:none;bottom:290px;font-size:16px}}
 [hidden]{display:none!important}
 @media(max-width:760px){#cmp{left:12px;width:auto;max-height:46%}}
@@ -55,11 +56,12 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <dt>Worst slide</dt><dd id="o-mx">0</dd>
 <dt>Most leg used</dt><dd id="o-rc">0</dd>
 <dt id="t-lg">Legs crossing</dt><dd id="o-lg">0</dd></dl></section>
-<section id="mine" hidden><h1>You steer the real player: his jog</h1>
-<p>Recorded strides of the jogs you picked, drawn on the game's body. Push a little to jog slowly, all the way for 4.5 m/s.</p>
-<dl><dt>Left stick, WASD</dt><dd>jog (with keys, hold Shift to go slower)</dd><dt>Triangle, X</dt><dd>swap the old man in and out</dd></dl>
-<p><b>Not made yet:</b> standing, starting, stopping and sharp turns. There he only fades from one to the other, and the sign at the top says so. No sprint. Changing his mind in the middle of a step comes with the next move, when there are two to blend.</p>
-<button id="b-swap" aria-pressed="false">Swap in the old man</button></section><div class="who" id="fade" hidden>Not made yet: plain fade</div>
+<section id="mine" hidden><h1>You steer the real player</h1>
+<p>He stands, starts, jogs, stops and turns round on recorded steps. Push a little to go slowly, all the way for 4.5 m/s. Let go to stop, pull back to turn round.</p>
+<dl><dt>Left stick, WASD</dt><dd>move (with keys, hold Shift to go slower)</dd><dt>Triangle, X</dt><dd>swap the old man in and out</dd></dl>
+<p><b>Not made yet:</b> a sprint, a fast turn round out of a sprint, and the sharp turn on the run (W, then D held). For that one he brakes, turns over his feet and goes: a stand-in.</p>
+<div class="row wrap"><button id="b-swap" aria-pressed="false">Swap in the old man</button><button id="b-once" aria-pressed="false">Change at once</button></div>
+<details id="feel"><summary>How a step hears the stick</summary><div id="sliders"></div></details></section><div class="who" id="fade" hidden>Sharp turn: a stand-in</div>
 <section id="how" hidden><dl>
 <dt>Left stick, WASD</dt><dd>move</dd><dt>R2, Shift</dt><dd>sprint</dd><dt>Cross, Space</dt><dd>jump</dd><dt>Square, F</dt><dd>two strides and up</dd>
 <dt>L1 / R1, Q / E</dt><dd>hold to pivot on the left or right foot, and move to step round it</dd><dt>L2, C</dt><dd>hold to slide on defence</dd></dl></section>
@@ -81,6 +83,7 @@ button:hover{background:#31544f}button[aria-pressed=true]{background:var(--hot);
 <script src="real-data.js"></script>
 <script src="real-marks.js"></script>
 <script src="real-tracks.js"></script>
+<script src="real-cuts.js"></script>
 <script src="real-man.js"></script>
 <script src="steer.js"></script>
 <script type="module">
@@ -127,7 +130,7 @@ function print(f, k) { const m = prints[pi++ % prints.length]; m.position.set(f.
 /* RUNNING */
 const show = { prints: true, body: true }; let mode = 'cut90', run, Js = [], prev = [], paused = false, speed = 1, acc = 0, time = 0, worst = 0, reach = 0, crossings = 0, st = {}, view = 'close';
 const mine = () => mode === 'steer', live = () => mode === 'live' || mine(); let old = false;   // mine: the real player under the stick (real-man.js), or the old man on the same body (old)
-const faces = () => run.men.map(B => { if (!mine()) return Motion.pose(B, DT); const a = RealMan.pose(B, DT), b = Motion.pose(B, DT); return old ? b : a; });
+const faces = () => run.men.map(B => { if (!mine()) return Motion.pose(B, DT); if (old) { B.rm = null; return Motion.pose(B, DT); } B.mem = null; return RealMan.pose(B, DT); });
 const rigOf = i => mine() && !old ? rigs[1] : rigs[i];
 function begin(id) {
   if (cmp) leave();
@@ -137,6 +140,12 @@ function begin(id) {
   for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', b.dataset.d === id); focus(true);
 }
 function swap(v) { old = v; prev = Js; if (mine()) { rigs[0].g.visible = old; rigs[1].g.visible = !old; $('name').textContent = old ? 'The old man' : 'Real player'; Js = prev = faces(); } st = {}; worst = reach = 0; $('b-swap').textContent = old ? 'Back to the real player' : 'Swap in the old man'; $('b-swap').setAttribute('aria-pressed', old); }
+// CJ's rule for a step: when a change of the stick counts
+const FEEL = [['moment', 'At the start of a step a change counts at once', 0, 0.6, 0.05, v => Math.round(v * 100) + '% of the step'], ['commit', 'After that, the next move is picked at', 0.5, 0.95, 0.05, v => Math.round(v * 100) + '% of the step'], ['hurry', 'The blend into it runs', 0.8, 2, 0.1, v => v.toFixed(1) + ' times as fast'], ['start', 'He gets going at', 3, 10, 0.5, v => v.toFixed(1) + ' m/s²'], ['brake', 'He brakes at', 3, 9, 0.5, v => v.toFixed(1) + ' m/s²']];
+$('sliders').innerHTML = FEEL.map(([k, l, a, b, d]) => `<label><span>${l}</span><output id="v-${k}"></output><input type="range" id="f-${k}" min="${a}" max="${b}" step="${d}" value="${RealMan.FEEL[k]}"></label>`).join('');
+for (const [k, , , , , f] of FEEL) { const o = () => { RealMan.FEEL[k] = +$('f-' + k).value; $('v-' + k).textContent = f(RealMan.FEEL[k]); }; $('f-' + k).oninput = o; o(); }
+$('feel').open = innerWidth > 760 && innerHeight > 860;
+$('b-once').onclick = e => { RealMan.FEEL.atOnce = !RealMan.FEEL.atOnce; e.currentTarget.setAttribute('aria-pressed', RealMan.FEEL.atOnce); e.currentTarget.blur(); };
 $('b-swap').onclick = e => { swap(!old); e.currentTarget.blur(); };
 const seg = (a, b, c, d) => { let m = 9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { const p = i / 6, q = j / 6; m = Math.min(m, Math.hypot(a.x + (b.x - a.x) * p - c.x - (d.x - c.x) * q, a.y + (b.y - a.y) * p - c.y - (d.y - c.y) * q, a.z + (b.z - a.z) * p - c.z - (d.z - c.z) * q)); } return m; };
 function tick() {
@@ -211,11 +220,11 @@ for (const [i, k] of [['b-prints', 'prints'], ['b-body', 'body']]) $(i).onclick 
   canvas.addEventListener('wheel', e => { e.preventDefault(); cz = Math.max(1.6, Math.min(24, cz * Math.exp(e.deltaY * 0.001))); }, { passive: false }); }
 let hud = 0; function readout() {
   const J = Js[0], B = run.men[0], d = [1, -1].filter(s => J.feet[s].st === 'plant'), now = Math.max(0, ...Object.values(st).filter(Boolean).map(s => s.d));
-  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings; if (mine() && !old && B.rm.go < 0.05) $('o-ft').textContent = 'both'; $('fade').hidden = !mine() || old || (B.rm.go > 0.98 && !B.plant);
+  $('o-sp').textContent = Math.hypot(B.vx, B.vz).toFixed(1) + ' m/s'; $('o-ft').textContent = d.length === 2 ? 'both' : d.length ? (d[0] > 0 ? 'left' : 'right') : 'none'; $('o-sl').textContent = now.toFixed(1) + ' cm'; $('o-mx').textContent = worst.toFixed(1) + ' cm'; $('o-rc').textContent = Math.round(reach * 100) + '%'; $('o-lg').textContent = crossings; $('fade').hidden = !mine() || old || !B.rm || !B.rm.standin;
 }
 let last = 0, hold = false; function frame(t) { requestAnimationFrame(frame); if (hold) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; const w = innerWidth, h = innerHeight, r = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * r) || canvas.height !== Math.floor(h * r)) renderer.setSize(w, h, false); if (cmp) { if (!paused) { cmp.i += dt * speed * 120; if (cmp.i >= cmp.n - 1) cmp.i %= cmp.n - 1; } $('seek').value = Math.floor(cmp.i); pair(w, h, cmp.i % 1); return; } if (!paused) { acc += dt * speed; while (acc >= DT) { acc -= DT; tick(); } } focus(false); place(w, h, 0.14); draw(paused ? 1 : acc / DT); if (++hud % 6 === 0) readout(); }
 // for tools/motion-oneshot/sheet.js: one drill as a strip of pictures, each from two sides
-window.SB = { compare,
+window.SB = { compare, keys, swap,
   // two runs by hand (Steer.by), the steered real player over the old man on the same stick
   liveStrip(A, O, title, win, n, views = [[270, 4, 2.35], [45, 20, 2.6]], W = 190, H = 226) { hold = true; renderer.setPixelRatio(1); renderer.setSize(W, H, false); compare('jog'); const N = A.length, falls = [[], []]; [A, O].forEach((t, w) => t.forEach((J, i) => J.falls.forEach(f => falls[w].push([i, f])))); const T = [A, O].map(t => i => t[Math.min(N - 1, i)]), at = [A, O].map(t => i => t.at[Math.min(N - 1, i)]); Object.assign(cmp, { T, at, falls, n: N, own: true, clip: '102_28' });
     const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W * n; cv.height = H * views.length * 2 + 26; g.fillStyle = '#0f1d1f'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#f3efe6'; g.font = '600 17px sans-serif'; g.fillText(title + '   (red: the steered real player; blue: the old man on the same stick)', 10, 19); for (let i = 0; i < n; i++) { const t = Math.round((win[0] + (win[1] - win[0]) * i / (n - 1)) * 120); views.forEach((v, r) => { for (const who of [0, 1]) { cy = v[0]; cp = v[1]; cz = v[2]; shot(who, t, 0, 0, 0, W, H, 0); g.drawImage(canvas, W * i, 26 + H * (r * 2 + who)); } }); g.fillText((t / 120).toFixed(2) + ' s', W * i + 6, 42); } renderer.setScissorTest(false); return cv.toDataURL('image/jpeg', 0.86); }, get cmp() { return cmp; }, set at(i) { cmp.i = i; },
