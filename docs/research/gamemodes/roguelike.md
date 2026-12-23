@@ -215,3 +215,18 @@ Questions for CJ (not yet in `docs/DECISIONS.md`):
 - [EA: Super Mega Baseball 4 Ego difficulty](https://www.ea.com/en-au/able/resources/super-mega-baseball/super-mega-baseball-4)
 - [Destructoid: NBA 2K25 badge requirements](https://www.destructoid.com/all-badge-requirements-nba-2k25/)
 - ZBall repo at commit 55a616c: `src/tuning.js`, `src/menu.js`, `src/hoop.js`, `src/shotmodel.js`, `docs/design-principles.md`, `docs/DECISIONS.md`
+
+## Afflictions that change a body part (CJ, 24 Dec 2026, 01:42; parked)
+
+"one of the original fun game mode concepts was a roguelike. example being an affliction that adjusts body parts, i was just curious about this, it's still parked for weeks"
+
+What the new man (Trial A, `lab`, topic 11) does with it today, tried by the Mediator, his left leg made shorter, the same stick:
+
+| | 10% shorter | 20% shorter |
+|---|---|---|
+| hips | 2 to 5 cm lower | 6 to 12 cm lower |
+| his way over the floor | the same to 0.13 m | up to 2.1 m apart in cuts |
+| the recordings he picks | the same but for the jog | often others |
+
+- He does not limp: the recordings say how he moves, the body only how that fits. The change comes in by the back door: the search reads how low his hips are and picks as for a man who crouches.
+- So an affliction is **looks** for nothing, **reach** almost for nothing (a long arm really is longer: the ball, blocks and steals read it), and **a way of moving** only if there are recordings or tags for it (a limp, a heavy man), or a number that takes away speed or a side.
