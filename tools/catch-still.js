@@ -4,6 +4,8 @@
 //
 // Nothing one can see: his body under 0.3 m/s, turning under 30 degrees a second, and no act begun (the wind-up of a pass, the motion of a shot or finish, a dribble).
 // Counted from the catch to his first act or 1 s; "still" is the longest such stretch. A poke, a whistle or a throw-in in that time leaves the catch out.
+// --look N (M187, P.lookStill): N catches made standing (under 1 m/s) and N on the run (over 2.5), each played twice from the same moment, lookStill 0 and 1: how far he goes while he looks,
+// and his facing off the rim before and after. Exit 1 if one on the run differs. Rather with --size 2 --seeds 1-1.
 // A pass counts as begun with its wind-up; how many of those are arms only is said apart.
 // --react, --decide: every bot's reaction (s) and botDecide in place of their own, for CJ's 400 ms against 300.
 'use strict';
@@ -44,7 +46,27 @@ const GAME = `(() => {
   const t = rules.box, sum = k => (t.home[k] || 0) + (t.away[k] || 0);
   return { out: out.map(({ p, ...o }) => ({ ...o, id: p.id })), passes, fates, poss: T.poss, pts: rules.score ? rules.score.home + rules.score.away : 0, box: JSON.parse(JSON.stringify(t)) };
 })()`;
+// --look: play to the catch at `at` with the switch off, set it to `on` there; at null: list every catch.
+const LOOKN = +arg('--look', 0), LOOKG = (at, on) => GAME.replace(/__reseed\(\);[\s\S]*$/, () => `__reseed(); P.lookStill = 0;
+  const pad = { x: 0, y: 0, sprint: false, protect: false, rs: { x: 0, y: 0, m: 0 } }, out = [], PASS = ['Chest pass', 'Bounce pass', 'Lob']; let c = null;
+  const off = () => { const p = playerBody.translation(), H = rules.mode === 'half' ? HOOPS[0] : attacks(roles.pl); return angDeg(Math.atan2(H.x - p.x, H.z - p.z) - pl.yaw); };
+  while (rules.phase !== 'over' && simTime < 2400) {
+    const st0 = ctl.state, src = loose.src; window.__demo.play(1, pad); const p = playerBody.translation(), G = CTX.att.bot && CTX.att.bot.got, has = ctl.state === 'held' || ctl.state === 'dribble';
+    if (c) { c.path += Math.hypot(p.x - c.px, p.z - c.pz); c.px = p.x; c.pz = p.z; if (!has || rules.phase !== 'live' || CTX.att.id !== c.id || !CTX.att.bot.got.wait) { c.looks = simTime - c.t; c.went = Math.hypot(p.x - c.x, p.z - c.z); c.off1 = off(); c.whole = has && rules.phase === 'live'; out.push(c); c = null; if (${at !== null}) break; } }
+    if (!c && has && st0 === 'free' && PASS.includes(src) && !rules.inbound && rules.phase === 'live') { if (${at} !== null && Math.abs(simTime - ${at}) > 1e-6) continue; if (${at} !== null) P.lookStill = ${on};
+      c = { id: CTX.att.id, t: simTime, v: Math.hypot(pl.vx, pl.vz), x: p.x, z: p.z, px: p.x, pz: p.z, path: 0, off0: off(), open: !guardedFrom() }; }
+  }
+  return JSON.stringify(out); })()`);
 (async () => {
+  if (LOOKN) {
+    const rows = [], play = async (s, at, on) => JSON.parse((await createContext({ seed: s, logMax: 1e4, settings: { fiveOn: SIZE === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: MIN } })).run(LOOKG(at, on)));
+    for (let s = S0; s <= S1; s++) rows.push(...(await play(s, null, 0)).filter(c => c.whole && c.looks > 0.1).map(c => ({ s, ...c })));
+    let bad = 0; const d = c => `goes ${c.went.toFixed(2)} m in ${c.looks.toFixed(2)} s, ${c.off0.toFixed(0)} to ${c.off1.toFixed(0)} deg off the rim`;
+    for (const [n, f] of [['standing', c => c.v < 1], ['on the run', c => c.v > 2.5]]) for (const c of rows.filter(f).slice(0, LOOKN)) {
+      const [a] = await play(c.s, c.t, 0), [b] = await play(c.s, c.t, 1); const same = Math.abs(a.went - b.went) < 1e-9 && Math.abs(a.off1 - b.off1) < 1e-9; if (n !== 'standing' && !same) bad++;
+      console.log(`${n}, seed ${c.s} at ${c.t.toFixed(2)} s, ${c.id} at ${c.v.toFixed(1)} m/s${c.open ? ', nobody within 4 m' : ''}: off ${d(a)} | on ${same ? 'the same' : d(b)}`); }
+    if (bad) process.exitCode = 1; return;
+  }
   const all = [], passes = [], fates = []; let pts = 0, poss = 0; const box = {};
   for (let s = S0; s <= S1; s++) {
     const g = await createContext({ seed: s, logMax: 1e4, settings: { fiveOn: SIZE === 5 ? 1 : 0, mateOn: true, defOn: true, rulesMode: 'full', gameMinutes: MIN } }), R = g.run(GAME.replace('${SEED}', s));

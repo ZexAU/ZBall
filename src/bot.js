@@ -432,7 +432,9 @@ class Bot {
     }
     const V = this.view(), near = V.dDef < this.k.protectDist, hold = { ...BOT_NEUTRAL, protect: near };
     // M145: slow or standing he does not stand dead: he squares up to the rim on his pivot foot, the ball in to him (a light stick: more of it would start the dribble)
-    if (flightOn() && caughtBall() && (G.v <= this.k.moveSpeed || (G.brake && V.speed < 1))) return { ...BOT_NEUTRAL, ...botStick(V.ux, V.uz, 0.9 * P.catchDribbleStick) };
+    // M187 (P.lookStill): the stick is a step, and a turn only on the way. With a man within stanceRange the hips turn to the rim without it (the square stance, src/player.js squareUp), and
+    // facing the rim there is nothing to turn: no stick then, he looks where he stands. With nobody near only the stick turns a body, a bot's or a person's: he takes it till he faces the rim. One who came in on the run and braked is as he was (M145).
+    if (flightOn() && caughtBall() && (G.v <= this.k.moveSpeed || (G.brake && V.speed < 1))) return P.lookStill > 0 && G.v <= this.k.moveSpeed && ((P.stanceOn && guardedFrom()) || angDeg(Math.atan2(V.ux, V.uz) - pl.yaw) < 5) ? BOT_NEUTRAL : { ...BOT_NEUTRAL, ...botStick(V.ux, V.uz, 0.9 * P.catchDribbleStick) };
     if (G.v <= this.k.moveSpeed || deadBall()) return hold;
     if (!G.brake && rules.on) {   // where his run and then his braking take him
       if (this.runsOut(V, G.ready - now)) G.brake = true;

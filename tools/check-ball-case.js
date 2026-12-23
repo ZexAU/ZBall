@@ -3,11 +3,13 @@
 // Plays the same game with placeSee 0 and 1. For every check ball given to a bot: when he first chooses, how far off he takes his man to be, how far that man is, and how far that man moved since the
 // moment the bot saw him (a miss of over half a metre that this does not explain is a misjudgement; none may be left with the switch on: exit 1); then the first 3 s: a jump shot by how far off the nearest man
 // is at the release and by its contest, beside the contest he expected as he chose it; a dunk or layup, made, blocked or knocked out of his hands in the gather; a pass, the ball lost, a drive (1.5 m nearer the rim); and how long he stands still, beside his own reaction and decision time.
+// --look (M187, P.lookStill): plays it with lookStill 0 and 1 instead (placeSee 1) and says how far he moves from the check to his first choice, how near that brings him to his man, and how far off the
+// rim he faces then; exit 1 if any moved over 0.05 m with the switch on. --gap 1.0: his man is put that far in front of him.
 // --person: Blue 1 is a person's player on a script: with the ball he runs in and shoots, guarding he stands where he was put, in front of the bot.
 'use strict';
 const { createContext } = require('../sim/context');
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const SEEDS = arg('--seeds', '31,32').split(',').map(Number), SIZE = +arg('--size', 2), MIN = +arg('--minutes', 2), PERSON = args.includes('--person'), LIST = args.includes('--list');
+const SEEDS = arg('--seeds', '31,32').split(',').map(Number), SIZE = +arg('--size', 2), MIN = +arg('--minutes', 2), PERSON = args.includes('--person'), LIST = args.includes('--list'), LOOK = args.includes('--look'), GAP = +arg('--gap', 0);
 
 const GAME = `(() => {
   teamSizeSet(${SIZE}); if (!P.defOn) defSetOn(true, true); watchSet(true, true);
@@ -17,11 +19,12 @@ const GAME = `(() => {
   const at = p => p === CTX.dfn ? defBody.translation() : p === CTX.att ? playerBody.translation() : fivePos(p), gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const place = rulesPlaceYou; rulesPlaceYou = function (a, H, kind) { place.apply(this, arguments); trail = []; if (R) out.push(R); R = null;
     if (!/^Check ball/.test(kind)) return; const m = CTX.att; if (m.ctrl !== 'bot') return;
-    const p = playerBody.translation(); R = { t: simTime, who: m.id, team: m.team, guard: CTX.dfn.id, H: { x: H.x, z: H.z }, p0: { x: p.x, z: p.z }, d0: Math.hypot(H.x - p.x, H.z - p.z), first: null, seq: [], act: null, need: null, shot: null, pass: null, lost: null, drive: null, strip: null, gather: null }; };
+    const p = playerBody.translation(), gd = ${GAP}; if (gd) { const l = Math.hypot(H.x - p.x, H.z - p.z), y = defBody.translation().y, q = { x: p.x + (H.x - p.x) / l * gd, y, z: p.z + (H.z - p.z) / l * gd }; defBody.setTranslation(q, true); defBody.setNextKinematicTranslation(q); }
+    R = { t: simTime, who: m.id, team: m.team, guard: CTX.dfn.id, H: { x: H.x, z: H.z }, p0: { x: p.x, z: p.z }, d0: Math.hypot(H.x - p.x, H.z - p.z), first: null, seq: [], act: null, need: null, shot: null, pass: null, lost: null, drive: null, strip: null, gather: null }; };
   const dec = Bot.prototype.decide; Bot.prototype.decide = function (V) { const r = dec.apply(this, arguments);
     if (R && CTX.att.id === R.who && !R.shot) { const k = this.choice && this.choice.k, dt = simTime - R.t;
       if (!R.first) { const g = at(CTX.dfn), lag = this.eyes ? this.eyes.age : this.react + this.iq.readLag(), old = trail.reduce((a, o) => o.t <= simTime - lag + 1e-9 ? o : a, trail[0] || { x: g.x, z: g.z });
-        R.first = { dt, takes: V.dDef, real: gap(g, V.p), moved: gap(old, g), off: V.q ? gap(V.q, g) : null, k }; }
+        R.first = { dt, went: gap(V.p, R.p0), off0: angDeg(Math.atan2(V.ux, V.uz) - pl.yaw), takes: V.dDef, real: gap(g, V.p), moved: gap(old, g), off: V.q ? gap(V.q, g) : null, k }; }
       if (k === 'shoot' && this.choice.f) R.exp = this.choice.f.contest;
       if (dt <= 3 && R.seq[R.seq.length - 1] !== k) R.seq.push(k); }
     return r; };
@@ -56,13 +59,16 @@ const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN, f2 =
   for (const on of [0, 1]) {
     const rows = [];
     for (const seed of SEEDS) {
-      const g = await createContext({ seed, logMax: 1e5, settings: { placeSee: on, fiveOn: 0, mateOn: SIZE === 2, defOn: true, rulesMode: 'half', gameMinutes: MIN, explore: 0, oppIQ: 100, foulsOn: false } });
+      const g = await createContext({ seed, logMax: 1e5, settings: { ...(LOOK ? { lookStill: on } : { placeSee: on }), fiveOn: 0, mateOn: SIZE === 2, defOn: true, rulesMode: 'half', gameMinutes: MIN, explore: 0, oppIQ: 100, foulsOn: false } });
       rows.push(...JSON.parse(g.run(GAME)).map(r => ({ seed, ...r })));
     }
+    if (LOOK) { const W = rows.filter(r => r.first), w = W.map(r => r.first.went), ks = {}; for (const r of W) ks[r.first.k] = (ks[r.first.k] || 0) + 1;
+      console.log(`lookStill ${on}: ${SIZE}v${SIZE} half court${PERSON ? ', a person\'s player guards' : ''}${GAP ? ', put ' + GAP.toFixed(1) + ' m in front of him' : ''}, seeds ${SEEDS.join(', ')}: ${W.length} check balls; he moves ${f2(mean(w))} m (${f2(Math.min(...w))} to ${f2(Math.max(...w))}) before his first choice, after ${f2(mean(W.map(r => r.first.dt)))} s; his man is then ${f2(mean(W.map(r => r.first.real)))} m off (nearest ${f2(Math.min(...W.map(r => r.first.real)))}); he faces ${f2(mean(W.map(r => r.first.off0)))} deg off the rim; chooses ${Object.entries(ks).map(([k, v]) => k + ' ' + v).join(', ')}`);
+      if (on) bad = w.filter(x => x > 0.05).length; continue; }
     const F = rows.filter(r => r.first), miss = F.filter(r => Math.abs(r.first.takes - r.first.real) > 0.5), un = miss.filter(r => Math.abs(r.first.takes - r.first.real) > r.first.moved + 0.1), S = rows.filter(r => r.shot && r.shot.dt <= 3), n = rows.length, J = S.filter(r => /set|jumper/.test(r.shot.kind)), D = S.filter(r => r.shot.kind === 'dunk'), L = S.filter(r => !/set|jumper|dunk/.test(r.shot.kind));
     const ks = {}; for (const r of F) ks[r.first.k] = (ks[r.first.k] || 0) + 1;
     const sum = a => a.length + ' (' + a.filter(r => r.shot.made).length + ' made, ' + a.filter(r => r.shot.blocked).length + ' blocked)';
-    console.log(`\n## placeSee ${on}: ${SIZE}v${SIZE} half court${PERSON ? ', a person\'s player guards' : ''}, seeds ${SEEDS.join(', ')}, ${MIN} minutes: ${n} check balls to a bot`);
+    console.log(`\n## ${LOOK ? 'lookStill' : 'placeSee'} ${on}: ${SIZE}v${SIZE} half court${PERSON ? ', a person\'s player guards' : ''}, seeds ${SEEDS.join(', ')}, ${MIN} minutes: ${n} check balls to a bot`);
     if (LIST) { console.log('| seed | at | who | first choice after | takes his man to be | he is | he moved since seen | chooses | within 3 s |\n|---|---|---|---|---|---|---|---|---|');
       for (const r of rows) console.log(`| ${r.seed} | ${r.t.toFixed(1)} | ${r.who} | ${r.first ? [f2(r.first.dt), f2(r.first.takes), f2(r.first.real), f2(r.first.moved), r.seq.join(' ')].join(' | ') : '- | - | - | - | -'} | ${[r.pass && 'pass ' + f2(r.pass), r.drive && 'drive ' + f2(r.drive), r.strip && 'dunk knocked away ' + f2(r.strip), r.shot && r.shot.dt <= 3 && r.shot.kind + ' ' + f2(r.shot.dt) + ' (man ' + f2(r.shot.near) + ' m, contest ' + f2(r.shot.contest) + ', he expected ' + f2(r.shot.exp) + (r.shot.blocked ? ', BLOCKED' : r.shot.made ? ', in' : ', missed') + ')', r.lost && 'lost ' + f2(r.lost)].filter(Boolean).join(', ')} |`); }
     console.log(`misjudged his man by over 0.5 m: ${miss.length} of ${F.length} (not explained by what the man moved since he was seen: ${un.length}); first choice after ${f2(mean(F.map(r => r.first.dt)))} s (${f2(Math.min(...F.map(r => r.first.dt)))} to ${f2(Math.max(...F.map(r => r.first.dt)))}); first choice: ${Object.entries(ks).map(([k, v]) => k + ' ' + v).join(', ')}`);
