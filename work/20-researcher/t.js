@@ -1,0 +1,1 @@
+const jobs=require('./job.js');jobs([{name:'A',pool:'../11-researcher/pool.js'}]).then(r=>{const a=r.A;delete a.use;delete a.detail;for(const k in a)a[k]=+a[k].toFixed(2);console.log(JSON.stringify(a));});

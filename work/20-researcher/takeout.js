@@ -1,0 +1,11 @@
+// takeout.js: question 1. Trial A's pool with none, a quarter, a half, three quarters and all of its hard changes of direction; 8 draws of which ones stay. And, beside it, as many seconds cut out elsewhere (not a hard change).
+const H=require('./hard.js'),jobs=require('./job.js'),fs=require('fs'),P=require('../11-researcher/pool.js'),E=H.events(P),{med,q}=require('./eval.js');let s=99;const rnd=()=>(s=s*16807%2147483647)/2147483647,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const L=[{name:'keep100 0',pool:P}],N=8,meta={};
+L.push({name:'keep0 0',pool:H.without(P,E)});
+for(const k of[25,50,75])for(let d=0;d<N;d++){const c=shuf(E).slice(0,Math.round(E.length*(1-k/100)));L.push({name:`keep${k} ${d}`,pool:H.without(P,c)});}
+// elsewhere: the same number and lengths of stretches, at random places that touch no event
+const other=n=>{const out=[];for(const e of shuf(E).slice(0,n)){const l=e.b-e.a;for(let t=0;t<9999;t++){let w=0;const c0=P.clips.map(c=>Math.max(0,c.n-l)),S=c0.reduce((a,b)=>a+b),x=rnd()*S;let ci=0,y=x;while(y>=c0[ci]){y-=c0[ci];ci++;}const a=Math.floor(y),b=a+l;if([...E,...out].some(z=>z.ci===ci&&z.a<b&&z.b>a))continue;out.push({ci,a,b});break;}}return out;};
+for(const k of[50,0])for(let d=0;d<N;d++)L.push({name:`other${k} ${d}`,pool:H.without(P,other(Math.round(E.length*(1-k/100))))});
+jobs(L).then(r=>{for(const n in r){delete r[n].use;}fs.writeFileSync('takeout.json',JSON.stringify(r));
+ const K=['seconds','own easy','ownpoor easy','own quick','ownpoor quick','own side 0.8','ownpoor side 0.8','fit easy','poor easy','fit quick','poor quick','fit side 0.8','poor side 0.8','fit W>S','poor W>S','gap quick','gap side 0.8','dv quick','dv W>S','back15','back4','over','share','plant','tall','slow','hips','cut4','start4','side0.6','lag0.6','side0.8','lag0.8','lag1','slide98','drag'],G=['keep100','keep75','keep50','keep25','keep0','other50','other0'];
+ console.log('middle of the draws (lowest to highest)\n'+''.padEnd(18)+G.map(g=>g.padEnd(22)).join(''));for(const k of K)console.log(k.padEnd(18)+G.map(g=>{const v=Object.keys(r).filter(n=>n.split(' ')[0]===g).map(n=>r[n][k]);return(med(v).toFixed(2)+(v.length>1?` (${q(v,0).toFixed(2)}-${q(v,1).toFixed(2)})`:'')).padEnd(22);}).join(''));});

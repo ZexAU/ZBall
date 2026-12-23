@@ -1,0 +1,17 @@
+// hard.js: finds the hard changes of direction in a pool, and makes pools with some of them cut out. Speeds at our man's size.
+//   an event: the way he goes before (0.1 to 0.35 s) and after differ by 45 degrees or more, both at 1 m/s or more, and his speed over the floor changes by 2 m/s or more; its stretch is 0.35 s either side of the hardest moment run
+'use strict';
+function unpack(P){const b=Buffer.from(P.d,'base64'),src=new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),NK=P.keys.length;let o=0;return P.clips.map(c=>{const r=Object.assign({},c,{d:src.subarray(o*NK*3,(o+c.n)*NK*3)});o+=c.n;return r;});}
+function pack(keys,cs){let n=0;for(const c of cs)n+=c.d.length;const all=new Int16Array(n);let o=0;for(const c of cs){all.set(c.d,o);o+=c.d.length;}return{keys,clips:cs.map(c=>{const r=Object.assign({},c);delete r.d;return r;}),d:Buffer.from(all.buffer).toString('base64')};}
+const FPS=60;
+function events(P,o={}){const NK=P.keys.length,pel=P.keys.indexOf('pelvis'),hipL=P.keys.indexOf('hipL'),out=[];unpack(P).forEach((c,ci)=>{const x=[],z=[];for(let i=0;i<c.n;i++){x.push(c.d[(i*NK+pel)*3]/1e3);z.push(c.d[(i*NK+pel)*3+2]/1e3);}
+ const W=Math.round(.25*FPS),v=(a,b)=>[(x[b]-x[a])/(b-a)*FPS,(z[b]-z[a])/(b-a)*FPS],m=new Uint8Array(c.n),info=[];
+ // before and after: mean speed over 0.2 s that ends/begins g before/after the moment, g from 0.05 to 0.5
+ for(let i=0;i<c.n;i++){let best=0,b=null;for(const g of[3,8,14,20,30]){const a0=i-g-12,a1=i-g,b0=i+g,b1=i+g+12;if(a0<0||b1>=c.n)continue;const p=v(a0,a1),q=v(b0,b1),sp=Math.hypot(...p),sq=Math.hypot(...q);if(sp<1||sq<1)continue;const an=Math.abs(Math.atan2(p[0]*q[1]-p[1]*q[0],p[0]*q[0]+p[1]*q[1]))*57.3,dv=Math.hypot(q[0]-p[0],q[1]-p[1]);if(an>=45&&dv>=2&&dv>best){best=dv;b={dv,an,vin:sp,vout:sq,g:g/FPS};}}if(b){m[i]=1;info[i]=b;}}
+ for(let i=0;i<c.n;i++)if(m[i]){let j=i;while(j<c.n&&(m[j]||m.subarray(j,j+12).some(Boolean)))j++;let k=i;for(let q=i;q<j;q++)if(info[q]&&info[q].dv>(info[k]||{dv:0}).dv)k=q;out.push(Object.assign({ci,id:c.id,from:c.from,a:Math.max(0,i-21),b:Math.min(c.n,j+21),at:c.from+k/FPS},info[k]));i=j;}});
+ // stretches that overlap are one
+ const r=[];for(const e of out){const l=r[r.length-1];if(l&&l.ci===e.ci&&e.a<=l.b){l.b=e.b;if(e.dv>l.dv)Object.assign(l,{dv:e.dv,an:e.an,at:e.at,vin:e.vin,vout:e.vout});}else r.push(e);}return r;}
+// the pool without these stretches ({ci,a,b}); what is left of a piece stays as pieces of its own if 0.5 s or longer
+function without(P,cut){const cs=unpack(P),NK=P.keys.length,out=[];cs.forEach((c,ci)=>{const k=cut.filter(e=>e.ci===ci).sort((p,q)=>p.a-q.a);if(!k.length)return out.push(c);let a=0;const add=(p,q)=>{if(q-p<30)return;const x0=c.d[p*NK*3],z0=c.d[p*NK*3+2];const d=c.d.slice(p*NK*3,q*NK*3);for(let i=0;i<d.length;i+=3){d[i]-=x0;d[i+2]-=z0;}out.push(Object.assign({},c,{from:+(c.from+p/FPS).toFixed(3),n:q-p,c:c.c.slice(p,q),d}));};for(const e of k){add(a,e.a);a=e.b;}add(a,c.n);});return pack(P.keys,out);}
+module.exports={events,without,unpack,pack,FPS};
+if(require.main===module){const P=require(require('path').resolve(process.argv[2]||'../11-researcher/pool.js')),E=events(P);let s=0;for(const e of E){s+=(e.b-e.a)/60;console.log(e.id.padEnd(22),'at',e.at.toFixed(2),'stretch',((e.b-e.a)/60).toFixed(2),'s in',e.vin.toFixed(1),'out',e.vout.toFixed(1),'turn',e.an.toFixed(0),'change',e.dv.toFixed(1));}console.log(E.length,'changes,',s.toFixed(1),'s of',(P.clips.reduce((a,c)=>a+c.n,0)/60).toFixed(1));}
