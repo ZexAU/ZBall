@@ -17,6 +17,9 @@ function sources() {
   put("let turned = 0; if (l > 0.12) {", "let turned = 0; if (l > 0.12 && !m.still) {");
   put("for (const o of m.foot) if (o.down) { ox += o.ox;", "for (const o of m.foot) if (o.down && !o.keep) { ox += o.ox;");
   put("let left = 0; for (let k = 0; k < NV; k++) { const [x, v] = spring(", "let left = 0; if (m.mix) mixOff(m, f1, dt); else for (let k = 0; k < NV; k++) { const [x, v] = spring(");
+  put("m.foot.forEach((o, s) => { const w = mapToe(m, g, s); o.ox =", "if (m.kind !== 'A2') { m.mix = null; armChange(m, g, f, a0); } m.foot.forEach((o, s) => { const w = mapToe(m, g, s); o.ox =");
+  put("for (let d = 0; d < ND; d++) left +=", "if (m.kind !== 'A2' && !m.mix) armOff(m, f1, dt); for (let d = 0; d < ND; d++) left +=");
+  put("o.vx = clamp((o.wx || 0) - fx, -6, 6); o.vz = clamp((o.wz || 0) - fz, -6, 6);", "{ const L = m.kind === 'A2' ? 6 : SET.footV; o.vx = clamp((o.wx || 0) - fx, -L, L); o.vz = clamp((o.wz || 0) - fz, -L, L); }");
   put("if (o.down && !rec) {", "if (o.keep) keepFoot(m, o, s, dt, rec, far); if (o.down && o.keep) { /* he stands on it */ } else if (o.down && !rec) {");
   put("    // a leg is as long as it is: the hips come down to it", "    heelUp(m, foot, hd, py);\n    // a leg is as long as it is: the hips come down to it");
   put("  return { make, step, pure,", "  /*SET*/\n  return { make: makeB, step, pure, SET, PLANTS, slideAt, share, headOf,");
