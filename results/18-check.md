@@ -91,3 +91,27 @@ For CJ, in five lines:
 - Full speed, a real pad, a phone, the real frame rate. Nobody but CJ can say how it feels.
 - The random stick, the cost, and the recordings themselves (only the printed bounces in `real-dribble.txt`).
 - The hand's turn on the ball, but for the stills.
+
+## Against the conclusion
+
+Written after the part above was pushed; only then did I open `18-conclusion.md`.
+
+| its answer | does the data support it? |
+|---|---|
+| The ball can go on top of Trial A's body; legs unchanged, starts as fast | **Yes.** My own numbers say the same. |
+| It is not honest yet: hidden help bends the ball back | **Yes, and there is more of it.** The step in the ball's speed at every push is a help too (c). The conclusion calls it a small fault that happens "sometimes"; the middle push has 0.8 to 1.7 m/s of it. |
+| No help was ever needed in standing, a steady jog, W then D, W then S, letting go | **Only for the researcher's own moments.** With mine, one flight in W then S (of 136) and one in letting go (of 126) ended 28 and 25 cm off. Standing and running: none. A jog: none in mine, not measured in theirs. |
+| The palm sits on it nearly always; "that was the easy part" | **Yes as to place.** As to whether a hand could move it so: no (b). The conclusion does not say this. |
+| The ball arm is about 24 cm from Trial A's | **Yes for elbow and wrist averaged;** the hand itself is 30 cm off (e). |
+| The rhythm fits when he moves steadily | **For a run, yes. For a jog, no:** 62% at half stick (g). |
+| The recorded man bounces "near the same foot landing" too | **Weak.** 4 of his 9 bounces. The conclusion itself says not to lean on those nine. |
+| Ours is likely to look a little tame | **Fair as a guess.** The recorded man lets go lower, pushes harder and has the ball higher, in nine bounces. |
+| It falls apart in reversals and starts, 0.5 to 3.5 m/s, either hand | **Yes** for the help. The jerks of the arm (f) are everywhere, a run and standing too, and are not mentioned. |
+| The cause is that the body does not know of the ball; more recordings alone would not cure it | **Not shown.** It fits the numbers (about 0.3 s in the air, an answer to the stick in about 0.2 s), and the conclusion calls it likely, not proved. But no run tried more or other recordings, so "the way itself, more than missing recordings" is a reading. |
+| The pieces where he really dribbles gave no better ball arm | **Yes as a count** (35 cm against 28 cm), on a rough split by hand. |
+| A hand change takes 0.5 to 0.8 s and must be pressed about half a second before the cut | **Yes** from table 5, both hands put together (l). For the cut the crossover is meant for, away from the ball hand, no number is given apart. |
+| A recorded crossover is what players will want to see | **A guess,** marked as one ("I think"). |
+| Question 6, shots, passes, catches, a defender, ten men | **Guesses,** and it says so. Only the cost of the ball's step (0.06 ms) is measured, and not by me. |
+| Next: let the ball lean the search, let the turn wait up to 0.2 s, switch the help off and count | **A fair test of its own reading.** For the count to mean what it says, the step in speed at the push must be off or counted as well, and the arm's jerks measured beside it. |
+
+**All in all:** the main answer stands: the ball can go on this body, and it is not yet a real ball in reversals. The conclusion is too kind to the arm: it says nothing of the jerks, nor that the hand holds the ball in ways a hand cannot.
