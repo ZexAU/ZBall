@@ -127,7 +127,7 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Taken over: 23 Dec 2026, 04:39
 
-**In the middle of:** M191 (the new body) is with CJ in its chat; M187 waits for its review. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it, with CJ's yes and his way of doing it (he presses L2 to stop and guard, 23 Dec 14:54); it says start as soon as M187 has its verdict and its check is answered (the same file). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
+**In the middle of:** M191 (the new body) is with CJ in its chat; M187 waits for its review. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it, with CJ's yes and his way of doing it (he presses L2 to stop and guard, 23 Dec 14:54). First comes M193 (start; shares no file with M187): L2 itself helps a person stop, in four settings he feels and picks from; M192 starts once M187's check is answered and he has picked. The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
   1. M190, the jog: **Done**, 23 Dec ("near perfect"). Standing and starting are a plain fade there.
   2. **M191 (start): start, stop, turn round, and his rule for a step.** It shows him six new clips first.
@@ -140,7 +140,7 @@ Taken over: 23 Dec 2026, 04:39
   8. M178, the port into the game, rewritten for the new body first.
 
   What each clip is good for, in his words: M188 in the archive, "CJ, move by move"; his ideas for later: `docs/asked-for.md`. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours; M190 publishes there), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
-- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (in review)**, M192 (the guard), M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him most times (109 of 140 on topic 09's starts; about half before the two). Red 1's own guarding is beaten too, wide: my count missed that. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
+- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (in review)**, M192 (the guard, after M193, which is defender.js only), M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him most times (109 of 140 on topic 09's starts; about half before the two). Red 1's own guarding is beaten too, wide: my count missed that. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
 - **The swarm build (`all3`).** Everything is on the branch `swarm` (`SWARM.md`); CJ may delete the old repo and its chat. He plays it at https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd and jots thoughts; they are saved in `docs/asked-for.md`. Pieces come in one at a time, picked from what he feels; no round 4. My pick for the first: real bodies together with `planBody` (the cool passing and the hard stops he liked). Its own warning: too many open dunks in 5v5 with `planBody`. The question for him before shots by physics: does a miss feel fair?
 - **After five builds checked the new way, one line each** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
@@ -337,12 +337,53 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M193: L2 on defence helps you stop in front of your man, tried two ways
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
+Owner: agent
+Result: -
+Area: src/defender.js, src/movereal.js, src/tuning.js, src/panel.js, docs/stance-and-movement.md, tools/ (the staged run), tools/baseline.txt
+CJ: start | new chat | On defence, run out at the ball and press L2: it helps you stop in front of him. Four settings to feel: as today, lock on, a harder stop, or both.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 23 Dec 14:57: "i believe L2 should give a slight lock on/deceleration assist. this let's people run to a spot without overshooting and feel like the game is fighting against them. unless the deceleration is really not as bad as i read from your message. can we try it both ways and see the results"
+Known (the Mediator, on a script: `node mediator/checks/l2-stop.js`, main at 306aa71; a defender of 75 quickness runs out at 4.9 m/s at a man who stands with the ball):
+- Stopping takes 0.77 s and 2.0 m, with L2 or without: L2 does not brake. So to end at the guarding distance (`defGuard`, 1.3 m) he has to press L2 and let the stick go 3.3 m before his man, which nobody can judge. At 2.5 m or less he ends chest to chest (0.62 m), every time.
+- With the stick kept at the man, L2 never stops him: always chest to chest. L2 also does not take him back out once he is too near.
+- What L2 does today: `defStanceStick` (hips square, the stick moves him round the man, only within 4 m, `defStanceRange`, and in front of him) and `defStayAssist` (bends the stick toward the guarding spot; "it steers: a pull against your stick never slows you").
+- The brake, 6 m/s² (`realDecel`, more or less with quickness), is about the best average of a real stop; the hardest moments measured are 8.5 (Harper 2022). From 4.9 m/s that would be 1.4 m and 0.6 s.
+- CJ's rule for assists (`docs/design-principles.md`): they bend an input a little, never take it over, never make a body faster or higher than it is, and a slider can turn them off.
+Question it answers: can I run out at my man, press L2 and end up in front of him, and does that feel like help or like a leash?
+Could never produce: a guard glued to his man; a stop in no distance; help without L2.
+Passes if: a person who runs out at the ball and presses L2 stops in front of his man instead of in his chest, whenever a body can still stop in time; it never pushes against his stick; and CJ can switch between today, lock on, a harder stop and both, and sees what each does in numbers.
+Spec: (1) Two helps, apart from each other, each with a slider that can be 0. **Lock on** (`defLock`, 0 to 1, how much of it): while L2 is held and he is running at his man, the game sees when his body must brake to end at guarding distance in front of him, and brakes for him then, also with the stick still pushed at the man. **A harder stop** (`defLockBrake`, 6 to 8.5 m/s² for a body of 75 quickness, scaled as the brake is): while L2 is held and he is slowing, by himself or by the lock, he brakes that hard. (2) One choice to flip between them, easy to reach in a game with the pad: today / lock on / harder stop / both. (3) The lock only takes away speed toward the man, and only when his way would run into him: a run aimed past the man, beside him to cut him off, or round him stays his own and is not bent. (4) It never works against his stick: no drift back out while he pushes at the man; with the stick let go he may settle to guarding distance as today's L2 does (`defStayAssist`). (5) After the lock has stopped him, letting the stick go and pushing again at the man closes in; the same push held on does not. (6) It works from as far out as he needs to brake, so the 4 m may have to grow for this; the round-the-man frame itself stays within its 4 m. (7) It lets go as the stance does: the man is by him, passes, shoots, or L2 is released. R2 with L2 runs, as today. (8) He goes down into the stance as he brakes. The log says the speed and the distance.
+Not allowed: moving him where he did not steer; more speed than today in any direction; help against a man who drives past; anything for bots yet (M192 takes it over).
+Not in this task, and CJ is told: L2 away from the man with the ball (running to a spot off the ball, or to a shooter before the pass is there). If he likes this, that comes next.
+Must not change: defence without L2; L2 with the ball; L2 off the ball; pokes, jumps and contests out of it; the guest online plays by the host's setting.
+Switch: `defHelp` 0 today, 1 lock on, 2 harder stop, 3 both; 1 by default (the harder stop is more than a bot's body gets until M192, so it is not the default). At 0 the regression equals the baseline.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. `defHelp` 0: the regression equals the baseline. `npm run check` once.
+2. The one that fails before and passes after: the staged run-out, L2 pressed 4, 3.5, 3, 2.5, 2 and 1.5 m before a man who stands, stick let go and stick kept at him, at 0 to 3. How near he came at all, where he stands, how long until he stands. With the lock he never comes nearer than guarding distance (1.3 m, 0.15 either way) when his body can still stop there, and otherwise no nearer than the distance his brake needs leaves him; the presses that are too late for a body are named. This table is what CJ gets to see, in plain words: from how far out you can press and still be in front of him.
+3. The same with a man who comes at him at a jog, and one who goes across: where he ends, no stop and start as the distance changes, his speed never changing faster than that setting's brake. A run aimed 1 m beside the man with L2 held: its way and speed as at 0.
+4. After the stop the man goes at once, to either side, 24 starts: how often he gets by at 0 to 3; at 1 no more than a quarter less often than at 0 from the same place. The person lets the stick go and pushes again: he closes in. He lets L2 go: nothing holds him.
+5. `npm run check:snapshot`. Looked at: strips of one run-out at 0 to 3.
+Then push, set Waiting for CJ with `CJ: look | its chat | ...`: where the choice is, the table of line 2 in one or two sentences, and to run out at the ball ten times with each. Write his words under Results. Ask how it feels, never for a number.
+For the check (the director's, never the Agent's):
+a. `defHelp` 0 to 3 with a person on a script on defence, half-court 1v1 and 2v2, seeds 151 to 156: how often he is passed, how near he is at shots, pokes, fouls with fouls on.
+b. Bodies of 1.75, 1.95 and 2.15 m, quickness 40, 75 and 99.
+c. L2 pressed and let go quickly, L2 with R2, L2 as the man passes, shoots, picks up the ball; two men near each other.
+Reading rule: line 1 exact. Stop condition: a man who drives is stopped clearly more often at 1 than at 0 by the assist and not by the place he stands in: say so and stop.
+Expected in CJ's game: run at the man with the ball, press L2 when it feels right, and you end up in front of him in your stance.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M192: A guard runs out at you, presses L2 in time to stop low in front of you, and guards you from there
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab` and on CJ's own idea of how; had its fresh look 23 Dec
 Owner: agent
 Result: -
 Area: src/bot.js, src/defender.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/ (the staging), tools/baseline.txt
-CJ: wait | - | After you send "Review M187.": the same file (src/bot.js).
+CJ: wait | - | After M187 and its check (the same file), and after you have picked how L2 stops in M193: the guard uses the same L2.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M179 and M189, and topic 09; CJ's yes: "go for it", 23 Dec 14:54
 Why: CJ, 23 Dec 14:54, on the plan that he slows down before he reaches you: "go for it. should be that he uses L2 to force the quick stop and initiate proper guarding, rather than just slowing down in time to reach the spot. dont you think?" And 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch.
@@ -358,6 +399,7 @@ Question it answers: when I catch and go, is he still flying at me, or does he c
 Could never produce: a guard nobody beats off the dribble; a guard who stays back and gives the shot away.
 Passes if: a guard runs out at a man with the ball, presses L2 in time to stop low and square in front of him, and guards from there: in front of one who stands, sliding with one who goes; a man who goes at once, while he still runs, gets by in about half the tries.
 Spec: (1) The guard uses the person's own button. He runs out as fast as today, then holds L2: hips square, the stop, and from there the slide with his man. He gets nothing from it that a person does not get. (2) When he presses comes from facts he has: how fast he comes, how hard he can brake, how far off the man is, and that he sees the man go his reaction late. So he presses early enough that he can still answer when he sees it. (3) This holds from the moment he runs out at a man with the ball until that man is by him, passes or shoots: one press at the stop, held while he is in front, let go once to run when the man is getting by. No bobbing up and down. Guarding that did not begin with a run-out, off the ball and in transition stays as it is. (4) Both guards: one on a bot's stick (Red 2) and Red 1's own guarding, which has no stick today: give him the same stop at the same moment, and say how. (5) The facts win over the count: if they give 2 in 10 or 9 in 10, do not tune the moment until it fits; show it and say why. (6) It must be seen: he drops into the stance at the stop, as your own man does with L2. If L2 itself turns out to add nothing over planning the stop that early, say so plainly; it stays because CJ wants him to guard that way, but he is told. (7) The checker's staging becomes a tool in `tools/`.
+**L2 is changing (CJ, 23 Dec 14:57; M193):** the guard gets the L2 CJ picks there, with the same help and the same brake as a person. If he picks a harder stop, measure this task with it and with today's brake.
 Not allowed: a harder brake or a faster slide than a person's L2 gives; a fixed pause or slower legs; L2 held all the way out, or while running back in transition (CJ, 17 Dec 15:18); braking for a man who has no ball and gets none; more room for its own sake.
 Must not change: how fast he can run, brake and see; a person's man; pokes by a guard who is set; `freshEyes`; standing still in front of a man who stands (M189).
 Switch: `guardStance`, 1 by default; regression with it off equals the baseline.

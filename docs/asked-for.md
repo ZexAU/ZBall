@@ -4,6 +4,7 @@ Moved out of `mediator/TASKS.md` on 23 Dec 2026, word for word, to keep that fil
 
 ## Asked for, not yet a task (Mediator)
 
+- **L2 to a spot off the ball (from CJ's words of 23 Dec 14:57, "run to a spot without overshooting"):** M193 covers L2 at the man with the ball. The same help away from him (a help spot, a shooter before the pass arrives) comes after, if he likes it.
 - **A research swarm for the new body (CJ, 23 Dec 04:51):** "perhaps another swarm of sorts, or a research swarm. i have so much usage". Research, not a build swarm (DECISIONS "How we work", 22 Dec 00:29: back to basics, no pieces in bulk). On `lab`, topics 04 to 08, each a researcher and a checker: recordings of a run and a start (04), stops, turns and cuts (05), stance, slide, backwards and pivot (06), catch, shot, dribble and finish (07), and how others join recordings under a stick (08). He starts them through the director. Once checked they feed the moves after M190 (the order in the Mediator handoff); CJ judges the best clips by eye, as in M188, before one is used. **Back and read, 23 Dec 12:20:** all ten jobs Done, every check says it mostly holds. The clips for each move: the order in the Mediator handoff; the first six go to him in M191. Missing everywhere: a run of 6 m/s or more, a cut on one hard step, a dunk, a block, a step into a shot.
 (The left-overs of 19 Dec are in `mediator/HISTORY.md`, "Left over, 19 Dec".)
 - **CJ playing the swarm build `all3` (23 Dec, from 02:55), his words, to pick the next piece by:**
