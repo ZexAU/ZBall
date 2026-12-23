@@ -1,0 +1,108 @@
+D standing   touches 80 | held s 50/90/most 0.43/0.46/0.52 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 47% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C standing   touches 93 | held s 50/90/most 0.36/0.36/0.36 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 4% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+D run        touches 72 | held s 50/90/most 0.51/0.52/0.71 | held over 0.75 s 0% | down and up again in the hand 1% | still over 0.15 s 0% | would be a pull, of the time 32% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C run        touches 74 | held s 50/90/most 0.33/0.38/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 11% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+D W then D   touches 64 | held s 50/90/most 0.43/0.52/0.71 | held over 0.75 s 0% | down and up again in the hand 2% | still over 0.15 s 0% | would be a pull, of the time 35% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C W then D   touches 66 | held s 50/90/most 0.35/0.43/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 17% | hand under, not rising, of the time 0% | other hand within 0.25 m 2% | goes to the other hand 0%
+D W then A   touches 64 | held s 50/90/most 0.42/0.52/0.71 | held over 0.75 s 0% | down and up again in the hand 8% | still over 0.15 s 0% | would be a pull, of the time 31% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C W then A   touches 65 | held s 50/90/most 0.35/0.41/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 17% | hand under, not rising, of the time 0% | other hand within 0.25 m 2% | goes to the other hand 0%
+D W then S   touches 65 | held s 50/90/most 0.41/0.63/0.93 | held over 0.75 s 2% | down and up again in the hand 9% | still over 0.15 s 0% | would be a pull, of the time 36% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 3%
+C W then S   touches 66 | held s 50/90/most 0.33/0.49/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 20% | hand under, not rising, of the time 0% | other hand within 0.25 m 11% | goes to the other hand 0%
+D side 0.45  touches 73 | held s 50/90/most 0.45/0.64/0.81 | held over 0.75 s 3% | down and up again in the hand 32% | still over 0.15 s 0% | would be a pull, of the time 47% | hand under, not rising, of the time 0% | other hand within 0.25 m 14% | goes to the other hand 5%
+C side 0.45  touches 80 | held s 50/90/most 0.36/0.58/0.68 | held over 0.75 s 0% | down and up again in the hand 5% | still over 0.15 s 0% | would be a pull, of the time 37% | hand under, not rising, of the time 0% | other hand within 0.25 m 13% | goes to the other hand 0%
+D side 0.8   touches 76 | held s 50/90/most 0.48/0.74/0.88 | held over 0.75 s 9% | down and up again in the hand 32% | still over 0.15 s 0% | would be a pull, of the time 47% | hand under, not rising, of the time 0% | other hand within 0.25 m 13% | goes to the other hand 11%
+C side 0.8   touches 86 | held s 50/90/most 0.36/0.55/0.69 | held over 0.75 s 0% | down and up again in the hand 8% | still over 0.15 s 0% | would be a pull, of the time 35% | hand under, not rising, of the time 0% | other hand within 0.25 m 13% | goes to the other hand 0%
+D let go     touches 60 | held s 50/90/most 0.43/0.63/0.88 | held over 0.75 s 2% | down and up again in the hand 12% | still over 0.15 s 0% | would be a pull, of the time 41% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C let go     touches 70 | held s 50/90/most 0.33/0.38/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 12% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+D start W    touches 40 | held s 50/90/most 0.42/0.52/0.71 | held over 0.75 s 0% | down and up again in the hand 3% | still over 0.15 s 0% | would be a pull, of the time 36% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C start W    touches 42 | held s 50/90/most 0.36/0.47/0.67 | held over 0.75 s 0% | down and up again in the hand 0% | still over 0.15 s 0% | would be a pull, of the time 15% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+D start D    touches 33 | held s 50/90/most 0.52/0.68/0.81 | held over 0.75 s 3% | down and up again in the hand 6% | still over 0.15 s 0% | would be a pull, of the time 37% | hand under, not rising, of the time 0% | other hand within 0.25 m 12% | goes to the other hand 0%
+C start D    touches 45 | held s 50/90/most 0.36/0.47/0.61 | held over 0.75 s 0% | down and up again in the hand 2% | still over 0.15 s 0% | would be a pull, of the time 16% | hand under, not rising, of the time 0% | other hand within 0.25 m 18% | goes to the other hand 0%
+D start S    touches 39 | held s 50/90/most 0.50/0.56/0.89 | held over 0.75 s 3% | down and up again in the hand 8% | still over 0.15 s 0% | would be a pull, of the time 37% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 15%
+C start S    touches 43 | held s 50/90/most 0.33/0.42/0.63 | held over 0.75 s 0% | down and up again in the hand 2% | still over 0.15 s 0% | would be a pull, of the time 20% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+D start A    touches 40 | held s 50/90/most 0.47/0.52/0.71 | held over 0.75 s 0% | down and up again in the hand 5% | still over 0.15 s 0% | would be a pull, of the time 35% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+C start A    touches 43 | held s 50/90/most 0.33/0.39/0.69 | held over 0.75 s 0% | down and up again in the hand 5% | still over 0.15 s 0% | would be a pull, of the time 20% | hand under, not rising, of the time 0% | other hand within 0.25 m 0% | goes to the other hand 0%
+
+ALL D touches 706 | held s 50/90/most 0.43/0.58/0.93 | held over 0.75 s 2% | down and up again in the hand 11% | still over 0.15 s 0% | would be a pull, of the time 39% | hand under, not rising, of the time 0% | other hand within 0.25 m 3% | goes to the other hand 3%
+
+ALL C touches 773 | held s 50/90/most 0.36/0.47/0.69 | held over 0.75 s 0% | down and up again in the hand 2% | still over 0.15 s 0% | would be a pull, of the time 19% | hand under, not rising, of the time 0% | other hand within 0.25 m 5% | goes to the other hand 0%
+hold under 0.6 s: 638 touches | down and up 33 | still 0
+0.6 to 0.85: 62 touches | down and up 37 | still 0
+over 0.85: 6 touches | down and up 5 | still 0
+
+run +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+W then D +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+W then A +0.17: 3.61 s, held 0.36, down and up 1, still 0.00, pieces 102_04m > 102_33
+W then A +0.33: 3.77 s, held 0.36, down and up 1, still 0.00, pieces 102_04m > 102_33
+W then A +0.42: 3.86 s, held 0.36, down and up 1, still 0.00, pieces 102_04m > 102_33
+W then A +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+W then A +0.50: 3.94 s, held 0.36, down and up 1, still 0.00, pieces 102_04m > 102_33
+W then S +0.00: 3.92 s, held 0.63, down and up 1, still 0.00, pieces 06_13 > 102_11m
+W then S +0.08: 3.99 s, held 0.64, down and up 1, still 0.00, pieces 06_13 > 102_11m
+W then S +0.25: 3.37 s, held 0.44, down and up 1, still 0.00, pieces 102_20 > 102_04m > 06_13
+W then S +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+W then S +0.50: 3.88 s, held 0.26, down and up 1, still 0.02, pieces bp011-lrun_1 > 06_13
+W then S +0.50: 4.42 s, held 0.63, down and up 1, still 0.00, pieces 06_13 > 102_11m
+W then S +0.58: 3.65 s, held 0.93, down and up 0, still 0.08, pieces 102_05 > 102_04m > 06_13
+side 0.45 +0.00: 2.23 s, held 0.43, down and up 1, still 0.00, pieces 06_13 > 102_28m
+side 0.45 +0.00: 3.31 s, held 0.60, down and up 1, still 0.00, pieces 06_13m > bp013-run2_3m > 102_30m > 06_13m
+side 0.45 +0.00: 4.82 s, held 0.44, down and up 1, still 0.00, pieces bp040-rturnover_30m > 06_13m
+side 0.45 +0.08: 3.37 s, held 0.63, down and up 1, still 0.02, pieces 06_13 > 102_11m > 06_13
+side 0.45 +0.08: 4.28 s, held 0.21, down and up 1, still 0.00, pieces 06_13 > bp013-run2_3
+side 0.45 +0.17: 1.64 s, held 0.63, down and up 1, still 0.07, pieces 06_11 > 102_32 > 102_18 > 06_13
+side 0.45 +0.17: 2.53 s, held 0.64, down and up 1, still 0.00, pieces 102_11m > 06_13 > 102_20 > 06_13
+side 0.45 +0.17: 4.46 s, held 0.52, down and up 2, still 0.00, pieces bp012-pick2rrun_2 > 102_33 > 06_13
+side 0.45 +0.25: 2.88 s, held 0.53, down and up 1, still 0.00, pieces 102_32 > 102_30 > bp040-rturnover_30m > 06_13
+side 0.45 +0.25: 4.65 s, held 0.72, down and up 1, still 0.05, pieces bp013-pick2run_3 > 102_01 > 06_10 > 06_13
+side 0.45 +0.33: 1.64 s, held 0.76, down and up 1, still 0.00, pieces 06_11 > 102_32 > 102_18 > 06_13
+side 0.45 +0.33: 2.64 s, held 0.70, down and up 1, still 0.00, pieces 06_13 > 102_11m > 06_13 > 102_20 > 06_13m > 06_13
+side 0.45 +0.33: 4.93 s, held 0.66, down and up 1, still 0.00, pieces 102_01 > bp031-layup_001_001 > bp040-rturnover_30 > 06_13 > 102_31
+side 0.45 +0.33: 5.88 s, held 0.49, down and up 1, still 0.00, pieces 102_33 > 06_13
+side 0.45 +0.33: 6.67 s, held 0.50, down and up 1, still 0.00, pieces 102_04m > 102_30
+side 0.45 +0.42: 3.20 s, held 0.25, down and up 1, still 0.00, pieces 102_16m > 06_13
+side 0.45 +0.42: 4.37 s, held 0.43, down and up 1, still 0.03, pieces 06_13 > 102_32
+side 0.45 +0.42: 5.09 s, held 0.64, down and up 1, still 0.00, pieces 06_13 > 102_32
+side 0.45 +0.42: 6.70 s, held 0.45, down and up 1, still 0.00, pieces 102_11m
+side 0.45 +0.50: 1.64 s, held 0.81, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_32 > 102_18
+side 0.45 +0.50: 3.20 s, held 0.58, down and up 1, still 0.03, pieces 102_20 > 06_13m > 06_13
+side 0.45 +0.58: 2.92 s, held 0.38, down and up 1, still 0.00, pieces 06_13 > 102_16m > 06_13 > 102_16m > 102_19m
+side 0.45 +0.58: 4.12 s, held 0.38, down and up 1, still 0.00, pieces 102_32 > 102_30 > 102_31 > 06_13
+side 0.8 +0.00: 2.86 s, held 0.73, down and up 2, still 0.00, pieces 06_13 > 102_11m > 06_13 > 102_32 > 102_20
+side 0.8 +0.08: 2.06 s, held 0.57, down and up 1, still 0.03, pieces 102_18 > 102_04m > 06_13
+side 0.8 +0.08: 2.89 s, held 0.68, down and up 1, still 0.00, pieces 06_13 > 102_04m
+side 0.8 +0.08: 3.79 s, held 0.65, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.08: 5.33 s, held 0.78, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.17: 3.06 s, held 0.37, down and up 1, still 0.00, pieces 06_13
+side 0.8 +0.17: 4.06 s, held 0.57, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.17: 4.93 s, held 0.62, down and up 1, still 0.00, pieces 06_13 > 102_20
+side 0.8 +0.25: 2.28 s, held 0.88, down and up 1, still 0.03, pieces 102_18 > bp040-rturnover_30m > 06_13
+side 0.8 +0.25: 4.74 s, held 0.37, down and up 1, still 0.00, pieces 06_13
+side 0.8 +0.25: 5.74 s, held 0.57, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.33: 3.23 s, held 0.37, down and up 1, still 0.00, pieces 06_13
+side 0.8 +0.33: 4.22 s, held 0.57, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.33: 5.10 s, held 0.62, down and up 1, still 0.00, pieces 06_13 > 102_20
+side 0.8 +0.42: 2.47 s, held 0.87, down and up 1, still 0.03, pieces 102_18 > bp040-rturnover_30m > 06_13
+side 0.8 +0.42: 4.91 s, held 0.37, down and up 1, still 0.00, pieces 06_13
+side 0.8 +0.42: 5.91 s, held 0.57, down and up 1, still 0.00, pieces 102_30 > 06_13
+side 0.8 +0.50: 1.64 s, held 0.81, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_32 > 102_18
+side 0.8 +0.50: 2.53 s, held 0.88, down and up 1, still 0.03, pieces 102_18 > bp040-rturnover_30m > 06_13
+side 0.8 +0.50: 4.99 s, held 0.37, down and up 1, still 0.00, pieces 06_13
+side 0.8 +0.50: 5.71 s, held 0.82, down and up 1, still 0.00, pieces 102_32 > 102_30 > 06_13
+side 0.8 +0.58: 2.40 s, held 0.72, down and up 1, still 0.00, pieces 102_12 > 102_31
+side 0.8 +0.58: 4.23 s, held 0.71, down and up 1, still 0.03, pieces 102_31 > bp011-lrun_1
+side 0.8 +0.58: 5.82 s, held 0.82, down and up 1, still 0.00, pieces 102_20 > 102_04m > 06_13
+let go +0.17: 3.57 s, held 0.63, down and up 1, still 0.02, pieces bp011-lrun_1 > bp040-rturnover_30m > 06_12
+let go +0.25: 3.37 s, held 0.88, down and up 1, still 0.00, pieces 102_20 > bp013-pick2run_3 > bp011-lrun_1
+let go +0.33: 3.73 s, held 0.63, down and up 1, still 0.02, pieces bp011-lrun_1 > bp040-rturnover_30m > 06_12
+let go +0.42: 3.82 s, held 0.63, down and up 1, still 0.02, pieces bp011-lrun_1 > bp040-rturnover_30m > 06_12
+let go +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+let go +0.50: 3.90 s, held 0.63, down and up 1, still 0.02, pieces bp011-lrun_1 > bp040-rturnover_30m > 06_12
+let go +0.58: 5.94 s, held 0.50, down and up 1, still 0.00, pieces 06_13 > bp041-pick2back_7
+start W +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+start D +0.50: 1.64 s, held 0.81, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_32 > 102_18
+start D +0.58: 2.40 s, held 0.73, down and up 1, still 0.00, pieces 102_12 > 102_31 > 102_02
+start S +0.17: 1.64 s, held 0.56, down and up 1, still 0.00, pieces 06_11 > 06_13 > 102_12
+start S +0.50: 1.64 s, held 0.89, down and up 1, still 0.01, pieces 06_11 > 06_12 > 06_13 > 102_12
+start S +0.58: 2.44 s, held 0.54, down and up 1, still 0.00, pieces 102_11m
+start A +0.50: 1.64 s, held 0.71, down and up 1, still 0.00, pieces 06_11 > 06_12 > 102_01
+start A +0.58: 2.40 s, held 0.43, down and up 1, still 0.00, pieces 102_01 > 102_30

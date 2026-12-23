@@ -1,0 +1,13 @@
+// double-d.js: Ball trial D as it was, and Ball trial C, under the same sticks: what in the hand looks like stopping the dribble and starting again?
+const { touches, line, q } = require('./faults.js'), D = require('../19-researcher/run.js'), C = require('../18-researcher/run.js');
+const side = (g, n) => [[0, '0'], ...[...Array(n)].map((_, i) => [1.5 + i * g, i % 2 ? 'A' : 'D']), [1.5 + n * g + 1]];
+const P = { standing: [[0, '0'], [8]], run: [[0, '0'], [1.5, 'W'], [7]], 'W then D': [[0, '0'], [1.5, 'W'], [3.3, 'D'], [6]], 'W then A': [[0, '0'], [1.5, 'W'], [3.3, 'A'], [6]], 'W then S': [[0, '0'], [1.5, 'W'], [3.3, 'S'], [6]], 'side 0.45': side(.45, 10), 'side 0.8': side(.8, 6), 'let go': [[0, '0'], [1.5, 'W'], [3.3, '0'], [6]] };
+for (const k of ['W', 'D', 'S', 'A']) P['start ' + k] = [[0, '0'], [1.5, k], [4]];
+const mid = (J, n) => ({ x: (J['wrist' + n].x + J['tip' + n].x) / 2, y: (J['wrist' + n].y + J['tip' + n].y) / 2, z: (J['wrist' + n].z + J['tip' + n].z) / 2 }), sh = (p, d) => p.map(([t, k], i) => i ? [t + d, k] : [t, k]);
+const all = { D: [], C: [] }, ex = [];
+for (const [n, p] of Object.entries(P)) { const row = {}; for (const w of 'DC') { let T = []; for (let s = 0; s < 8; s++) { const pl = sh(p, s * .083); let R; if (w === 'D') { const r = D.run(pl); R = r.T.map((J, i) => ({ t: i / 120, b: J.ball, held: J.hand !== null, hand: r.inf[i].h ? -1 : 1, P: { L: mid(J, 'L'), R: mid(J, 'R') }, vx: r.B[i].vx, vz: r.B[i].vz, clip: r.inf[i].clip, at: r.inf[i].at })); } else { const r = C.run(pl); R = r.T.map((J, i) => ({ t: i / 120, b: r.B[i], held: r.I[i].state === 'hand', hand: r.I[i].hand, P: { L: mid(J, 'L'), R: mid(J, 'R') }, vx: r.B[i].mvx, vz: r.B[i].mvz })); }
+      const X = touches(R, 60); T.push(...X); if (w === 'D') for (const t of X) if (t.pump || t.held > .85 || t.still > .2) { const c = []; for (let i = Math.round(t.t * 120); i < Math.round((t.t + t.held) * 120); i++) if (c[c.length - 1] !== R[i].clip) c.push(R[i].clip); ex.push(`${n} +${(s * .083).toFixed(2)}: ${t.t.toFixed(2)} s, held ${t.held.toFixed(2)}, down and up ${t.pump}, still ${t.still.toFixed(2)}, pieces ${c.join(' > ')}`); } }
+    all[w].push(...T); console.log(w, n.padEnd(10), Object.entries(line(T)).map(([k, v]) => k + ' ' + v).join(' | ')); } }
+for (const w of 'DC') console.log('\nALL', w, Object.entries(line(all[w])).map(([k, v]) => k + ' ' + v).join(' | '));
+{ const T = all.D, by = (nm, f) => { const A = T.filter(f); console.log(nm, A.length, 'touches | down and up', A.filter(t => t.pump).length, '| still', A.filter(t => t.still > .15).length); }; by('hold under 0.6 s:', t => t.held < .6); by('0.6 to 0.85:', t => t.held >= .6 && t.held < .85); by('over 0.85:', t => t.held >= .85); }
+console.log('\n' + ex.join('\n'));
