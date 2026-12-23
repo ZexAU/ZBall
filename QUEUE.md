@@ -117,7 +117,7 @@ Read by the Mediator: 24 Dec 2026, 01:00
 |---|---|---|
 | 17-reader-a | Done | 14-checker, 15-checker, 16-checker |
 | 17-reader-b | Done | 14-checker, 15-checker, 16-checker |
-| 17-referee | Open | 17-reader-a, 17-reader-b |
+| 17-referee | Taken | 17-reader-a, 17-reader-b |
 
 ## 18: Ball trial C
 | Job | Status | Needs |
