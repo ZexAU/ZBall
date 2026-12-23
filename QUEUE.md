@@ -80,7 +80,7 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 12-researcher | Done | - |
-| 12-checker | Open | 12-researcher |
+| 12-checker | Taken | 12-researcher |
 
 ## 13: Where else are there recordings of a man who changes direction quickly?
 | Job | Status | Needs |
