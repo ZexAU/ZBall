@@ -159,3 +159,9 @@ Read by the Mediator: 24 Dec 2026, 01:14
 |---|---|---|
 | 23-researcher | Taken | - |
 | 23-checker | Open | 23-researcher |
+
+## 24: The shortest way to get the new man into the real game
+| Job | Status | Needs |
+|---|---|---|
+| 24-researcher | Open | - |
+| 24-checker | Open | 24-researcher |
