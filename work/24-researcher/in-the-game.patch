@@ -33,7 +33,7 @@ index 8eac627..9064b60 100644
    ballMesh.quaternion.copy(tmpQ.slerpQuaternions(prev.bq, cur.bq, a));
 diff --git a/src/manin.js b/src/manin.js
 new file mode 100644
-index 0000000..ed02d83
+index 0000000..1e2322a
 --- /dev/null
 +++ b/src/manin.js
 @@ -0,0 +1,90 @@
@@ -125,8 +125,8 @@ index 0000000..ed02d83
 +  const s = R.shown * R.shown * (3 - 2 * R.shown), L = R.last, d = R.act ? null : game.P0.clone().sub(L.P0).setY(0), H = d ? manMove(L, d) : L; return manBlend(game, H, s);
 +}
 +function manMove(L, d) { const o = {}; for (const n in L) { const b = L[n]; if (b.isVector3) o[n] = n === 'PL' || n === 'PU' || n === 'CL' || n === 'CU' ? b : b.clone().add(d); else if (b.isQuaternion) o[n] = b; else { o[n] = {}; for (const s in b) o[n][s] = n === 'fl' || n === 'side' ? b[s] : b[s].clone().add(d); } } return o; }
-+// NO BALL (P.manNoBall): the ball is kept under the floor below him, where nothing reaches it
-+function manNoBall() { if (!(P.manNoBall > 0)) return; const t = playerBody.translation(); if (ctl.state !== 'free') setState('free', 'no ball'); ctl.cooldown = 1; ctl.pending = null; ballBody.setTranslation({ x: t.x, y: -4, z: t.z }, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); }
++// NO BALL (P.manNoBall): the ball is kept 40 m up above him, undrawn, where nothing reaches it
++function manNoBall() { if (!(P.manNoBall > 0)) return; const t = playerBody.translation(); if (ctl.state !== 'free') setState('free', 'no ball'); ctl.cooldown = 1; ctl.pending = null; ballBody.setTranslation({ x: t.x, y: 40, z: t.z }, true); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); }
 diff --git a/src/player.js b/src/player.js
 index 8e58ae0..0a0b80e 100644
 --- a/src/player.js
