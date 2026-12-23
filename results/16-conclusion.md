@@ -47,7 +47,7 @@ What it means for the things you listed:
 | **Ratings** | They act on the braking and on the way out. Inside the move only about 10% of time. Today's range for the plant is wider than that: the best player would need the recording 38% faster |
 | **Online** | The host still decides. The guest needs which move, which side, when 0% was, where, and which way. The game already rebuilds shots like this. Not tried |
 
-The price of C is that today's stop would become longer at every speed, mostly at 3 m/s. That is a choice about how the game plays, so it is yours. A sharper recording would bring it down; the recorded men were not in a hurry.
+The price of C is that today's stop would become longer by about 0.4 to 0.5 m at every speed. That is a choice about how the game plays, so it is yours. A sharper recording would bring it down; the recorded men were not in a hurry.
 
 ## The dribble
 
