@@ -113,6 +113,7 @@ Read by the Mediator: 24 Dec 2026, 01:00
 | 16-checker | Done | 16-researcher |
 
 ## 17: For and against: a set move carries the man, our calculations build the bridges
+Read by the Mediator: 24 Dec 2026, 01:12
 | Job | Status | Needs |
 |---|---|---|
 | 17-reader-a | Done | 14-checker, 15-checker, 16-checker |
@@ -142,3 +143,9 @@ Read by the Mediator: 24 Dec 2026, 01:00
 |---|---|---|
 | 21-researcher | Done | - |
 | 21-checker | Taken | 21-researcher |
+
+## 22: The 180 in Trial A2's man, two ways
+| Job | Status | Needs |
+|---|---|---|
+| 22-researcher | Open | - |
+| 22-checker | Open | 22-researcher |
