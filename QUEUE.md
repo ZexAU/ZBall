@@ -69,3 +69,21 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 10-checker | Done | - |
+
+## 11: Trial A: a man driven by searching all the recordings
+| Job | Status | Needs |
+|---|---|---|
+| 11-researcher | Open | - |
+| 11-checker | Open | 11-researcher |
+
+## 12: Trial B: a man driven by hand-picked moves joined by recorded ones
+| Job | Status | Needs |
+|---|---|---|
+| 12-researcher | Open | - |
+| 12-checker | Open | 12-researcher |
+
+## 13: Where else are there recordings of a man who changes direction quickly?
+| Job | Status | Needs |
+|---|---|---|
+| 13-researcher | Open | - |
+| 13-checker | Open | 13-researcher |
