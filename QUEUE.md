@@ -115,3 +115,21 @@ Read by the Mediator: 24 Dec 2026, 00:20
 | 17-reader-a | Open | 14-checker, 15-checker, 16-checker |
 | 17-reader-b | Open | 14-checker, 15-checker, 16-checker |
 | 17-referee | Open | 17-reader-a, 17-reader-b |
+
+## 18: Ball trial C
+| Job | Status | Needs |
+|---|---|---|
+| 18-researcher | Open | - |
+| 18-checker | Open | 18-researcher |
+
+## 19: Ball trial D
+| Job | Status | Needs |
+|---|---|---|
+| 19-researcher | Open | - |
+| 19-checker | Open | 19-researcher |
+
+## 20: Does Trial A get better with more recordings, and which would help most?
+| Job | Status | Needs |
+|---|---|---|
+| 20-researcher | Open | - |
+| 20-checker | Open | 20-researcher |
