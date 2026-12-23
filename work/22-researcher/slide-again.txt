@@ -1,0 +1,28 @@
+foot he stands on, from being let out at 70% while it stays on the floor, at most 0.25 s. cm: middle (least-most)
+side   turn side  A stillest spot 62.2 (40.2-66.2) | ball of the foot 48.2 (41.2-58.8) | on the floor s 25.0 (25.0-25.0) (hundredths)
+side   turn side  B stillest spot 38.1 (0.0-42.3) | ball of the foot 36.4 (0.0-40.1) | on the floor s 25.0 (18.3-25.0) (hundredths)
+side   turn side  C stillest spot 1.4 (0.0-1.5) | ball of the foot 1.5 (0.0-1.5) | on the floor s 25.0 (25.0-25.0) (hundredths)
+side   other side A stillest spot 41.6 (36.6-63.5) | ball of the foot 42.2 (37.7-54.7) | on the floor s 25.0 (25.0-25.0) (hundredths)
+side   other side B stillest spot 37.4 (0.0-42.5) | ball of the foot 35.6 (0.0-40.5) | on the floor s 25.0 (25.0-25.0) (hundredths)
+side   other side C stillest spot 1.4 (0.2-1.5) | ball of the foot 1.4 (0.2-1.6) | on the floor s 25.0 (25.0-25.0) (hundredths)
+diag   turn side  A stillest spot 32.0 (21.9-33.3) | ball of the foot 55.4 (21.2-59.1) | on the floor s 25.0 (25.0-25.0) (hundredths)
+diag   turn side  B stillest spot 26.2 (0.0-27.4) | ball of the foot 24.1 (0.0-27.1) | on the floor s 25.0 (16.7-25.0) (hundredths)
+diag   turn side  C stillest spot 3.0 (1.2-3.1) | ball of the foot 3.0 (1.9-3.2) | on the floor s 25.0 (25.0-25.0) (hundredths)
+diag   other side A stillest spot 31.9 (21.0-32.4) | ball of the foot 54.4 (20.3-57.5) | on the floor s 25.0 (25.0-25.0) (hundredths)
+diag   other side B stillest spot 25.6 (0.0-28.2) | ball of the foot 23.3 (0.0-28.7) | on the floor s 25.0 (16.7-25.0) (hundredths)
+diag   other side C stillest spot 2.9 (1.1-3.1) | ball of the foot 3.0 (2.0-3.2) | on the floor s 25.0 (25.0-25.0) (hundredths)
+ahead  turn side  A stillest spot 15.2 (7.5-17.5) | ball of the foot 39.7 (11.4-43.1) | on the floor s 25.0 (25.0-25.0) (hundredths)
+ahead  turn side  B stillest spot 13.2 (0.0-14.6) | ball of the foot 24.1 (0.0-26.0) | on the floor s 8.3 (8.3-25.0) (hundredths)
+ahead  turn side  C stillest spot 2.1 (2.0-2.2) | ball of the foot 3.0 (2.9-3.1) | on the floor s 25.0 (25.0-25.0) (hundredths)
+RECORDINGS all steps 571 steps | stillest spot: middle 3.5 nine tenths under 7.2 most 26.4 | ball: middle 2.6 nine tenths under 6.3
+RECORDINGS the three 180s (M1_C17, M2_C16a, F1_C17) 29 steps | stillest spot: middle 3.2 nine tenths under 9.7 most 18.9 | ball: middle 2.0 nine tenths under 6.4
+RECORDINGS ACCAD turns C9 to C18 185 steps | stillest spot: middle 3.6 nine tenths under 6.9 most 18.9 | ball: middle 2.8 nine tenths under 6.1
+RECORDINGS 102 feints and slides 13 14 16 17 23-28 61 steps | stillest spot: middle 4.3 nine tenths under 8.5 most 26.4 | ball: middle 3.4 nine tenths under 7.4
+RECORDINGS feet that turn over 45 degrees 14 steps | stillest spot: middle 6.2 nine tenths under 13.0 most 26.4 | ball: middle 3.5 nine tenths under 19.0
+143_42 L 3.00 down 0.27 stillest 3.6 ball 3.9 turns 6
+143_42 L 3.80 down 0.20 stillest 2.7 ball 2.7 turns 1
+143_42 L 4.32 down 0.70 stillest 7.0 ball 7.2 turns 73
+143_42 L 5.32 down 0.45 stillest 4.6 ball 4.1 turns 11
+143_42 L 6.25 down 0.25 stillest 3.6 ball 3.6 turns 7
+143_42 L 7.02 down 0.23 stillest 5.9 ball 5.9 turns 1
+143_42 R 2.50 down 0.37 stillest 3.5 ball 3.0 turns 3
