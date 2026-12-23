@@ -1,0 +1,8 @@
+// start.js [OUT.json]: question 5, the start (CMU 104_06) entered from the stand (real-man.js standing still); there is no stride to wait for, so it goes in at once from both feet
+const W=require('./way-in.js'),F=120;const N=['pelvis','head','kneeL','kneeR','ankleL','ankleR','wristL','wristR','toeL','toeR'];
+for(const w of 'abde')for(const side of ['L','R']){const g=W.jogger({x:0,z:0,th:0,v:0.001});let a,b;for(let i=0;i<120;i++){a=g.J;b=g.step(1/F,{x:0,z:0,walk:4.5,ball:false});}
+ let T=[a,b],j;try{j=W.join(w,'start',g,b,a);for(let i=0;i<150;i++)T.push(j.step(1/F));}catch(e){console.log(w,'cannot:',e.message);continue;}
+ let dv=0,at='',ex=0;for(let i=1;i<T.length-1;i++)for(const k of N){const d=Math.hypot(...['x','y','z'].map(q=>T[i+1][k][q]-2*T[i][k][q]+T[i-1][k][q]))*F;if(i<100&&d>dv){dv=d;at=k+' '+(i/F).toFixed(2);}}
+ for(const s of ['L','R'])for(let i=2;i<60;i++)if(T[i]['toe'+s].y<W.D.pad+.012&&T[i-1]['toe'+s].y<W.D.pad+.012)ex+=100*Math.hypot(T[i]['toe'+s].x-T[i-1]['toe'+s].x,T[i]['toe'+s].z-T[i-1]['toe'+s].z);
+ const lift=T.findIndex((J,i)=>i>2&&J['toe'+j.S.kick].y>W.D.pad+.03),v=T.findIndex((J,i)=>i>2&&i<T.length-3&&(T[i+3].pelvis.z-T[i-3].pelvis.z)*20>1);console.log(w,'kick',j.S.kick,'foot up',(lift/F).toFixed(2),'s, 1 m/s at',(v/F).toFixed(2),'s, slide first 0.5 s',ex.toFixed(1),'cm, dv',dv.toFixed(2),at,'speed at 1 s',((T[123].pelvis.z-T[117].pelvis.z)*20).toFixed(1),'nan',T.some(J=>J.toeL.x!==J.toeL.x));
+ if(side==='L'&&process.argv[2])require('fs').writeFileSync(process.argv[2]+w+'.json',JSON.stringify(T.filter((_,i)=>i%8===0).map(J=>Object.fromEntries(N.map(k=>[k,J[k]])))));if(side==='L')break;}
