@@ -29,9 +29,10 @@ function realPlantFor(ang, q) {
 const realAng = (ax, az, bx, bz) => { let d = Math.atan2(ax, az) - Math.atan2(bx, bz); d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) * 180 / Math.PI; };
 // One step of the plant logic for body B (vx, vz) with the target velocity (tx, tz) the stick asks for. who: a name for
 // the log. Returns true while a plant or its braking steps hold the body (the caller then does not steer it this step).
-function realStep(B, who, tx, tz, dt, rq, grounded) {
+// dec: how hard a 75 body brakes just now, m/s² (M193: a person's defender on L2 may brake harder, defBrake in src/defender.js)
+function realStep(B, who, tx, tz, dt, rq, grounded, dec = P.realDecel) {
   if (!moveReal()) return false;
-  const q = realQ(rq), D = P.realDecel * (1 + q), sp = Math.hypot(B.vx, B.vz), tl = Math.hypot(tx, tz);
+  const q = realQ(rq), D = dec * (1 + q), sp = Math.hypot(B.vx, B.vz), tl = Math.hypot(tx, tz);
   if (!grounded) { if (B.rp) { log('MOVE', who + ': plant ended by leaving the floor'); B.rp = null; } B.mvPh = 'air'; B.plantT = 0; return false; }
   let R = B.rp;
   if (R && simTime - R.at > 0.1) { B.rp = R = null; }   // not stepped for a while (a teleport, a reset, a menu): a plant does not carry over
@@ -82,9 +83,9 @@ function realPlantDown(B, who, R) {
 }
 // After the caller's own speed change: no faster braking than the body can, and no sharper curve than grip allows.
 // (vx0, vz0) is the velocity before the caller changed it. Speeding up along the run is left as the caller set it.
-function realLimit(B, vx0, vz0, dt, rq, who) {
+function realLimit(B, vx0, vz0, dt, rq, who, dec = P.realDecel) {
   if (!moveReal()) return;
-  const q = realQ(rq), D = P.realDecel * (1 + q), G = P.realGrip, sp0 = Math.hypot(vx0, vz0);
+  const q = realQ(rq), D = dec * (1 + q), G = P.realGrip, sp0 = Math.hypot(vx0, vz0);
   if (sp0 < 0.3) return;
   const ux = vx0 / sp0, uz = vz0 / sp0, dx = B.vx - vx0, dz = B.vz - vz0, par = dx * ux + dz * uz, qx = dx - par * ux, qz = dz - par * uz, ql = Math.hypot(qx, qz);
   const p2 = Math.max(-D * dt, par), k = ql > G * dt ? G * dt / ql : 1;

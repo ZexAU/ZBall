@@ -372,8 +372,9 @@ function stepDefender(dt) {
     // with the rules on, a loose ball is worth chasing (src/rules.js): it goes for it instead of its guard spot
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     let sw = def.input ? defStickWorld(def.input) : null;
-    if (sw) sw = defStayAssist(defStanceStick(sw, t, seen), t, seen);
-    const frame = !!sw && !!def.stanceOn;   // L2 on the ball: the stick was read in the stance frame around the handler (below)
+    const raw = sw, own = sw ? defStanceStick(sw, t, seen) : null, helps = !!sw && defHelps(t, seen);   // M193: his own stick, and whether L2 helps him stop just now
+    if (sw) sw = defStayAssist(own, t, seen);
+    const frame = !!sw && (!!def.stanceOn || helps && !!def.lockOn);   // L2 on the ball: the stick was read in the stance frame around the handler (below)
     // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
     const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
     const chase = sw || box || post ? null : rulesDefChase();
@@ -397,13 +398,14 @@ function stepDefender(dt) {
     if (!moveReal() && def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
     def.wantX = tx; def.wantZ = tz;
+    if (sw) defLockStep(t, seen, raw, own, helps); else def.lockOn = false;   // M193: he brakes for his man in time
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
     const dvx0 = def.vx, dvz0 = def.vz, dwho = 'defender ' + ((CTX.dfn && CTX.dfn.id) || '');
-    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, realRateDef(), true);   // braking steps and a plant foot (src/movereal.js)
+    const dHeld = moveReal() && realStep(def, dwho, def.wantX, def.wantZ, dt, realRateDef(), true, defBrake(helps));   // braking steps and a plant foot (src/movereal.js)
     if (!dHeld && el > 0) { const k = Math.min(1, P.defAccel * fatMul(CTX.dfn, 'accel') * dt / el);   // M77: a tired body speeds up less (src/fatigue.js)
       def.vx += ex * k; def.vz += ez * k; }
-    if (!dHeld) realLimit(def, dvx0, dvz0, dt, realRateDef(), dwho);
+    if (!dHeld) realLimit(def, dvx0, dvz0, dt, realRateDef(), dwho, defBrake(helps));
     def.vy = 0; def.riseG = 0;
   } else {
     if (moveReal()) { def.rp = null; def.plantT = 0; def.mvPh = 'air'; }   // a plant ends when the feet leave the floor
@@ -667,6 +669,65 @@ function defStayAssist(sw, t, seen) {
   if (sw.m > 0 && def.stanceOn && def.stanceAng != null) { const tx = Math.cos(def.stanceAng), tz = -Math.sin(def.stanceAng), k = px * tx + pz * tz; px = k * tx; pz = k * tz; }
   const wx = sw.x * sw.m + px, wz = sw.z * sw.m + pz, wl = Math.hypot(wx, wz);
   return wl < 1e-6 ? { x: 0, z: 0, m: 0 } : { x: wx / wl, z: wz / wl, m: Math.min(1, Math.max(sw.m, wl)) };   // it steers: a pull against your stick never slows you
+}
+/* M193 (P.defHelp): L2 HELPS A PERSON STOP IN FRONT OF HIS MAN. CJ, 23 Dec: "i believe L2 should give a slight lock on/deceleration assist. this let's people run to a spot without overshooting". Two helps, tried apart and together:
+   LOCK ON (defHelp 1 and 3; defLock 0..1, how much of it): with L2 held and the stick at his man, he goes at him no faster than his body can still brake from to stand defGuard in front of him, so he brakes in time by himself, the stick still
+   pushed. From as far out as that takes (at 7 m/s, 5.4 m); the round-the-man frame above keeps its own 4 m.
+   A HARDER STOP (2 and 3; defLockBrake): with L2 held, whatever he slows for, he brakes that hard (m/s² for a 75 body, scaled by quickness as realDecel is).
+   It only takes away speed along his own stick, and only when that way runs into his man (defLockAim: past him by more is a run beside him, his own). It never sends him back: nearer than defGuard with the stick at him he stands; with the stick
+   let go defStayAssist settles him as before. ONE PUSH, ONE RUN: the push he ran in with does not take him closer; he lets the stick go (or pulls it away) and pushes again from his place, and closes in (def.lockPush.near).
+   His man is where he saw him defReaction ago, gone on the way he was going (as a body reads a mover); a turn he has not seen yet still beats him. It lets go as the stance does: L2 let go, R2, a loose ball, a pass or a shot gone, his man by him
+   (defStanceBeaten). Bots do not have it (M192). Told in the log and in L2STOP, which the pause menu's row reads. Principle 9. */
+const L2STOP = { now: null, last: {} };   // the run-out going on, and the last one at each setting: { set, at, v, near, stood, s, t0 }. Told, never read by the game
+const LOCK_PLACE = 0.3;                   // m: this near his place (defGuard) he stands at it: a new push from there is to close in
+const defHelps = (t, seen) => {
+  const c = CTX.dfn && CTX.dfn.ctrl, i = def.input; if (!(P.defHelp > 0) || !i || !i.protect || i.sprint || ctl.state === 'free' || (c !== 'pad' && c !== 'remote')) return false;
+  const H = goalFor(seen.x), R = Math.hypot(t.x - seen.x, t.z - seen.z);
+  return R < 0.3 || angDeg(Math.atan2(t.x - seen.x, t.z - seen.z) - Math.atan2(H.x - seen.x, H.z - seen.z)) <= P.defStanceBeaten;
+};
+const defLocks = () => P.defHelp === 1 || P.defHelp === 3;
+const defBrake = helps => helps && P.defHelp >= 2 ? Math.max(P.realDecel, P.defLockBrake) : P.realDecel;   // m/s², a 75 body
+// His man's way as he saw it: where he is by now if he went on, and how fast (from two sights 0.1 s apart).
+function defSeenOn(seen) {
+  const hs = def.hist; let o = null; for (let i = hs.length - 1; i >= 0; i--) if (hs[i].t <= seen.t - 0.1) { o = hs[i]; break; }
+  if (!o || o.who !== seen.who || seen.t - o.t > 0.2) return { x: seen.x, z: seen.z, vx: 0, vz: 0 };
+  const T = seen.t - o.t, vx = (seen.x - o.x) / T, vz = (seen.z - o.z) / T, a = simTime - seen.t; return { x: seen.x + vx * a, z: seen.z + vz * a, vx, vz };
+}
+function defLockStep(t, seen, raw, own, helps) {
+  const man = defSeenOn(seen), g = P.defGuard, R = Math.hypot(man.x - t.x, man.z - t.z), sp = Math.hypot(def.vx, def.vz), v0 = def.vx * (man.x - t.x) / (R || 1) + def.vz * (man.z - t.z) / (R || 1);
+  // the push he is on: from where, and whether it is to close in
+  const toMan = raw.m > 0 && raw.x * (seen.x - t.x) + raw.z * (seen.z - t.z) > 0; let U = def.lockPush;
+  if (U && simTime - U.at > 0.1) U = null;                    // he has not been on the ball in between
+  if (!toMan) U = null; else if (!U) U = { near: R <= g + LOCK_PLACE && sp < 0.5 }; else if (U.near && R > g + 2 * LOCK_PLACE + 0.2) U.near = false;
+  if (U) U.at = simTime; def.lockPush = U;
+  let on = false; const wl = Math.hypot(def.wantX, def.wantZ);
+  if (helps && defLocks() && P.defLock > 0 && wl > 0.01 && !(U && U.near)) {
+    const d = raw.m > 0 ? own : { x: def.wantX / wl, z: def.wantZ / wl }, aim = raw.m > 0 ? raw : d;   // along his own stick; let go: along what takes him to his place
+    const miss = (u, p) => { const x = p.x - t.x, z = p.z - t.z, a = x * u.x + z * u.z; return a > 0 ? Math.sqrt(Math.max(0, x * x + z * z - a * a)) : Infinity; };
+    if (Math.min(miss(aim, seen), miss(aim, man)) < P.defLockAim * Math.min(1, R / g)) {   // nearer than his place the cone stays as wide as it is there: a stick past his shoulder goes round him
+      const b = Math.min(miss(d, seen), miss(d, man)), al = Math.max(0, (man.x - t.x) * d.x + (man.z - t.z) * d.z), go = def.wantX * d.x + def.wantZ * d.z;
+      const u = -(man.vx * d.x + man.vz * d.z), side = (man.vx - def.vx) * d.z - (man.vz - def.vz) * d.x;                      // m/s his man comes at him, and goes across his way
+      const D = (moveReal() ? defBrake(helps) * (1 + realQ(realRateDef())) : P.defAccel) + side * side / Math.max(g, R);        // a man going across opens the gap by himself (v²/R), so there is that much less to brake
+      const s = al - Math.sqrt(Math.max(0, g * g - b * b)) - Math.max(0, def.vx * d.x + def.vz * d.z) / P.hz;                  // m still to go to his place, a step from now
+      const most = u > 0 ? (s > 0 ? Math.sqrt(u * u + 2 * D * s) - u : 0) : Math.sqrt(Math.max(0, u * u + 2 * D * s));         // a man who comes is met standing; one who goes can stop as hard himself
+      if (go > most) { const k = Math.min(1, P.defLock) * (go - most); def.wantX -= d.x * k; def.wantZ -= d.z * k; on = true; }
+    }
+  }
+  if (on && !def.lockOn && v0 > 1) log('DEFEND', 'L2 lock on: braking for his man from ' + v0.toFixed(1) + ' m/s, ' + R.toFixed(2) + ' m from him');
+  def.lockOn = on;
+  l2Tell(R, sp, v0, !!def.input.protect && !def.input.sprint && ctl.state !== 'free');
+}
+// The run-out in numbers: from L2 pressed on the run to where he stands (or 2 s). Reads only.
+function l2Tell(R, sp, v0, l2) {
+  let N = L2STOP.now;
+  if (N && (!l2 || N.set !== P.defHelp || simTime - N.t0 > 2.5 || simTime < N.t0)) N = L2STOP.now = null;
+  if (l2 && !L2STOP.l2 && v0 > 2) N = L2STOP.now = { set: P.defHelp, at: R, v: v0, near: R, stood: 0, s: 0, t0: simTime };
+  L2STOP.l2 = l2; if (!N) return;
+  N.near = Math.min(N.near, R);
+  if (sp < 0.15 || simTime - N.t0 > 2) {
+    N.stood = R; N.s = simTime - N.t0; L2STOP.last[N.set] = N; L2STOP.now = null;
+    if (N.set > 0) log('DEFEND', 'L2 run-out: pressed at ' + N.v.toFixed(1) + ' m/s, ' + N.at.toFixed(1) + ' m from him; ' + (sp < 0.15 ? 'stood after ' + N.s.toFixed(2) + ' s, ' + R.toFixed(2) + ' m from him' : 'still moving after 2 s') + ', nearest ' + N.near.toFixed(2) + ' m');
+  }
 }
 const defAssistK = () => P.defAssist * (0.4 + 0.6 * Math.max(0, Math.min(99, P.defPerim)) / 99);
 // DEFENDER BUILD: standing reach comes from height and wingspan (reach = 0.5 x height + 0.79 x wingspan, a rough

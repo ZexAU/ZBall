@@ -147,6 +147,16 @@ conflict: our right stick already loads the shot meter from the first frame it i
   direction, sideways included. It pokes when the dribble stays inside `defPokeReach` for
   `defPokeTime`, from any side.
 
+### L2 on defence helps a person stop in front of his man (M193, setting `defHelp`, 1)
+
+CJ, 23 Dec: L2 "should give a slight lock on/deceleration assist". Without it a stop takes 2.0 m from 4.9 m/s, so he had to press L2 and let the stick go 3.3 m before his man, and with the stick kept at him he
+always ran into his chest. Two helps to try apart and together (pause menu > L2 on defence): 0 as before, 1 lock on, 2 a harder stop, 3 both. A person guarding the ball only; bots wait for M192.
+- **Lock on** (`defLock`, `defLockStep` in `src/defender.js`): with L2 held and the stick at his man, he goes at him no faster than his body can still brake from to stand `defGuard` (1.3 m) in front of him, from however far that takes
+  (the round-the-man frame keeps its 4 m). It reads his man where he saw him `defReaction` ago, gone on as he was going, and takes speed only along the stick, never sends him back. A stick that points more than `defLockAim` (0.8 m) past his man is a run beside him and is not touched.
+  The push he ran in with does not take him closer; the stick let go and pushed again from his place closes in. It lets go as the stance does: L2 let go, R2, a loose ball, the man by him.
+- **A harder stop** (`defLockBrake`, 8.5 m/s² for a 75 body instead of `realDecel` 6): whatever he slows for with L2 held, the braking steps before a cut included. At 6 it adds nothing.
+- `node tools/l2-stop.js` stages the run-outs (a man who stands, comes, goes across, goes away; a run beside him; a drive right after); `sheet OUTDIR` draws them. The log and the pause menu's row say the last run-out in numbers.
+
 ### Own speeds (M43, switch `ownSpeed`, on in /test/)
 
 With `ownSpeed` 1 every body moves at its own build's speed, from one source: upright, its sprint (`sprintSpeed` from the speed

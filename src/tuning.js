@@ -567,6 +567,10 @@ const DEFAULTS = {
   defStanceRange: 4,    // m: the L2 stance frame holds within this of the ball handler; further out L2 runs in plain directions
   defStanceBeaten: 100, // degrees: more than this far round the handler from their line to the basket (level with them or behind), they have got by: the L2 stance lets go and you run, until you are back in front
   defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
+  defHelp: 1,           // M193 (a person on the ball, L2 held): 0 = L2 as it was, 1 = lock on (he brakes in time to stand defGuard in front of his man), 2 = he brakes harder, 3 = both (src/defender.js defLockStep)
+  defLock: 1,           // M193: how much of the lock: the share of the speed too much for stopping at his man that it takes away (0 = none)
+  defLockBrake: 8.5,    // M193: m/s² a 75-quickness body brakes with at defHelp 2 and 3 (realDecel 6: no more than ever; 8.5 the hardest moments measured, Harper 2022)
+  defLockAim: 0.8,      // M193: m his stick may point past his man and still be a run at him (two bodies touch at 0.62); more is a run beside him, and his own
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)

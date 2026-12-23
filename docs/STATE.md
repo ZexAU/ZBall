@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 - **M187 (`lookStill`), waits for its review:** a bot at a check ball, or after a catch made standing, squares up and looks without the step toward the rim. Left out: with nobody within 4 m he still turns with a step. Results in `mediator/TASKS.md`.
+- **M193 (`defHelp`), with CJ to try:** L2 on defence helps a person stop in front of the man with the ball: as before, lock on (default), a harder stop, both; the choice is in the pause menu. Results in `mediator/TASKS.md`.
 
 
 
@@ -73,6 +74,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `lookStill` (Bot IQ > Bots look up standing still) | 0, 1 | 1 (M187) | testing (M187); a bot with a live ball in his hands who is only looking (a check ball, a catch at 2.5 m/s or less), every mode; 0 = the stick that squares him up also steps him about 0.35 m toward the rim |
 | `freshEyes` (Bot IQ > New guard sees the floor as it is) | 0, 1 | 1 (M179) | testing (M179 Not done: right, but he runs past his man; stays on, settled with M192); bots only, every mode; 0 = a new guard's first 0.18 s go by where the man he guarded last was then |
 | `guardArrive` (Bot IQ > Bot guard stops at his man) | 0, 1 | 1 (M189) | testing (M189 Not done: he stops at a man who stands, a quick drive gets past him; stays on, settled with M192); bots guarding the ball, every mode; 0 = he runs flat out until 0.45 m from his place, and past his man |
+| `defHelp` (Defender > L2 on defence; pause menu), with `defLock` 1, `defLockBrake` 8.5, `defLockAim` 0.8 (feel values) | 0, 1, 2, 3 | 1 (M193) | testing (M193); a person guarding the ball with L2 held, every mode; 0 = L2 does not help him stop, 1 = he brakes in time for his man, 2 = he brakes harder, 3 = both |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `catchHandsOut` (Dribble > Hands out for a pass) | 0, 1 | 1 (M169) | default (M169 Done 21 Dec) (M169); every mode, the man a pass is for, bots and people; drawn only, needs `catchArms`; 0 = his hands wait at his waist until the ball is there |
