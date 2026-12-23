@@ -107,7 +107,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 | Job | Status | Needs |
 |---|---|---|
 | 16-researcher | Done | - |
-| 16-checker | Taken | 16-researcher |
+| 16-checker | Done | 16-researcher |
 
 ## 17: For and against: a set move carries the man, our calculations build the bridges
 | Job | Status | Needs |
