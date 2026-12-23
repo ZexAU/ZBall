@@ -157,5 +157,5 @@ Read by the Mediator: 24 Dec 2026, 01:14
 ## 23: Ball trials E and F
 | Job | Status | Needs |
 |---|---|---|
-| 23-researcher | Open | - |
+| 23-researcher | Taken | - |
 | 23-checker | Open | 23-researcher |
