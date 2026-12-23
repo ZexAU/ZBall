@@ -1,0 +1,40 @@
+## bot far 23.15 open True end 2.05
+   0.008 man on 0.0 3.9 | guard 2.62 out 1.3 speed 3.9 sees 0.192 s ago, man at 4.3 None reach False
+   0.1 man on -0.02 0.0 | guard 2.45 out 2.3 speed 4.5 sees 0.192 s ago, man at 4.3 None reach False
+   0.192 man on -0.02 0.0 | guard 2.2 out 2.7 speed 4.5 sees 0.192 s ago, man at 4.3 None reach False
+   0.267 man on -0.01 0.3 | guard 1.99 out 2.9 speed 4.1 sees 0.192 s ago, man at 0.6 None reach False
+   0.325 man on 0.04 2.5 | guard 1.81 out 3.0 speed 3.7 sees 0.192 s ago, man at 0.0 None reach False
+   0.45 man on 0.4 5.3 | guard 1.46 out 2.6 speed 3.0 sees 0.192 s ago, man at 0.0 None reach False
+   0.5 man on 0.59 5.8 | guard 1.34 out 2.5 speed 2.8 sees 0.192 s ago, man at 1.9 ('plant', 167) reach False
+   0.6 man on 1.03 6.2 | guard 1.11 out 1.9 speed 2.2 sees 0.192 s ago, man at 5.0 ('plant', 167) reach False
+   0.8 man on 1.97 4.7 | guard 0.93 out 0.1 speed 0.1 sees 0.192 s ago, man at 6.2 ('plant', 167) reach False
+## own far 23.15 open True end 2.017
+   0.008 man on 0.0 3.9 | guard 2.62 out 1.1 speed 3.7 sees 0.2 s ago, man at 0.0 ('plant', 46) reach False
+   0.1 man on -0.02 0.0 | guard 2.49 out 1.8 speed 3.1 sees 0.208 s ago, man at 0.0 ('plant', 46) reach False
+   0.192 man on -0.02 0.0 | guard 2.28 out 2.6 speed 2.9 sees 0.208 s ago, man at 0.0 ('plant', 46) reach False
+   0.267 man on -0.01 0.3 | guard 2.07 out 2.9 speed 3.6 sees 0.208 s ago, man at 0.0 None reach False
+   0.325 man on 0.06 1.9 | guard 1.91 out 2.4 speed 3.4 sees 0.208 s ago, man at 0.0 None reach False
+   0.45 man on 0.44 4.7 | guard 1.66 out 1.8 speed 2.6 sees 0.208 s ago, man at 0.0 None reach False
+   0.5 man on 0.62 5.2 | guard 1.58 out 1.5 speed 2.3 sees 0.208 s ago, man at 0.0 None reach False
+   0.6 man on 1.02 6.1 | guard 1.48 out 0.7 speed 2.0 sees 0.208 s ago, man at 0.0 ('plant', 48) reach False
+   0.8 man on 1.96 6.2 | guard 1.52 out -0.8 speed 1.4 sees 0.208 s ago, man at 0.0 None reach False
+## bot near 23.15 open True end 1.342
+   0.008 man on 0.0 3.9 | guard 2.62 out 1.3 speed 3.9 sees 0.192 s ago, man at 4.3 None reach False
+   0.1 man on -0.02 0.0 | guard 2.45 out 2.3 speed 4.5 sees 0.192 s ago, man at 4.3 None reach False
+   0.192 man on -0.02 0.0 | guard 2.2 out 2.7 speed 4.5 sees 0.192 s ago, man at 4.3 None reach False
+   0.267 man on -0.01 0.3 | guard 1.99 out 2.9 speed 4.1 sees 0.192 s ago, man at 0.6 None reach False
+   0.325 man on 0.04 2.5 | guard 1.81 out 3.0 speed 3.7 sees 0.192 s ago, man at 0.0 None reach True
+   0.45 man on 0.42 5.4 | guard 1.44 out 2.6 speed 3.0 sees 0.192 s ago, man at 0.0 None reach True
+   0.5 man on 0.62 5.8 | guard 1.32 out 2.3 speed 2.8 sees 0.192 s ago, man at 1.9 ('plant', 43) reach True
+   0.6 man on 1.07 6.2 | guard 1.14 out 1.2 speed 2.3 sees 0.192 s ago, man at 5.0 ('plant', 43) reach True
+   0.8 man on 2.04 4.7 | guard 1.04 out -0.2 speed 1.8 sees 0.192 s ago, man at 6.2 ('plant', 59) reach True
+## own near 23.15 open True end 2.233
+   0.008 man on 0.0 3.9 | guard 2.62 out 1.1 speed 3.7 sees 0.2 s ago, man at 0.0 ('plant', 46) reach False
+   0.1 man on -0.02 0.0 | guard 2.49 out 1.8 speed 3.1 sees 0.208 s ago, man at 0.0 ('plant', 46) reach False
+   0.192 man on -0.02 0.0 | guard 2.28 out 2.6 speed 2.9 sees 0.208 s ago, man at 0.0 ('plant', 46) reach False
+   0.267 man on -0.01 0.3 | guard 2.07 out 2.9 speed 3.6 sees 0.208 s ago, man at 0.0 None reach False
+   0.325 man on 0.06 1.9 | guard 1.91 out 2.4 speed 3.4 sees 0.208 s ago, man at 0.0 None reach False
+   0.45 man on 0.45 4.7 | guard 1.66 out 1.8 speed 2.6 sees 0.208 s ago, man at 0.0 None reach False
+   0.5 man on 0.64 5.2 | guard 1.58 out 1.5 speed 2.3 sees 0.208 s ago, man at 0.0 None reach False
+   0.6 man on 1.05 6.1 | guard 1.48 out 0.7 speed 2.0 sees 0.208 s ago, man at 0.0 ('plant', 45) reach False
+   0.8 man on 1.97 5.3 | guard 1.51 out -0.9 speed 1.8 sees 0.208 s ago, man at 0.0 None reach False

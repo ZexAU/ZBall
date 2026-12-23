@@ -1,0 +1,6 @@
+BD=0 WAY=far node mediator/checks/new-guard.js drive 931 932 933 => drive: 27 pairs, freshEyes 0 / 1; the lane to the rim open 0 / 5
+BD=0 WAY=near node mediator/checks/new-guard.js drive 931 932 933 => drive: 22 pairs, freshEyes 0 / 1; the lane to the rim open 1 / 9
+BD=0 WAY=straight node mediator/checks/new-guard.js drive 931 932 933 => drive: 16 pairs, freshEyes 0 / 1; the lane to the rim open 12 / 0
+BD=1 WAY=far node mediator/checks/new-guard.js drive 931 932 933 => drive: 22 pairs, freshEyes 0 / 1; the lane to the rim open 0 / 19
+BD=1 WAY=near node mediator/checks/new-guard.js drive 931 932 933 => drive: 23 pairs, freshEyes 0 / 1; the lane to the rim open 1 / 22
+BD=1 WAY=straight node mediator/checks/new-guard.js drive 931 932 933 => drive: 23 pairs, freshEyes 0 / 1; the lane to the rim open 7 / 0

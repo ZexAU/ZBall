@@ -1,0 +1,13 @@
+variant                  way     n | open, man no nearer than: 1.2  1.5  2.0  2.5 | at 2.5 m guard behind or over 1 m wide | reached 2.5 m
+base                     far    34 |  27  27  27  27 |  26 |  26
+base                     near   34 |  30  30  30  30 |  27 |  27
+own                      far    34 |   1   1   1   0 |  28 |  28
+own                      near   34 |   5   5   5   5 |  25 |  26
+brakes3                  far    34 |  33  33  33  33 |  33 |  33
+brakes3                  near   34 |  25  25  20  20 |  25 |  27
+noreach                  far    34 |  20  20  19  19 |  19 |  31
+noreach                  near   34 |  24  23  23  22 |  22 |  28
+brakes3_noreach          far    34 |   0   0   0   0 |  13 |  33
+brakes3_noreach          near   34 |   9   8   8   8 |  22 |  26
+stop45_noreach           far    34 |  18   3   0   0 |   0 |  26
+stop45_noreach           near   34 |  14   2   2   0 |   5 |  22

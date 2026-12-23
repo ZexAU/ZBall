@@ -31,6 +31,16 @@ const V={
  seesgo:'HOOK=t=>{A1.bot.react=t>=0.25?0:R0;};', 
  // rival: same speed, more room (moved 0.6 m straight back toward the rim)
  back45_noreach:'P.botSteal=0;'+KICK(0.455,'const hx=H.x-p.x,hz=H.z-p.z,h=Math.hypot(hx,hz),q={x:d.x+hx/h*.6,y:d.y,z:d.z+hz/h*.6};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);'),
+ // put on his place (the game's own defGuardPoint) at 0.24 s, before the man goes: standing, or with the speed he had; and only stopped there
+ put24still_noreach:'P.botSteal=0;'+KICK(0.24,'const g=defGuardPoint({x:p.x,z:p.z}),q={x:g.x,y:d.y,z:g.z};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);def.vx=def.vz=0;def.rp=null;'),
+ put24moving_noreach:'P.botSteal=0;'+KICK(0.24,'const g=defGuardPoint({x:p.x,z:p.z}),q={x:g.x,y:d.y,z:g.z};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);'),
+ put45still_noreach:'P.botSteal=0;'+KICK(0.455,'const g=defGuardPoint({x:p.x,z:p.z}),q={x:g.x,y:d.y,z:g.z};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);def.vx=def.vz=0;def.rp=null;'),
+ put45moving_noreach:'P.botSteal=0;'+KICK(0.455,'const g=defGuardPoint({x:p.x,z:p.z}),q={x:g.x,y:d.y,z:g.z};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);'),
+ own_brakes3:'A1.botDefends=false;', // the built-in guarding again (a repeat, must equal own)
+ // the researcher's own way of putting him there: he is also turned to face the man and squared up. And that turn alone, where he is
+ face24_noreach:'P.botSteal=0;'+KICK(0.24,"def.yaw=Math.atan2(p.x-d.x,p.z-d.z);def.stance='square';"),
+ put24stillface_noreach:'P.botSteal=0;'+KICK(0.24,"const g=defGuardPoint({x:p.x,z:p.z}),q={x:g.x,y:d.y,z:g.z};defBody.setTranslation(q,true);defBody.setNextKinematicTranslation(q);def.vx=def.vz=0;def.rp=null;def.yaw=Math.atan2(p.x-g.x,p.z-g.z);def.stance='square';"),
+ stop45face_noreach:'P.botSteal=0;'+KICK(0.455,"def.vx=def.vz=0;def.rp=null;def.yaw=Math.atan2(p.x-d.x,p.z-d.z);def.stance='square';"),
 };
 const rnd=s=>{let x=s*7919+13;return()=>{x=(x*1103515245+12345)&0x7fffffff;return ((x>>>8)&0xffff)/65536;};};
 async function play(seed,way,variant,tc){const r=rnd(seed);for(let i=0;i<5;i++)r();const S={ang:-10+80*r(),rad:5+2.5*r(),m:0.55+0.45*r(),call:0.5+1.2*r()};

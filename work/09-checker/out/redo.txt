@@ -1,0 +1,104 @@
+table 7 again far [(35, 186), (15, 111), (68, 114), (68, 68), (22, 23)]
+table 7 again near [(24, 149), (9, 86), (76, 107), (50, 58), (0, 5)]
+of those not passed, how many ended within 0.6 s of the catch (variant, not passed, ended at once)
+  causes-far.jsonl   as it is                     n 24, passed 22, not passed 2, of them ended at once 2
+  causes-far.jsonl   freshEyes 0                  n 24, passed 6, not passed 18, of them ended at once 0
+  causes-far.jsonl   guardArrive 0                n 23, passed 21, not passed 2, of them ended at once 0
+  causes-far.jsonl   both 0                       n 23, passed 3, not passed 20, of them ended at once 0
+  causes-far.jsonl   no reaction time             n 23, passed 12, not passed 11, of them ended at once 1
+  causes-far.jsonl   no guess ahead               n 24, passed 16, not passed 8, of them ended at once 6
+  causes-far.jsonl   knows the man stops          n 24, passed 16, not passed 8, of them ended at once 6
+  causes-far.jsonl   no plant                     n 24, passed 22, not passed 2, of them ended at once 2
+  causes-far.jsonl   no plant, brakes 50          n 23, passed 2, not passed 21, of them ended at once 5
+  causes-far.jsonl   comes in for brakes 3        n 23, passed 7, not passed 16, of them ended at once 5
+  causes-far.jsonl   comes in for brakes 1.5      n 23, passed 7, not passed 16, of them ended at once 2
+  causes-far.jsonl   no sag                       n 24, passed 21, not passed 3, of them ended at once 2
+  causes-far.jsonl   no reach-in                  n 23, passed 21, not passed 2, of them ended at once 1
+  causes-far.jsonl   put still at .25             n 23, passed 18, not passed 5, of them ended at once 4
+  causes-far.jsonl   still and in place           n 23, passed 17, not passed 6, of them ended at once 5
+  causes-far.jsonl   man brakes as a body         n 24, passed 8, not passed 16, of them ended at once 1
+  causes-far.jsonl   man speeds up at 10          n 23, passed 13, not passed 10, of them ended at once 5
+  causes-far.jsonl   both speed up at 10          n 23, passed 16, not passed 7, of them ended at once 4
+  causes-far.jsonl   waits .5                     n 23, passed 16, not passed 7, of them ended at once 3
+  causes-far.jsonl   waits .75                    n 23, passed 17, not passed 6, of them ended at once 0
+  causes-far.jsonl   no sprint                    n 23, passed 19, not passed 4, of them ended at once 0
+  near-all.jsonl     as it is                     n 23, passed 19, not passed 4, of them ended at once 2
+  near-all.jsonl     freshEyes 0                  n 23, passed 3, not passed 20, of them ended at once 0
+  near-all.jsonl     guardArrive 0                n 23, passed 3, not passed 20, of them ended at once 18
+  near-all.jsonl     both 0                       n 23, passed 14, not passed 9, of them ended at once 0
+  near-all.jsonl     no reaction time             n 23, passed 7, not passed 16, of them ended at once 1
+  near-all.jsonl     knows the man stops          n 23, passed 13, not passed 10, of them ended at once 5
+  near-all.jsonl     no plant                     n 23, passed 19, not passed 4, of them ended at once 2
+  near-all.jsonl     no plant, brakes 50          n 23, passed 2, not passed 21, of them ended at once 0
+  near-all.jsonl     comes in for brakes 3        n 23, passed 14, not passed 9, of them ended at once 0
+  near-all.jsonl     comes in for brakes 1.5      n 23, passed 4, not passed 19, of them ended at once 0
+  near-all.jsonl     no sag                       n 23, passed 19, not passed 4, of them ended at once 2
+  near-all.jsonl     no reach-in                  n 23, passed 19, not passed 4, of them ended at once 2
+  near-all.jsonl     soft 3, no reach-in          n 23, passed 3, not passed 20, of them ended at once 0
+  near-all.jsonl     put still at .25             n 23, passed 19, not passed 4, of them ended at once 1
+  near-all.jsonl     still and in place           n 23, passed 3, not passed 20, of them ended at once 15
+  near-all.jsonl     in place, no reach-in        n 23, passed 2, not passed 21, of them ended at once 12
+  near-all.jsonl     put still, no reach-in       n 23, passed 19, not passed 4, of them ended at once 0
+  near-all.jsonl     man a body (stop+go 10)      n 23, passed 2, not passed 21, of them ended at once 2
+  near-all.jsonl     man speeds up at 10          n 23, passed 4, not passed 19, of them ended at once 10
+  near-all.jsonl     waits .5                     n 23, passed 2, not passed 21, of them ended at once 2
+  near-all.jsonl     own                          n 23, passed 8, not passed 15, of them ended at once 1
+  near-all.jsonl     own, in place                n 23, passed 2, not passed 21, of them ended at once 1
+  near-all.jsonl     bend 4: freshEyes 0          n 23, passed 3, not passed 20, of them ended at once 0
+  combos-far.jsonl   in place, no reach-in        n 23, passed 2, not passed 21, of them ended at once 1
+  combos-far.jsonl   in place, reach, plant off   n 23, passed 4, not passed 19, of them ended at once 1
+  combos-far.jsonl   in place, no reach, lag 0    n 23, passed 2, not passed 21, of them ended at once 0
+  combos-far.jsonl   soft 3, no reach-in          n 23, passed 3, not passed 20, of them ended at once 3
+  combos-far.jsonl   soft 3, no reach, stops      n 23, passed 3, not passed 20, of them ended at once 2
+  combos-far.jsonl   man a body (stop+go 10)      n 23, passed 17, not passed 6, of them ended at once 1
+  combos-far.jsonl   man a body, own              n 23, passed 3, not passed 20, of them ended at once 1
+  combos-far.jsonl   own, in place                n 23, passed 2, not passed 21, of them ended at once 4
+  combos-far.jsonl   bend 4: as it is             n 24, passed 21, not passed 3, of them ended at once 2
+  combos-far.jsonl   bend 4: freshEyes 0          n 24, passed 5, not passed 19, of them ended at once 0
+  combos-far.jsonl   bend 4: both 0               n 23, passed 4, not passed 19, of them ended at once 0
+  combos-far.jsonl   bend 4: soft 3               n 23, passed 10, not passed 13, of them ended at once 3
+  combos-far.jsonl   bend 4: own                  n 23, passed 4, not passed 19, of them ended at once 0
+  sweep.jsonl        far v0                       n 23, passed 2, not passed 21, of them ended at once 1
+  sweep.jsonl        far v1                       n 23, passed 2, not passed 21, of them ended at once 6
+  sweep.jsonl        far v2                       n 23, passed 3, not passed 20, of them ended at once 6
+  sweep.jsonl        far v3                       n 23, passed 8, not passed 15, of them ended at once 6
+  sweep.jsonl        near v0                      n 23, passed 2, not passed 21, of them ended at once 12
+  sweep.jsonl        near v1                      n 23, passed 2, not passed 21, of them ended at once 15
+  sweep.jsonl        near v2                      n 23, passed 2, not passed 21, of them ended at once 15
+  sweep.jsonl        near v3                      n 23, passed 2, not passed 21, of them ended at once 15
+  sweep.jsonl        far noplant v3               n 23, passed 5, not passed 18, of them ended at once 6
+  sweep.jsonl        near noplant v3              n 23, passed 2, not passed 21, of them ended at once 15
+  sweep.jsonl        far own v3                   n 23, passed 9, not passed 14, of them ended at once 6
+  sweep.jsonl        near own v3                  n 23, passed 5, not passed 18, of them ended at once 15
+  last.jsonl         far still at 0.35            n 23, passed 21, not passed 2, of them ended at once 1
+  last.jsonl         far still at 0.455           n 23, passed 2, not passed 21, of them ended at once 1
+  last.jsonl         near still at 0.35           n 23, passed 20, not passed 3, of them ended at once 1
+  last.jsonl         near still at 0.455          n 23, passed 3, not passed 20, of them ended at once 0
+  again.jsonl        far as it is                 n 28, passed 26, not passed 2, of them ended at once 1
+  again.jsonl        far no reach-in              n 28, passed 26, not passed 2, of them ended at once 1
+  again.jsonl        far soft 3                   n 27, passed 6, not passed 21, of them ended at once 8
+  again.jsonl        far soft 3, no reach-in      n 27, passed 1, not passed 26, of them ended at once 6
+  again.jsonl        far in place, no reach-in    n 27, passed 2, not passed 25, of them ended at once 0
+  again.jsonl        far no plant                 n 28, passed 26, not passed 2, of them ended at once 1
+  again.jsonl        far own                      n 27, passed 8, not passed 19, of them ended at once 6
+  again.jsonl        near as it is                n 28, passed 26, not passed 2, of them ended at once 0
+  again.jsonl        near no reach-in             n 28, passed 27, not passed 1, of them ended at once 0
+  again.jsonl        near soft 3                  n 27, passed 16, not passed 11, of them ended at once 0
+  again.jsonl        near soft 3, no reach-in     n 27, passed 1, not passed 26, of them ended at once 0
+  again.jsonl        near in place, no reach-in   n 27, passed 1, not passed 26, of them ended at once 13
+  again.jsonl        near no plant                n 28, passed 26, not passed 2, of them ended at once 0
+  again.jsonl        near own                     n 27, passed 10, not passed 17, of them ended at once 0
+  again.jsonl        straight soft 3, no reach-in n 27, passed 2, not passed 25, of them ended at once 13
+  ways.jsonl         bot far                      n 34, passed 30, not passed 4, of them ended at once 4
+  ways.jsonl         bot near                     n 33, passed 28, not passed 5, of them ended at once 3
+  ways.jsonl         bot straight                 n 33, passed 2, not passed 31, of them ended at once 29
+  ways.jsonl         own far                      n 33, passed 13, not passed 20, of them ended at once 7
+  ways.jsonl         own near                     n 33, passed 14, not passed 19, of them ended at once 2
+  ways.jsonl         own straight                 n 33, passed 4, not passed 29, of them ended at once 18
+at 1.0 s after the catch: guard over 1 m to the side of the man's line, or behind
+   bot far n 28 behind 27 ahead but over 1 m wide 0 man from rim, middle 4.116
+   bot near n 26 behind 26 ahead but over 1 m wide 0 man from rim, middle 4.159
+   bot straight n 2 behind 0 ahead but over 1 m wide 0 man from rim, middle 6.216
+   own far n 22 behind 8 ahead but over 1 m wide 13 man from rim, middle 4.329
+   own near n 26 behind 12 ahead but over 1 m wide 14 man from rim, middle 4.285
+   own straight n 12 behind 2 ahead but over 1 m wide 0 man from rim, middle 5.005
