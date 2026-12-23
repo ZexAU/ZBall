@@ -30,12 +30,14 @@
       for (let k = Math.min(c.n - 1, i + 36); k >= i; k--) if (BST[c.f0 + k]) { NEXT[f] = (BST[c.f0 + k] - 1) & 1; break; } }
   }
   // what the ball adds to the cost of going on at picture g
-  function ballCost(m) {
+  function ballCost(m, still) {
     const b = m.ball, cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), x = b.p[0] - m.x, z = b.p[2] - m.z, q = [x * cs - z * sn, b.p[1], x * sn + z * cs, b.v[0] * cs - b.v[2] * sn, b.v[1], b.v[0] * sn + b.v[2] * cs], st = (b.air ? 3 : 1) + b.h, when = b.air ? b.tc - m.t : Math.max(0, S_HOLD - b.t), asked = b.want !== b.h, tm = clamp(when, 0.05, S.look[2]), Z = b.air ? flown(b, when) : null, zx = Z ? (Z[0] - m.x) * cs - (Z[2] - m.z) * sn : 0, zz = Z ? (Z[0] - m.x) * sn + (Z[2] - m.z) * cs : 0, j1 = tm < S.look[0] ? 0 : tm < S.look[1] ? 1 : 2, l0 = j1 ? S.look[j1 - 1] : 0, uk = (tm - l0) / (S.look[j1] - l0);
     const meet = g => { if (!Z || when < 0.05) return 0; const e = g * NF + NP, x1 = F[e + j1 * 4], z1 = F[e + j1 * 4 + 1], x0 = j1 ? F[e + j1 * 4 - 4] : 0, z0 = j1 ? F[e + j1 * 4 - 3] : 0, d = Math.hypot(zx - x0 - (x1 - x0) * uk, zz - z0 - (z1 - z0) * uk) - 0.55; return d > 0 ? S.wMeet * d * d : 0; };
-    return g => { if (!BST[g]) return S.wNone + meet(g); let c = meet(g), d; const o = g * 6; for (let k = 0; k < 3; k++) { d = BPOS[o + k] - q[k]; c += S.wBall * d * d; } for (let k = 3; k < 6; k++) { d = BPOS[o + k] - q[k]; c += S.wBallV * d * d; }
+    const slow = clamp(1 - Math.hypot(m.vx, m.vz) / 1.5, 0, 1) * (still ? 1 : 0); if (!still || m.yaw0 === undefined || slow < 0.3) m.yaw0 = m.yaw;   // on the spot he stands with his knees bent, neither upright nor right down, and goes on facing the way he came to rest
+    return g => { if (!BST[g]) return S.wNone + meet(g); let c = meet(g) + (slow ? slow * (S.wTall * Math.max(0, Math.abs(V[g * NV] - 0.88) - 0.05) + S.wSpin * Math.min(1, Math.abs(wrap(ROOT[Math.min(g + 36, END[CLIP[g]]) * 3 + 2] - m.yaw0 + m.yaw - ROOT[g * 3 + 2])))) : 0), d; const o = g * 6; for (let k = 0; k < 3; k++) { d = BPOS[o + k] - q[k]; c += S.wBall * d * d; } for (let k = 3; k < 6; k++) { d = BPOS[o + k] - q[k]; c += S.wBallV * d * d; }
       if (BST[g] === st) { d = BWHEN[g] - when; if (!b.air) d = Math.max(0, Math.abs(d) - 0.12); c += Math.min(1, S.wWhen * d * d); } if (NEXT[g] !== b.want) c += asked ? S.wWant : S.wKeep; return c; };
   }
+  const END = clips.map(c => c.f0 + c.n - 1);
   const S_HOLD = 0.45, S_AIR = 0.3;
   const A = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], L3 = a => Math.hypot(a[0], a[1], a[2]), ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
   // his hand when no recording says where it is: beside him in front, up with the ball and down again (front, height against his hips, out)
@@ -70,16 +72,16 @@
       const at3 = A(palm[h], LAY(h, u)); at3[1] = Math.max(BR, at3[1]); const k = Math.pow(0.5, dt / 0.03); b.err = b.err.map(x => x * k); const p = A(at3, b.err); b.v = p.map((x, i) => (x - b.p[i]) / dt); b.p = p; m.info.gap = L3(b.err);
       if (b.left <= 0) launch(m, b, f, rec, W, hip, LAY, fit);
     } else {
-      let y = b.p[1] + b.v[1] * dt - G * dt * dt / 2; b.v[1] -= G * dt; if (y < BR && b.v[1] < 0) { y = BR + (BR - y) * BE; b.v[1] *= -BE; b.floors = (b.floors || 0) + 1; b.up = true; b.floorAt = m.t; kick(m, b, rec, W, hip, LAY, y); } b.p = [b.p[0] + b.v[0] * dt, y, b.p[2] + b.v[2] * dt];
+      let y = b.p[1] + b.v[1] * dt - G * dt * dt / 2; b.v[1] -= G * dt; if (y < BR && b.v[1] < 0) { y = BR + (BR - y) * BE; b.v[1] *= -BE; b.floors = (b.floors || 0) + 1; b.up = true; b.floorAt = m.t; kick(m, b, rec, W, hip, LAY, S.kick); } else if (b.up) kick(m, b, rec, W, hip, LAY, S.steer * dt); b.p = [b.p[0] + b.v[0] * dt, y, b.p[2] + b.v[2] * dt];
       const miss = A(b.p, A(palm[h], LAY(h, 0)), -1), d = L3(miss);
       if (b.up && (m.t >= b.tc - dt || d < 0.03 && b.p[1] > m.py - 0.42)) { if (d < 0.1 || m.t > b.tcEnd || b.last < 0.03 || b.floors > 1) { const lost = d >= 0.1; if (lost) b.lost++; b.log.push({ t: m.t, gap: d, lost, h, hand: b.from, flew: b.t, held: b.held, floor: b.floorAt, clip: m.c.id, fit: b.w, asked: b.asked, kick: b.kick || 0 }); b.kick = 0; b.air = false; b.t = 0; b.err = miss; b.w = st === 1 + h ? b.w : 0; if (b.want === h || !b.press) { b.want = h; b.press = false; } b.asked = false; b.n++; } else b.tc = m.t + 0.02; }
     }
     J.ball = { x: b.p[0], y: b.p[1], z: b.p[2] }; J.hand = b.air ? null : h;
   }
-  // what is not a real ball's: where he has gone another way since the push, the floor sends the ball after him, by no more than S.kick (m/s). Counted in every number
-  function kick(m, b, rec, W, hip, LAY) {
-    const t = Math.max(0.06, b.tc - m.t), q = flown(b, t), hand = A(A(mix3(W(hip(free3(b.h, 0))), rec[b.h], ease(b.w)), LAY(b.h, 0)), [m.vx, 0, m.vz], t), dx = hand[0] - q[0], dz = hand[2] - q[2], d = Math.hypot(dx, dz), over = d - 0.22; b.kick = 0; if (over <= 0) return;
-    const v = Math.min(S.kick, over / t); b.v[0] += dx / d * v; b.v[2] += dz / d * v; b.kick = v;
+  // what is not a real ball's: where he has gone another way since the push, the floor sends the ball after him, by no more than S.kick (m/s), and on its way up it is still drawn to the hand, by no more than S.steer (m/s²). Both counted in every number
+  function kick(m, b, rec, W, hip, LAY, most) {
+    const t = Math.max(0.05, b.tc - m.t), q = flown(b, t), hand = A(A(mix3(W(hip(free3(b.h, 0))), rec[b.h], ease(b.w)), LAY(b.h, 0)), [m.vx, 0, m.vz], t), dx = hand[0] - q[0], dz = hand[2] - q[2], d = Math.hypot(dx, dz), over = d - 0.22; if (over <= 0) return;
+    const v = Math.min(most, over / t); b.v[0] += dx / d * v; b.v[2] += dz / d * v; b.kick = (b.kick || 0) + v;
   }
   // the push: where and when a hand will be there for it, and the real flight that comes back to it
   function launch(m, b, f, rec, W, hip, LAY, fit) {

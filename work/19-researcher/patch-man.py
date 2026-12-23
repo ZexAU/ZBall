@@ -5,7 +5,7 @@ def r(a, b, n=1):
     global s
     assert s.count(a) == n, (s.count(a), a[:80]); s = s.replace(a, b)
 r("// man.js: a man steered by a stick out of the pool of recordings (pool.js). Works in the page and in node.", "// man.js: made by patch-man.py from Trial A's man.js and ball.js. A man steered by a stick out of the pool of recordings, with a ball.")
-r("  const S = {   // every setting in one place", "  const S = {   // every setting in one place\n    wBall: 4, wBallV: 0.05, wWhen: 4, wNone: 5, wWant: 3, wKeep: 1.2, wMeet: 30, kick: 6, balls: 1,   // the ball in the search: where it is (m²), how it goes, when it next leaves or meets a hand (s²), a piece without a ball, a piece that does not bring it into the hand he wants, a piece that changes hands unasked")
+r("  const S = {   // every setting in one place", "  const S = {   // every setting in one place\n    wBall: 4, wBallV: 0.05, wWhen: 4, wNone: 5, wWant: 3, wKeep: 1, wMeet: 30, kick: 6, steer: 60, wTall: 40, wSpin: 3, balls: 1,   // the ball in the search: where it is (m²), how it goes, when it next leaves or meets a hand (s²), a piece without a ball, a piece that does not bring it into the hand he wants, a piece that changes hands unasked")
 # what each clip carries
 r("ready: c.tag === 'ready', p102: c.id.startsWith('102') }", "ready: c.tag === 'ready', p102: /^(102|06|bp)/.test(c.id), is102: c.id.startsWith('102'), inA: c.a, ev: (c.ev || []).map(e => mir ? [e[0], 1 - e[1], e[2], e[3], 1 - e[4]] : e), off3: c.off, ball: !!c.ev }")
 r("return v < 2.6 && !c.p102 ? 1 : 0; });   // walks", "return v < 2.6 && !c.is102 ? 1 : 0; });   // walks")
@@ -16,7 +16,7 @@ r("const c = clips.find(c => c.ready), m = Object.assign({ x: 0, z: 0, yaw: 0 },
 r("{ c, i: 20, t: 0,", "{ c, i: i0, t: 0,"); r("mapToe(m, m.c.f0 + 20, s)", "mapToe(m, m.c.f0 + i0, s)")
 r("down: true, free: 0 }); }); return m;", "down: true, free: 0 }); }); if (!plain) startBall(m); return m;")
 # the search
-r("  function search(m, st, go) {", "  function search(m, st, dry) {   // dry: what Trial A would take from here (its own pool, no ball); nothing is changed\n    const asA = m.plain || dry, HOME = asA ? HOME_A : HOME_D, RUN = asA ? RUN_A : RUNB, BC = asA ? null : ballCost(m);")
+r("  function search(m, st, go) {", "  function search(m, st, dry) {   // dry: what Trial A would take from here (its own pool, no ball); nothing is changed\n    const asA = m.plain || dry, HOME = asA ? HOME_A : HOME_D, RUN = asA ? RUN_A : RUNB, BC = asA ? null : ballCost(m, Math.hypot(st.x, st.z) < 0.1);")
 r("if (!OK[g]) continue; const e = g * NF; let c = 0, d;", "if (!OK[g] || (asA && !clips[CLIP[g]].inA)) continue; const e = g * NF, bc = BC ? BC(g) : 0; let c = bc, d;")
 r("if (!clips[CLIP[g]].p102) c += stand && SLOW[g] ? 0.6 : own;", "if (!HOME[CLIP[g]]) c += stand && SLOW[g] ? 0.6 : own;")
 r("c += busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy)", "c += busy * ((HOME[CLIP[g]] ? 0 : S.wBusy)")
