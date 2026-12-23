@@ -59,7 +59,7 @@ The shared ones (`mediator/SHARED.md`, "Both" and "The Mediator") come first; th
 10. **"Passes if"** is one plain sentence: "this passes if ..., because you said ...".
 11. **Two misses, then outsiders.** Not done twice, or turned down by CJ twice: no third build. The Mediator writes a blind brief with the claim, the raw evidence and its concerns; two fresh chats argue for and against; the next task is built on what they agree on.
 12. **Every task has a size** in minutes, the Agent's working time with its quick tests, set from a count of the work and from past tasks.
-13. **New switches are on by default**, finished or not, so CJ can play it.
+13. **New switches are on by default**, finished or not, so CJ can play it. **He gets no sliders and no list of settings to find the right one in** (23 Dec 23:40; `docs/DECISIONS.md`): one finished thing, or A and B that clearly differ.
 14. **The archive only grows.** Use `mediator/checks/verdict.py`; count the `## M` headings before and after.
 15. **Intent lines:** every task and overnight run carries **Question it answers**, in CJ's words, and **Could never produce**. If that is what he wants, stop and ask him.
 16. **One follow-up without CJ.** Every task says what it was **Born from**. A task from his words may have one follow-up without him; a second one, or a follow-up of the follow-up, waits for his yes, quoted with its date. A fix after Not done counts as one; a check does not.
@@ -169,8 +169,8 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
-### Floaty: try the Braking slider
-CJ: look | mediator | In Practice, open the tuning panel, Movement, and set Braking from 6 to 9. Run, let go, throw the stick back. Is the float gone, better, or is it something else?
+### Floaty: is it the brakes?
+CJ: look | mediator | In Practice, press H, open Movement, set Braking to 9 and leave it. Run, let go, throw the stick back, five times. Is the float gone, yes or no? If you can't tell within a minute, that is a no. Then put it back to 6.
 
 ## Worth a look (never blocks)
 
