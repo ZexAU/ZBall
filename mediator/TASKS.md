@@ -344,11 +344,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M193: L2 on defence helps you stop in front of your man, tried two ways
-Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
+Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
 Owner: agent
 Result: -
 Area: src/defender.js, src/movereal.js, src/tuning.js, src/panel.js, docs/stance-and-movement.md, tools/ (the staged run), tools/baseline.txt
-CJ: -
+CJ: look | its chat | On defence, run out at the man with the ball, hold L2 and keep the stick at him. Pause > L2 on defence has the four settings: As before, Lock on, Harder stop, Both. Run at him ten times with each. As before you always end in his chest; with Lock on you stop in front of him if you press L2 about 3.5 m out or more, with Both about 3 m; Harder stop only helps once you let the stick go. To close in after the stop, let the stick go and push again. Which feels like help, and does any feel like a leash?
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 14:57: "i believe L2 should give a slight lock on/deceleration assist. this let's people run to a spot without overshooting and feel like the game is fighting against them. unless the deceleration is really not as bad as i read from your message. can we try it both ways and see the results"
@@ -380,7 +380,26 @@ b. Bodies of 1.75, 1.95 and 2.15 m, quickness 40, 75 and 99.
 c. L2 pressed and let go quickly, L2 with R2, L2 as the man passes, shoots, picks up the ball; two men near each other.
 Reading rule: line 1 exact. Stop condition: a man who drives is stopped clearly more often at 1 than at 0 by the assist and not by the place he stands in: say so and stop.
 Expected in CJ's game: run at the man with the ball, press L2 when it feels right, and you end up in front of him in your stance.
-Results (Agent): -
+Results (Agent): built, with CJ to try. Commit 605299a. Files: src/defender.js (`defHelps`, `defBrake`, `defLockStep`, `l2Tell`), src/movereal.js (the brake is handed in), src/tuning.js, src/panel.js, src/bugroots.js (generated), tools/l2-stop.js (new), docs. Outside the Area: src/menu.js, tools/menu-test.js and docs/menu-spec.md (the choice is a live row of the pause menu, Quick Game and online host; the spec says so as an exception), README, CLAUDE.md, STATE.
+Settings: `defHelp` 1, `defLock` 1, `defLockBrake` 8.5 (6 = adds nothing), and one of my own, `defLockAim` 0.8 m: how far past his man the stick may point and still be a run at him.
+1. `defHelp` 0: regression equals the baseline; at 1 it does too (the script has no person on L2), so the baseline is not re-recorded. As that proves little, four staged run-outs with L2 held (man stands or drives, stick let go or kept) were also compared with the code before: every place and every log line the same but the printed settings. `npm run check` once: passed, `check:snapshot` in it.
+2. `node tools/l2-stop.js stand` (seed 7, 4.9 m/s), nearest he came, m:
+   | L2 pressed at | 4 | 3.5 | 3 | 2.5 | 2 | 1.5 |
+   |---|---|---|---|---|---|---|
+   | stick kept at him, as before (the harder stop alone is the same) | 0.64 | 0.63 | 0.64 | 0.64 | 0.63 | 0.63 |
+   | stick kept, lock on | 1.30 | 1.30 | 1.00 | 0.64 | 0.63 | 0.64 |
+   | stick kept, both | 1.30 | 1.30 | 1.30 | 1.10 | 0.64 | 0.63 |
+   | stick let go, as before and lock on | 1.32 | 1.32 | 1.00 | 0.62 | 0.62 | 0.66 |
+   | stick let go, harder stop and both | 1.33 | 1.32 | 1.32 | 1.09 | 0.62 | 0.62 |
+   Stick kept: stands after 0.95, 0.84, 0.77 s (lock on, from 4, 3.5, 3 m), 0.84, 0.73, 0.63 s (both); as before never stands. Too late for a body: under 3.3 m at 6 m/s², under 2.7 m at 8.5. Hardest braking 6.0 to 6.2 and 8.4 to 9.0 (today's code shows the same small excess at 0).
+3. `move` (L2 at 4 m): a man who comes at 2.4 m/s reaches him in all four, there is no room to stop first; he meets him at 1.5 m/s with the lock and about 0 with both, against 4.9. Goes across: ends 1.37 m from him (lock on), 1.34 (both), 0.63 as before. Goes away: 1.46, 1.37, 0.64. No stop and start across; behind the man who goes away he eases to 3.9 and picks up to 4.1 once. `beside`: aimed 1 m beside him, way and speed exactly as at 0; at 0.9 m not (up to 0.36 m off with lock on, 1.0 with both).
+4. `by`, he goes at once, 24 starts: from the same place he gets by 4, 4, 2, 2 times (at 0 to 3); straight out of the run-out 5, 9, 7, 5. So the lock does not stop drives; out of a run-out he was beaten more often with it, not less (small numbers, one script). `again`: held on 3 s he stays at 1.30; let go and pushed again he closes in to 0.63; L2 let go, the same stick runs into him: nothing holds him.
+5. Looked at: `node tools/l2-stop.js sheet OUTDIR`, one run-out from 3.5 m at 0 to 3: he brakes and stands in his stance in front of his man at 1 and 3, chest to chest at 0 and 2. The stance is the one the game has, no lower. The pause menu row looked at too.
+How it works where the Spec left it open: his man is read where he saw him 0.2 s ago, gone on as he was going; a man going across needs less braking, since he opens the gap himself; a new push counts as closing in only if it starts within 0.3 m of his place, standing.
+Still wrong: a stick 10 degrees off his man still stops at 1.30, 15 degrees off at 1.08, 20 degrees off ends in his chest. The L2 frame turns any stick within 25 degrees (`defStanceSnap`) straight into the man inside 4 m, so at 0 even a run aimed 1 m beside him ends against his body; the lock leaves that alone because the Spec says a run beside him is his own. Proposal: settle what a stick 10 to 25 degrees off means, after CJ's try.
+Also: the harder stop brakes harder before a cut too, as the Spec reads ("while he is slowing").
+Not done: a real pad, whole games, 2v2, online with two browsers, other bodies, a run-out at 7 m/s. Only counted, not watched: lines 3 and 4.
+CJ's words: -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
