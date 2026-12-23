@@ -1,0 +1,5 @@
+// page-same.js TRIAL-A.html : is this folder's man the one on that page? The page's own two scripts are taken out of the file and driven beside ours, the same stick for 14 s: the most any joint is apart, in m.
+const fs=require('fs'),h=fs.readFileSync(process.argv[2],'utf8'),s=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const P=new Function('module','window',s[0]+'\n'+s[1]+'\nreturn Man;')(undefined,{}),M=require('./man.js'),a=P.make(),b=M.make(),plan=[[0,0,0],[.7,0,1],[2.4,1,0],[3.1,-1,0],[3.7,1,0],[4.3,-1,0],[5.4,.7,-.7],[7,0,0],[8.6,-.3,.5],[10,0,-1],[11.2,.7,.7],[12.5,0,0]];
+let w=0,at='',n=0;for(let i=0;i<14*120;i++){const t=i/120,q=plan.filter(p=>p[0]<=t).pop(),st={x:q[1],z:q[2]},A=P.step(a,st,1/120),B=M.step(b,{...st},1/120);for(const k in A)if(A[k]&&A[k].x!==undefined){n++;const d=Math.hypot(A[k].x-B[k].x,A[k].y-B[k].y,A[k].z-B[k].z);if(d>w){w=d;at=k+' '+t.toFixed(2);}}}
+console.log('joints compared',n,'changes of piece',a.log.length,b.log.length,'most apart',w,at);
