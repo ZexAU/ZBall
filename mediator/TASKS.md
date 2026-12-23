@@ -197,11 +197,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M196: The 180: he kicks his leg down, stops on it and drives back out
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
+Status: Waiting for CJ        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Trial A4, https://claude.ai/artifact/7TNWTcu44uM9ZrSFiY2EnQ (private to you). Run, throw it right back, change your mind in the middle of it, let go in the middle of it. Is anything worse than in Trial A3, or than man A of the three?
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 23:45: "that's what the 180 pivot is for, the player kicks their leg down, comes to a halt and raises back into a sprint. without that, any 180 movement is going to feel like we're on ice and unrealistic"; 24 Dec 02:05, three men behind letters, not told which was which: "A is good, B feels like a mistake, really unusual running transitions, C feels like a casual stroll". A is the **ordered** 180 (a recording started by a rule), B is Trial A2 alone, C is the one the search finds. 01:50: "trial A3 is great. crab walk almost entirely removed, but we've kept a "hands up trying to be skinny to pass through a screener" which looks funny against no one".
@@ -235,7 +235,17 @@ Pass lines (the Agent's, only what "Passes if" needs):
 Then a page of its own, "Trial A4", private to CJ, in ZBall > Play now, and `CJ: look | its chat | ...`: run, throw it back, change your mind, let go; is anything worse than in A3 or than man A? His words under Results.
 Reading rule: differences under 0.05 s are none. Stop condition: if A3 with the 180 gets choppier in quick play (line 3), show it and stop.
 Expected in CJ's game: nothing yet. In the sandbox: the man you liked in A3, who now kicks his leg down when you throw him back.
-Results (Agent): -
+Results (Agent): 24 Dec. Commit a9f5156 on `motion-oneshot`; nothing on `main` but this text. In `tools/motion-oneshot/man-a/`: `man.js` (section "THE 180"), `clips.js`, `pool.js`; new `retag.js`, `piece.js`, `check-180/`; `docs/mocap-pipeline.md`, last section. Page: Trial A4, https://claude.ai/artifact/7TNWTcu44uM9ZrSFiY2EnQ (ZBall > Play now). [Strips, man A above ours](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a4-back.jpg): thrown back, let go, a side out of the halt, ahead out of the halt; looked at.
+- **Line 1, passed** (60 throws, pad; "page" is man A): plants 60 of 60; a joint leaps in 0 (page 18); halt 0.70 s (page 0.67), 3.5 m/s after 1.36 (1.32); hardest moment 1.72 (2.28). With a key 0.62 and 1.28, 0 leaps.
+- **Line 2:** let go 0.45 s after the throw, hips over 0.92 m within 1.2 s of the halt in 16 of 16 (page 0), most within 0.2 s of it. No step had to be worked out: A3's own search finds the way up (F1_C18). A new way 0.15 to 0.8 s into the rise: 1.5 m/s after 0.21 to 0.26 s in the middle, 0.37 at most; from A3's stand 0.27 and 0.39. **By way there is one small miss:** 45 degrees beside straight ahead, 0.5 s in, 0.37 s at worst against 0.23 from the stand, 0.04 over the line.
+- **Line 3:** joins (`pool-joins.js`, middle) 1.05, 2.15, 3.34 (A3 1.12, 2.16, 3.78). The worst tenth went up: 3.23, 4.92, 6.71 (3.13, 4.45, 6.47); the start of a 180 counts as a join in it, 5 to 7 each. `pool-jobs.js`: 0% slide in four rows, **1% in the quick one** (A3 0%): four short passages in 160 s, 0.17 to 0.31 s each, three of them as he leaves the halt of a 180. Side to side every 0.8 s he is now low 35% of the time he runs (A3 16%), because those throws are 180s now.
+- **Line 4** (`check-180/contact.js`, 8 plays of 8 s): hands up in 8 of 8 plays every 0.45 s (4.08 s in all) and 5 of 8 every 0.6 s (0.46 s) before; none after. Only 102_22 from 1.2 to 1.95 s got the tag. 127_20 is one arm out for balance as he stops, F1_C10 a sprinter's arms: left alone.
+- **Line 5:** strips as above; the page steered with keys for 12 s in Chromium (run, back, let go, L2), no errors, stills looked at.
+- **A3 elsewhere** (`check-180/same.js`, 30 random plays, 39,307 pictures up to the first 180): body and legs 0 apart with (5) taken out; only the arms differ, by (4). Wrists that leap over 15 cm in a picture: 3 before, 0 after. L2 (`l2.js`): the same line for line.
+- **Not as on the page:** the stick is heard at once, as in A3, not held back 0.06 s as in man A. When it turns out thrown back he goes on from the run he was in. And he waits a little less for the right step (`waitCost` 20, was 10), which won back most of what `catchUp` gave.
+- **Slower than man A, and I left it:** sent to a side or half ahead out of the halt he is at 1.5 m/s as soon (0.53 and 0.55 s against 0.51 and 0.49), but at 3.5 m/s after 0.92 and 0.99 s, man A 0.71 and 0.73; ahead 0.84 against 0.73. Man A leaves through pieces of the defensive slide, which A3's tags make dear. Asking for more pace there gave 0.79 to a side, but worse joins side to side (4.58, over line 3).
+- **Not done, not seen:** I saw strips and stills, not him moving at full speed; no real pad. "One or two real steps" on the way up I saw in the strip only, not counted.
+- **Proposals:** (a) in his stand he starts the same half second over again every 0.36 to 0.5 s (F1_C18, 127_17); A3 does it too, and tuning the stand was not allowed. (b) Ways out of the halt to a side that are neither a slide nor Male2's stroll.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
