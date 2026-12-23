@@ -25,7 +25,7 @@ The numbers are in `11-data.md`. What follows is my reading of them.
 
 ## Where to get more
 
-Most useful, in this order: side reversals from a low stance at several speeds, turn-rounds out of a jog over either foot, starts backwards, stops that end in a ready stance. A guess: a few good takes of each would help more than minutes of further jogging, because about a third of the pool, mostly jogs, is never used.
+Most useful, in this order: side reversals from a low stance at several speeds, turn-rounds out of a jog over either foot, starts backwards, stops that end in a ready stance. A guess: a few good takes of each would help more than minutes of further jogging, because 35 of the 88 recordings, many of them jogs, were never used in ten minutes of random stick.
 
 ## What speaks against this way (my judgement)
 
