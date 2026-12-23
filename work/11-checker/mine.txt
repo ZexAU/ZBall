@@ -1,0 +1,60 @@
+THE REAL PLAYER, my rule: hips low/mid, toes apart most, ankles apart most, step mid/most, step time
+102_13 0.79 0.86 | 1.25 1.12 | 1.36 1.36 0.30 steps 3 | from 0.3 m/s to 1.5: 0.00 to 4: 0.53 begins at 3.58
+102_14 0.76 0.89 | 1.23 1.08 | 1.38 1.51 0.30 steps 5 | from 0.3 m/s to 1.5: 0.00 to 4: 0.73 begins at 2.56
+102_16 0.74 0.85 | 1.39 1.22 | 1.23 1.61 0.27 steps 7 | from 0.3 m/s to 1.5: 0.00 to 4: 0.88 begins at 2.18
+102_17 0.73 0.79 | 1.42 1.27 | 1.33 1.40 0.33 steps 5 | from 0.3 m/s to 1.5: 0.00 to 4: 0.73 begins at 2.39
+102_28 0.63 0.80 | 1.35 1.14 | 0.93 1.37 0.17 steps 22 | from 0.3 m/s to 1.5: 0.28 to 4: - begins at 0.72
+102_30 0.79 0.85 | 1.32 1.18 | 1.04 1.55 0.30 steps 6 | from 0.3 m/s to 1.5: 0.43 to 4: 0.80 begins at 0.41
+102_32 0.77 0.88 | 1.27 1.12 | 1.10 1.51 0.28 steps 9 | from 0.3 m/s to 1.5: 0.32 to 4: 1.43 begins at 0.02
+
+STARTS from standing, 12 moments each: 1.5 m/s | 4 m/s | from his own 0.3 m/s to 4 | first joint 3 cm | hips 3 cm
+W   0.19 (0.17 to 0.23) | 0.68 (0.65 to 0.72) | 0.63 (0.63 to 0.64) | 0.03 (0.02 to 0.06) | 0.07 (0.06 to 0.10)
+WD  0.21 (0.14 to 0.26) | 0.65 (0.56 to 0.68) | 0.58 (0.48 to 0.68) | 0.03 (0.02 to 0.07) | 0.07 (0.05 to 0.08)
+D   0.15 (0.12 to 0.30) | 0.51 (0.38 to 0.65) | 0.45 (0.33 to 0.57) | 0.02 (0.01 to 0.06) | 0.06 (0.04 to 0.09)
+SD  0.15 (0.13 to 0.17) | 0.73 (0.70 to 0.76) | 0.68 (0.64 to 0.70) | 0.02 (0.01 to 0.05) | 0.07 (0.03 to 0.09)
+S   0.18 (0.15 to 0.20) | 0.72 (0.70 to 0.73) | 0.63 (0.63 to 0.64) | 0.02 (0.01 to 0.05) | 0.08 (0.06 to 0.10)
+SA  0.26 (0.18 to 0.29) | 0.59 (0.54 to 0.71) | 0.48 (0.43 to 0.63) | 0.02 (0.01 to 0.05) | 0.13 (0.03 to 0.16)
+A   0.20 (0.19 to 0.23) | 0.51 (0.49 to 0.55) | 0.46 (0.45 to 0.48) | 0.04 (0.02 to 0.06) | 0.05 (0.04 to 0.08)
+WA  0.17 (0.15 to 0.20) | 0.69 (0.67 to 0.71) | 0.64 (0.63 to 0.65) | 0.03 (0.02 to 0.06) | 0.06 (0.05 to 0.08)
+ALL 0.18 (0.12 to 0.30) | 0.67 (0.38 to 0.76) | 0.63 (0.33 to 0.70) | 0.03 (0.01 to 0.07) | 0.07 (0.03 to 0.16)
+
+SIDE TO SIDE, 12 moments each, first two throws left out: hips cover in one throw m | hips low | hips mid | toes apart | steps a throw | share of throws where he moves the stick's way (0.3 m/s) before the next throw | best speed the stick's way
+stand 0.3  0.18 (0.09 to 0.59) | 0.70 (0.63 to 0.76) | 0.75 (0.74 to 0.82) | 1.00 (0.82 to 1.15) | 1.17 (0.67 to 1.83) | 1.00 (0.50 to 1.00) | 1.16 (-0.95 to 2.92)
+stand 0.45 0.79 (0.21 to 1.22) | 0.63 (0.63 to 0.68) | 0.77 (0.75 to 0.80) | 1.14 (1.05 to 1.24) | 1.50 (1.17 to 1.83) | 0.83 (0.50 to 0.83) | 2.07 (-1.32 to 4.10)
+stand 0.6  1.02 (0.46 to 1.68) | 0.64 (0.63 to 0.73) | 0.76 (0.75 to 0.83) | 1.04 (1.02 to 1.16) | 2.00 (1.67 to 2.83) | 1.00 (0.50 to 1.00) | 2.41 (-0.77 to 4.49)
+stand 0.8  1.15 (0.64 to 2.21) | 0.65 (0.63 to 0.71) | 0.79 (0.75 to 0.80) | 1.15 (1.05 to 1.22) | 2.83 (2.67 to 3.17) | 1.00 (1.00 to 1.00) | 3.25 (1.22 to 4.79)
+stand 1    1.15 (0.82 to 2.23) | 0.63 (0.63 to 0.68) | 0.83 (0.78 to 0.86) | 1.19 (1.17 to 1.32) | 3.67 (3.33 to 4.17) | 1.00 (1.00 to 1.00) | 3.79 (1.43 to 4.75)
+jog   0.3  0.21 (0.10 to 0.48) | 0.71 (0.63 to 0.81) | 0.76 (0.74 to 0.89) | 1.11 (0.95 to 1.16) | 1.17 (0.00 to 1.50) | 0.83 (0.50 to 1.00) | 1.07 (-1.07 to 2.81)
+jog   0.45 0.62 (0.20 to 1.20) | 0.64 (0.63 to 0.71) | 0.76 (0.73 to 0.83) | 1.09 (1.00 to 1.18) | 1.67 (1.17 to 2.00) | 0.50 (0.50 to 1.00) | 1.84 (-1.00 to 4.14)
+jog   0.6  0.73 (0.43 to 1.39) | 0.64 (0.63 to 0.71) | 0.77 (0.74 to 0.79) | 1.13 (1.02 to 1.20) | 2.17 (1.50 to 2.83) | 1.00 (0.83 to 1.00) | 2.41 (0.26 to 4.40)
+jog   0.8  1.03 (0.57 to 2.11) | 0.64 (0.63 to 0.71) | 0.79 (0.75 to 0.81) | 1.15 (1.03 to 1.22) | 3.17 (2.67 to 3.33) | 1.00 (1.00 to 1.00) | 2.78 (0.72 to 4.60)
+jog   1    1.10 (0.63 to 2.25) | 0.63 (0.63 to 0.71) | 0.82 (0.79 to 0.86) | 1.17 (1.12 to 1.33) | 3.67 (3.33 to 3.83) | 1.00 (1.00 to 1.00) | 3.48 (1.97 to 4.69)
+
+THEN HELD after five throws, from the last: 1.5 m/s | 4 m/s
+stand 0.3  0.27 (0.11 to 0.33) | 0.73 (0.45 to 0.79)
+stand 0.45 0.18 (0.07 to 0.21) | 0.86 (0.41 to 1.16)
+stand 0.6  0.29 (0.11 to 0.40) | 0.67 (0.54 to 0.89)
+stand 0.8  0.41 (0.34 to 0.49) | 0.90 (0.71 to 1.02)
+stand 1    0.69 (0.51 to 0.75) | 1.11 (0.91 to 1.35)
+jog   0.3  0.27 (0.13 to 0.49) | 0.77 (0.42 to 1.00)
+jog   0.45 0.22 (0.14 to 0.38) | 0.66 (0.40 to 1.00)
+jog   0.6  0.34 (0.22 to 0.47) | 0.72 (0.54 to 0.98)
+jog   0.8  0.50 (0.31 to 0.72) | 1.00 (0.54 to 1.24)
+jog   1    0.73 (0.50 to 0.87) | 1.19 (0.98 to 1.37)
+
+FROM A JOG, 12 moments: 1.5 m/s | 4 m/s the new way | goes on the old way m
+S   0.91 (0.77 to 1.01) | 1.38 (1.12 to 1.44) | 1.36 (1.08 to 1.63)
+D   0.23 (0.10 to 0.42) | 0.71 (0.45 to 0.84) | 2.10 (1.51 to 2.56)
+A   0.23 (0.09 to 0.38) | 0.68 (0.45 to 0.86) | 1.86 (1.44 to 2.12)
+SD  0.58 (0.42 to 0.69) | 1.15 (0.81 to 1.27) | 1.29 (0.99 to 1.50)
+SA  0.62 (0.48 to 0.65) | 1.09 (0.92 to 1.23) | 1.35 (1.16 to 1.52)
+let go: under 0.3 m/s for good after | way m 1.13 (1.00 to 2.65) | 2.18 (1.73 to 2.39)
+
+HOW THE PICTURE IS MADE (joints against the recording straight from the pool, best turn and shift taken out)
+starts   pictures   5384 | joints on average within 1/2/3/5 cm  30%  49%  59%  72% | every joint within 5 cm  47% within 10  64% | body over the floor within a quarter of the recording's speed 90% | changes/s 2.05
+jog on   pictures   1444 | joints on average within 1/2/3/5 cm  72%  84%  91%  99% | every joint within 5 cm  86% within 10  96% | body over the floor within a quarter of the recording's speed 100% | changes/s 1.50
+turns    pictures   3605 | joints on average within 1/2/3/5 cm  25%  38%  48%  61% | every joint within 5 cm  36% within 10  53% | body over the floor within a quarter of the recording's speed 90% | changes/s 2.90
+stop     pictures    721 | joints on average within 1/2/3/5 cm  40%  63%  75%  82% | every joint within 5 cm  59% within 10  77% | body over the floor within a quarter of the recording's speed 89% | changes/s 2.00
+stand    pictures    841 | joints on average within 1/2/3/5 cm  25%  77%  90% 100% | every joint within 5 cm  66% within 10  99% | body over the floor within a quarter of the recording's speed 50% | changes/s 1.28
+side     pictures  12101 | joints on average within 1/2/3/5 cm   5%  12%  20%  38% | every joint within 5 cm  12% within 10  31% | body over the floor within a quarter of the recording's speed 70% | changes/s 4.40
+ALL      pictures  24096 | joints on average within 1/2/3/5 cm  19%  32%  41%  56% | every joint within 5 cm  31% within 10  49% | body over the floor within a quarter of the recording's speed 81% | changes/s 3.30
