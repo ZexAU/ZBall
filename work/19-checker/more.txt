@@ -1,0 +1,28 @@
+1. how far the arm of the RECORDING was moved to be at the ball, cm, at the picture before it is met (50/90/most); the catch ended by: closer than 3 cm / the clock; the catch itself in the recording
+standing  66 14/19/19 | under 3 cm 66 clock 0 | recorded arm mostly used at the catch 100% | different pushes 3 06_10@4.8 06_10@7.3 06_10@8
+jog       48 18/36/36 | under 3 cm 40 clock 8 | recorded arm mostly used at the catch 83% | different pushes 4 
+run       56 12/15/25 | under 3 cm 3 clock 53 | recorded arm mostly used at the catch 91% | different pushes 3 102_02@0.9 102_06@1 102_01@2
+run>D     30 14/25/69 | under 3 cm 13 clock 17 | recorded arm mostly used at the catch 97% | different pushes 7 
+run>A     28 13/20/59 | under 3 cm 7 clock 21 | recorded arm mostly used at the catch 93% | different pushes 6 
+run>S     30 22/43/53 | under 3 cm 22 clock 8 | recorded arm mostly used at the catch 70% | different pushes 13 
+side .45  49 27/49/79 | under 3 cm 32 clock 17 | recorded arm mostly used at the catch 63% | different pushes 34 
+side .8   50 28/48/73 | under 3 cm 33 clock 17 | recorded arm mostly used at the catch 66% | different pushes 27 
+let go    19 14/26/70 | under 3 cm 18 clock 1 | recorded arm mostly used at the catch 100% | different pushes 8 
+all 14/38/79
+
+2. times to 4 m/s his table leaves out because he never got there (of 8), trial / Trial A
+W   0 / 0 | trial 1.02 0.83 0.88 0.82 0.99 1.02 0.99 0.98 | A 0.73 0.71 0.73 0.71 0.71 0.71 0.69 0.69
+WD  0 / 0 | trial 0.73 0.71 0.70 0.73 0.80 0.80 0.79 0.80 | A 0.70 0.71 0.70 0.71 0.69 0.69 0.67 0.73
+D   0 / 0 | trial 0.49 0.46 0.48 0.84 0.84 0.88 0.91 0.90 | A 0.55 0.55 0.44 0.56 0.55 0.55 0.53 0.49
+SD  0 / 0 | trial 0.70 0.71 0.86 0.86 0.86 0.86 0.53 0.99 | A 0.77 0.77 0.77 0.77 0.73 0.73 0.74 0.75
+S   0 / 0 | trial 0.56 1.71 1.19 1.00 1.03 1.01 1.01 0.87 | A 0.73 0.72 0.73 0.72 0.75 0.74 0.76 0.75
+SA  0 / 0 | trial 1.17 0.96 1.15 1.07 0.95 0.97 0.76 0.77 | A 0.63 0.63 0.63 0.59 0.64 0.63 0.64 0.63
+A   0 / 0 | trial 0.93 1.00 0.83 1.01 0.93 0.65 0.67 0.67 | A 0.55 0.54 0.55 0.54 0.55 0.55 0.54 0.58
+WA  0 / 0 | trial 0.88 0.70 0.95 0.83 0.88 0.88 0.99 0.98 | A 0.73 0.72 0.73 0.72 0.72 0.73 0.71 0.73
+>D  0 / 0 | trial 1.00 1.18 0.75 1.11 1.10 1.00 1.08 1.10 | A 0.70 0.69 0.70 0.69 0.70 0.70 0.69 0.71
+>A  0 / 0 | trial 0.55 0.46 0.50 0.59 0.59 0.55 0.60 0.58 | A 1.01 1.02 1.01 1.02 1.01 1.01 1.03 1.02
+>S  0 / 0 | trial 1.48 1.71 1.86 1.48 1.91 1.48 1.91 1.63 | A 1.33 1.31 1.33 1.31 1.30 1.29 1.50 1.48
+later than Trial A by s, one by one: 10/50/90% -0.17 0.17 0.46 sooner in 17% of 88
+
+3. ball off against Trial A itself, largest difference of any joint, m
+0

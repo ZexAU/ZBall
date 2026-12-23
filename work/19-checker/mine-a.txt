@@ -1,0 +1,15 @@
+
+under way: s to 1.5 / to 4 m/s along the stick, middle of 10 (speed over 0.1 s of his place)
+start W 0.19 0.68 range 0.66 0.72
+start W+D 0.22 0.66 range 0.57 0.68
+start D 0.16 0.51 range 0.51 0.59
+start S+D 0.14 0.73 range 0.62 0.76
+start S 0.19 0.72 range 0.53 0.73
+start S+A 0.26 0.59 range 0.58 0.92
+start A 0.19 0.51 range 0.51 0.57
+start W+A 0.17 0.69 range 0.68 0.71
+run>D 0.29 0.67 range 0.51 0.73
+run>A 0.28 0.71 range 0.59 0.96
+run>S 0.89 1.25 range 1.08 1.45
+steady run 4.42
+steady jog 2.30

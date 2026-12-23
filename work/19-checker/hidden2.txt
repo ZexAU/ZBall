@@ -1,0 +1,10 @@
+palm = middle of wrist and finger joint j; late s; found of; right hand; made up after a cut 0.2 s past the last catch / uncut; floor off s 50/90, lean
+4 0.04 25 of 29 | hand 24 | made up 0 / 4 | 0.025 0.048 +0.020
+4 0.06 25 of 29 | hand 24 | made up 0 / 4 | 0.037 0.060 +0.033
+4 0.08 25 of 29 | hand 24 | made up 0 / 4 | 0.055 0.082 +0.052
+5 0.04 25 of 29 | hand 24 | made up 0 / 4 | 0.030 0.053 +0.026
+5 0.06 25 of 29 | hand 24 | made up 0 / 4 | 0.041 0.066 +0.037
+5 0.08 25 of 29 | hand 24 | made up 0 / 4 | 0.061 0.088 +0.056
+6 0.04 25 of 29 | hand 24 | made up 0 / 4 | 0.028 0.047 +0.023
+6 0.06 25 of 29 | hand 24 | made up 0 / 4 | 0.039 0.059 +0.035
+6 0.08 25 of 29 | hand 24 | made up 0 / 4 | 0.059 0.079 +0.054
