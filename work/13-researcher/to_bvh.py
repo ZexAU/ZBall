@@ -25,9 +25,9 @@ def load(f):
         rows = [[float(x) if x.strip() else np.nan for x in l.rstrip('\r').split('\t')[:2 + 3 * len(names)]] for l in L[5:] if l.strip() and l[0].isdigit()]
         w = 2 + 3 * len(names); D = np.array([r + [np.nan] * (w - len(r)) for r in rows])[:, 2:].reshape(len(rows), len(names), 3); return {m: D[:, i] / 1000 for i, m in enumerate(names)}, rate
     import ezc3d
-    c = ezc3d.c3d(f); p = c['parameters']['POINT']; names = [x.split(':')[-1].strip() for x in p['LABELS']['value']]; D = np.transpose(c['data']['points'][:3], (2, 1, 0)); k = 1000 if p['UNITS']['value'][0].strip().lower() == 'mm' else 100 if p['UNITS']['value'][0].strip().lower() == 'cm' else 1
+    c = ezc3d.c3d(f); p = c['parameters']['POINT']; names = [x.split(':')[-1].strip() for x in p['LABELS']['value']]; D = np.transpose(c['data']['points'][:3], (2, 1, 0)); un = (p['UNITS']['value'] or [''])[0].strip().lower(); k = 1000 if un == 'mm' else 100 if un == 'cm' else 1
     D = np.where((D == 0).all(-1, keepdims=True), np.nan, D) / k; D = np.stack([D[..., 0], D[..., 2], -D[..., 1]], -1)  # z up -> y up
-    return {m: D[:, i] for i, m in enumerate(names)}, float(p['RATE']['value'][0])
+    return {m: D[:, i] for i, m in enumerate(names)}, float(c['header']['points']['frame_rate'])
 def hipfit(files):
     from scipy.optimize import least_squares
     P = {'L': [], 'R': []}
@@ -58,7 +58,18 @@ def football(M):
         t = a + h * (0.14 * np.cos(p) + 0.05 * np.sin(p)) + up * (0.14 * np.sin(p) - 0.05 * np.cos(p)); o[s + 'ToeM'] = o[s + 'ToeL'] = t; o[s + 'Hee'] = a - h * 0.05 - up * 0.05
         sh = mid + tr * 0.48 + x * sg * 0.18; e = sh - up * 0.28 + x * sg * 0.05; q = e + n(fz - 0.3 * up) * 0.25; o[s + 'Sho'] = sh; o[s + 'ElbM'] = o[s + 'ElbL'] = e; o[s + 'RSP'] = o[s + 'USP'] = q
     o['C7'] = mid + tr * 0.50 - fz * 0.05; o['Clav'] = mid + tr * 0.44 + fz * 0.08; o['Strn'] = mid + tr * 0.30 + fz * 0.1; return o
+def tennis(M, info):
+    """Tennis returns (Zenodo 18683813): not markers but 21 finished joints, in OptiTrack's order (hips, 2 back, neck, head, 4 a left arm, 4 a right arm, 4 a left leg, 4 a right leg), in cm.
+    The file's own rate field is wrong (it holds the number of pictures): RATE21 is used."""
+    p = {i: fill(M['point%d' % i])[0] for i in range(1, 22)}; J = {'Hips': (p[14] + p[18]) / 2}; up = np.array([0, 1., 0])
+    for S, a, l in (('Left', 7, 14), ('Right', 11, 18)):
+        J[S + 'Arm'], J[S + 'ForeArm'], J[S + 'Hand'] = p[a], p[a + 1], p[a + 2]; J[S + 'HandIndex1'] = p[a + 2] + n(p[a + 2] - p[a + 1]) * 0.08
+        J[S + 'UpLeg'], J[S + 'Leg'], J[S + 'Foot'], J[S + 'ToeBase'] = p[l], p[l + 1], p[l + 2], p[l + 3]; J['heel' + S[0]] = p[l + 2]
+    sx = perp(p[7] - p[11], n(p[4] - J['Hips'])); Y = {'LowerBack': n(p[3] - J['Hips']), 'Spine': n(p[3] - J['Hips']), 'Spine1': n(p[4] - p[3])}
+    hy = n(p[5] - p[4]) * 0.5 + up * 0.5; hy = n(hy); hz = perp(np.cross(sx, up), hy); info.update(head='made up: looks where the chest points', gaps={}, W=float(np.median(np.linalg.norm(p[14] - p[18], axis=1))) / 0.72); return J, Y, sx, hy, hz
+RATE21 = 200.0
 def joints(M, info, cal=None):
+    if 'point21' in M: return tennis(M, info)
     gaps = {}
     def g(*names):
         for m in names:
@@ -105,11 +116,11 @@ def joints(M, info, cal=None):
 def euler(X, Yy, Z):  # columns -> Rz Ry Rx, degrees
     ry = np.arcsin(np.clip(-X[:, 2], -1, 1)); rz = np.arctan2(X[:, 1], X[:, 0]); rx = np.arctan2(Yy[:, 2], Z[:, 2]); return np.degrees(np.stack([rz, ry, rx], 1))
 def convert(src, out, t0=None, t1=None, cal=None):
-    M, rate = load(src); fb = 'LASIS' in M and 'LMEK' in M
+    M, rate = load(src); rate = RATE21 if 'point21' in M else rate; M = {m: v / 100 for m, v in M.items()} if 'point21' in M else M; fb = 'LASIS' in M and 'LMEK' in M
     if fb:
         ok = np.isfinite(np.concatenate([M[m] for m in ('LASIS', 'RASIS', 'LMEK', 'LLEK', 'RMEK', 'RLEK', 'LMM', 'LLM', 'RMM', 'RLM')], 1)).all(1); w = np.where(ok)[0]; M = {m: v[w[0]:w[-1] + 1] for m, v in M.items()}; holes = int((~ok[w[0]:w[-1] + 1]).sum()); M = football(M)
     info = {'src': src, 'rate': rate, 'n': len(next(iter(M.values())))}
-    req = [m for m in (('LKneL', 'RKneL', 'LAnkL', 'RAnkL', 'LToeM', 'RToeM') if 'LKneM' in M else ('LKNE', 'RKNE', 'LANK', 'RANK', 'LTOE', 'RTOE', 'LFWT', 'RFWT')) if m in M]; ok = np.all([np.isfinite(M[m]).all(1) for m in req], 0); w = np.where(ok)[0]
+    req = [m for m in (tuple('point%d' % i for i in range(1, 22)) if 'point21' in M else ('LKneL', 'RKneL', 'LAnkL', 'RAnkL', 'LToeM', 'RToeM') if 'LKneM' in M else ('LKNE', 'RKNE', 'LANK', 'RANK', 'LTOE', 'RTOE', 'LFWT', 'RFWT')) if m in M]; ok = np.all([np.isfinite(M[m]).all(1) for m in req], 0); w = np.where(ok)[0]
     if not len(w): raise SystemExit('no picture with all leg markers')
     a, b = w[0], w[-1] + 1   # the ends where a leg marker is missing are cut off, not made up
     if t0 is not None: a = max(a, int(t0 * rate))

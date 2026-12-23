@@ -1,0 +1,526 @@
+# seconds.py
+ACCAD                      clips 138,  558.8 s in all | with a quick change:  39 clips,  67.6 s | turns 18, stops 7, starts 17 | slide 1.1 cm, worst tenth over 3.0
+HDM05 (22 takes)           clips  31, 1535.1 s in all | with a quick change:   1 clips,   0.9 s | turns 0, stops 0, starts 1 | slide 1.2 cm, worst tenth over 7.0
+Nitschke V-cut             clips  30,   55.4 s in all | with a quick change:  20 clips,  24.7 s | turns 20, stops 0, starts 0 | slide 1.3 cm, worst tenth over 1.9
+football 1-3 start         clips  33,   26.3 s in all | with a quick change:   0 clips,   0.0 s | turns 0, stops 0, starts 0 | slide 1.1 cm, worst tenth over 2.7
+football 10-12 cut         clips  33,   32.8 s in all | with a quick change:   9 clips,   8.3 s | turns 9, stops 0, starts 0 | slide 1.6 cm, worst tenth over 2.8
+football 4-6 stop          clips  33,   37.9 s in all | with a quick change:  18 clips,  17.2 s | turns 0, stops 18, starts 0 | slide 1.1 cm, worst tenth over 2.5
+football 7-9 half turn     clips  33,   63.0 s in all | with a quick change:  32 clips,  45.2 s | turns 29, stops 1, starts 2 | slide 1.2 cm, worst tenth over 3.0
+tennis (174 picked)        clips 174, 1584.2 s in all | with a quick change:  55 clips,  99.0 s | turns 1, stops 34, starts 22 | slide 5.9 cm, worst tenth over 15.7
+
+# measure.py cod*
+cod_Participant_02_vcut_trial0122_measured_m R  0.67- 1.07 dv  2.1 (0.5 g) step   75° | in  2.1 out  2.5 slowest  1.0 turn   87° in 1.28 s | hips  85 wide  78 foot off  73 knee  52
+cod_Participant_02_vcut_trial0123_measured_m R  0.57- 1.03 dv  2.0 (0.4 g) step   76° | in  2.0 out  2.5 slowest  0.9 turn   88° in 1.30 s | hips  84 wide  77 foot off  69 knee  57
+cod_Participant_02_vcut_trial0130_measured_m R  0.57- 0.93 dv  1.9 (0.5 g) step   65° | in  2.1 out  2.7 slowest  1.2 turn   79° in 1.17 s | hips  85 wide  76 foot off  72 knee  51
+cod_Participant_03_vcut_trial0089_measured_m R  0.39- 0.72 dv  1.8 (0.6 g) step   72° | in  2.2 out  2.3 slowest  1.0 turn   89° in 1.22 s | hips  83 wide  72 foot off  60 knee  61
+cod_Participant_03_vcut_trial0095_measured_m R  0.27- 0.61 dv  2.0 (0.6 g) step   75° | in  1.6 out  2.2 slowest  1.1 turn   86° in 0.90 s | hips  81 wide  75 foot off  62 knee  66
+cod_Participant_03_vcut_trial0099_measured_m R  0.91- 1.22 dv  1.8 (0.6 g) step   68° | in  2.3 out  2.2 slowest  1.1 turn   88° in 1.18 s | hips  82 wide  67 foot off  58 knee  62
+cod_Participant_04_vcut_trial0079_measured_m R  0.52- 0.92 dv  1.9 (0.5 g) step   62° | in  2.4 out  2.3 slowest  1.3 turn   81° in 1.26 s | hips  85 wide  52 foot off  55 knee  52
+cod_Participant_04_vcut_trial0080_measured_m R  0.53- 0.93 dv  1.9 (0.5 g) step   65° | in  2.3 out  2.2 slowest  1.2 turn   85° in 1.25 s | hips  85 wide  56 foot off  56 knee  52
+cod_Participant_04_vcut_trial0081_measured_m R  0.57- 0.94 dv  1.9 (0.5 g) step   66° | in  2.3 out  2.2 slowest  1.2 turn   81° in 1.27 s | hips  84 wide  43 foot off  54 knee  54
+cod_Participant_05_vcut_trial0084_measured_m R  0.61- 0.97 dv  1.6 (0.4 g) step   63° | in  2.3 out  2.2 slowest  1.0 turn   88° in 1.25 s | hips  84 wide  62 foot off  56 knee  59
+cod_Participant_05_vcut_trial0085_measured_m R  0.61- 0.98 dv  1.6 (0.4 g) step   61° | in  2.3 out  2.2 slowest  1.1 turn   85° in 1.22 s | hips  84 wide  65 foot off  63 knee  54
+cod_Participant_05_vcut_trial0089_measured_m R  0.53- 0.91 dv  1.8 (0.5 g) step   74° | in  2.4 out  2.1 slowest  0.9 turn   85° in 1.29 s | hips  82 wide  63 foot off  57 knee  66
+cod_Participant_06_vcut_trial0103_measured_m R  0.60- 1.00 dv  1.6 (0.4 g) step   59° | in  2.4 out  2.2 slowest  1.3 turn   85° in 1.25 s | hips  86 wide  66 foot off  63 knee  45
+cod_Participant_06_vcut_trial0105_measured_m R  0.59- 0.97 dv  1.5 (0.4 g) step   57° | in  2.3 out  2.1 slowest  1.2 turn   86° in 1.27 s | hips  88 wide  54 foot off  54 knee  47
+cod_Participant_06_vcut_trial0107_measured_m R  0.62- 1.05 dv  1.6 (0.4 g) step   63° | in  2.3 out  2.1 slowest  1.1 turn   84° in 1.31 s | hips  87 wide  53 foot off  53 knee  51
+cod_Participant_07_vcut_trial0091_measured_m R  0.33- 0.58 dv  1.4 (0.6 g) step   49° | in  1.9 out  1.9 slowest  1.3 turn   62° in 0.74 s | hips  88 wide  38 foot off  47 knee  44
+cod_Participant_07_vcut_trial0101_measured_m R  0.53- 0.82 dv  1.6 (0.6 g) step   56° | in  2.4 out  1.8 slowest  1.2 turn   82° in 1.28 s | hips  88 wide  49 foot off  50 knee  43
+cod_Participant_07_vcut_trial0106_measured_m R  0.23- 0.58 dv  1.6 (0.4 g) step   63° | in  1.7 out  1.5 slowest  1.0 turn   77° in 0.89 s | hips  89 wide  48 foot off  50 knee  47
+cod_Participant_08_vcut_trial0076_measured_m R  0.56- 0.91 dv  1.2 (0.4 g) step   49° | in  2.0 out  1.9 slowest  1.1 turn   76° in 1.15 s | hips  90 wide  47 foot off  50 knee  38
+cod_Participant_08_vcut_trial0077_measured_m R  0.52- 0.88 dv  1.3 (0.4 g) step   53° | in  2.0 out  1.9 slowest  1.1 turn   81° in 1.17 s | hips  89 wide  47 foot off  47 knee  43
+cod_Participant_08_vcut_trial0091_measured_m R  0.57- 0.91 dv  1.4 (0.4 g) step   56° | in  2.2 out  2.1 slowest  1.1 turn   83° in 1.14 s | hips  88 wide  48 foot off  50 knee  43
+cod_Participant_09_vcut_trial0152_measured_m R  0.67- 0.97 dv  1.4 (0.5 g) step   49° | in  2.2 out  2.2 slowest  1.4 turn   80° in 0.97 s | hips  86 wide  68 foot off  60 knee  48
+cod_Participant_09_vcut_trial0155_measured_m R  0.33- 0.61 dv  1.2 (0.4 g) step   42° | in  2.1 out  2.2 slowest  1.4 turn   72° in 0.95 s | hips  88 wide  59 foot off  59 knee  40
+cod_Participant_09_vcut_trial0157_measured_m R  0.49- 0.80 dv  1.4 (0.5 g) step   50° | in  2.0 out  2.1 slowest  1.3 turn   75° in 1.01 s | hips  88 wide  65 foot off  59 knee  42
+cod_Participant_10_vcut_trial0104_measured_m R  0.66- 1.06 dv  1.9 (0.5 g) step   65° | in  2.1 out  2.2 slowest  1.2 turn   84° in 1.18 s | hips  86 wide  59 foot off  53 knee  48
+cod_Participant_10_vcut_trial0106_measured_m R  0.56- 0.93 dv  1.7 (0.5 g) step   59° | in  2.1 out  2.2 slowest  1.2 turn   79° in 1.12 s | hips  88 wide  57 foot off  55 knee  42
+cod_Participant_10_vcut_trial0110_measured_m R  0.62- 1.04 dv  1.8 (0.4 g) step   73° | in  2.1 out  1.9 slowest  1.0 turn   81° in 1.27 s | hips  87 wide  53 foot off  51 knee  51
+cod_Participant_11_vcut_trial0093_measured_m R  0.67- 0.97 dv  1.6 (0.5 g) step   57° | in  2.2 out  1.9 slowest  1.1 turn   79° in 1.18 s | hips  87 wide  47 foot off  51 knee  49
+cod_Participant_11_vcut_trial0094_measured_m R  0.67- 0.99 dv  1.6 (0.5 g) step   52° | in  2.2 out  2.0 slowest  1.2 turn   80° in 1.22 s | hips  87 wide  47 foot off  51 knee  51
+cod_Participant_11_vcut_trial0095_measured_m R  0.66- 0.97 dv  1.5 (0.5 g) step   53° | in  2.1 out  2.0 slowest  1.2 turn   82° in 1.22 s | hips  89 wide  44 foot off  49 knee  49
+
+# measure.py m1_*
+m1_Run_C10_run_back_stop_run_forward         R  2.28- 3.57 dv  3.5 (0.3 g) step  176° | in  2.6 out  3.8 slowest  0.1 turn -180° in 2.18 s | hips  85 wide  19 foot off  57 knee  45
+m1_Run_C11_run_turn_left_90                  L  1.37- 1.58 dv  1.2 (0.6 g) step   20° | in  2.9 out  4.1 slowest  2.9 turn   28° in 0.67 s | hips  80 wide  12 foot off  60 knee  59
+m1_Run_C12_run_turn_left_45                  L  1.15- 1.36 dv  1.0 (0.5 g) step   14° | in  3.8 out  4.4 slowest  2.9 turn   48° in 1.02 s | hips  80 wide  51 foot off  61 knee  65
+m1_Run_C13_run_turn_left_135                 R  0.92- 1.51 dv  3.3 (0.6 g) step  137° | in  3.4 out  3.4 slowest  0.3 turn  141° in 1.58 s | hips  74 wide  36 foot off  64 knee  71
+m1_Run_C14_run_turn_right_90                 L  0.88- 1.20 dv  1.8 (0.6 g) step  -60° | in  4.1 out  3.7 slowest  1.3 turn  -96° in 1.32 s | hips  74 wide  39 foot off  62 knee  64
+m1_Run_C15_run_turn_right_45                 L  1.28- 1.48 dv  0.8 (0.4 g) step  -11° | in  4.1 out  4.6 slowest  4.1 turn  -10° in 0.32 s | hips  84 wide  36 foot off  63 knee  50
+m1_Run_C16_run_turn_right_135                L  0.93- 1.36 dv  2.5 (0.6 g) step  -99° | in  3.9 out  3.6 slowest  0.7 turn -130° in 1.42 s | hips  74 wide  29 foot off  69 knee  59
+m1_Run_C17_run_turn_around                   L  1.54- 2.07 dv  3.1 (0.6 g) step -161° | in  2.7 out  3.6 slowest  0.1 turn  179° in 1.52 s | hips  83 wide  10 foot off  67 knee  52
+m1_Run_C18_run_turn_change_direction         L  1.04- 1.30 dv  1.3 (0.5 g) step  -34° | in  3.2 out  3.8 slowest  1.7 turn  -76° in 1.25 s | hips  81 wide  50 foot off  60 knee  45
+m1_Run_C19_run_2_hop_2_walk                  L  1.50- 2.15 dv  0.8 (0.1 g) step   -3° | in  3.0 out  1.4 slowest  1.1 turn   -1° in 1.48 s | hips  87 wide  22 foot off  57 knee  45
+m1_Run_C1_Stand_to_Run                       L  1.67- 2.10 dv  1.7 (0.4 g) step   -1° | in  1.4 out  3.9 slowest  1.4 turn   -4° in 0.87 s | hips  86 wide  18 foot off  62 knee  58
+m1_Run_C20_run_2_jump_2_walk                 L  1.98- 2.67 dv  1.1 (0.2 g) step   -9° | in  3.4 out  1.0 slowest  0.8 turn   11° in 1.53 s | hips  71 wide  28 foot off  54 knee  75
+m1_Run_C21_run_to_pickup_box                 L  0.79- 1.10 dv  0.8 (0.3 g) step  -10° | in  4.0 out  4.2 slowest  2.7 turn  -12° in 1.20 s | hips  74 wide  31 foot off  58 knee  75
+m1_Run_C22_run_with_box                      L  0.42- 0.54 dv  0.3 (0.2 g) step    2° | in  5.6 out  5.8 slowest  5.4 turn    4° in 0.27 s | hips  92 wide  17 foot off  43 knee  41
+m1_Run_C23_put_down_box_to_run               L  2.55- 2.72 dv  1.2 (0.8 g) step    1° | in  5.3 out  5.2 slowest  3.9 turn    0° in 0.25 s | hips  90 wide  20 foot off  48 knee  43
+m1_Run_C24_quick_side_step_left              R  0.82- 1.27 dv  2.1 (0.5 g) step  nan° | in  0.3 out  2.5 slowest  0.3 turn   -2° in 0.63 s | hips  78 wide  14 foot off  68 knee  65
+m1_Run_C25_quick_side_step_right             R  0.78- 0.89 dv  0.6 (0.6 g) step   -4° | in  2.6 out  1.9 slowest  1.9 turn   -5° in 0.16 s | hips  76 wide  19 foot off  57 knee  61
+m1_Run_C26_run_to_crouch                     L  1.00- 1.34 dv  0.9 (0.3 g) step   -1° | in  3.8 out  1.4 slowest  1.4 turn    1° in 0.72 s | hips  83 wide  26 foot off  60 knee  70
+m1_Run_C27_crouch_to_run                     L  1.30- 1.57 dv  1.9 (0.7 g) step   -8° | in  1.8 out  4.7 slowest  1.7 turn   -6° in 0.81 s | hips  43 wide  31 foot off  59 knee  96
+m1_Run_C2_Run_to_Stand                       R  1.92- 2.29 dv  0.9 (0.3 g) step    4° | in  2.5 out  0.9 slowest  0.9 turn    4° in 0.68 s | hips  92 wide  20 foot off  43 knee  54
+m1_Run_C3_Run                                L  1.28- 1.43 dv  0.3 (0.2 g) step    1° | in  5.1 out  4.8 slowest  4.4 turn   -1° in 0.58 s | hips  93 wide  19 foot off  34 knee  48
+m1_Run_C4_Run_to_Walk                        R  1.32- 1.71 dv  1.1 (0.3 g) step    1° | in  3.3 out  1.5 slowest  1.5 turn   -1° in 0.72 s | hips  88 wide  20 foot off  45 knee  59
+m1_Run_C5_walk_to_run                        L  0.82- 1.48 dv  1.4 (0.2 g) step   -2° | in  1.4 out  4.1 slowest  1.1 turn    6° in 1.56 s | hips  86 wide  23 foot off  65 knee  43
+m1_Run_C6_stand_to_run_back                  R  4.30- 4.62 dv  1.4 (0.4 g) step  nan° | in  0.2 out  2.5 slowest  0.2 turn  -13° in 0.81 s | hips  84 wide  40 foot off  40 knee  67
+m1_Run_C7_run_back                           L  0.04- 0.13 dv  0.4 (0.4 g) step    3° | in  2.3 out  3.2 slowest  2.3 turn    3° in 0.42 s | hips  93 wide  29 foot off  28 knee  45
+m1_Run_C8_run_back_to_stand                  L  2.26- 2.79 dv  1.5 (0.3 g) step    4° | in  2.9 out  0.8 slowest  0.8 turn   -3° in 0.89 s | hips  89 wide  32 foot off  47 knee  27
+m1_Run_C9_run_back_turn_run_forward          L  1.41- 1.55 dv  0.5 (0.3 g) step    5° | in  4.2 out  5.0 slowest  4.2 turn    9° in 0.52 s | hips  92 wide  12 foot off  59 knee  39
+
+# measure.py m2_*
+m2_A10_Lie_to_crouch                         R  2.05- 3.27 dv  0.3 (0.0 g) step  nan° | in  0.3 out  0.2 slowest  0.1 turn  -81° in 1.22 s | hips  28 wide  50 foot off  49 knee 142 (clip starts or ends in it)
+m2_A11_Crawl                                 L  9.48- 9.87 dv  0.4 (0.1 g) step  nan° | in  0.7 out  0.6 slowest  0.1 turn   20° in 1.03 s | hips   6 wide  68 foot off  64 knee 143
+m2_A12_Crawl_Backwards                       R  8.15-10.00 dv  0.5 (0.0 g) step  nan° | in  0.6 out  0.5 slowest  0.1 turn  -40° in 2.38 s | hips   1 wide  61 foot off 111 knee 122
+m2_A14_stand_to_skip                         L  2.94- 3.11 dv  0.7 (0.4 g) step    3° | in  1.3 out  2.3 slowest  1.3 turn    4° in 0.39 s | hips  88 wide   4 foot off  47 knee  41
+m2_A15_skip_to_stand                         L  0.70- 0.93 dv  0.7 (0.3 g) step   -1° | in  2.4 out  1.8 slowest  1.7 turn   -1° in 0.33 s | hips  90 wide  21 foot off  59 knee  56
+m2_A1_Stand                                  L  0.00- 3.19 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -163° in 3.19 s | hips 100 wide  26 foot off  17 knee  26 (clip starts or ends in it)
+m2_A2_Sway                                   L  0.00-10.61 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -118° in 10.61 s | hips 100 wide  34 foot off  32 knee  33 (clip starts or ends in it)
+m2_A3_Swing_arms                             L  1.62- 3.52 dv  0.2 (0.0 g) step  nan° | in  0.1 out  0.1 slowest  0.0 turn    1° in 2.39 s | hips  99 wide  29 foot off  20 knee  31
+m2_A4_Look_Around                            L  0.00-15.77 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn  109° in 15.77 s | hips 100 wide  18 foot off  16 knee  29 (clip starts or ends in it)
+m2_A5_Pick_up_box                            L  0.00- 5.93 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn  -18° in 5.93 s | hips  47 wide  23 foot off  22 knee 133 (clip starts or ends in it)
+m2_A6_Box_lift                               R  6.91-11.00 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn  -29° in 4.09 s | hips  99 wide  19 foot off  18 knee   4 (clip starts or ends in it)
+m2_A7_Crouch                                 R  0.35- 0.42 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn  -12° in 0.52 s | hips 103 wide  21 foot off  17 knee   4
+m2_A8_Crouch_to_Lie                          L  3.71- 3.82 dv  0.0 (0.0 g) step  nan° | in  0.1 out  0.2 slowest  0.1 turn  -10° in 0.11 s | hips  -4 wide  32 foot off  94 knee  49
+m2_C10_run_backwards_stop_run_forward        R  1.66- 2.46 dv  2.6 (0.3 g) step -164° | in  2.7 out  2.6 slowest  0.2 turn -172° in 1.69 s | hips  80 wide  23 foot off  65 knee  46
+m2_C11_run_turn_left_90                      R  0.97- 1.37 dv  1.9 (0.5 g) step   63° | in  3.1 out  2.7 slowest  1.3 turn   91° in 1.39 s | hips  78 wide  80 foot off  60 knee  60
+m2_C12_run_turn_left_45                      R  0.72- 0.98 dv  1.5 (0.6 g) step   25° | in  3.6 out  3.9 slowest  3.1 turn   36° in 1.08 s | hips  80 wide  67 foot off  67 knee  59
+m2_C13_run_turn_left_135                     L  0.51- 1.27 dv  3.8 (0.5 g) step  135° | in  3.3 out  3.0 slowest  0.3 turn  137° in 1.62 s | hips  73 wide  54 foot off  45 knee  98
+m2_C14_run_turn_right_90                     L  0.92- 1.43 dv  2.5 (0.5 g) step  -72° | in  3.3 out  3.3 slowest  1.1 turn  -82° in 1.31 s | hips  75 wide  86 foot off  63 knee  79
+m2_C15_run_turn_right_45                     L  1.05- 1.32 dv  1.7 (0.6 g) step  -38° | in  3.1 out  3.5 slowest  2.1 turn  -58° in 1.14 s | hips  76 wide  58 foot off  56 knee  74
+m2_C16_run_turn_around                       L  1.77- 2.28 dv  2.4 (0.5 g) step -179° | in  2.2 out  2.9 slowest  0.1 turn -173° in 1.51 s | hips  78 wide  19 foot off  61 knee  68
+m2_C16_run_turn_right_135                    L  1.12- 1.56 dv  2.3 (0.5 g) step -117° | in  3.0 out  3.0 slowest  0.4 turn -132° in 1.38 s | hips  73 wide  49 foot off  64 knee  80
+m2_C17_run_change_direction                  L  0.89- 1.14 dv  1.6 (0.6 g) step  -36° | in  2.9 out  3.5 slowest  2.2 turn  -55° in 1.04 s | hips  78 wide  48 foot off  54 knee  70
+m2_C18_run_to_hop_to_walk                    L  0.53- 0.72 dv  1.2 (0.6 g) step    3° | in  3.6 out  2.2 slowest  2.0 turn    4° in 1.12 s | hips  86 wide  16 foot off  54 knee  65
+m2_C19_run_to_jump_to_walk                   L  1.12- 1.29 dv  1.9 (1.1 g) step  -10° | in  3.6 out  1.9 slowest  1.5 turn   -1° in 0.57 s | hips  68 wide  27 foot off  38 knee 106
+m2_C1_stand_to_run                           R  2.37- 2.79 dv  1.3 (0.3 g) step    3° | in  1.4 out  3.3 slowest  1.4 turn    6° in 0.88 s | hips  84 wide  19 foot off  53 knee  63
+m2_C20_run_to_pickup_box                     L  1.19- 1.46 dv  1.0 (0.4 g) step   -4° | in  3.3 out  3.8 slowest  2.2 turn   11° in 1.14 s | hips  73 wide  22 foot off  47 knee  80
+m2_C22_run_with_box                          R  0.02- 0.14 dv  0.0 (0.0 g) step   -0° | in  4.4 out  4.9 slowest  4.4 turn   -1° in 0.62 s | hips  92 wide  10 foot off  34 knee  46
+m2_C23_put_down_box_to_run                   L  0.45- 1.12 dv  2.3 (0.4 g) step  nan° | in  0.4 out  3.6 slowest  0.4 turn   -4° in 1.17 s | hips  74 wide  22 foot off  49 knee  96
+m2_C24_quick_sidestep_left                   L  0.47- 1.94 dv  2.4 (0.2 g) step -167° | in  2.0 out  0.5 slowest  0.0 turn -170° in 1.51 s | hips  80 wide  20 foot off  68 knee  39 (clip starts or ends in it)
+m2_C25_quick_sidestep_right                  L  0.00- 0.58 dv  1.8 (0.3 g) step  nan° | in  0.1 out  1.8 slowest  0.1 turn   -7° in 0.58 s | hips  78 wide  14 foot off  66 knee  73 (clip starts or ends in it)
+m2_C26_run_to_crouch                         L  0.79- 1.05 dv  1.1 (0.4 g) step   -5° | in  3.9 out  1.5 slowest  1.5 turn   -5° in 0.71 s | hips  49 wide  18 foot off  54 knee 105
+m2_C27_crouch_to_run                         L  0.44- 0.66 dv  0.7 (0.3 g) step    1° | in  2.9 out  4.5 slowest  2.9 turn    0° in 0.62 s | hips  65 wide  29 foot off  64 knee  66
+m2_C27_crouch_to_run_t2                      L  0.52- 0.72 dv  0.9 (0.4 g) step   -1° | in  2.8 out  4.5 slowest  2.7 turn   -4° in 0.62 s | hips  64 wide  24 foot off  70 knee  86
+m2_C2_run_to_stand                           R  0.53- 0.75 dv  0.4 (0.2 g) step    1° | in  3.2 out  3.0 slowest  2.7 turn    2° in 0.41 s | hips  89 wide  20 foot off  44 knee  55
+m2_C3_run                                    L  0.23- 0.42 dv  0.2 (0.1 g) step    3° | in  3.6 out  3.9 slowest  3.3 turn    1° in 0.68 s | hips  88 wide  23 foot off  37 knee  62
+m2_C4_run_to_walk                            L  0.82- 1.25 dv  0.9 (0.2 g) step   -2° | in  3.1 out  2.0 slowest  1.5 turn   -3° in 0.99 s | hips  87 wide  15 foot off  52 knee  61
+m2_C4_run_to_walk_a                          L  0.82- 1.25 dv  0.9 (0.2 g) step   -2° | in  3.1 out  2.0 slowest  1.5 turn   -3° in 0.99 s | hips  87 wide  15 foot off  52 knee  61
+m2_C5_walk_to_run                            R  1.50- 1.64 dv  0.7 (0.5 g) step   -2° | in  2.1 out  3.3 slowest  2.0 turn    6° in 0.86 s | hips  86 wide  16 foot off  64 knee   4
+m2_C6_stand_to_run_backwards                 R  3.72- 4.03 dv  0.7 (0.2 g) step   -9° | in  1.8 out  2.8 slowest  1.6 turn   -9° in 0.70 s | hips  84 wide  39 foot off  40 knee  51
+m2_C7_run_backwards_t2                       R  0.79- 0.90 dv  0.5 (0.5 g) step   -4° | in  2.5 out  3.2 slowest  2.4 turn   -3° in 0.67 s | hips  89 wide  27 foot off  38 knee  50
+m2_C8_run_backwards_to_stand                 R  1.96- 2.71 dv  1.3 (0.2 g) step   -8° | in  2.9 out  0.6 slowest  0.6 turn   -4° in 1.15 s | hips  89 wide  18 foot off  55 knee  19
+m2_C9_run_backwards_turn_run_forward         R  1.02- 1.48 dv  1.0 (0.2 g) step   -5° | in  3.0 out  2.6 slowest  1.6 turn   -6° in 1.41 s | hips  88 wide  27 foot off  46 knee  46
+m2_D10_victory_2                             L  2.70- 4.32 dv  1.3 (0.1 g) step  nan° | in  0.5 out  0.8 slowest  0.0 turn  176° in 1.68 s | hips  79 wide  21 foot off  49 knee  81
+m2_D11_ready_to_taunt_one_to_ready           L  2.02- 3.37 dv  0.1 (0.0 g) step  nan° | in  0.6 out  0.7 slowest  0.0 turn  177° in 1.97 s | hips  93 wide   4 foot off  33 knee  34
+m2_D12_ready_to_taunt_two_to_ready           L  3.32- 3.84 dv  0.8 (0.1 g) step  nan° | in  0.8 out  0.3 slowest  0.0 turn   15° in 0.67 s | hips  92 wide   4 foot off  48 knee  49
+m2_D13_crouch_to_ready                       L  0.81- 1.21 dv  0.6 (0.2 g) step  nan° | in  0.4 out  0.3 slowest  0.1 turn  170° in 0.51 s | hips  99 wide  13 foot off  28 knee  34
+m2_D14_ready_to_crouch                       R  0.00- 1.91 dv  0.2 (0.0 g) step  nan° | in  0.0 out  0.2 slowest  0.0 turn -126° in 1.91 s | hips  52 wide  57 foot off  35 knee 115 (clip starts or ends in it)
+m2_D15_switch_stance                         L  1.90- 3.02 dv  0.5 (0.0 g) step  nan° | in  0.4 out  0.0 slowest  0.0 turn  139° in 1.12 s | hips  92 wide  12 foot off  42 knee  49 (clip starts or ends in it)
+m2_D16_switch_stance_and_bounce              R  0.78- 2.46 dv  0.6 (0.0 g) step  nan° | in  0.4 out  0.5 slowest  0.0 turn  177° in 1.93 s | hips  91 wide  28 foot off  38 knee  56
+m2_D1_stand_to_ready                         L  0.00- 0.32 dv  0.1 (0.0 g) step  nan° | in  0.0 out  0.4 slowest  0.0 turn  135° in 0.81 s | hips 101 wide  23 foot off  17 knee  31 (clip starts or ends in it)
+m2_D2_walk_to_ready                          L  1.97- 2.66 dv  1.1 (0.2 g) step  nan° | in  1.9 out  0.4 slowest  0.4 turn  -17° in 1.12 s | hips  94 wide  19 foot off  54 knee  40
+m2_D3_run_to_ready                           R  0.62- 0.75 dv  0.6 (0.5 g) step    2° | in  3.4 out  2.2 slowest  2.0 turn    2° in 0.51 s | hips  87 wide  25 foot off  46 knee  48
+m2_D4_ready_to_relax                         R  0.00- 1.67 dv  0.3 (0.0 g) step  nan° | in  0.0 out  0.3 slowest  0.0 turn -106° in 1.70 s | hips  93 wide  44 foot off  49 knee  23 (clip starts or ends in it)
+m2_D5_ready_to_walk_away                     L  2.00- 2.67 dv  0.7 (0.1 g) step  -15° | in  0.7 out  1.7 slowest  0.7 turn  -15° in 0.76 s | hips  93 wide  32 foot off  39 knee  45
+m2_D6_ready_to_run                           R  2.34- 2.51 dv  0.7 (0.4 g) step   -1° | in  4.1 out  3.4 slowest  3.4 turn    2° in 0.55 s | hips  90 wide  17 foot off  46 knee  45
+m2_D7_walk_to_bow                            R  0.29- 0.89 dv  0.6 (0.1 g) step    7° | in  1.0 out  1.9 slowest  1.0 turn    6° in 0.68 s | hips  93 wide  20 foot off  48 knee  32
+m2_D8_bow_to_ready                           R  0.00- 3.32 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -120° in 3.32 s | hips  96 wide  15 foot off  34 knee  30 (clip starts or ends in it)
+m2_D9_t2_male2_blanks                        L  3.93- 4.42 dv  0.6 (0.1 g) step  -23° | in  1.1 out  1.8 slowest  1.1 turn  -27° in 0.64 s | hips  94 wide  42 foot off  48 knee  36
+m2_D9_victory_1                              R  6.82- 7.72 dv  1.7 (0.2 g) step -173° | in  1.2 out  0.8 slowest  0.0 turn -171° in 1.27 s | hips  96 wide  12 foot off  54 knee  21
+m2_D9_warm_up_to_ready_to_warm_up            R  2.48- 4.62 dv  0.8 (0.0 g) step  nan° | in  0.6 out  0.4 slowest  0.0 turn -171° in 2.63 s | hips  98 wide  43 foot off  44 knee  14
+m2_E10_side_step_right                       L  0.00- 0.82 dv  1.3 (0.2 g) step  nan° | in  0.0 out  1.3 slowest  0.0 turn -147° in 0.82 s | hips  91 wide  86 foot off  49 knee  57 (clip starts or ends in it)
+m2_E11_block_left_high                       R  0.00- 2.67 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -167° in 2.67 s | hips  91 wide  25 foot off  55 knee  30 (clip starts or ends in it)
+m2_E12_block_left_low                        R  3.97- 4.57 dv  1.8 (0.3 g) step -171° | in  1.1 out  0.8 slowest  0.1 turn -166° in 0.91 s | hips  86 wide  36 foot off  51 knee  49
+m2_E13_block_right_high                      L  1.92- 2.24 dv  0.1 (0.0 g) step  nan° | in  0.6 out  0.0 slowest  0.0 turn   31° in 0.71 s | hips  95 wide   3 foot off  32 knee  49
+m2_E14_block_right_low                       R  1.07- 1.62 dv  0.8 (0.2 g) step  nan° | in  1.0 out  0.9 slowest  0.0 turn  177° in 0.89 s | hips  90 wide   8 foot off  56 knee  30
+m2_E15_block_left_middle                     L  0.00- 2.30 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -134° in 2.30 s | hips  89 wide  42 foot off  33 knee  55 (clip starts or ends in it)
+m2_E16_block_right_middle                    L  0.00- 2.48 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn -143° in 2.48 s | hips  94 wide  64 foot off  42 knee  49 (clip starts or ends in it)
+m2_E17_block_middle_high                     L  0.58- 1.65 dv  2.0 (0.2 g) step -177° | in  1.3 out  0.8 slowest  0.0 turn -177° in 1.07 s | hips  91 wide   6 foot off  51 knee  48
+m2_E18_block_middle_low                      R  0.82- 1.77 dv  1.7 (0.2 g) step  174° | in  1.0 out  0.8 slowest  0.0 turn  175° in 1.02 s | hips  88 wide  21 foot off  46 knee  51
+m2_E19_dodge_left                            L  0.00- 2.17 dv  0.4 (0.0 g) step  nan° | in  0.1 out  0.4 slowest  0.0 turn   93° in 2.17 s | hips  91 wide  53 foot off  38 knee  44 (clip starts or ends in it)
+m2_E19_dodge_left_t2                         L  0.00- 2.55 dv  0.1 (0.0 g) step  nan° | in  0.0 out  0.1 slowest  0.0 turn  -20° in 2.55 s | hips  91 wide  25 foot off  29 knee  63 (clip starts or ends in it)
+m2_E1_Turn_around_right                      L  6.71- 8.15 dv  0.3 (0.0 g) step  nan° | in  0.5 out  0.3 slowest  0.0 turn  -19° in 1.73 s | hips  94 wide  16 foot off  33 knee  51
+m2_E20_dodge_right                           L  0.00- 2.76 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn  178° in 2.76 s | hips  92 wide  59 foot off  33 knee  45 (clip starts or ends in it)
+m2_E21_duck_left                             L  1.30- 2.65 dv  1.3 (0.1 g) step  nan° | in  1.3 out  0.0 slowest  0.0 turn  129° in 1.35 s | hips  75 wide  34 foot off  57 knee  40 (clip starts or ends in it)
+m2_E22_duck_right                            L  1.32- 2.26 dv  0.3 (0.0 g) step  nan° | in  1.4 out  0.0 slowest  0.0 turn -176° in 1.52 s | hips  92 wide  35 foot off  32 knee  29
+m2_E2_Turn_around_left                       R  1.10- 2.51 dv  0.5 (0.0 g) step  nan° | in  0.3 out  0.4 slowest  0.1 turn   58° in 1.76 s | hips  95 wide  31 foot off  42 knee  38
+m2_E3_advance                                L  2.33- 2.83 dv  1.0 (0.2 g) step  nan° | in  1.2 out  1.4 slowest  0.3 turn    2° in 0.93 s | hips  90 wide  11 foot off  47 knee  57
+m2_E4_quick_advance                          L  1.18- 1.43 dv  0.9 (0.4 g) step   -4° | in  1.7 out  2.5 slowest  1.4 turn    2° in 0.84 s | hips  84 wide  12 foot off  59 knee  67
+m2_E5_retreat                                L  4.62- 5.23 dv  0.8 (0.1 g) step  nan° | in  1.1 out  1.2 slowest  0.1 turn    2° in 1.00 s | hips  93 wide  10 foot off  48 knee  53
+m2_E6_quick_retreat                          R  4.12- 4.48 dv  0.9 (0.3 g) step    3° | in  2.3 out  0.8 slowest  0.8 turn    7° in 0.56 s | hips  88 wide  24 foot off  43 knee  64
+m2_E7_super_fast_advance                     L  2.67- 4.08 dv  1.6 (0.1 g) step -165° | in  1.8 out  0.5 slowest  0.0 turn -154° in 1.77 s | hips  84 wide   7 foot off  61 knee  56
+m2_E8_bounce                                 R  0.67- 1.05 dv  1.1 (0.3 g) step  nan° | in  0.6 out  0.5 slowest  0.0 turn   -3° in 0.88 s | hips  88 wide   6 foot off  44 knee  42
+m2_E9_side_step_left                         R  1.16- 2.13 dv  0.9 (0.1 g) step  nan° | in  1.4 out  0.3 slowest  0.0 turn -179° in 1.25 s | hips  87 wide  62 foot off  52 knee  43
+m2_male2_Calibration                         L  0.00- 2.98 dv  0.0 (0.0 g) step  nan° | in  0.0 out  0.0 slowest  0.0 turn   49° in 2.98 s | hips 100 wide  17 foot off  13 knee  26 (clip starts or ends in it)
+
+# measure.py f1_*
+f1_C10_run_backwards_stop_run_forward        L  2.40- 3.16 dv  2.5 (0.3 g) step  128° | in  2.5 out  2.8 slowest  0.3 turn  163° in 1.64 s | hips  82 wide  61 foot off  55 knee  52
+f1_C11_run_turn_left_90                      R  0.79- 1.14 dv  1.5 (0.4 g) step   39° | in  3.3 out  3.2 slowest  1.9 turn   82° in 1.16 s | hips  82 wide  67 foot off  56 knee  47
+f1_C12_run_turn_left_45                      R  1.71- 1.98 dv  0.9 (0.3 g) step   15° | in  3.4 out  3.6 slowest  2.9 turn   30° in 0.79 s | hips  87 wide  48 foot off  50 knee  51
+f1_C13_run_turn_left_135                     R  0.71- 1.21 dv  2.0 (0.4 g) step   67° | in  3.3 out  2.1 slowest  0.9 turn  125° in 1.36 s | hips  79 wide  43 foot off  61 knee  66
+f1_C14_run_turn_right_90                     L  2.24- 2.47 dv  1.6 (0.7 g) step  -41° | in  2.8 out  2.9 slowest  1.9 turn  -76° in 1.00 s | hips  85 wide  61 foot off  52 knee  37
+f1_C15_run_turn_right_45                     L  0.54- 0.75 dv  1.2 (0.6 g) step  -20° | in  3.7 out  3.7 slowest  3.1 turn  -24° in 0.76 s | hips  85 wide  41 foot off  50 knee  43
+f1_C16_run_turn_right_135                    L  0.88- 1.12 dv  1.6 (0.7 g) step  -47° | in  2.7 out  2.9 slowest  1.7 turn -127° in 1.24 s | hips  81 wide  68 foot off  65 knee  19
+f1_C17_run_turn_around                       L  2.10- 3.35 dv  4.9 (0.4 g) step  160° | in  3.4 out  3.8 slowest  0.4 turn  177° in 2.24 s | hips  60 wide  44 foot off  75 knee 106
+f1_C18_run_change_direction                  R  2.76- 3.52 dv  2.1 (0.3 g) step  nan° | in  0.4 out  3.4 slowest  0.4 turn   39° in 1.24 s | hips  86 wide  65 foot off  70 knee  35
+f1_C19_run_to_hop_to_walk                    R  2.36- 2.95 dv  1.2 (0.2 g) step   -8° | in  2.9 out  1.4 slowest  0.8 turn   -3° in 1.47 s | hips  89 wide  14 foot off  53 knee  51
+f1_C20_run_to_jump_to_walk                   R  0.42- 0.72 dv  1.3 (0.5 g) step    5° | in  3.5 out  2.3 slowest  2.0 turn    4° in 0.84 s | hips  78 wide  24 foot off  65 knee  61
+f1_C21_run_to_pick_up_box                    R  0.86- 1.20 dv  1.0 (0.3 g) step    0° | in  3.3 out  1.9 slowest  1.5 turn    1° in 0.67 s | hips  67 wide  18 foot off  59 knee  79
+f1_C21_s2_run_to_pick_up_box                 R  0.69- 1.12 dv  0.7 (0.2 g) step    7° | in  3.9 out  3.2 slowest  2.4 turn    6° in 1.42 s | hips  74 wide  36 foot off  65 knee  87
+f1_C22_run_with_box                          L  1.16- 1.37 dv  0.4 (0.2 g) step    1° | in  4.4 out  4.1 slowest  3.9 turn   -0° in 0.31 s | hips  87 wide  20 foot off  43 knee  56
+f1_C23_put_down_box_to_run                   R  1.89- 2.14 dv  0.7 (0.3 g) step    1° | in  2.8 out  4.2 slowest  2.8 turn    0° in 0.77 s | hips  83 wide  18 foot off  49 knee  62
+f1_C24_side_step_left                        R  1.16- 2.12 dv  1.6 (0.2 g) step   16° | in  2.0 out  2.8 slowest  0.2 turn    9° in 1.76 s | hips  80 wide  35 foot off  68 knee  81
+f1_C25_side_step_right                       L  1.48- 2.42 dv  1.6 (0.2 g) step    4° | in  2.0 out  3.0 slowest  0.2 turn   -7° in 1.72 s | hips  80 wide  20 foot off  73 knee  83
+f1_C26_run_to_crouch                         L  1.20- 1.44 dv  0.9 (0.4 g) step   -2° | in  3.6 out  2.2 slowest  2.0 turn   -5° in 0.63 s | hips  57 wide  23 foot off  64 knee  76
+f1_C27_crouch_to_run1                        L  0.42- 0.76 dv  1.0 (0.3 g) step    1° | in  2.2 out  4.0 slowest  2.2 turn    1° in 0.87 s | hips  81 wide  18 foot off  59 knee  62
+f1_C2_Run_to_stand                           L  1.43- 2.24 dv  1.9 (0.2 g) step  nan° | in  3.3 out  0.2 slowest  0.1 turn   61° in 1.45 s | hips  88 wide  35 foot off  64 knee  49
+f1_C3_Run                                    R  0.86- 1.05 dv  0.6 (0.3 g) step   -6° | in  4.9 out  5.0 slowest  4.4 turn   -5° in 0.38 s | hips  90 wide  14 foot off  45 knee  53
+f1_C4_Run_to_walk1                           R  0.97- 1.52 dv  1.4 (0.3 g) step    4° | in  3.5 out  1.4 slowest  0.8 turn    0° in 1.40 s | hips  89 wide  21 foot off  60 knee  53
+f1_C5_walk_to_run                            R  1.93- 2.38 dv  1.1 (0.3 g) step    3° | in  1.8 out  3.5 slowest  1.8 turn    6° in 0.93 s | hips  85 wide  22 foot off  59 knee  66
+f1_C6_stand_to_run_backwards                 L  4.70- 5.03 dv  0.8 (0.2 g) step    9° | in  1.1 out  2.2 slowest  1.0 turn    2° in 0.68 s | hips  91 wide  25 foot off  38 knee  63
+f1_C7_run_backwards                          L  0.68- 0.92 dv  0.6 (0.3 g) step    5° | in  2.7 out  3.1 slowest  2.3 turn    2° in 0.62 s | hips  91 wide  27 foot off  43 knee  54
+f1_C8_run_backwards_to_stand                 R  2.20- 2.72 dv  1.3 (0.3 g) step   -5° | in  2.8 out  1.0 slowest  1.0 turn   -6° in 0.92 s | hips  89 wide  35 foot off  45 knee  53
+f1_C9_run_backwards_turn_run_forward         L  1.83- 2.05 dv  0.7 (0.3 g) step    9° | in  4.3 out  4.3 slowest  3.9 turn    6° in 0.32 s | hips  86 wide  13 foot off  47 knee  61
+
+# measure.py fb*
+fb_Data_PP01_c3d_trial1                      L  0.54- 0.72 dv  0.3 (0.2 g) step    3° | in  3.9 out  3.9 slowest  3.4 turn    3° in 0.35 s | hips  95 wide  20 foot off  33 knee  39
+fb_Data_PP01_c3d_trial10                     R  0.44- 0.65 dv  1.4 (0.7 g) step   25° | in  3.9 out  3.3 slowest  2.6 turn   40° in 0.67 s | hips  84 wide  61 foot off  58 knee  51
+fb_Data_PP01_c3d_trial11                     R  0.34- 0.53 dv  1.6 (0.9 g) step   22° | in  4.7 out  4.2 slowest  3.3 turn   30° in 0.49 s | hips  80 wide  85 foot off  68 knee  54
+fb_Data_PP01_c3d_trial12                     R  0.38- 0.53 dv  1.2 (0.8 g) step   17° | in  5.4 out  4.2 slowest  3.5 turn   35° in 0.55 s | hips  84 wide  78 foot off  62 knee  45
+fb_Data_PP01_c3d_trial2                      R  0.44- 0.57 dv  0.3 (0.2 g) step   -3° | in  5.4 out  5.4 slowest  4.8 turn   -4° in 0.22 s | hips  95 wide  13 foot off  37 knee  41
+fb_Data_PP01_c3d_trial3                      L  0.08- 0.16 dv  0.2 (0.3 g) step   -1° | in  6.6 out  6.8 slowest  6.3 turn   -0° in 0.28 s | hips  95 wide  15 foot off  30 knee  34
+fb_Data_PP01_c3d_trial4                      R  0.67- 1.00 dv  1.9 (0.6 g) step    4° | in  4.0 out  0.7 slowest  0.7 turn    8° in 0.79 s | hips  92 wide  31 foot off  48 knee  48
+fb_Data_PP01_c3d_trial5                      L  0.33- 0.53 dv  1.0 (0.5 g) step    0° | in  4.4 out  2.8 slowest  2.4 turn    4° in 0.60 s | hips  89 wide  18 foot off  46 knee  57
+fb_Data_PP01_c3d_trial6                      L  0.45- 0.53 dv  0.9 (1.2 g) step    2° | in  6.1 out  2.9 slowest  2.9 turn    3° in 0.53 s | hips  84 wide  32 foot off  59 knee  65 (clip starts or ends in it)
+fb_Data_PP01_c3d_trial7                      R  0.52- 1.29 dv  3.5 (0.5 g) step  166° | in  4.0 out  2.4 slowest  0.1 turn  180° in 1.62 s | hips  84 wide   6 foot off  61 knee  54
+fb_Data_PP01_c3d_trial8                      R  0.73- 1.02 dv  2.1 (0.7 g) step  167° | in  3.2 out  2.8 slowest  0.2 turn -178° in 1.21 s | hips  79 wide  19 foot off  69 knee  48
+fb_Data_PP01_c3d_trial9                      L  0.36- 0.59 dv  1.6 (0.7 g) step   10° | in  4.3 out  1.0 slowest  1.0 turn   18° in 0.45 s | hips  79 wide  32 foot off  43 knee  90
+fb_Data_PP02_c3d_trial1                      R  0.27- 0.42 dv  0.3 (0.2 g) step   -1° | in  3.7 out  3.5 slowest  3.2 turn   -0° in 0.33 s | hips  96 wide  18 foot off  29 knee  39
+fb_Data_PP02_c3d_trial10                     L  0.39- 0.55 dv  1.5 (0.9 g) step   28° | in  3.2 out  3.2 slowest  2.7 turn   44° in 0.66 s | hips  85 wide  28 foot off  37 knee  47
+fb_Data_PP02_c3d_trial11                     R  0.56- 0.70 dv  1.3 (1.0 g) step   23° | in  4.8 out  3.6 slowest  2.8 turn   64° in 0.71 s | hips  74 wide  78 foot off  65 knee  30
+fb_Data_PP02_c3d_trial12                     R  0.38- 0.47 dv  1.0 (1.2 g) step   14° | in  4.9 out  4.6 slowest  3.8 turn   35° in 0.48 s | hips  78 wide  78 foot off  67 knee  20
+fb_Data_PP02_c3d_trial2                      R  0.55- 0.70 dv  0.6 (0.4 g) step   -2° | in  5.0 out  4.3 slowest  4.0 turn   -2° in 0.68 s | hips  89 wide  13 foot off  36 knee  45
+fb_Data_PP02_c3d_trial3                      L  0.37- 0.45 dv  0.3 (0.4 g) step   -0° | in  6.4 out  5.6 slowest  5.4 turn    2° in 0.31 s | hips  92 wide  15 foot off  38 knee  43
+fb_Data_PP02_c3d_trial4                      L  0.53- 0.78 dv  1.5 (0.6 g) step    1° | in  3.6 out  1.0 slowest  0.9 turn   -7° in 0.68 s | hips  88 wide  30 foot off  53 knee  48
+fb_Data_PP02_c3d_trial5                      R  0.54- 0.78 dv  1.4 (0.6 g) step   -3° | in  5.3 out  1.2 slowest  1.1 turn   -5° in 0.70 s | hips  82 wide  38 foot off  64 knee  53
+fb_Data_PP02_c3d_trial6                      R  0.07- 0.16 dv  0.7 (0.7 g) step   -0° | in  5.9 out  4.7 slowest  4.6 turn   -2° in 0.20 s | hips  89 wide  22 foot off  51 knee  71
+fb_Data_PP02_c3d_trial7                      R  0.16- 0.46 dv  2.8 (1.0 g) step  159° | in  1.9 out  2.7 slowest  0.2 turn  157° in 0.91 s | hips  73 wide  26 foot off  65 knee  54
+fb_Data_PP02_c3d_trial8                      R  0.01- 0.33 dv  2.8 (0.9 g) step  165° | in  1.6 out  2.8 slowest  0.5 turn  177° in 0.72 s | hips  68 wide  19 foot off  72 knee  49
+fb_Data_PP02_c3d_trial9                      R  0.57- 0.80 dv  2.5 (1.1 g) step  165° | in  4.5 out  2.4 slowest  0.1 turn  177° in 0.92 s | hips  69 wide   5 foot off  70 knee  47
+fb_Data_PP03_c3d_trial1                      R  0.17- 0.33 dv  0.3 (0.2 g) step   -2° | in  3.1 out  3.0 slowest  2.7 turn   -2° in 0.71 s | hips  99 wide  12 foot off  23 knee  38
+fb_Data_PP03_c3d_trial10                     R  1.04- 1.24 dv  1.4 (0.7 g) step   28° | in  2.8 out  3.2 slowest  2.4 turn   73° in 1.04 s | hips  86 wide  57 foot off  55 knee  40
+fb_Data_PP03_c3d_trial11                     R  0.62- 0.79 dv  1.8 (1.1 g) step   26° | in  4.6 out  4.2 slowest  3.5 turn   43° in 0.59 s | hips  78 wide  60 foot off  64 knee  50
+fb_Data_PP03_c3d_trial12                     R  0.59- 0.73 dv  1.8 (1.3 g) step   24° | in  5.0 out  4.7 slowest  4.0 turn   67° in 0.94 s | hips  73 wide  80 foot off  74 knee  52
+fb_Data_PP03_c3d_trial2                      L  0.61- 0.74 dv  1.9 (1.5 g) step    1° | in  5.2 out  3.0 slowest  3.0 turn   -2° in 0.63 s | hips  96 wide  14 foot off  32 knee  34
+fb_Data_PP03_c3d_trial3                      L  0.47- 0.54 dv  0.3 (0.4 g) step   -2° | in  7.1 out  7.2 slowest  6.8 turn   -0° in 0.30 s | hips  96 wide  13 foot off  26 knee  31
+fb_Data_PP03_c3d_trial4                      R  0.65- 0.78 dv  0.9 (0.7 g) step   -1° | in  3.7 out  2.4 slowest  2.4 turn    2° in 0.57 s | hips  88 wide  18 foot off  38 knee  61
+fb_Data_PP03_c3d_trial5                      L  0.49- 0.78 dv  2.3 (0.8 g) step   -1° | in  4.8 out  0.6 slowest  0.6 turn   -6° in 0.75 s | hips  87 wide  30 foot off  55 knee  67
+fb_Data_PP03_c3d_trial6                      L  0.52- 0.66 dv  1.0 (0.7 g) step   -1° | in  6.8 out  2.4 slowest  2.4 turn   -4° in 0.69 s | hips  79 wide  29 foot off  59 knee  82
+fb_Data_PP03_c3d_trial7                      R  1.01- 1.51 dv  2.8 (0.6 g) step  152° | in  3.2 out  2.1 slowest  0.2 turn  172° in 1.49 s | hips  77 wide  16 foot off  60 knee  68
+fb_Data_PP03_c3d_trial8                      R  0.70- 1.07 dv  3.1 (0.9 g) step  173° | in  4.4 out  2.4 slowest  0.0 turn  176° in 1.32 s | hips  66 wide  20 foot off  74 knee  65
+fb_Data_PP03_c3d_trial9                      R  0.62- 0.93 dv  3.0 (1.0 g) step  159° | in  5.3 out  3.4 slowest  0.1 turn  170° in 1.31 s | hips  66 wide  23 foot off  80 knee  63
+fb_Data_PP04_c3d_trial1                      R  0.41- 0.58 dv  0.3 (0.2 g) step   -4° | in  3.7 out  3.8 slowest  3.2 turn   -7° in 0.38 s | hips  92 wide  21 foot off  30 knee  41
+fb_Data_PP04_c3d_trial10                     R  0.74- 0.97 dv  1.5 (0.7 g) step   28° | in  3.6 out  3.0 slowest  2.9 turn   41° in 0.75 s | hips  82 wide  50 foot off  58 knee  54
+fb_Data_PP04_c3d_trial11                     L  0.42- 0.57 dv  0.8 (0.6 g) step   10° | in  4.1 out  3.5 slowest  3.1 turn   11° in 0.49 s | hips  84 wide  17 foot off  34 knee  68
+fb_Data_PP04_c3d_trial12                     R  0.43- 0.55 dv  1.7 (1.5 g) step   20° | in  4.9 out  4.3 slowest  3.8 turn   30° in 0.40 s | hips  81 wide  58 foot off  68 knee  45
+fb_Data_PP04_c3d_trial2                      R  0.12- 0.23 dv  0.3 (0.3 g) step   -2° | in  5.4 out  5.9 slowest  5.1 turn    1° in 0.51 s | hips  93 wide  13 foot off  37 knee  35
+fb_Data_PP04_c3d_trial3                      R  0.03- 0.13 dv  0.3 (0.3 g) step    1° | in  6.5 out  7.0 slowest  6.3 turn    1° in 0.18 s | hips  91 wide  13 foot off  43 knee  48
+fb_Data_PP04_c3d_trial4                      L  0.62- 0.78 dv  1.1 (0.7 g) step    2° | in  5.0 out  2.2 slowest  2.0 turn    4° in 0.69 s | hips  86 wide  23 foot off  51 knee  69
+fb_Data_PP04_c3d_trial5                      L  0.48- 0.63 dv  0.9 (0.6 g) step   -2° | in  5.7 out  3.3 slowest  3.0 turn   -0° in 0.69 s | hips  85 wide  21 foot off  45 knee  81
+fb_Data_PP04_c3d_trial6                      R  0.48- 0.57 dv  0.7 (0.8 g) step   -0° | in  6.3 out  4.4 slowest  4.3 turn   -2° in 0.61 s | hips  89 wide  20 foot off  48 knee  67
+fb_Data_PP04_c3d_trial7                      L  0.72- 1.40 dv  3.4 (0.5 g) step -178° | in  3.5 out  3.0 slowest  0.2 turn  175° in 1.52 s | hips  80 wide  20 foot off  42 knee  91
+fb_Data_PP04_c3d_trial8                      R  0.71- 1.66 dv  4.9 (0.5 g) step -172° | in  4.9 out  2.9 slowest  0.0 turn -172° in 1.56 s | hips  74 wide  29 foot off  40 knee  92
+fb_Data_PP04_c3d_trial9                      L  0.35- 0.75 dv  3.3 (0.9 g) step  nan° | in  4.6 out  2.8 slowest  0.1 turn  171° in 1.09 s | hips  73 wide  34 foot off  54 knee 101
+fb_Data_PP05_c3d_trial1                      R  0.68- 0.88 dv  0.2 (0.1 g) step   -3° | in  3.6 out  3.7 slowest  3.2 turn   -2° in 0.37 s | hips  94 wide  14 foot off  35 knee  42
+fb_Data_PP05_c3d_trial10                     R  0.87- 1.21 dv  2.3 (0.7 g) step   50° | in  3.3 out  2.9 slowest  2.0 turn   60° in 0.89 s | hips  77 wide  77 foot off  63 knee  70
+fb_Data_PP05_c3d_trial11                     L  1.05- 1.23 dv  1.8 (1.0 g) step   29° | in  3.7 out  3.2 slowest  3.2 turn   30° in 0.23 s | hips  78 wide  17 foot off  47 knee  47
+fb_Data_PP05_c3d_trial12                     R  0.52- 0.75 dv  1.4 (0.6 g) step   23° | in  5.1 out  3.7 slowest  2.9 turn   42° in 0.59 s | hips  76 wide  72 foot off  62 knee  64
+fb_Data_PP05_c3d_trial2                      L  0.23- 0.37 dv  0.2 (0.1 g) step   -2° | in  4.9 out  5.1 slowest  4.6 turn    0° in 0.32 s | hips  94 wide  11 foot off  35 knee  48
+fb_Data_PP05_c3d_trial3                      L  0.44- 0.53 dv  0.0 (0.1 g) step   -0° | in  7.2 out  7.1 slowest  6.9 turn    3° in 0.18 s | hips  93 wide   9 foot off  31 knee  46
+fb_Data_PP05_c3d_trial4                      L  0.83- 1.02 dv  0.9 (0.5 g) step   -1° | in  3.5 out  2.4 slowest  2.0 turn   -2° in 0.63 s | hips  88 wide  20 foot off  39 knee  45
+fb_Data_PP05_c3d_trial5                      R  0.78- 1.18 dv  1.8 (0.5 g) step  nan° | in  4.3 out  0.3 slowest  0.3 turn    1° in 0.81 s | hips  84 wide  23 foot off  55 knee  53
+fb_Data_PP05_c3d_trial6                      L  0.33- 0.43 dv  1.1 (1.0 g) step   -1° | in  5.9 out  3.4 slowest  3.4 turn    0° in 0.47 s | hips  78 wide  25 foot off  59 knee  88
+fb_Data_PP05_c3d_trial7                      R  0.88- 1.51 dv  3.4 (0.5 g) step  135° | in  3.8 out  2.2 slowest  0.3 turn  176° in 1.58 s | hips  77 wide  33 foot off  61 knee  72
+fb_Data_PP05_c3d_trial8                      R  0.70- 1.26 dv  3.5 (0.6 g) step  138° | in  4.3 out  3.4 slowest  0.3 turn  172° in 1.29 s | hips  72 wide  50 foot off  72 knee  77
+fb_Data_PP05_c3d_trial9                      R  0.78- 1.27 dv  3.3 (0.7 g) step  130° | in  4.4 out  3.7 slowest  0.3 turn  166° in 1.37 s | hips  73 wide  55 foot off  66 knee  74
+fb_Data_PP06_c3d_trial1                      L  0.61- 0.78 dv  0.2 (0.1 g) step    3° | in  3.9 out  3.8 slowest  3.4 turn    2° in 0.77 s | hips  96 wide  14 foot off  28 knee  39
+fb_Data_PP06_c3d_trial10                     R  0.86- 1.08 dv  1.2 (0.6 g) step   26° | in  3.4 out  2.7 slowest  2.3 turn   53° in 0.72 s | hips  88 wide  71 foot off  55 knee  45
+fb_Data_PP06_c3d_trial11                     R  0.55- 0.72 dv  1.6 (0.9 g) step   22° | in  4.3 out  3.8 slowest  3.6 turn   32° in 0.55 s | hips  85 wide  52 foot off  59 knee  48
+fb_Data_PP06_c3d_trial12                     R  0.70- 0.89 dv  1.3 (0.7 g) step   22° | in  4.1 out  3.4 slowest  3.1 turn   48° in 0.82 s | hips  84 wide  69 foot off  63 knee  45
+fb_Data_PP06_c3d_trial2                      L  0.17- 0.28 dv  0.1 (0.0 g) step   -1° | in  5.2 out  5.4 slowest  5.0 turn    1° in 0.16 s | hips  98 wide  13 foot off  48 knee  36
+fb_Data_PP06_c3d_trial3                      L  0.11- 0.22 dv  0.4 (0.4 g) step   -1° | in  6.2 out  6.7 slowest  6.0 turn   -1° in 0.53 s | hips  92 wide  13 foot off  44 knee  43
+fb_Data_PP06_c3d_trial4                      L  0.47- 0.71 dv  1.0 (0.4 g) step    3° | in  3.4 out  2.0 slowest  1.9 turn    2° in 0.72 s | hips  94 wide  16 foot off  39 knee  56
+fb_Data_PP06_c3d_trial5                      L  0.71- 1.04 dv  1.8 (0.5 g) step   -8° | in  4.8 out  0.8 slowest  0.7 turn   -7° in 0.82 s | hips  86 wide  27 foot off  58 knee  41
+fb_Data_PP06_c3d_trial6                      L  0.45- 0.67 dv  1.3 (0.6 g) step    5° | in  4.8 out  1.6 slowest  1.6 turn    6° in 0.67 s | hips  86 wide  22 foot off  58 knee  66
+fb_Data_PP06_c3d_trial7                      L  0.78- 1.32 dv  3.1 (0.6 g) step -165° | in  2.8 out  3.3 slowest  0.0 turn -176° in 1.52 s | hips  84 wide   8 foot off  58 knee  52
+fb_Data_PP06_c3d_trial8                      L  0.72- 1.27 dv  3.3 (0.6 g) step -177° | in  3.2 out  3.6 slowest  0.1 turn -176° in 1.30 s | hips  80 wide  10 foot off  68 knee  47
+fb_Data_PP06_c3d_trial9                      L  0.63- 1.14 dv  3.4 (0.7 g) step -179° | in  3.8 out  3.5 slowest  0.1 turn -177° in 1.35 s | hips  80 wide  18 foot off  68 knee  47
+fb_Data_PP07_c3d_trial1                      L  0.71- 0.86 dv  0.2 (0.2 g) step   -0° | in  4.1 out  3.9 slowest  3.5 turn   -0° in 0.76 s | hips  95 wide  15 foot off  31 knee  37
+fb_Data_PP07_c3d_trial10                     L  0.93- 1.19 dv  1.7 (0.7 g) step  -45° | in  2.9 out  2.8 slowest  1.9 turn  -77° in 1.04 s | hips  86 wide  40 foot off  61 knee  48
+fb_Data_PP07_c3d_trial11                     L  0.16- 0.43 dv  1.7 (0.6 g) step  -32° | in  3.3 out  3.3 slowest  2.5 turn  -38° in 0.39 s | hips  81 wide  53 foot off  71 knee  59
+fb_Data_PP07_c3d_trial12                     L  0.39- 0.67 dv  2.0 (0.7 g) step  -39° | in  4.6 out  3.1 slowest  2.2 turn  -58° in 0.72 s | hips  76 wide  62 foot off  70 knee  61
+fb_Data_PP07_c3d_trial2                      L  0.31- 0.42 dv  0.3 (0.3 g) step    2° | in  5.7 out  5.4 slowest  5.0 turn    5° in 0.42 s | hips  98 wide   8 foot off  32 knee  37
+fb_Data_PP07_c3d_trial3                      L  0.13- 0.25 dv  0.4 (0.4 g) step   -1° | in  6.8 out  7.1 slowest  6.4 turn    1° in 0.20 s | hips  91 wide  12 foot off  50 knee  59
+fb_Data_PP07_c3d_trial4                      L  0.82- 1.60 dv  2.2 (0.3 g) step  nan° | in  3.8 out  0.1 slowest  0.1 turn  -16° in 1.12 s | hips  88 wide  21 foot off  51 knee  51
+fb_Data_PP07_c3d_trial5                      L  0.62- 0.72 dv  0.6 (0.6 g) step    1° | in  5.2 out  3.5 slowest  3.5 turn    3° in 0.42 s | hips  92 wide  20 foot off  49 knee  60
+fb_Data_PP07_c3d_trial6                      L  0.52- 0.58 dv  0.5 (0.8 g) step   -2° | in  6.9 out  4.5 slowest  4.5 turn   -1° in 0.57 s | hips  90 wide  18 foot off  29 knee  68
+fb_Data_PP07_c3d_trial7                      L  0.77- 1.46 dv  3.6 (0.5 g) step -174° | in  3.8 out  2.8 slowest  0.2 turn -175° in 1.52 s | hips  83 wide  27 foot off  63 knee  50
+fb_Data_PP07_c3d_trial8                      L  0.76- 1.35 dv  3.4 (0.6 g) step -165° | in  4.3 out  3.6 slowest  0.0 turn -179° in 1.54 s | hips  78 wide  16 foot off  66 knee  72
+fb_Data_PP07_c3d_trial9                      L  0.88- 1.19 dv  2.6 (0.9 g) step -166° | in  3.7 out  3.9 slowest  0.2 turn -171° in 1.30 s | hips  76 wide  14 foot off  65 knee  50
+fb_Data_PP09_c3d_trial1                      L  0.78- 0.93 dv  0.1 (0.1 g) step    0° | in  4.2 out  4.1 slowest  3.8 turn    2° in 0.23 s | hips  96 wide  17 foot off  32 knee  34
+fb_Data_PP09_c3d_trial10                     R  0.66- 0.86 dv  1.4 (0.7 g) step   29° | in  3.3 out  3.2 slowest  2.4 turn   29° in 0.63 s | hips  88 wide  44 foot off  55 knee  44
+fb_Data_PP09_c3d_trial11                     R  0.21- 0.38 dv  1.5 (0.9 g) step   21° | in  4.5 out  4.0 slowest  3.5 turn   21° in 0.26 s | hips  85 wide  37 foot off  61 knee  48
+fb_Data_PP09_c3d_trial12                     R  0.44- 0.62 dv  1.3 (0.8 g) step   20° | in  5.3 out  3.2 slowest  2.9 turn   34° in 0.50 s | hips  80 wide  75 foot off  67 knee  55
+fb_Data_PP09_c3d_trial2                      R  0.40- 0.49 dv  0.0 (0.0 g) step    0° | in  6.6 out  6.4 slowest  6.2 turn   -3° in 0.26 s | hips  98 wide  15 foot off  36 knee  22
+fb_Data_PP09_c3d_trial4                      L  0.67- 0.80 dv  0.8 (0.6 g) step    1° | in  3.8 out  2.3 slowest  2.1 turn   -1° in 0.63 s | hips  90 wide  16 foot off  35 knee  49
+fb_Data_PP09_c3d_trial5                      R  0.49- 0.66 dv  1.1 (0.7 g) step    2° | in  5.3 out  2.5 slowest  2.5 turn    2° in 0.48 s | hips  80 wide  29 foot off  59 knee  85
+fb_Data_PP09_c3d_trial6                      R  0.65- 0.84 dv  1.6 (0.9 g) step   -5° | in  5.0 out  0.6 slowest  0.6 turn   -6° in 0.57 s | hips  80 wide  40 foot off  59 knee  39
+fb_Data_PP09_c3d_trial7                      R  1.03- 1.64 dv  3.3 (0.6 g) step  165° | in  3.0 out  2.9 slowest  0.1 turn  171° in 1.48 s | hips  83 wide  23 foot off  66 knee  62
+fb_Data_PP09_c3d_trial8                      R  0.72- 1.23 dv  3.3 (0.7 g) step  154° | in  4.0 out  3.0 slowest  0.0 turn  171° in 1.26 s | hips  78 wide  29 foot off  70 knee  64
+fb_Data_PP10_c3d_trial1                      L  0.49- 0.70 dv  0.4 (0.2 g) step   -1° | in  2.7 out  2.5 slowest  2.1 turn    1° in 0.74 s | hips  94 wide  17 foot off  28 knee  39
+fb_Data_PP10_c3d_trial10                     L  0.45- 0.67 dv  1.0 (0.5 g) step  -16° | in  4.3 out  3.9 slowest  2.5 turn  -34° in 0.70 s | hips  80 wide  66 foot off  60 knee  58
+fb_Data_PP10_c3d_trial11                     R  0.03- 0.15 dv  0.8 (0.7 g) step  -10° | in  4.3 out  3.9 slowest  3.8 turn  -11° in 0.29 s | hips  83 wide   7 foot off  37 knee  43
+fb_Data_PP10_c3d_trial12                     L  0.27- 0.43 dv  1.2 (0.8 g) step  -20° | in  4.1 out  3.6 slowest  2.9 turn  -34° in 0.44 s | hips  77 wide  70 foot off  68 knee  53
+fb_Data_PP10_c3d_trial2                      L  0.17- 0.32 dv  0.2 (0.1 g) step   -2° | in  4.2 out  4.1 slowest  3.7 turn   -1° in 0.32 s | hips  93 wide  15 foot off  32 knee  41
+fb_Data_PP10_c3d_trial3                      L  0.20- 0.29 dv  0.4 (0.4 g) step   -3° | in  6.6 out  6.8 slowest  6.1 turn   -3° in 0.26 s | hips  93 wide  20 foot off  35 knee  46
+fb_Data_PP10_c3d_trial4                      L  0.21- 0.42 dv  0.9 (0.4 g) step    4° | in  3.0 out  2.2 slowest  1.9 turn    3° in 0.36 s | hips  91 wide  18 foot off  37 knee  48
+fb_Data_PP10_c3d_trial5                      L  0.56- 0.74 dv  0.9 (0.5 g) step    2° | in  3.9 out  1.5 slowest  1.4 turn   -2° in 0.70 s | hips  91 wide  26 foot off  50 knee  54
+fb_Data_PP10_c3d_trial6                      L  0.51- 0.68 dv  1.1 (0.7 g) step   -1° | in  5.1 out  1.7 slowest  1.6 turn   -1° in 0.69 s | hips  87 wide  23 foot off  53 knee  65
+fb_Data_PP10_c3d_trial7                      L  0.75- 1.37 dv  2.9 (0.5 g) step -166° | in  2.7 out  2.6 slowest  0.0 turn  173° in 1.60 s | hips  85 wide  17 foot off  62 knee  53
+fb_Data_PP10_c3d_trial8                      L  0.78- 1.38 dv  2.5 (0.4 g) step -175° | in  3.7 out  3.3 slowest  0.0 turn -178° in 1.43 s | hips  82 wide  19 foot off  66 knee  59
+fb_Data_PP10_c3d_trial9                      L  0.16- 0.68 dv  3.0 (0.6 g) step -147° | in  2.0 out  2.9 slowest  0.1 turn -166° in 0.97 s | hips  77 wide  27 foot off  72 knee  55
+fb_Data_PP11_c3d_trial1                      R  0.39- 0.57 dv  0.3 (0.2 g) step   -3° | in  3.6 out  3.5 slowest  3.2 turn   -3° in 0.31 s | hips  95 wide   8 foot off  28 knee  41
+fb_Data_PP11_c3d_trial10                     L  0.95- 1.43 dv  2.5 (0.5 g) step  -75° | in  3.1 out  2.4 slowest  1.1 turn  -74° in 1.03 s | hips  80 wide  82 foot off  60 knee  69
+fb_Data_PP11_c3d_trial11                     L  0.82- 1.23 dv  2.5 (0.6 g) step  -58° | in  3.9 out  3.0 slowest  1.5 turn  -65° in 1.04 s | hips  75 wide  62 foot off  62 knee  74
+fb_Data_PP11_c3d_trial12                     L  0.42- 0.71 dv  1.9 (0.7 g) step  -36° | in  5.3 out  4.1 slowest  2.3 turn  -64° in 0.97 s | hips  71 wide  60 foot off  65 knee  74
+fb_Data_PP11_c3d_trial2                      R  0.27- 0.40 dv  0.1 (0.1 g) step   -2° | in  5.3 out  5.3 slowest  5.0 turn   -1° in 0.24 s | hips  94 wide   8 foot off  38 knee  46
+fb_Data_PP11_c3d_trial3                      L  0.05- 0.13 dv  0.3 (0.4 g) step   -1° | in  6.6 out  7.2 slowest  6.4 turn   -1° in 0.40 s | hips  95 wide   7 foot off  34 knee  48
+fb_Data_PP11_c3d_trial4                      L  0.28- 0.47 dv  0.5 (0.3 g) step    4° | in  3.2 out  2.7 slowest  2.4 turn    3° in 0.38 s | hips  89 wide  17 foot off  32 knee  48
+fb_Data_PP11_c3d_trial5                      L  0.49- 0.69 dv  1.1 (0.6 g) step    2° | in  4.3 out  1.7 slowest  1.5 turn    2° in 0.61 s | hips  86 wide  18 foot off  50 knee  69
+fb_Data_PP11_c3d_trial6                      R  0.50- 0.68 dv  1.4 (0.8 g) step   -0° | in  6.3 out  1.8 slowest  1.8 turn   -4° in 0.68 s | hips  78 wide  20 foot off  61 knee  77
+fb_Data_PP11_c3d_trial7                      R  0.52- 1.52 dv  5.0 (0.5 g) step -175° | in  3.5 out  3.0 slowest  0.1 turn -178° in 1.91 s | hips  75 wide  24 foot off  47 knee 103
+fb_Data_PP11_c3d_trial8                      L  0.69- 1.38 dv  4.2 (0.6 g) step -179° | in  4.5 out  3.7 slowest  0.1 turn -177° in 1.42 s | hips  79 wide  30 foot off  66 knee  59
+fb_Data_PP11_c3d_trial9                      L  0.57- 1.27 dv  4.8 (0.7 g) step  177° | in  5.5 out  4.3 slowest  0.0 turn  180° in 1.69 s | hips  69 wide  20 foot off  71 knee  66
+fb_Data_PP12_c3d_trial1                      R  0.10- 0.26 dv  0.2 (0.1 g) step   -2° | in  4.2 out  4.4 slowest  4.0 turn   -4° in 0.28 s | hips  93 wide   7 foot off  36 knee  42
+fb_Data_PP12_c3d_trial10                     L  0.67- 0.92 dv  1.6 (0.7 g) step  -32° | in  3.2 out  3.2 slowest  2.6 turn  -49° in 0.83 s | hips  82 wide  57 foot off  57 knee  55
+fb_Data_PP12_c3d_trial11                     L  0.46- 0.68 dv  1.7 (0.8 g) step  -33° | in  4.7 out  3.5 slowest  2.5 turn  -65° in 0.83 s | hips  76 wide  78 foot off  66 knee  57
+fb_Data_PP12_c3d_trial12                     L  0.27- 0.47 dv  1.5 (0.8 g) step  -20° | in  5.1 out  4.7 slowest  3.8 turn  -35° in 0.57 s | hips  77 wide  54 foot off  66 knee  47
+fb_Data_PP12_c3d_trial2                      R  0.23- 0.35 dv  0.2 (0.1 g) step    1° | in  4.9 out  5.2 slowest  4.8 turn    1° in 0.68 s | hips  95 wide  10 foot off  36 knee  38
+fb_Data_PP12_c3d_trial3                      L  0.16- 0.23 dv  0.1 (0.2 g) step   -1° | in  6.6 out  7.1 slowest  6.4 turn   -2° in 0.29 s | hips  96 wide  11 foot off  30 knee  40
+fb_Data_PP12_c3d_trial4                      L  0.46- 0.68 dv  0.8 (0.4 g) step    0° | in  3.4 out  2.0 slowest  1.8 turn    1° in 0.67 s | hips  95 wide  15 foot off  40 knee  47
+fb_Data_PP12_c3d_trial5                      L  0.60- 0.87 dv  1.6 (0.6 g) step   -4° | in  4.7 out  1.0 slowest  1.0 turn   -4° in 0.68 s | hips  86 wide  22 foot off  55 knee  67
+fb_Data_PP12_c3d_trial6                      L  0.38- 0.51 dv  0.7 (0.6 g) step    5° | in  5.3 out  2.8 slowest  2.8 turn    4° in 0.46 s | hips  79 wide  27 foot off  62 knee  83
+fb_Data_PP12_c3d_trial7                      L  0.67- 1.28 dv  3.5 (0.6 g) step -163° | in  4.0 out  3.3 slowest  0.1 turn -180° in 1.57 s | hips  82 wide  17 foot off  64 knee  52
+fb_Data_PP12_c3d_trial8                      L  0.47- 0.99 dv  3.1 (0.6 g) step -169° | in  4.1 out  3.5 slowest  0.2 turn -177° in 1.44 s | hips  78 wide  12 foot off  69 knee  46
+fb_Data_PP12_c3d_trial9                      R  0.28- 1.16 dv  6.5 (0.8 g) step -180° | in  4.5 out  4.5 slowest  0.0 turn  178° in 1.43 s | hips  63 wide  40 foot off  53 knee 115
+
+# measure.py tn_*
+tn_vp0_Session_1_init_5_98                   R  5.27- 5.64 dv  1.8 (0.5 g) step  169° | in  2.9 out  0.7 slowest  0.2 turn  163° in 0.82 s | hips  75 wide   7 foot off  67 knee  31
+tn_vp0_Session_1_neutral_1_100               R  5.23- 5.79 dv  2.0 (0.4 g) step  179° | in  2.7 out  1.1 slowest  0.1 turn  170° in 1.41 s | hips  77 wide  20 foot off  53 knee  47
+tn_vp0_Session_2_Block_1_375                 R  5.10- 5.50 dv  1.8 (0.5 g) step  nan° | in  2.7 out  0.7 slowest  0.1 turn  173° in 1.17 s | hips  84 wide  26 foot off  43 knee  50
+tn_vp0_Session_2_Block_2_382                 R  5.22- 5.72 dv  1.9 (0.4 g) step  nan° | in  2.7 out  0.9 slowest  0.1 turn  172° in 1.47 s | hips  84 wide  19 foot off  30 knee  40
+tn_vp0_Session_2_Block_2_387                 R  5.28- 5.65 dv  2.2 (0.6 g) step  nan° | in  3.1 out  0.8 slowest  0.1 turn  169° in 1.13 s | hips  81 wide  29 foot off  62 knee  45
+tn_vp0_Session_2_Block_2_393                 R  5.28- 6.06 dv  2.3 (0.3 g) step -164° | in  2.9 out  0.8 slowest  0.0 turn -173° in 1.32 s | hips  78 wide  16 foot off  44 knee  55
+tn_vp0_Session_2_Block_2_395                 R  5.26- 6.03 dv  2.2 (0.3 g) step  nan° | in  2.8 out  0.8 slowest  0.0 turn  176° in 1.39 s | hips  78 wide  12 foot off  35 knee  56
+tn_vp0_Session_2_Block_3_400                 R  5.29- 6.15 dv  2.4 (0.3 g) step  150° | in  2.9 out  1.0 slowest  0.4 turn  160° in 1.85 s | hips  81 wide  37 foot off  31 knee  49
+tn_vp0_Session_2_Block_3_419                 R  5.10- 5.56 dv  2.3 (0.5 g) step  nan° | in  2.6 out  0.8 slowest  0.0 turn  147° in 1.26 s | hips  84 wide  41 foot off  44 knee  34
+tn_vp0_Session_2_Block_4_425                 R  5.33- 5.83 dv  2.3 (0.5 g) step  nan° | in  3.1 out  0.9 slowest  0.1 turn  169° in 1.23 s | hips  79 wide  25 foot off  31 knee  58
+tn_vp0_Session_2_Block_4_434                 R  5.33- 5.61 dv  1.4 (0.5 g) step  nan° | in  2.7 out  0.9 slowest  0.0 turn  178° in 1.20 s | hips  87 wide  32 foot off  46 knee  42
+tn_vp0_Session_2_init_5_319                  R  5.24- 5.53 dv  1.3 (0.5 g) step  nan° | in  2.8 out  0.6 slowest  0.2 turn -179° in 1.12 s | hips  82 wide   6 foot off  59 knee  42
+tn_vp0_Session_2_neutral_1_322               R  1.12- 4.51 dv  1.8 (0.1 g) step  -38° | in  0.6 out  2.8 slowest  0.0 turn  -26° in 3.69 s | hips  81 wide  50 foot off  53 knee  81
+tn_vp0_Session_2_neutral_2_355               L  1.06- 1.43 dv  0.5 (0.1 g) step  nan° | in  0.3 out  0.3 slowest  0.0 turn -179° in 0.60 s | hips  88 wide  47 foot off  57 knee  29
+tn_vp10_Session_1_Block_1_152                L  3.67- 4.06 dv  1.1 (0.3 g) step  nan° | in  0.8 out  1.4 slowest  0.1 turn   94° in 0.67 s | hips  65 wide 136 foot off  69 knee  67
+tn_vp10_Session_1_Block_2_164                R  7.58- 8.31 dv  0.7 (0.1 g) step  nan° | in  0.8 out  0.5 slowest  0.3 turn   -7° in 1.12 s | hips  96 wide  27 foot off  33 knee  33
+tn_vp10_Session_1_init_2_23                  L  4.82- 6.10 dv  1.3 (0.1 g) step -149° | in  1.0 out  0.8 slowest  0.1 turn -151° in 1.88 s | hips  89 wide  46 foot off  44 knee  33
+tn_vp10_Session_1_init_3_41                  L  4.90- 5.70 dv  1.4 (0.2 g) step  nan° | in  1.4 out  0.8 slowest  0.0 turn  168° in 1.62 s | hips  92 wide  34 foot off  46 knee  31
+tn_vp10_Session_1_init_3_46                  L  5.02- 7.07 dv  1.9 (0.1 g) step -179° | in  1.5 out  0.9 slowest  0.1 turn  168° in 2.80 s | hips  94 wide  40 foot off  46 knee  46
+tn_vp10_Session_1_init_3_48                  R  5.31- 6.51 dv  2.0 (0.2 g) step  178° | in  1.7 out  1.1 slowest  0.1 turn -168° in 2.04 s | hips  94 wide  48 foot off  50 knee  36
+tn_vp10_Session_1_init_3_50                  R  5.61- 6.59 dv  1.1 (0.1 g) step  nan° | in  1.2 out  1.0 slowest  0.1 turn -173° in 1.83 s | hips  96 wide  46 foot off  55 knee   4
+tn_vp10_Session_1_init_3_51                  L  5.11- 6.83 dv  1.8 (0.1 g) step -168° | in  1.2 out  1.0 slowest  0.1 turn -173° in 2.66 s | hips  95 wide  43 foot off  41 knee  37
+tn_vp10_Session_1_init_4_63                  L  4.61- 4.92 dv  1.1 (0.4 g) step  nan° | in  1.8 out  0.7 slowest  0.1 turn  145° in 0.83 s | hips  92 wide  99 foot off  57 knee   4
+tn_vp10_Session_1_init_4_64                  R  2.77- 3.51 dv  1.0 (0.1 g) step  nan° | in  0.2 out  1.4 slowest  0.2 turn   62° in 0.79 s | hips  80 wide  83 foot off  53 knee  54
+tn_vp10_Session_1_init_5_83                  L  4.94- 5.54 dv  1.8 (0.3 g) step  nan° | in  2.6 out  1.0 slowest  0.2 turn  165° in 1.40 s | hips  85 wide  44 foot off  24 knee  63
+tn_vp10_Session_1_init_5_86                  L  5.43- 6.71 dv  1.2 (0.1 g) step  nan° | in  1.3 out  1.0 slowest  0.2 turn  170° in 2.18 s | hips  95 wide  39 foot off  48 knee  47
+tn_vp10_Session_1_neutral_1_100              L  4.68- 5.28 dv  1.5 (0.3 g) step  nan° | in  1.8 out  1.3 slowest  0.1 turn  167° in 1.20 s | hips  89 wide  70 foot off  44 knee  50
+tn_vp10_Session_1_neutral_1_115              R  5.38- 6.25 dv  2.2 (0.3 g) step -158° | in  1.6 out  1.1 slowest  0.1 turn -170° in 1.40 s | hips  92 wide  18 foot off  48 knee  32
+tn_vp11_Session_1_Block_1_150                R  0.03- 0.69 dv  1.8 (0.3 g) step  169° | in  0.8 out  1.0 slowest  0.1 turn  167° in 0.69 s | hips  87 wide  31 foot off  70 knee  10
+tn_vp11_Session_1_Block_2_162                L  5.24- 6.38 dv  2.4 (0.2 g) step -159° | in  2.1 out  1.4 slowest  0.0 turn  177° in 2.02 s | hips  84 wide  23 foot off  50 knee  53
+tn_vp11_Session_1_init_3_41                  R  5.13- 5.77 dv  1.8 (0.3 g) step  nan° | in  2.4 out  1.0 slowest  0.1 turn -172° in 1.55 s | hips  85 wide  50 foot off  53 knee  49
+tn_vp11_Session_1_neutral_1_102              L  4.65- 5.34 dv  2.7 (0.4 g) step -175° | in  2.4 out  1.2 slowest  0.0 turn  160° in 1.38 s | hips  76 wide  61 foot off  69 knee  51
+tn_vp11_Session_1_neutral_1_108              L  7.21- 7.94 dv  1.6 (0.2 g) step  nan° | in  1.3 out  0.4 slowest  0.0 turn  -22° in 1.23 s | hips  88 wide  29 foot off  67 knee  30
+tn_vp11_Session_1_neutral_1_118              L  4.88- 6.16 dv  2.3 (0.2 g) step -169° | in  2.6 out  1.4 slowest  0.1 turn -177° in 1.77 s | hips  79 wide  80 foot off  31 knee  44
+tn_vp11_Session_2_Block_2_385                R  5.33- 6.19 dv  2.4 (0.3 g) step -173° | in  2.3 out  1.0 slowest  0.2 turn  175° in 1.85 s | hips  85 wide  17 foot off  70 knee  36
+tn_vp11_Session_2_Block_2_394                L  4.75- 6.58 dv  3.1 (0.2 g) step  176° | in  2.2 out  1.3 slowest  0.1 turn  175° in 2.33 s | hips  83 wide  84 foot off  61 knee  41
+tn_vp11_Session_2_Block_3_418                R  7.28- 9.04 dv  1.3 (0.1 g) step  nan° | in  1.1 out  0.2 slowest  0.0 turn -142° in 1.79 s | hips  94 wide  72 foot off  55 knee  35
+tn_vp11_Session_2_init_5_301                 R  4.92- 5.83 dv  1.4 (0.2 g) step -144° | in  1.9 out  1.1 slowest  0.2 turn  166° in 1.86 s | hips  84 wide  41 foot off  43 knee  10
+tn_vp11_Session_2_init_5_313                 L  3.65- 3.99 dv  1.7 (0.5 g) step  nan° | in  0.3 out  2.3 slowest  0.1 turn  -70° in 0.62 s | hips  78 wide 106 foot off  56 knee  59
+tn_vp11_Session_2_neutral_2_353              L  4.50- 5.02 dv  1.2 (0.2 g) step  nan° | in  1.9 out  0.7 slowest  0.1 turn -177° in 1.51 s | hips  86 wide  84 foot off  60 knee  30
+tn_vp11_Session_2_neutral_2_354              L  4.73- 6.65 dv  2.9 (0.2 g) step  172° | in  2.3 out  1.2 slowest  0.3 turn  178° in 2.86 s | hips  84 wide  88 foot off  63 knee  41
+tn_vp11_Session_2_neutral_2_356              R  4.56- 6.23 dv  2.4 (0.1 g) step  177° | in  2.1 out  1.0 slowest  0.1 turn -140° in 2.24 s | hips  83 wide  85 foot off  53 knee  54
+tn_vp12_Session_1_Block_1_154                R  5.27- 6.13 dv  1.8 (0.2 g) step -160° | in  2.5 out  1.0 slowest  0.1 turn -179° in 1.81 s | hips  81 wide  18 foot off  55 knee  49
+tn_vp12_Session_1_Block_1_157                R  4.93- 5.86 dv  1.4 (0.2 g) step -158° | in  2.2 out  0.9 slowest  0.1 turn  178° in 1.88 s | hips  84 wide  24 foot off  46 knee  38
+tn_vp12_Session_1_Block_2_162                R  5.25- 5.97 dv  1.9 (0.3 g) step -172° | in  3.8 out  1.1 slowest  0.1 turn  152° in 1.72 s | hips  83 wide  52 foot off  53 knee  37
+tn_vp12_Session_1_Block_3_183                L  5.18- 6.68 dv  2.3 (0.2 g) step  179° | in  3.4 out  1.2 slowest  0.0 turn  175° in 2.47 s | hips  80 wide  80 foot off  38 knee  58
+tn_vp12_Session_1_Block_3_184                R  5.22- 5.98 dv  1.5 (0.2 g) step  169° | in  2.4 out  1.0 slowest  0.0 turn  167° in 1.74 s | hips  78 wide  17 foot off  58 knee  55
+tn_vp12_Session_1_Block_3_185                R  5.55- 6.21 dv  1.2 (0.2 g) step  nan° | in  2.4 out  1.2 slowest  0.1 turn -163° in 1.56 s | hips  83 wide  58 foot off  34 knee  37
+tn_vp12_Session_1_init_5_82                  R  5.37- 6.14 dv  2.4 (0.3 g) step  180° | in  2.4 out  1.5 slowest  0.1 turn -178° in 1.74 s | hips  83 wide  17 foot off  54 knee  57
+tn_vp12_Session_1_neutral_1_102              R  5.47- 6.12 dv  1.4 (0.2 g) step  nan° | in  1.9 out  1.1 slowest  0.2 turn  170° in 1.28 s | hips  81 wide  31 foot off  62 knee  51
+tn_vp12_Session_1_neutral_1_105              R  5.84- 6.78 dv  1.3 (0.1 g) step  -99° | in  1.5 out  1.3 slowest  0.2 turn  175° in 1.92 s | hips  92 wide  43 foot off  45 knee  43
+tn_vp12_Session_1_neutral_1_113              L  6.08- 7.28 dv  1.7 (0.1 g) step  169° | in  1.4 out  1.3 slowest  0.1 turn  160° in 1.53 s | hips  89 wide  73 foot off  32 knee  36
+tn_vp12_Session_1_neutral_1_114              R  5.33- 6.45 dv  1.8 (0.2 g) step -169° | in  2.9 out  0.9 slowest  0.1 turn  155° in 2.08 s | hips  81 wide  20 foot off  52 knee  48
+tn_vp12_Session_1_neutral_1_115              R  5.21- 6.11 dv  2.1 (0.2 g) step -174° | in  3.1 out  0.9 slowest  0.1 turn  147° in 1.83 s | hips  84 wide  56 foot off  51 knee  52
+tn_vp12_Session_1_neutral_1_119              L  5.80- 6.41 dv  1.9 (0.3 g) step  nan° | in  1.9 out  1.0 slowest  0.0 turn -139° in 1.47 s | hips  89 wide  50 foot off  33 knee  32
+tn_vp12_Session_1_neutral_2_129              L  5.30- 6.62 dv  1.8 (0.1 g) step  168° | in  2.7 out  1.2 slowest  0.2 turn  150° in 2.09 s | hips  77 wide  51 foot off  52 knee  54
+tn_vp13_Session_1_Block_4_205                L  0.23- 0.78 dv  0.7 (0.1 g) step  nan° | in  0.4 out  0.4 slowest  0.1 turn  156° in 0.64 s | hips  99 wide  12 foot off  35 knee   4
+tn_vp13_Session_1_init_5_97                  L  4.92- 5.50 dv  1.2 (0.2 g) step  nan° | in  1.4 out  0.4 slowest  0.2 turn -144° in 1.14 s | hips  90 wide  45 foot off  44 knee  46
+tn_vp13_Session_1_neutral_1_100              R  4.89- 5.56 dv  1.3 (0.2 g) step  nan° | in  1.6 out  0.9 slowest  0.1 turn -180° in 1.53 s | hips  90 wide  64 foot off  42 knee  29
+tn_vp13_Session_2_init_2_244                 R  2.68- 3.77 dv  0.9 (0.1 g) step  nan° | in  0.5 out  1.5 slowest  0.1 turn  -40° in 1.34 s | hips  78 wide  64 foot off  38 knee  78
+tn_vp13_Session_2_init_2_253                 L  3.38- 3.89 dv  0.8 (0.2 g) step  nan° | in  0.5 out  1.5 slowest  0.1 turn  -51° in 1.04 s | hips  80 wide  76 foot off  21 knee  57
+tn_vp1_Session_1_Block_1_142                 R  4.50- 5.96 dv  2.2 (0.2 g) step  nan° | in  1.9 out  0.3 slowest  0.0 turn -172° in 1.46 s | hips  82 wide  33 foot off  67 knee  61
+tn_vp1_Session_1_Block_3_183                 R  4.58- 6.28 dv  2.6 (0.2 g) step -149° | in  2.1 out  0.6 slowest  0.1 turn -137° in 2.08 s | hips  80 wide  26 foot off  59 knee  72
+tn_vp1_Session_1_neutral_1_108               L  4.19- 4.58 dv  2.2 (0.6 g) step  nan° | in  0.2 out  2.2 slowest  0.1 turn  174° in 0.81 s | hips  80 wide  22 foot off  75 knee  42
+tn_vp1_Session_1_neutral_2_126               R  4.80- 5.80 dv  2.0 (0.2 g) step -149° | in  2.1 out  0.6 slowest  0.3 turn -140° in 1.12 s | hips  80 wide  47 foot off  53 knee  72
+tn_vp1_Session_1_neutral_2_129               L  4.24- 4.69 dv  2.3 (0.5 g) step  nan° | in  0.5 out  2.1 slowest  0.2 turn -172° in 0.77 s | hips  78 wide  52 foot off  83 knee  58
+tn_vp1_Session_2_Block_1_365                 R  7.47- 8.79 dv  0.7 (0.1 g) step  nan° | in  0.5 out  0.2 slowest  0.1 turn  166° in 1.37 s | hips  98 wide  36 foot off  39 knee  32
+tn_vp1_Session_2_Block_2_392                 R  4.61- 5.84 dv  2.2 (0.2 g) step  nan° | in  2.0 out  0.4 slowest  0.2 turn  140° in 1.73 s | hips  82 wide  37 foot off  65 knee  66
+tn_vp1_Session_2_Block_3_408                 R  4.74- 5.96 dv  2.6 (0.2 g) step  166° | in  2.2 out  0.6 slowest  0.2 turn -179° in 1.31 s | hips  79 wide  35 foot off  59 knee  82
+tn_vp1_Session_2_Block_3_412                 R  2.49- 3.95 dv  1.4 (0.1 g) step  nan° | in  0.0 out  2.5 slowest  0.0 turn -177° in 2.25 s | hips  84 wide   6 foot off  55 knee  46
+tn_vp1_Session_2_Block_3_419                 L  3.81- 3.95 dv  1.0 (0.7 g) step   24° | in  0.5 out  3.1 slowest  0.5 turn   11° in 0.63 s | hips  81 wide  12 foot off  37 knee  71
+tn_vp1_Session_2_Block_4_425                 R  7.47- 8.43 dv  1.0 (0.1 g) step  nan° | in  1.0 out  0.2 slowest  0.1 turn  178° in 1.45 s | hips  98 wide  41 foot off  40 knee  30
+tn_vp1_Session_2_Block_4_431                 L  3.83- 3.98 dv  1.2 (0.9 g) step  nan° | in  0.4 out  2.8 slowest  0.1 turn   -1° in 1.09 s | hips  83 wide  22 foot off  33 knee  71
+tn_vp1_Session_2_init_5_301                  R  6.64- 7.78 dv  0.6 (0.0 g) step  nan° | in  0.9 out  0.4 slowest  0.1 turn  170° in 2.03 s | hips  97 wide  44 foot off  36 knee  36
+tn_vp1_Session_2_init_5_313                  R  4.58- 5.74 dv  1.8 (0.2 g) step  nan° | in  1.5 out  0.5 slowest  0.3 turn  150° in 1.65 s | hips  77 wide  52 foot off  65 knee  78
+tn_vp2_Session_1_Block_1_157                 R  3.59- 4.03 dv  1.3 (0.3 g) step   68° | in  0.9 out  2.3 slowest  0.4 turn  108° in 1.34 s | hips  77 wide 114 foot off  62 knee  59
+tn_vp2_Session_1_Block_3_182                 R  3.67- 3.86 dv  1.0 (0.5 g) step   52° | in  1.0 out  3.1 slowest  0.9 turn   66° in 0.68 s | hips  71 wide 104 foot off  63 knee  52
+tn_vp2_Session_1_Block_4_203                 R  5.65- 6.19 dv  1.1 (0.2 g) step  nan° | in  1.4 out  1.3 slowest  0.1 turn -161° in 1.53 s | hips  84 wide  22 foot off  55 knee  50
+tn_vp2_Session_2_Block_4_420                 R  4.98- 5.78 dv  2.3 (0.3 g) step -157° | in  2.5 out  0.8 slowest  0.2 turn  171° in 1.67 s | hips  81 wide  34 foot off  57 knee  42
+tn_vp2_Session_2_Block_4_432                 R  5.16- 5.58 dv  1.9 (0.5 g) step  nan° | in  2.9 out  0.8 slowest  0.2 turn -168° in 1.24 s | hips  82 wide  49 foot off  64 knee  37
+tn_vp2_Session_2_Block_4_436                 R  5.14- 5.53 dv  1.4 (0.4 g) step  nan° | in  2.7 out  0.8 slowest  0.4 turn -119° in 0.93 s | hips  84 wide  25 foot off  53 knee  35
+tn_vp2_Session_2_Block_4_439                 R  5.04- 6.09 dv  2.3 (0.2 g) step -145° | in  2.7 out  1.1 slowest  0.2 turn -153° in 1.88 s | hips  82 wide  25 foot off  53 knee  40
+tn_vp2_Session_2_init_3_269                  R  4.94- 5.66 dv  2.0 (0.3 g) step  nan° | in  2.0 out  0.9 slowest  0.3 turn -144° in 1.46 s | hips  89 wide  28 foot off  52 knee  38
+tn_vp2_Session_2_init_5_303                  L  5.26- 6.11 dv  2.1 (0.2 g) step  160° | in  2.8 out  1.1 slowest  0.2 turn  158° in 1.73 s | hips  80 wide  30 foot off  28 knee  71
+tn_vp2_Session_2_init_5_308                  L  5.35- 6.00 dv  1.8 (0.3 g) step  nan° | in  2.6 out  1.0 slowest  0.1 turn -174° in 1.23 s | hips  80 wide  20 foot off  35 knee  75
+tn_vp2_Session_2_init_5_319                  R  5.33- 6.08 dv  2.3 (0.3 g) step  177° | in  2.8 out  1.1 slowest  0.1 turn -177° in 1.42 s | hips  78 wide  39 foot off  66 knee  53
+tn_vp2_Session_2_neutral_1_338               R  5.33- 6.53 dv  2.3 (0.2 g) step  167° | in  2.4 out  1.1 slowest  0.1 turn -171° in 1.60 s | hips  83 wide  23 foot off  35 knee  54
+tn_vp2_Session_2_neutral_2_352               R  5.26- 6.03 dv  2.5 (0.3 g) step -167° | in  2.6 out  1.3 slowest  0.2 turn -177° in 1.65 s | hips  80 wide  37 foot off  56 knee  44
+tn_vp2_Session_2_neutral_2_355               L  2.21- 3.58 dv  1.1 (0.1 g) step  nan° | in  0.3 out  1.3 slowest  0.0 turn   98° in 1.85 s | hips  88 wide  79 foot off  62 knee  48
+tn_vp3_Session_1_Block_1_141                 R  5.09- 6.02 dv  2.5 (0.3 g) step  175° | in  2.6 out  0.9 slowest  0.1 turn  160° in 1.83 s | hips  86 wide  38 foot off  65 knee  58
+tn_vp3_Session_1_Block_1_154                 R  5.20- 6.10 dv  1.9 (0.2 g) step  165° | in  1.9 out  0.9 slowest  0.0 turn  170° in 1.40 s | hips  84 wide  19 foot off  52 knee  63
+tn_vp3_Session_1_Block_2_162                 L  2.88- 4.53 dv  2.5 (0.2 g) step  nan° | in  0.3 out  2.3 slowest  0.0 turn -144° in 1.74 s | hips  77 wide 103 foot off  77 knee  56
+tn_vp3_Session_1_Block_2_171                 R  5.05- 5.36 dv  2.0 (0.7 g) step  nan° | in  2.8 out  0.9 slowest  0.2 turn -158° in 1.18 s | hips  85 wide  41 foot off  54 knee  54
+tn_vp3_Session_1_Block_2_177                 R  5.09- 5.93 dv  2.4 (0.3 g) step -167° | in  2.7 out  0.8 slowest  0.2 turn -161° in 1.38 s | hips  89 wide  26 foot off  50 knee  52
+tn_vp3_Session_1_Block_3_189                 R  5.16- 6.73 dv  2.5 (0.2 g) step -177° | in  2.5 out  1.0 slowest  0.2 turn  172° in 2.57 s | hips  88 wide  40 foot off  56 knee  49
+tn_vp3_Session_1_Block_3_192                 R  5.03- 5.71 dv  2.4 (0.4 g) step  174° | in  2.5 out  0.8 slowest  0.0 turn  173° in 1.61 s | hips  82 wide  18 foot off  63 knee  57
+tn_vp3_Session_1_Block_4_203                 R  5.47- 5.88 dv  1.5 (0.4 g) step  164° | in  2.4 out  0.9 slowest  0.1 turn  173° in 1.05 s | hips  88 wide  25 foot off  51 knee  47
+tn_vp3_Session_1_Block_4_206                 R  5.14- 6.38 dv  2.8 (0.2 g) step  161° | in  2.6 out  1.0 slowest  0.1 turn  168° in 2.22 s | hips  85 wide  26 foot off  50 knee  59
+tn_vp3_Session_1_Block_4_212                 L  4.14- 4.56 dv  2.3 (0.6 g) step  nan° | in  0.6 out  2.6 slowest  0.1 turn    5° in 0.59 s | hips  82 wide  61 foot off  68 knee  61
+tn_vp3_Session_1_neutral_1_111               R  5.15- 6.08 dv  2.3 (0.3 g) step -179° | in  2.3 out  0.9 slowest  0.1 turn  178° in 1.46 s | hips  86 wide  26 foot off  65 knee  60
+tn_vp3_Session_1_neutral_2_125               R  5.29- 5.96 dv  1.7 (0.3 g) step  175° | in  1.7 out  1.0 slowest  0.0 turn -167° in 1.17 s | hips  87 wide  31 foot off  59 knee  56
+tn_vp3_Session_1_neutral_2_139               L  2.19- 4.44 dv  1.4 (0.1 g) step  nan° | in  0.4 out  2.7 slowest  0.0 turn    6° in 2.69 s | hips  77 wide  63 foot off  78 knee  53
+tn_vp3_Session_2_init_5_309                  R  5.00- 5.77 dv  2.4 (0.3 g) step  179° | in  2.4 out  1.0 slowest  0.0 turn -174° in 1.69 s | hips  85 wide  23 foot off  56 knee  61
+tn_vp4_Session_1_Block_1_140                 R  3.69- 3.90 dv  0.7 (0.3 g) step  nan° | in  0.4 out  2.8 slowest  0.0 turn -118° in 0.71 s | hips  77 wide  67 foot off  53 knee  52
+tn_vp4_Session_1_Block_1_145                 L  7.16- 7.92 dv  1.1 (0.2 g) step  nan° | in  1.3 out  0.7 slowest  0.1 turn -174° in 1.17 s | hips  97 wide  80 foot off  48 knee  31
+tn_vp4_Session_1_Block_1_147                 L  5.49- 5.92 dv  0.8 (0.2 g) step   54° | in  1.2 out  1.1 slowest  0.2 turn   68° in 0.68 s | hips  94 wide  35 foot off  54 knee  36
+tn_vp4_Session_1_Block_2_177                 R  3.86- 4.49 dv  1.7 (0.3 g) step  nan° | in  0.6 out  1.7 slowest  0.0 turn   88° in 0.95 s | hips  72 wide 106 foot off  46 knee  75
+tn_vp4_Session_1_Block_3_197                 L  3.93- 4.52 dv  2.3 (0.4 g) step  nan° | in  0.3 out  2.3 slowest  0.0 turn   95° in 0.82 s | hips  74 wide 116 foot off  74 knee  62
+tn_vp4_Session_1_Block_4_211                 R  4.62- 5.61 dv  2.4 (0.2 g) step  173° | in  1.7 out  0.9 slowest  0.1 turn  172° in 1.12 s | hips  86 wide   5 foot off  55 knee  59
+tn_vp4_Session_1_init_3_41                   L  2.59- 3.76 dv  1.1 (0.1 g) step  nan° | in  0.1 out  1.5 slowest  0.0 turn   25° in 2.04 s | hips  91 wide  48 foot off  56 knee  40
+tn_vp4_Session_1_init_3_43                   R  4.91- 5.59 dv  2.4 (0.4 g) step  173° | in  2.6 out  1.2 slowest  0.1 turn  165° in 1.32 s | hips  78 wide  42 foot off  67 knee  54
+tn_vp4_Session_1_init_5_82                   R  0.34- 3.91 dv  1.3 (0.0 g) step  nan° | in  0.4 out  2.5 slowest  0.0 turn  151° in 3.81 s | hips  82 wide  63 foot off  55 knee  46
+tn_vp4_Session_1_neutral_2_122               L  3.90- 4.47 dv  2.5 (0.4 g) step  nan° | in  0.3 out  2.4 slowest  0.1 turn  167° in 0.81 s | hips  78 wide  44 foot off  67 knee  57
+tn_vp4_Session_1_neutral_2_123               L  0.63- 2.03 dv  0.8 (0.1 g) step  nan° | in  0.5 out  0.4 slowest  0.0 turn -176° in 1.40 s | hips  99 wide  20 foot off  39 knee  16
+tn_vp4_Session_1_neutral_2_125               L  5.40- 6.26 dv  2.0 (0.2 g) step -178° | in  2.3 out  1.0 slowest  0.2 turn  172° in 1.85 s | hips  82 wide  44 foot off  38 knee  69
+tn_vp4_Session_1_neutral_2_135               R  7.32- 8.13 dv  1.0 (0.1 g) step  -84° | in  1.0 out  0.8 slowest  0.5 turn  -93° in 1.77 s | hips  99 wide  38 foot off  45 knee  21
+tn_vp4_Session_2_Block_3_407                 R  5.38- 6.13 dv  2.2 (0.3 g) step -158° | in  1.9 out  1.0 slowest  0.3 turn  160° in 1.74 s | hips  84 wide  24 foot off  57 knee  59
+tn_vp5_Session_1_Block_1_144                 L  3.69- 4.14 dv  1.4 (0.3 g) step   98° | in  0.9 out  2.7 slowest  0.2 turn   77° in 1.02 s | hips  72 wide  78 foot off  42 knee  82
+tn_vp5_Session_1_Block_1_148                 R  4.67- 5.52 dv  1.5 (0.2 g) step  nan° | in  2.5 out  0.8 slowest  0.0 turn  164° in 1.54 s | hips  74 wide  51 foot off  24 knee  24
+tn_vp5_Session_1_Block_2_168                 R  3.67- 4.19 dv  1.7 (0.3 g) step  nan° | in  0.8 out  2.5 slowest  0.1 turn   57° in 1.11 s | hips  72 wide  78 foot off  66 knee  70
+tn_vp5_Session_1_init_5_97                   L  4.99- 6.38 dv  1.3 (0.1 g) step -167° | in  2.5 out  0.8 slowest  0.3 turn -175° in 2.24 s | hips  74 wide  46 foot off  50 knee  40
+tn_vp5_Session_1_neutral_2_120               R  3.76- 4.01 dv  1.0 (0.4 g) step  nan° | in  0.9 out  2.5 slowest  0.3 turn   80° in 0.93 s | hips  79 wide  79 foot off  52 knee  57
+tn_vp5_Session_1_neutral_2_121               L  3.67- 4.09 dv  2.4 (0.6 g) step  101° | in  0.9 out  2.9 slowest  0.1 turn   69° in 1.41 s | hips  79 wide  75 foot off  41 knee  71
+tn_vp5_Session_1_neutral_2_126               R  5.38- 6.17 dv  1.9 (0.2 g) step -157° | in  2.5 out  0.9 slowest  0.0 turn -162° in 1.30 s | hips  85 wide  24 foot off  53 knee  49
+tn_vp5_Session_1_neutral_2_127               L  5.01- 6.49 dv  2.8 (0.2 g) step  173° | in  2.5 out  1.0 slowest  0.2 turn  178° in 2.02 s | hips  83 wide  74 foot off  35 knee  59
+tn_vp5_Session_1_neutral_2_133               L  5.34- 6.96 dv  2.1 (0.1 g) step  172° | in  1.8 out  1.0 slowest  0.1 turn  175° in 2.15 s | hips  88 wide  76 foot off  33 knee  45
+tn_vp5_Session_1_neutral_2_135               L  3.70- 3.99 dv  0.9 (0.3 g) step  nan° | in  0.8 out  2.5 slowest  0.2 turn   83° in 0.95 s | hips  77 wide  74 foot off  36 knee  67
+tn_vp5_Session_1_neutral_2_136               R  6.70- 7.85 dv  0.8 (0.1 g) step  nan° | in  0.6 out  0.4 slowest  0.2 turn  -77° in 1.92 s | hips  98 wide  39 foot off  39 knee  32
+tn_vp5_Session_1_neutral_2_137               L  3.98- 4.37 dv  1.3 (0.3 g) step  nan° | in  1.0 out  2.7 slowest  0.2 turn -108° in 1.06 s | hips  74 wide  99 foot off  51 knee  72
+tn_vp5_Session_1_neutral_2_138               L  4.80- 5.51 dv  1.0 (0.1 g) step  nan° | in  2.2 out  0.7 slowest  0.0 turn  165° in 1.21 s | hips  74 wide  34 foot off  48 knee  68
+tn_vp5_Session_2_Block_1_365                 R  4.56- 4.73 dv  1.0 (0.6 g) step    6° | in  2.3 out  1.1 slowest  1.1 turn   11° in 0.22 s | hips  70 wide  55 foot off  55 knee  70
+tn_vp6_Session_1_init_1_16                   L  4.71- 5.13 dv  1.3 (0.3 g) step  nan° | in  1.4 out  1.1 slowest  0.0 turn -165° in 0.61 s | hips  84 wide  38 foot off  56 knee  33
+tn_vp6_Session_2_Block_1_372                 L  4.04- 4.53 dv  1.2 (0.2 g) step  nan° | in  0.4 out  2.2 slowest  0.0 turn  108° in 0.84 s | hips  75 wide 109 foot off  74 knee  50
+tn_vp6_Session_2_Block_1_378                 L  4.44- 4.53 dv  0.6 (0.7 g) step  -14° | in  1.1 out  2.2 slowest  0.0 turn -167° in 0.57 s | hips  74 wide  57 foot off  76 knee  58
+tn_vp6_Session_2_Block_2_385                 L  4.38- 4.67 dv  1.5 (0.5 g) step  nan° | in  0.4 out  1.8 slowest  0.0 turn  172° in 0.66 s | hips  74 wide  11 foot off  75 knee  61
+tn_vp6_Session_2_Block_2_394                 R  4.55- 5.51 dv  2.4 (0.3 g) step -153° | in  2.0 out  0.7 slowest  0.1 turn -152° in 1.00 s | hips  74 wide  47 foot off  59 knee  63
+tn_vp6_Session_2_Block_2_395                 L  3.84- 4.47 dv  1.6 (0.3 g) step  nan° | in  0.5 out  1.5 slowest  0.0 turn   93° in 0.92 s | hips  76 wide 122 foot off  76 knee  54
+tn_vp6_Session_2_Block_2_397                 R  5.36- 6.05 dv  0.6 (0.1 g) step  nan° | in  0.8 out  0.7 slowest  0.2 turn -158° in 1.58 s | hips  98 wide  56 foot off  46 knee  19
+tn_vp6_Session_2_Block_3_414                 R  4.76- 5.72 dv  1.3 (0.1 g) step -165° | in  2.0 out  0.5 slowest  0.2 turn -158° in 1.23 s | hips  81 wide  37 foot off  46 knee  53
+tn_vp6_Session_2_Block_4_430                 R  4.53- 5.89 dv  2.1 (0.2 g) step  nan° | in  1.8 out  0.4 slowest  0.0 turn -170° in 1.38 s | hips  83 wide  47 foot off  60 knee  44
+tn_vp6_Session_2_init_1_220                  R  4.64- 5.47 dv  1.8 (0.2 g) step -173° | in  2.0 out  0.8 slowest  0.0 turn -171° in 1.00 s | hips  81 wide  26 foot off  60 knee  58
+tn_vp6_Session_2_init_5_314                  L  5.28- 6.11 dv  1.0 (0.1 g) step  nan° | in  1.1 out  1.2 slowest  0.3 turn  108° in 0.94 s | hips  88 wide  83 foot off  59 knee  41
+tn_vp6_Session_2_init_5_318                  R  4.87- 5.64 dv  2.1 (0.3 g) step  176° | in  1.9 out  0.9 slowest  0.0 turn -175° in 0.88 s | hips  80 wide  29 foot off  57 knee  55
+tn_vp6_Session_2_neutral_2_349               R  4.75- 5.53 dv  1.4 (0.2 g) step -162° | in  1.8 out  0.7 slowest  0.1 turn -162° in 0.98 s | hips  70 wide  40 foot off  50 knee  70
+tn_vp6_Session_2_neutral_2_352               R  4.89- 5.87 dv  1.2 (0.1 g) step  180° | in  1.9 out  0.7 slowest  0.0 turn -172° in 1.37 s | hips  75 wide  18 foot off  50 knee  47
+tn_vp7_Session_2_init_5_308                  L  4.22- 4.50 dv  0.8 (0.3 g) step   -8° | in  0.7 out  1.5 slowest  0.7 turn   -8° in 0.28 s | hips  85 wide  36 foot off  77 knee  51
+tn_vp7_Session_2_neutral_2_351               L  3.67- 5.56 dv  1.4 (0.1 g) step  nan° | in  1.5 out  0.6 slowest  0.1 turn  163° in 2.72 s | hips  91 wide  46 foot off  58 knee  51
+tn_vp7_Session_2_neutral_2_353               R  4.77- 5.79 dv  1.2 (0.1 g) step -153° | in  1.1 out  0.8 slowest  0.1 turn -170° in 1.48 s | hips  96 wide  15 foot off  49 knee  26
+tn_vp8_Session_2_Block_1_361                 L  5.63- 6.82 dv  1.5 (0.1 g) step  nan° | in  2.0 out  1.3 slowest  0.1 turn -152° in 1.95 s | hips  88 wide  47 foot off  45 knee  33
+tn_vp8_Session_2_Block_2_392                 R  3.72- 3.89 dv  1.4 (0.8 g) step   71° | in  1.1 out  3.4 slowest  0.9 turn   73° in 0.75 s | hips  73 wide 100 foot off  68 knee  54
+tn_vp8_Session_2_Block_2_395                 R  1.97- 3.39 dv  0.9 (0.1 g) step  nan° | in  0.2 out  1.2 slowest  0.0 turn   84° in 1.84 s | hips  64 wide  50 foot off  58 knee  79
+tn_vp8_Session_2_Block_3_409                 R  7.86- 8.54 dv  1.0 (0.2 g) step  nan° | in  1.2 out  0.4 slowest  0.4 turn -108° in 1.17 s | hips  99 wide  34 foot off  34 knee  20
+tn_vp8_Session_2_Block_3_411                 L  5.64- 6.10 dv  0.9 (0.2 g) step  nan° | in  0.7 out  1.0 slowest  0.0 turn  172° in 1.43 s | hips  99 wide  17 foot off  47 knee  14
+tn_vp8_Session_2_Block_4_434                 R  6.91- 7.56 dv  0.9 (0.1 g) step  -52° | in  1.2 out  0.6 slowest  0.5 turn  -79° in 0.93 s | hips  98 wide  39 foot off  39 knee  14
+tn_vp8_Session_2_init_5_313                  R  6.85- 7.54 dv  1.0 (0.1 g) step  nan° | in  1.0 out  0.5 slowest  0.4 turn  -98° in 1.25 s | hips  99 wide  32 foot off  33 knee   4
+tn_vp8_Session_2_neutral_1_326               R  8.12- 8.91 dv  0.9 (0.1 g) step  nan° | in  0.9 out  0.5 slowest  0.4 turn -128° in 1.28 s | hips 100 wide  26 foot off  35 knee  10
+tn_vp8_Session_2_neutral_2_345               L  8.33- 8.88 dv  0.7 (0.1 g) step  nan° | in  1.0 out  0.3 slowest  0.3 turn  -38° in 1.05 s | hips  97 wide  65 foot off  43 knee   4
+tn_vp8_Session_2_neutral_2_348               L  5.44- 5.95 dv  0.8 (0.2 g) step  nan° | in  0.7 out  1.0 slowest  0.5 turn   62° in 0.72 s | hips  98 wide  64 foot off  48 knee  12
+tn_vp8_Session_2_neutral_2_349               L  5.24- 6.59 dv  2.4 (0.2 g) step -151° | in  2.3 out  1.3 slowest  0.1 turn -176° in 2.23 s | hips  85 wide  51 foot off  49 knee  58
+tn_vp8_Session_2_neutral_2_353               R  6.90- 7.60 dv  1.0 (0.1 g) step  -63° | in  1.1 out  0.6 slowest  0.6 turn  -74° in 0.82 s | hips  98 wide  41 foot off  37 knee  13
+tn_vp8_Session_2_neutral_2_356               L  4.53- 4.92 dv  1.3 (0.4 g) step  nan° | in  3.1 out  0.8 slowest  0.2 turn  128° in 0.89 s | hips  75 wide  79 foot off  54 knee  17
+tn_vp8_Session_2_neutral_2_357               R  7.92- 8.68 dv  0.8 (0.1 g) step  nan° | in  1.0 out  0.6 slowest  0.4 turn  -75° in 1.40 s | hips  99 wide  42 foot off  35 knee  15
+tn_vp9_Session_1_Block_1_155                 R  2.54- 3.39 dv  1.0 (0.1 g) step  nan° | in  0.2 out  2.1 slowest  0.2 turn  100° in 1.34 s | hips  82 wide  68 foot off  44 knee  55
+tn_vp9_Session_1_Block_4_207                 R  4.33- 4.59 dv  1.1 (0.4 g) step  -69° | in  2.4 out  0.9 slowest  0.5 turn -142° in 0.78 s | hips  71 wide  69 foot off  75 knee  22
+tn_vp9_Session_1_init_5_85                   R  4.60- 5.34 dv  1.6 (0.2 g) step  158° | in  1.7 out  1.0 slowest  0.0 turn -158° in 1.47 s | hips  82 wide  65 foot off  47 knee  58
+tn_vp9_Session_1_neutral_1_112               R  4.56- 5.15 dv  1.0 (0.2 g) step  114° | in  2.6 out  0.7 slowest  0.2 turn  169° in 1.47 s | hips  77 wide  63 foot off  35 knee  58
+tn_vp9_Session_2_Block_2_397                 L  1.32- 3.02 dv  2.5 (0.2 g) step  nan° | in  0.5 out  2.6 slowest  0.0 turn   51° in 2.18 s | hips  84 wide  23 foot off  65 knee  53
+tn_vp9_Session_2_Block_3_415                 R  3.40- 3.54 dv  1.3 (0.9 g) step    3° | in  2.4 out  1.9 slowest  0.7 turn   81° in 0.63 s | hips  83 wide  54 foot off  43 knee  51
+tn_vp9_Session_2_Block_3_419                 L  3.23- 3.66 dv  1.5 (0.4 g) step   64° | in  2.2 out  2.8 slowest  0.7 turn   85° in 0.98 s | hips  70 wide  99 foot off  54 knee  93
+tn_vp9_Session_2_init_1_236                  L  4.70- 5.67 dv  1.2 (0.1 g) step  151° | in  1.3 out  1.3 slowest  0.0 turn -128° in 1.50 s | hips  81 wide  61 foot off  53 knee  57
+tn_vp9_Session_2_init_2_243                  R  3.67- 3.89 dv  1.5 (0.7 g) step   36° | in  1.5 out  2.7 slowest  0.8 turn   55° in 0.73 s | hips  73 wide  51 foot off  50 knee  60
+tn_vp9_Session_2_init_2_255                  R  1.26- 1.91 dv  1.0 (0.2 g) step  nan° | in  0.7 out  0.5 slowest  0.0 turn   71° in 1.09 s | hips  84 wide  80 foot off  52 knee  50
+tn_vp9_Session_2_init_3_267                  L  4.75- 6.53 dv  1.5 (0.1 g) step  nan° | in  1.2 out  1.4 slowest  0.0 turn -137° in 1.93 s | hips  83 wide  52 foot off  48 knee  53
+tn_vp9_Session_2_init_4_284                  L  0.54- 3.05 dv  2.7 (0.1 g) step -154° | in  0.8 out  2.3 slowest  0.0 turn -153° in 2.55 s | hips  85 wide  55 foot off  58 knee  57
+
+# measure.py hdm*
+hdm_HDM_bk_01_01_01_120                      L 39.06-43.21 dv  1.7 (0.0 g) step -172° | in  1.0 out  0.7 slowest  0.0 turn -172° in 4.15 s | hips  97 wide   5 foot off  45 knee  24
+hdm_HDM_bk_01_01_02_120                      L  4.47- 6.60 dv  1.6 (0.1 g) step  169° | in  1.1 out  1.0 slowest  0.0 turn  147° in 2.56 s | hips  97 wide  42 foot off  34 knee  30
+hdm_HDM_bk_01_01_03_120                      L 35.60-38.14 dv  2.1 (0.1 g) step -169° | in  1.2 out  0.9 slowest  0.0 turn -169° in 2.54 s | hips  96 wide   6 foot off  55 knee  31
+hdm_HDM_bk_03_08_01_120                      L 29.12-31.07 dv  0.9 (0.0 g) step  nan° | in  0.5 out  0.4 slowest  0.0 turn -164° in 2.02 s | hips  34 wide  26 foot off  17 knee 155
+hdm_HDM_bk_03_11_01_120                      L 22.31-23.70 dv  1.7 (0.1 g) step  168° | in  1.1 out  1.0 slowest  0.1 turn  166° in 2.38 s | hips  95 wide  32 foot off  37 knee  23
+hdm_HDM_bk_03_11_02_120                      L 15.82-16.98 dv  2.3 (0.2 g) step -166° | in  1.3 out  1.2 slowest  0.1 turn  176° in 1.41 s | hips  83 wide  30 foot off  75 knee  58
+hdm_HDM_bk_03_11_03_120                      L  8.19- 9.21 dv  2.4 (0.2 g) step  160° | in  1.2 out  1.2 slowest  0.1 turn  160° in 1.02 s | hips  74 wide  31 foot off  69 knee  75
+hdm_HDM_bk_05_03_01_120                      R 20.38-25.74 dv  2.5 (0.0 g) step -163° | in  1.6 out  1.7 slowest  0.1 turn  178° in 6.30 s | hips  77 wide  52 foot off  87 knee  41
+hdmbd_HDM_bd_01_01_01_120                    L 45.96-50.26 dv  1.5 (0.0 g) step -180° | in  0.8 out  1.0 slowest  0.0 turn -166° in 5.29 s | hips  94 wide  23 foot off  36 knee  33
+hdmbd_HDM_bd_01_01_02_120                    L  4.08- 6.08 dv  1.5 (0.1 g) step  150° | in  1.1 out  1.0 slowest  0.0 turn  170° in 2.37 s | hips  95 wide  21 foot off  38 knee  29
+hdmbd_HDM_bd_01_01_03_120                    L  5.51- 6.98 dv  1.4 (0.1 g) step  nan° | in  0.8 out  1.1 slowest  0.0 turn  163° in 2.38 s | hips  94 wide  39 foot off  40 knee  34
+hdmbd_HDM_bd_03_11_01_120                    R  6.30- 9.74 dv  2.0 (0.1 g) step  nan° | in  0.4 out  1.8 slowest  0.0 turn  162° in 3.91 s | hips  84 wide  22 foot off  72 knee  65
+hdmbd_HDM_bd_03_11_02_120                    L  5.88- 7.35 dv  1.8 (0.1 g) step  nan° | in  1.4 out  0.6 slowest  0.0 turn  170° in 1.82 s | hips  91 wide  34 foot off  64 knee  29
+hdmbd_HDM_bd_03_11_03_120                    R 17.72-17.97 dv  1.8 (0.7 g) step  nan° | in  0.7 out  2.0 slowest  0.4 turn  161° in 0.93 s | hips  78 wide  41 foot off  65 knee  65
+hdmdg_HDM_dg_01_01_01_120                    L 57.21-59.94 dv  2.2 (0.1 g) step  165° | in  1.1 out  1.2 slowest  0.1 turn  165° in 2.73 s | hips  85 wide  31 foot off  58 knee  46
+hdmdg_HDM_dg_01_01_02_120                    L 27.24-29.46 dv  2.1 (0.1 g) step -172° | in  1.1 out  0.9 slowest  0.0 turn -172° in 2.22 s | hips  91 wide  12 foot off  62 knee  33
+hdmdg_HDM_dg_01_01_03_120                    L 59.18-61.52 dv  2.4 (0.1 g) step  166° | in  1.2 out  1.4 slowest  0.1 turn  178° in 2.83 s | hips  91 wide  27 foot off  52 knee  35
+hdmdg_HDM_dg_01_01_04_120                    R 24.20-26.35 dv  2.2 (0.1 g) step  173° | in  1.0 out  1.2 slowest  0.0 turn  173° in 2.15 s | hips  87 wide  25 foot off  66 knee  38
+hdmdg_HDM_dg_03_11_01_120                    L 13.87-15.13 dv  2.1 (0.2 g) step -170° | in  1.5 out  1.0 slowest  0.1 turn  169° in 1.68 s | hips  90 wide  34 foot off  60 knee  32
+hdmdg_HDM_dg_03_11_02_120                    L 16.79-18.32 dv  1.8 (0.1 g) step  177° | in  1.1 out  0.8 slowest  0.0 turn -176° in 1.75 s | hips  92 wide  33 foot off  52 knee  39
+hdmdg_HDM_dg_03_11_03_120                    L  6.88- 8.96 dv  1.4 (0.1 g) step  175° | in  0.8 out  0.6 slowest  0.1 turn  175° in 2.08 s | hips  94 wide  49 foot off  49 knee  44
+hdmdg_HDM_dg_03_11_04_120                    L 12.32-13.31 dv  1.3 (0.1 g) step  nan° | in  1.2 out  0.3 slowest  0.2 turn  107° in 1.40 s | hips  93 wide  52 foot off  48 knee  46
+hdmmm_HDM_mm_01_01_01_120                    L  6.08- 7.97 dv  2.2 (0.1 g) step  133° | in  1.3 out  1.8 slowest  0.1 turn  157° in 2.66 s | hips  92 wide  51 foot off  57 knee  38
+hdmmm_HDM_mm_01_01_02_120                    L  3.45- 5.43 dv  2.1 (0.1 g) step  145° | in  1.3 out  1.8 slowest  0.1 turn  167° in 2.79 s | hips  91 wide  36 foot off  52 knee  30
+hdmmm_HDM_mm_01_01_03_120                    L 57.68-59.83 dv  2.2 (0.1 g) step  143° | in  1.1 out  1.4 slowest  0.0 turn -177° in 2.64 s | hips  89 wide  58 foot off  43 knee  50
+hdmtr_HDM_tr_01_01_01_120                    L  4.93- 7.14 dv  1.9 (0.1 g) step  137° | in  1.2 out  1.2 slowest  0.0 turn  164° in 3.13 s | hips  97 wide  34 foot off  39 knee  35
+hdmtr_HDM_tr_01_01_02_120                    L 62.23-64.13 dv  1.7 (0.1 g) step  173° | in  0.8 out  0.9 slowest  0.1 turn  173° in 1.91 s | hips  95 wide  30 foot off  46 knee  34
+hdmtr_HDM_tr_01_01_03_120                    L  4.15- 6.47 dv  1.7 (0.1 g) step  133° | in  1.3 out  0.9 slowest  0.0 turn  160° in 3.22 s | hips  97 wide  36 foot off  41 knee  40
+hdmtr_HDM_tr_03_11_01_120                    R  8.94-11.72 dv  1.2 (0.0 g) step  132° | in  0.7 out  0.7 slowest  0.2 turn -127° in 3.28 s | hips  91 wide  73 foot off  51 knee  21
+hdmtr_HDM_tr_03_11_02_120                    R 16.65-17.50 dv  1.4 (0.2 g) step  nan° | in  1.3 out  0.7 slowest  0.3 turn  176° in 1.44 s | hips  97 wide  29 foot off  36 knee  38
+hdmtr_HDM_tr_03_11_03_120                    L  6.02- 8.14 dv  1.4 (0.1 g) step  nan° | in  0.9 out  0.5 slowest  0.1 turn -173° in 2.13 s | hips  97 wide  27 foot off  36 knee  46
