@@ -9,7 +9,7 @@ const ManOf = (P, O = {}) => {
     jog: 4.5, up: 9, down: 8,                 // what the stick asks for: how fast, how hard he speeds up and brakes (m/s, m/s²)
     look: [0.15, 0.3, 0.5, 0.8], wGo: 1.4, wLook: [10, 8, 5, 2.5], wFace: 1.5, wSpin: 1, wRun: 2, wOut: 0.5, farFit: 4, wFar: 0.4, wAgain: 3, wBusy: 1.5, wLow: 15, busyHip: 0.78, wLiked: 0.5, wStandFace: 0,
     wFoot: 11, wFootV: 0.16, wBody: 0.8, wHip: 14, wLean: 2.5, wHand: 0.5, wDown: 0.35, wShort: 1.2, wStay: 0.7, wRot: 1.0, wOwn: 1, rotMost: 0.6,
-    every: 0.12, hold: 0.18, halfLeg: 0.05, halfTop: 0.09, halfBody: 0.07, bodyMost: 6, turn: 2.6, footLeave: 0.25, over: 4, overMost: 0.6, knee: 8
+    wSame: 0, every: 0.12, hold: 0.18, halfLeg: 0.05, halfTop: 0.09, halfBody: 0.07, bodyMost: 6, turn: 2.6, footLeave: 0.25, over: 4, overMost: 0.6, knee: 8
   };
   Object.assign(S, O.S || {});
   const OWN = O.own || /^102_/, isOwn = c => typeof OWN === 'function' ? OWN(c) : OWN.test(c.id);
@@ -34,6 +34,12 @@ const ManOf = (P, O = {}) => {
         ['toeL', 'toeR'].forEach((t, s) => { const x = p[ix[t]] - px, z = p[ix[t] + 2] - pz, q = f * 6 + s * 3; TOE[q] = x * cs - z * sn; TOE[q + 1] = p[ix[t] + 1]; TOE[q + 2] = x * sn + z * cs; });
         const d = +c.c[i]; DOWN[f] = mir ? (d >> 1) | ((d & 1) << 1) : d; }
       f0 += n; if (mir) o0 += n * NK; } }
+  const WHO = clips.map(c => c.id.split('_')[0]);
+  if (O.post) { const UP = []; for (let d = 0; d < ND; d++) if ((d < 8 && d !== 5) || (d >= 8 && (d - 8) % 7 < 3)) UP.push(d); const sum = {}, tag = c => !O.post.mid && O.post.to.test(c.id) ? '*' : c.id.split('_')[0];
+    // his mean carriage while he moves at 2.5 to 5.5 m/s, both sides alike (the mirrored pieces are in the count)
+    for (const c of clips) for (let i = 4; i < c.n - 4; i++) { const f = c.f0 + i, v = Math.hypot(ROOT[(f + 4) * 3] - ROOT[(f - 4) * 3], ROOT[(f + 4) * 3 + 1] - ROOT[(f - 4) * 3 + 1]) / 8 * FPS; if (v < 2.5 || v > 5.5) continue; const p = sum[tag(c)] = sum[tag(c)] || { n: 0, v: new Float64Array(NV) }; p.n++; for (const d of UP) for (let k = 0; k < 3; k++) p.v[1 + d * 3 + k] += V[f * NV + 1 + d * 3 + k]; }
+    const MID = { n: 1, v: new Float64Array(NV) }, ps = Object.values(sum); for (const p of ps) for (let k = 0; k < NV; k++) MID.v[k] += p.v[k] / p.n / ps.length;
+    for (const c of clips) { const p = sum[tag(c)], z = O.post.mid ? MID : sum['*']; if (!p || p === z) continue; for (let i = 0; i < c.n; i++) for (const d of UP) { const q = (c.f0 + i) * NV + 1 + d * 3; let l0 = 0, l1 = 0; for (let k = 0; k < 3; k++) { l0 += V[q + k] ** 2; V[q + k] += O.post.k * (z.v[1 + d * 3 + k] / z.n - p.v[1 + d * 3 + k] / p.n); l1 += V[q + k] ** 2; } const g = Math.sqrt(l0 / l1); for (let k = 0; k < 3; k++) V[q + k] *= g; } } }
   /* WHAT IS COMPARED. For a picture f: feet against hips (6), how the feet move over the floor (6), how the body moves (2), hips' height and its speed (2), trunk (2), hands (6), then where the body goes and faces later */
   const NP = 24, NL = S.look.length, NF = NP + NL * 4, F = new Float32Array(N * NF), LEFT = new Float32Array(N), OK = new Uint8Array(N), SLOW = new Uint8Array(N);
   const rootAt = (c, i, o) => {   // past a recording's end he goes on as he went
@@ -77,7 +83,7 @@ const ManOf = (P, O = {}) => {
     for (const T of S.look) { while (t < T - 1e-6) { const dx = tx - vx, dz = tz - vz, d = Math.hypot(dx, dz), k = d > a * h ? a * h / d : 1; vx += dx * k; vz += dz * k; x += vx * h; z += vz * h; t += h; } out.push([x, z]); }
     return out;
   }
-  const Q = new Float32Array(NF);
+  const Q = new Float32Array(NF), BUSY = clips.map(c => O.busy ? O.busy.test(c.id) : c.p102);
   function search(m, st, go) {
     const f = m.c.f0 + Math.floor(m.i), q = f * NF, cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), loc = (x, z) => [x * cs - z * sn, x * sn + z * cs];
     for (let k = 0; k < NP; k++) Q[k] = F[q + k];
@@ -90,8 +96,8 @@ const ManOf = (P, O = {}) => {
       d = F[e + 12] - Q[12]; c += S.wBody * d * d; d = F[e + 13] - Q[13]; c += S.wBody * d * d; if (c > best) continue;
       for (let k = 0; k < 6; k++) { d = F[e + k] - Q[k]; c += (d0 >> (k > 2 ? 1 : 0) & 1 ? 1.6 : 0.8) * a * d * d; } if (c > best) continue;
       for (let k = 6; k < 12; k++) { d = F[e + k] - Q[k]; c += b * d * d * 0.25; } d = F[e + 14] - Q[14]; c += S.wHip * d * d; d = F[e + 15] - Q[15]; c += 0.2 * d * d; for (let k = 16; k < 18; k++) { d = F[e + k] - Q[k]; c += S.wLean * d * d; } for (let k = 18; k < 24; k++) { d = F[e + k] - Q[k]; c += S.wHand * d * d; }
-      const dd = DOWN[g] ^ d0; c += S.wDown * ((dd & 1) + (dd >> 1)); if (LEFT[g] < 0.6) c += S.wShort * (0.6 - LEFT[g]); if (!clips[CLIP[g]].p102) c += stand && SLOW[g] ? 0.6 : own; if (m.seen && !stand && !RUN[CLIP[g]] && CLIP[g] < 1e4) { const u = m.t - m.seen[CLIP[g] >> 1]; if (u < 2.5) c += S.wAgain * (1 - busy) * (1 - u / 2.5); } if (mag > 0.7) c += wOut * OUT[g]; if (busy) { const y = F[e + 14] - S.busyHip; c += busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy) + (y > 0 ? S.wLow * y : 0)); } if (on) c += RUN[CLIP[g]] ? -own : on; else if (LIKED[CLIP[g]]) c -= S.wLiked; if (WALK[CLIP[g]] && mag > 0.7) c += own * 2 + 0.3;
-      const same = g >= stay - 1 && g <= stay + 1 && CLIP[g] === CLIP[f]; if (same) c = (LEFT[g] < 0.6 ? S.wShort * (0.6 - LEFT[g]) : 0) - S.wStay + (stand && SLOW[g] && !clips[CLIP[g]].p102 ? 1.2 : 0) + (mag > 0.7 ? wOut * OUT[g] + (busy ? busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy) + S.wLow * Math.max(0, F[e + 14] - S.busyHip)) : 0) : 0) + (on && !RUN[CLIP[g]] ? on * 0.5 : 0); const pc = c; if (c > S.farFit) c += S.wFar * (c - S.farFit); if (c > best) continue;
+      const dd = DOWN[g] ^ d0; c += S.wDown * ((dd & 1) + (dd >> 1)); if (LEFT[g] < 0.6) c += S.wShort * (0.6 - LEFT[g]); if (!clips[CLIP[g]].p102) c += stand && SLOW[g] ? 0.6 : own; if (m.seen && !stand && !RUN[CLIP[g]] && CLIP[g] < 1e4) { const u = m.t - m.seen[CLIP[g] >> 1]; if (u < 2.5) c += S.wAgain * (1 - busy) * (1 - u / 2.5); } if (mag > 0.7) c += wOut * OUT[g]; if (busy) { const y = F[e + 14] - S.busyHip; c += busy * ((BUSY[CLIP[g]] ? 0 : S.wBusy) + (y > 0 ? S.wLow * y : 0)); } if (on) c += RUN[CLIP[g]] ? -own : on; else if (LIKED[CLIP[g]]) c -= S.wLiked; if (WALK[CLIP[g]] && mag > 0.7) c += own * 2 + 0.3; if (S.wSame && WHO[CLIP[g]] !== WHO[CLIP[f]]) c += S.wSame;
+      const same = g >= stay - 1 && g <= stay + 1 && CLIP[g] === CLIP[f]; if (same) c = (LEFT[g] < 0.6 ? S.wShort * (0.6 - LEFT[g]) : 0) - S.wStay + (stand && SLOW[g] && !clips[CLIP[g]].p102 ? 1.2 : 0) + (mag > 0.7 ? wOut * OUT[g] + (busy ? busy * ((BUSY[CLIP[g]] ? 0 : S.wBusy) + S.wLow * Math.max(0, F[e + 14] - S.busyHip)) : 0) : 0) + (on && !RUN[CLIP[g]] ? on * 0.5 : 0); const pc = c; if (c > S.farFit) c += S.wFar * (c - S.farFit); if (c > best) continue;
       // turned a little, the recording may go the right way: the best such turn, and what it costs
       let sd = 0, cd = 0; for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1]; cd += S.wLook[j] * (x * w[j][0] + z * w[j][1]); sd += S.wLook[j] * (z * w[j][0] - x * w[j][1]); }
       const rot = stand ? 0 : clamp(Math.atan2(sd, cd), -S.rotMost, S.rotMost), rc = Math.cos(rot), rs = Math.sin(rot); c += S.wRot * rot * rot;

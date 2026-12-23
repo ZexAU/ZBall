@@ -1,0 +1,99 @@
+M1_Run_C1_Stand_to_Run                       3.58 s cut most 2.7 cm 3.57-5.49 gap RHEE
+M1_Run_C10_run_back_stop_run_forward         5.18 s cut most 0.9 cm 5.03-5.17 gap LANK
+M1_Run_C11_run_turn_left_90                  2.22 s cut most 0.8 cm 
+M1_Run_C12_run_turn_left_45                  2.01 s cut most 1.2 cm 
+M1_Run_C13_run_turn_left_135                 2.59 s cut most 0.5 cm 2.49-2.50 jump toeL 12; 2.53-4.21 gap LBWT; 2.53-4.21 gap RBWT
+M1_Run_C14_run_turn_right_90                 2.36 s cut most 0.2 cm 
+M1_Run_C15_run_turn_right_45                 2.11 s cut most 0.6 cm 2.05-5.06 gap LBWT; 2.05-5.06 gap RBWT; 2.09-5.06 gap RHEE
+M1_Run_C16_run_turn_right_135                2.48 s cut most 0.4 cm 
+M1_Run_C17_run_turn_around                   3.71 s cut most 2.0 cm 3.60-3.61 jump ankleR 13
+M1_Run_C18_run_turn_change_direction         2.24 s cut most 2.8 cm 1.94-1.95 jump kneeL 12
+M1_Run_C19_run_2_hop_2_walk                  3.77 s cut most 2.4 cm 0.00-0.03 gap LHEE
+M1_Run_C2_Run_to_Stand                       3.33 s cut most 2.6 cm 
+M1_Run_C20_run_2_jump_2_walk                 4.03 s cut most 1.4 cm 0.00-0.03 gap LBWT; 0.00-0.03 gap RBWT
+M1_Run_C21_run_to_pickup_box                 1.74 s cut most 5.9 cm 1.28-1.29 jump kneeL 15
+M1_Run_C22_run_with_box                      1.17 s cut most 1.4 cm 
+M1_Run_C23_put_down_box_to_run               3.75 s cut most 3.3 cm 0.57-0.78 gap LFWT; 0.57-0.78 gap RFWT
+M1_Run_C24_quick_side_step_left              2.92 s cut most 3.5 cm 
+M1_Run_C25_quick_side_step_right             2.50 s cut most 2.8 cm 0.00-0.03 gap LHEE
+M1_Run_C26_run_to_crouch                     4.14 s cut most 0.2 cm 0.12-0.14 jump toeL 16; 0.29-0.30 jump toeR 13
+M1_Run_C27_crouch_to_run                     3.06 s cut most 0.5 cm 0.91-1.02 gap LFWT; 0.91-1.02 gap RFWT; 1.86-1.88 jump toeL 21; 2.92-5.15 gap LBWT; 2.92-5.15 gap RBWT; 3.00-5.15 gap LHEE
+M1_Run_C3_Run                                1.50 s cut most 1.0 cm 1.42-1.42 jump kneeL 18; 1.43-1.46 jump hipL 27
+M1_Run_C4_Run_to_Walk                        4.10 s cut most 2.1 cm 
+M1_Run_C5_walk_to_run                        3.01 s cut most 3.0 cm 2.85-5.16 gap LBWT; 2.85-5.16 gap RBWT
+M1_Run_C6_stand_to_run_back                  7.09 s cut most 1.0 cm 4.33-4.47 gap RANK
+M1_Run_C7_run_back                           2.67 s cut most 0.0 cm 0.09-0.20 gap RKNE
+M1_Run_C8_run_back_to_stand                  5.81 s cut most 1.5 cm 0.00-0.08 gap LBWT; 0.00-0.08 gap RBWT
+M1_Run_C9_run_back_turn_run_forward          2.29 s cut most 6.4 cm 0.05-0.16 gap RTOE; 0.13-0.15 jump hipL 24; 0.13-0.15 jump kneeL 26
+M2_C1_stand_to_run                           3.92 s cut most 3.6 cm 3.78-3.80 jump toeR 14
+M2_C10_run_backwards_stop_run_forward        4.07 s cut most 1.7 cm 0.00-0.12 gap RHEE; 3.14-3.15 jump toeR 14; 3.28-3.29 jump toeR 20; 3.96-3.98 jump toeR 15
+M2_C11_run_turn_left_90                      2.55 s cut most 0.9 cm 0.02-0.23 gap RANK
+M2_C12_run_turn_left_45                      1.93 s cut most 0.3 cm 1.91-2.06 gap RHEE
+M2_C13_run_turn_left_135                     2.51 s cut most 1.6 cm 
+M2_C14_run_turn_right_90                     2.76 s cut most 1.4 cm 0.27-0.28 jump kneeR 13
+M2_C15_run_turn_right_45                     2.83 s cut most 1.4 cm 0.00-0.17 gap RHEE
+M2_C16_run_turn_around                       3.91 s cut most 1.3 cm 0.00-0.08 gap RHEE
+M2_C16_run_turn_right_135                    2.67 s cut most 3.5 cm 
+M2_C17_run_change_direction                  2.70 s cut most 2.2 cm 2.66-2.78 gap RHEE
+M2_C18_run_to_hop_to_walk                    4.28 s cut most 0.8 cm 4.12-4.23 gap LTOE
+M2_C19_run_to_jump_to_walk                   2.78 s cut most 0.6 cm 
+M2_C2_run_to_stand                           2.45 s cut most 1.2 cm 0.00-0.04 gap RHEE
+M2_C20_run_to_pickup_box                     2.40 s cut most 1.5 cm 1.08-1.23 gap LFWT; 1.08-1.23 gap RFWT; 2.16-2.31 gap LTOE
+M2_C22_run_with_box                          1.60 s cut most 3.3 cm 
+M2_C23_put_down_box_to_run                   2.92 s cut most 3.5 cm 0.53-0.93 gap LFWT; 0.53-0.93 gap RFWT; 2.41-2.42 jump toeR 13; 2.58-2.58 jump hipL 17; 2.67-2.81 gap LTOE; 2.86-3.18 gap LHEE
+M2_C24_quick_sidestep_left                   1.95 s cut most 0.7 cm 
+M2_C25_quick_sidestep_right                  1.92 s cut most 0.2 cm 
+M2_C26_run_to_crouch                         1.99 s cut most 0.5 cm 
+M2_C27_crouch_to_run_t2                      2.12 s cut most 1.3 cm 1.49-1.51 jump toeL 16; 1.97-1.98 jump toeR 12
+M2_C27_crouch_to_run                         2.15 s cut most 1.5 cm 1.89-2.09 gap LTOE; 2.12-2.24 gap LHEE
+M2_C3_run                                    1.95 s cut most 0.8 cm 
+M2_C4_run_to_walk_a                          3.83 s cut most 1.9 cm 
+M2_C4_run_to_walk                            3.83 s cut most 1.9 cm 
+M2_C5_walk_to_run                            3.33 s cut most 1.7 cm 3.13-3.32 gap RTOE; 3.14-3.35 gap RHEE
+M2_C6_stand_to_run_backwards                 5.48 s cut most 2.6 cm 
+M2_C7_run_backwards_t2                       2.88 s cut most 1.6 cm 0.00-0.13 gap LHEE; 0.08-0.19 gap LTOE
+M2_C8_run_backwards_to_stand                 3.77 s cut most 1.1 cm 0.00-0.07 gap LHEE; 0.14-0.28 gap LTOE; 0.22-0.36 gap LHEE
+M2_C9_run_backwards_turn_run_forward         3.27 s cut most 1.3 cm 2.51-2.52 jump toeR 13; 3.08-3.24 gap RHEE; 3.08-3.23 gap RTOE
+M2_D1_stand_to_ready                         2.92 s cut most 0.0 cm 
+M2_D2_walk_to_ready                          4.02 s cut most 1.0 cm 
+M2_D3_run_to_ready                           2.33 s cut most 0.1 cm 
+M2_D5_ready_to_walk_away                     4.41 s cut most 0.6 cm 
+M2_D6_ready_to_run                           2.56 s cut most 1.2 cm 2.09-2.10 jump toeR 12
+M2_D15_switch_stance                         3.04 s cut most 0.5 cm 
+M2_D16_switch_stance_and_bounce              4.85 s cut most 0.1 cm 
+M2_E4_quick_advance                          3.73 s cut most 0.0 cm 
+M2_E6_quick_retreat                          5.35 s cut most 0.0 cm 
+M2_E7_super_fast_advance                     4.23 s cut most 0.0 cm 
+M2_E8_bounce                                 7.50 s cut most 0.0 cm 2.00-2.01 jump ankleR 13
+M2_E9_side_step_left                         2.23 s cut most 0.0 cm 
+M2_E10_side_step_right                       1.92 s cut most 0.1 cm 
+M2_E19_dodge_left_t2                         2.56 s cut most 0.1 cm 
+M2_E19_dodge_left                            2.17 s cut most 0.1 cm 
+M2_E20_dodge_right                           2.77 s cut most 0.0 cm 
+F1_C10_run_backwards_stop_run_forward        5.08 s cut most 3.8 cm 
+F1_C11_run_turn_left_90                      2.24 s cut most 6.8 cm 
+F1_C12_run_turn_left_45                      2.53 s cut most 3.8 cm 0.18-0.49 gap RANK; 0.18-0.51 gap RTOE; 0.45-0.47 jump kneeR 25
+F1_C13_run_turn_left_135                     2.86 s cut most 6.4 cm 
+F1_C14_run_turn_right_90                     4.21 s cut most 5.0 cm 
+F1_C15_run_turn_right_45                     2.10 s cut most 3.3 cm 
+F1_C16_run_turn_right_135                    2.33 s cut most 5.4 cm 
+F1_C17_run_turn_around                       4.88 s cut most 4.7 cm 0.00-0.02 gap LHEE
+F1_C18_run_change_direction                  4.65 s cut most 5.4 cm 4.59-4.98 gap RHEE
+F1_C19_run_to_hop_to_walk                    3.98 s cut most 4.9 cm 
+F1_C2_Run_to_stand                           5.25 s cut most 6.7 cm 
+F1_C20_run_to_jump_to_walk                   3.99 s cut most 7.6 cm 3.33-3.35 jump kneeL 22
+F1_C21_run_to_pick_up_box                    4.55 s cut most 6.3 cm 
+F1_C21_s2_run_to_pick_up_box                 2.14 s cut most 4.5 cm 
+F1_C22_run_with_box                          1.70 s cut most 2.4 cm 
+F1_C23_put_down_box_to_run                   3.08 s cut most 13.9 cm 3.05-3.06 jump kneeL 17
+F1_C24_side_step_left                        3.96 s cut most 3.2 cm 2.42-2.42 jump hipR 17; 2.42-2.42 jump kneeR 14
+F1_C25_side_step_right                       4.28 s cut most 2.5 cm 
+F1_C26_run_to_crouch                         2.83 s cut most 4.5 cm 
+F1_C27_crouch_to_run1                        2.30 s cut most 4.7 cm 
+F1_C3_Run                                    1.62 s cut most 4.3 cm 0.17-0.18 jump kneeR 14; 0.21-0.22 jump hipR 14
+F1_C4_Run_to_walk1                           3.33 s cut most 5.7 cm 1.77-1.78 jump kneeL 18; 2.42-2.42 jump kneeR 13
+F1_C5_walk_to_run                            3.70 s cut most 12.3 cm 1.11-1.12 jump kneeR 16
+F1_C6_stand_to_run_backwards                 7.47 s cut most 2.7 cm 
+F1_C7_run_backwards                          2.93 s cut most 3.1 cm 2.64-2.89 gap RANK
+F1_C8_run_backwards_to_stand                 4.19 s cut most 3.7 cm 
+F1_C9_run_backwards_turn_run_forward         2.17 s cut most 3.6 cm 

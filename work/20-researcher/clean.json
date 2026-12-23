@@ -1,0 +1,595 @@
+{
+"M1_Run_C1_Stand_to_Run": [
+[
+3.57,
+5.49,
+"gap RHEE"
+]
+],
+"M1_Run_C10_run_back_stop_run_forward": [
+[
+5.03,
+5.17,
+"gap LANK"
+]
+],
+"M1_Run_C11_run_turn_left_90": [],
+"M1_Run_C12_run_turn_left_45": [],
+"M1_Run_C13_run_turn_left_135": [
+[
+2.49,
+2.5,
+"jump toeL 12"
+],
+[
+2.53,
+4.21,
+"gap LBWT"
+],
+[
+2.53,
+4.21,
+"gap RBWT"
+]
+],
+"M1_Run_C14_run_turn_right_90": [],
+"M1_Run_C15_run_turn_right_45": [
+[
+2.05,
+5.06,
+"gap LBWT"
+],
+[
+2.05,
+5.06,
+"gap RBWT"
+],
+[
+2.09,
+5.06,
+"gap RHEE"
+]
+],
+"M1_Run_C16_run_turn_right_135": [],
+"M1_Run_C17_run_turn_around": [
+[
+3.6,
+3.61,
+"jump ankleR 13"
+]
+],
+"M1_Run_C18_run_turn_change_direction": [
+[
+1.94,
+1.95,
+"jump kneeL 12"
+]
+],
+"M1_Run_C19_run_2_hop_2_walk": [
+[
+0,
+0.03,
+"gap LHEE"
+]
+],
+"M1_Run_C2_Run_to_Stand": [],
+"M1_Run_C20_run_2_jump_2_walk": [
+[
+0,
+0.03,
+"gap LBWT"
+],
+[
+0,
+0.03,
+"gap RBWT"
+]
+],
+"M1_Run_C21_run_to_pickup_box": [
+[
+1.28,
+1.29,
+"jump kneeL 15"
+]
+],
+"M1_Run_C22_run_with_box": [],
+"M1_Run_C23_put_down_box_to_run": [
+[
+0.57,
+0.78,
+"gap LFWT"
+],
+[
+0.57,
+0.78,
+"gap RFWT"
+]
+],
+"M1_Run_C24_quick_side_step_left": [],
+"M1_Run_C25_quick_side_step_right": [
+[
+0,
+0.03,
+"gap LHEE"
+]
+],
+"M1_Run_C26_run_to_crouch": [
+[
+0.12,
+0.14,
+"jump toeL 16"
+],
+[
+0.29,
+0.3,
+"jump toeR 13"
+]
+],
+"M1_Run_C27_crouch_to_run": [
+[
+0.91,
+1.02,
+"gap LFWT"
+],
+[
+0.91,
+1.02,
+"gap RFWT"
+],
+[
+1.86,
+1.88,
+"jump toeL 21"
+],
+[
+2.92,
+5.15,
+"gap LBWT"
+],
+[
+2.92,
+5.15,
+"gap RBWT"
+],
+[
+3.0,
+5.15,
+"gap LHEE"
+]
+],
+"M1_Run_C3_Run": [
+[
+1.42,
+1.42,
+"jump kneeL 18"
+],
+[
+1.43,
+1.46,
+"jump hipL 27"
+]
+],
+"M1_Run_C4_Run_to_Walk": [],
+"M1_Run_C5_walk_to_run": [
+[
+2.85,
+5.16,
+"gap LBWT"
+],
+[
+2.85,
+5.16,
+"gap RBWT"
+]
+],
+"M1_Run_C6_stand_to_run_back": [
+[
+4.33,
+4.47,
+"gap RANK"
+]
+],
+"M1_Run_C7_run_back": [
+[
+0.09,
+0.2,
+"gap RKNE"
+]
+],
+"M1_Run_C8_run_back_to_stand": [
+[
+0,
+0.08,
+"gap LBWT"
+],
+[
+0,
+0.08,
+"gap RBWT"
+]
+],
+"M1_Run_C9_run_back_turn_run_forward": [
+[
+0.05,
+0.16,
+"gap RTOE"
+],
+[
+0.13,
+0.15,
+"jump hipL 24"
+],
+[
+0.13,
+0.15,
+"jump kneeL 26"
+]
+],
+"M2_C1_stand_to_run": [
+[
+3.78,
+3.8,
+"jump toeR 14"
+]
+],
+"M2_C10_run_backwards_stop_run_forward": [
+[
+0,
+0.12,
+"gap RHEE"
+],
+[
+3.14,
+3.15,
+"jump toeR 14"
+],
+[
+3.28,
+3.29,
+"jump toeR 20"
+],
+[
+3.96,
+3.98,
+"jump toeR 15"
+]
+],
+"M2_C11_run_turn_left_90": [
+[
+0.02,
+0.23,
+"gap RANK"
+]
+],
+"M2_C12_run_turn_left_45": [
+[
+1.91,
+2.06,
+"gap RHEE"
+]
+],
+"M2_C13_run_turn_left_135": [],
+"M2_C14_run_turn_right_90": [
+[
+0.27,
+0.28,
+"jump kneeR 13"
+]
+],
+"M2_C15_run_turn_right_45": [
+[
+0,
+0.17,
+"gap RHEE"
+]
+],
+"M2_C16_run_turn_around": [
+[
+0,
+0.08,
+"gap RHEE"
+]
+],
+"M2_C16_run_turn_right_135": [],
+"M2_C17_run_change_direction": [
+[
+2.66,
+2.78,
+"gap RHEE"
+]
+],
+"M2_C18_run_to_hop_to_walk": [
+[
+4.12,
+4.23,
+"gap LTOE"
+]
+],
+"M2_C19_run_to_jump_to_walk": [],
+"M2_C2_run_to_stand": [
+[
+0,
+0.04,
+"gap RHEE"
+]
+],
+"M2_C20_run_to_pickup_box": [
+[
+1.08,
+1.23,
+"gap LFWT"
+],
+[
+1.08,
+1.23,
+"gap RFWT"
+],
+[
+2.16,
+2.31,
+"gap LTOE"
+]
+],
+"M2_C22_run_with_box": [],
+"M2_C23_put_down_box_to_run": [
+[
+0.53,
+0.93,
+"gap LFWT"
+],
+[
+0.53,
+0.93,
+"gap RFWT"
+],
+[
+2.41,
+2.42,
+"jump toeR 13"
+],
+[
+2.58,
+2.58,
+"jump hipL 17"
+],
+[
+2.67,
+2.81,
+"gap LTOE"
+],
+[
+2.86,
+3.18,
+"gap LHEE"
+]
+],
+"M2_C24_quick_sidestep_left": [],
+"M2_C25_quick_sidestep_right": [],
+"M2_C26_run_to_crouch": [],
+"M2_C27_crouch_to_run_t2": [
+[
+1.49,
+1.51,
+"jump toeL 16"
+],
+[
+1.97,
+1.98,
+"jump toeR 12"
+]
+],
+"M2_C27_crouch_to_run": [
+[
+1.89,
+2.09,
+"gap LTOE"
+],
+[
+2.12,
+2.24,
+"gap LHEE"
+]
+],
+"M2_C3_run": [],
+"M2_C4_run_to_walk_a": [],
+"M2_C4_run_to_walk": [],
+"M2_C5_walk_to_run": [
+[
+3.13,
+3.32,
+"gap RTOE"
+],
+[
+3.14,
+3.35,
+"gap RHEE"
+]
+],
+"M2_C6_stand_to_run_backwards": [],
+"M2_C7_run_backwards_t2": [
+[
+0,
+0.13,
+"gap LHEE"
+],
+[
+0.08,
+0.19,
+"gap LTOE"
+]
+],
+"M2_C8_run_backwards_to_stand": [
+[
+0,
+0.07,
+"gap LHEE"
+],
+[
+0.14,
+0.28,
+"gap LTOE"
+],
+[
+0.22,
+0.36,
+"gap LHEE"
+]
+],
+"M2_C9_run_backwards_turn_run_forward": [
+[
+2.51,
+2.52,
+"jump toeR 13"
+],
+[
+3.08,
+3.24,
+"gap RHEE"
+],
+[
+3.08,
+3.23,
+"gap RTOE"
+]
+],
+"M2_D1_stand_to_ready": [],
+"M2_D2_walk_to_ready": [],
+"M2_D3_run_to_ready": [],
+"M2_D5_ready_to_walk_away": [],
+"M2_D6_ready_to_run": [
+[
+2.09,
+2.1,
+"jump toeR 12"
+]
+],
+"M2_D15_switch_stance": [],
+"M2_D16_switch_stance_and_bounce": [],
+"M2_E4_quick_advance": [],
+"M2_E6_quick_retreat": [],
+"M2_E7_super_fast_advance": [],
+"M2_E8_bounce": [
+[
+2.0,
+2.01,
+"jump ankleR 13"
+]
+],
+"M2_E9_side_step_left": [],
+"M2_E10_side_step_right": [],
+"M2_E19_dodge_left_t2": [],
+"M2_E19_dodge_left": [],
+"M2_E20_dodge_right": [],
+"F1_C10_run_backwards_stop_run_forward": [],
+"F1_C11_run_turn_left_90": [],
+"F1_C12_run_turn_left_45": [
+[
+0.18,
+0.49,
+"gap RANK"
+],
+[
+0.18,
+0.51,
+"gap RTOE"
+],
+[
+0.45,
+0.47,
+"jump kneeR 25"
+]
+],
+"F1_C13_run_turn_left_135": [],
+"F1_C14_run_turn_right_90": [],
+"F1_C15_run_turn_right_45": [],
+"F1_C16_run_turn_right_135": [],
+"F1_C17_run_turn_around": [
+[
+0,
+0.02,
+"gap LHEE"
+]
+],
+"F1_C18_run_change_direction": [
+[
+4.59,
+4.98,
+"gap RHEE"
+]
+],
+"F1_C19_run_to_hop_to_walk": [],
+"F1_C2_Run_to_stand": [],
+"F1_C20_run_to_jump_to_walk": [
+[
+3.33,
+3.35,
+"jump kneeL 22"
+]
+],
+"F1_C21_run_to_pick_up_box": [],
+"F1_C21_s2_run_to_pick_up_box": [],
+"F1_C22_run_with_box": [],
+"F1_C23_put_down_box_to_run": [
+[
+3.05,
+3.06,
+"jump kneeL 17"
+]
+],
+"F1_C24_side_step_left": [
+[
+2.42,
+2.42,
+"jump hipR 17"
+],
+[
+2.42,
+2.42,
+"jump kneeR 14"
+]
+],
+"F1_C25_side_step_right": [],
+"F1_C26_run_to_crouch": [],
+"F1_C27_crouch_to_run1": [],
+"F1_C3_Run": [
+[
+0.17,
+0.18,
+"jump kneeR 14"
+],
+[
+0.21,
+0.22,
+"jump hipR 14"
+]
+],
+"F1_C4_Run_to_walk1": [
+[
+1.77,
+1.78,
+"jump kneeL 18"
+],
+[
+2.42,
+2.42,
+"jump kneeR 13"
+]
+],
+"F1_C5_walk_to_run": [
+[
+1.11,
+1.12,
+"jump kneeR 16"
+]
+],
+"F1_C6_stand_to_run_backwards": [],
+"F1_C7_run_backwards": [
+[
+2.64,
+2.89,
+"gap RANK"
+]
+],
+"F1_C8_run_backwards_to_stand": [],
+"F1_C9_run_backwards_turn_run_forward": []
+}

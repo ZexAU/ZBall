@@ -1,0 +1,72 @@
+
+A: 1911 throws, with a poor join 42.3%
+run 3.5+ | 135 | in the air                                throws  101 poor  43% worst join mid 3.7 tenth 8.0 pain 5.8 | 127_18@0.83 > 102_28@4.13 10
+mid 2.2-3.5 | 135 | outside foot                           throws   47 poor  77% worst join mid 5.8 tenth 8.9 pain 5.6 | 16_44@0.73 > 102_28@3.93 13
+mid 2.2-3.5 | let go                                       throws   54 poor  70% worst join mid 5.5 tenth 8.1 pain 4.8 | 102_22@1.20 > 102_23@2.13 10
+run 3.5+ | 180 | inside foot                               throws   56 poor  73% worst join mid 4.9 tenth 8.1 pain 4.8 | 102_16@0.20 > 102_28@0.80 10
+mid 2.2-3.5 | 135 | inside foot                            throws   46 poor  76% worst join mid 6.0 tenth 8.0 pain 4.8 | 102_12@0.77 > 102_28@0.57 13
+run 3.5+ | 180 | in the air                                throws   51 poor  82% worst join mid 5.7 tenth 7.7 pain 4.7 | 102_31@0.67 > 102_28@0.68 11
+mid 2.2-3.5 | 180 | outside foot                           throws   22 poor  91% worst join mid 7.2 tenth 8.9 pain 3.8 | 102_12@0.78 > 102_23@1.63 12
+run 3.5+ | 135 | outside foot                              throws   74 poor  43% worst join mid 3.8 tenth 7.7 pain 3.4 | 102_12@0.78 > 102_23@1.63 10
+mid 2.2-3.5 | 180 | inside foot                            throws   18 poor 100% worst join mid 7.8 tenth 9.0 pain 3.1 | 16_27@1.50 > 102_28@0.68 13
+standing | 135                                             throws   35 poor  57% worst join mid 4.2 tenth 9.8 pain 3.1 | 102_32@0.47 > 102_15@0.40 10
+run 3.5+ | let go                                          throws  123 poor  42% worst join mid 3.8 tenth 5.8 pain 3.0 | 102_04@0.94 > 127_18@0.70 8
+run 3.5+ | 135 | inside foot                               throws   79 poor  43% worst join mid 3.8 tenth 6.5 pain 2.9 | 102_22@1.57 > 102_25@1.60 9
+standing | 180                                             throws   22 poor  68% worst join mid 5.5 tenth 9.6 pain 2.5 | 102_20@1.32 > 102_15@0.37 10
+slow 0.7-2.2 | 135 | inside foot                           throws   19 poor  84% worst join mid 5.8 tenth 8.4 pain 1.9 | 127_16@1.67 > 102_26@2.62 10
+
+equal: 1926 throws, with a poor join 31.3%
+run 3.5+ | 135 | in the air                                throws  106 poor  34% worst join mid 3.1 tenth 6.4 pain 3.4 | 102_25@1.82 > M2_C16b@1.45 8
+mid 2.2-3.5 | 135 | inside foot                            throws   43 poor  74% worst join mid 5.0 tenth 6.7 pain 2.8 | F1_C13@1.47 > M2_C16b@1.08 8
+mid 2.2-3.5 | 135 | outside foot                           throws   41 poor  85% worst join mid 4.9 tenth 6.6 pain 2.4 | F1_C13@0.80 > F1_C13@1.27 8
+mid 2.2-3.5 | let go                                       throws   51 poor  65% worst join mid 4.4 tenth 6.3 pain 2.2 | M2_C14@0.72 > F1_C13@1.23 8
+slow 0.7-2.2 | let go                                      throws   40 poor  57% worst join mid 4.6 tenth 6.8 pain 2.1 | M1_C24@1.70 > M2_C14@1.28 7
+standing | 180                                             throws   33 poor  79% worst join mid 4.8 tenth 5.9 pain 1.7 | 102_20@1.08 > 102_15@0.43 8
+mid 2.2-3.5 | 135 | in the air                             throws   32 poor  50% worst join mid 4.2 tenth 6.8 pain 1.5 | M2_C2@1.43 > F1_C13@1.22 7
+run 3.5+ | let go                                          throws  125 poor  26% worst join mid 2.9 tenth 4.9 pain 1.5 | 102_32@1.85 > M2_C14@0.68 7
+mid 2.2-3.5 | 180 | outside foot                           throws   22 poor  73% worst join mid 4.9 tenth 8.2 pain 1.5 | F1_C18@1.42 > M2_C16b@1.07 9
+run 3.5+ | 135 | outside foot                              throws   70 poor  30% worst join mid 3.3 tenth 5.9 pain 1.4 | 102_22@1.55 > M2_C16b@0.68 6
+run 3.5+ | 135 | inside foot                               throws   59 poor  32% worst join mid 3.4 tenth 5.5 pain 1.3 | 102_12@0.78 > 102_23@1.63 8
+slow 0.7-2.2 | 135 | outside foot                          throws   28 poor  75% worst join mid 4.9 tenth 6.0 pain 1.3 | M2_C2@1.52 > M2_C16b@1.25 7
+mid 2.2-3.5 |  90 | outside foot                           throws   26 poor  58% worst join mid 4.4 tenth 6.9 pain 1.3 | 102_12@0.76 > 102_23@1.62 8
+run 3.5+ | 180 | in the air                                throws   59 poor  34% worst join mid 3.8 tenth 5.4 pain 1.2 | 127_18@0.97 > M2_C16a@1.93 9
+slow 0.7-2.2 | 135 | in the air                            throws   13 poor  77% worst join mid 5.9 tenth 6.6 pain 1.1 | 102_21@2.50 > M2_C16a@1.87 8
+mid 2.2-3.5 | 180 | inside foot                            throws   19 poor  84% worst join mid 4.9 tenth 5.9 pain 1.1 | 102_12@0.75 > 102_23@1.62 7
+run 3.5+ | 180 | inside foot                               throws   38 poor  39% worst join mid 3.1 tenth 5.8 pain 1.0 | 102_04@0.96 > M2_C2@1.05 7
+slow 0.7-2.2 | 135 | inside foot                           throws   18 poor  56% worst join mid 4.6 tenth 6.9 pain 1.0 | 102_21@2.50 > M2_C16a@1.92 8
+run 3.5+ | 180 | outside foot                              throws   28 poor  39% worst join mid 3.3 tenth 6.3 pain 1.0 | F1_C13@1.73 > F1_C18@1.32 9
+slow 0.7-2.2 | 180 | outside foot                          throws   13 poor  62% worst join mid 5.3 tenth 7.8 pain 0.9 | F1_C13@1.66 > M2_C16b@0.95 8
+run 3.5+ |  90 | inside foot                               throws   62 poor  23% worst join mid 2.8 tenth 4.9 pain 0.7 | 102_21@3.53 > F1_C13@1.65 6
+slow 0.7-2.2 |  90 | inside foot                           throws   27 poor  37% worst join mid 3.5 tenth 6.0 pain 0.7 | M2_C2@1.43 > M2_C14@1.07 7
+mid 2.2-3.5 |  90 | inside foot                            throws   31 poor  23% worst join mid 2.5 tenth 5.8 pain 0.6 | 102_25@1.80 > M2_C14@1.25 8
+run 3.5+ |  90 | in the air                                throws  108 poor  13% worst join mid 2.5 tenth 4.2 pain 0.5 | 102_22@1.88 > 16_53@0.02 6
+mid 2.2-3.5 |  90 | in the air                             throws   23 poor  35% worst join mid 2.7 tenth 5.7 pain 0.4 | M2_C13@0.63 > M2_C14@1.28 8
+mid 2.2-3.5 | 180 | in the air                             throws   17 poor  47% worst join mid 4.0 tenth 5.6 pain 0.4 | 102_25@1.98 > 102_28@4.10 7
+
+eq,busy102: 1929 throws, with a poor join 32.0%
+mid 2.2-3.5 | 135 | outside foot                           throws   46 poor  76% worst join mid 5.7 tenth 7.7 pain 4.0 | 102_22@1.30 > 102_28@0.53 9
+mid 2.2-3.5 | 135 | inside foot                            throws   39 poor  72% worst join mid 5.5 tenth 7.7 pain 3.4 | 102_12@0.73 > 102_28@0.55 10
+mid 2.2-3.5 | let go                                       throws   47 poor  70% worst join mid 4.9 tenth 7.1 pain 3.2 | M2_C2@1.11 > M2_C16b@1.02 9
+run 3.5+ | 135 | in the air                                throws  102 poor  25% worst join mid 2.9 tenth 5.9 pain 2.6 | 102_25@1.80 > M2_C16b@1.45 9
+run 3.5+ | 135 | inside foot                               throws   72 poor  39% worst join mid 3.6 tenth 6.2 pain 2.4 | 102_22@1.62 > 102_25@1.65 9
+run 3.5+ | 180 | in the air                                throws   57 poor  47% worst join mid 3.9 tenth 6.4 pain 2.4 | 127_18@0.97 > M2_C16a@1.93 9
+slow 0.7-2.2 | let go                                      throws   45 poor  62% worst join mid 4.7 tenth 6.8 pain 2.4 | 102_23@2.40 > 102_28@4.18 8
+mid 2.2-3.5 | 180 | outside foot                           throws   24 poor  88% worst join mid 5.4 tenth 8.5 pain 2.0 | M2_C2@1.12 > M2_C16b@1.02 9
+mid 2.2-3.5 | 135 | in the air                             throws   38 poor  66% worst join mid 4.6 tenth 6.7 pain 2.0 | M2_C16b@0.97 > 102_26@2.50 8
+run 3.5+ | 135 | outside foot                              throws   66 poor  33% worst join mid 3.3 tenth 6.1 pain 1.8 | 102_22@1.62 > 102_25@1.63 9
+run 3.5+ | 180 | outside foot                              throws   29 poor  48% worst join mid 4.0 tenth 6.9 pain 1.3 | F1_C2@1.60 > 102_26@2.63 10
+run 3.5+ | let go                                          throws  123 poor  17% worst join mid 2.5 tenth 4.5 pain 1.2 | 102_22@1.56 > 102_23@1.73 10
+slow 0.7-2.2 |  90 | outside foot                          throws   28 poor  43% worst join mid 3.3 tenth 6.7 pain 1.1 | 102_23@2.45 > 102_28@4.20 9
+standing | 180                                             throws   32 poor  66% worst join mid 4.2 tenth 5.6 pain 1.1 | 102_22@0.20 > 102_15@0.43 8
+mid 2.2-3.5 |  90 | inside foot                            throws   32 poor  31% worst join mid 3.2 tenth 6.9 pain 1.1 | F1_C13@1.07 > 102_28@4.20 8
+run 3.5+ | 180 | inside foot                               throws   47 poor  36% worst join mid 3.7 tenth 5.2 pain 1.1 | 127_18@0.85 > M2_C16a@1.88 8
+mid 2.2-3.5 |  90 | outside foot                           throws   33 poor  45% worst join mid 3.3 tenth 5.9 pain 1.0 | M2_C2@1.05 > 102_04@0.25 7
+slow 0.7-2.2 | 135 | inside foot                           throws   15 poor  53% worst join mid 4.1 tenth 7.4 pain 1.0 | F1_C13@1.70 > M2_C16b@1.23 10
+slow 0.7-2.2 |  90 | inside foot                           throws   20 poor  45% worst join mid 3.9 tenth 6.5 pain 0.9 | 102_23@2.38 > 102_27@0.13 8
+slow 0.7-2.2 | 180 | inside foot                           throws   13 poor  69% worst join mid 4.6 tenth 7.9 pain 0.9 | 127_05@1.78 > 102_28@4.03 8
+mid 2.2-3.5 | 180 | inside foot                            throws   13 poor  54% worst join mid 5.1 tenth 6.5 pain 0.8 | 102_32@1.25 > M2_C16b@0.92 9
+run 3.5+ |  90 | inside foot                               throws   58 poor  31% worst join mid 3.1 tenth 5.0 pain 0.8 | 102_16@1.06 > 102_31@0.65 6
+mid 2.2-3.5 |  90 | in the air                             throws   18 poor  50% worst join mid 4.6 tenth 6.1 pain 0.8 | M2_C16b@0.87 > M2_C14@1.32 7
+slow 0.7-2.2 |  90 | in the air                            throws    6 poor  67% worst join mid 7.4 tenth 8.9 pain 0.7 | F1_C2@1.57 > 102_28@4.18 9
+slow 0.7-2.2 | 135 | outside foot                          throws   16 poor  81% worst join mid 5.0 tenth 5.6 pain 0.7 | 102_28@0.60 > 102_03@0.02 6
+mid 2.2-3.5 | 180 | in the air                             throws   10 poor  50% worst join mid 4.7 tenth 7.1 pain 0.6 | M2_C16a@1.53 > 102_28@4.02 9
