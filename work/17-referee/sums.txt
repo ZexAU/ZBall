@@ -1,0 +1,14 @@
+1. When 70% is reached after the throw, Trial A man with the 180 (15-check 3: middle time to 1.5 m/s back; 15-check 4: 0.18 s from 70% to 1.5)
+   key          70% at 0.64 s, 15% at 0.18 s
+   0.1 s stick  70% at 0.96 s, 15% at 0.50 s
+2. If the move is asked for when the stick passes the middle (0.05 s) and he runs on unchanged till then, at 4.7 m/s
+   1.5 m/s back 0.87 s (Trial A alone 0.91), 3.5 m/s 1.37 (1.24), runs on 1.55 m (1.52), 15% at 0.23 s
+3. A second throw while he is held (key): he leaves at 70% and is at 1.5 m/s the new way 0.16 s later (15-check 4, "ahead", B)
+   second throw 0.20 s after the first: 0.60 s after the second throw
+   second throw 0.30 s after the first: 0.50 s after the second throw
+   second throw 0.45 s after the first: 0.35 s after the second throw
+   second throw 0.60 s after the first: 0.20 s after the second throw
+4. Ten throws, B (15-researcher/a-many.txt): set moves 57, left at 70% because the stick had changed 22 = 39%
+5. Fit of the 180 to the jog (15-researcher/a-plain.txt): 5.8 to 7.1, over 6 in 6 of 7
+6. Lowest hips cm in the same throws: alone 66 to 82 (middle 74), with the 180 79 to 83 (middle 83)
+7. From 15% to the landing: Male1 C17 0.18 s, Male2 C16 0.05 s
