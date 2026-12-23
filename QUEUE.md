@@ -100,7 +100,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 ## 15: How does he break off a set move, and flow out of it?
 | Job | Status | Needs |
 |---|---|---|
-| 15-researcher | Taken | - |
+| 15-researcher | Done | - |
 | 15-checker | Open | 15-researcher |
 
 ## 16: While a set move plays, which body parts may still be calculated, and who leads?
