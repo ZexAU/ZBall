@@ -80,10 +80,10 @@ const RealMan = (() => {
   /* 6. STARTS, STOPS, THE TURN ROUND AND THE STAND (M191; real-cuts.js) */
   const FEEL = { moment: 0.25, commit: 0.7, hurry: 1.2, atOnce: false, start: 7, brake: 6 };   // CJ's rule for a step (docs/DECISIONS.md, "The new body"), first values are guesses; start: how hard he gets going (m/s2, CJ 21 Dec), brake: how hard he stops
   const C = (node ? require('./real-cuts.js') : RealCuts).make({ bones, fix: t => { const T = TILT[t.id.split('_')[0]]; if (!T) return; const a = T.trunk / DEG, h = T.head / DEG, c = Math.cos(a), s = Math.sin(a), hc = Math.cos(h), hs = Math.sin(h); for (const b of t.F) { for (const k of [...TRUNK, ...SD.flatMap(S => ARM.map(x => x + S))]) b[k] = roll(b[k], c, s); b.headV = roll(b.headV, hc, hs); b.noseV = roll(b.noseV, hc, hs); } } });
-  const STAND = C.stands[0].F[0], STILL = 0.35, SHARP = 60 / DEG, BEND = 30 / DEG, RUNS = 2.2, FREE = 0.22, SETTLE = 0.3, MOST = 3.4, SHORT = 0.07, TUNE = { long: 1.2, over: 1, gain: 5, exit: 140, inner: 3, wide: 0.5, ends: 1, win: 42, sharp: 0.65 };   // TUNE.long: a step of his turn gets no longer than this over the recorded one; he gets to a higher speed with the next. STILL: under this speed, with both feet down, he can do anything at once. SHARP: more than this off his way is a sharp turn. BEND: less than this is steering, free as ever. RUNS: from this speed on he jogs. MOST: the fastest the real one turns (143_42, 197 degrees a second). SHORT: a blend shorter than this is a jump; so late in a short step the change waits for the first moment of the next. FREE, SETTLE: seconds from the stand into a move, and back
+  const STAND = C.stands[0].F[0], STILL = 0.35, SHARP = 60 / DEG, BEND = 30 / DEG, RUNS = 2.2, FREE = 0.22, SETTLE = 0.3, MOST = 3.4, SHORT = 0.07, TUNE = { long: 1.2, over: 1, gain: 5, exit: 140, inner: 3, wide: 0.5, ends: 1, win: 30, sharp: 0.5, soon: 10, twist: 1, brakeFirst: 5, stretch: 1.25, push: 1, run: 0, slowest: 1, up: 1, lot: 4 };   // TUNE.long: a step of his turn gets no longer than this over the recorded one; he gets to a higher speed with the next. STILL: under this speed, with both feet down, he can do anything at once. SHARP: more than this off his way is a sharp turn. BEND: less than this is steering, free as ever. RUNS: from this speed on he jogs. MOST: the fastest the real one turns (143_42, 197 degrees a second). SHORT: a blend shorter than this is a jump; so late in a short step the change waits for the first moment of the next. FREE, SETTLE: seconds from the stand into a move, and back
   const top = t => Math.max(...t.vz), acc = (t, a, b) => { const v = t.vz, i = v.findIndex((x, q) => q >= a && x > 0.8), j = v.findIndex((x, q) => q > i && x > 0.75 * Math.max(...v.slice(a, b))); return (v[j] - v[i]) / (j - i) * 120; };
   for (const t of C.starts) { t.ref = M.mean(t.land.slice(1).map(l => t.vz[l.q])); t.acc = acc(t, 0, t.n); }
-  for (const t of C.stops) { const v = t.vz, hi = v[t.land[0].q], i = v.findIndex(x => x < 0.85 * hi), j = v.findIndex(x => x < 0.25 * hi); t.acc = (v[i] - v[j]) / (j - i) * 120; }
+  for (const t of C.stops) { t.stop = t.vz.findIndex(x => x < 0.6); const v = t.vz, hi = v[t.land[0].q], i = v.findIndex(x => x < 0.85 * hi), j = v.findIndex(x => x < 0.25 * hi); t.acc = (v[i] - v[j]) / (j - i) * 120; }
   for (const t of C.turns) { t.mid = t.v.findIndex((_, q) => Math.abs(t.h[q]) > 80 / DEG); const out = t.land.filter(l => l.q > t.mid); t.ref = t.vz[out[2].q]; t.acc = acc(t, t.mid, t.n); const a = t.land[0].q, b = t.vz.findIndex((x, q) => q > a && x < 1); t.brk = (t.vz[a] - t.vz[b]) / (b - a) * 120; }
   const lerp = (a, b, r) => V(a.x + (b.x - a.x) * r, a.y + (b.y - a.y) * r, a.z + (b.z - a.z) * r), at = (F, q, k) => { const i = clamp(Math.floor(q), 0, F.length - 1), j = Math.min(i + 1, F.length - 1), r = clamp(q - i, 0, 1); return lerp(F[i][k], F[j][k], r); };
   // a source: what draws him. { t: 'jog' } the strides above, { t: 'stand', q } the stand, { t: 'cut', c, q, k, kR, kL } a track at picture q, k: his speed over the recorded one, kR its rate, kL its length of step; { t: 'snap', b } the picture he was in, when a change comes in the middle of a blend
@@ -94,8 +94,8 @@ const RealMan = (() => {
   const PICK = ['spine', 'neck', 'cl', 'hl', 'headV', 'uaL', 'uaR', 'faL', 'faR', 'toeL', 'toeR', 'pel'], gap = (a, b) => M.mean(PICK.map(k => len(sub(a(k), b(k))) * (k === 'cl' || k === 'hl' ? 20 : 100)));
   function source(t, q, v, V_, m) {   // a track entered at picture q by a man who goes at v and wants V_
     const vr = Math.max(t.vz[Math.min(t.n - 1, Math.round(q))], 0.15), s = { t: 'cut', c: t, q };
-    if (t.kind === 'stops') { s.k = clamp(v / vr, 0.6, 1.5); s.kR = clamp(FEEL.brake / (t.acc * s.k), 0.9, 1.2); }
-    else if (t.kind === 'starts') { s.k = V_ / t.ref; s.kR = clamp(FEEL.start / (t.acc * s.k), 0.85, 1.2); }
+    if (t.kind === 'stops') { s.k = clamp(v / vr, 0.6, 1.5); s.kR = clamp(FEEL.brake / (t.acc * s.k), TUNE.slowest, 1.2); }
+    else if (t.kind === 'starts') { s.k = V_ / t.ref; s.kR = clamp(Math.max(FEEL.start / (t.acc * s.k), s.k / TUNE.stretch), 0.85, 1.15); }
     else { s.kin = clamp(v / vr, 0, 1.7); s.k = V_ / t.ref; s.kR = s.kbr = clamp(FEEL.brake / (t.brk * Math.max(s.kin, 0.5)), 0.9, 1.2); s.kout = clamp(FEEL.start / (t.acc * s.k), 0.85, 1.2); }
     s.kL = s.k / s.kR; return s;
   }
@@ -106,13 +106,18 @@ const RealMan = (() => {
     if (s.t === 'jog') { const a = m.go; return k => { const b = blend(m.w, q === undefined ? m.u : q, k), o = a > 0.999 ? b : lerp(STAND[k], b, a); return /^toe/.test(k) ? V(o.x, o.y, o.z * (a * (m.kL || 1) + 1 - a)) : o; }; }
     const p = q === undefined ? s.q : q, a = s.c.kind === 'stops' ? 1 : clamp(s.k / 0.7, 0, 1); return k => { let b = at(s.c.F, p, k); if (/^toe/.test(k)) b = V(b.x, b.y, b.z * (s.c.kind === 'turns' ? 1 : s.kL)); return a > 0.999 ? b : lerp(STAND[k], b, a); };
   }
+  const yawOf = p => Math.atan2(-p.z, p.x);
   const jogAt = (m, u) => k => blend(m.to, u, k);
   /* WHAT COMES NEXT for the foot S that lands next (or has just landed): of all landings of that foot in the clips that do what the stick asks, the one whose speed and picture are nearest his */
   function choose(m, B, S, I) {
     const v = Math.hypot(B.vx, B.vz), way = v > 0.6 ? Math.atan2(B.vx, B.vz) : m.h, d = wrap(I.th - way); let set;
     const from = m.A.t === 'jog' ? jogAt(m, S === 'L' ? 0 : 0.5) : m.A.t === 'cut' ? (() => { const n = next(m.A.c, m.A.q); return draw(m, m.A, n && n.s === S ? n.q : m.A.q); })() : draw(m, m.A);
     if (!I.V) set = C.stops; else if (Math.abs(d) > (v > Math.min(RUNS, 0.7 * I.V) ? SHARP : TUNE.sharp)) set = v > 5 ? C.stops : C.turns; else if (v > Math.min(RUNS, 0.7 * I.V)) return { t: 'jog' }; else set = C.starts;
-    let best = null; for (const t of set) for (const l of t.land) { if (l.s !== S) continue; let vr = t.vz[l.q]; if (set === C.starts) vr *= I.V / t.ref; if (set === C.turns && (l.q > t.mid || (Math.abs(d) < 2.8 && Math.sign(d) !== t.side * Math.sign(C.turns[0].h[C.turns[0].n - 1])))) continue; const c = 25 * Math.abs(Math.log(Math.max(v, 0.3) / Math.max(vr, 0.3))) + gap(from, k => at(t.F, l.q, k)); if (!best || c < best.c) best = { c, t, q: l.q }; }
+    // a turn round may begin with a braking step out of a stop, where the turn's own landing on that foot comes too late for his speed
+    const list = set.map(t => [t, 0]); if (set === C.turns && v > 3) list.push(...C.stops.map(t => [t, TUNE.brakeFirst]));
+    const all = []; for (const [t, more] of list) for (const l of t.land) { if (l.s !== S) continue; let vr = t.vz[l.q]; const turn = t.kind === 'turns', stop = t.kind === 'stops'; if (t.kind === 'starts') vr *= I.V / t.ref; if (turn && (l.q > t.mid || (Math.abs(d) < 2.8 && Math.sign(d) !== t.side * Math.sign(C.turns[0].h[C.turns[0].n - 1])))) continue; if (stop && I.V && vr < 2.4) continue;
+      const k_ = Math.log(Math.max(v, 0.3) / Math.max(vr, 0.3)), c = more + 25 * Math.abs(k_) + gap(from, k => at(t.F, l.q, k)) + TUNE.twist * Math.abs(wrap(yawOf(from('cl')) - yawOf(at(t.F, l.q, 'cl')))) * DEG + (stop ? TUNE.soon * (t.stop - l.q) / 120 : 0); all.push({ c, t, q: l.q }); }
+    all.sort((a, b) => a.c - b.c); const near = all.filter(x => x.c < all[0].c + TUNE.lot); if (near.length > 1) m.seed = m.seed * 16807 % 2147483647; const best = near.length ? near[m.seed % near.length] : null;   // as good as the best: by lot, so that he does not do the same stop every time
     if (!best) return m.A.t === 'jog' ? { t: 'jog' } : null;
     const o = source(best.t, best.q, v, I.V || 1, m); o.ask = d; return o;
   }
@@ -133,7 +138,7 @@ const RealMan = (() => {
   }
   const same = (m, S, I, B) => { const k = kindOf(m.A), v = m.v; if (k === 'stops') return !I.V || (Math.abs(wrap(I.th - Math.atan2(B.vx, B.vz))) > SHARP && v > 5); if (!I.V) return k === 'stand'; if (k === 'turns') return Math.abs(wrap(I.th - m.aim)) < SHARP; if (k === 'starts' || k === 'jog') return Math.abs(wrap(I.th - (v > 0.6 ? Math.atan2(B.vx, B.vz) : m.h))) < SHARP; return false; };
   // the end of a start or a turn: he jogs on from the first landing at which he is up to it
-  const upTo = (m, s) => { const n = next(s.c, s.q); if (!n) return true; if (s.c.kind === 'turns' && n.q < s.c.mid + TUNE.exit) return false; return s.c.vz[n.q] * s.k > 0.82 * m.V || !next(s.c, n.q); };
+  const upTo = (m, s) => { const n = next(s.c, s.q); if (!n) return true; if (s.c.kind === 'turns' && n.q < s.c.mid + TUNE.exit) return false; return (s.c.vz[n.q] * s.k > TUNE.up * m.V && m.v > TUNE.run * m.V) || !next(s.c, n.q); };
 
   /* THE BODY UNDER HIS STEPS: called by body.js before it moves the body. Gives back the stick a jog may hear, or nothing when his steps have carried the body themselves */
   function drive(B, c, dt) {
@@ -142,12 +147,13 @@ const RealMan = (() => {
     const steer = I.V && m.V && Math.abs(wrap(I.th - m.th)) < BEND; if (steer) { m.th = I.th; m.V = I.V; } if (!m.N && m.V && Math.abs(wrap(m.th - m.aim)) < BEND) m.aim = m.th;   // bending his run, pushing a little more or less: always free
     const changed = !steer && (!!I.V !== !!m.V || (I.V && Math.abs(wrap(I.th - m.th)) >= BEND));
     const take = () => { m.thA = m.th; m.V = I.V; m.th = I.th; };
-    if (bothDown(m) && m.v < STILL && !m.land) { if (changed || (k === 'stand' && m.V)) { take(); const t = kindOf(m.N || m.A), N = fromStand(m, B, m); if (!(N.t === 'stand' && t === 'stand')) go(m, N, N.t === 'stand' ? SETTLE : FREE); } }
+    const lean = m.N && !m.land && bothDown(m) && kindOf(m.A) === 'stand' && 1 - m.left / m.secs < F.commit;   // from the stand his weight goes first: till that is 70% on its way he can still stay
+    if (bothDown(m) && (m.v < STILL || lean) && !m.land) { if (changed || (k === 'stand' && m.V)) { take(); const t = kindOf(m.N || m.A), N = fromStand(m, B, m); if (!(N.t === 'stand' && t === 'stand')) go(m, N, N.t === 'stand' ? SETTLE : FREE); } }
     else if (m.N && m.land && changed && m.N.t !== 'jog' && F.atOnce) { /* the blend runs on to its landing */ }
     else if (st) {
       const early = st.p <= (F.atOnce ? 0.55 : F.moment), was = m.p0 !== undefined && m.pS === st.s ? m.p0 : -1, room = st.left / F.hurry >= SHORT, late = st.p >= F.commit && was < F.commit && room;
       if (changed && early) {   // a change that counts at once: the step he has just begun becomes the first of the new move
-        take(); const S0 = st.s === 'L' ? 'R' : 'L'; if (!same(m, st.s, m, B)) { const N = choose(m, B, S0, m); if (N && N.t === 'cut') { const n = next(N.c, N.q), len_ = n ? n.q - N.q : 30; N.q += st.p * len_; const all = len_ / 120 / N.kR; go(m, N, Math.min(all * (1 - st.p) * 0.9, Math.max(SHORT, all * (1 - F.commit) / F.hurry))); } else if (N && N.t === 'jog' && m.A.t !== 'jog') { m.u = (S0 === 'L' ? 0 : 0.5) + st.p * 0.5; go(m, N, Math.max(SHORT, (1 - F.commit) / LINE(Math.max(m.v, 1)) / F.hurry)); } }
+        take(); const S0 = st.s === 'L' ? 'R' : 'L'; if (!same(m, st.s, m, B)) { const N = choose(m, B, S0, m); if (N && N.t === 'cut') { const n = next(N.c, N.q), len_ = n ? n.q - N.q : 30; N.q += st.p * len_; const all = len_ / 120 / N.kR; go(m, N, Math.min(all * (1 - st.p) * 0.9, Math.max(0.33, all) * (1 - F.commit) / F.hurry)); } else if (N && N.t === 'jog' && m.A.t !== 'jog') { m.u = (S0 === 'L' ? 0 : 0.5) + st.p * 0.5; go(m, N, Math.max(SHORT, (1 - F.commit) / LINE(Math.max(m.v, 1)) / F.hurry)); } }
       } else if (late || (changed && F.atOnce && room)) {   // the next move is picked by the stick as it is now
         take(); const s = m.A, on = same(m, st.s, m, B) && !(s.t === 'cut' && s.c.kind !== 'stops' && upTo(m, s)) && !(s.t === 'cut' && s.c.kind === 'stops' && m.V && m.v < 5);
         if (!on) { const N = choose(m, B, st.s, m); if (N) go(m, N, Math.max(0.03, st.left / F.hurry), st.s); }
@@ -171,7 +177,7 @@ const RealMan = (() => {
       const cs = Math.cos(m.h), sn = Math.sin(m.h); return { x: (vx * cs + vz * sn) * k_, z: (vz * cs - vx * sn) * k_, h: dh }; };
     // he stands over his feet as the recorded one does: where the feet that are down lie otherwise under him than in the recording, his body goes there (from a stand his feet are side by side, in the clip they are not)
     let ox = 0, oz = 0; if (m.A.t === 'cut' || (m.N && m.N.t === 'cut')) { const d = SD.filter(S => m.feet[S].down); for (const S of d) { ox += m.feet[S].off.x * TUNE.gain / d.length; oz += m.feet[S].off.z * TUNE.gain / d.length; } const l = Math.hypot(ox, oz), c_ = l > TUNE.over ? TUNE.over / l : 1, q = m.A.t !== 'cut' ? w : m.N && m.N.t !== 'cut' ? 1 - w : 1; ox *= c_ * q; oz *= c_ * q; }
-    const a = one(m.A), b = m.N ? one(m.N) : a, tx = a.x + (b.x - a.x) * w + ox, tz = a.z + (b.z - a.z) * w + oz, ex = tx - B.vx, ez = tz - B.vz, el = Math.hypot(ex, ez), mx = 14 * dt, kk = el > mx ? mx / el : 1; B.vx += ex * kk; B.vz += ez * kk; m.h += (a.h + (b.h - a.h) * w) * dt; B.x += B.vx * dt; B.z += B.vz * dt; B.yaw = m.h; return null;
+    const a = one(m.A), b = m.N ? one(m.N) : a, tx = a.x + (b.x - a.x) * w + ox, tz = a.z + (b.z - a.z) * w + oz, ex = tx - B.vx, ez = tz - B.vz, el = Math.hypot(ex, ez), mx = (tx * tx + tz * tz > m.v * m.v ? Math.min(14, F.start * TUNE.push) : 14) * dt, kk = el > mx ? mx / el : 1; B.vx += ex * kk; B.vz += ez * kk; m.h += (a.h + (b.h - a.h) * w) * dt; B.x += B.vx * dt; B.z += B.vz * dt; B.yaw = m.h; return null;
   }
 
   /* EVERY STEP */
