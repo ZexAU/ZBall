@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <!-- Movement from recordings by mocap.cs.cmu.edu and by the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0, https://accad.osu.edu/research/motion-lab/system-data), put on another body and cut -->
-<title>Trial A2</title>
-<meta name="claude:search" content="Trial A2: a stick-drawn basketball player on a wooden court, seen from above at an angle. Steer him with the keys W A S D, a gamepad's left stick or a finger.">
+<title>Trial A3</title>
+<meta name="claude:search" content="Trial A3: a stick-drawn basketball player on a wooden court, seen from above at an angle. Steer him with the keys W A S D, a gamepad's left stick or a finger; hold C or L2 and he gets down to defend.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:600 17px/1.3 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-h1{position:fixed;left:12px;top:12px;margin:0;padding:8px 14px 34px;background:rgba(10,20,22,.84);border-radius:6px;font-size:26px;line-height:1.1;min-width:210px}
+h1{position:fixed;left:12px;top:12px;margin:0;padding:8px 14px 56px;background:rgba(10,20,22,.84);border-radius:6px;font-size:26px;line-height:1.1;min-width:244px}
 p{position:fixed;left:26px;top:50px;margin:0;color:#b9c7c4}
 #pad{position:fixed;left:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:rgba(243,239,230,.16);touch-action:none;display:none}
 #pad i{position:absolute;left:40px;top:40px;width:52px;height:52px;border-radius:50%;background:#f3efe6}
-@media(pointer:coarse){#pad{display:block}}
+#low{position:fixed;right:26px;bottom:58px;width:84px;height:84px;border:0;border-radius:50%;background:rgba(243,239,230,.16);color:#f3efe6;font:inherit;touch-action:none;user-select:none;display:none}
+#low.on{background:#f3efe6;color:#13262a}
+@media(pointer:coarse){#pad,#low{display:block}}
+small{position:fixed;left:12px;right:12px;bottom:8px;font-size:13px;color:#3a2a17;pointer-events:none}
 #err{position:fixed;left:16px;right:16px;top:40%;padding:16px;background:#7a2217;border-radius:6px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="A basketball court with one player on it"></canvas>
-<h1>Trial A2</h1><p>W A S D, or the left stick</p>
-<div id="pad"><i></i></div>
+<h1>Trial A3</h1><p>W A S D, or the left stick<br>Hold C, or L2: get down</p>
+<div id="pad"><i></i></div><button id="low" type="button">L2</button>
+<small>Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0)</small>
 <div id="err" role="alert" hidden></div>
 <script>/*POOL*/</script>
 <script>/*MAN*/</script>
@@ -60,12 +64,15 @@ function drawMan(J) {
 const keys = new Set(), CAM = 0, touch = { x: 0, y: 0 };
 addEventListener('keydown', e => { if (/^(Key[WASD]|Arrow)/.test(e.code) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 { const p = $('pad'), k = p.firstElementChild, put = (x, y) => { const l = Math.hypot(x, y), q = l > 1 ? 1 / l : 1; touch.x = x * q; touch.y = y * q; k.style.transform = `translate(${touch.x * 44}px,${touch.y * 44}px)`; }, at = e => { const r = p.getBoundingClientRect(); put((e.clientX - r.left - 66) / 50, (e.clientY - r.top - 66) / 50); }; p.onpointerdown = e => { p.setPointerCapture(e.pointerId); at(e); }; p.onpointermove = e => { if (p.hasPointerCapture(e.pointerId)) at(e); }; p.onpointerup = p.onpointercancel = () => put(0, 0); }
+const held = { key: false, touch: false }; addEventListener('keydown', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = true; }); addEventListener('keyup', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = false; }); addEventListener('blur', () => held.key = false);
+{ const b = $('low'), set = v => { held.touch = v; b.classList.toggle('on', v); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); set(true); }; b.onpointerup = b.onpointercancel = () => set(false); }
+function low() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.buttons[6] && (g.buttons[6].pressed || g.buttons[6].value > 0.3)) return true; return held.key || held.touch; }
 function stick() {
   const on = (...c) => c.some(k => keys.has(k)) ? 1 : 0; let x = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + touch.x, y = on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp') + touch.y;
   for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const l = Math.hypot(g.axes[0], g.axes[1]); if (l > 0.18) { const k = Math.min(1, (l - 0.18) / 0.72) / l; x += g.axes[0] * k; y += g.axes[1] * k; } }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   const a = cam.userData.yaw, c = Math.cos(a), s = Math.sin(a); let wx = x * c + y * s, wz = -x * s + y * c;   // right on the screen, and towards the camera
-  if (Math.abs(man.x) > CX - 0.3 && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - 0.3 && wz * man.z > 0) wz = 0; return { x: wx, z: wz };
+  if (Math.abs(man.x) > CX - 0.3 && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - 0.3 && wz * man.z > 0) wz = 0; return { x: wx, z: wz, low: low() };
 }
 
 const man = Man.make({ yaw: -Math.PI / 4 + Math.PI / 2 }), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3(man.x, 0.8, man.z); cam.userData.yaw = Math.PI / 4;

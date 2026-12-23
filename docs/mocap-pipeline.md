@@ -218,3 +218,14 @@ New clips (all CMU): starts 104_06, 104_08; stops 127_18, 127_19 (one hand flies
 
 **A bend starts off the outside foot.** What crossed his feet when the stick was flicked was the lean: it throws both feet outward, and the inside foot, landing first, came down across the other. So the outside foot comes down wide before the bend, off the inside foot he may only add 3 m/s2 of turning, and the last inside foot lands as if the bend were over. A held curve is not touched.
 
+### All recordings in one pool, with tags (M197, 24 Dec; `tools/motion-oneshot/man-a/`)
+
+Trial A2's man (branch `lab`, `work/11-researcher` and `work/20-researcher`) is the new body from here on. Many times a second he looks through every recording for the moment that fits best how his body moves now and where the stick wants him.
+
+- **`clips.js` is the list the pool is built from.** Each part of each recording carries tags, as many as fit, each a little or a lot: casual, hard, run, cut, defence, walk, stand, stop. Every piece was looked at as a strip; what CJ said of it (M188) stands beside it. Change a tag there, then build again.
+- **A tag leans, it never shuts out** (`lean` in `man.js`). What he is doing makes pieces that fit cheaper: L2 held, defence; standing, an easy stand; the stick held, turned gently or pushed part of the way, casual; thrown over, thrown back or off from standing at full push, hard, at once and for 1.4 s (about what a turn right round takes him to be running again). The longer he is in parts that do not fit, the dearer they get. A turn of up to 50 degrees at once counts as gentle.
+- **With L2** the pace is 3 m/s and his hips are drawn to where he looked as L2 was pressed. Straight back there is no good recording of a slide.
+- **Low hips while the stick is thrown about** are asked for from 0.87 m, the middle of the player's own feints 102_13, 14 and 16 (0.78 before).
+- **Sources:** CMU, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0; it has to be named wherever this is shown). 102_29, the pivot, came over from Trial B, its first 1.15 s.
+- Build: `node build-data.js GAME BVH-FOLDER A2-POOL pool.js` (A2-POOL: `pool-turns.js` in `lab`, for ACCAD's cleaned pieces), then `node build-page.js OUT.html`. Checks: `page-same.js` (is the page this man), `tune.js` (joins, defence without L2, how soon he is under way), `l2.js` (the eight ways with L2), `b-pieces.js` (Trial B's pieces in him), `measure.js`.
+
