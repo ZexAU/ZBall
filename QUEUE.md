@@ -71,6 +71,7 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 | 10-checker | Done | - |
 
 ## 11: Trial A: a man driven by searching all the recordings
+Read by the Mediator: 23 Dec 2026, 23:55
 | Job | Status | Needs |
 |---|---|---|
 | 11-researcher | Done | - |
