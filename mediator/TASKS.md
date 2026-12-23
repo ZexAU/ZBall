@@ -332,9 +332,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M195: With L2 you stop, and then you stand
-Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the fix of M193 after his try; small
+Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the fix of M193 after his try; small
 Owner: agent
-Result: -
+Result: mostly | L2 with the stick let go is one brake, down into the stance, and then he stands still; pass line 3 is one run-out short (28 of 40, was 29).
 Area: src/defender.js, src/skeleton.js, src/tuning.js, src/panel.js, src/menu.js, tools/menu-test.js, docs/menu-spec.md, docs/stance-and-movement.md, tools/l2-stop.js
 CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
@@ -364,7 +364,19 @@ c. L2 pressed and let go quickly, with R2, as the man passes, shoots, picks up t
 d. The pause menu, offline and as an online host.
 Reading rule: line 1 exact. Stop condition: he is passed clearly more often because he no longer creeps along: show it and stop.
 Expected in CJ's game: run at the man with the ball, press L2: he drops, brakes and stands in front of him. No gliding.
-Results (Agent): -
+Results (Agent): commit 6826360 (main).
+- **What it does.** L2 held, the stick let go: one even brake to his place, between his own stop (6 m/s²) and Both's 8.5, then he stands (`defSettleStep`, src/defender.js). His man moves: he slides at the pull's one speed (1.0 m/s, as strong as before, from the first step) and stops. `defHelp` 3 is the default, the row is out of the pause menu.
+- **Stopped short: he stays.** Tried both. Taking the rest at a slide's speed made one press of L2 a stop, a dash at 3.3 m/s and a stop; staying is one brake and a stand, which is what "Passes if" says. A new push closes in. In his man's chest, or beside him by over 0.5 m (`defSettleStep`), he does go to his place, at 1.0 m/s, and stops.
+- **The Known on the drawing was not the cause.** `crouch` 0.04 in src/skeleton.js is only used with the animation off. In play every defender on the ball is drawn 12 to 13 cm under a stand already, L2 or not (measured, 1.98 m), so L2 changed nothing one could see. Now L2 takes him 12 cm further down (`defLow`, slider): 24 to 25 cm at 1.98 m, up again when it is let go. The hands' places are as they were. This is in src/anim.js.
+- **Outside the Area:** src/anim.js (above); sim/context.js, one word, because of this: CJ's last pick in the pause menu is saved in his browser and would have outlived the row, so src/tuning.js drops a saved `defHelp` from before M195 once (tested on the file alone: 0 and 2 become 3, a pick made after it stays). Also README.md, CLAUDE.md, docs/STATE.md, src/bugroots.js (generated).
+- **Line 1:** regression with `defSettle` 0 and `defHelp` 0 equal to the baseline; with both on equal too, so it is not recorded again. `npm run check` passed.
+- **Line 2** (`node tools/l2-stop.js settle`, new; seed 7), longest on the move under 0.5 m/s, before and after: pressed at 4 m 1.54 and 0.08 s, 3.5 m 1.54 and 0.08, 3 m 1.54 and 0.08, 2.5 m 1.38 and 0.03. He stands after 0.55 to 0.81 s (1.90 to 3.16), at 2.01, 1.48, 1.30 and 1.09 m. `l2-person.js floaty`, "L2, both": stands after 0.77 s (1.91), runs on 1.84 m (2.19); half his speed is gone after 0.38 s (0.29), because with room he brakes evenly to his place.
+- **Line 3, missed by one:** `l2-person.js thumb`, Both: stick kept 29 of 40 (29), let go 28 (29). The one is the farthest press of the 40 (4.44 m): he stands at 1.86 m, the count ends at 1.80. Taking the rest gives 29. In that list "lock on" and "harder stop" alone with the stick let go fall too (24 to 20, 20 to 17): they are only in the tuning panel now.
+- **Line 3, `l2-stop.js by`:** from a stand 5 of 24 get by (2 before), out of the run-out 5 (5). These are bodies that just touch, so I counted 128 starts (`--many`, new): 31 (30 before) and 72 (72). I read the 2 against 5 as chance.
+- **Line 4:** strips off and on looked at (`node tools/l2-stop.js sheet OUTDIR`, L2 at 3.5 m): on, he is down within 0.3 s of pressing and holds still from 0.9 s; off, he is still upright and gliding at 1.36 s. `check:pose` passed (in `npm run check`); its entries do not hold L2 on defence.
+- **Unchanged:** `l2-stop.js again` and the stop with the stick kept at him give the same metres as before.
+- **Still wrong:** in the middle of the brake the hips dip up to 9 cm below where he ends (a foot far behind pulls them down, as in every hard stop) and come up again.
+- **Not done, not checked:** a real online game (the new state is one number in the snapshot; `check:snapshot` passed); a pad in the hand, so how it feels; everything under "For the check". I looked at stills, not at a moving picture.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
