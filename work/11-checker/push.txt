@@ -1,0 +1,8 @@
+real feints 102_13 14 16 17        6.3 11.0 14.4
+real slide 102_28                  5.1 9.0 10.9
+real starts 102_30 32              4.6 8.5 10.6
+ours every 0.3                     8.1 13.0 17.0
+ours every 0.45                    7.4 12.3 17.5
+ours every 0.6                     7.8 12.4 17.5
+ours every 0.8                     7.6 12.6 17.8
+ours every 1                       7.5 12.5 17.2

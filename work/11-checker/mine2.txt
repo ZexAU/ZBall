@@ -1,0 +1,45 @@
+AFTER EACH THROW, before the next: his hips go the stick's way at all | at 1.5 m/s (share of throws that get there)
+stand 0.3  0.17 (-0.00 to 0.29, not at all 8 of 72) | 0.26 (0.07 to 0.29, not at all 45 of 72) 38%
+stand 0.45 0.07 (-0.00 to 0.43, not at all 20 of 72) | 0.18 (0.07 to 0.42, not at all 34 of 72) 53%
+stand 0.6  0.20 (-0.00 to 0.56, not at all 6 of 72) | 0.29 (0.10 to 0.58, not at all 34 of 72) 53%
+stand 0.8  0.42 (0.06 to 0.68) | 0.57 (0.17 to 0.78, not at all 4 of 72) 94%
+stand 1    0.51 (0.18 to 0.76) | 0.68 (0.32 to 0.92, not at all 1 of 72) 99%
+jog   0.3  0.17 (-0.00 to 0.29, not at all 14 of 72) | 0.21 (0.13 to 0.29, not at all 49 of 72) 32%
+jog   0.45 0.15 (-0.00 to 0.44, not at all 21 of 72) | 0.25 (0.14 to 0.42, not at all 34 of 72) 53%
+jog   0.6  0.27 (0.00 to 0.57) | 0.35 (0.14 to 0.58, not at all 28 of 72) 61%
+jog   0.8  0.44 (-0.00 to 0.69) | 0.60 (0.21 to 0.77, not at all 3 of 72) 96%
+jog   1    0.52 (0.21 to 0.76) | 0.71 (0.32 to 0.90) 100%
+THEN HELD, with as many throws as measure.js has, 12 moments: 1.5 | 4 m/s
+stand 0.3  0.42 (0.35 to 0.73) | 0.99 (0.69 to 1.22)
+stand 0.45 0.52 (0.42 to 0.72) | 1.05 (0.89 to 1.29)
+stand 0.6  0.69 (0.57 to 0.80) | 1.10 (1.04 to 1.26)
+stand 0.8  0.71 (0.59 to 0.76) | 1.23 (1.00 to 1.33)
+stand 1    0.69 (0.51 to 0.75) | 1.11 (0.91 to 1.35)
+jog   0.3  0.37 (0.12 to 0.48) | 0.92 (0.57 to 1.00)
+jog   0.45 0.63 (0.43 to 0.75) | 1.07 (0.72 to 1.12)
+jog   0.6  0.62 (0.41 to 0.75) | 1.10 (0.91 to 1.24)
+jog   0.8  0.66 (0.37 to 0.78) | 1.19 (0.90 to 1.36)
+jog   1    0.73 (0.50 to 0.87) | 1.19 (0.98 to 1.37)
+THE BODY'S WAY OVER THE FLOOR, moved by formula (fading of the old speed, and pull towards the standing foot): share of pictures over 0.3 and over 0.6 m/s; and turned by code over 0.8 rad/s
+starts  24% 12% 15%
+jog on  3% 0% 0%
+turns   29% 13% 37%
+side    56% 32% 44%
+push over 0.1 s, person 102 in the pool: p50/90/99 5.0 9.4 13.0
+goes over 2 m/s one way and within 1.5 s over 2 m/s back (over 140 degrees): 102_28 from 2.27 in 0.62 s; 143_42 from 4.22 in 1.43 s
+ours, side to side: 7.7 12.6 17.4 | first second of a start: 6.7 11.5 17.2
+CHANGES: how many | over 6 | body cost middle, most
+side      910 29% 4.4 12.3
+start W   30 0% 0.3 3.2
+start S   32 25% 1.4 10.7
+start D   28 4% 0.9 6.6
+start A   32 9% 4.1 7.9
+start SD  33 24% 0.7 9.5
+start SA  32 25% 0.9 7.7
+start WD  32 0% 0.4 5.1
+start WA  31 0% 0.7 3.2
+W>S       50 18% 3.9 9.4
+W>D       38 0% 1.1 4.0
+W>A       36 0% 1.0 4.1
+W>SD      50 0% 1.4 5.4
+stop      27 0% 0.5 5.4
