@@ -129,3 +129,28 @@ The man in `trial-a.html` is the man that was measured: same stick for 14 s, no 
 ## Not checked
 
 A pad, a phone, a moving picture at full speed, drawing time, the recordings that were left out by hand, and whether other weights would do better.
+
+## Against the conclusion
+
+Written after the part above was pushed. New here: `work/11-checker/tall.js`, how high his hips come in each throw.
+
+| What it says | Does the data support it? |
+|---|---|
+| This way can drive a man with our recordings | Yes, for starts, jogs, stops and cuts out of a jog |
+| Starts and cuts look like the real player | Yes in the pictures, his and mine. He is faster than the real one off the mark, as the conclusion says itself |
+| "He answers at once" | Half. A joint moves within 0.07 s and from standing the body too. With the stick thrown every 0.8 to 1 s his hips go the new way only after about 0.4 to 0.5 s. The conclusion does not say this, and it is close to CJ's own complaint |
+| Every 0.3 s he stays low and wide and shifts from foot to foot | Yes |
+| Under way 0.4 to 0.8 s, at a jog 0.9 to 1.3 s, once the stick stays | Yes, as a range |
+| "The later in his move it comes, the longer it takes" | Yes for 1.5 m/s in the one series that tested it; for a jog the numbers go up and down. One run a line |
+| Planted feet hold | Yes for feet the script counts as planted; fast drags are not in that count |
+| Side to side is mostly not recorded movement | Yes, and more so than it says: code also moves the body over the floor there |
+| At 0.6 to 0.8 s he stands up in the middle, the real one stays low | Yes in the pictures; by hip height the gap is small. Ours come up to 0.87 to 0.88 m in a middle throw; the real one, after his low point, is at 0.74 to 0.91 m in the same half second. It is clearer at 1 s (0.93 m). What the eye sees is as much the closed feet and straight back as the hips |
+| Feet 10 to 30 cm closer together | About right; 15 to 20 cm by my middle values |
+| W then S: brakes upright, overruns 1.2 to 1.6 m, spins | Yes |
+| Starting backwards comes out of a pose that does not fit | Yes, about a quarter of those changes fit poorly |
+| The cause is too few recordings of those moves | Likely, not shown. The pool has one upright running turn-round, and the poorest fits are in those moves. But no trial with more or fewer recordings was made, and the file itself says other weights moved the way back from 0.94 to 1.11 s |
+| Pushes "up to about 10, above the 6 to 7 of the real feints" | The direction is right, the size is not: 10 is the hardest tenth of ours, 6 to 7 is a usual value of his. Measured alike, ours is about a fifth harder (12.3 to 13.0 against 11.0) |
+| The computer's cost is no problem | Yes for the search, on this container's processor. Drawing, a phone and ten men were not tried |
+| Ten men with a ball, two computers | Judgement, marked as such; no data here |
+
+**Its advice** (keep it for starts, cuts and jogs, and get turn-rounds and side reversals first) fits the data. The first half stands on firm numbers. The second half rests on the likely but untested cause: a cheap test before looking for recordings would be to take the few good reversals out of the pool and see how much worse he gets.

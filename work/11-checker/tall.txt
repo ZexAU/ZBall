@@ -1,0 +1,9 @@
+real 102_13 hips every 0.1 s: 0.91 0.83 0.79 0.82 0.84 0.84 0.87 0.86 0.86 0.88 0.87 0.89 0.96
+real 102_14 hips every 0.1 s: 0.85 0.93 0.91 0.81 0.76 0.79 0.83 0.84 0.87 0.86 0.91 0.94 0.90 0.90 0.96 0.92 0.91
+real 102_16 hips every 0.1 s: 0.98 1.05 1.03 0.92 0.78 0.74 0.75 0.78 0.80 0.81 0.81 0.83 0.88 0.86 0.84 0.89 0.88 0.90
+real 102_17 hips every 0.1 s: 0.99 1.01 0.91 0.78 0.76 0.79 0.80 0.79 0.78 0.76 0.75 0.74 0.76 0.85 0.90
+ours every 0.3 highest hips in a throw: middle 0.79 10% 0.75 90% 0.87
+ours every 0.45 highest hips in a throw: middle 0.86 10% 0.81 90% 0.91
+ours every 0.6 highest hips in a throw: middle 0.87 10% 0.80 90% 0.93
+ours every 0.8 highest hips in a throw: middle 0.88 10% 0.83 90% 0.96
+ours every 1 highest hips in a throw: middle 0.93 10% 0.87 90% 0.98
