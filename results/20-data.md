@@ -61,7 +61,7 @@ Here the joins get steadily worse as pieces go. All the good comes from ACCAD's 
 - where a foot, ankle or knee marker was lost for over 0.1 s, or a joint jumped: the ends of Male 1 C10, C13, C15, C17 and C18, Male 2 C9, C10 and C17, Female 1 C18; the beginnings of Male 1 C9, Male 2 C11, C14, C15 and C16 (turn around), Female 1 C12; a moment in Female 1 C24;
 - whole clips: with a box, hops and jumps, running into a crouch and out of one.
 
-One take still has a doubt: Female 1's leg falls 4 to 6 cm short in her longest strides.
+One take still has a doubt: Female 1's leg falls up to 6.7 cm short in her longest strides.
 
 **In the pool:** from all three people C2 (stop), C9 to C18 (turns and cuts; Male 2 has two C16), C24 and C25 (side pushes). Every range is in `build2.js`.
 
