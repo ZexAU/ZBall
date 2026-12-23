@@ -74,7 +74,7 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 11-researcher | Done | - |
-| 11-checker | Taken | 11-researcher |
+| 11-checker | Done | 11-researcher |
 
 ## 12: Trial B: a man driven by hand-picked moves joined by recorded ones
 | Job | Status | Needs |
