@@ -1,0 +1,12 @@
+p9 speed at 0% 3.98 at halt x,z -0.08,0.10 hips cm at 0% 80 lowest 69 | slide 0%-halt cm L 17.2 R 6.4 whole clip 68 | jump 15.1 heelR | brake g (50 ms) 2.00
+p8 speed at 0% 2.74 at halt x,z 0.10,0.10 hips cm at 0% 86 lowest 79 | slide 0%-halt cm L 10.5 R 0.0 whole clip 48 | jump 15.4 heelR | brake g (50 ms) 1.55
+m1 speed at 0% 2.00 at halt x,z -0.12,0.14 hips cm at 0% 90 lowest 83 | slide 0%-halt cm L 3.0 R 53.8 whole clip 312 | jump 1.8 kneeL | brake g (50 ms) 1.30
+m2 speed at 0% 1.29 at halt x,z 0.18,0.06 hips cm at 0% 96 lowest 78 | slide 0%-halt cm L 2.1 R 9.0 whole clip 207 | jump 1.2 tipL | brake g (50 ms) 0.94
+f1 speed at 0% 2.34 at halt x,z 1.54,0.10 hips cm at 0% 88 lowest 60 | slide 0%-halt cm L 18.6 R 8.1 whole clip 245 | jump 10.4 tipR | brake g (50 ms) 2.12
+c135a speed at 0% 2.30 at halt x,z -1.78,0.12 hips cm at 0% 79 lowest 74 | slide 0%-halt cm L 13.0 R 36.2 whole clip 204 | jump 2.0 tipL | brake g (50 ms) 1.79
+c135b speed at 0% 2.33 at halt x,z 0.32,0.16 hips cm at 0% 81 lowest 74 | slide 0%-halt cm L 37.9 R 15.3 whole clip 317 | jump 2.8 tipL | brake g (50 ms) 1.14
+c135c speed at 0% 2.72 at halt x,z 0.28,0.10 hips cm at 0% 89 lowest 73 | slide 0%-halt cm L 98.1 R 47.9 whole clip 259 | jump 2.3 tiptoeL | brake g (50 ms) 1.39
+jog 4.5 p9 kick foot, stand foot, hips high, hips turned deg, hands, head: 68 74 19 57 55 47
+jog 4.5 m1 kick foot, stand foot, hips high, hips turned deg, hands, head: 55 55 8 23 44 43
+jog 3 p8 kick foot, stand foot, hips high, hips turned deg, hands, head: 54 57 14 38 49 47
+jog 3 m1 kick foot, stand foot, hips high, hips turned deg, hands, head: 51 52 10 23 44 44

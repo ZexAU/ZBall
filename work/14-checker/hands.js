@@ -1,0 +1,9 @@
+// the hands, which the researcher's jump table leaves out: largest change of speed in 1/120 s of palm and wrist, and fastest turn of the hand in one picture.  node hands.js SET SPEED
+'use strict';const P=require('../14-researcher/player.js'),[,,SET='p9',V='4.5']=process.argv,F=120,sp=V/4.5,med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+const run=(w,ph,lot)=>{const m=P.make(w,SET,{lot,v:+V}),go={x:sp,z:0};let J,fr=[];for(let i=0;i<200;i++)J=m.step(1/F,go);if(w!=='jog')for(;;){const p=m.g.B.rm.u;J=m.step(1/F,go);const e=((m.g.B.rm.u-p)%1+1)%1,d=((ph-p)%1+1)%1;if(d<=e)break;}
+ fr.push(J);for(let k=0;k<100;k++)fr.push(m.step(1/F,w==='jog'?go:{x:-1,z:0}));const o={palm:0,wrist:0,turn:0,rest:0,at:0};
+ for(let k=2;k<76;k++)for(const s of ['L','R']){const q=j=>{const a=fr[k][j],b=fr[k-1][j],c=fr[k-2][j];return Math.hypot(a.x-2*b.x+c.x,a.y-2*b.y+c.y,a.z-2*b.z+c.z)*F;};if(q('palm'+s)>o.palm){o.palm=q('palm'+s);o.at=k/F;}o.wrist=Math.max(o.wrist,q('wrist'+s));
+  const h=i=>{const a=fr[i]['tip'+s],b=fr[i]['wrist'+s],l=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);return[(a.x-b.x)/l,(a.y-b.y)/l,(a.z-b.z)/l]},a=h(k),b=h(k-1);o.turn=Math.max(o.turn,Math.acos(Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))*57.3);}
+ return o;};
+for(const w of ['jog','a','b','c','d','e']){const R=[];for(let l=11;l<16;l++)for(let i=0;i<20;i++)R.push({u:(i+.37)/20,...run(w,(i+.37)/20,l)});const f=k=>R.map(r=>r[k]);
+ console.log(SET,V,w.padEnd(3),'palm jump',med(f('palm')).toFixed(1),'most',Math.max(...f('palm')).toFixed(1),'| wrist',med(f('wrist')).toFixed(1),'most',Math.max(...f('wrist')).toFixed(1),'| hand turns in one picture, deg',med(f('turn')).toFixed(0),'most',Math.max(...f('turn')).toFixed(0),'| runs with palm jump over 10:',R.filter(r=>r.palm>10).length+'/100 at u',[...new Set(R.filter(r=>r.palm>10).map(r=>r.u.toFixed(2)))].join(' '));}

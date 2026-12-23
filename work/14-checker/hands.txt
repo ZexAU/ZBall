@@ -1,0 +1,12 @@
+p9 4.5 jog palm jump 1.4 most 1.7 | wrist 0.9 most 1.7 | hand turns in one picture, deg 6 most 7 | runs with palm jump over 10: 0/100 at u 
+p9 4.5 a   palm jump 2.3 most 5.3 | wrist 1.8 most 2.9 | hand turns in one picture, deg 11 most 28 | runs with palm jump over 10: 0/100 at u 
+p9 4.5 b   palm jump 2.6 most 3.2 | wrist 2.2 most 2.4 | hand turns in one picture, deg 8 most 16 | runs with palm jump over 10: 0/100 at u 
+p9 4.5 c   palm jump 5.3 most 22.8 | wrist 3.8 most 7.1 | hand turns in one picture, deg 24 most 94 | runs with palm jump over 10: 6/100 at u 0.57 0.52
+p9 4.5 d   palm jump 2.7 most 3.3 | wrist 2.1 most 2.5 | hand turns in one picture, deg 10 most 25 | runs with palm jump over 10: 0/100 at u 
+p9 4.5 e   palm jump 3.4 most 26.8 | wrist 2.5 most 7.2 | hand turns in one picture, deg 15 most 136 | runs with palm jump over 10: 12/100 at u 0.57 0.62 0.67
+p8 3 jog palm jump 3.3 most 5.7 | wrist 1.0 most 3.4 | hand turns in one picture, deg 6 most 13 | runs with palm jump over 10: 0/100 at u 
+p8 3 a   palm jump 2.2 most 4.5 | wrist 1.5 most 4.1 | hand turns in one picture, deg 12 most 20 | runs with palm jump over 10: 0/100 at u 
+p8 3 b   palm jump 1.3 most 3.4 | wrist 1.3 most 3.4 | hand turns in one picture, deg 5 most 11 | runs with palm jump over 10: 0/100 at u 
+p8 3 c   palm jump 4.2 most 12.0 | wrist 3.0 most 5.0 | hand turns in one picture, deg 18 most 50 | runs with palm jump over 10: 5/100 at u 0.57
+p8 3 d   palm jump 1.7 most 5.0 | wrist 1.2 most 3.4 | hand turns in one picture, deg 10 most 30 | runs with palm jump over 10: 0/100 at u 
+p8 3 e   palm jump 2.7 most 8.7 | wrist 1.9 most 4.5 | hand turns in one picture, deg 14 most 45 | runs with palm jump over 10: 0/100 at u 

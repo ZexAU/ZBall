@@ -1,0 +1,44 @@
+d p8 3 n=100 go 0.23 [0.07-0.38] land 0.39 [0.32-0.53] halt 0.72 [0.61-0.86] runon 1.24 [0.92-1.92]
+   slide 12.3 [7.4-19.8] kick 8.7 [7.4-9.7] stand 3.6 [0.0-11.8] | jump 4.6 [1.8-26.1] | brake g 1.96 [1.80-2.10] | leg cm 93.8 [93.2-94.5] | under floor cm 0.0 [0.0-0.0] | airborne 0.38 [0.14-0.42] spread 0.13 [0.13-0.14]
+   u 0.018 go 0.11 land 0.33 halt 0.61 on 1.09 slide 15.2 jump 2.8 worst 2.8 toeR@0.45 foot RRRRR spread 0.13
+   u 0.069 go 0.08 land 0.32 halt 0.61 on 1.07 slide 14.5 jump 2.8 worst 3.0 kneeR@0.23 foot RRRRR spread 0.13
+   u 0.119 go 0.37 land 0.52 halt 0.83 on 1.80 slide 13.0 jump 3.6 worst 4.6 kneeR@0.38 foot LLLLL spread 0.13
+   u 0.169 go 0.34 land 0.49 halt 0.81 on 1.72 slide 12.3 jump 3.6 worst 4.5 kneeR@0.34 foot LLLLL spread 0.13
+   u 0.218 go 0.26 land 0.45 halt 0.77 on 1.50 slide 11.5 jump 4.4 worst 4.6 kneeR@0.30 foot LLLLL spread 0.13
+   u 0.269 go 0.24 land 0.42 halt 0.74 on 1.39 slide 8.8 jump 8.4 worst 10.6 toeR@0.16 foot LLLLL spread 0.13
+   u 0.319 go 0.23 land 0.39 halt 0.72 on 1.25 slide 7.9 jump 10.7 worst 11.5 toeR@0.13 foot LLLLL spread 0.13
+   u 0.368 go 0.22 land 0.39 halt 0.72 on 1.14 slide 7.9 jump 14.9 worst 26.1 toeR@0.13 foot LLLLL spread 0.13
+   u 0.418 go 0.22 land 0.39 halt 0.72 on 1.25 slide 8.5 jump 9.4 worst 12.5 toeR@0.13 foot LLLLL spread 0.13
+   u 0.468 go 0.14 land 0.33 halt 0.61 on 1.15 slide 16.5 jump 2.8 worst 3.1 palmR@0.13 foot LLLLL spread 0.13
+   u 0.518 go 0.13 land 0.33 halt 0.61 on 1.09 slide 14.4 jump 3.5 worst 3.6 palmR@0.13 foot LLLLL spread 0.13
+   u 0.569 go 0.09 land 0.32 halt 0.61 on 1.09 slide 13.9 jump 4.6 worst 5.0 palmR@0.15 foot LLLLL spread 0.13
+   u 0.618 go 0.35 land 0.50 halt 0.81 on 1.62 slide 12.9 jump 3.3 worst 4.3 kneeL@0.35 foot RRRRR spread 0.13
+   u 0.668 go 0.33 land 0.47 halt 0.78 on 1.68 slide 12.4 jump 4.6 worst 5.2 toeL@0.20 foot RRRRR spread 0.13
+   u 0.718 go 0.28 land 0.47 halt 0.78 on 1.62 slide 12.1 jump 4.6 worst 4.8 kneeL@0.33 foot RRRRR spread 0.13
+   u 0.768 go 0.25 land 0.43 halt 0.72 on 1.45 slide 11.3 jump 8.9 worst 12.1 toeL@0.17 foot RRRRR spread 0.13
+   u 0.819 go 0.23 land 0.40 halt 0.72 on 1.22 slide 8.0 jump 12.8 worst 13.7 ankleL@0.14 foot RRRRR spread 0.13
+   u 0.869 go 0.22 land 0.39 halt 0.72 on 1.20 slide 7.9 jump 12.5 worst 15.6 toeL@0.13 foot RRRRR spread 0.13
+   u 0.919 go 0.21 land 0.39 halt 0.72 on 1.24 slide 8.5 jump 10.5 worst 16.4 ankleL@0.13 foot RRRRR spread 0.13
+   u 0.969 go 0.13 land 0.33 halt 0.61 on 1.14 slide 14.7 jump 2.8 worst 2.8 toeR@0.45 foot RRRRR spread 0.13
+e p8 3 n=100 go 0.17 [0.00-0.28] land 0.39 [0.28-0.47] halt 0.70 [0.57-0.79] runon 1.16 [0.92-1.68]
+   slide 12.4 [9.1-30.9] kick 8.7 [7.4-9.0] stand 3.9 [0.2-23.0] | jump 3.9 [2.7-8.7] | brake g 1.96 [1.83-2.10] | leg cm 93.9 [93.2-94.6] | under floor cm 0.0 [0.0-0.0] | airborne 0.28 [0.16-0.38] spread 0.13 [0.13-0.14]
+   u 0.018 go 0.13 land 0.33 halt 0.61 on 1.09 slide 14.5 jump 2.8 worst 3.1 kneeL@0.17 foot RRRRR spread 0.13
+   u 0.069 go 0.08 land 0.32 halt 0.61 on 1.07 slide 12.4 jump 2.8 worst 3.1 kneeL@0.17 foot RRRRR spread 0.14
+   u 0.119 go 0.04 land 0.32 halt 0.61 on 1.12 slide 10.0 jump 3.2 worst 3.6 ankleR@0.21 foot RRRRR spread 0.14
+   u 0.169 go 0.00 land 0.28 halt 0.57 on 1.13 slide 9.5 jump 2.8 worst 3.1 ankleR@0.18 foot RRRRR spread 0.14
+   u 0.218 go 0.26 land 0.45 halt 0.77 on 1.50 slide 14.8 jump 4.8 worst 5.4 toeL@0.11 foot LLLLL spread 0.13
+   u 0.269 go 0.25 land 0.42 halt 0.74 on 1.39 slide 26.8 jump 6.1 worst 6.9 toeL@0.07 foot LLLLL spread 0.13
+   u 0.319 go 0.18 land 0.39 halt 0.72 on 1.25 slide 12.1 jump 3.9 worst 4.6 palmR@0.08 foot LLLLL spread 0.13
+   u 0.368 go 0.19 land 0.39 halt 0.72 on 1.14 slide 11.8 jump 3.2 worst 3.8 toeR@0.13 foot LLLLL spread 0.13
+   u 0.418 go 0.20 land 0.39 halt 0.72 on 1.25 slide 11.4 jump 4.5 worst 4.6 toeR@0.13 foot LLLLL spread 0.13
+   u 0.468 go 0.17 land 0.33 halt 0.61 on 1.15 slide 16.2 jump 3.6 worst 3.8 toeL@0.07 foot LLLLL spread 0.13
+   u 0.518 go 0.13 land 0.33 halt 0.61 on 1.09 slide 14.7 jump 2.9 worst 3.2 palmR@0.09 foot LLLLL spread 0.13
+   u 0.569 go 0.10 land 0.32 halt 0.61 on 1.09 slide 12.4 jump 6.9 worst 7.8 palmR@0.15 foot LLLLL spread 0.14
+   u 0.618 go 0.06 land 0.32 halt 0.61 on 1.11 slide 9.9 jump 7.4 worst 8.7 palmR@0.15 foot LLLLL spread 0.14
+   u 0.668 go 0.02 land 0.31 halt 0.60 on 1.14 slide 9.5 jump 6.7 worst 7.3 palmR@0.15 foot LLLLL spread 0.14
+   u 0.718 go 0.28 land 0.47 halt 0.78 on 1.62 slide 17.7 jump 4.4 worst 4.7 kneeL@0.33 foot RRRRR spread 0.13
+   u 0.768 go 0.24 land 0.43 halt 0.72 on 1.45 slide 12.6 jump 5.1 worst 6.1 ankleR@0.08 foot RRRRR spread 0.13
+   u 0.819 go 0.19 land 0.40 halt 0.72 on 1.22 slide 11.8 jump 3.0 worst 3.7 kneeL@0.26 foot RRRRR spread 0.13
+   u 0.869 go 0.19 land 0.39 halt 0.72 on 1.20 slide 12.1 jump 3.2 worst 3.7 toeL@0.13 foot RRRRR spread 0.13
+   u 0.919 go 0.19 land 0.39 halt 0.72 on 1.24 slide 11.8 jump 4.4 worst 4.8 toeL@0.13 foot RRRRR spread 0.13
+   u 0.969 go 0.14 land 0.33 halt 0.61 on 1.14 slide 14.7 jump 2.9 worst 3.0 kneeL@0.17 foot RRRRR spread 0.13

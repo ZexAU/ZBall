@@ -1,0 +1,12 @@
+p9 recording 2.00 1.94
+   a 50 ms 2.34 most 2.56 | 100 ms 2.20 most 2.39
+   b 50 ms 2.34 most 2.56 | 100 ms 2.20 most 2.39
+   c 50 ms 2.02 most 2.25 | 100 ms 1.95 most 2.07
+   d 50 ms 1.98 most 2.26 | 100 ms 1.93 most 2.14
+   e 50 ms 1.98 most 2.40 | 100 ms 1.93 most 2.28
+p8 recording 1.55 1.26
+   a 50 ms 1.63 most 1.71 | 100 ms 1.30 most 1.33
+   b 50 ms 1.63 most 1.71 | 100 ms 1.30 most 1.33
+   c 50 ms 1.55 most 1.55 | 100 ms 1.26 most 1.26
+   d 50 ms 1.59 most 1.83 | 100 ms 1.26 most 1.42
+   e 50 ms 1.55 most 1.83 | 100 ms 1.26 most 1.42

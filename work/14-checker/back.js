@@ -1,0 +1,4 @@
+// how long from the throw until he runs the other way at 1 and at 3 m/s, and until the set move is over.  node back.js
+'use strict';const P=require('../14-researcher/player.js'),F=120,med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+for(const [w,set,V] of [['a','p9',4.5],['d','p9',4.5],['e','p9',4.5],['e','p8',3],['d','p8',3]]){const A=[],B=[],C=[];for(let i=0;i<20;i++){const m=P.make(w,set,{lot:11,v:V}),sp=V/4.5;let J,p;for(let k=0;k<200+i*4;k++)J=m.step(1/F,{x:sp,z:0});let a=0,b=0,c=0;for(let k=1;k<=360;k++){p=J;J=m.step(1/F,{x:-1,z:0});const v=(J.pelvis.x-p.pelvis.x)*F;if(!a&&v<-1)a=k/F;if(!b&&v<-3)b=k/F;if(!c&&m.phase==='out')c=k/F;}A.push(a);B.push(b);C.push(c);}
+console.log(w,set,V,'1 m/s back',med(A).toFixed(2),'3 m/s back',med(B).toFixed(2),'[',Math.min(...B).toFixed(2),Math.max(...B).toFixed(2),'] set move over',med(C).toFixed(2));}

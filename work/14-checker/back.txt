@@ -1,0 +1,5 @@
+a p9 4.5 1 m/s back 0.78 3 m/s back 1.10 [ 1.10 1.10 ] set move over 1.20
+d p9 4.5 1 m/s back 0.85 3 m/s back 1.17 [ 1.10 1.25 ] set move over 1.27
+e p9 4.5 1 m/s back 0.85 3 m/s back 1.17 [ 1.10 1.23 ] set move over 1.27
+e p8 3 1 m/s back 1.00 3 m/s back 1.32 [ 1.23 1.38 ] set move over 1.44
+d p8 3 1 m/s back 1.00 3 m/s back 1.32 [ 1.25 1.45 ] set move over 1.44

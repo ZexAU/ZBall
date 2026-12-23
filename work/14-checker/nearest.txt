@@ -1,0 +1,4 @@
+jog 3 speed counted 0 | m1 0% one side 34 both sides 33 every picture before landing, all five: middle 14 least 12
+jog 3 speed counted 0.1 | m1 0% one side 39 both sides 38 every picture before landing, all five: middle 17 least 14
+jog 4.5 speed counted 0 | m1 0% one side 34 both sides 33 every picture before landing, all five: middle 15 least 13
+jog 4.5 speed counted 0.1 | m1 0% one side 41 both sides 39 every picture before landing, all five: middle 18 least 15

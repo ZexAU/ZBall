@@ -1,0 +1,2 @@
+jog 3 nearest among the last 0.33 s: 27 least 24 | among every earlier picture too: 22 least 15 | {"m2 1.1s before":32,"m2 1.0s before":16,"f1 1.0s before":1,"m2 0.8s before":2}
+jog 4.5 nearest among the last 0.33 s: 29 least 25 | among every earlier picture too: 25 least 20 | {"f1 1.1s before":9,"p8 0.6s before":10,"f1 1.0s before":8,"f1 0.9s before":1,"m2 1.1s before":22,"m2 1.0s before":1}
