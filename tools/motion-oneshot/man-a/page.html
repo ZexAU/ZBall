@@ -24,6 +24,7 @@ p{position:fixed;left:26px;top:50px;margin:0;color:#b9c7c4}
 small{position:fixed;left:12px;right:12px;bottom:8px;font-size:13px;color:#3a2a17;pointer-events:none}
 #err{position:fixed;left:16px;right:16px;top:40%;padding:16px;background:#7a2217;border-radius:6px}
 [hidden]{display:none!important}
+@media(max-width:620px){#trial{top:196px!important}}
 </style>
 </head>
 <body>
@@ -32,9 +33,8 @@ small{position:fixed;left:12px;right:12px;bottom:8px;font-size:13px;color:#3a2a1
 <div id="pad"><i></i></div><button id="low" type="button">L2</button><button id="hand" type="button">Change hands</button><button id="ball" type="button">Take the ball away</button>
 <small>Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)</small>
 <div id="err" role="alert" hidden></div>
-<script>/*POOL*/</script>
-<script>/*MAN*/</script>
-<script>/*BALL*/</script>
+<script>/*TRIAL*/</script>
+<script>const men = /*MEN*/;</script>
 <script type="module">
 const $ = i => document.getElementById(i), fail = t => { $('err').hidden = false; $('err').textContent = t; };
 let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { fail('The 3D library did not load. Check the connection and reload the page.'); throw e; }
@@ -65,18 +65,17 @@ function drawMan(J) {
 }
 
 /* the ball */
-const ballMesh = (() => { const W = 512, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#e2672c'; g.fillRect(0, 0, W, H); g.strokeStyle = '#1b1310'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); for (const u of [0, 0.5, 1]) { g.moveTo(u * W, 0); g.lineTo(u * W, H); } for (const u of [0.25, 0.75]) for (const s of [-1, 1]) for (let i = 0; i <= 40; i++) { const x = (u + s * 0.11 * Math.sin(Math.PI * i / 40)) * W; i ? g.lineTo(x, i / 40 * H) : g.moveTo(x, 0); } g.stroke(); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const o = add(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); o.scale.setScalar(Ball.S.r); return o; })();
+const ballMesh = (() => { const W = 512, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#e2672c'; g.fillRect(0, 0, W, H); g.strokeStyle = '#1b1310'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); for (const u of [0, 0.5, 1]) { g.moveTo(u * W, 0); g.lineTo(u * W, H); } for (const u of [0.25, 0.75]) for (const s of [-1, 1]) for (let i = 0; i <= 40; i++) { const x = (u + s * 0.11 * Math.sin(Math.PI * i / 40)) * W; i ? g.lineTo(x, i / 40 * H) : g.moveTo(x, 0); } g.stroke(); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const o = add(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); o.scale.setScalar(men[0].Ball.S.r); return o; })();
 
 /* the stick: up the screen is away from the camera */
 const keys = new Set(), CAM = 0, touch = { x: 0, y: 0 };
-addEventListener('keydown', e => { if (/^(Key[WASD]|Arrow)/.test(e.code) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
-// the other hand: Space, button 0 of a pad. The ball away, and back: B, button 1
-const other = () => { if (ball) Ball.swap(ball); }, away = () => { if (ball) { Ball.take(ball, man); ball = null; } else { ball = Ball.make(man, J, -1, { here: true }); b0 = b1 = at(); } ballMesh.visible = !!ball; $('ball').textContent = ball ? 'Take the ball away' : 'Give him the ball'; };
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) other(); } if (e.code === 'KeyB' && !e.repeat) away(); });
+addEventListener('keydown', e => { if (/^(Key[WASD]|Arrow)/.test(e.code) && !e.target.matches('input,textarea') && !e.ctrlKey && !e.metaKey) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+// the other hand: Space, button 0 of a pad. The ball away, and back: B, button 1. Given to the man with the next step, so that a moment marked as weird holds them too
+const ask = { swap: false, away: false }, other = () => ask.swap = true, away = () => ask.away = true;
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.target.matches('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) other(); } if (e.code === 'KeyB' && !e.repeat) away(); });
 $('hand').onpointerdown = e => { e.preventDefault(); other(); }; $('ball').onclick = () => { away(); $('ball').blur(); };
 const was = [false, false]; function press() { const now = [false, false]; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) for (const i of [0, 1]) if (g.buttons[i] && g.buttons[i].pressed) now[i] = true; if (now[0] && !was[0]) other(); if (now[1] && !was[1]) away(); was[0] = now[0]; was[1] = now[1]; }
-{ const p = $('pad'), k = p.firstElementChild, put = (x, y) => { const l = Math.hypot(x, y), q = l > 1 ? 1 / l : 1; touch.x = x * q; touch.y = y * q; k.style.transform = `translate(${touch.x * 44}px,${touch.y * 44}px)`; }, at = e => { const r = p.getBoundingClientRect(); put((e.clientX - r.left - 66) / 50, (e.clientY - r.top - 66) / 50); }; p.onpointerdown = e => { p.setPointerCapture(e.pointerId); at(e); }; p.onpointermove = e => { if (p.hasPointerCapture(e.pointerId)) at(e); }; p.onpointerup = p.onpointercancel = () => put(0, 0); }
-const held = { key: false, touch: false }; addEventListener('keydown', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = true; }); addEventListener('keyup', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = false; }); addEventListener('blur', () => held.key = false);
+const held = { key: false, touch: false }; addEventListener('keydown', e => { if ((e.code === 'KeyC' || e.key === 'Shift') && !e.target.matches('input,textarea')) held.key = true; }); addEventListener('keyup', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = false; }); addEventListener('blur', () => held.key = false);
 { const b = $('low'), set = v => { held.touch = v; b.classList.toggle('on', v); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); set(true); }; b.onpointerup = b.onpointercancel = () => set(false); }
 function low() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.buttons[6] && (g.buttons[6].pressed || g.buttons[6].value > 0.3)) return true; return held.key || held.touch; }
 function stick() {
@@ -87,11 +86,11 @@ function stick() {
   if (Math.abs(man.x) > CX - 0.3 && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - 0.3 && wz * man.z > 0) wz = 0; return { x: wx, z: wz, low: low() };
 }
 
-const man = Man.make({ yaw: -Math.PI / 4 + Math.PI / 2 }), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3(man.x, 0.8, man.z); cam.userData.yaw = Math.PI / 4;
-let J = Man.step(man, { x: 0, z: 0 }, DT), P = J, ball = Ball.make(man, J); const at = () => ball ? { x: ball.x, y: ball.y, z: ball.z } : b1; let b0 = at(), b1 = b0, last = performance.now(), acc = 0;
+const trial = await Trial.start({ id: /*ID*/, men, dt: DT, at: { yaw: -Math.PI / 4 + Math.PI / 2 } }), man = trial.man, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3(man.x, 0.8, man.z); cam.userData.yaw = Math.PI / 4;
+let J = trial.step({ x: 0, z: 0, low: false }), P = J, ball = man.ballOf; const at = () => ball ? { x: ball.x, y: ball.y, z: ball.z } : null; let b0 = at(), b1 = b0, last = performance.now(), acc = 0;
 const mix = (a, b, k) => { const o = { headR: b.headR }; for (const n in b) { const q = b[n], p = a[n]; if (q && q.x !== undefined) o[n] = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k }; } return o; };
 function frame(now) {
-  const el = Math.min(0.1, (now - last) / 1000); last = now; acc += el; press(); const s = stick(); while (acc >= DT) { P = J; b0 = b1; J = ball ? Ball.go(ball, man, s, DT) : Man.step(man, s, DT); b1 = at(); acc -= DT; }
+  const el = Math.min(0.1, (now - last) / 1000); last = now; acc += el; press(); const s = stick(); while (acc >= DT) { P = J; b0 = b1; const i = { x: s.x, z: s.z, low: s.low }; if (ask.swap) i.swap = true; if (ask.away) i.away = true; ask.swap = ask.away = false; J = trial.step(i); if (ball !== man.ballOf) { ball = man.ballOf; ballMesh.visible = !!ball; b0 = null; $('ball').textContent = ball ? 'Take the ball away' : 'Give him the ball'; } b1 = at(); b0 = b0 || b1; acc -= DT; }
   drawMan(mix(P, J, acc / DT)); if (ball) { const k = acc / DT; ballMesh.position.set(b0.x + (b1.x - b0.x) * k, b0.y + (b1.y - b0.y) * k, b0.z + (b1.z - b0.z) * k); ballMesh.quaternion.set(...ball.turn); } const w = innerWidth, h = innerHeight, asp = w / h, hh = 2.3 * Math.max(1, 0.8 / asp), a = cam.userData.yaw, p = 24 * Math.PI / 180, k = 1 - Math.exp(-7 * el); look.x += (man.x + man.vx * 0.12 - look.x) * k; look.z += (man.z + man.vz * 0.12 - look.z) * k;
   if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
   cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look);

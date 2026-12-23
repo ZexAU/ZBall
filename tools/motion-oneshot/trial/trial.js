@@ -30,7 +30,7 @@ const Trial = (() => {
       const kind = v.constructor && v.constructor.name; if (ArrayBuffer.isView(v)) { if (!KINDS[kind]) throw new Error('cannot keep ' + k + ': ' + kind); return { $: kind, d: b64(v) }; }
       if (Array.isArray(v)) return v.map((x, i) => enc(x, k + '.' + i));
       const p = Object.getPrototypeOf(v); if (p !== null && Object.getPrototypeOf(p) !== null || '$' in v) throw new Error('cannot keep ' + k + ': ' + kind);
-      const o = {}; for (const q of Object.keys(v)) o[q] = v === root && drop.includes(q) ? [] : enc(v[q], k + '.' + q); return o;
+      const o = {}; for (const q of Object.keys(v)) o[q] = v === root && drop.includes(q) ? (n++, []) : enc(v[q], k + '.' + q); return o;
     };
     return enc(root, 'state');
   }
@@ -99,7 +99,7 @@ const Trial = (() => {
     const bCopy = el('button', { type: 'button', hidden: true, onclick: () => copy() }, box), text = el('textarea', { readOnly: true, hidden: true, ariaLabel: 'What you pressed, as text' }, box);
     box.addEventListener('mousedown', e => { if (e.target !== words && e.target !== text) e.preventDefault(); });   // the keys stay with the man
     words.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const w = words.value.trim(); if (w) note('words', { words: w }); words.value = ''; words.blur(); } if (e.key === 'Escape') words.blur(); });
-    const HINT = 'cross left, right: change man'; out.textContent = HINT; let sayT; function say(t) { out.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => out.textContent = HINT, 1600); }
+    const HINT = N > 1 ? 'cross left, right: change man' : ''; row.hidden = N < 2; out.textContent = HINT; let sayT; function say(t) { out.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => out.textContent = HINT, 1600); }
     const hit = b => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 250); };
     function show() { letters.forEach((b, i) => { b.classList.toggle('on', i === cur); b.setAttribute('aria-pressed', i === cur); }); const n = failed ? left.length : 0; bCopy.hidden = !n; bCopy.textContent = `Not saved: copy as text (${n})`; if (!n) text.hidden = true; }
     async function copy() { text.value = left.map(r => JSON.stringify(r)).join('\n'); text.hidden = false; try { await navigator.clipboard.writeText(text.value); say('copied, paste it in the chat'); } catch (e) { text.focus(); text.select(); say('press Ctrl+C'); } }

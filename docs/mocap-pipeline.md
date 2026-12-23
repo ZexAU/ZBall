@@ -239,3 +239,18 @@ CJ steered three men behind letters and picked the one whose 180 is ordered, not
 - **Arms at every change of piece:** what is left over is a turn of each arm bone that only gets smaller. Before, a hand could leap to the other side.
 - **Tag `contact`:** a part that only makes sense against somebody, dear while `m.near` is not set (nothing sets it yet). Only 102_22 from 1.2 to 1.95 s has it.
 - `retag.js` puts changed tags, and the 180, into `pool.js` without the recordings. Checks: `check-180/` (each file says what it does; `LAB=` a checkout of `lab`).
+
+### The ball on the new man (M199, 24 Dec; Trial A5)
+
+Ball trial F's dribble (branch `lab`, topic 23, version b: a hard turn waits for the ball) in Trial A4's man. CJ picked F for its long strides and for the hand change that waits. In files of its own: `ball.js` (the ball, the hand, what waits), `clips-ball.js` and `pool-ball.js` (the seven dribbling pieces, tag `dribble`: dear while he has no ball), `arms.js` (free arms).
+
+- **How it goes together:** `Ball.go(ball, man, stick, dt)` steps both. The body is searched as ever; the ball is a free ball that a hand can only push; the arm on it is worked out. `Ball.take` takes it away. `Man.ahead` says where his shoulder and legs will be, an ordered 180 included, also one he still waits for.
+- **No hand dribbles air.** Where a recording shows a dribbling arm (`ARMS` in `clips-ball.js`, marked by eye) a free arm is drawn: the average of the eight free arms in the pool whose legs, hips and trunk move most like his (`mend-arms.js`). It comes in and goes out as a turn. The arm that has the ball keeps the recorded one. Body, legs and the choice of piece are A4's to the joint.
+- **An arm that lets go of the ball** is handed back to the man as a turn, with the speed it has. It is never longer than it is (F's was, 7% of the time).
+- **The 180 with the ball:** the man is told when the ball will be back in his hand (`m.ballIn`) and takes the best step from then on, 0.24 s after he heard the throw at most (`T.ball`).
+- **The ball stays low:** a push that would carry it over 1 m is dear (`high`, `wHigh`), and so is meeting it that high.
+- **A low ball: he bends his knees** (`m.dip`, 25 cm at most). F only folded at the waist, missed a ball that bounced beside him by 8 cm, and it counted as lost.
+- **Help** is worked out anew at each step from the ball as it would fly without any (`b.free`): nothing while that one is within his arm and 30 cm of trunk; what was given goes back; beyond that it is as good as lost and is brought just that near.
+- **His own legs push the ball aside only softly** (8 m/s² at most, F 35 and more): the leg he kicks down in the 180 used to throw it out of the hand.
+- **His stand:** once he rests in an easy stand he stays in it; its still stretch is played forth and back, slowly (`stay`, `sway` in `man.js`). Moments that lead to such a stretch are cheaper while he stands (`REST`).
+- Build: `node build-ball.js POOL3` (lab, `work/23-researcher/pool3.js`), `node mend-arms.js` (after any change to the pool or to `ARMS`), `node build-page.js OUT.html`. Checks: `ball-check.js` (WHO `us`, `free`, `F` or `A4:<folder>`; `wild` is CJ's way to lose it) with `ball-table.js`; `check-180/ball.js`; `mended.js` and `ball-film.js` with `ball-strips.py` for strips. Results of CJ's presses: `node ../trial/read.js trial-a5.json DATA OUT`.
