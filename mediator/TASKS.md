@@ -238,11 +238,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M191: You steer the real player: he starts, stops, turns round, and finishes his step
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (75 building, 15 measuring)        For: big; the second move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M190
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (75 building, 15 measuring)        For: big; the second move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M190
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | He starts, stops and turns round like the real player. First it shows you six new clips to say yes or no to, then you steer.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 03:12: "a human can't really change his mind a third through a step though, so we may just need to do speed ups slow downs based on the input"; 03:13: "then we only speed the blending. if an input changes, it continues as normal until say 70% of the way through, then we pick the blend and speed the transition to match whatever metric we decide feels good"; "short buffer at the start where you can change your mind is good. otherwise a tiny tap would lock you into 70% of a step"; 04:59, steering M190: "yeah any flicking causes cross overs. thats the animation blending and input commitment steps that'll sovle that"; 16 Dec, his complaint about turning back: "the character slows down until zero, then spins, then runs the other way like normal".
