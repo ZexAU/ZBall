@@ -99,3 +99,22 @@ All with the check's rule, no reaches, 36 starts, one change at 0.455 s, where h
 
 ## 7. To run it again
 In `work/09-checker/`: `GAME=<main at 9e3b863> DRIVE=check sh all.sh <name> 101 140`, or `ANG=52` or `ANG=40` in place of `DRIVE=check`; then `python3 tab2.py out/<name>.jsonl`. The raw rows are packed (`gunzip` first). `redo.py` and `trace_look.py` read the researcher's rows.
+
+## 8. Against the conclusion
+Written after everything above was pushed. I changed nothing above.
+| what the conclusion says | does the data support it? |
+|---|---|
+| The main cause: he still runs out at the man when he first sees him go | **Yes.** Also on my starts, and it is only the speed toward the man that counts. "Both at once, not there yet and still at speed" (its part 5) is the right wording; line 1 alone is too short |
+| He plans his run to stop only just at his place, which fails for a man who goes | **Yes for the mechanism.** Planning for softer brakes alone does not cure it on my starts (68 of 70 away) |
+| Reaching for the ball is a second cause that shows only when he comes slower | **Yes.** On my starts it also counts a little by itself |
+| Fixing only his eyes or his plants does not cure it | **Plants: yes. Eyes: yes** for the size, but part of what no reaction time "saves" is balls lost at once off a body |
+| With both causes gone he is passed 1 to 3 times in 23 to 27, so a cure can easily go too far | **No.** That is so only for a man who drives by the check's rule. A man who picks his line and ignores the guard still gets by 15 to 29 of 36. And of those who got to 2.5 m by the check's rule, 25 of 69 and 36 of 48 had the guard wide of their way |
+| The count is fair about the bot | **Yes for the bot, no for comparing him with Red 1's own guarding,** who is beaten wide and not counted. The conclusion does not say this |
+| Red 1's own guarding is passed less, most likely because he is slower at that moment | **Not shown,** and it says so itself. Much of the "less" comes from the count. With a man who ignores the guard there is no clear gap |
+| The two part in the first step after the catch: the bot adds the old run to his aim, the other plants | **Yes for the one catch followed.** It is worth little by itself (no guess ahead: no gain on my starts) |
+| Why the switches looked odd: without `freshEyes` a wrong step holds him back, an accident | **A guess.** No table shows it, and it should be marked so. The switches came out otherwise on my starts |
+| Without `guardArrive` he flies past, which closes his own side | **Partly.** The low number there is 18 of 20 balls lost off a body in 0.6 s, not a closed side |
+| The man stops and starts harder than a body can, so a person's number is probably lower | **Yes as a guess.** The body numbers are in the data; nobody played it |
+| Real defenders are passed in about half; today 9 in 10 on the first kind and 1 in 10 on the second | **The half: yes, for a man already dribbling in a narrow lane, not after a catch. The 1 in 10: weak,** because to his side more than half of those not passed (12 of 21) are balls lost at once. Its "half to two thirds" and "3 in 10" are marked as guesses |
+
+**In short:** the cause stands. What does not stand is how good the guard looks once it is taken away, and how much better Red 1's own guarding looks than the bot's. Both rest on one way of driving and on a count that misses a guard who is wide.
