@@ -282,9 +282,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M187: He looks up at the ball without walking into his man
-Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
+Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
 Owner: agent
-Result: -
+Result: mostly | At a check ball or after a catch made standing he squares up and looks where he stands, with no step; left out: with nobody within 4 m he still turns with a step.
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
 CJ: -
 Roadmap: line 2, fix what learning reveals
@@ -310,7 +310,15 @@ d. A person 1.0, 1.3 and 2.0 m in front of him at a check, on Blue's side and on
 e. Six checks as strips, off beside on, looked at.
 Reading rule: line 1 exact; the rest the spread over games. Stop condition: he stands longer than before, or travels more often: stop and show it.
 Expected in CJ's game: at a check ball he squares up and looks where he is; no more half step into your chest.
-Results (Agent): -
+Results (Agent): commit to test 4a2b7a6. Counted, not watched: no strips, not played.
+- **Why the stick moved him:** a stick is always a step in `src/player.js`; it turns a body only on the way. With a man within 4 m (`stanceRange`) the hips turn to the rim with no stick at all (the square stance), so the stick M145 gave him did nothing there but walk him at the rim. Now he takes none there, nor when he already faces the rim (within 5 degrees).
+- **Left out (Spec 2, "say so and stop"):** with nobody within 4 m, only a stick turns a body with a live ball, a bot's or a person's, and it steps. That man still turns as before (0 of 10 standing catches in 2v2 and 1v1, 6 of 30 in 5v5, middle 0.13 m, nobody near to walk into). I built nothing for it: it would be a turn no person has. Proposed only if it is ever seen.
+- **Line 1:** regression with `lookStill=0` equals the baseline; with it on it equals it too, so nothing was recorded again. `npm run check`: every step passed but the last, `src/bugroots.js` out of date; made again (two more names kept, `reaches` and `reachFade`), then that step and the three replay checks passed. This machine's Chromium is an older one than Playwright's own (`CHROMIUM_PATH`).
+- **Line 2:** `node tools/check-ball-case.js --person --look --gap 1.0` (new options; seeds 31, 32). Off: he moves 0.34 m (0.32 to 0.36) and his man is 0.66 m off as he chooses, 12 checks. On: 0.00 m at every one, 1.00 m off, 10 checks. 1v1 (`--size 1`): 0.34 and 0.00 (6 and 7 checks). Where the game itself puts his man (1.3 m): 0.37 and 0.00. His look is as long: 0.38 and 0.40 s. He still shoots over the man at nearly every one.
+- **Line 3:** `node tools/catch-still.js --look 5 --size 2 --seeds 1-2` (new option: the same catch played twice from the same moment). Standing, five: off 0.20, 0.13, 0.13, 0.03, 0.19 m; on 0.16, 0, 0, 0, 0, the facing at the end the same or nearer the rim. The 0.16 m is his body swinging round its planted foot in a turn of 123 degrees: no stick, no step. On the run, five: the same to the last digit.
+- **Older test, and what to look at:** `node tools/catch-still.js --size 2 --seeds 1-2`: catches after which he stands still over 0.1 s go from 0 of 239 to 14 of 244 (6%; of the slow ones 0 to 10%). He looks no longer; the step used to hide it. Your check's stop condition asks about exactly this. First act after the catch: middle 0.02 s both, 90% 0.17 and 0.18 s.
+- **Where the line is:** "standing" is `moveSpeed`, 2.5 m/s, as M145 has it, so a man who walks into the ball now stops and squares up instead of stepping on. One who came in faster and had to brake is as he was, and still takes the step once he is under 1 m/s (a catch on the run must not change). Proposed follow-up: the same for him.
+- Files: `src/bot.js` (`seeBall`), `src/tuning.js`, `src/panel.js`, `docs/bot-iq.md`, `tools/catch-still.js`; outside the Area: `tools/check-ball-case.js` (line 2), `src/bugroots.js` (generated), `CLAUDE.md`, `README.md`, `docs/STATE.md`. Not run: online, whole nights, everything under "For the check".
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
