@@ -59,5 +59,5 @@ Read by the Mediator: 23 Dec 2026, 12:20
 ## 09: What does a bot guard get wrong when his man catches a pass and goes at once?
 | Job | Status | Needs |
 |---|---|---|
-| 09-researcher | Open | - |
+| 09-researcher | Taken | - |
 | 09-checker | Open | 09-researcher |
