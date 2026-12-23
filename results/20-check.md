@@ -146,4 +146,32 @@ None of them turns the main result round.
 
 ## Not checked
 
-A pad, a phone, a moving picture at full speed. The rebuild from CMU and ACCAD files, the size and posture of each person, the posture trials beyond their output file. Whether RoboMoCap can be reached now.
+A pad, a phone, a moving picture at full speed. The rebuild from CMU and ACCAD files, the size and posture of each person, the posture trials beyond their output file. RoboMoCap: huggingface.co now answers from this workspace and its page there is open without a login. I asked only for the listing and opened none of its files.
+
+## Against the conclusion
+
+Written after the part above was pushed. Nothing above was changed since, except the line on RoboMoCap.
+
+| What it says | Does the data support it? |
+|---|---|
+| Yes, more recordings help, but only the right ones | Yes for the turn right back. For a quick stick any cut of the same length costs as much, so there "the right ones" is not shown |
+| He plants a foot in about four tries of ten and no longer stands with his feet together | Yes, and careful: I get seven of ten, over 60 run-ups. Only out of a steady run |
+| He still runs on about 1.25 m | Yes; 1.13 m in mine, against 1.34 |
+| "With all of them gone he turns back just as badly", so the old pool's hard changes hardly matter | Yes |
+| "From half to all still helps with a quick stick, so more should help further" | No. The quick stick loses the same when anything else is cut. The turn right back (17, 9, 3% poor with a quarter, half, all) is the better ground for it, and going past what was tested is still a guess, as it says |
+| Two clips of one man do nearly half the new work | Yes, by its own table; I did not count it again |
+| Side to side is not solved; joins better, more upright, nearer the spot | "Not solved" yes. "Joins better" only at one throw a second; at 0.6 and 0.8 s it depends on how the stick is thrown. "Nearer the spot" mostly from standing |
+| "Joins better on every kind of stick" | No: not side to side at 0.6 to 0.8 s, and not 135° back out of a steady run |
+| Cuts to the side are the same | Yes |
+| Worse: a tenth of a second slower to a jog from standing | No: chance of the 8 ways tried. The usual start is as quick; the slowest tenth is slower. By eye A's start is still the better looking |
+| ACCAD's starts and runs make starts slower, so they were left out | Not shown: it rests on the same 8 ways. Leaving them out does no harm |
+| One can see him change person; he folds forward within 0.2 s | Yes, I saw it without knowing which man it was |
+| Everyone half way to a common posture is the one to try next | Fair as a next try. By its files it costs a little on an easy stick (1.0 to 2.0% poor) and gains at 0.8 s side to side, which is the shaky measure. Nobody has looked at it |
+| Making one person cheaper does not help | Yes for the time back to a jog, on 12 tries |
+| The shopping list | The boxes and their order follow the table, 135° back first. How each should be performed (low, one long braking step) is judgement. Number 7 is marked as put in by hand. That one person is best is reasonable, not tested |
+| RoboMoCap is closed | No longer: the site answers from here today |
+| About 10 minutes is comfortable for ten men, 20 needs the searches spread out | Yes for 10, with little room: on a slower run here one picture in a hundred took over 17 ms, all the time there is. Yes for 20 |
+| ACCAD must be named | Yes. On the page it is only in the hidden code |
+
+**Its main answer stands:** ACCAD's turns make the turn right back a planted one, and that is worth keeping. **What should not be built on:** that side to side got better at 0.6 to 0.8 s, or that starts got worse.
+**Before anybody records the ten:** RoboMoCap can now be opened, and nobody has looked whether it holds some of them.
