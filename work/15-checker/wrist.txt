@@ -1,0 +1,6 @@
+A other plays with a jump over 15 cm 8 of 16 {"heelL":16,"toeL":17,"tiptoeL":17,"elbowL":17,"wristL":39,"tipL":49,"ankleR":16,"heelR":18,"toeR":18,"tiptoeR":18,"wristR":39,"tipR":49,"elbowR":17} from 0.17 to 0.18 s after he is let out
+A half plays with a jump over 15 cm 16 of 16 {"ankleL":18,"heelL":18,"toeL":17,"tiptoeL":16,"wristL":34,"tipL":57,"elbowR":19,"wristR":34,"tipR":57,"elbowL":19,"ankleR":18,"heelR":18,"toeR":17,"tiptoeR":16} from 0.17 to 0.18 s after he is let out
+A halfo plays with a jump over 15 cm 16 of 16 {"tipL":50,"tiptoeR":18,"wristR":32,"tipR":50,"ankleR":16,"heelR":18,"toeR":18,"tiptoeL":18,"wristL":32,"ankleL":16,"heelL":18,"toeL":18} from 0.13 to 0.18 s after he is let out
+B other plays with a jump over 15 cm 0 of 16 {} 
+B half plays with a jump over 15 cm 0 of 16 {} 
+B halfo plays with a jump over 15 cm 0 of 16 {} 

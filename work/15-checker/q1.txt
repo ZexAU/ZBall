@@ -1,0 +1,112 @@
+
+F1 C17: foot L hard, whole 1.38 s, 15-70% 0.76 s, in 2.8 m/s | lands 13% | halts along the way in 51% slowest 54% (0.3) | lowest 52% | other foot down [(-4, 8), (25, 81)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   2.3    0    -2   91
+    10   2.1   25    25   94
+    20   2.0   56    11   86
+    30   2.0   81    -7   78
+    40   0.7   95   -19   70
+    50   0.0  143   -24   67
+    60  -0.5  167   -21   69
+    70  -1.0  161   -12   77
+    80  -1.4  132     6   84
+    90  -1.9  125    28   87
+   100  -3.2  135    58   90
+
+M1 C17: foot L hard, whole 0.88 s, 15-70% 0.48 s, in 2.9 m/s | lands 38% | halts along the way in 75% slowest 72% (0.2) | lowest 76% | other foot down [(3, 35), (43, 54), (70, 122)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   2.7    0     1   93
+    10   2.3    3    11   91
+    20   1.9   20    40   90
+    30   1.9   49    60   92
+    40   2.0   81    62   90
+    50   1.4   91    52   86
+    60   0.6   90    44   86
+    70   0.2   93    41   85
+    80  -0.3   94    41   85
+    90  -1.0  102    47   86
+   100  -1.6  118    55   88
+
+M2 C16: foot L hard, whole 0.76 s, 15-70% 0.42 s, in 2.3 m/s | lands 24% | halts along the way in 57% slowest 59% (0.1) | lowest 71% | other foot down [(-9, 69), (84, 137)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   1.3    0    -1   97
+    10   1.0   17    19   96
+    20   0.9   29    43   94
+    30   1.0   38    51   91
+    40   0.6   48    45   87
+    50   0.2   48    43   83
+    60  -0.1   50    43   82
+    70  -0.2   54    45   81
+    80  -0.5   64    48   82
+    90  -1.1   81    54   85
+   100  -1.5   96    61   89
+
+FB 8: foot L hard, whole 0.95 s, 15-70% 0.52 s, in 4.5 m/s | lands 29% | halts along the way in 65% slowest 65% (0.0) | lowest 37% | other foot down [(-1, 20)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   3.1    0    -0   86
+    10   2.6   24    42   86
+    20   2.7   54    69   87
+    30   2.3   73    59   83
+    40   1.0   76    48   81
+    50   0.5   75    42   83
+    60   0.1   77    40   84
+    70  -0.1   80    40   85
+    80  -0.3   84    41   84
+    90  -1.0   92    47   83
+   100  -2.0  107    61   88
+
+FB 9: foot L hard, whole 0.90 s, 15-70% 0.50 s, in 5.0 m/s | lands 28% | halts along the way in 66% slowest 65% (0.1) | lowest 25% | other foot down [(5, 16)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   4.4    0    30   85
+    10   3.5   16    62   78
+    20   3.7   31    74   73
+    30   1.9   44    63   73
+    40   1.1   47    50   78
+    50   0.6   58    43   82
+    60   0.2   58    41   83
+    70  -0.1   59    41   82
+    80  -0.5   62    43   80
+    90  -1.1   65    49   80
+   100  -2.1   79    63   85
+
+M1 C16: foot L hard, whole 0.63 s, 15-70% 0.35 s, in 3.8 m/s | lands 34% | halts along the way in -% slowest 64% (0.6) | lowest 45% | other foot down [(4, 45), (82, 134)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   2.8    0    19   88
+    10   2.4    1    28   85
+    20   1.9    6    50   82
+    30   2.0   21    66   82
+    40   1.6   33    62   81
+    50   1.0   39    56   81
+    60   0.7   41    52   82
+    70   0.6   40    49   84
+    80   0.5   41    45   87
+    90   0.4   48    44   89
+   100   0.1   60    45   90
+
+M1 C13: foot R hard, whole 0.85 s, 15-70% 0.47 s, in 3.4 m/s | lands 28% | halts along the way in 69% slowest 64% (0.3) | lowest 38% | other foot down [(7, 32), (47, 82), (89, 130)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   2.7    0    10   91
+    10   2.5    2    21   89
+    20   2.0   21    53   85
+    30   2.0   46    60   82
+    40   1.3   60    51   80
+    50   0.7   66    45   82
+    60   0.3   65    42   83
+    70  -0.1   63    43   84
+    80  -0.3   63    46   85
+    90  -0.7   74    50   87
+   100  -1.3   87    53   92
+
+M2 C13: foot R hard, whole 0.87 s, 15-70% 0.48 s, in 2.9 m/s | lands 21% | halts along the way in 66% slowest 59% (0.3) | lowest 38% | other foot down [(0, 68), (85, 137)]
+   % speed-along turned hips-behind-foot-cm waist-height-% 
+     0   2.4    0    -0   94
+    10   1.9   10    30   88
+    20   1.9   19    55   84
+    30   1.3   32    47   80
+    40   0.7   35    49   79
+    50   0.4   39    44   81
+    60   0.1   44    42   82
+    70  -0.1   46    41   82
+    80  -0.2   52    42   81
+    90  -0.8   65    48   83
+   100  -1.3   75    52   87

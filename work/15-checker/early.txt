@@ -1,0 +1,33 @@
+
+stick changes at 3%: s from the STICK to 1.5 | 3.5 | push
+turn   A 0.41 (0.38-0.45) | 0.72 (0.70-0.76) | 19 (15-23) | of 16 kept in the lock: 0
+turn   B 0.25 (0.16-0.28) | 0.58 (0.45-0.62) | 14 (13-19) | of 16 kept in the lock: 0
+turn   C 0.24 (0.18-0.27) | 0.68 (0.67-0.73) | 20 (20-21) | of 16 kept in the lock: 0
+other  A 0.41 (0.34-0.89) | 1.02 (0.63-1.33) | 22 (20-27) | of 16 kept in the lock: 0
+other  B 0.30 (0.18-0.42) | 0.73 (0.65-0.93) | 18 (16-28) | of 16 kept in the lock: 0
+other  C 0.47 (0.44-0.48) | 0.77 (0.75-0.78) | 18 (15-18) | of 16 kept in the lock: 0
+ahead  A 0.00 (0.00-0.00) | 0.17 (0.14-0.18) | 18 (18-20) | of 16 kept in the lock: 0
+ahead  B 0.00 (0.00-0.00) | 0.18 (0.17-0.46) | 19 (18-27) | of 16 kept in the lock: 0
+ahead  C 0.00 (0.00-0.00) | 0.35 (0.32-0.35) | 21 (17-21) | of 16 kept in the lock: 0
+
+stick changes at 8%: s from the STICK to 1.5 | 3.5 | push
+turn   A 0.38 (0.37-0.42) | 0.71 (0.70-0.73) | 20 (18-26) | of 16 kept in the lock: 0
+turn   B 0.21 (0.13-0.24) | 0.52 (0.43-0.58) | 16 (14-20) | of 16 kept in the lock: 0
+turn   C 0.25 (0.20-0.29) | 0.68 (0.67-0.74) | 20 (20-21) | of 16 kept in the lock: 0
+other  A 0.39 (0.34-0.44) | 1.00 (0.57-1.03) | 22 (20-26) | of 16 kept in the lock: 0
+other  B 0.28 (0.19-0.31) | 0.72 (0.66-0.88) | 25 (16-32) | of 16 kept in the lock: 0
+other  C 0.47 (0.44-0.48) | 0.77 (0.75-0.78) | 18 (15-18) | of 16 kept in the lock: 0
+ahead  A 0.69 (0.68-0.78) | 0.92 (0.91-1.32) | 16 (15-28) | of 16 kept in the lock: 16
+ahead  B 0.69 (0.66-0.71) | 0.92 (0.85-0.94) | 16 (15-17) | of 16 kept in the lock: 16
+ahead  C 0.72 (0.68-0.72) | 1.35 (1.08-1.35) | 16 (15-17) | of 16 kept in the lock: 16
+
+stick changes at 12%: s from the STICK to 1.5 | 3.5 | push
+turn   A 0.62 (0.62-0.63) | 0.89 (0.87-0.92) | 16 (15-17) | of 16 kept in the lock: 16
+turn   B 0.61 (0.59-0.63) | 0.92 (0.87-1.11) | 20 (16-24) | of 16 kept in the lock: 16
+turn   C 0.84 (0.84-0.84) | 1.32 (1.32-1.32) | 16 (15-17) | of 16 kept in the lock: 16
+other  A 0.80 (0.71-0.82) | 1.22 (0.92-1.30) | 16 (15-17) | of 16 kept in the lock: 16
+other  B 0.63 (0.56-0.67) | 1.14 (0.86-1.14) | 36 (25-42) | of 16 kept in the lock: 16
+other  C 0.67 (0.67-0.68) | 1.26 (1.26-1.26) | 16 (15-17) | of 16 kept in the lock: 16
+ahead  A 0.66 (0.64-0.73) | 0.88 (0.88-1.25) | 16 (15-24) | of 16 kept in the lock: 16
+ahead  B 0.66 (0.63-0.68) | 0.88 (0.82-1.08) | 16 (15-17) | of 16 kept in the lock: 16
+ahead  C 0.68 (0.65-0.68) | 1.32 (1.05-1.32) | 16 (15-17) | of 16 kept in the lock: 16

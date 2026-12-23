@@ -1,0 +1,4 @@
+// wrist.js : the arm in way A: which joints jump over 15 cm in one picture, and when after he is let out
+'use strict';
+const { play, PH, Man, DT } = require('./q3.js');
+for (const w of 'AB') for (const to of ['other', 'half', 'halfo']) { const c = {}, ts = []; let runs = 0; for (const t0 of PH) { const r = play(w, t0, .45, to, 1); if (r.out === null) continue; let hit = false; for (let i = Math.round(r.out / DT) - 2; i < Math.round(r.out / DT) + 72; i++) for (const k of Man.keys) { const p = r.T[i - 1].p[k], q = r.T[i].p[k], d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (d > .15) { hit = true; c[k] = Math.max(c[k] || 0, Math.round(d * 100)); ts.push(r.T[i].t - r.out); } } if (hit) runs++; } console.log(w, to, 'plays with a jump over 15 cm', runs, 'of', PH.length, JSON.stringify(c), ts.length ? `from ${Math.min(...ts).toFixed(2)} to ${Math.max(...ts).toFixed(2)} s after he is let out` : ''); }

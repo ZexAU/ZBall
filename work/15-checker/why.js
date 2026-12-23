@@ -1,0 +1,6 @@
+// why.js : why my plain 180 is slower than 15-data's: the stick thrown over at once or in 0.1 s, early (1.6 to 2.2 s after the start, as theirs) or later in the jog
+'use strict';
+const { when, span, DT, Man } = require('./q3.js'), Old = require('../11-researcher/man.js');
+const [from, over] = process.argv.slice(2).map(Number);
+for (const [n, M] of [['as it is', Old], ['with 180', Man]]) { const g = [[], [], [], [], []]; for (let k = 0; k < 16; k++) { const t0 = from + k * .045, m = M.make({ way: 'B', yaw: 0 }), T = []; let leg = NaN, v0 = 0; for (let i = 0; i * DT < t0 + 2.6; i++) { const t = i * DT, u = over ? Math.max(0, Math.min(1, (t - t0) / over)) : t >= t0 ? 1 : 0, J = M.step(m, { x: 0, z: 1 - 2 * u }, DT); if (t < t0) v0 = Math.hypot(m.vx, m.vz); if (isNaN(leg) && m.mode === 'set') leg = t - t0; T.push({ t, p: { pelvis: [J.pelvis.x, J.pelvis.y, J.pelvis.z] } }); } const r = { T, goal: { x: 0, z: -1 } }, i0 = Math.round(t0 / DT); [when(r, t0, 1.5), when(r, t0, 3.5), Math.max(...T.slice(i0).map(o => o.p.pelvis[2])) - T[i0].p.pelvis[2], leg, v0].forEach((v, i) => g[i].push(v)); }
+  console.log(`thrown from ${from} s, over in ${over} s, ${n}: 1.5 ${span(g[0])} | 3.5 ${span(g[1])} | on m ${span(g[2])} | leg out ${span(g[3])} | speed then ${span(g[4])}`); }

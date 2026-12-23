@@ -1,0 +1,4 @@
+F1 C17 waist 4/s: reverses 2.76 s, slowest 2.82 | 8/s: reverses 2.76 s, slowest 2.82 | 12/s: reverses 2.75 s, slowest 2.81
+F1 C17 whole body 4/s: reverses 2.74 s, slowest 2.78 | 8/s: reverses 2.74 s, slowest 2.77 | 12/s: reverses 2.75 s, slowest 2.77
+M1 C17 waist 4/s: reverses 1.97 s, slowest 1.95 | 8/s: reverses 1.97 s, slowest 1.95 | 12/s: reverses 1.97 s, slowest 1.95
+M1 C17 whole body 4/s: reverses 1.95 s, slowest 1.94 | 8/s: reverses 1.95 s, slowest 1.94 | 12/s: reverses 1.95 s, slowest 1.94
