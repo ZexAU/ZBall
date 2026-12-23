@@ -92,6 +92,6 @@ other side is attempting.
 
 - **Begin with the real thing** (ball, hand, body as physics has them) and see what does not work or does not feel good. Only there is something bent, one component at a time.
 - **What may be bent is judged by the illusion,** in his hands and at full speed, not by a table: a ball that clips his own calf is fine; a ball that turns in the air is not.
-- **Both sides get help of the same kind.** If the dribbler's ball is helped to his hand, the defender's hand is helped to the ball; how much comes from ratings (handling against steal or block), and it is capped, as `reboundAssist` is.
-- **A touch ends it.** From the moment another player's hand or body meets the ball, nothing helps it back.
+- **Both sides get help of the same kind.** If the dribbler's ball is helped to his hand, the defender's hand is helped to the ball; how much comes from ratings (handling against steal or block), and it is capped, as `reboundAssist` is. **The most there is, only the very best get:** the rating at 99 and every badge that has to do with it (CJ, 24 Dec 01:27); everybody else gets a part of it, a poor hand next to nothing.
+- **A touch ends it.** From the moment another player's hand or body meets the ball, nothing helps it back. And nobody goes limp: the ball is loose and all ten play it at once (CJ, 24 Dec 01:27, on what 2K gets wrong there: "it gets knocked off someone elses head and the entire cast turns into dummies").
 - **Every help is written down where it is:** what it bends, by how much at most, for whom, and in the log when it was used.
