@@ -83,7 +83,7 @@ What I found in them:
 1. **The palm's distance is taken after the arm is drawn to the ball** (`ball.js`, stepBall: `reach` moves the arm, then `miss` is measured). The catch also ends by itself as soon as the ball is within 3 cm (`d < 0.03`), so a middle of 3.0 cm is largely that limit. In 6 of his 9 cases without hand changes most catches end that way. In the picture before the catch the recorded arm had been moved by (`more.js`, his cases, 376 bounces, cm, middle / 90% / most): standing 14 / 19 / 19, jog 18 / 36 / 36, run 12 / 15 / 25, run then S 22 / 43 / 53, side to side 27 to 28 / 48 to 49 / 79, all 14 / 38 / 79. The data file has a line on the arm being redrawn, but not for this number.
 2. **The run is hardly more than one dribble.** In my run all 105 bounces come from one push, the last one in 102_06 (0.95 s), whose catch is not in the recording ("end of clip"). In his run there are 3 (102_01, 102_02, 102_06), jog 4, standing 3. So 130 bounces are not 130 pieces of evidence. "The push came from the recording itself in 100%" is true of the push only.
 3. **The rhythm is compared with itself.** The ours-row is played out of the same 102 clips that make the 102-row, and their ball was worked out with a rule that already prefers a push every 0.68 s (`infer.py`, `best`). The only recorded rows are three bounces.
-4. **"None made up" depends on where the clips are cut.** For lay-ups and shots `calib.py` cuts the clip 0.2 s after the last catch. The data file does not say so. Uncut, the method adds 4 pushes in three lay-ups. In the 26 other BallPlay-M clips I tried that hold no bounce (picking up, catching, passing, shooting, rebounds) it finds a push in 25. The data file does name this limit, but for runs only.
+4. **"None made up" depends on where the clips are cut.** For lay-ups and shots `calib.py` cuts the clip 0.2 s after the catch. The data file does not say so. Uncut, the method adds 4 pushes in two of his lay-ups. In the 26 other BallPlay-M clips I tried that hold no bounce (picking up, catching, passing, shooting, rebounds; of the many pick-ups and rebounds every fifth) it finds a push in 25. The data file does name this limit, but for runs only.
 5. **The catching hand is only half tested**: at the last bounce of a clip the method takes the same hand by default. Mine: 12 of 14 where it can be told.
 6. **The straying** counts sideways only, from his own added pushes. Mine, from the ball's path in all three directions, agrees well enough.
 7. The time to 4 m/s: nobody is left out of the table (all 8 got there each time). One by one he is later in 83% of 88 pairs: 0.17 s in the middle, 0.46 at 90%.
@@ -105,3 +105,24 @@ What I found in them:
 ## 5. What I did not check
 
 The feel, frame by frame smoothness, feet slipping, the ball through his leg, the search's weights, the CMU recordings themselves.
+
+## Against the conclusion
+
+Read after everything above was pushed.
+
+| his answer | does the data carry it? |
+|---|---|
+| "Works for a run, a cut and standing" | Run and standing: **yes** as a picture, and the ball flies truly there. Cuts: **partly**; a third or more of the flights out of a cut are bent (mine 37 to 38%, his 17 and 32%). |
+| "Body, arm and ball belong together" | **Partly.** The arm is drawn to the ball: 12 to 14 cm (middle) in a run and standing, about 28 side to side. |
+| 1. Palm about 3 cm from where it should be | **Not as a finding.** That is after drawing the arm, with a catch that ends at 3 cm. |
+| 1. One bounce in three helped, a few by a metre | **Yes.** |
+| 2. The first step as soon, 4 m/s later | **Yes** as a whole. "0.1 to 0.4 s in most directions": 0.17 s in the middle, with a wide spread. Why (no fast starts with a dribble) is a guess, not shown. |
+| 2. Trunk half, legs a third, arms a quarter close to Trial A | The numbers **yes**, but a quarter for the arms is about what chance gives. Say: the arms are new, the rest is part way. |
+| 3. "Yes in the run", in step as in 102 | He is in step: **yes**. As a test against real players: **no**. It is one to three dribbles repeated, out of the same clips it is compared with. |
+| 4. Weakest side to side at 0.45 s | **Yes**, in both sets of numbers and in the pictures. |
+| 4. The bent ball is the way itself, not want of recordings | **Fits, but not proven.** Halving the pool changed little (his table, not checked by me). It says nothing on what more or other recordings, such as quick changes of direction with a ball, would do. |
+| 5. A hand change takes 0.6 to 0.7 s, at worst 1 s | **Yes** by his table; not rebuilt. |
+| 6. Shots, passes, catches, defender, ten men | Judgement, and he says so. The quarter of a core for ten men follows from his cost numbers; not checked. |
+| "The ball can be had from the arm" | **Yes with a warning**: when we already know it is a dribble, and shown on one player only. For 102 and 06 it is likely, not tested. |
+| "The hand counts most" | No numbers for it in the data file. |
+| Next: finish the dribble before a hard turn | A proposal. The data shows where the ball gets bent, not that this rule cures it or how it would feel. |
