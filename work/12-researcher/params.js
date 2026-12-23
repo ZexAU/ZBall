@@ -1,12 +1,14 @@
 // params.js: every number of the plan that is a choice. Used by plan.js and by the man himself (man.js).
 'use strict';
 (function(r){const cl=(v,a,b)=>v<a?a:v>b?b:v;
-const P={ most:15, keep:26, gamma:.975, jog:4.5,
+const P={ most:24, keep:40, gamma:.975, jog:4.5, hurry:1.15,
  steer:v=>1.7*cl((v-1.2)/1.5,0,1),            // rad/s his way may be bent by hand while he runs
- joinCost:d=>.025+.09*(d/10)*(d/10),
+ joinCost:d=>.03+.075*(d/10)*(d/10),
+ // what a second in another man's clip costs on top: the calm man's turn round is the last thing to use, and the low look is the player's alone
+ pen(g,id,kind){const pl=id.startsWith('102');return kind==='spare'?.5:g==='ready'?(pl?0:.5):g==='stop'?(pl?0:.35):pl?0:kind==='jog'?.0:.08;},
  stage(g,f,th){const s=Math.sin(th),c=Math.cos(th);
-  if(g==='run'){const dx=f.vx-P.jog*s,dz=f.vz-P.jog*c;return Math.hypot(dx,dz)/P.jog+.25*(1-c);}
-  if(g==='stop'){const rest=f.v<.3&&f.c===3;return Math.min(1,f.v/2.5)+(rest?0:.25)+(rest&&f.hip<.86?.06:0);}
-  const w=1.4,dx=f.vx-w*s,dz=f.vz-w*c;return .8*Math.hypot(dx,dz)/2+.5*cl((f.hip-.78)/.15,0,1)+.25*cl((.55-f.apart)/.4,0,1)+.3*c*c;}
+  if(g==='run'){const dx=f.vx-P.jog*s,dz=f.vz-P.jog*c;return Math.hypot(dx,dz)/P.jog+.12*(1-c)+.5*Math.abs(f.vx*c-f.vz*s)/P.jog;}
+  if(g==='stop'){const rest=f.v<.3&&f.c===3;return Math.min(1,f.v/2.5)+(rest?0:.25);}
+  const w=1.5,al=f.vx*s+f.vz*c,ac=Math.abs(f.vx*c-f.vz*s);return .6*Math.abs(w-al)+.6*ac+.5*cl((f.hip-.78)/.15,0,1)+.25*cl((.55-f.apart)/.4,0,1)+.35*c*c;}
 };
 if(typeof module!=='undefined')module.exports=P;else r.PARAMS=P;})(typeof window!=='undefined'?window:globalThis);
