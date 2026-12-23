@@ -1,0 +1,6 @@
+// How well the joins fit in Trial A's man: how far apart the two poses are at every change (his search's own measure, over 4 is a poor join). CJ, 24 Dec 00:21: forced into a job "another anmation might skip past a good blend and look choppy".
+// node mediator/checks/pool-joins.js <folder with man.js, pool.js, run.js (lab: work/11-researcher)>
+const {run}=require(require('path').resolve(process.argv[2]||'.')+'/run.js');let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const K=['W','A','S','D','WA','WD','SA','SD'];
+const rnd=(lo,hi,n)=>{const o=[];for(let q=0;q<n;q++){let t=0.5;const p=[[0,'0']];while(t<20){p.push([+t.toFixed(2),R()<0.12?'0':K[Math.floor(R()*8)]]);t+=lo+R()*(hi-lo);}p.push([20]);o.push(p);}return o;};
+const P=[['play, 1-3 s',rnd(1,3,8)],['quick, 0.4-1 s',rnd(0.4,1,8)],['side to side 0.8 s',[['D','A'],['A','D']].map(q=>[[0,'0'],...[...Array(20)].map((_,i)=>[0.6+0.8*i,q[i%2]]),[17]])]];
+for(const [n,pl] of P){const c=[];let t=0;for(const p of pl){const r=run(p);r.log.forEach(l=>c.push(l.pose));t+=p[p.length-1][0];}c.sort((a,b)=>a-b);const q=x=>c[Math.floor(x*(c.length-1))].toFixed(2);console.log('  ',n.padEnd(20),'joins a second',(c.length/t).toFixed(1),'| how far apart the two poses are: middle',q(.5),', worst tenth',q(.9),', over 4 (a poor join)',(100*c.filter(x=>x>4).length/c.length).toFixed(0)+'%');}
