@@ -197,11 +197,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M197: Trial A's man leans to the right movement, and has Trial B's in him
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ (new files for Trial A's man), docs/mocap-pipeline.md, on the branch motion-oneshot
-CJ: start | new chat | Trial A's man stops using the defensive stance when you just run about, takes over the good animations of Trial B, and gets down when you hold L2.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; "Trial B has some good spots though for more casual movement"; 00:17: "Trial A feels better. Trial B has good animations we need still"; 00:21: "i still feel it's too binding to assign an animation a job. perhaps a tag is a better system. like a jog might work as a transition into a run, but if it's forced as a jog, another anmation might skip past a good blend and look choppy"; 00:15: "trial A, no question"
