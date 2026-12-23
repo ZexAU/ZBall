@@ -1,0 +1,48 @@
+side         0.5 0.3 given up no  s to 1.5 back 0.50 to 3.5 1.00 slide 0.5 push 16.8 crossed s 0.00
+side         0.5 0.5 given up no  s to 1.5 back 0.33 to 3.5 0.83 slide 0.5 push 16.1 crossed s 0.00
+side         0.5 0.6 given up no  s to 1.5 back 0.25 to 3.5 0.75 slide 0.5 push 15.4 crossed s 0.00
+side         1 0.3 given up yes s to 1.5 back 1.00 to 3.5 1.48 slide 0.1 push 34.8 crossed s 0.00
+side         1 0.5 given up yes s to 1.5 back 0.39 to 3.5 0.70 slide 0.5 push 20.7 crossed s 0.13
+side         1 0.6 given up yes s to 1.5 back 0.28 to 3.5 0.57 slide 0.5 push 18.0 crossed s 0.13
+side         1.5 0.3 given up yes s to 1.5 back 0.38 to 3.5 0.77 slide 0.2 push 22.9 crossed s 0.14
+side         1.5 0.5 given up yes s to 1.5 back 0.39 to 3.5 0.70 slide 0.5 push 21.9 crossed s 0.13
+side         1.5 0.6 given up yes s to 1.5 back 0.32 to 3.5 0.78 slide 0.0 push 18.0 crossed s 0.01
+side         2.5 0.3 given up yes s to 1.5 back 0.42 to 3.5 0.81 slide 0.5 push 25.0 crossed s 0.04
+side         2.5 0.5 given up yes s to 1.5 back 0.27 to 3.5 0.51 slide 0.0 push 27.6 crossed s 0.00
+side         2.5 0.6 given up yes s to 1.5 back 0.17 to 3.5 0.62 slide 0.5 push 23.5 crossed s 0.07
+other side   0.5 0.3 given up no  s to 1.5 back 0.50 to 3.5 1.00 slide 0.5 push 16.6 crossed s 0.00
+other side   0.5 0.5 given up no  s to 1.5 back 0.33 to 3.5 0.83 slide 0.5 push 17.2 crossed s 0.00
+other side   0.5 0.6 given up no  s to 1.5 back 0.25 to 3.5 0.75 slide 0.5 push 18.3 crossed s 0.00
+other side   1 0.3 given up yes s to 1.5 back 0.73 to 3.5 1.22 slide 0.5 push 27.3 crossed s 0.00
+other side   1 0.5 given up yes s to 1.5 back 0.26 to 3.5 0.49 slide 0.0 push 23.0 crossed s 0.13
+other side   1 0.6 given up yes s to 1.5 back 0.22 to 3.5 0.40 slide 0.0 push 22.7 crossed s 0.10
+other side   1.5 0.3 given up yes s to 1.5 back 0.73 to 3.5 1.22 slide 0.5 push 35.9 crossed s 0.00
+other side   1.5 0.5 given up yes s to 1.5 back 0.27 to 3.5 0.49 slide 0.0 push 26.6 crossed s 0.13
+other side   1.5 0.6 given up yes s to 1.5 back 0.22 to 3.5 0.40 slide 0.0 push 23.9 crossed s 0.10
+other side   2.5 0.3 given up yes s to 1.5 back 0.76 to 3.5 1.23 slide 0.5 push 52.0 crossed s 0.00
+other side   2.5 0.5 given up yes s to 1.5 back 0.39 to 3.5 0.82 slide 0.0 push 24.3 crossed s 0.03
+other side   2.5 0.6 given up yes s to 1.5 back 0.32 to 3.5 0.71 slide 0.2 push 28.5 crossed s 0.10
+from front   0.5 0.3 given up no  s to 1.5 back 0.50 to 3.5 1.00 slide 0.5 push 16.9 crossed s 0.00
+from front   0.5 0.5 given up no  s to 1.5 back 0.34 to 3.5 0.83 slide 0.5 push 16.8 crossed s 0.00
+from front   0.5 0.6 given up no  s to 1.5 back 0.26 to 3.5 0.75 slide 0.5 push 16.1 crossed s 0.00
+from front   1 0.3 given up yes s to 1.5 back 0.42 to 3.5 0.68 slide 0.5 push 21.1 crossed s 0.13
+from front   1 0.5 given up yes s to 1.5 back 0.23 to 3.5 0.47 slide 0.2 push 23.1 crossed s 0.23
+from front   1 0.6 given up yes s to 1.5 back 0.13 to 3.5 0.41 slide 0.0 push 25.1 crossed s 0.13
+from front   1.5 0.3 given up yes s to 1.5 back 0.28 to 3.5 0.80 slide 0.0 push 24.3 crossed s 0.00
+from front   1.5 0.5 given up yes s to 1.5 back 0.17 to 3.5 0.41 slide 0.1 push 27.4 crossed s 0.15
+from front   1.5 0.6 given up yes s to 1.5 back 0.07 to 3.5 0.36 slide 0.1 push 28.5 crossed s 0.25
+from front   2.5 0.3 given up yes s to 1.5 back 0.23 to 3.5 0.49 slide 0.6 push 35.5 crossed s 0.17
+from front   2.5 0.5 given up yes s to 1.5 back 0.03 to 3.5 0.55 slide 0.0 push 37.1 crossed s 0.10
+from front   2.5 0.6 given up yes s to 1.5 back 0.00 to 3.5 0.14 slide 0.0 push 36.8 crossed s 0.03
+from behind  0.5 0.3 given up no  s to 1.5 back 0.49 to 3.5 1.00 slide 0.5 push 17.0 crossed s 0.00
+from behind  0.5 0.5 given up no  s to 1.5 back 0.33 to 3.5 0.83 slide 0.5 push 16.7 crossed s 0.00
+from behind  0.5 0.6 given up no  s to 1.5 back 0.25 to 3.5 0.75 slide 0.5 push 17.3 crossed s 0.00
+from behind  1 0.3 given up yes s to 1.5 back 0.72 to 3.5 1.22 slide 0.5 push 16.3 crossed s 0.00
+from behind  1 0.5 given up yes s to 1.5 back 0.45 to 3.5 0.66 slide 0.2 push 25.4 crossed s 0.13
+from behind  1 0.6 given up yes s to 1.5 back 0.38 to 3.5 0.65 slide 0.6 push 17.8 crossed s 0.10
+from behind  1.5 0.3 given up yes s to 1.5 back 0.70 to 3.5 1.22 slide 0.5 push 21.2 crossed s 0.00
+from behind  1.5 0.5 given up yes s to 1.5 back 0.72 to 3.5 1.22 slide 0.5 push 37.3 crossed s 0.00
+from behind  1.5 0.6 given up yes s to 1.5 back 0.32 to 3.5 0.58 slide 0.0 push 20.4 crossed s 0.13
+from behind  2.5 0.3 given up yes s to 1.5 back 0.93 to 3.5 1.45 slide 0.1 push 40.7 crossed s 0.04
+from behind  2.5 0.5 given up yes s to 1.5 back 0.86 to 3.5 1.37 slide 0.1 push 30.0 crossed s 0.00
+from behind  2.5 0.6 given up yes s to 1.5 back 0.75 to 3.5 1.27 slide 0.1 push 32.7 crossed s 0.00

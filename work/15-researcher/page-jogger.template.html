@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Out of the 180</title>
+<meta name="claude:search" content="Out of the 180: a stick skeleton on a basketball court, steered with W A S D, arrow keys, a gamepad or a thumb. Three buttons, A, B and C, change how he leaves a 180 turn.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:600 22px/1.2 system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}h1{position:fixed;left:18px;top:14px;margin:0;font-size:22px;line-height:28px;padding:10px 12px;background:rgba(19,38,42,.82);border-radius:8px;pointer-events:none}
+#thumb{position:fixed;width:124px;height:124px;left:24px;bottom:28px;border-radius:50%;background:rgba(243,239,230,.18);touch-action:none;display:none}#thumb i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#f3efe6}
+@media(pointer:coarse){#thumb{display:block}}#err{position:fixed;inset:40% 16px auto;padding:16px;background:#7a2217;border-radius:6px}
+#ways{position:fixed;right:18px;top:14px;display:flex;gap:8px}button{font:600 20px/1 system-ui,sans-serif;color:#f3efe6;background:#2b474c;border:0;border-radius:8px;min-width:48px;height:48px;padding:0 12px;touch-action:none;user-select:none;-webkit-user-select:none}button[aria-pressed=true]{background:#f3efe6;color:#13262a}button:focus-visible{outline:3px solid #ffd23f}
+#low{position:fixed;right:24px;bottom:56px;display:none}#say{position:fixed;left:18px;right:18px;top:70px;margin:0;font-size:15px;line-height:1.4;font-weight:500;max-width:32em;width:fit-content;box-sizing:border-box;pointer-events:none;background:rgba(19,38,42,.82);padding:10px 12px;border-radius:8px}.touch{display:none}
+@media(pointer:coarse){#low{display:block}.touch{display:inline}.keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The court"></canvas><h1>Out of the 180</h1><p id="say">Jog, then throw the stick straight back. While he turns, send him somewhere else, let go, or <span class="keys">hold Shift to crouch. Steer with W A S D, the arrows or a gamepad (A button to crouch). Keys 1, 2, 3 change the way.</span><span class="touch">hold Crouch.</span></p><div id="ways" role="group" aria-label="Way out"><button data-w="A">A</button><button data-w="B">B</button><button data-w="C">C</button></div><button id="low">Crouch</button><div id="thumb"><i></i></div><div id="err" role="alert" hidden></div>
+/*SCRIPTS*/
+<script type="module">
+let THREE;const $=i=>document.getElementById(i);try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');}catch(e){$('err').hidden=false;$('err').textContent='The 3D library did not load. Check the connection and reload the page.';throw e;}
+const canvas=$('c'),DT=1/120,bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+let way='A',man=SetMan.make(way);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#13262a');scene.add(new THREE.HemisphereLight('#fff3df','#2a2018',1.4));
+const sun=new THREE.DirectionalLight('#fff6e8',2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:50});sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.02;scene.add(sun,sun.target);
+
+const CX = 14, CZ = 7.5, WX = 16, WZ = 9.5;
+{ const S = 64, cv = document.createElement('canvas'); cv.width = WX * 2 * S; cv.height = WZ * 2 * S; const g = cv.getContext('2d'), X = x => (x + WX) * S, Z = z => (z + WZ) * S, px0 = X(-CX), pz0 = Z(-CZ), pw = CX * 2 * S, ph = CZ * 2 * S;
+  g.fillStyle = '#1f4a4a'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#d9a46a'; g.fillRect(px0, pz0, pw, ph); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, plank = 0.18 * S;
+  for (let z = pz0; z < pz0 + ph; z += plank) { let x = px0 - rnd() * 3 * S; while (x < px0 + pw) { const len = (1.5 + rnd() * 2.5) * S, l = 62 + rnd() * 10; g.fillStyle = `hsl(30 ${55 + rnd() * 10}% ${l}%)`; g.fillRect(Math.max(x, px0), z, Math.min(len, px0 + pw - x), plank - 1); x += len; } }
+  g.fillStyle = '#127c74'; for (const s of [-1, 1]) g.fillRect(X(s > 0 ? CX - 5.8 : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.fill();
+  g.strokeStyle = '#fbf7ef'; g.lineWidth = 0.05 * S; g.strokeRect(px0, pz0, pw, ph); g.beginPath(); g.moveTo(X(0), Z(-CZ)); g.lineTo(X(0), Z(CZ)); g.stroke(); g.beginPath(); g.arc(X(0), Z(0), 1.8 * S, 0, 7); g.stroke(); const t0 = Math.asin(6.6 / 6.75);
+  for (const s of [-1, 1]) { const bx = s * (CX - 1.575), ft = s * (CX - 5.8), cx = s * (CX - 1.575 - Math.sqrt(6.75 ** 2 - 6.6 ** 2)); g.strokeRect(X(s > 0 ? ft : -CX), Z(-2.45), 5.8 * S, 4.9 * S); g.beginPath(); g.arc(X(ft), Z(0), 1.8 * S, 0, 7); g.stroke(); for (const zz of [-6.6, 6.6]) { g.beginPath(); g.moveTo(X(s * CX), Z(zz)); g.lineTo(X(cx), Z(zz)); g.stroke(); } g.beginPath(); if (s > 0) g.arc(X(bx), Z(0), 6.75 * S, Math.PI - t0, Math.PI + t0); else g.arc(X(bx), Z(0), 6.75 * S, -t0, t0); g.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const f = new THREE.Mesh(new THREE.PlaneGeometry(WX * 2, WZ * 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })); f.rotation.set(-Math.PI / 2, 0, Math.PI / 2); f.receiveShadow = true; scene.add(f); }
+
+
+const BONES = [['pelvis', 'spine'], ['spine', 'mid'], ['mid', 'neck'], ['shL', 'shR'], ['hipL', 'hipR'], ['shL', 'elbowL'], ['elbowL', 'wristL'], ['wristL', 'tipL'], ['shR', 'elbowR'], ['elbowR', 'wristR'], ['wristR', 'tipR'],
+    ['hipL', 'kneeL'], ['kneeL', 'ankleL'], ['ankleL', 'heelL'], ['ankleL', 'toeL'], ['heelL', 'toeL'], ['toeL', 'tiptoeL'], ['hipR', 'kneeR'], ['kneeR', 'ankleR'], ['ankleR', 'heelR'], ['ankleR', 'toeR'], ['heelR', 'toeR'], ['toeR', 'tiptoeR']];
+const H=1.9,BONE=new THREE.CylinderGeometry(1,1,1,10),BALL=new THREE.SphereGeometry(1,18,12),UP=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),SIDE={L:'#9fd3f5',R:'#ffd23f'};
+const JOINTS=['shL','shR','elbowL','elbowR','wristL','wristR','hipL','hipR','kneeL','kneeR','ankleL','ankleR','pelvis','mid','neck'],FOOT=/heel|toe/,M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5}),red=M('#d8432e'),white=M('#fbf7ef'),dark=M('#86241a');
+const put=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;o.frustumCulled=false;scene.add(o);return o;},bones=BONES.map(([,b])=>put(BONE,FOOT.test(b)?white:red)),joints=JOINTS.map(()=>put(BALL,white)),feet=['heelL','toeL','tiptoeL','heelR','toeR','tiptoeR'].map(k=>[k,put(BALL,white)]),head=put(BALL,dark),nose=put(BALL,white),HR=.127;
+const shoe = (() => { const s = new THREE.Shape(); s.moveTo(-0.045, 0.1); s.quadraticCurveTo(-0.045, 0.145, 0, 0.145); s.quadraticCurveTo(0.045, 0.145, 0.045, 0.1); s.lineTo(0.032, -0.02); s.lineTo(0.036, -0.17); s.quadraticCurveTo(0, -0.225, -0.036, -0.17); s.lineTo(-0.032, -0.02); return new THREE.ShapeGeometry(s); })();
+const prints = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(shoe, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.rotation.order = 'YXZ'; m.visible = false; m.renderOrder = 2; scene.add(m); return m; }); 
+let pi=0,time=0;function print(f){const m=prints[pi++%prints.length];m.position.set(f.x,.004,f.z);m.rotation.set(-Math.PI/2,f.yaw+Math.PI,0);m.material.color.set(f.s>0?SIDE.L:SIDE.R);m.userData.t=time;}
+function drawMan(J){BONES.forEach(([a,b],i)=>{const A=J[a],C=J[b],m=bones[i],w=(FOOT.test(b)?.013:.018)*H;dir.set(C.x-A.x,C.y-A.y,C.z-A.z);const L=dir.length()||1e-6;m.position.set((A.x+C.x)/2,(A.y+C.y)/2,(A.z+C.z)/2);m.scale.set(w,L,w);m.quaternion.setFromUnitVectors(UP,dir.multiplyScalar(1/L));});
+ JOINTS.forEach((n,i)=>{joints[i].position.copy(J[n]);joints[i].scale.setScalar(.026*H);});for(const[k,o]of feet){o.position.copy(J[k]);o.scale.setScalar(.014*H);}head.position.copy(J.head);head.scale.setScalar(HR);nose.position.copy(J.nose);nose.scale.setScalar(HR*.35);}
+/* the stick: keys, pad or thumb, as the camera sees it. Near the edge of the floor it no longer points outwards */
+const keys=new Set();let low=false,thumb=null,cy=45,cp=22,cz=5.4;const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,200),look=new THREE.Vector3(0,.86,0);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;if(/^Arrow|Space/.test(e.code))e.preventDefault();keys.add(e.code);});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+const padLow=()=>[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected&&g.buttons[0]&&g.buttons[0].pressed);
+function stick(){const on=(...k)=>k.some(c=>keys.has(c));let x=on('KeyD','ArrowRight')-on('KeyA','ArrowLeft'),y=on('KeyW','ArrowUp')-on('KeyS','ArrowDown');if(thumb){x=thumb.x;y=thumb.y;}
+ for(const g of navigator.getGamepads?navigator.getGamepads():[]){if(!g||!g.connected)continue;const a=g.axes[0]||0,b=-(g.axes[1]||0);if(Math.hypot(a,b)>.15){x=a;y=b;}break;}
+ const a=cy*Math.PI/180,m=Math.max(1,Math.hypot(x,y));let sx=(Math.cos(a)*x-Math.sin(a)*y)/m,sz=(-Math.sin(a)*x-Math.cos(a)*y)/m;if(Math.abs(J.pelvis.x)>7.2&&sx*J.pelvis.x>0)sx=0;if(Math.abs(J.pelvis.z)>13.7&&sz*J.pelvis.z>0)sz=0;return{x:sx,z:sz,crouch:low||on('ShiftLeft','ShiftRight')||padLow()};}
+{const s=$('thumb'),k=s.firstElementChild,mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-62)/48,y=(e.clientY-r.top-62)/48;const m=Math.max(1,Math.hypot(x,y));x/=m;y/=m;thumb={x,y:-y};k.style.transform=`translate(${x*40}px,${y*40}px)`;};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e);};s.onpointermove=e=>thumb&&mv(e);s.onpointerup=s.onpointercancel=()=>{thumb=null;k.style.transform='';};}
+{let o=null;canvas.onpointerdown=e=>{o=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};canvas.onpointerup=canvas.onpointercancel=()=>o=null;canvas.onpointermove=e=>{if(!o)return;cy-=(e.clientX-o[0])*.35;cp=Math.max(2,Math.min(88,cp+(e.clientY-o[1])*.3));o=[e.clientX,e.clientY];};canvas.addEventListener('wheel',e=>{e.preventDefault();cz=Math.max(2,Math.min(24,cz*Math.exp(e.deltaY*.001)));},{passive:false});}
+const NAMES=SetMan.R.CUTS?[...REAL_DATA.keys]:[],copy=J=>{const o={};for(const k of NAMES)o[k]={x:J[k].x,y:J[k].y,z:J[k].z};return o;};let J=copy(man.step({x:0,z:0},DT)),prev=J;
+function tick(s){time+=DT;prev=J;const j=man.step(s||stick(),DT);for(const f of j.falls)print(f);J=copy(j);}
+const mix=(a,b,k)=>{const o={};for(const n of NAMES)o[n]={x:a[n].x+(b[n].x-a[n].x)*k,y:a[n].y+(b[n].y-a[n].y)*k,z:a[n].z+(b[n].z-a[n].z)*k};return o;};
+function render(k,snap){const p=J.pelvis,w=innerWidth,h=innerHeight,r=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*r)||canvas.height!==Math.floor(h*r))renderer.setSize(w,h,false);look.lerp(new THREE.Vector3(p.x,.86,p.z),snap?1:.12);const a=cy*Math.PI/180,q=cp*Math.PI/180,asp=w/h,hh=cz/2*Math.max(1,.8/asp);cam.position.set(look.x+Math.sin(a)*Math.cos(q)*60,look.y+Math.sin(q)*60,look.z+Math.cos(a)*Math.cos(q)*60);Object.assign(cam,{left:-hh*asp,right:hh*asp,top:hh,bottom:-hh});cam.updateProjectionMatrix();cam.lookAt(look);sun.position.set(look.x-6,18,look.z+9);sun.target.position.copy(look);
+ for(const m of prints){const g=m.userData.t===undefined?9:time-m.userData.t;m.visible=g<4;m.material.opacity=.7*Math.min(1,(4-g)/2);}drawMan(k<1?mix(prev,J,k):J);renderer.render(scene,cam);}
+let last=0,acc=0,hold=false;function frame(t){requestAnimationFrame(frame);if(hold)return;acc+=Math.min(.05,(t-last)/1000||0);last=t;while(acc>=DT){acc-=DT;tick();}render(acc/DT);}
+function choose(w){way=w;man=SetMan.make(w,{x:0,z:0,v:0});J=copy(man.step({x:0,z:0},DT));prev=J;for(const b of document.querySelectorAll('#ways button'))b.setAttribute('aria-pressed',b.dataset.w===w);}
+for(const b of document.querySelectorAll('#ways button'))b.onclick=()=>{choose(b.dataset.w);b.blur();};addEventListener('keydown',e=>{const w={Digit1:'A',Digit2:'B',Digit3:'C'}[e.code];if(w&&!e.repeat)choose(w);});
+{const b=$('low');b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);low=true;};b.onpointerup=b.onpointercancel=()=>low=false;b.oncontextmenu=e=>e.preventDefault();}choose('A');
+window.TRIAL={get man(){return man;},get J(){return J;},choose,tick,render,hold:v=>hold=v,view:(a,b,c)=>{cy=a;cp=b;cz=c;}};requestAnimationFrame(frame);
+</script>
+</body>
+</html>

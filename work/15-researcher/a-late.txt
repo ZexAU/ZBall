@@ -1,0 +1,25 @@
+way  to        side at    s to 1.5 m/s  s to 3.5  slide cm  hardest push m/s2 (when)   jerk cm (where, when)    crossed s  in the air s  feet taken up again
+A    back      L  0.70       0.17       0.67       0.5        16.7 (0.08)           7.4 (kneeL, 0.98)       0.00       0.25        0     foot R on the floor goes 1 cm
+B    back      L  0.70       0.17       0.67       0.5        16.7 (0.08)           7.4 (kneeL, 0.98)       0.00       0.25        0     foot R on the floor goes 1 cm
+C    back      L  0.70       0.17       0.67       0.5        16.7 (0.08)           7.4 (kneeL, 0.98)       0.00       0.25        0     foot R on the floor goes 1 cm
+A    side      L  0.70       0.12       0.38       0.1        14.3 (0.69)           2.6 (kneeL, 0.78)       0.23       0.64        0   102_25  foot R on the floor goes 40 cm
+B    side      L  0.70       0.11       0.39       0.1        16.7 (0.12)           4.3 (ankleR, 0.00)       0.23       0.51        0   102_25  foot R on the floor goes 30 cm
+C    side      L  0.70       0.34       0.82       0.0        14.8 (0.49)           3.7 (kneeR, 0.31)       0.00       0.34        0   102_32 T 0.24  foot R on the floor goes 1 cm
+A    side      R  0.70       0.23       0.43       0.0        14.1 (0.43)           3.6 (kneeR, 0.81)       0.03       0.60        0   102_26  foot R on the floor goes 29 cm
+B    side      R  0.70       0.13       0.65       0.0        23.9 (0.24)           5.6 (kneeL, 1.01)       0.00       0.20        0   102_26  foot R on the floor goes 0 cm
+C    side      R  0.70       0.19       0.77       0.8        14.9 (0.46)           4.6 (ankleR, 0.28)       0.00       0.29        0   102_11 T 0.42  foot R on the floor goes 0 cm
+A    diag      L  0.70       0.13       0.38       0.1        14.3 (0.71)           2.7 (kneeL, 0.79)       0.26       0.66        0   102_25  foot R on the floor goes 26 cm
+B    diag      L  0.70       0.13       0.38       0.1        15.2 (0.23)           4.2 (kneeL, 0.24)       0.26       0.53        0   102_25  foot R on the floor goes 23 cm
+C    diag      L  0.70       0.16       0.55       0.0        14.5 (0.61)           5.5 (ankleR, 0.24)       0.10       0.31        0   102_11 T 0.24  foot R on the floor goes 3 cm
+A    diag      R  0.70       0.20       0.48       0.0        11.7 (0.09)          26.6 (wristR, 0.17)       0.00       0.62        0   102_26  foot R on the floor goes 56 cm
+B    diag      R  0.70       0.21       0.49       0.1        25.0 (0.11)           4.0 (ankleR, 0.18)       0.00       0.40        0   102_26  foot R on the floor goes 4 cm
+C    diag      R  0.70       0.20       0.82       0.0        10.4 (0.73)           8.8 (ankleR, 0.24)       0.00       0.16        0   102_15 T 0.24  foot R on the floor goes 2 cm
+A    ahead     L  0.70       0.15       0.38       0.0        11.9 (0.36)           3.5 (kneeL, 0.81)       0.03       0.60        0   102_27  foot R on the floor goes 41 cm
+B    ahead     L  0.70       0.16       0.39       0.0        12.4 (0.36)           3.5 (kneeL, 0.79)       0.00       0.53        0   102_27  foot R on the floor goes 17 cm
+C    ahead     L  0.70       0.18       0.82       0.0        10.6 (0.73)           7.9 (ankleR, 0.24)       0.00       0.16        0   102_15 T 0.24  foot R on the floor goes 3 cm
+A    stop      L  0.70       2.65          -       0.0         2.7 (0.33)           2.1 (ankleL, 0.26)       0.00       0.26        0   102_24  foot R on the floor goes 8 cm
+B    stop      L  0.70       0.00          -       0.0         2.7 (0.62)           2.2 (ankleL, 0.00)       0.00       0.00        0   102_24  foot R on the floor goes 0 cm
+C    stop      L  0.70       0.37          -       0.0         8.4 (0.36)           2.4 (kneeR, 0.55)       0.00       0.00        0   102_20 T 0.41  foot R on the floor goes 0 cm
+A    crouch    L  0.70       0.00          -       0.0         4.5 (0.00)           1.3 (ankleL, 0.24)       0.00       0.25        0   crouch  foot R on the floor goes 23 cm
+B    crouch    L  0.70       0.00          -       0.0         4.1 (0.00)           2.3 (ankleL, 0.00)       0.00       0.10        0   crouch  foot R on the floor goes 3 cm
+C    crouch    L  0.70       0.37          -       0.0         8.3 (0.37)           0.8 (wristR, 0.09)       0.00       0.00        0   crouch T 0.42  foot R on the floor goes 0 cm

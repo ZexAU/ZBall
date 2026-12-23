@@ -1,0 +1,3 @@
+A not a number 0 | biggest move of a joint in 1/120 s, cm 11.6 toeR set 34.63 | joints over 15 cm 0 | pictures by mode {"run":5775,"set":1283,"finish":71,"hold":71} {"ask":15,"in":15,"out":11,"next":11,"early":2,"join":2}
+B not a number 0 | biggest move of a joint in 1/120 s, cm 17.7 wristL set 39.52 | joints over 15 cm 2 | pictures by mode {"run":5639,"set":1415,"hold":146} {"ask":16,"in":16,"out":12,"next":12,"early":2,"join":2}
+C not a number 0 | biggest move of a joint in 1/120 s, cm 12.6 toeR set 10.19 | joints over 15 cm 0 | pictures by mode {"run":5517,"set":1256,"plan":411,"hold":16} {"ask":14,"in":14,"out":11,"next":12,"landed":12,"early":1,"join":2}

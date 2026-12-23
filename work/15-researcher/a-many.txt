@@ -1,0 +1,4 @@
+B two throws 40 set moves L 19 R 12 broken off 1 left from 70% 9 run on 21 | wait middle 0.05 most 0.32 | after last throw to 1.5 middle 0.79 most 1.12 | off the line m 0.96 | crossed % 0.5 most cm 21 | slide 0.5
+B ten throws 80 set moves L 31 R 26 broken off 0 left from 70% 22 run on 35 | wait middle 0.08 most 0.40 | after last throw to 1.5 middle 1.16 most 1.25 | off the line m 1.63 | crossed % 1.0 most cm 27 | slide 0.1
+C two throws 40 set moves L 18 R 12 broken off 1 left from 70% 9 run on 20 | wait middle 0.05 most 0.32 | after last throw to 1.5 middle 0.75 most 1.12 | off the line m 1.08 | crossed % 1.1 most cm 65 | slide 0.5
+C ten throws 80 set moves L 33 R 20 broken off 1 left from 70% 22 run on 30 | wait middle 0.08 most 0.38 | after last throw to 1.5 middle 1.02 most 1.13 | off the line m 1.69 | crossed % 1.9 most cm 61 | slide 0.1
