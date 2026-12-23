@@ -239,11 +239,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M193: L2 on defence helps you stop in front of your man, tried two ways
-Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
+Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
 Owner: agent
-Result: -
+Result: mostly | L2 stops you in front of your man in the staged runs, but CJ, who tried all four, says none feels intentional because the player himself feels floaty; Both is best, and he cannot tell from the settings' words what each does
 Area: src/defender.js, src/movereal.js, src/tuning.js, src/panel.js, docs/stance-and-movement.md, tools/ (the staged run), tools/baseline.txt
-CJ: look | its chat | On defence, run out at the man with the ball, hold L2 and keep the stick at him. Pause > L2 on defence has the four settings: As before, Lock on, Harder stop, Both. Run at him ten times with each. As before you always end in his chest; with Lock on you stop in front of him if you press L2 about 3.5 m out or more, with Both about 3 m; Harder stop only helps once you let the stick go. To close in after the stop, let the stick go and push again. Which feels like help, and does any feel like a leash?
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 14:57: "i believe L2 should give a slight lock on/deceleration assist. this let's people run to a spot without overshooting and feel like the game is fighting against them. unless the deceleration is really not as bad as i read from your message. can we try it both ways and see the results"
@@ -294,7 +294,9 @@ How it works where the Spec left it open: his man is read where he saw him 0.2 s
 Still wrong: a stick 10 degrees off his man still stops at 1.30, 15 degrees off at 1.08, 20 degrees off ends in his chest. The L2 frame turns any stick within 25 degrees (`defStanceSnap`) straight into the man inside 4 m, so at 0 even a run aimed 1 m beside him ends against his body; the lock leaves that alone because the Spec says a run beside him is his own. Proposal: settle what a stick 10 to 25 degrees off means, after CJ's try.
 Also: the harder stop brakes harder before a cut too, as the Spec reads ("while he is slowing").
 Not done: a real pad, whole games, 2v2, online with two browsers, other bodies, a run-out at 7 m/s. Only counted, not watched: lines 3 and 4.
-CJ's words: -
+CJ's words (23 Dec, 23:18, after trying the settings): "none of the settings feel intentional with how floaty our player feels. both gives the best feeling, but i'm not confident enough in the setting to conclude exactly how it's helping, even while reading what they do"
+What I take from it (a reading, not measured in his game): the finding is the body, not the assist. (a) At an ordinary stop from 4.9 m/s he glides 2.0 m over about 0.8 s after the stick is let go; Both is the only setting that shortens that with the stick still pushed (1.4 m, 0.6 s), which fits it feeling best. L2 on defence is the only place it is shorter: every other stop still glides. (b) In the strips of line 5 his legs run on in their stride while he brakes, with no planted, braking step to see, so a stop does not look meant. (c) The words of the pause row did not tell him what helps: "sees what each does in numbers" is missed.
+Proposals: a task on how his own stop feels and looks (how far he glides, a braking step you can see) before more is built on L2; M192 waits on a pick he has not made, "Both" is a lean and not a decision; the default stays 1 until you say.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
