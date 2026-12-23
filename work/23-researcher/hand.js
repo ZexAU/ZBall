@@ -9,10 +9,10 @@ const BallOf = Man => {
   const S = {
     g: 9.81, e: 0.8, r: 0.12, reach: 0.965,
     lift: 5, cone: 1.25, round: 20, ease: 0.02, sideMost: 40, downMost: 34, slap: 70, fastest: 16,      // the push: at most this much up; how far from straight out of the palm (rad); how fast the hand goes round the ball (rad/s); how soon a push changes (s, half); the most sideways, down
-    met: [0.80, 0.60], up: [1.9, 2.8], goUnder: [0.10, 0.04], out: [0.32, 0.26], ahead: [0.22, 0.32], lowBusy: 0.14, metLeast: 0.36,   // standing, running: where he meets it under the shoulder, how fast it still rises, how much lower he lets go, how far out and ahead of his hips
+    met: [0.80, 0.60], up: [1.9, 2.8], upRun: -0.7, goUnder: [0.10, 0.04], raise: 0.15, out: [0.32, 0.26], ahead: [0.22, 0.32], lowBusy: 0.04, metLeast: 0.36,   // standing, running: where he meets it under the shoulder, how fast it still rises, how much lower he lets go, how far out and ahead of his hips
     hold: [0.46, 0.56], after: 0.03, wFoot: 45, wHold: 5, wLeg: 60, leg: 0.2, wLift: 0.25,
-    handAcc: 130, armAcc: 260, elbow: 16, turn: 16, over: 0.2, lean: 0.8, leanHalf: 0.045, early: 0.16, chest: 0.27, lose: 0.07,
-    spin: 2, air: 30, wNear: 100, waitMost: 0.2, stop: 1, save: 1, brake: 30, bow: 0.15, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 1
+    handAcc: 130, armAcc: 260, elbow: 16, turn: 16, over: 0.3, lean: 0.8, leanHalf: 0.045, early: 0.16, chest: 0.27, lose: 0.07,
+    spin: 1, air: 30, back: 90, wNear: 100, waitMost: 0.2, stop: 1, save: 1, brake: 30, bow: -0.08, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 1
   };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mixN = (a, b, k) => a + (b - a) * k, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
   const N = h => h > 0 ? 'L' : 'R', spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const u = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(u, v), d = dot(u, v) * (1 - c); return V(v.x * c + x.x * s + u.x * d, v.y * c + x.y * s + u.y * d, v.z * c + x.z * s + u.z * d); };
@@ -33,7 +33,7 @@ const BallOf = Man => {
   // let go at height a to be met at c, still rising at vu: how fast down, how long to the floor, how long in all
   const push = (a, c, vu) => { let u = Math.sqrt(vu * vu + 2 * S.g * Math.max(0, c - S.r)), i = u / S.e, d2 = i * i - 2 * S.g * Math.max(0, a - S.r); if (d2 < 4) { d2 = 4; i = Math.sqrt(4 + 2 * S.g * Math.max(0, a - S.r)); u = i * S.e; vu = Math.sqrt(Math.max(0, u * u - 2 * S.g * (c - S.r))); } const vd = Math.sqrt(d2), td = (i - vd) / S.g; return { vd, td, T: td + (u - vu) / S.g }; };
   // where he likes to meet it: height, how fast it rises
-  const metAt = (sy, m, crossing) => { const k = runs(m), q = busyOf(m); return { y: clamp(sy - mixN(S.met[0], S.met[1], k) - q * S.lowBusy - (crossing ? 0.12 : 0), S.metLeast, 0.95), v: crossing ? 1.3 : mixN(S.up[0], S.up[1], k) * (1 - 0.15 * q) }; };
+  const metAt = (sy, m, crossing) => { const k = runs(m), q = busyOf(m); return { y: clamp(sy - mixN(S.met[0] - S.raise, S.met[1], k) - q * S.lowBusy - (crossing ? 0.12 : 0), S.metLeast, 0.95), v: crossing ? 1.3 : mixN(S.up[0], S.up[1] + S.upRun, k) * (1 - 0.15 * q) }; };
 
   // THE PLAN while it is in the hand: when it goes, from where, how fast, to where. Tried against where his body, feet and arm will be
   function plan(b, m) {
@@ -117,17 +117,17 @@ const BallOf = Man => {
       I.push = f; b.vx += f.x * dt; b.vy += (f.y - S.g) * dt; b.vz += f.z * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       b.slip = b.apart > S.lose ? (b.slip || 0) + dt : 0;   // out of his reach, trunk and all: it is no longer his
       if (b.vy < 0 && (b.y <= p.yr + 0.002 || b.y < 0.2) || b.vy < -2 && b.apart > 0.03 || b.slip > 0.03) {
-        const own = b.slip <= 0.03; if (!own) b.slips++; b.log.push({ t: m.t, k: own ? 'go' : 'slip', hand: b.hand, to: p.to, held: b.t, y: b.y, vy: b.vy }); b.goHand = b.hand; b.state = I.state = 'air'; b.to = p.to; if (p.to !== b.hand) { b.want = false; b.asked = false; } b.n = 0; b.t = 0; b.m = null; b.look = 0; b.slip = 0; b.free = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz };
+        const own = b.slip <= 0.03; b.loose = !own; if (!own) b.slips++; b.log.push({ t: m.t, k: own ? 'go' : 'slip', hand: b.hand, to: p.to, held: b.t, y: b.y, vy: b.vy }); b.goHand = b.hand; b.state = I.state = 'air'; b.to = p.to; if (p.to !== b.hand) { b.want = false; b.asked = false; } b.n = 0; b.t = 0; b.m = null; b.look = 0; b.slip = 0; b.free = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz };
       }
     } else {
       for (const o of [b, b.free]) { o.vy -= S.g * dt; o.x += o.vx * dt; o.y += (o.vy + 0.5 * S.g * dt) * dt; o.z += o.vz * dt; if (o.y < S.r && o.vy < 0) { const vi = o.vy; o.y = S.r + (S.r - o.y) * S.e; o.vy = -vi * S.e; if (o === b) { b.n++; I.bounce = true; b.look = 0; b.log.push({ t: m.t, k: 'floor', hand: b.to, n: b.n }); } } }
       if (b.lx !== m.c) b.look = 0; b.lx = m.c; if (b.m) b.m.t -= dt; if (b.look <= 0) { b.m = meet(b, m); b.look = 0.03; if (b.m && b.m.to !== b.to) { b.to = b.m.to; b.log.push({ t: m.t, k: 'other', hand: b.to }); } }
-      // HELP, if any is allowed: at the floor (S.spin, m/s), on its way up (S.air, m/s²)
-      const M_ = b.m; if (M_ && M_.far > S.over && (S.spin || S.air)) { const g = sub(M_.P, M_.sh), l = Math.hypot(g.x, g.z) || 1, need = M_.far - S.over * 0.7; if (I.bounce && S.spin) { const d = Math.min(S.spin, need / Math.max(0.12, M_.t)); b.vx -= g.x / l * d; b.vz -= g.z / l * d; I.kick = d; b.look = 0; } else if (b.n && S.air) { const d = Math.min(S.air, 2 * need / Math.max(0.02, M_.t * M_.t)); b.vx -= g.x / l * d * dt; b.vz -= g.z / l * d * dt; I.steer = d; } }
+      // HELP, if any is allowed: at the floor (S.spin, m/s), on its way up, or at once if it slipped out of his hand (S.air, m/s²), more if it is as good as lost (S.back)
+      const M_ = b.m; if (M_ && M_.far > S.over && (S.spin || S.air)) { const g = sub(M_.P, M_.sh), l = Math.hypot(g.x, g.z) || 1, need = M_.far - S.over * 0.7; if (I.bounce && S.spin) { const d = Math.min(S.spin, need / Math.max(0.12, M_.t)); b.vx -= g.x / l * d; b.vz -= g.z / l * d; I.kick = d; b.look = 0; } else if ((b.n || b.loose) && S.air) { const d = Math.min(b.n > 1 || b.t > 0.7 || M_.far > 0.7 ? S.back : S.air, 2 * need / Math.max(0.02, M_.t * M_.t)); b.vx -= g.x / l * d * dt; b.vz -= g.z / l * d * dt; I.steer = d; } }
       I.stray = Math.hypot(b.x - b.free.x, b.y - b.free.y, b.z - b.free.z);
     }
     // THE PALM: on the ball, or on its way to where it will meet it. It is a mass too: no quicker change than S.armAcc
-    const h = b.state === 'hand' ? b.hand : b.to, n2 = N(h), body = V(m.vx, 0, m.vz); if (b.arm !== h) { if (b.arm) b.old = { p: b.p, v: b.pv, w: 1, n: N(b.arm) }; if (b.arm && b.dr) { const o = b.dr[n2]; b.pv = o.v; b.p = add(o.p, o.v, dt); } b.arm = h; }
+    const h = b.state === 'hand' ? b.hand : b.to, n2 = N(h), body = V(m.vx, 0, m.vz); if (b.arm !== h) { if (b.arm) { const o = b.dr ? b.dr[N(b.arm)] : { p: b.p, v: b.pv }; b.old = { p: o.p, v: o.v, w: 1, n: N(b.arm) }; } if (b.arm && b.dr) { const o = b.dr[n2]; b.pv = o.v; b.p = add(o.p, o.v, dt); } b.arm = h; }
     if (b.state === 'hand') { const q = b.uo && b.uo.t > m.t - dt * 1.5 ? mul(sub(b.u, b.uo.u), S.r / dt) : V(0, 0, 0); b.uo = { u: b.u, t: m.t }; track(b, add(V(b.x, b.y, b.z), b.u, S.r), V(b.vx + q.x, b.vy + q.y, b.vz + q.z), dt, S.armAcc * 1.6); }
     else if (b.m && (b.n || b.t > 0.05)) { const q = b.m, t = Math.max(q.t, 0.02), a = drive(b.p, b.pv, q.P, V(b.vx, clamp(q.f.vy, 0, 3) * 0.8, b.vz), Math.max(t, 0.03), S.handAcc); b.pv = add(b.pv, a, dt); b.p = add(b.p, b.pv, dt); b.u = toward(b.u, q.u, S.turn * dt); const d = sub(b.p, V(b.x, b.y, b.z)), l = len(d); if (l < S.r) b.p = add(b.p, unit(d), Math.min(S.r - l, 2.5 * dt)); }
     else { const tv = add(body, V(0, -0.2, 0)), a = mul(sub(tv, b.pv), 18), l = len(a); b.pv = add(b.pv, l > 90 ? mul(a, 90 / l) : a, dt); b.p = add(b.p, b.pv, dt); }   // he follows through
@@ -157,7 +157,8 @@ const BallOf = Man => {
   }
   function armTo(K, J, n, palm, nor, m, side, b, dt, e = 1) {
     const s = K['sh' + n], own = unit(sub(K['tip' + n], K['wrist' + n])), c = Math.cos(m.yaw), z = Math.sin(m.yaw); let hd = own;
-    if (nor) { let f = sub(palm, s); f = add(f, V(z, 0, c), 0.35); f = V(f.x, f.y * 0.3, f.z); hd = add(f, nor, -dot(f, nor)); hd = unit(hd); const o = b.hd && b.hd.n === n && m.t - b.hd.t < 0.05 ? spin(b.hd.d, V(0, m.yaw - b.hd.yaw, 0)) : own; hd = toward(o, hd, S.turn * dt); b.hd = { n, d: hd, yaw: m.yaw, t: m.t }; }
+    if (nor) { let f = sub(palm, s); f = add(f, V(z, 0, c), 0.35); f = V(f.x, f.y * 0.3, f.z); hd = add(f, nor, -dot(f, nor)); hd = unit(hd); }
+    { const q = (b.hd = b.hd || {})[n]; if (nor || q && m.t - q.t < 0.05) { const o = q && m.t - q.t < 0.05 ? spin(q.d, V(0, m.yaw - q.yaw, 0)) : own; hd = toward(o, hd, S.turn * dt); b.hd[n] = { d: hd, yaw: m.yaw, t: m.t }; } }
     let wr = add(palm, hd, -HA), d = sub(wr, s), l = len(d); const most = (UA + FA) * 0.992; if (nor) for (let k = 0.1, h0 = hd, line = unit(sub(palm, s)); l > most && k < 1.05; k += 0.1) { hd = unit(add(mul(h0, 1 - k), line, k)); wr = add(palm, hd, -HA); d = sub(wr, s); l = len(d); }
     if (l > most) { wr = add(s, d, most / l); d = sub(wr, s); l = most; }
     const least = 0.14; if (l < least) { d = l > 1e-4 ? mul(d, least / l) : V(0, -least, 0); l = least; wr = add(s, d); }
@@ -166,6 +167,6 @@ const BallOf = Man => {
     const ca = clamp((UA * UA + l * l - FA * FA) / (2 * UA * l), -1, 1), sa = Math.sqrt(1 - ca * ca);
     K['elbow' + n] = add(add(s, u, UA * ca), p, UA * sa); K['wrist' + n] = wr; K['tip' + n] = add(wr, hd, 2 * HA); if (e < 0.5) { const k = e * 2, o = add(s, el), q = K['elbow' + n]; K['elbow' + n] = add(s, unit(sub(add(o, sub(q, o), k), s)), UA); }
   }
-  return { make, go, step, swap, S, fly, palmAt, VERSIONS: { E: { lean: S.wNear, wait: 0 }, F: { lean: 0, wait: 1 }, 0: {} } };
+  return { make, go, step, swap, S, fly, palmAt };
 };
 if (typeof module !== 'undefined') module.exports = BallOf;

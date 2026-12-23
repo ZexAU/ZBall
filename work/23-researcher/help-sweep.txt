@@ -1,0 +1,14 @@
+== lean
+over=0.3                                 lost   5 = 0.31/min slips  10 other hand  86 of 1326 helped 168 by 0.23, most 7.39 leg 3.1% off99 5.4 most 18.3 jerk99 6.6 most 21 pull 1% down 0% held 0.44/0.59/0.76
+over=0.4                                 lost   3 = 0.19/min slips  10 other hand  78 of 1323 helped 111 by 0.34, most 6.23 leg 3.1% off99 5.6 most 18.9 jerk99 6.9 most 24 pull 1% down 0% held 0.44/0.60/0.79
+over=0.3,spin=1                          lost   1 = 0.06/min slips   9 other hand  80 of 1334 helped 153 by 0.17, most 8.05 leg 3.2% off99 5.5 most 13.6 jerk99 6.8 most 23 pull 1% down 0% held 0.44/0.58/0.74
+over=0.3,spin=1,air=20                   lost   4 = 0.25/min slips  10 other hand 105 of 1323 helped 163 by 0.21, most 6.23 leg 2.8% off99 5.5 most 16.4 jerk99 6.8 most 21 pull 1% down 0% held 0.44/0.60/0.74
+over=0.3,air=15                          lost   4 = 0.25/min slips  10 other hand  79 of 1326 helped 157 by 0.19, most 14.1 leg 3.2% off99 6.2 most 19.4 jerk99 6.7 most 21 pull 1% down 0% held 0.44/0.58/0.72
+spin=0,air=0                             lost  44 = 2.75/min slips  26 other hand  98 of 1286 helped 0 by 0, most 0 leg 3.0% off99 6.1 most 14.3 jerk99 6.8 most 22 pull 1% down 0% held 0.44/0.59/0.73
+== wait
+over=0.3                                 lost   2 = 0.12/min slips   7 other hand  99 of 1367 helped 179 by 0.28, most 3.56 leg 2.9% off99 5.6 most 13.5 jerk99 6.6 most 34 pull 1% down 0% held 0.43/0.56/0.74
+over=0.4                                 lost   2 = 0.12/min slips   7 other hand  78 of 1352 helped 100 by 0.37, most 5.64 leg 3.0% off99 5.4 most 14.4 jerk99 6.7 most 58 pull 1% down 0% held 0.43/0.56/0.75
+over=0.3,spin=1                          lost   1 = 0.06/min slips   3 other hand  92 of 1358 helped 181 by 0.18, most 7 leg 3.1% off99 5.4 most 10.5 jerk99 6.7 most 22 pull 1% down 0% held 0.42/0.57/0.80
+over=0.3,spin=1,air=20                   lost   4 = 0.25/min slips   6 other hand  71 of 1348 helped 189 by 0.17, most 10.08 leg 3.0% off99 5.6 most 11.6 jerk99 6.8 most 24 pull 1% down 0% held 0.44/0.57/0.82
+over=0.3,air=15                          lost   4 = 0.25/min slips   7 other hand  84 of 1355 helped 174 by 0.27, most 10.29 leg 3.0% off99 5.2 most 18.8 jerk99 6.8 most 37 pull 0% down 0% held 0.42/0.55/0.74
+spin=0,air=0                             lost  55 = 3.44/min slips  14 other hand  95 of 1303 helped 0 by 0, most 0 leg 3.0% off99 5.4 most 12.3 jerk99 6.7 most 35 pull 1% down 0% held 0.43/0.55/0.68
