@@ -567,10 +567,13 @@ const DEFAULTS = {
   defStanceRange: 4,    // m: the L2 stance frame holds within this of the ball handler; further out L2 runs in plain directions
   defStanceBeaten: 100, // degrees: more than this far round the handler from their line to the basket (level with them or behind), they have got by: the L2 stance lets go and you run, until you are back in front
   defStancePerim: 0.1,  // share of slide speed in the L2 stance gained (or lost) per 49 points of perimeter defence over (or under) 50
-  defHelp: 1,           // M193 (a person on the ball, L2 held): 0 = L2 as it was, 1 = lock on (he brakes in time to stand defGuard in front of his man), 2 = he brakes harder, 3 = both (src/defender.js defLockStep)
+  defHelp: 3,           // M193 (a person on the ball, L2 held): 0 = L2 as it was, 1 = lock on (he brakes in time to stand defGuard in front of his man), 2 = he brakes harder, 3 = both, the one L2 since M195 (src/defender.js defLockStep)
   defLock: 1,           // M193: how much of the lock: the share of the speed too much for stopping at his man that it takes away (0 = none)
   defLockBrake: 8.5,    // M193: m/s² a 75-quickness body brakes with at defHelp 2 and 3 (realDecel 6: no more than ever; 8.5 the hardest moments measured, Harper 2022)
   defLockAim: 0.8,      // M193: m his stick may point past his man and still be a run at him (two bodies touch at 0.62); more is a run beside him, and his own
+  defSettle: 1,         // M195 (a person on the ball, L2 held, the stick let go; needs defHelp over 0): 1 = he brakes once and stands, no speed that fades out, and in the L2 stance he is drawn lower (src/defender.js defSettleStep); 0 = he drifts to his place as before
+  defSettleStep: 0.5,   // M195: m he may stand from his place and stay there; further off (he ran into his man, or stands beside him) he goes there at one speed and stops
+  defLow: 0.12,         // M195: m a 1.90 m body's hips go down with L2 held on defence, under how he guards without it (drawing only)
   defAssistFull: 0.6,   // m from the guard spot at which the L2 assist pulls fully (it fades to nothing on the spot)
   blockReadSlow: 0.28,  // s after a shot starts that a block-0 defender has read it (a slow reaction: reading which way and when)
   blockReadFast: 0.12,  // s for a block-99 defender (an elite shot blocker reading the gather)
@@ -625,7 +628,8 @@ try {
     saved = JSON.parse(localStorage.getItem('courtPhysics.v1') || '{}');
     for (const k of ['pickupRange', 'passSpeed', 'passRange', 'passArc', 'isoZoom', 'passLift']) delete saved[k]; // defaults changed since
   }
+  if (!(saved.since >= 195)) delete saved.defHelp;   // M195: L2 on defence was a row of the pause menu; its last pick there does not outlive the row
   for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
 } catch (e) {}
 // V: your build even while the other team has the ball (src/players.js ctxSaveView)
-const save = () => { try { const d = {}, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
+const save = () => { try { const d = { since: 195 }, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };

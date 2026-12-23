@@ -120,7 +120,7 @@ function animDrive(who, a, hp) {   // hp: for 'help', the help seat to drive (5v
     raised = v3(arm.b.x - (arm.b.x - arm.a.x) * k, arm.b.y - (arm.b.y - arm.a.y) * k, arm.b.z - (arm.b.z - arm.a.z) * k); }   // wrist a hand-length below the fingertips
   return { o, yaw, vx: def.vx, vz: def.vz, vy: def.vy, grounded: def.grounded, H: P.defHeight, crouch: def.stance === 'open' ? 0 : defCrouch(o), slideMax: defSlideShare() * P.defSpeed + 0.3, open: def.stance === 'open',
     sprint: def.stance === 'open' && Math.hypot(def.vx, def.vz) > P.jogSpeed, planted: (def.plantT || 0) > 0, shotDip: false, ball: null, hand: 1,
-    ballHand: null, raised, defending: true };
+    ballHand: null, raised, defending: true, low: def.l2Low > 0 };
 }
 
 // The planted foot of the player with a dead ball (src/pivot.js): the pivot foot, or during the gather the first foot
@@ -524,6 +524,7 @@ function animStep(who, d, dt) {
 
   // STANCE SHAPE: the defensive and protect stances sit lower with wider feet; a slide is travel mostly sideways in it
   S.crouch = animDamp(S.crouch, d.crouch * AP.animCrouch, 10, dt);
+  S.low = d.low || S.low > 1e-3 ? animDamp(S.low || 0, d.low ? 1 - 0.7 * animSmooth(3, 5, sp) : 0, 9, dt) : 0;   // M195: L2 held on defence takes him down from there, most of it as he brakes
   // GAIT CHOICE by the angle between facing and travel (docs/movement-animation.md 3.2), with 10° of hysteresis:
   // under 60° run, 60 to 120° slide (in a stance, up to slide speed) or crossover (faster, or hips open), over 120° backpedal
   const ang = Math.atan2(Math.abs(dirx), dirz) * 180 / Math.PI, trav = Math.atan2(dirx, dirz);
@@ -738,7 +739,7 @@ function animStep(who, d, dt) {
   const bobAmp = (0.012 + 0.008 * Math.min(sp, 7)) * sc * AP.animBob * k * (1 - 0.7 * S.slide);
   const bob = d.grounded ? -bobAmp * Math.cos(4 * Math.PI * (S.phase - duty / 2)) : 0;
   const airRise = S.air ? animSmooth(0, 0.12, S.airT) : 0;   // a jump extends the body out of any crouch
-  const crouchDrop = (0.075 * H * S.crouch + (PL ? 0 : 0.02 * H * k * (1 - S.slide)) + 0.03 * H * S.pvW + 0.02 * H * pvDip) * (1 - airRise);   // a running body sits a touch lower too (the planted gait's own run height is below)
+  const crouchDrop = (0.075 * H * S.crouch + (PL ? 0 : 0.02 * H * k * (1 - S.slide)) + 0.03 * H * S.pvW + 0.02 * H * pvDip + P.defLow / 1.9 * H * S.low) * (1 - airRise);   // a running body sits a touch lower too (the planted gait's own run height is below)
   const air = S.air ? 0.015 * H : 0;
   let hipY = hipH + bob, sway = 0;
   if (PL && S.pgGP && !S.air) {   // in the air the jump's own hip code (below) runs, as for classic

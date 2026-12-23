@@ -59,7 +59,7 @@ admin and test tools only.
 | Off ball | |
 |---|---|
 | Left stick | Move (R2 sprints); walk into a loose ball to pick it up |
-| L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds. Guarding the ball handler, the stick moves you around them: sideways slides round them, toward closes in, away gives space. Run at them with L2 held and you brake in time to stop in front (pause menu > L2 on defence) |
+| L2 (hold) | Defensive stance: face the ball, slide and backpedal at stance speeds. Guarding the ball handler, the stick moves you around them: sideways slides round them, toward closes in, away gives space. Run at them with L2 held and you brake in time to stop in front; let the stick go and you brake once and stand, low (tuning panel > Defender) |
 | Right stick up (hold) | Arm up, like the defender: contests the handler's shot |
 | Right stick left / right | Poke with that hand (see "Your defence") |
 | Square | Call for the ball |

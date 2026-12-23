@@ -141,8 +141,6 @@ const STORE_BD = 'zball.menuBackdrop';
 const bdPref = () => { let v = null; try { v = localStorage.getItem(STORE_BD); } catch (e) {} if (v === '1') return true; if (v === '0') return false;
   return typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches; };
 const bdPrefSet = v => { try { localStorage.setItem(STORE_BD, v ? '1' : '0'); } catch (e) {} };
-// The last run-out at this setting, in numbers (L2STOP, src/defender.js).
-const l2LastText = () => { const N = L2STOP.last[P.defHelp]; return N ? ' Last time: L2 pressed ' + N.at.toFixed(1) + ' m from him, nearest ' + N.near.toFixed(1) + ' m.' : ''; };
 const MENU_ROWS = [
   { label: 'Resume', action: () => gameMenu.close() },
   { label: 'Export bug log', action: () => { bugExport(); }, desc: () => 'Saw a glitch? This saves one file of the last 120 s of play (every input, player and the ball), to send in the chat. Mark a glitch the instant it happens: touchpad click, or both sticks clicked in (N on the keyboard).' },
@@ -158,8 +156,6 @@ const MENU_ROWS = [
   { label: 'Watch speed', get: () => watch.speed, opts: () => (P.directorCam > 0 ? [[0.125, '1/8x'], [0.25, '1/4x'], [0.5, '1/2x']] : []).concat([[1, '1x'], [2, '2x'], [4, '4x']]), set: v => { watch.speed = v; }, off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ', desc: () => 'How fast the game runs while you watch.' },
   { label: 'Decisions', get: () => liveWho(), opts: () => LIVE_WHO.map((n, i) => [i, n]), set: v => liveWhoSet(v), off: () => !watch.on, offWhy: 'Turn on Watch bots to use this. ',
     desc: () => ['Nobody\'s decisions show.', 'The man with the ball shows what he is weighing, and his defender what he is doing.', 'Also what the ball side\'s other players have chosen to do.', 'What every player on the floor has chosen to do.'][liveWho()] + ' Shown above their heads; d-pad right or I changes it while you watch.' },
-  { label: 'L2 on defence', get: () => P.defHelp, opts: [[0, 'As before'], [1, 'Lock on'], [2, 'Harder stop'], [3, 'Both']], set: v => { P.defHelp = v; menuSync(); },   // M193: to flip between while playing
-    desc: () => ['L2 does not help you stop.', 'Run at the man with the ball and hold L2: you brake in time to stop in front of him. Let the stick go and push again to close in.', 'With L2 held you brake harder.', 'You brake in time to stop in front of him, and harder.'][P.defHelp] + l2LastText() },
   { label: 'Live stats', get: () => LIVE.mode, opts: [['watch', 'Watch bots only'], ['always', 'Always'], ['off', 'Off']], set: v => liveSet(v), off: () => P.rulesMode === 'off' && !watch.on, offWhy: 'Pick half or full court to use this. ',
     desc: () => ({ watch: 'While you watch bots: a live box score, each shot\'s quality, what the bot on the ball is thinking, and graphs of the score, win chance and reaction times.', always: 'The live stats panel in your own games too, to scout the bot: it shows what the opponent is weighing when it has the ball.', off: 'No live stats panel.' })[LIVE.mode] },
   { label: 'New game', action: () => { rulesStart(); gameMenu.close(); }, off: () => P.rulesMode === 'off', offWhy: 'Pick half or full court to use this. ', desc: () => 'Restart the score and clocks.' },
@@ -339,10 +335,10 @@ const pauseResumeRow = () => pauseDesc(Object.assign({}, menuRow('Resume')), 'Ba
 const pauseExitRow = (label, ask, yes, action) => pauseDesc(confirmRow(label, ask, yes, action), 'Leaves this game. You are asked first.');
 const pauseQuitRow = () => pauseExitRow('Quit to main menu', 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
 const PAUSE_ROWS = {
-  quick: () => [pauseResumeRow(), menuRow('L2 on defence'), pauseDesc(Object.assign({}, menuRow('New game'), { label: 'Restart game' }), 'Restart the score and clocks with the same setup.'), pauseDesc(setupRow('Game setup', 'quick'), 'Change the sides, the bots and the rules. The game restarts when you apply.'), menuRow('Live stats'), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
+  quick: () => [pauseResumeRow(), pauseDesc(Object.assign({}, menuRow('New game'), { label: 'Restart game' }), 'Restart the score and clocks with the same setup.'), pauseDesc(setupRow('Game setup', 'quick'), 'Change the sides, the bots and the rules. The game restarts when you apply.'), menuRow('Live stats'), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
   practice: () => [pauseResumeRow(), menuRow('Reset ball'), practiceSetup(), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
   watch: () => [pauseResumeRow(), menuRow('Watch speed'), menuRow('Decisions'), pauseDesc(setupRow('Watch setup', 'watch'), 'Change the sides, the bots and the rules. The game restarts when you apply.'), menuRow('Live stats'), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
-  host: () => [pauseResumeRow(), menuRow('L2 on defence'), menuRow('Live stats'), pauseRatingsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseExitRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
+  host: () => [pauseResumeRow(), menuRow('Live stats'), pauseRatingsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseExitRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
   guest: () => [pauseSettingsRow(), menuRow('Export bug log'), pauseExitRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
 };
 const PAUSE_NAMES = { quick: 'Quick game', practice: 'Practice', watch: 'Watch bots', host: 'Online game', guest: 'Online game' };

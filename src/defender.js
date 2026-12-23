@@ -335,7 +335,7 @@ function stepDefender(dt) {
   }
   def.hist.push({ t: simTime, x: live.x, z: live.z, who: live.who, bh: ballHandDist(), ...(freshOn() ? { of: CTX.att.id } : {}) });
   while (def.hist.length > 2 && def.hist[1].t < simTime - 2) def.hist.shift();
-  if (rulesFtLock()) { def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
+  if (rulesFtLock()) { def.l2Low = 0; def.vx = def.vz = def.vy = 0; def.jumpAt = -1; def.pokeT = 0; return; }   // free throws: it waits on the lane
   const seen = defSeen();
   if (seen.who !== def.guarding) { def.guarding = seen.who; log('DEFEND', 'Now guarding ' + (seen.who === 'you' ? 'you' : 'the teammate')); }
   boxOutUpdate(t);   // boxing out on a shot, or playing a post-up chest to back (src/contact.js)
@@ -398,6 +398,8 @@ function stepDefender(dt) {
     if (!moveReal() && def.plantT > 0) want = 0;
     const tx = d > 0.02 ? dx / d * want : 0, tz = d > 0.02 ? dz / d * want : 0;
     def.wantX = tx; def.wantZ = tz;
+    if (sw) defSettleStep(t, seen, raw, helps, cap, dt); else def.settle = null;   // M195: the stick let go, he brakes once and stands
+    def.l2Low = defL2Low(t, seen) ? 1 : 0;   // M195: drawn down in his stance (src/anim.js); a number, so the online guest has it too
     if (sw) defLockStep(t, seen, raw, own, helps); else def.lockOn = false;   // M193: he brakes for his man in time
     if (box || post) { const s = sealLimit(t, box ? box.who : 'you', tx, tz); def.wantX = s.vx; def.wantZ = s.vz; }
     const ex = def.wantX - def.vx, ez = def.wantZ - def.vz, el = Math.hypot(ex, ez);
@@ -675,9 +677,9 @@ function defStayAssist(sw, t, seen) {
    pushed. From as far out as that takes (at 7 m/s, 5.4 m); the round-the-man frame above keeps its own 4 m.
    A HARDER STOP (2 and 3; defLockBrake): with L2 held, whatever he slows for, he brakes that hard (m/s² for a 75 body, scaled by quickness as realDecel is).
    It only takes away speed along his own stick, and only when that way runs into his man (defLockAim: past him by more is a run beside him, his own). It never sends him back: nearer than defGuard with the stick at him he stands; with the stick
-   let go defStayAssist settles him as before. ONE PUSH, ONE RUN: the push he ran in with does not take him closer; he lets the stick go (or pulls it away) and pushes again from his place, and closes in (def.lockPush.near).
+   let go defSettleStep (M195) stops him, or with defSettle 0 defStayAssist settles him as before. ONE PUSH, ONE RUN: the push he ran in with does not take him closer; he lets the stick go (or pulls it away) and pushes again from his place, and closes in (def.lockPush.near).
    His man is where he saw him defReaction ago, gone on the way he was going (as a body reads a mover); a turn he has not seen yet still beats him. It lets go as the stance does: L2 let go, R2, a loose ball, a pass or a shot gone, his man by him
-   (defStanceBeaten). Bots do not have it (M192). Told in the log and in L2STOP, which the pause menu's row reads. Principle 9. */
+   (defStanceBeaten). Bots do not have it (M192). Told in the log and in L2STOP. Principle 9. */
 const L2STOP = { now: null, last: {} };   // the run-out going on, and the last one at each setting: { set, at, v, near, stood, s, t0 }. Told, never read by the game
 const LOCK_PLACE = 0.3;                   // m: this near his place (defGuard) he stands at it: a new push from there is to close in
 const defHelps = (t, seen) => {
@@ -692,6 +694,41 @@ function defSeenOn(seen) {
   const hs = def.hist; let o = null; for (let i = hs.length - 1; i >= 0; i--) if (hs[i].t <= seen.t - 0.1) { o = hs[i]; break; }
   if (!o || o.who !== seen.who || seen.t - o.t > 0.2) return { x: seen.x, z: seen.z, vx: 0, vz: 0 };
   const T = seen.t - o.t, vx = (seen.x - o.x) / T, vz = (seen.z - o.z) / T, a = simTime - seen.t; return { x: seen.x + vx * a, z: seen.z + vz * a, vx, vz };
+}
+/* M195 (P.defSettle): THE STICK LET GO, HE BRAKES ONCE AND THEN HE STANDS. CJ, 23 Dec: "none of the settings feel intentional with how floaty our player feels". defStayAssist pulled him to his place by a share of the way still to go, so the last
+   half metre took 1.4 s and he never arrived. With L2 held and the stick let go he is now in one of three states (def.settle.ph), and none of them has a speed that fades out:
+   brake: one even brake along the way he runs, as hard as it takes to end at his place (v²/2s), never softer than his own stop (realDecel: L2 is never the longer stop) and never harder than defBrake.
+   stand: still. He leaves it when his man moves, or when his place is more than defSettleStep away (he ran into his man, or stands beside him): nearer than that he stays where he stopped. Out of a run-out that stopped short of his man he
+     stays too, however far (S.short): taking the rest at a slide's speed was tried, and one press of L2 was then a stop, a dash and a stop. The next push closes in.
+   go: to his place at one speed, and a stop at the end of it: the pull's own speed, as strong as before (defAssistK of his top speed), from the first step; close to a man who goes slower than that, at his man's speed.
+   With defAssist 0 nothing pulls: he brakes and stands. The stick pushed, R2, a loose ball or his man by him ends it (defHelps). defHelp 0: L2 as it was. */
+const SETTLE_STILL = 0.3;                 // m/s: a man slower than this stands (he holds the ball or dribbles on the spot)
+function defSettleStep(t, seen, raw, helps, cap, dt) {
+  if (!(P.defSettle > 0) || !helps || raw.m > 0) { def.settle = null; return; }
+  const q = realQ(realRateDef()), D = moveReal() ? defBrake(helps) * (1 + q) : P.defAccel, soft = moveReal() ? P.realDecel * (1 + q) : D;
+  const g = defGuardPoint(seen, defSeenClosing(seen)), px = g.x - t.x, pz = g.z - t.z, da = Math.hypot(px, pz), sp = Math.hypot(def.vx, def.vz);
+  const m = defSeenOn(seen), goes = Math.hypot(m.vx, m.vz) > SETTLE_STILL, pull = cap * defAssistK();
+  let S = def.settle; if (!S || simTime - S.at > 0.1) S = def.settle = { ph: 'brake', ran: sp > 2, short: false, ux: 0, uz: 0, at: 0 };
+  S.at = simTime;
+  if (S.ph === 'brake') {
+    if (sp >= 0.05) { S.ux = def.vx / sp; S.uz = def.vz / sp; }
+    const s = px * S.ux + pz * S.uz;                       // m to his place along the way he runs
+    if (goes && sp <= pull) S.ph = 'go';
+    else if (sp < 0.05) { S.ph = 'stand'; S.short = S.ran && s > 0.7 * da; }   // 0.7: his place is ahead of him, not beside him
+    else { const v = Math.max(0, sp - Math.max(soft, Math.min(D, s > 0 ? sp * sp / (2 * s) : D)) * dt); def.wantX = S.ux * v; def.wantZ = S.uz * v; return; }
+  }
+  if (S.ph === 'stand' && pull > 0 && (goes ? da > 0.1 : da > P.defSettleStep && !S.short)) S.ph = 'go';
+  if (S.ph === 'go' && (!(pull > 0) || !goes && da <= sp * sp / (2 * D) + sp * dt)) S.ph = 'stand';
+  if (S.ph === 'stand') { def.wantX = def.wantZ = 0; return; }
+  S.short = false;
+  // toward his place always (his man's own way only says how fast it goes on from there): one speed until he has to brake for it
+  const v = Math.min(pull, Math.sqrt(2 * D * da) + (goes ? Math.max(0, (m.vx * px + m.vz * pz) / (da || 1)) : 0));
+  def.wantX = px / (da || 1) * v; def.wantZ = pz / (da || 1) * v;
+}
+// In the L2 stance on his man, whoever holds L2 (a bot too): from L2 pressed until it is let go, he runs (R2), the ball is loose or his man is by him.
+function defL2Low(t, seen) {
+  const i = def.input; if (!(P.defSettle > 0 && P.defHelp > 0) || !i || !i.protect || i.sprint || ctl.state === 'free') return false;
+  const H = goalFor(seen.x); return Math.hypot(t.x - seen.x, t.z - seen.z) < 0.3 || angDeg(Math.atan2(t.x - seen.x, t.z - seen.z) - Math.atan2(H.x - seen.x, H.z - seen.z)) <= P.defStanceBeaten;
 }
 function defLockStep(t, seen, raw, own, helps) {
   const man = defSeenOn(seen), g = P.defGuard, R = Math.hypot(man.x - t.x, man.z - t.z), sp = Math.hypot(def.vx, def.vz), v0 = def.vx * (man.x - t.x) / (R || 1) + def.vz * (man.z - t.z) / (R || 1);

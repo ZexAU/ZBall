@@ -61,8 +61,8 @@ if (R.menuState('quick2', 'skip', 2) !== '-' || R.menuState('quick1', 'skip', 1)
   if (r.hub.some(l => /^Practice.*›/.test(l))) fail('Practice starts a game: a chevron means "opens another screen" and it opens none (spec 14.1)');
   if (!r.hub.some(l => l.startsWith('Quick Game')) || !r.hub.some(l => l.startsWith('Practice'))) fail('Play lacks Quick Game or Practice');
   // the pause menus, one per context (spec 7.9)
-  const PAUSE = { quick: 'Resume|L2 on defence|Restart game|Game setup|Live stats|My ratings|Stats|Settings|Export bug log|Quit to main menu', practice: 'Resume|Reset ball|Practice setup|My ratings|Stats|Settings|Export bug log|Quit to main menu',
-    watch: 'Resume|Watch speed|Decisions|Watch setup|Live stats|Stats|Settings|Export bug log|Quit to main menu', host: 'Resume|L2 on defence|Live stats|My ratings|Settings|Export bug log|Leave game', guest: 'Settings|Export bug log|Leave game' };
+  const PAUSE = { quick: 'Resume|Restart game|Game setup|Live stats|My ratings|Stats|Settings|Export bug log|Quit to main menu', practice: 'Resume|Reset ball|Practice setup|My ratings|Stats|Settings|Export bug log|Quit to main menu',
+    watch: 'Resume|Watch speed|Decisions|Watch setup|Live stats|Stats|Settings|Export bug log|Quit to main menu', host: 'Resume|Live stats|My ratings|Settings|Export bug log|Leave game', guest: 'Settings|Export bug log|Leave game' };
   for (const [ctx, want] of Object.entries(PAUSE)) {
     const got = (await page.evaluate(c => window.__menu.pause(c), ctx)).join('|');
     if (got !== want) fail('pause menu ' + ctx + ': ' + got + ' (expected ' + want + ')');

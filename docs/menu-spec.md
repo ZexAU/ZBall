@@ -316,16 +316,16 @@ menu only), Practice items (Reset ball) move to the Practice pause menu.
 
 | Context | Rows (in order) |
 |---|---|
-| **Offline Quick Game** | Resume · L2 on defence (As before, Lock on, Harder stop, Both; live; M193, while CJ tries them) · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · Live stats · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
+| **Offline Quick Game** | Resume · Restart game · Game setup › (the §7.2 screen as a draft; **Apply and restart**) · Live stats · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
 | **Practice** | Resume · Reset ball · Practice setup › (Your side: Teammate; Their side: Defender, Defender build, Jumps at shots; all live) · My ratings › · Stats › · Settings › · Export bug log · Quit to main menu (confirm) |
 | **Watch Bots** (including a stepped-into background game) | Resume · Watch speed · Decisions · Watch setup › (Team size, seats, Rules; Apply and restart) · Live stats · Stats › · Settings › · Export bug log · Quit to main menu (confirm; the game keeps running behind the main menu, §7.0) |
-| **Online, host** | Resume (starts the countdown, §7.11) · L2 on defence (as in Quick Game; it holds for the friend too) · Live stats · My ratings › · Settings › · Export bug log · Leave game (confirm). (Back to lobby and Lobby / players wait for the lobby; no Stats page over a live online game.) |
+| **Online, host** | Resume (starts the countdown, §7.11) · Live stats · My ratings › · Settings › · Export bug log · Leave game (confirm). (Back to lobby and Lobby / players wait for the lobby; no Stats page over a live online game.) |
 | **Online, guest** | Settings › · Export bug log · Leave game (no Resume: the host resumes for everyone). A guest has no pause button: the host's pause opens this menu for them (§7.11). |
 
 **One skeleton (CJ left the call to the spec, 16 Dec; built in T33):** Resume · the mode's actions · the mode's one setup sub-screen · Live stats · My ratings · Stats · Settings · Export bug log · the one exit. A mode lacking a row omits it; the order never changes. The header names the mode (Quick game, Practice, Watch bots, Online game). Every row has a description. The exit is always a row that opens "Leave this game?" with **Yes, leave** and **No, go back** (back one screen, like Circle). The pause's rating editor is **My ratings**; **My player** is the gallery under the main menu. Practice has no Live stats (no game to scout); the online menus have no Stats page.
 
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
-with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose; the one exception is **L2 on defence** (M193), so CJ can flip between its four settings while he plays.
+with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose (**L2 on defence** was a row while CJ tried its four settings, M193; since M195 there is one L2, and the choice is in the tuning panel).
 
 ### 7.11 Online pause (decided by CJ, 14 Dec)
 - **Only the host can pause.** The host's Options press pauses the game **for everyone**. Guests have no pause button.

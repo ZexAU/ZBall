@@ -75,7 +75,7 @@ async function createContext(opts = {}) {
   const { THREE, RAPIER, scripts } = await loadLibs();
   const rng = seeded(opts.seed === undefined ? 12345 : opts.seed);
   const store = new Map();
-  if (opts.settings) store.set('courtPhysics.v2', JSON.stringify(opts.settings));
+  if (opts.settings) store.set('courtPhysics.v2', JSON.stringify({ since: 195, ...opts.settings }));
   const doc = makeStub('document');
   const win = {
     THREE, RAPIER, GUI: makeStub('GUI'),
