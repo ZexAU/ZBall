@@ -194,11 +194,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M198: Trial pages write down CJ's pick themselves
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md (how to use it, a few lines)
-CJ: start | new chat | One set of buttons for every trial page: switch man, "this one", "that was weird". Your pick and the moment are saved, so you need not describe it.
+CJ: -
 Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
 Born from: CJ's words
 Why: CJ, 24 Dec 02:40: "you know i just realised im doing this exact same thing with my tank model. we built "this or that" and i've been going through that, then it writes some results"; 02:41: "you have the data, and you haev the points you're trying to fill in, i just press the button like a good monkey and watch data go up"
