@@ -46,6 +46,18 @@ def hipfit(files):
         out[s] = [float(v) for v in r[:3]]; out['sd_' + s] = [round(sd(c0), 2), round(sd(r[:3]), 2)]; out['start_' + s] = [float(v) for v in c0]
     return out
 CAL = {}
+def football(M):
+    """Wilmes (Zenodo 3732988): legs and hip bones only. The missing markers are MADE UP, so that the rest of the chain runs: a trunk that stands up from the hips, hanging arms, a foot that points across the ankle's
+    own axis, stands flat or on its ball while the ankle is low, and hangs square to the shin in the air. Only hips, knees, ankles and their timing are the capture's."""
+    F = {m: fill(M[m])[0] for m in ('LASIS', 'RASIS', 'LPSIS', 'RPSIS', 'LMEK', 'LLEK', 'RMEK', 'RLEK', 'LMM', 'LLM', 'RMM', 'RLM')}; up = np.array([0, 1., 0])
+    o = {'LAsi': F['LASIS'], 'RAsi': F['RASIS'], 'Sacr': (F['LPSIS'] + F['RPSIS']) / 2}; x = n(F['LASIS'] - F['RASIS']); mid = (o['LAsi'] + o['RAsi'] + 2 * o['Sacr']) / 4; fz = n(np.cross(x, up)); py = np.cross(perp(o['LAsi'] + o['RAsi'] - 2 * o['Sacr'], x), x); tr = n(up + 0.15 * fz)
+    h0 = min(np.percentile(np.concatenate([(F[s + 'MM'] + F[s + 'LM'])[:, 1] / 2 for s in 'LR']), 3), 9)
+    for s, sg in (('L', 1), ('R', -1)):
+        o[s + 'KneM'], o[s + 'KneL'], o[s + 'AnkM'], o[s + 'AnkL'] = F[s + 'MEK'], F[s + 'LEK'], F[s + 'MM'], F[s + 'LM']; a = (F[s + 'MM'] + F[s + 'LM']) / 2; k = (F[s + 'MEK'] + F[s + 'LEK']) / 2
+        ax = n(F[s + 'LM'] - F[s + 'MM']) * sg; f = np.cross(ax, n(k - a)); h = n(f * [1, 0, 1]); air = np.arcsin(np.clip(n(f)[:, 1], -1, 1)); lift = a[:, 1] - h0; low = -np.arcsin(np.clip(lift / 0.17, 0, .9)); w = np.clip((lift - 0.08) / 0.08, 0, 1); p = (low * (1 - w) + air * w)[:, None]
+        t = a + h * (0.14 * np.cos(p) + 0.05 * np.sin(p)) + up * (0.14 * np.sin(p) - 0.05 * np.cos(p)); o[s + 'ToeM'] = o[s + 'ToeL'] = t; o[s + 'Hee'] = a - h * 0.05 - up * 0.05
+        sh = mid + tr * 0.48 + x * sg * 0.18; e = sh - up * 0.28 + x * sg * 0.05; q = e + n(fz - 0.3 * up) * 0.25; o[s + 'Sho'] = sh; o[s + 'ElbM'] = o[s + 'ElbL'] = e; o[s + 'RSP'] = o[s + 'USP'] = q
+    o['C7'] = mid + tr * 0.50 - fz * 0.05; o['Clav'] = mid + tr * 0.44 + fz * 0.08; o['Strn'] = mid + tr * 0.30 + fz * 0.1; return o
 def joints(M, info, cal=None):
     gaps = {}
     def g(*names):
@@ -93,13 +105,17 @@ def joints(M, info, cal=None):
 def euler(X, Yy, Z):  # columns -> Rz Ry Rx, degrees
     ry = np.arcsin(np.clip(-X[:, 2], -1, 1)); rz = np.arctan2(X[:, 1], X[:, 0]); rx = np.arctan2(Yy[:, 2], Z[:, 2]); return np.degrees(np.stack([rz, ry, rx], 1))
 def convert(src, out, t0=None, t1=None, cal=None):
-    M, rate = load(src); info = {'src': src, 'rate': rate, 'n': len(next(iter(M.values())))}
+    M, rate = load(src); fb = 'LASIS' in M and 'LMEK' in M
+    if fb:
+        ok = np.isfinite(np.concatenate([M[m] for m in ('LASIS', 'RASIS', 'LMEK', 'LLEK', 'RMEK', 'RLEK', 'LMM', 'LLM', 'RMM', 'RLM')], 1)).all(1); w = np.where(ok)[0]; M = {m: v[w[0]:w[-1] + 1] for m, v in M.items()}; holes = int((~ok[w[0]:w[-1] + 1]).sum()); M = football(M)
+    info = {'src': src, 'rate': rate, 'n': len(next(iter(M.values())))}
     req = [m for m in (('LKneL', 'RKneL', 'LAnkL', 'RAnkL', 'LToeM', 'RToeM') if 'LKneM' in M else ('LKNE', 'RKNE', 'LANK', 'RANK', 'LTOE', 'RTOE', 'LFWT', 'RFWT')) if m in M]; ok = np.all([np.isfinite(M[m]).all(1) for m in req], 0); w = np.where(ok)[0]
     if not len(w): raise SystemExit('no picture with all leg markers')
     a, b = w[0], w[-1] + 1   # the ends where a leg marker is missing are cut off, not made up
     if t0 is not None: a = max(a, int(t0 * rate))
     if t1 is not None: b = min(b, int(t1 * rate))
     M = {m: v[a:b] for m, v in M.items()}; info['from'] = a / rate
+    if fb: info['madeUp'] = 'trunk, arms, head, feet'; info['holes'] = holes
     J, Y, sx, hy, hz = joints(M, info, cal); N = b - a
     # leg lengths: a check on lost or swapped markers
     L = {s: (np.linalg.norm(J[S + 'Leg'] - J[S + 'UpLeg'], axis=1), np.linalg.norm(J[S + 'Foot'] - J[S + 'Leg'], axis=1)) for s, S in (('L', 'Left'), ('R', 'Right'))}
@@ -108,6 +124,7 @@ def convert(src, out, t0=None, t1=None, cal=None):
     for s, S in (('L', 'Left'), ('R', 'Right')):
         d = J[S + 'ToeBase'] - J[S + 'Foot']; p = np.arctan2(d[:, 1], np.hypot(d[:, 0], d[:, 2])); sp = np.linalg.norm(np.gradient(J[S + 'ToeBase'], axis=0), axis=1) * rate; sh = np.linalg.norm(np.gradient(J['heel' + s], axis=0), axis=1) * rate
         flat = (sp < 0.35) & (sh < 0.35); info.setdefault('flat', {})[s] = int(flat.sum()); rest[s] = float(np.median(p[flat])) if flat.sum() >= 5 else None
+    if fb: rest = {'L': -0.343, 'R': -0.343}
     if rest['L'] is None: rest['L'] = rest['R']
     if rest['R'] is None: rest['R'] = rest['L']
     if rest['L'] is None: rest = {'L': -0.42, 'R': -0.42}; info['restGuess'] = True
