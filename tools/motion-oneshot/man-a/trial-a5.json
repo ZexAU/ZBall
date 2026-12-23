@@ -3,7 +3,7 @@
  "title": "Trial A5",
  "men": [
   {
-   "name": "Trial A5",
+   "name": "Trial A5", "from": "88ad46a",
    "files": [
     "pool.js",
     "pool-ball.js",
