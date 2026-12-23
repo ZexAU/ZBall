@@ -1,0 +1,16 @@
+fresh | today  | 3.5 m/s after 0.10 s, fastest 4.50
+fresh | today R2 | 3.5 m/s after 0.10 s, fastest 7.00
+fresh | man  | 3.5 m/s after 0.42 s, fastest 4.97
+fresh | man R2 | 3.5 m/s after 0.42 s, fastest 4.97
+bar held empty | today  | 3.5 m/s after 0.13 s, fastest 4.50
+bar held empty | today R2 | 3.5 m/s after 0.13 s, fastest 5.25
+bar held empty | man  | 3.5 m/s after 0.42 s, fastest 4.97
+bar held empty | man R2 | 3.5 m/s after 0.42 s, fastest 4.97
+shove by 80 kg, he stands | today | moved at most 1.63 m, after 2 s 1.63 m; body from man -
+shove by 80 kg, he stands | man | moved at most 1.29 m, after 2 s 1.13 m; body from man 0.000
+shove by 130 kg, he stands | today | moved at most 5.49 m, after 2 s 5.49 m; body from man -
+shove by 130 kg, he stands | man | moved at most 3.65 m, after 2 s 3.55 m; body from man 0.000
+shove by 80 kg, he pushes back | today | moved at most 0.00 m, after 2 s -5.33 m; body from man -
+shove by 80 kg, he pushes back | man | moved at most 0.74 m, after 2 s -2.05 m; body from man 0.000
+shove by 130 kg, he pushes back | today | moved at most 2.73 m, after 2 s 2.01 m; body from man -
+shove by 130 kg, he pushes back | man | moved at most 0.24 m, after 2 s -5.22 m; body from man 0.000

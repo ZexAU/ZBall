@@ -1,0 +1,8 @@
+every speed cut to 0.4 (as in a dribble move) | today  | 3.5 m/s after never s, fastest 1.80
+every speed cut to 0.4 (as in a dribble move) | today R2 | 3.5 m/s after never s, fastest 2.80
+every speed cut to 0.4 (as in a dribble move) | man  | 3.5 m/s after 0.42 s, fastest 4.97
+every speed cut to 0.4 (as in a dribble move) | man R2 | 3.5 m/s after 0.42 s, fastest 4.97
+bar held empty | today  | 3.5 m/s after never s, fastest 1.80
+bar held empty | today R2 | 3.5 m/s after never s, fastest 2.10
+bar held empty | man  | 3.5 m/s after 0.42 s, fastest 4.97
+bar held empty | man R2 | 3.5 m/s after 0.42 s, fastest 4.97

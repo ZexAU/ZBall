@@ -1,0 +1,11 @@
+// left-behind.js GAME PAGE OUT: two bots play in the page, P.manIn 1 and P.manTwo 0 (the data file's "He leads"). Pictures of the game after the ball has changed hands: where is the defender drawn, where is his body?
+const [GAME, PG, OUT] = process.argv.slice(2);
+(async () => { const { b, p } = await require('./page-tools.js')(GAME, PG);
+  await p.addStyleTag({ content: 'body *:not(canvas){visibility:hidden!important} canvas{visibility:visible!important}' });
+  for (const two of [0, 1]) { const r = await p.evaluate(two => { let s = 11; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      window.__real = window.__real || renderer.render.bind(renderer); window.__on = false; renderer.render = (a, c) => { if (window.__on) window.__real(a, c); }; P.manNoBall = 0; ballMesh.visible = true; P.manIn = 1; P.manTwo = two; P.isoZoom = 13; P.teamSize = 1; if (P.mateOn) mateSetOn(false, true); defSetOn(true, true); P.rulesMode = 'half'; for (const q of players) q.man = null; watchSet(true); rulesStart(); last = 1000; window.__T = 1000; window.__seen = {};
+      if (!window.__md) { window.__md = manDrawn; manDrawn = (q, g, D) => { const o = window.__md(q, g, D); if (q) window.__seen[q.id] = [o.P0.x, o.P0.z, g.P0.x, g.P0.z]; return o; }; }
+      const first = CTX.att; let n = 0; for (let i = 0; i < 60 * 200; i++) { window.__T += 1000 / 60; frame(window.__T); if (rules.phase === 'live' && CTX.att !== first && ++n > 90) break; } return simTime; }, two);
+    for (let i = 0; i < 3; i++) { const o = await p.evaluate(() => { for (let k = 0; k < 30; k++) { window.__on = k === 29; window.__T += 1000 / 60; frame(window.__T); } const d = CTX.dfn, t = defBody.translation(), v = window.__seen[d.id]; return { dfn: d.id, body: [t.x, t.z], drawn: v && v.slice(0, 2), game: v && v.slice(2) }; }); await p.screenshot({ path: `${OUT}/left-${two}-${i}.jpg`, type: 'jpeg', quality: 80 });
+      console.log(`manTwo ${two}, picture ${i}: ${o.dfn} guards, body at ${o.body.map(v => v.toFixed(2))}, drawn at ${o.drawn.map(v => v.toFixed(2))}, apart ${Math.hypot(o.body[0] - o.drawn[0], o.body[1] - o.drawn[1]).toFixed(2)} m`); } }
+  await b.close(); })();

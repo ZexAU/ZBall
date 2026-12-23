@@ -1,0 +1,6 @@
+manTwo 0, picture 0: home1 guards, body at 6.38,0.11, drawn at 4.86,0.01, apart 1.52 m
+manTwo 0, picture 1: home1 guards, body at 6.22,0.01, drawn at 4.86,0.01, apart 1.36 m
+manTwo 0, picture 2: home1 guards, body at 6.16,-0.00, drawn at 4.86,0.01, apart 1.30 m
+manTwo 1, picture 0: home1 guards, body at 5.35,-0.52, drawn at 5.34,-0.53, apart 0.01 m
+manTwo 1, picture 1: home1 guards, body at 6.32,1.01, drawn at 6.31,0.99, apart 0.03 m
+manTwo 1, picture 2: home1 guards, body at 6.87,1.27, drawn at 6.87,1.28, apart 0.01 m

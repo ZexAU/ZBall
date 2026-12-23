@@ -1,0 +1,7 @@
+{"MODE":"man","S0":"3","N":"2","layup":9,"dunk":2,"live":338.1333333333333,"stale":327.44166666666666,"far":[3.2,6.6,10.4],"piv":[0.32,0.32],"pivWrong":1,"top":7.3023462180785135,"pivN":1}
+{"MODE":"man","S0":"1","N":"2","layup":15,"dunk":2,"live":353.44166666666666,"stale":337.2916666666667,"far":[3.69,7.01,12.54],"piv":[0.25,0.25],"pivWrong":3,"top":6.761706139488891,"pivN":3}
+{"MODE":"man","S0":"5","N":"2","layup":15,"dunk":1,"live":345.5083333333333,"stale":339.15,"far":[3.55,6.99,10.84],"piv":[null,null],"pivWrong":0,"top":6.93722903159897,"pivN":0}
+{"MODE":"today","S0":"1","N":"3","layup":22,"dunk":16,"live":508.2083333333333,"stale":0,"far":[null,null,null],"piv":[null,null],"pivWrong":0,"top":9.63506988075113,"pivN":0}
+{"MODE":"today","S0":"4","N":"3","layup":24,"dunk":19,"live":508.25,"stale":0,"far":[null,null,null],"piv":[null,null],"pivWrong":0,"top":9.166878845089595,"pivN":0}
+{"MODE":"capped","S0":"1","N":"3","layup":36,"dunk":6,"live":514.4416666666667,"stale":0,"far":[null,null,null],"piv":[null,null],"pivWrong":0,"top":8.425914230924738,"pivN":0}
+{"MODE":"capped","S0":"4","N":"3","layup":34,"dunk":5,"live":520.2166666666667,"stale":0,"far":[null,null,null],"piv":[null,null],"pivWrong":0,"top":8.043959959389372,"pivN":0}

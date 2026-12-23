@@ -1,0 +1,4 @@
+bots, seed 31, 60 s | Node twice: all 223263 numbers the same | Node and browser: 12487 of 223263 numbers differ, most 1.0e-13; places of the two bodies and the ball alone: 1 of 64800 numbers differ, most 2.2e-16; pieces the same (379); points 6-6 / 6-6
+alone, seed 31, 60 s | Node twice: all 166239 numbers the same | Node and browser: 5280 of 166239 numbers differ, most 1.0e-14; places of the two bodies and the ball alone: all 64800 numbers the same; pieces the same (302); points 0-0 / 0-0
+bots, seed 32, 60 s | Node twice: all 223344 numbers the same | Node and browser: 9736 of 223344 numbers differ, most 1.4e-12; places of the two bodies and the ball alone: all 64800 numbers the same; pieces the same (410); points 2-8 / 2-8
+alone, seed 32, 60 s | Node twice: all 166239 numbers the same | Node and browser: 7164 of 166239 numbers differ, most 9.2e-14; places of the two bodies and the ball alone: all 64800 numbers the same; pieces the same (250); points 0-0 / 0-0
