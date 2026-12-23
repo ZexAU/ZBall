@@ -82,3 +82,24 @@ Middle [least to most]. "His" is the researcher's number.
 - Not checked: the recordings against their first sources, "leg too short", "shins nearest", "hardest pull", the first change seen, the stop, the start, and his strips. Nobody has tried the page with a real pad.
 
 To repeat, in `work/14-checker/` with the game in `/home/user/game`: `node throw.js p9 4.5 abcde`, `node throw.js p8 3 de 1`, `node hands.js p9 4.5`, `node brake.js`, `node nearest2.js`, `node own.js`, `node back.js`. For the page: `film-page.mjs`, then `sheet.py`.
+
+## 7. Against the conclusion
+
+Read only after everything above was pushed. A is the plain fade (a), B the mixture (e), C at once (b).
+
+| What the conclusion says | Does the data support it? |
+|---|---|
+| A set move can be joined from any moment, by getting in on a foot | **Yes, for the jogger of `real-man.js`.** Not shown for Trial A's man, whom the brief put first. The conclusion does not say that this is missing. |
+| At a full jog the leg goes out 0.05 to 0.20 s after the throw | **Yes.** Mine: up to 0.20 s. |
+| A skates about 23 cm more | **Yes.** That this is what looks floaty is his reading, as he says. Before I knew which was which I saw A fold and slide, and B as the clearest leg going down. |
+| C's foot comes down later than B's | **Yes** (0.35 against 0.25 s). I saw C lean back with both feet ahead of him at some moments. |
+| B's way (e) is the best | **Yes, with a fault to mend first:** the hand that flips over at 0.57 to 0.67 of the stride at 4.5 m/s. The conclusion does not know of it. The page's six moments miss the worst of it; it can turn up when CJ steers. |
+| d is second best, with "rarer, worse jolts" | **Only in part.** At 3 m/s they are not rare: 28 of 100 throws. At 4.5 m/s d has no jump over 10 m/s and e has 19 in 100, most of them the hand. |
+| Only time settles trunk and arms, 0.2 to 0.3 s | **Not shown.** No trial changed that time alone. That trunk and head are off by the same at every moment is shown. |
+| Just after a foot leaves the floor no way solves it: 0.70 s, 1.8 m | **Yes.** |
+| Going from 1 to 12 ways in hardly helps | **Yes**, for these recordings. |
+| About sixteen moments a stride would do away with the join | **A guess, and he says it is worked out.** At that spacing he is still up to 7 cm a joint off, where two strides of the same jog are 2 to 4 cm apart. |
+| The right speed matters more than a second moment | **Weak.** The braking supports it (1.36 g against 1.06). His own distance table points the other way: two moments 46 and 41 cm, two speeds 50 and 48. |
+| 135s work with the same code | **Yes** for time and distance. Jumps of 12 to 17 m/s remain at the worst moments in two of them. |
+| The hard stop's join works | **Not checked by me.** |
+| From a stand, go at once (C's way) | **Yes on the numbers**, but from one try each. |
