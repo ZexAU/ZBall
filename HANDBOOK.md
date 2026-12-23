@@ -22,6 +22,9 @@ Don't open the branches main (except the files your brief lists) or ideas, other
 ## Findings
 A finding is a fact with its place: a file and line, a source you opened, or a command and its numbers. Mark guesses as guesses, and say what you did not check. Start every result file with five plain lines for CJ.
 
+## A page for CJ
+Publish it private to him and, if your tools can, file it at once in his folder ZBall > Play now (move_to_folder, folder_id 24abe636-8cc7-4d99-ad8f-8d7460c96209). A second version of the same page is published over the first, not beside it. Test pages of your own that he is not meant to open: don't publish them. Delete nothing of his; the Mediator moves a page on to "Trials, done" once he has judged it.
+
 ## This project
 ZBall is a basketball game in the browser (Three.js, Rapier physics, no build step): a realistic feel shown arcade style. Its code is on the branch main of https://github.com/ZexAU/ZBall (`src/`; the headless sim and tools in `sim/` and `tools/`).
 - To run the game's code, take a separate copy of main: `git clone --depth 1 https://github.com/ZexAU/ZBall game`, then `cd game && npm ci` (add `--ignore-scripts` if the browser download is refused). Say in your file which commit of main you studied.
