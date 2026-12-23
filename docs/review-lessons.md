@@ -108,9 +108,24 @@ Setup 1 minute, the check 25. "Partly met" by its last word. (`results/03-check.
 |---|---|---|
 | Red's bot, the one CJ plays against, still shoots over a person at every check ball (472 of 472), knowing he is there | Seen by the Mediator too (69 of 69). Not a bot fix: he judges it rightly (39% reckoned, 0.54 of a hand expected). A three over a man that near is worth too much: goes with shots by physics and real make rates (CJ, 22 Dec 00:27; `docs/asked-for.md`). What CJ had been told to expect was wrong, and he is told | right |
 | Blue's bot drives into the second defender: 53 of 240 dunks blocked against a person on Red who stands still | M154 (the risk of a dunk) is that task. Its place stays after M181: against a person on Blue it was 0 of 236 | right |
-| He steps 0.37 m toward the rim, into his man, while he looks | Made task M187 | open |
+| He steps 0.37 m toward the rim, into his man, while he looks | Made task M187, Done 23 Dec. The step also hid a second fault (M194, below) | right |
 | His read is a little too near at 6% of checks, never too far: his man starts toward him and turns back | M179 (the guard's own old picture) should take the cause away; M192's check counts it again | open |
 | Scoring between bots up a quarter (1.27 to 1.65 points a possession in 2v2) | Accepted: possessions after a check were thrown away before (1.09), now they are played (1.64). It adds to "shooting is too easy", above | right |
 | With fouls on, a game can stop for good at the free-throw line: a layup begun as he was fouled leaves an old shot plan, and `freeThrow` waits on it (1v1, seed 121, 1146.68 s; there before M183) | On the list with the other foul faults: fouls are off | right |
 | Turnovers and steals in 1v1 down (9.0 to 5.7), no reason found | Accepted: few a game, the ranges overlap. Looked at again in M192's check | open |
 | `src/bugroots.js` changed outside the Area | Rejected: generated, and named in the Results | - |
+
+### 23 Dec 2026, 21:32 (`lab`, topic 10: M187)
+
+Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.md` on `lab`.)
+
+| Finding | Answer | Right or wrong |
+|---|---|---|
+| Between bots, Blue's bot loses the ball after about a third of his check balls (2v2 34% against 3%, 1v1 30% against 7%); Red's hardly | Made task M194. The numbers come out again; its reading of the cause is half of it. He begins at a sprint now, with his body between before (1.30 m against 0.95 m from his man), and reckons that the man moves 0.15 m where he moves 0.6 m. The Mediator had only used it against a person | open |
+| With his own guard over 4 m off he still steps after a standing catch, also with another man near (7 of 16) | Accepted: only a stick turns a body there, a person's too, and the Spec said to stop at that. 5v5 only, 0.01 to 0.27 m with another man near. Looked at again if it is ever seen | - |
+| He stands still longer (0.43 s against 0.09), the stop condition to the letter | Accepted: he looks as long and acts as soon; the step only hid it. CJ is told | - |
+| His first choice can change, 0.37 m further out (passes 29 of 30, now shoots 30 of 30, a person 2.0 m off) | Accepted: he judges from where he stands. That the shot from there is worth so much goes with shots by physics | - |
+| A person who walks into him still touches him, and Blue's bot then loses it in 7 of 30 (2 of 30 before) | The touch is the person's. The lost ball is looked at in M194's check (d) | open |
+| The regression does not see this change | Accepted: `check-ball-case.js --person --look` and `mediator/checks/check-ball-start.js` see it, and M194 has to run both | - |
+| Threes in 1v1 up from 175 to 231, no reason found | Found: they are Red's, from the balls Blue loses (seeds 131, 132). Goes with M194 | open |
+| More balls picked up at a walk (39 to 106 in 2v2) | The same lost balls; M194 | open |

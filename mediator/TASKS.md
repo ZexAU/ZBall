@@ -127,7 +127,7 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Taken over: 23 Dec 2026, 04:39
 
-**In the middle of:** M191 (the new body) is with CJ in its chat; M187 was used by the Mediator and held (23 Dec 15:20); its check is `lab` 10, and its verdict comes with that. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it, with CJ's yes and his way of doing it (he presses L2 to stop and guard, 23 Dec 14:54). First comes M193 (start; shares no file with M187): L2 itself helps a person stop, in four settings he feels and picks from; M192 starts once M187's check is answered and he has picked. The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
+**In the middle of:** M191 (the new body) is Ready for review since 23 Dec, on `motion-oneshot`: its review comes when CJ sends it. M187 is Done (23 Dec 21:32); its check found that Blue's bot throws away a third of his check balls, and M194 waits for CJ's yes to mend that. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it, with CJ's yes and his way of doing it (he presses L2 to stop and guard, 23 Dec 14:54). M193 is built and with CJ: L2 itself helps a person stop, in four settings he feels and picks from; M192 starts as soon as he has picked. The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
   1. M190, the jog: **Done**, 23 Dec ("near perfect"). Standing and starting are a plain fade there.
   2. **M191 (start): start, stop, turn round, and his rule for a step.** It shows him six new clips first.
@@ -140,11 +140,11 @@ Taken over: 23 Dec 2026, 04:39
   8. M178, the port into the game, rewritten for the new body first.
 
   What each clip is good for, in his words: M188 in the archive, "CJ, move by move"; his ideas for later: `docs/asked-for.md`. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours; M190 publishes there), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
-- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (in review)**, M192 (the guard, after M193, which is defender.js only), M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him most times (109 of 140 on topic 09's starts; about half before the two). Red 1's own guarding is beaten too, wide: my count missed that. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
+- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: M192 (the guard, after CJ's pick in M193), M194 (his first bounce, after his yes; after M192, because it reckons how a guard moves), M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him most times (109 of 140 on topic 09's starts; about half before the two). Red 1's own guarding is beaten too, wide: my count missed that. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
 - **The swarm build (`all3`).** Everything is on the branch `swarm` (`SWARM.md`); CJ may delete the old repo and its chat. He plays it at https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd and jots thoughts; they are saved in `docs/asked-for.md`. Pieces come in one at a time, picked from what he feels; no round 4. My pick for the first: real bodies together with `planBody` (the cool passing and the hard stops he liked). Its own warning: too many open dunks in 5v5 with `planBody`. The question for him before shots by physics: does a miss feel fair?
 - **After five builds checked the new way, one line each** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
-  2. M187 (check up 23 Dec, 15:20): Mediator, seeds 5, 6, 71, 72: a person who stands (0.8, 1.3, 2.0 m off), steps up, side-steps or backs off at the check: he moves 0.00 m on against 0.36 off, faces the rim, looks as long (0.38 s); pressed, he passes 7 times in 13 where he always shot. After catches 10 of 258 stand still over 0.1 s (2 of 280 off), at most 0.26 s, first act no later: no freeze. (`mediator/checks/check-ball-person.js`.)
+  2. M187 (check up 23 Dec, 15:20): Mediator, seeds 5, 6, 71, 72: a person who stands (0.8, 1.3, 2.0 m off), steps up, side-steps or backs off at the check: he moves 0.00 m on against 0.36 off, faces the rim, looks as long (0.38 s); pressed, he passes 7 times in 13 where he always shot. After catches 10 of 258 stand still over 0.1 s (2 of 280 off), at most 0.26 s, first act no later: no freeze. (`mediator/checks/check-ball-person.js`.) 28 minutes against 30; setup 1 minute, check 36. CJ: nothing yet. Checker: Blue's bot loses the ball at a third of his checks (3% before), which neither the Agent nor the Mediator had seen: **a use against a person says nothing about bots against bots, so a change to a bot's ball also gets one bots-only game off and on before "it holds".**
   - M179 and M189 failed in the Mediator's own use, so no check was spent: 55 minutes against 35. M188 only measured, M190 is the sandbox's: no check.
 
 **Not sure of:**
@@ -308,48 +308,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M187: He looks up at the ball without walking into his man
-Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
-Owner: agent
-Result: mostly | At a check ball or after a catch made standing he squares up and looks where he stands, with no step; left out: with nobody within 4 m he still turns with a step.
-Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
-CJ: -
-Roadmap: line 2, fix what learning reveals
-Born from: the Results of M183 and its check (its one follow-up)
-Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.
-Known: it is the squaring up after a catch (`seeBall`, src/bot.js, the M145 line with `catchDribbleStick`): the stick that should only turn him to the rim also moves him. The check of M183 (`lab`, 03, finding 4): with a person 1.0 m off the gap closes to 0.6 or 0.7 m and the bodies touch.
-Question it answers: does he look first, or walk into me first?
-Could never produce: a bot who stands still when he has somewhere to go.
-Passes if: a bot who only looks up and squares to the rim, at a check ball or after a catch made standing, turns where he stands; one who catches on the run still runs on.
-Spec: (1) Find why the stick meant to turn him moves him, and mend that. (2) The same after a catch made standing and at a check ball. If a live ball needs a step to turn at all, say so and stop.
-Not allowed: a pause; holding him still by a timer; a change in how long he looks.
-Must not change: a catch on the run (M145, M146); a person's man; the pivot foot's rules.
-Switch: `lookStill`, 1 by default; regression with it off equals the baseline.
-Pass lines (the Agent's, only what "Passes if" needs):
-1. Switch off: the regression equals the baseline. `npm run check` once.
-2. The one that fails before and passes after: a check ball with a person standing 1.0 m in front of him (`tools/check-ball-case.js --person`): how far he moves before his first choice. Off about 0.4 m, on none but by turning.
-3. A catch made standing, and one on the run: the first turns where he stands, the second as before. Older test: `node tools/catch-still.js`.
-For the check (the director's, never the Agent's):
-a. `lookStill` off and on, eight games of 2v2 and four of 1v1, half court, and four of 5v5; seeds 131 to 138; 10 minutes, IQ 100, `explore` 0.
-b. At every check ball and every catch: how far he moves before his first choice, by how fast he was going as he got the ball; how often he touches his man.
-c. How long he stands still; travels; what he does first; points of those possessions.
-d. A person 1.0, 1.3 and 2.0 m in front of him at a check, on Blue's side and on Red's.
-e. Six checks as strips, off beside on, looked at.
-Reading rule: line 1 exact; the rest the spread over games. Stop condition: he stands longer than before, or travels more often: stop and show it.
-Expected in CJ's game: at a check ball he squares up and looks where he is; no more half step into your chest.
-Results (Agent): commit to test 4a2b7a6. Counted, not watched: no strips, not played.
-- **Why the stick moved him:** a stick is always a step in `src/player.js`; it turns a body only on the way. With a man within 4 m (`stanceRange`) the hips turn to the rim with no stick at all (the square stance), so the stick M145 gave him did nothing there but walk him at the rim. Now he takes none there, nor when he already faces the rim (within 5 degrees).
-- **Left out (Spec 2, "say so and stop"):** with nobody within 4 m, only a stick turns a body with a live ball, a bot's or a person's, and it steps. That man still turns as before (0 of 10 standing catches in 2v2 and 1v1, 6 of 30 in 5v5, middle 0.13 m, nobody near to walk into). I built nothing for it: it would be a turn no person has. Proposed only if it is ever seen.
-- **Line 1:** regression with `lookStill=0` equals the baseline; with it on it equals it too, so nothing was recorded again. `npm run check`: every step passed but the last, `src/bugroots.js` out of date; made again (two more names kept, `reaches` and `reachFade`), then that step and the three replay checks passed. This machine's Chromium is an older one than Playwright's own (`CHROMIUM_PATH`).
-- **Line 2:** `node tools/check-ball-case.js --person --look --gap 1.0` (new options; seeds 31, 32). Off: he moves 0.34 m (0.32 to 0.36) and his man is 0.66 m off as he chooses, 12 checks. On: 0.00 m at every one, 1.00 m off, 10 checks. 1v1 (`--size 1`): 0.34 and 0.00 (6 and 7 checks). Where the game itself puts his man (1.3 m): 0.37 and 0.00. His look is as long: 0.38 and 0.40 s. He still shoots over the man at nearly every one.
-- **Line 3:** `node tools/catch-still.js --look 5 --size 2 --seeds 1-2` (new option: the same catch played twice from the same moment). Standing, five: off 0.20, 0.13, 0.13, 0.03, 0.19 m; on 0.16, 0, 0, 0, 0, the facing at the end the same or nearer the rim. The 0.16 m is his body swinging round its planted foot in a turn of 123 degrees: no stick, no step. On the run, five: the same to the last digit.
-- **Older test, and what to look at:** `node tools/catch-still.js --size 2 --seeds 1-2`: catches after which he stands still over 0.1 s go from 0 of 239 to 14 of 244 (6%; of the slow ones 0 to 10%). He looks no longer; the step used to hide it. Your check's stop condition asks about exactly this. First act after the catch: middle 0.02 s both, 90% 0.17 and 0.18 s.
-- **Where the line is:** "standing" is `moveSpeed`, 2.5 m/s, as M145 has it, so a man who walks into the ball now stops and squares up instead of stepping on. One who came in faster and had to brake is as he was, and still takes the step once he is under 1 m/s (a catch on the run must not change). Proposed follow-up: the same for him.
-- Files: `src/bot.js` (`seeBall`), `src/tuning.js`, `src/panel.js`, `docs/bot-iq.md`, `tools/catch-still.js`; outside the Area: `tools/check-ball-case.js` (line 2), `src/bugroots.js` (generated), `CLAUDE.md`, `README.md`, `docs/STATE.md`. Not run: online, whole nights, everything under "For the check".
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M193: L2 on defence helps you stop in front of your man, tried two ways
 Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
 Owner: agent
@@ -416,7 +374,7 @@ Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main     
 Owner: agent
 Result: -
 Area: src/bot.js, src/defender.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/ (the staging), tools/baseline.txt
-CJ: wait | - | After M187 and its check (the same file), and after you have picked how L2 stops in M193: the guard uses the same L2.
+CJ: wait | - | After you have picked how L2 stops in M193: the guard uses the same L2.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M179 and M189, and topic 09; CJ's yes: "go for it", 23 Dec 14:54
 Why: CJ, 23 Dec 14:54, on the plan that he slows down before he reaches you: "go for it. should be that he uses L2 to force the quick stop and initiate proper guarding, rather than just slowing down in time to reach the spot. dont you think?" And 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch.
@@ -455,12 +413,51 @@ Verdict (Mediator): -
 Outside review (after two misses): topic 09 on `lab`, 23 Dec 2026: a researcher and a checker who tried to refute him agree on the cause.
 CJ's game: -
 
+## M194: He does not send his first bounce into the man in front of him
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (30 building, 15 running)        For: found by the long check of M187 (`lab`, 10, finding 1); the cause is measured, so start from it
+Owner: agent
+Result: -
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (only `NIGHT_OFF`), tools/baseline.txt
+CJ: answer | mediator | Your team-mate and the bots you watch on Blue throw the ball away at about a third of their check balls: they sprint off the dribble straight into their man. The bot you play against hardly does it. May I have it mended, after the guard (M192)? I recommend yes.
+Roadmap: line 2, fix what learning reveals
+Born from: the Results of M187 and its check; a follow-up of a follow-up (M183, M187), so it waits for CJ's yes: -
+Why: CJ, 22 Dec 20:47, "go for it" to bots who judge a check ball rightly. They now look rightly and then lose the ball by how they begin.
+Known (main at 4e52fe2, `mediator/checks/check-ball-start.js`, bots only, seeds 73 to 75, and `results/10-check.md` on `lab`):
+- Blue's bot at a check, his man 1.30 m off: he begins his dribble at a sprint straight at the rim (87 of 95) and loses the ball off his man's body in 29 of 95. In whole games 34% of his checks in 2v2, 30% in 1v1.
+- **His look ahead is wrong about the man, not about himself.** At the first bounce he is within 0.01 to 0.17 m of where he reckoned to be and the ball within 0.11 m. The man is 0.45 m from where he reckoned: he takes him to move 0.15 m and he moves 0.6 m. So `roomy` (M102, `bounceDies`, `guardStep` in `src/bot.js`) finds room every time and never picks another way.
+- The step M187 took away hid it: 0.95 m from his man he was inside `protectDist` (1.25 m) and began with his body between (L2). Forced to begin with L2 (`NEAR=1.6` in the script), with `lookStill` on: 4 of 47 lost. With `lookStill` off: 1 of 52. With L2 the man moves 0.14 m, where he reckons 0.22.
+- With `guardArrive` and `freshEyes` off it is there too (12 of 26), so it is not M179's or M189's.
+- Not checked: whether it happens at other starts of a dribble (after a catch, a rebound) with a man that near. Count it first.
+Question it answers: does he see that his man will be in the way, or does he sprint into him?
+Could never produce: a bot who cannot lose his dribble; a bot who always backs in.
+Passes if: a bot who begins his dribble with a man right in front of him begins it where the first bounce has room (round him, slower, his body between), or passes or shoots; he sprints straight on only when the man really is out of the way.
+Spec: (1) Find why the man goes 0.6 m, and toward the ball, when somebody sprints at him, and why `guardStep` does not know it. (2) Mend what the bot reckons there, from what a guard does, so that the ways he already weighs (`starts`, `aheadOf`) come out right. The choice stays his.
+Not allowed: a rule "always L2 near a man" or a larger `protectDist` as the cure; a pause; a rule for check balls only; a change in the guard.
+Must not change: M187 (he looks where he stands); a person's dribble; how the guard moves; a ball lost to a hand that gets there.
+Switch: `startRoom`, 1 by default; regression with it off equals the baseline. Into `NIGHT_OFF` until the verdict.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. The regression with the switch off equals the baseline; `npm run check` once.
+2. `node mediator/checks/check-ball-start.js 73 1 1` and `74 1 2`: before 23 of 69 lost off his man's body, after at most 1 in 20; where he reckons his man at the bounce and where he is: within 0.2 m in the middle.
+3. The same at his other starts with a man within 1.5 m: counted off and on, no worse. Older tests: `node tools/dribble-room.js`, `node tools/check-ball-case.js --person --look --gap 1.0`.
+For the check (the director's, never the Agent's):
+a. `startRoom` off and on, eight games of 2v2, four of 1v1, half court, four of 5v5; seeds 151 to 158; 10 minutes, IQ 100, `explore` 0. Blue and Red apart, and games with a coin for who begins.
+b. Every start of a dribble with a man within 2 m: how he begins, how often the ball meets that man, and what becomes of the possession.
+c. Turnovers, points a possession, drives, passes and shots at the check, how long he takes to begin.
+d. A person in front of him who stands, who walks into him from 1.3 m, and who steps to the ball, on both sides.
+e. Six starts as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: he drives less than three quarters as often, or stands with the ball longer than before: stop and show it.
+Expected in CJ's game: after a check your team-mate dribbles round his man or covers the ball, and no longer runs it into his man's shins.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M181: Before he shoots he sees where the men around him will be, not only how near
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 65 minutes (55 building, 10 running)        For: had its fresh look 22 Dec; the second follow-up of M172, with CJ's yes; after M179, because it reads where guards get to
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M192 (the guard) and its check: the same file, and it reads where guards get to.
+CJ: wait | - | After M192 (the guard) and M194 and their checks: the same file, and it reads where guards get to.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "may I write the fix for bots shooting over men?". CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated": the fix must not bring that back. CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".

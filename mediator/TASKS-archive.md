@@ -12530,3 +12530,53 @@ Verdict (Mediator): **Not done**, 23 Dec 12:15. Half of it holds: he pulls up in
 - Time: 61 minutes against 25, most of it tracing line 3. The size was mine and too small: the first fix of a guard who arrives has now taken over twice its size twice.
 Outside review (after two misses): -
 CJ's game: -
+
+## M187: He looks up at the ball without walking into his man
+Status: Done        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
+Owner: agent
+Result: mostly | At a check ball or after a catch made standing he squares up and looks where he stands, with no step; left out: with nobody within 4 m he still turns with a step.
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
+CJ: -
+Roadmap: line 2, fix what learning reveals
+Born from: the Results of M183 and its check (its one follow-up)
+Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.
+Known: it is the squaring up after a catch (`seeBall`, src/bot.js, the M145 line with `catchDribbleStick`): the stick that should only turn him to the rim also moves him. The check of M183 (`lab`, 03, finding 4): with a person 1.0 m off the gap closes to 0.6 or 0.7 m and the bodies touch.
+Question it answers: does he look first, or walk into me first?
+Could never produce: a bot who stands still when he has somewhere to go.
+Passes if: a bot who only looks up and squares to the rim, at a check ball or after a catch made standing, turns where he stands; one who catches on the run still runs on.
+Spec: (1) Find why the stick meant to turn him moves him, and mend that. (2) The same after a catch made standing and at a check ball. If a live ball needs a step to turn at all, say so and stop.
+Not allowed: a pause; holding him still by a timer; a change in how long he looks.
+Must not change: a catch on the run (M145, M146); a person's man; the pivot foot's rules.
+Switch: `lookStill`, 1 by default; regression with it off equals the baseline.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Switch off: the regression equals the baseline. `npm run check` once.
+2. The one that fails before and passes after: a check ball with a person standing 1.0 m in front of him (`tools/check-ball-case.js --person`): how far he moves before his first choice. Off about 0.4 m, on none but by turning.
+3. A catch made standing, and one on the run: the first turns where he stands, the second as before. Older test: `node tools/catch-still.js`.
+For the check (the director's, never the Agent's):
+a. `lookStill` off and on, eight games of 2v2 and four of 1v1, half court, and four of 5v5; seeds 131 to 138; 10 minutes, IQ 100, `explore` 0.
+b. At every check ball and every catch: how far he moves before his first choice, by how fast he was going as he got the ball; how often he touches his man.
+c. How long he stands still; travels; what he does first; points of those possessions.
+d. A person 1.0, 1.3 and 2.0 m in front of him at a check, on Blue's side and on Red's.
+e. Six checks as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: he stands longer than before, or travels more often: stop and show it.
+Expected in CJ's game: at a check ball he squares up and looks where he is; no more half step into your chest.
+Results (Agent): commit to test 4a2b7a6. Counted, not watched: no strips, not played.
+- **Why the stick moved him:** a stick is always a step in `src/player.js`; it turns a body only on the way. With a man within 4 m (`stanceRange`) the hips turn to the rim with no stick at all (the square stance), so the stick M145 gave him did nothing there but walk him at the rim. Now he takes none there, nor when he already faces the rim (within 5 degrees).
+- **Left out (Spec 2, "say so and stop"):** with nobody within 4 m, only a stick turns a body with a live ball, a bot's or a person's, and it steps. That man still turns as before (0 of 10 standing catches in 2v2 and 1v1, 6 of 30 in 5v5, middle 0.13 m, nobody near to walk into). I built nothing for it: it would be a turn no person has. Proposed only if it is ever seen.
+- **Line 1:** regression with `lookStill=0` equals the baseline; with it on it equals it too, so nothing was recorded again. `npm run check`: every step passed but the last, `src/bugroots.js` out of date; made again (two more names kept, `reaches` and `reachFade`), then that step and the three replay checks passed. This machine's Chromium is an older one than Playwright's own (`CHROMIUM_PATH`).
+- **Line 2:** `node tools/check-ball-case.js --person --look --gap 1.0` (new options; seeds 31, 32). Off: he moves 0.34 m (0.32 to 0.36) and his man is 0.66 m off as he chooses, 12 checks. On: 0.00 m at every one, 1.00 m off, 10 checks. 1v1 (`--size 1`): 0.34 and 0.00 (6 and 7 checks). Where the game itself puts his man (1.3 m): 0.37 and 0.00. His look is as long: 0.38 and 0.40 s. He still shoots over the man at nearly every one.
+- **Line 3:** `node tools/catch-still.js --look 5 --size 2 --seeds 1-2` (new option: the same catch played twice from the same moment). Standing, five: off 0.20, 0.13, 0.13, 0.03, 0.19 m; on 0.16, 0, 0, 0, 0, the facing at the end the same or nearer the rim. The 0.16 m is his body swinging round its planted foot in a turn of 123 degrees: no stick, no step. On the run, five: the same to the last digit.
+- **Older test, and what to look at:** `node tools/catch-still.js --size 2 --seeds 1-2`: catches after which he stands still over 0.1 s go from 0 of 239 to 14 of 244 (6%; of the slow ones 0 to 10%). He looks no longer; the step used to hide it. Your check's stop condition asks about exactly this. First act after the catch: middle 0.02 s both, 90% 0.17 and 0.18 s.
+- **Where the line is:** "standing" is `moveSpeed`, 2.5 m/s, as M145 has it, so a man who walks into the ball now stops and squares up instead of stepping on. One who came in faster and had to brake is as he was, and still takes the step once he is under 1 m/s (a catch on the run must not change). Proposed follow-up: the same for him.
+- Files: `src/bot.js` (`seeBall`), `src/tuning.js`, `src/panel.js`, `docs/bot-iq.md`, `tools/catch-still.js`; outside the Area: `tools/check-ball-case.js` (line 2), `src/bugroots.js` (generated), `CLAUDE.md`, `README.md`, `docs/STATE.md`. Not run: online, whole nights, everything under "For the check".
+Verdict (Mediator, 23 Dec, 21:32): **Done**: he does what "Passes if" says, and it brought out an old fault that costs Blue's bot the ball, which is M194. Built in 28 minutes against 30. Long check: `results/10-check.md` on `lab`, "partly met"; its answers stand in `docs/review-lessons.md` "Checks".
+- **At a check ball:** met. He moves 0.00 m before he chooses (0.36 with the switch off), counted by me with a person who stands, steps up, side-steps and backs off, and by the check in whole games and on strips. He looks no longer: his first act comes after 0.44 s, off 0.45.
+- **After a catch made standing:** met with his guard within 4 m. Further off he still turns with a step (0.20 m middle, 5v5 only); the Spec told the Agent to say so and stop, and it did.
+- **On the run:** met, he runs on as before.
+- **Line 1 to 3:** met. The regression is equal on as well as off, so it does not see this change; `mediator/checks/check-ball-person.js` and `check-ball-start.js` do.
+- **The stop condition** (he stands longer: 0.43 s against 0.09) is met to the letter and accepted: the same look, without the step that hid it.
+- **What I missed:** I told CJ on 23 Dec 15:18 that M187 held. Between bots, Blue's bot now loses the ball after about a third of his check balls (34% against 3% in 2v2). My own use had only a person as his man, and never one who guards like a bot. **Cause, found today** (`mediator/checks/check-ball-start.js`, seeds 73 to 75): the step used to bring him to about 0.95 m from his man, near enough (`protectDist`, 1.25 m) that he began every dribble with his body between (L2). From 1.30 m he begins it at a sprint (87 of 95), straight at his man; he reckons that the man moves 0.15 m by the first bounce, and the man moves 0.6 m, into the ball. Lost off his man's body: 29 of 95; with the switch off 1 of 52; with L2 at the start as before, the switch on, 4 of 47. So the look is right and the start is wrong. Red's bot, CJ's opponent, mostly shoots at a check and is not touched by it.
+- The threes in 1v1 (175 to 231), which the check could not explain, are Red's: each ball Blue loses is one more attack for Red, who shoots at the check (seeds 131 and 132: Red 73 to 94, Blue 19 to 22; possessions a side up a fifth).
+- `lookStill` goes into `NIGHT_OFF` until M194 is Done, so that a night of games does not learn from thrown-away balls.
+Outside review (after two misses): -
+CJ's game: -
