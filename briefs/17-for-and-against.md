@@ -25,6 +25,7 @@ Neither opens the other's file. Each saves its own file (`17-reader-a.md`, `17-r
 3. Each point they disagree on: who is right by the findings, or what is not known, and the cheapest trial that would settle it.
 4. The claim as it should stand now, corrected.
 5. For the 180: the best way in, the way before 15%, the way out from 70%, part by part what is recorded and what is calculated, each with how sure. Where topics 14 and 15 left two ways standing, name both, so that CJ's eye can choose.
+   CJ steered the page of topic 15 on 24 Dec, 01:07, not knowing what A, B and C are: "first impressions, no overthinking, A ranks first, B ranks second, and C is like runner up instead of a true third. the differences are likely smaller than that, but that's the pure vibe check". Say what in A could please him, and how to keep that and mend A's measured faults (the standing foot slides, a hand flies up).
 6. What is still missing: recordings, calculations, decisions only CJ can make (as questions in plain words).
 7. Suggestions from either side worth keeping, and which to drop.
 
