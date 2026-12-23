@@ -28,7 +28,7 @@ n++;const live=rules.phase==='live',hold=ctl.state==='held'||ctl.state==='dribbl
    c={seed:${seed},t:r3(simTime),g:CTX.dfn.id,chk,h0:r3(h),gd0:r3(Math.hypot(d.x-p.x,d.z-p.z)),fwd0:r3(((d.x-p.x)*hx+(d.z-p.z)*hz)/h),lat0:r3(lat),man0:r3(Math.hypot(pl.vx,pl.vz)),mlat0:r3((pl.vx*hz-pl.vz*hx)/h),mfwd0:r3((pl.vx*hx+pl.vz*hz)/h),gv0:r3(Math.hypot(def.vx,def.vz)),gvto0:r3(-(def.vx*(d.x-p.x)+def.vz*(d.z-p.z))/(Math.hypot(d.x-p.x,d.z-p.z)||1)),row:[],end:null,why:null};out.push(c);}
  had=mine;
  if(mine&&O.fix&&!c.chk&&!c.fixed&&simTime-c.t>=O.fix.at){c.fixed=1;def.rp=null;def.plantT=0;def.vx=def.vz=0;def.input=null;   // the guard put still (and on his place) at that moment, by hand
-  if(O.fix.place){const G=defGuardPoint({x:p.x,z:p.z}),y=defBody.translation().y;defBody.setTranslation({x:G.x,y,z:G.z},true);defBody.setNextKinematicTranslation({x:G.x,y,z:G.z});def.yaw=Math.atan2(p.x-G.x,p.z-G.z);def.stance='square';}}
+  if(O.fix.place){const G=defGuardPoint({x:p.x,z:p.z}),y=defBody.translation().y;defBody.setTranslation({x:G.x,y,z:G.z},true);defBody.setNextKinematicTranslation({x:G.x,y,z:G.z});def.yaw=Math.atan2(p.x-G.x,p.z-G.z);def.stance='square';if(O.fix.v){const l=Math.hypot(p.x-G.x,p.z-G.z);def.vx=(p.x-G.x)/l*O.fix.v;def.vz=(p.z-G.z)/l*O.fix.v;}   /* v: coming out at the man at that speed, m/s */}}
  if(mine){const t=simTime-c.t,hx=H.x-p.x,hz=H.z-p.z,h=Math.hypot(hx,hz);
   if(c.chk){if(t>0.3&&n%50===0)pad={...N,pass:true};}
   else{if(t>O.wait){const d=defBody.translation(),near=Math.hypot(d.x-p.x,d.z-p.z)<(O.bendAt||2.2)&&((d.x-p.x)*hx+(d.z-p.z)*hz)>0;const a=O.way==='straight'?0:near?0.9*side*(O.way==='near'?-1:1):0;if(near&&O.way!=='straight')c.bent=1;const ux=(hx*Math.cos(a)-hz*Math.sin(a)),uz=(hx*Math.sin(a)+hz*Math.cos(a));pad={...N,...botStick(ux,uz),sprint:!!O.sprint};if(h<2.6)pad={...pad,rs:{x:0,y:(t%0.8)<0.4?1:0,m:(t%0.8)<0.4?1:0}};}}
@@ -61,7 +61,8 @@ function judge(c) {
 const AT = [0, .1, .2, .3, .4, .5, .6, .8, 1];
 function finish(c) { Object.assign(c, judge(c)); const at = t => { const q = c.row.find(q => q[0] >= t - 1e-6); return q ? q.slice(1) : null; }; c.at = Object.fromEntries(AT.map(t => [t, at(t)])); c.n = c.row.length; if (!o.rows) delete c.row; if (!o.lines) delete c.lines; return c; }
 (async () => { await patched(); for (const s of o.seeds) { try {
-  const C = (await play(s, o.base ? { t: 0, ...o.base } : null)).filter(c => c.row.length > 10);
+  // the catches are the same for every way he goes: up to the switch he always goes far
+  const C = (await play(s)).filter(c => c.row.length > 10);
   if (!o.variants) { for (const c of C) console.log(JSON.stringify(finish(c))); continue; }
   for (const c of C.filter(c => c.t > 1 && c.t < o.until - 1 && (!o.only || Math.abs(c.t - o.only) < 0.1))) for (const [name, v] of Object.entries(o.variants)) {
     const b = (await play(s, { t: c.t - 0.5, ...(o.base || {}), ...v }, c.t + 4.2)).filter(b => Math.abs(b.t - c.t) < 0.05)[0];
