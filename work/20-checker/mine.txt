@@ -1,0 +1,92 @@
+
+THROWN RIGHT BACK, 36 moments 0.043 s apart, middle (tenth to nine tenths)
+A                      1.5 back 0.85 (0.80-0.93) | 4 1.28 (1.17-1.43) | runs on 1.30 (1.14-1.40) | tall s 0.28 (0.07-0.39) | lowest hips 0.74 (0.68-0.82) | one foot does 0.36 (0.30-0.52), of it while alone 0.28 (0.17-0.46), came down ahead 0.43 (0.15-0.62) | plants 16.7%, loose 19.4%, tight 5.6%
+                       joins 180 | fit mid 3.17 poor 57 = 31.7% | poor a minute 63.3 | all joints cm, mid 16.5, over 25: 20.6% | worst joint cm 44
+A with the new likes   1.5 back 0.85 (0.80-0.93) | 4 1.28 (1.17-1.43) | runs on 1.30 (1.14-1.40) | tall s 0.28 (0.07-0.39) | lowest hips 0.74 (0.68-0.82) | one foot does 0.36 (0.30-0.52), of it while alone 0.28 (0.17-0.46), came down ahead 0.43 (0.15-0.62) | plants 16.7%, loose 19.4%, tight 5.6%
+                       joins 180 | fit mid 3.17 poor 57 = 31.7% | poor a minute 63.3 | all joints cm, mid 16.5, over 25: 20.6% | worst joint cm 44
+ACCAD in, old likes    1.5 back 0.88 (0.71-0.92) | 4 1.42 (1.24-1.54) | runs on 1.10 (0.84-1.23) | tall s 0.00 (0.00-0.10) | lowest hips 0.78 (0.75-0.80) | one foot does 0.61 (0.42-0.66), of it while alone 0.46 (0.28-0.57), came down ahead 0.49 (0.40-0.63) | plants 75.0%, loose 77.8%, tight 63.9%
+                       joins 121 | fit mid 2.45 poor 5 = 4.1% | poor a minute 5.6 | all joints cm, mid 17.7, over 25: 11.6% | worst joint cm 58
+A2                     1.5 back 0.73 (0.69-0.89) | 4 1.35 (1.23-1.53) | runs on 1.01 (0.88-1.20) | tall s 0.00 (0.00-0.09) | lowest hips 0.78 (0.77-0.80) | one foot does 0.61 (0.46-0.78), of it while alone 0.42 (0.23-0.59), came down ahead 0.48 (0.45-0.64) | plants 69.4%, loose 72.2%, tight 61.1%
+                       joins 138 | fit mid 2.20 poor 7 = 5.1% | poor a minute 7.8 | all joints cm, mid 16.3, over 25: 10.9% | worst joint cm 57
+
+BACK AT 135, 24 moments 0.043 s apart, middle (tenth to nine tenths)
+A                      1.5 back 0.60 (0.50-0.64) | 4 1.08 (0.96-1.21) | runs on 1.20 (0.99-1.31) | tall s 0.00 (0.00-0.00) | lowest hips 0.79 (0.77-0.81) | one foot does 0.42 (0.35-0.54), of it while alone 0.42 (0.34-0.54), came down ahead 0.45 (0.37-0.58) | plants 16.7%, loose 29.2%, tight 16.7%
+                       joins 88 | fit mid 1.62 poor 1 = 1.1% | poor a minute 1.7 | all joints cm, mid 15.4, over 25: 20.5% | worst joint cm 46
+A with the new likes   1.5 back 0.60 (0.50-0.64) | 4 1.08 (0.96-1.21) | runs on 1.20 (0.99-1.31) | tall s 0.00 (0.00-0.00) | lowest hips 0.79 (0.77-0.81) | one foot does 0.42 (0.35-0.54), of it while alone 0.42 (0.34-0.54), came down ahead 0.45 (0.37-0.58) | plants 16.7%, loose 29.2%, tight 16.7%
+                       joins 88 | fit mid 1.62 poor 1 = 1.1% | poor a minute 1.7 | all joints cm, mid 15.4, over 25: 20.5% | worst joint cm 46
+ACCAD in, old likes    1.5 back 0.55 (0.49-0.64) | 4 1.06 (0.88-1.14) | runs on 1.13 (0.96-1.38) | tall s 0.00 (0.00-0.00) | lowest hips 0.79 (0.77-0.81) | one foot does 0.40 (0.22-0.63), of it while alone 0.41 (0.22-0.58), came down ahead 0.53 (0.46-0.59) | plants 25.0%, loose 37.5%, tight 16.7%
+                       joins 109 | fit mid 1.30 poor 2 = 1.8% | poor a minute 3.3 | all joints cm, mid 18.0, over 25: 12.8% | worst joint cm 57
+A2                     1.5 back 0.56 (0.49-0.63) | 4 0.99 (0.87-1.07) | runs on 1.05 (0.88-1.41) | tall s 0.00 (0.00-0.00) | lowest hips 0.79 (0.76-0.83) | one foot does 0.35 (0.23-0.62), of it while alone 0.35 (0.23-0.56), came down ahead 0.45 (0.32-0.55) | plants 8.3%, loose 29.2%, tight 8.3%
+                       joins 106 | fit mid 1.16 poor 4 = 3.8% | poor a minute 6.7 | all joints cm, mid 17.6, over 25: 1.9% | worst joint cm 48
+
+BACK AT -135, 24 moments 0.043 s apart, middle (tenth to nine tenths)
+A                      1.5 back 0.53 (0.50-0.65) | 4 1.05 (0.92-1.18) | runs on 1.13 (1.01-1.27) | tall s 0.00 (0.00-0.00) | lowest hips 0.80 (0.77-0.81) | one foot does 0.43 (0.35-0.62), of it while alone 0.43 (0.35-0.62), came down ahead 0.44 (0.31-0.56) | plants 16.7%, loose 29.2%, tight 16.7%
+                       joins 90 | fit mid 2.06 poor 6 = 6.7% | poor a minute 10.0 | all joints cm, mid 17.2, over 25: 25.6% | worst joint cm 55
+A with the new likes   1.5 back 0.53 (0.50-0.65) | 4 1.05 (0.92-1.18) | runs on 1.13 (1.01-1.27) | tall s 0.00 (0.00-0.00) | lowest hips 0.80 (0.77-0.81) | one foot does 0.43 (0.35-0.62), of it while alone 0.43 (0.35-0.62), came down ahead 0.44 (0.31-0.56) | plants 16.7%, loose 29.2%, tight 16.7%
+                       joins 90 | fit mid 2.06 poor 6 = 6.7% | poor a minute 10.0 | all joints cm, mid 17.2, over 25: 25.6% | worst joint cm 55
+ACCAD in, old likes    1.5 back 0.55 (0.48-0.66) | 4 1.06 (0.91-1.11) | runs on 1.15 (1.03-1.31) | tall s 0.00 (0.00-0.00) | lowest hips 0.80 (0.78-0.84) | one foot does 0.45 (0.28-0.60), of it while alone 0.45 (0.28-0.58), came down ahead 0.49 (0.40-0.56) | plants 12.5%, loose 16.7%, tight 8.3%
+                       joins 105 | fit mid 1.55 poor 8 = 7.6% | poor a minute 13.3 | all joints cm, mid 18.1, over 25: 20.0% | worst joint cm 55
+A2                     1.5 back 0.55 (0.45-0.61) | 4 1.04 (0.94-1.07) | runs on 1.11 (0.89-1.28) | tall s 0.00 (0.00-0.00) | lowest hips 0.80 (0.76-0.86) | one foot does 0.33 (0.18-0.51), of it while alone 0.33 (0.18-0.51), came down ahead 0.45 (0.16-0.55) | plants 12.5%, loose 25.0%, tight 0.0%
+                       joins 108 | fit mid 1.26 poor 6 = 5.6% | poor a minute 10.0 | all joints cm, mid 17.6, over 25: 8.3% | worst joint cm 45
+
+LET GO, 24 moments 0.043 s apart, middle (tenth to nine tenths)
+A                      under 0.4 after 0.89 (0.79-1.02) | way 1.69 (1.53-1.92)
+                       joins 69 | fit mid 0.59 poor 5 = 7.2% | poor a minute 8.3 | all joints cm, mid 11.3, over 25: 1.4% | worst joint cm 42
+A with the new likes   under 0.4 after 0.89 (0.79-1.02) | way 1.69 (1.53-1.92)
+                       joins 69 | fit mid 0.59 poor 5 = 7.2% | poor a minute 8.3 | all joints cm, mid 11.3, over 25: 1.4% | worst joint cm 42
+ACCAD in, old likes    under 0.4 after 0.68 (0.57-0.81) | way 1.41 (1.29-1.57)
+                       joins 83 | fit mid 1.62 poor 1 = 1.2% | poor a minute 1.7 | all joints cm, mid 17.3, over 25: 0.0% | worst joint cm 47
+A2                     under 0.4 after 0.68 (0.54-0.94) | way 1.34 (1.14-1.70)
+                       joins 81 | fit mid 1.38 poor 2 = 2.5% | poor a minute 3.3 | all joints cm, mid 18.6, over 25: 1.2% | worst joint cm 48
+
+SIDE TO SIDE every 0.3 s, 24 moments, throws 3 to 8
+A                    covers 0.17 (0.14-0.27) | hips the new way 0.15 (0.08-0.18) | highest 0.81 (0.76-0.85) | poor by moment 50.00 (30.00-83.33)
+                     joins 163 | fit mid 4.26 poor 83 = 50.9% | poor a minute 115.3 | all joints cm, mid 23.6, over 25: 15.3% | worst joint cm 49
+ACCAD in, old likes  covers 0.39 (0.25-0.48) | hips the new way 0.03 (0.00-0.26, never 24) | highest 0.84 (0.81-0.87) | poor by moment 30.00 (30.00-30.00)
+                     joins 240 | fit mid 3.71 poor 72 = 30.0% | poor a minute 100.0 | all joints cm, mid 27.4, over 25: 50.0% | worst joint cm 58
+A2                   covers 0.39 (0.23-0.48) | hips the new way 0.00 (0.00-0.27, never 42) | highest 0.82 (0.81-0.84) | poor by moment 30.00 (30.00-30.00)
+                     joins 240 | fit mid 3.65 poor 72 = 30.0% | poor a minute 100.0 | all joints cm, mid 27.4, over 25: 50.0% | worst joint cm 58
+
+SIDE TO SIDE every 0.6 s, 24 moments, throws 3 to 8
+A                    covers 0.87 (0.70-1.38) | hips the new way 0.31 (0.05-0.50) | highest 0.87 (0.86-0.93) | poor by moment 66.67 (63.64-66.67)
+                     joins 285 | fit mid 5.26 poor 189 = 66.3% | poor a minute 131.3 | all joints cm, mid 23.8, over 25: 47.4% | worst joint cm 68
+ACCAD in, old likes  covers 0.67 (0.46-1.42) | hips the new way 0.32 (0.05-0.42) | highest 0.85 (0.81-0.90) | poor by moment 46.15 (46.15-50.00)
+                     joins 316 | fit mid 3.62 poor 148 = 46.8% | poor a minute 102.8 | all joints cm, mid 21.5, over 25: 32.9% | worst joint cm 68
+A2                   covers 0.48 (0.32-0.66) | hips the new way 0.24 (0.13-0.35) | highest 0.88 (0.87-0.90) | poor by moment 50.00 (46.15-50.00)
+                     joins 296 | fit mid 3.61 poor 144 = 48.6% | poor a minute 100.0 | all joints cm, mid 23.7, over 25: 37.8% | worst joint cm 59
+
+SIDE TO SIDE every 0.8 s, 24 moments, throws 3 to 8
+A                    covers 0.95 (0.71-1.69) | hips the new way 0.37 (0.13-0.58, never 2) | highest 0.89 (0.84-0.95) | poor by moment 56.25 (53.33-56.25)
+                     joins 380 | fit mid 4.45 poor 210 = 55.3% | poor a minute 109.4 | all joints cm, mid 24.1, over 25: 36.3% | worst joint cm 62
+ACCAD in, old likes  covers 1.15 (0.56-1.38) | hips the new way 0.41 (0.20-0.48) | highest 0.89 (0.88-0.91) | poor by moment 38.46 (38.46-38.46)
+                     joins 308 | fit mid 3.35 poor 121 = 39.3% | poor a minute 63.0 | all joints cm, mid 22.3, over 25: 46.8% | worst joint cm 61
+A2                   covers 0.65 (0.61-1.18) | hips the new way 0.32 (0.20-0.48) | highest 0.92 (0.88-0.99) | poor by moment 69.23 (69.23-69.23)
+                     joins 312 | fit mid 5.08 poor 213 = 68.3% | poor a minute 110.9 | all joints cm, mid 25.9, over 25: 53.5% | worst joint cm 63
+
+SIDE TO SIDE every 1 s, 24 moments, throws 3 to 8
+A                    covers 1.24 (0.95-2.49) | hips the new way 0.47 (0.17-0.79) | highest 0.91 (0.90-0.95) | poor by moment 41.18 (41.18-59.09)
+                     joins 435 | fit mid 3.92 poor 198 = 45.5% | poor a minute 82.5 | all joints cm, mid 21.3, over 25: 34.9% | worst joint cm 64
+ACCAD in, old likes  covers 1.03 (0.92-1.12) | hips the new way 0.41 (0.36-0.51) | highest 0.95 (0.91-0.97) | poor by moment 20.00 (20.00-21.43)
+                     joins 354 | fit mid 3.42 poor 73 = 20.6% | poor a minute 30.4 | all joints cm, mid 22.4, over 25: 23.7% | worst joint cm 56
+A2                   covers 1.01 (0.95-1.11) | hips the new way 0.44 (0.34-0.49) | highest 0.97 (0.91-1.00) | poor by moment 36.84 (31.25-36.84)
+                     joins 440 | fit mid 3.63 poor 154 = 35.0% | poor a minute 64.2 | all joints cm, mid 24.4, over 25: 41.8% | worst joint cm 61
+
+EASY 1.5 to 3 s, 8 sticks of 60 s
+A                      joins 970 | fit mid 0.74 poor 58 = 6.0% | poor a minute 7.3 | all joints cm, mid 13.3, over 25: 14.6% | worst joint cm 39 | by stick 9 5 4 8 5 4 8 6
+                       over 2: 24.0%, over 3: 12.4%, over 5: 3.5%, over 6: 2.0%
+A with the new likes   joins 970 | fit mid 0.74 poor 58 = 6.0% | poor a minute 7.3 | all joints cm, mid 13.3, over 25: 14.6% | worst joint cm 39 | by stick 9 5 4 8 5 4 8 6
+                       over 2: 24.0%, over 3: 12.4%, over 5: 3.5%, over 6: 2.0%
+ACCAD in, old likes    joins 975 | fit mid 0.79 poor 30 = 3.1% | poor a minute 3.8 | all joints cm, mid 14.6, over 25: 13.0% | worst joint cm 42 | by stick 3 2 3 3 4 4 3 2
+                       over 2: 21.4%, over 3: 7.7%, over 5: 1.6%, over 6: 0.3%
+A2                     joins 1007 | fit mid 0.77 poor 22 = 2.2% | poor a minute 2.8 | all joints cm, mid 14.3, over 25: 6.4% | worst joint cm 39 | by stick 3 2 3 3 2 3 1 1
+                       over 2: 19.6%, over 3: 7.1%, over 5: 0.8%, over 6: 0.1%
+
+QUICK 0.3 to 1 s, 8 sticks of 60 s
+A                      joins 1540 | fit mid 2.65 poor 438 = 28.4% | poor a minute 54.8 | all joints cm, mid 20.5, over 25: 27.5% | worst joint cm 56 | by stick 27 23 28 38 28 27 29 28
+                       over 2: 63.0%, over 3: 43.2%, over 5: 17.4%, over 6: 10.8%
+A with the new likes   joins 1540 | fit mid 2.65 poor 438 = 28.4% | poor a minute 54.8 | all joints cm, mid 20.5, over 25: 27.5% | worst joint cm 56 | by stick 27 23 28 38 28 27 29 28
+                       over 2: 63.0%, over 3: 43.2%, over 5: 17.4%, over 6: 10.8%
+ACCAD in, old likes    joins 1535 | fit mid 2.42 poor 326 = 21.2% | poor a minute 40.8 | all joints cm, mid 20.8, over 25: 27.0% | worst joint cm 56 | by stick 20 22 20 25 22 21 18 22
+                       over 2: 58.7%, over 3: 35.7%, over 5: 13.4%, over 6: 7.0%
+A2                     joins 1574 | fit mid 2.15 poor 270 = 17.2% | poor a minute 33.8 | all joints cm, mid 20.7, over 25: 31.6% | worst joint cm 56 | by stick 17 12 16 19 18 14 18 23
+                       over 2: 53.9%, over 3: 31.7%, over 5: 10.0%, over 6: 5.8%

@@ -1,0 +1,16 @@
+
+take-old
+all kept               easy % 7.0 | quick % 29 | side 0.8 % 40 | right back % 38 | 1.5 back s 0.88 | runs on m 1.35 | plants % 23 | tall s 0.30 | quick poor/min 54 | pool s 177
+half                   easy % 5.0 (3.8-6.3) | quick % 27 (26-32) | side 0.8 % 42 (37-45) | right back % 40 (36-40) | 1.5 back s 0.87 (0.87-0.91) | runs on m 1.33 (1.31-1.36) | plants % 13 (13-20) | tall s 0.33 (0.30-0.35) | quick poor/min 51 (49-59) | pool s 165 (164-166)
+a quarter              easy % 6.3 (3.8-8.3) | quick % 31 (29-34) | side 0.8 % 42 (39-45) | right back % 41 (38-42) | 1.5 back s 0.91 (0.87-0.93) | runs on m 1.33 (1.30-1.36) | plants % 13 (7-20) | tall s 0.33 (0.30-0.35) | quick poor/min 59 (54-62) | pool s 160 (159-160)
+as much cut elsewhere  easy % 6.0 (4.4-6.8) | quick % 28 (28-30) | side 0.8 % 46 (39-50) | right back % 33 (26-42) | 1.5 back s 0.86 (0.84-0.89) | runs on m 1.32 (1.23-1.36) | plants % 13 (10-17) | tall s 0.28 (0.22-0.34) | quick poor/min 55 (53-56) | pool s 155 (155-156)
+none                   easy % 6.9 | quick % 31 | side 0.8 % 36 | right back % 41 | 1.5 back s 0.91 | runs on m 1.34 | plants % 7 | tall s 0.33 | quick poor/min 57 | pool s 154
+
+take-new
+all kept               easy % 4.5 | quick % 18 | side 0.8 % 44 | right back % 3 | 1.5 back s 0.89 | runs on m 1.15 | plants % 70 | tall s 0.00 | quick poor/min 36 | pool s 291
+half                   easy % 5.0 (3.0-5.5) | quick % 20 (18-22) | side 0.8 % 40 (36-56) | right back % 9 (4-23) | 1.5 back s 0.80 (0.78-0.82) | runs on m 1.10 (1.05-1.21) | plants % 63 (47-93) | tall s 0.05 (0.00-0.09) | quick poor/min 39 (37-43) | pool s 268 (266-268)
+a quarter              easy % 5.0 (3.1-6.2) | quick % 21 (19-22) | side 0.8 % 37 (32-51) | right back % 17 (12-22) | 1.5 back s 0.82 (0.77-0.82) | runs on m 1.19 (1.07-1.23) | plants % 70 (47-90) | tall s 0.03 (0.03-0.31) | quick poor/min 42 (40-45) | pool s 256 (255-257)
+as much cut elsewhere  easy % 4.1 (2.4-5.2) | quick % 21 (20-21) | side 0.8 % 50 (43-61) | right back % 7 (2-9) | 1.5 back s 0.76 (0.75-0.89) | runs on m 1.10 (1.02-1.20) | plants % 67 (57-73) | tall s 0.00 (0.00-0.00) | quick poor/min 42 (39-43) | pool s 244 (242-246)
+only ACCAD's out       easy % 3.2 | quick % 23 | side 0.8 % 34 | right back % 20 | 1.5 back s 0.80 | runs on m 1.20 | plants % 53 | tall s 0.37 | quick poor/min 44 | pool s 267
+only the old out       easy % 3.1 | quick % 19 | side 0.8 % 43 | right back % 6 | 1.5 back s 0.74 | runs on m 1.03 | plants % 57 | tall s 0.00 | quick poor/min 38 | pool s 268
+none                   easy % 5.8 | quick % 21 | side 0.8 % 34 | right back % 29 | 1.5 back s 0.82 | runs on m 1.31 | plants % 43 | tall s 0.36 | quick poor/min 41 | pool s 245
