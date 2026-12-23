@@ -22,31 +22,42 @@ Read by the Mediator: 23 Dec 2026, 02:05
 | 03-checker | Done | - |
 
 ## 04: Which recordings show a full run, and a start into it?
+Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 04-researcher | Done | - |
 | 04-checker | Done | 04-researcher |
 
 ## 05: Which recordings show a hard stop, a turn right round and a sharp cut?
+Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 05-researcher | Done | - |
 | 05-checker | Done | 05-researcher |
 
 ## 06: Which recordings show standing ready, a defensive slide, running backwards and a pivot?
+Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 06-researcher | Done | - |
 | 06-checker | Done | 06-researcher |
 
 ## 07: Which recordings show a catch, a shot off the catch, a dribble on the move and a finish?
+Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 07-researcher | Done | - |
 | 07-checker | Done | 07-researcher |
 
 ## 08: How do others make a man steered by a stick out of recordings?
+Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 08-researcher | Done | - |
 | 08-checker | Done | 08-researcher |
+
+## 09: What does a bot guard get wrong when his man catches a pass and goes at once?
+| Job | Status | Needs |
+|---|---|---|
+| 09-researcher | Open | - |
+| 09-checker | Open | 09-researcher |
