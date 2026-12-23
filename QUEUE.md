@@ -101,7 +101,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 | Job | Status | Needs |
 |---|---|---|
 | 15-researcher | Done | - |
-| 15-checker | Open | 15-researcher |
+| 15-checker | Taken | 15-researcher |
 
 ## 16: While a set move plays, which body parts may still be calculated, and who leads?
 | Job | Status | Needs |
