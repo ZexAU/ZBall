@@ -22,7 +22,7 @@ function fk(b, f) {
     const o = j.parent ? j.off : [0, 0, 0]; P[j.name] = add(pp, ap(pm, V(o[0] + tr[0], o[1] + tr[1], o[2] + tr[2]))); R[j.name] = mm(pm, loc); for (const k of j.kids) walk(k, R[j.name], P[j.name]); })(b.root, [1, 0, 0, 0, 1, 0, 0, 0, 1], V(0, 0, 0));
   return { P, R };
 }
-const TILT = /^127_/;   // his recordings' floor climbs along his way (real-build.js prints by how much)
+const TILT = /^(127|104)_/;   // their recordings' floor climbs along his way (real-build.js prints by how much)
 const SLOW = /^143_/;   // recorded at 60 pictures a second, though the converted file says 120 (the KIT database lists its originals as 60 Hz; at 120 a body falls four times too fast, real-build.js "fall")
 function retarget(file, o = {}) {
   const b = parse(file), half = SLOW.test(file.split('/').pop()); if (half) b.dt = 1 / 60; const H = o.H || 1.9, W = o.W || H * 1.06, D = Motion.dims(H, W), jn = Object.fromEntries(b.joints.map(j => [j.name, j])), L3 = n => Math.hypot(...jn[n].off);

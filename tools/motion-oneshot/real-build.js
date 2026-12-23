@@ -6,7 +6,7 @@ const KEEP = ['pelvis', 'spine', 'mid', 'neck', 'chest', 'head', 'nose'].concat(
 const dir = process.argv[2]; if (!dir) { console.log('node tools/motion-oneshot/real-build.js DIR'); process.exit(1); }
 const out = {}, fixes = [], falls = {};
 for (const m of MOVES) for (const [id] of [...(m.clips || []), ...(m.more || []).map(x => [x])]) { if (out[id]) continue;
-  const r = retarget(path.join(dir, id + '.bvh')), T = r.frames, p = Steer.plan(T, m), n = T.length, yaw = m.pivot ? p.face[0] : m.side ? M.mean(p.face) : Math.atan2(p.x[n - 1] - p.x[0], p.z[n - 1] - p.z[0]), cx = (Math.max(...p.x) + Math.min(...p.x)) / 2, cz = (Math.max(...p.z) + Math.min(...p.z)) / 2, c = Math.cos(yaw), s = Math.sin(yaw), a = new Int16Array(n * KEEP.length * 3); let k = 0;
+  const r = retarget(path.join(dir, id + '.bvh')), T = r.frames, p = Steer.plan(T, m), n = T.length, far = m.out ? p.x.reduce((a, x, i) => Math.hypot(x - p.x[0], p.z[i] - p.z[0]) > Math.hypot(p.x[a] - p.x[0], p.z[a] - p.z[0]) ? i : a, 0) : n - 1, yaw = m.pivot ? p.face[0] : m.side ? M.mean(p.face) : Math.atan2(p.x[far] - p.x[0], p.z[far] - p.z[0]), cx = (Math.max(...p.x) + Math.min(...p.x)) / 2, cz = (Math.max(...p.z) + Math.min(...p.z)) / 2, c = Math.cos(yaw), s = Math.sin(yaw), a = new Int16Array(n * KEEP.length * 3); let k = 0;
   for (const J of T) for (const j of KEEP) { const x = J[j].x - cx, z = J[j].z - cz; a[k++] = Math.round((x * c - z * s) * 1000); a[k++] = Math.round(J[j].y * 1000); a[k++] = Math.round((x * s + z * c) * 1000); }
   out[id] = { n, d: Buffer.from(a.buffer).toString('base64') }; fixes.push([id, r.fix]); (falls[id.split('_')[0]] = falls[id.split('_')[0]] || []).push(...r.fall);
 }
