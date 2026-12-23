@@ -1,0 +1,4 @@
+// other.js: question 5. The best way (e), and d, into other set moves: 135s, a hard stop, and a start (from a stand and from the last of a stop)
+const {one,COL,med}=require('./measure.js');
+console.log('move jog way | '+COL.map(c=>c[0]+' '+c[2]).join(' | '));
+for(const [s,v] of [['c135a',3],['c135a',4.5],['c135b',3],['c135b',4.5],['c135c',3],['c135c',4.5],['stop',3],['stop',4.5],['m1',3],['m1',4.5],['m2',3],['f1',3],['f1',4.5],['p8',4.5],['p9',3]])for(const w of 'de'){const R=[];for(let k=0;k<16;k++)for(const l of [4711,99]){try{R.push(one(w,s,v,k/16,l));}catch(e){R.push({});console.log(s,v,w,k,e.message.slice(0,80));}}console.log(s+' '+v+' '+w+' | '+COL.map(([c,d])=>{const a=R.map(x=>x[c]).filter(x=>x===x&&x!==undefined);return med(a).toFixed(d)+' ['+Math.min(...a).toFixed(d)+' '+Math.max(...a).toFixed(d)+']';}).join(' | '));}
