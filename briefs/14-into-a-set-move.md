@@ -10,7 +10,7 @@ Words used here:
 Known:
 - The recordings of a 180 (topic 13's data and check say where, how to load them with `work/13-researcher/to_bvh.py`, and which seconds): ACCAD Female1 C17 (deep, slow: in 3.0 to 3.4 m/s, one foot down 1.2 s), ACCAD Male1 C17 (upright, quick: in 2.7 to 2.9, 0.54 s), football PP11 trials 8 and 9 (4.5 and 5.5 m/s in, 0.7 s; legs and hips only). 135s: ACCAD Male1 C16 and C13, Male2 C13.
 - The man under the stick: `tools/motion-oneshot/` on the branch `motion-oneshot` at 2e70826: `real-man.js` (his jog out of five recorded clips, one clock for all strides: left foot lands at 0, right at a half; planted feet; the leg worked out to them), `body.js`, `steer.js`. CJ calls the jog "near perfect". He jogs at 4.5 m/s, a stride is about 0.7 s.
-- **A second man under the stick: Trial A** (`work/11-researcher/`: `man.js`, `pool.js`, `page.html`; results 11 with its check). CJ steered him on 24 Dec, 00:14: "huh yeah trial A is kinda sick". He has not judged the other trial yet. Trial A has no planted 180: thrown back, he brakes upright and turns. **He is the man to try this on first;** the jogger of `real-man.js` second.
+- **A second man under the stick: Trial A** (`work/11-researcher/`: `man.js`, `pool.js`, `page.html`; results 11 with its check). CJ steered him on 24 Dec, 00:14: "huh yeah trial A is kinda sick". 00:15, after the other trial too: "trial A, no question". Trial A has no planted 180: thrown back, he brakes upright and turns. **He is the man to try this on first;** the jogger of `real-man.js` second.
 - The stick goes over in about 0.1 s. Something should be seen within 0.1 s, the leg on its way within about 0.25 s.
 - What others do about joins: results 08, with its check. It has no trial on our own recordings.
 

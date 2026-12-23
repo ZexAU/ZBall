@@ -7,7 +7,9 @@ Words used here:
 - **Calculated:** what our code works out itself for each body part: where a foot comes down and stays, the leg to it, hips, lean, arms, hands to a ball, head.
 - **0% and 100%** of the 180: the leg starts to go out; the push foot leaves the floor.
 
-The claim to argue about: **"For every hard change (a 180, a cut, a hard stop, a start) a set move carries the whole man, body and place, and cannot be turned from 15 to 70% of it. Our calculations build the way in, the way out, and whatever the hands and head must do meanwhile. Everything else in his movement stays as it is."**
+The claim to argue about: **"For every hard change (a 180, a cut, a hard stop, a start) a set move carries the whole man, body and place, and cannot be turned from 15 to 70% of it. Our calculations build the way in, the way out, and whatever the hands and head must do meanwhile. Everything else is moved by Trial A's way: all recordings in one pool, the best next piece looked for many times a second."**
+
+Trial A (results 11 with its check) is chosen: CJ steered it and the other trial without knowing how they work, 24 Dec, 00:15: "trial A, no question". That is not up for argument; whether set moves belong on top of it, and how, is.
 
 The three jobs of this topic argue; they run no new trials. The findings to argue from are the topics listed under Read.
 
