@@ -1,0 +1,26 @@
+== M2 as recorded                            short L   0.0 R   0.0   bal   0.7 worst   5.0   load least 0.00 most 1.63 g   twist most   51 Nm
+shoulders +10 deg eased in 0.10 s      short L   0.0 R   0.0   bal   1.2 worst   5.1   load least 0.00 most 1.63 g   twist most  164 Nm
+shoulders +10 deg eased in 0.34 s      short L   0.0 R   0.0   bal   1.2 worst   5.1   load least 0.00 most 1.63 g   twist most   43 Nm
+shoulders +10 deg eased in 0.59 s      short L   0.0 R   0.0   bal   1.2 worst   5.1   load least 0.00 most 1.63 g   twist most   44 Nm
+shoulders +25 deg eased in 0.10 s      short L   0.0 R   0.0   bal   1.8 worst   7.7   load least 0.00 most 1.63 g   twist most  336 Nm
+shoulders +25 deg eased in 0.34 s      short L   0.0 R   0.0   bal   1.8 worst   7.7   load least 0.00 most 1.63 g   twist most   58 Nm
+shoulders +25 deg eased in 0.59 s      short L   0.0 R   0.0   bal   1.8 worst   7.7   load least 0.00 most 1.63 g   twist most   43 Nm
+shoulders -25 deg eased in 0.10 s      short L   0.0 R   0.0   bal   0.2 worst   3.3   load least 0.00 most 1.63 g   twist most  303 Nm
+shoulders -25 deg eased in 0.34 s      short L   0.0 R   0.0   bal   0.2 worst   3.3   load least 0.00 most 1.63 g   twist most   96 Nm
+shoulders -25 deg eased in 0.59 s      short L   0.0 R   0.0   bal   0.1 worst   3.2   load least 0.00 most 1.63 g   twist most   69 Nm
+shoulders +50 deg eased in 0.10 s      short L   0.0 R   0.0   bal   2.5 worst  12.1   load least 0.00 most 1.63 g   twist most  619 Nm
+shoulders +50 deg eased in 0.34 s      short L   0.0 R   0.0   bal   2.5 worst  12.1   load least 0.00 most 1.63 g   twist most   83 Nm
+shoulders +50 deg eased in 0.59 s      short L   0.0 R   0.0   bal   2.6 worst  12.1   load least 0.00 most 1.63 g   twist most   54 Nm
+== M1 as recorded                            short L   0.0 R   0.0   bal   0.9 worst  15.9   load least 0.00 most 1.76 g   twist most  120 Nm
+shoulders +10 deg eased in 0.11 s      short L   0.0 R   0.0   bal   0.7 worst  17.7   load least 0.00 most 1.76 g   twist most  239 Nm
+shoulders +10 deg eased in 0.35 s      short L   0.0 R   0.0   bal   0.7 worst  14.3   load least 0.00 most 1.76 g   twist most  107 Nm
+shoulders +10 deg eased in 0.62 s      short L   0.0 R   0.0   bal   0.7 worst  14.5   load least 0.00 most 1.76 g   twist most  113 Nm
+shoulders +25 deg eased in 0.11 s      short L   0.0 R   0.0   bal   1.4 worst  31.3   load least 0.00 most 1.76 g   twist most  416 Nm
+shoulders +25 deg eased in 0.35 s      short L   0.0 R   0.0   bal   1.3 worst  20.9   load least 0.00 most 1.76 g   twist most   93 Nm
+shoulders +25 deg eased in 0.62 s      short L   0.0 R   0.0   bal   1.5 worst  16.1   load least 0.00 most 1.76 g   twist most  104 Nm
+shoulders -25 deg eased in 0.11 s      short L   0.0 R   0.0   bal   3.2 worst  22.4   load least 0.00 most 1.76 g   twist most  291 Nm
+shoulders -25 deg eased in 0.35 s      short L   0.0 R   0.0   bal   3.2 worst  22.3   load least 0.00 most 1.76 g   twist most  154 Nm
+shoulders -25 deg eased in 0.62 s      short L   0.0 R   0.0   bal   3.4 worst  19.4   load least 0.00 most 1.76 g   twist most  136 Nm
+shoulders +50 deg eased in 0.11 s      short L   0.0 R   0.0   bal   4.7 worst  60.6   load least 0.00 most 1.76 g   twist most  705 Nm
+shoulders +50 deg eased in 0.35 s      short L   0.0 R   0.0   bal   4.2 worst  36.7   load least 0.00 most 1.76 g   twist most  101 Nm
+shoulders +50 deg eased in 0.62 s      short L   0.0 R   0.0   bal   5.3 worst  26.0   load least 0.00 most 1.76 g   twist most   92 Nm

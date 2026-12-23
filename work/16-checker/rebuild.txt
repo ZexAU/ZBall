@@ -1,0 +1,76 @@
+== M2 leg {'L': np.float64(0.942), 'R': np.float64(0.964)}
+as recorded                            short L   0.0 R   0.0   bal   0.7 worst   5.0   load least 0.00 most 1.63 g   twist most   51 Nm
+body +3 cm on, feet stay               short L   0.0 R   0.0   bal   1.8 worst   5.9   load least 0.00 most 1.63 g   twist most   54 Nm
+body -3 cm on, feet stay               short L   1.7 R   0.0   bal   0.2 worst   6.9   load least 0.00 most 1.63 g   twist most   49 Nm
+body +10 cm on, feet stay              short L   0.0 R   0.0   bal   5.9 worst  12.0   load least 0.00 most 1.63 g   twist most   60 Nm
+body -10 cm on, feet stay              short L   6.1 R   0.7   bal   0.4 worst  14.2   load least 0.00 most 1.63 g   twist most   46 Nm
+body +25 cm on, feet stay              short L   0.0 R   0.0   bal  17.5 worst  43.5   load least 0.00 most 1.63 g   twist most   76 Nm
+body -25 cm on, feet stay              short L  16.4 R   3.7   bal   3.7 worst  30.1   load least 0.00 most 1.63 g   twist most   51 Nm
+hips +3 cm high                        short L   2.3 R   1.3   bal   1.2 worst   4.6   load least 0.00 most 1.59 g   twist most   51 Nm
+hips +8 cm high                        short L   6.2 R   5.4   bal   2.3 worst   6.8   load least 0.00 most 1.59 g   twist most   51 Nm
+hips -3 cm high                        short L   0.0 R   0.0   bal   0.3 worst   5.8   load least 0.00 most 2.08 g   twist most   51 Nm
+hips -8 cm high                        short L   0.0 R   0.0   bal   0.2 worst   7.5   load least 0.00 most 2.99 g   twist most   51 Nm
+hips -15 cm high                       short L   0.0 R   0.0   bal   0.3 worst  10.7   load least 0.00 most 4.31 g   twist most   51 Nm
+push foot +3 cm out                    short L   1.7 R   0.0   bal   0.2 worst   7.9   load least 0.00 most 1.63 g   twist most   48 Nm
+push foot -3 cm out                    short L   0.0 R   0.0   bal   1.9 worst   6.2   load least 0.00 most 1.63 g   twist most   54 Nm
+push foot +10 cm out                   short L   6.1 R   0.0   bal   0.5 worst  14.7   load least 0.00 most 1.63 g   twist most   44 Nm
+push foot -10 cm out                   short L   0.0 R   0.0   bal   6.7 worst  13.0   load least 0.00 most 1.63 g   twist most   63 Nm
+push foot +25 cm out                   short L  16.4 R   0.0   bal   5.8 worst  29.4   load least 0.00 most 1.63 g   twist most   52 Nm
+push foot -25 cm out                   short L   0.0 R   0.0   bal  20.3 worst  27.5   load least 0.00 most 1.63 g   twist most   82 Nm
+push foot +10 cm outward side          short L   3.0 R   0.0   bal   0.7 worst   5.0   load least 0.00 most 1.63 g   twist most   61 Nm
+push foot +25 cm outward side          short L   9.2 R   0.0   bal   0.7 worst   5.0   load least 0.00 most 1.63 g   twist most   76 Nm
+shoulders +10 deg                      short L   0.0 R   0.0   bal   1.2 worst   5.1   load least 0.00 most 1.63 g   twist most  164 Nm
+shoulders -10 deg                      short L   0.0 R   0.0   bal   0.4 worst   4.5   load least 0.00 most 1.63 g   twist most  135 Nm
+shoulders +25 deg                      short L   0.0 R   0.0   bal   1.8 worst   7.7   load least 0.00 most 1.63 g   twist most  336 Nm
+shoulders -25 deg                      short L   0.0 R   0.0   bal   0.2 worst   3.3   load least 0.00 most 1.63 g   twist most  303 Nm
+shoulders +50 deg                      short L   0.0 R   0.0   bal   2.5 worst  12.1   load least 0.00 most 1.63 g   twist most  619 Nm
+shoulders -50 deg                      short L   0.0 R   0.0   bal   0.1 worst  15.1   load least 0.00 most 1.63 g   twist most  581 Nm
+lean +5 deg (+ = on along the way)     short L   0.0 R   0.0   bal   1.0 worst   3.9   load least 0.00 most 1.61 g   twist most   60 Nm
+lean -5 deg (+ = on along the way)     short L   0.0 R   0.0   bal   0.5 worst  11.1   load least 0.00 most 1.76 g   twist most   45 Nm
+lean +15 deg (+ = on along the way)    short L   0.0 R   0.0   bal   2.1 worst  28.7   load least 0.00 most 1.66 g   twist most   80 Nm
+lean -15 deg (+ = on along the way)    short L   0.0 R   0.0   bal   0.7 worst  24.5   load least 0.00 most 2.19 g   twist most   48 Nm
+lean +30 deg (+ = on along the way)    short L   0.0 R   0.0   bal   4.3 worst  62.1   load least 0.00 most 1.77 g   twist most  113 Nm
+lean -30 deg (+ = on along the way)    short L   0.0 R   0.0   bal   2.1 worst  39.9   load least 0.00 most 3.19 g   twist most   50 Nm
+0%        t 1.48 pct   0 hips on 0.00 m, body middle on 0.00 m, speed 1.86, hips high 1.03
+land      t 1.78 pct  36 hips on 0.36 m, body middle on 0.44 m, speed 1.08, hips high 0.92
+furthest  t 2.02 pct  64 hips on 0.48 m, body middle on 0.59 m, speed -0.01, hips high 0.80
+lift      t 2.33 pct 100 hips on 0.26 m, body middle on 0.28 m, speed -1.77, hips high 0.87
+landing to furthest: body middle 0.14 m (own size 0.13)
+== M1 leg {'L': np.float64(0.937), 'R': np.float64(0.923)}
+as recorded                            short L   0.0 R   0.0   bal   0.9 worst  15.9   load least 0.00 most 1.76 g   twist most  120 Nm
+body +3 cm on, feet stay               short L   0.0 R   0.0   bal   0.8 worst  27.5   load least 0.00 most 1.76 g   twist most  124 Nm
+body -3 cm on, feet stay               short L   1.9 R   0.0   bal   1.1 worst  18.5   load least 0.00 most 1.76 g   twist most  115 Nm
+body +10 cm on, feet stay              short L   0.0 R   0.0   bal   1.6 worst  64.5   load least 0.00 most 1.76 g   twist most  135 Nm
+body -10 cm on, feet stay              short L   6.7 R   0.0   bal   2.9 worst  24.5   load least 0.00 most 1.76 g   twist most  106 Nm
+body +25 cm on, feet stay              short L   0.0 R   0.0   bal  10.3 worst 143.7   load least 0.00 most 1.76 g   twist most  157 Nm
+body -25 cm on, feet stay              short L  17.6 R   5.8   bal   9.5 worst  95.9   load least 0.00 most 1.76 g   twist most   98 Nm
+hips +3 cm high                        short L   2.3 R   0.0   bal   0.9 worst  23.1   load least 0.24 most 1.53 g   twist most  120 Nm
+hips +8 cm high                        short L   6.3 R   3.0   bal   0.9 worst  54.2   load least 0.00 most 1.49 g   twist most  120 Nm
+hips -3 cm high                        short L   0.0 R   0.0   bal   0.9 worst  16.9   load least 0.00 most 2.16 g   twist most  120 Nm
+hips -8 cm high                        short L   0.0 R   0.0   bal   1.3 worst  18.7   load least 0.00 most 3.00 g   twist most  120 Nm
+hips -15 cm high                       short L   0.0 R   0.0   bal   2.1 worst  21.1   load least 0.00 most 4.27 g   twist most  120 Nm
+push foot +3 cm out                    short L   1.9 R   0.0   bal   1.3 worst  18.8   load least 0.00 most 1.76 g   twist most  116 Nm
+push foot -3 cm out                    short L   0.0 R   0.0   bal   0.7 worst  13.0   load least 0.00 most 1.76 g   twist most  124 Nm
+push foot +10 cm out                   short L   6.7 R   0.0   bal   3.2 worst  25.5   load least 0.00 most 1.76 g   twist most  106 Nm
+push foot -10 cm out                   short L   0.0 R   0.0   bal   1.1 worst   9.6   load least 0.00 most 1.76 g   twist most  134 Nm
+push foot +25 cm out                   short L  17.6 R   0.0   bal   8.7 worst  40.0   load least 0.00 most 1.76 g   twist most   96 Nm
+push foot -25 cm out                   short L   0.0 R   0.0   bal   9.5 worst  20.9   load least 0.00 most 1.76 g   twist most  155 Nm
+push foot +10 cm outward side          short L   0.8 R   0.0   bal   0.9 worst  15.9   load least 0.00 most 1.76 g   twist most  136 Nm
+push foot +25 cm outward side          short L   3.9 R   0.0   bal   0.9 worst  15.9   load least 0.00 most 1.76 g   twist most  161 Nm
+shoulders +10 deg                      short L   0.0 R   0.0   bal   0.7 worst  17.7   load least 0.00 most 1.76 g   twist most  239 Nm
+shoulders -10 deg                      short L   0.0 R   0.0   bal   1.4 worst  18.5   load least 0.00 most 1.76 g   twist most  123 Nm
+shoulders +25 deg                      short L   0.0 R   0.0   bal   1.4 worst  31.3   load least 0.00 most 1.76 g   twist most  416 Nm
+shoulders -25 deg                      short L   0.0 R   0.0   bal   3.2 worst  22.4   load least 0.00 most 1.76 g   twist most  291 Nm
+shoulders +50 deg                      short L   0.0 R   0.0   bal   4.7 worst  60.6   load least 0.00 most 1.76 g   twist most  705 Nm
+shoulders -50 deg                      short L   0.0 R   0.0   bal   6.5 worst  29.8   load least 0.00 most 1.76 g   twist most  571 Nm
+lean +5 deg (+ = on along the way)     short L   0.0 R   0.0   bal   0.9 worst  31.0   load least 0.01 most 1.67 g   twist most  137 Nm
+lean -5 deg (+ = on along the way)     short L   0.0 R   0.0   bal   1.0 worst  18.8   load least 0.00 most 1.93 g   twist most  106 Nm
+lean +15 deg (+ = on along the way)    short L   0.0 R   0.0   bal   1.4 worst  82.0   load least 0.07 most 1.63 g   twist most  175 Nm
+lean -15 deg (+ = on along the way)    short L   0.0 R   0.0   bal   1.5 worst  25.1   load least 0.00 most 2.47 g   twist most  121 Nm
+lean +30 deg (+ = on along the way)    short L   0.0 R   0.0   bal   3.8 worst 165.1   load least 0.00 most 1.80 g   twist most  244 Nm
+lean -30 deg (+ = on along the way)    short L   0.0 R   0.0   bal   2.9 worst  34.8   load least 0.00 most 3.65 g   twist most  147 Nm
+0%        t 1.26 pct   1 hips on 0.00 m, body middle on 0.00 m, speed 2.80, hips high 0.98
+land      t 1.63 pct  42 hips on 0.75 m, body middle on 0.77 m, speed 1.51, hips high 0.89
+furthest  t 1.91 pct  74 hips on 1.02 m, body middle on 1.00 m, speed -0.02, hips high 0.83
+lift      t 2.14 pct 100 hips on 0.84 m, body middle on 0.77 m, speed -1.87, hips high 0.85
+landing to furthest: body middle 0.24 m (own size 0.21)

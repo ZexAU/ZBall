@@ -1,0 +1,48 @@
+== M2
+as recorded                            short L   0.0 R   0.0   bal   0.7 worst   5.0   load least 0.00 most 1.63 g   twist most   51 Nm
+hips -8 cm, in 12%                     short L   0.0 R   0.0   bal   0.2 worst   7.5   load least 0.00 most 2.99 g   twist most   51 Nm
+hips -8 cm, in by landing (40%)        short L   0.0 R   0.0   bal   0.2 worst   7.6   load least 0.00 most 1.60 g   twist most   51 Nm
+hips -8 cm, in 0-70%, out 70-140%      short L   0.0 R   0.0   bal   0.3 worst   9.4   load least 0.00 most 1.67 g   twist most   51 Nm
+hips -15 cm, in 12%                    short L   0.0 R   0.0   bal   0.3 worst  10.7   load least 0.00 most 4.31 g   twist most   51 Nm
+hips -15 cm, in by landing (40%)       short L   0.0 R   0.0   bal   0.3 worst   9.9   load least 0.00 most 1.60 g   twist most   51 Nm
+hips -15 cm, in 0-70%, out 70-140%     short L   0.0 R   0.0   bal   0.5 worst  12.9   load least 0.00 most 1.74 g   twist most   51 Nm
+hips +3 cm, in by landing              short L   2.3 R   0.0   bal   1.2 worst   5.5   load least 0.00 most 1.68 g   twist most   51 Nm
+hips +8 cm, in by landing              short L   6.2 R   0.2   bal   2.5 worst  30.3   load least 0.00 most 1.76 g   twist most   51 Nm
+body AND push foot spot +10 cm on      short L   0.0 R   0.0   bal   2.0 worst  64.1   load least 0.00 most 1.63 g   twist most   51 Nm
+   body alone +10 cm, same easing      short L   0.0 R   0.0   bal   8.0 worst  71.5   load least 0.00 most 1.63 g   twist most   48 Nm
+body AND push foot spot -10 cm on      short L   0.0 R   0.0   bal   1.4 worst  22.2   load least 0.00 most 1.63 g   twist most   51 Nm
+   body alone -10 cm, same easing      short L   6.1 R   0.0   bal   0.7 worst  19.5   load least 0.00 most 1.63 g   twist most   53 Nm
+body AND push foot spot +25 cm on      short L   0.0 R   0.0   bal   5.5 worst 171.8   load least 0.00 most 1.63 g   twist most   50 Nm
+   body alone +25 cm, same easing      short L   0.0 R   0.0   bal  24.1 worst 190.2   load least 0.00 most 1.63 g   twist most   45 Nm
+body AND push foot spot -25 cm on      short L   0.0 R   0.0   bal   6.0 worst 144.8   load least 0.00 most 1.63 g   twist most   51 Nm
+   body alone -25 cm, same easing      short L  16.4 R   0.0   bal   7.9 worst 138.2   load least 0.00 most 1.63 g   twist most   57 Nm
+body by a smooth law, ends only        short L   0.0 R   0.0   bal  11.1 worst  98.8   load least 0.00 most 1.63 g   twist most   51 Nm   law against recording, most 7.0 cm
+free arm at the side, bent             short L   0.0 R   0.0   bal   1.7 worst   5.7   load least 0.00 most 1.66 g   twist most  100 Nm
+      hand fastest against hips 7.0 m/s, recorded 2.3
+both arms                              short L   0.0 R   0.0   bal   2.0 worst   8.6   load least 0.00 most 1.70 g   twist most   61 Nm
+      hand fastest against hips 9.1 m/s, recorded 3.3
+head looks 50 deg on                   short L   0.0 R   0.0   bal   0.9 worst   4.0   load least 0.00 most 1.63 g   twist most   52 Nm
+== M1
+as recorded                            short L   0.0 R   0.0   bal   0.9 worst  15.9   load least 0.00 most 1.76 g   twist most  120 Nm
+hips -8 cm, in 12%                     short L   0.0 R   0.0   bal   1.3 worst  18.7   load least 0.00 most 3.00 g   twist most  120 Nm
+hips -8 cm, in by landing (40%)        short L   0.0 R   0.0   bal   1.3 worst  18.6   load least 0.00 most 1.66 g   twist most  120 Nm
+hips -8 cm, in 0-70%, out 70-140%      short L   0.0 R   0.0   bal   2.1 worst  19.7   load least 0.00 most 1.70 g   twist most  120 Nm
+hips -15 cm, in 12%                    short L   0.0 R   0.0   bal   2.1 worst  21.1   load least 0.00 most 4.27 g   twist most  120 Nm
+hips -15 cm, in by landing (40%)       short L   0.0 R   0.0   bal   2.1 worst  21.0   load least 0.00 most 1.57 g   twist most  120 Nm
+hips -15 cm, in 0-70%, out 70-140%     short L   0.0 R   0.0   bal   3.9 worst  22.8   load least 0.00 most 1.64 g   twist most  120 Nm
+hips +3 cm, in by landing              short L   2.3 R   0.0   bal   0.8 worst  16.9   load least 0.00 most 1.80 g   twist most  120 Nm
+hips +8 cm, in by landing              short L   6.3 R   0.0   bal   0.8 worst  27.3   load least 0.05 most 1.87 g   twist most  120 Nm
+body AND push foot spot +10 cm on      short L   0.0 R   0.0   bal   1.3 worst  39.6   load least 0.00 most 1.76 g   twist most  119 Nm
+   body alone +10 cm, same easing      short L   0.0 R   0.0   bal   1.2 worst  38.3   load least 0.00 most 1.76 g   twist most  115 Nm
+body AND push foot spot -10 cm on      short L   0.0 R   0.0   bal   0.7 worst  14.7   load least 0.00 most 1.76 g   twist most  121 Nm
+   body alone -10 cm, same easing      short L   6.7 R   0.0   bal   2.7 worst  24.3   load least 0.00 most 1.76 g   twist most  124 Nm
+body AND push foot spot +25 cm on      short L   0.0 R   0.0   bal   2.0 worst  81.5   load least 0.00 most 1.76 g   twist most  117 Nm
+   body alone +25 cm, same easing      short L   0.0 R   0.0   bal   8.8 worst  78.3   load least 0.00 most 1.76 g   twist most  108 Nm
+body AND push foot spot -25 cm on      short L   0.0 R   0.0   bal   1.4 worst  33.7   load least 0.00 most 1.76 g   twist most  123 Nm
+   body alone -25 cm, same easing      short L  17.6 R   0.0   bal   8.4 worst  37.0   load least 0.00 most 1.76 g   twist most  131 Nm
+body by a smooth law, ends only        short L   0.0 R   0.0   bal   5.8 worst  76.3   load least 0.00 most 1.76 g   twist most  124 Nm   law against recording, most 20.3 cm
+free arm at the side, bent             short L   0.0 R   0.0   bal   0.9 worst  17.2   load least 0.00 most 1.76 g   twist most  212 Nm
+      hand fastest against hips 8.1 m/s, recorded 2.6
+both arms                              short L   0.0 R   0.0   bal   2.3 worst  19.1   load least 0.00 most 1.83 g   twist most  224 Nm
+      hand fastest against hips 8.1 m/s, recorded 4.7
+head looks 50 deg on                   short L   0.0 R   0.0   bal   0.9 worst  19.4   load least 0.00 most 1.76 g   twist most  114 Nm
