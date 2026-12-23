@@ -10,7 +10,7 @@ const Ball = (() => {
     outGo: 0.10, aheadGo: 0.30, lowGo: 0.52,        // where he lets go, from the shoulder: to the side, ahead; the ball no lower than this
     outMet: 0.16, aheadMet: 0.16, met: [0.62, 0.98], metUnder: 0.62, upMet: 2.0,   // where he meets it: to the side, ahead; how high (this far under the shoulder, between the two); how fast it still rises
     hold: 0.36, holdLeast: 0.2, holdMost: 0.72, afterFoot: 0.03, wFoot: 45, wHold: 5, wArm: 0.6, wLeg: 60, wOver: 30,   // the push waits for the other foot's landing: the bounce comes this long after it
-    leg: 0.21, bounceSteer: 1.4, airSteer: 5, lean: 0.62, leanHalf: 0.045, over: 0.12, handAcc: 110, pushAcc: 100, brake: 55
+    leg: 0.21, clear: 0.32, under: 0.3, elbow: 14, early: 0.16, bounceSteer: 1.4, airSteer: 5, lean: 0.62, leanHalf: 0.045, over: 0.28, handAcc: 110, pushAcc: 100, brake: 55
   };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
   const N = h => h > 0 ? 'L' : 'R', spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const u = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(u, v), d = dot(u, v) * (1 - c); return V(v.x * c + x.x * s + u.x * d, v.y * c + x.y * s + u.y * d, v.z * c + x.z * s + u.z * d); };
@@ -30,20 +30,20 @@ const Ball = (() => {
 
   // THE PLAN while it is in the hand: when to let go, where, and to where it goes. Tried against where his body, feet and own arm will be
   function plan(b, m) {
-    const h = b.hand, to = b.want ? -h : h, cross_ = to !== h, best = { c: 1e9 }, lo = cross_ ? Math.max(0.1, 0.16 - b.t) : Math.max(0.04, S.holdLeast - b.t), hi = Math.max(lo + 0.01, cross_ ? lo + 0.14 : S.holdMost - b.t), slow = Math.hypot(m.vx, m.vz) < 1;
+    const h = b.hand, to = b.want ? -h : h, cross_ = to !== h, best = { c: 1e9 }, lo = cross_ ? Math.max(0.09, 0.14 - b.t) : Math.max(0.04, S.holdLeast - b.t), hi = Math.max(lo + 0.01, cross_ ? lo + 0.22 : S.holdMost - b.t), slow = Math.hypot(m.vx, m.vz) < 1;
     const land = []; { let was = M.ahead(m, 0).down; const bit = h > 0 ? 2 : 1; for (let t = 1 / 60; t < hi + 0.25; t += 1 / 60) { const A = M.ahead(m, t); if (A.past) break; if (A.down & bit && !(was & bit)) land.push(t); was = A.down; } }
     const step = Math.max(1 / 60, (hi - lo) / 14);
     for (let t = lo; t <= hi + 1e-6; t += step) {
       const A = M.ahead(m, t), sh = A.p('sh' + N(h)), rec = A.p('palm' + N(h));
-      for (const [io, ia] of cross_ ? [[-0.12, 0.08], [-0.05, 0.16], [0.03, 0]] : [[0, 0], [0.1, -0.08], [-0.05, 0.12]]) {
+      for (const [io, ia] of cross_ ? [[-0.12, 0.08], [-0.05, 0.16], [0.03, 0], [-0.1, 0.27]] : [[0, 0], [0.1, -0.08], [-0.05, 0.12]]) {
         const out = h * (S.outGo + io), fw = S.aheadGo + ia, R = arm(), y = Math.max(S.lowGo, sh.y - Math.sqrt(Math.max(0.05, R * R - out * out - fw * fw)) - S.r * 0.95), go = at(A, sh, out, fw, y);
         // where it comes back
         const c0 = M.ahead(m, t + 0.33), s2 = c0.p('sh' + N(to)), hc = clamp(s2.y - S.metUnder, S.met[0], S.met[1]) - (cross_ ? 0.12 : 0), F = push(y, hc, cross_ ? 1.2 : S.upMet), C = M.ahead(m, t + F.T), sc = C.p('sh' + N(to));
-        for (const jo of cross_ ? [0, 0.08] : [0, 0.12, 0.22]) {
-          const ct = at(C, sc, to * (S.outMet + jo - (cross_ ? 0.08 : 0)), S.aheadMet + (cross_ ? 0.06 : 0), hc), vx = (ct.x - go.x) / F.T, vz = (ct.z - go.z) / F.T; let c = 0;
-          const tb = t + F.td; if (land.length) { let d = 9; for (const l of land) d = Math.min(d, Math.abs(tb - l - S.afterFoot)); c += (cross_ ? 0.15 : 1) * S.wFoot * Math.min(0.02, d * d); } { const d = b.t + t - S.hold; c += (cross_ ? 8 : slow || !land.length ? S.wHold * 3 : S.wHold) * d * d; }
-          c += S.wArm * len(sub(go, V(rec.x, rec.y - S.r, rec.z))) ** 2 + jo * 0.7 + Math.abs(ia) * 0.3 + Math.abs(io) * 0.3;
-          for (let k = 1; k < 9; k++) { const u = F.T * k / 9, p = u < F.td ? V(go.x + vx * u, go.y - F.vd * u - 4.905 * u * u, go.z + vz * u) : (() => { const w = u - F.td, v0 = (F.vd + S.g * F.td) * S.e; return V(go.x + vx * u, S.r + v0 * w - 4.905 * w * w, go.z + vz * u); })(), E = M.ahead(m, t + u); for (const q of 'LR') { const kn = E.p('knee' + q), an = E.p('ankle' + q), d = Math.min(segD(p, kn, an), segD(p, an, E.p('tiptoe' + q)), segD(p, E.p('hip' + q), kn)); if (d < S.leg) c += S.wLeg * (S.leg - d) ** 2; } if (c > best.c) break; }
+        for (const jo of cross_ ? [0, 0.08, 0.16] : [0, 0.12, 0.22]) for (const ja of cross_ ? [0, 0.14] : [0]) {
+          const ct = at(C, sc, to * (S.outMet + jo - (cross_ ? 0.08 : 0)), S.aheadMet + (cross_ ? 0.06 : 0) + ja, hc), vx = (ct.x - go.x) / F.T, vz = (ct.z - go.z) / F.T; let c = 0;
+          const tb = t + F.td; if (land.length) { let d = 9; for (const l of land) d = Math.min(d, Math.abs(tb - l - S.afterFoot)); c += (cross_ ? 0.15 : 1) * S.wFoot * Math.min(0.02, d * d); } { const d = b.t + t - S.hold; c += cross_ ? 1.6 * (t - lo) + ja : (slow || !land.length ? S.wHold * 3 : S.wHold) * d * d; }
+          c += (cross_ ? 0 : S.wArm) * len(sub(go, V(rec.x, rec.y - S.r, rec.z))) ** 2 + jo * 0.7 + Math.abs(ia) * 0.3 + Math.abs(io) * 0.3;
+          for (let k = 1; k < 9; k++) { const u = F.T * k / 9, p = u < F.td ? V(go.x + vx * u, go.y - F.vd * u - 4.905 * u * u, go.z + vz * u) : (() => { const w = u - F.td, v0 = (F.vd + S.g * F.td) * S.e; return V(go.x + vx * u, S.r + v0 * w - 4.905 * w * w, go.z + vz * u); })(), E = M.ahead(m, t + u); for (const q of 'LR') { const kn = E.p('knee' + q), an = E.p('ankle' + q), d = Math.min(segD(p, kn, an), segD(p, an, E.p('tiptoe' + q)), segD(p, E.p('hip' + q), kn)); if (d < S.leg) c += (cross_ ? 2 : 1) * S.wLeg * (S.leg - d) ** 2; } if (c > best.c) break; }
           if (c < best.c) Object.assign(best, { c, t, go, v: V(vx, -F.vd, vz), T: F.T, to, tb, foot: land.length ? land.reduce((a, l) => Math.abs(tb - l) < Math.abs(tb - a) ? l : a) - tb : null });
         }
       }
@@ -70,6 +70,8 @@ const Ball = (() => {
     if (b.state === 'hand') {
       if (b.plan) b.plan.t -= dt; if (!b.plan || b.look <= 0 && b.plan.t > 0.05 || b.lx !== m.c || !b.plan.t) { if (!b.plan || b.plan.t > 0.045) { b.plan = plan(b, m); } b.look = 0.05; b.lx = m.c; }
       const p = b.plan, q = V(b.x, b.y, b.z), v = V(b.vx, b.vy, b.vz), a = drive(q, v, p.go, p.v, Math.max(p.t, 0.035), S.pushAcc);
+      // not through his own chest, nor up at his shoulder, nor out of his arm's length: held off all three, softly
+      { const cx = (J.pelvis.x + J.mid.x) / 2, cz = (J.pelvis.z + J.mid.z) / 2, dx = b.x - cx, dz = b.z - cz, d = Math.hypot(dx, dz) || 1e-6, o = S.clear - d; if (o > 0) { const k = 700 * o - 24 * Math.min(0, ((b.vx - m.vx) * dx + (b.vz - m.vz) * dz) / d); a.x += dx / d * k; a.z += dz / d * k; } const u = b.y - (sh.y - S.under); if (u > 0) a.y -= 700 * u + 24 * Math.max(0, b.vy); const f = V(b.x - sh.x, b.y - sh.y, b.z - sh.z), l = len(f), far = l - arm() - S.r - 0.06; if (far > 0) { const k = 900 * far + 24 * Math.max(0, ((b.vx - m.vx) * f.x + b.vy * f.y + (b.vz - m.vz) * f.z) / l); a.x -= f.x / l * k; a.y -= f.y / l * k; a.z -= f.z / l * k; } }
       b.vx += a.x * dt; b.vy += a.y * dt; b.vz += a.z * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (p.t <= dt) { // let go: from here it is a real ball
         const s = p.to === b.hand ? 0 : 1; const F = p; b.vx = F.v.x; b.vy = F.v.y; b.vz = F.v.z; b.log.push({ t: m.t, k: 'go', hand: b.hand, to: p.to, held: b.t, y: b.y }); b.state = 'air'; b.to = p.to; if (s) b.want = false; b.n = 0; b.t = 0; b.m = null; b.look = 0; b.free = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz }; b.goHand = b.hand; }
@@ -104,25 +106,31 @@ const Ball = (() => {
   const UPPER = ['spine', 'mid', 'neck', 'chest', 'head', 'nose', 'shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'tipL', 'tipR'], ABOVE = { pelvis: UPPER, spine: UPPER.slice(1), mid: UPPER.slice(2) }, STIFF = { head: 1, nose: 1 };
   function lean(J, w) { const K = Object.assign({}, J); if (len(w) < 1e-6) return K; const t = V(w.x / 3, w.y / 3, w.z / 3), hd = sub(J.head, J.neck), ns = sub(J.nose, J.head); for (const o of ['pelvis', 'spine', 'mid']) { const c = K[o]; for (const k of ABOVE[o]) K[k] = add(c, spin(sub(K[k], c), t)); } K.head = add(K.neck, hd); K.nose = add(K.head, ns); return K; }
   function bend(b, m, J, h, dt) {
-    const n = N(h), T = b.p, R = arm(); let w = V(0, 0, 0), K = J;
+    const n = N(h), R = arm(), q = b.state === 'air' && b.n && b.m && b.m.t < S.early ? b.m : null; let T = b.p; const E = T;
+    if (q) { const s0 = J['sh' + n], d = sub(q.P.p, q.sh); if (len(d) > len(sub(E, s0))) T = add(s0, d); }   // the shoulder goes ahead of the hand: it is there when the ball comes
+    let w = V(0, 0, 0), K = J;
     for (let i = 0; i < 5; i++) { const s = K['sh' + n], d = sub(T, s), l = len(d), o = l - R; if (o < 0.002) break; const a = sub(s, K.pelvis), x = cross(a, d), q = len(x) / (l * dot(a, a)); if (q < 1e-4) break; w = add(w, unit(x), Math.min(0.4, o * 1.35 / Math.max(0.3, len(x) / l) )); const wl = len(w); if (wl > S.lean) { w = V(w.x * S.lean / wl, w.y * S.lean / wl, w.z * S.lean / wl); K = lean(J, w); break; } K = lean(J, w); }
     // it comes and goes smoothly, in his own frame
     const c = Math.cos(m.yaw), s = Math.sin(m.yaw), lw = V(w.x * c - w.z * s, w.y, w.x * s + w.z * c); { const y = 2 * 0.693 / S.leanHalf, e = Math.exp(-y * dt); for (const k of 'xyz') { const x = b.w[k] - lw[k], j = b.wv[k] + x * y; b.w[k] = lw[k] + e * (x + j * dt); b.wv[k] = e * (b.wv[k] - j * y * dt); } }
     K = lean(J, V(b.w.x * c + b.w.z * s, b.w.y, -b.w.x * s + b.w.z * c)); b.info.lean = len(b.w);
     // the hand that had the ball goes back to what his recording does with it
     if (b.old) { b.old.w -= dt / 0.28; if (b.old.w <= 0) b.old = null; }
-    for (const [g, tgt, k] of [[n, T, 1], ...(b.old ? [[n === 'L' ? 'R' : 'L', null, 0]] : [])]) {
-      if (k) { const was = b.has === n ? 1 : b.sw || 0; b.sw = Math.min(1, (b.has === n ? b.sw === undefined ? 1 : b.sw : 0) + dt / 0.12); b.has = n; armTo(K, J, g, tgt, b.n3 || V(0, 1, 0), m, h); }
-      else { const u = b.old.w, e = u * u * (3 - 2 * u), own = palmAt(K, g); b.old.p = add(b.old.p, V(m.vx, 0, m.vz), dt); armTo(K, J, g, add(own, sub(b.old.p, own), e), null, m, -h, e); } }
+    for (const [g, tgt, k] of [[n, E, 1], ...(b.old ? [[n === 'L' ? 'R' : 'L', null, 0]] : [])]) {
+      if (k) { const was = b.has === n ? 1 : b.sw || 0; b.sw = Math.min(1, (b.has === n ? b.sw === undefined ? 1 : b.sw : 0) + dt / 0.12); b.has = n; armTo(K, J, g, tgt, b.n3 || V(0, 1, 0), m, h, b, dt); }
+      else { const u = b.old.w, e = u * u * (3 - 2 * u), own = palmAt(K, g); b.old.p = add(b.old.p, V(m.vx, 0, m.vz), dt); armTo(K, J, g, add(own, sub(b.old.p, own), e), null, m, -h, b, dt, e); } }
     return K;
   }
-  function armTo(K, J, n, palm, nor, m, side, e = 1) {
+  function armTo(K, J, n, palm, nor, m, side, b, dt, e = 1) {
     const s = K['sh' + n], own = unit(sub(K['tip' + n], K['wrist' + n])), c = Math.cos(m.yaw), z = Math.sin(m.yaw); let hd = own;
     if (nor) { let f = sub(palm, s); f = add(f, V(z, 0, c), 0.35); f = V(f.x, f.y * 0.3, f.z); hd = add(f, nor, -dot(f, nor)); hd = unit(hd); }
-    let wr = add(palm, hd, -HA), d = sub(wr, s), l = len(d); const most = (UA + FA) * 0.992; if (l > most) { wr = add(s, d, most / l); d = sub(wr, s); l = most; }
+    let wr = add(palm, hd, -HA), d = sub(wr, s), l = len(d); const most = (UA + FA) * 0.992; if (nor) for (let k = 0.1, h0 = hd, line = unit(sub(palm, s)); l > most && k < 1.05; k += 0.1) { hd = unit(add(V(h0.x * (1 - k), h0.y * (1 - k), h0.z * (1 - k)), line, k)); wr = add(palm, hd, -HA); d = sub(wr, s); l = len(d); }   // at full stretch the hand reaches on in line with the arm
+    if (l > most) { wr = add(s, d, most / l); d = sub(wr, s); l = most; }
     if (l < 0.12) { d = V(d.x, d.y - 0.12, d.z); l = len(d); wr = add(s, d); }
-    const u = unit(d), el = sub(K['elbow' + n], s); let p = add(unit(el), V(c * side * 0.45 - z * 0.5, -0.1, -z * side * 0.45 - c * 0.5), nor ? 1 : 0.2); p = unit(add(p, u, -dot(p, u))); const ca = clamp((UA * UA + l * l - FA * FA) / (2 * UA * l), -1, 1), sa = Math.sqrt(1 - ca * ca);
-    K['elbow' + n] = add(add(s, u, UA * ca), p, UA * sa); K['wrist' + n] = wr; K['tip' + n] = add(wr, hd, 2 * HA);
+    const u = unit(d), el = sub(K['elbow' + n], s); let p = add(unit(el), V(c * side * 0.45 - z * 0.5, -0.1, -z * side * 0.45 - c * 0.5), nor ? 1 : 0.2); p = unit(add(p, u, -dot(p, u)));
+    // the elbow swings round the arm no faster than an elbow can
+    { const o = (b.pole = b.pole || {})[n], fresh = o && m.t - o.t < 0.05; let w = fresh ? V(o.x * c + o.z * z, o.y, -o.x * z + o.z * c) : unit(el); w = add(w, u, -dot(w, u)); if (len(w) > 0.05) { w = unit(w); const x = cross(w, p), g = Math.atan2(dot(x, u), dot(w, p)); p = spin(w, V(u.x * clamp(g, -S.elbow * dt, S.elbow * dt), u.y * clamp(g, -S.elbow * dt, S.elbow * dt), u.z * clamp(g, -S.elbow * dt, S.elbow * dt))); } b.pole[n] = { x: p.x * c - p.z * z, y: p.y, z: p.x * z + p.z * c, t: m.t }; }
+    const ca = clamp((UA * UA + l * l - FA * FA) / (2 * UA * l), -1, 1), sa = Math.sqrt(1 - ca * ca);
+    K['elbow' + n] = add(add(s, u, UA * ca), p, UA * sa); K['wrist' + n] = wr; K['tip' + n] = add(wr, hd, 2 * HA); if (e < 0.5) { const k = e * 2, o = add(s, el), q = K['elbow' + n]; K['elbow' + n] = add(s, unit(sub(add(o, sub(q, o), k), s)), UA); }
   }
   return { make, step, swap, S, fly, palmAt };
 })();
