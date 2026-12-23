@@ -1,4 +1,4 @@
-// real-man.js: the real player under your stick, his jog (M190). body.js moves the body as before; this file draws the man on it from the recordings CJ picked for a jog.
+// real-man.js: the real player under your stick: his jog (M190), start, stop, turn round and stand (M191). body.js moves the body as before; this file draws the man on it from the recordings CJ picked for a jog.
 //   const J = RealMan.pose(B, dt)     call it once every 120 Hz step after the body has moved, like Motion.pose; it reads B and writes only B.rm, its own memory
 //   RealMan.STRIDES, RealMan.LEFT_OUT  the strides in use and the ones left out, with how far apart their ends were;   B.rm.gave  how often a foot had to give way
 // How it works
@@ -9,7 +9,11 @@
 //      the way the five clips share it, and drawn by up to 2 in 100 toward the step rate that the five clips together show at that speed.
 //   4. A planted foot stays where it came down and moves only by the recorded slide. The leg is worked out to it. A leg that would have to be longer than it is lets the heel come up, then the foot gives way (counted).
 //   5. In a curve the line of his steps is bent like his path, his legs lean what the turn asks for, his trunk, hips and head a share of it (LEAN, from lean-fit.js).
-//   6. Standing, and the fade between standing and jogging, are NOT made yet: one still picture of a start (102_32) and a plain fade.
+//   6. A start, a stop, the turn round and the stand are whole recordings (real-cuts.js), cut at their landings. His own steps carry the body then (drive, called by body.js); in the jog the game's body moves as before.
+//   7. CJ's rule for a step (FEEL, sliders on the page): in the first 25% of a step a change of the stick counts at once; after that the step goes on, at 70% the next move is picked by the stick as it is then (choose:
+//      the landing of the foot that is on its way whose speed and picture are nearest his), the blend into it begins there, 1.2 times as fast, and ends at its landing. Bending his run by under 30 degrees and pushing more or less are free.
+//      With both feet down and hardly moving he can do anything at once. A blend too short to be more than a jump (SHORT) waits for the first moment of the next step.
+//   8. A bend in the jog starts off the outside foot, which comes down as far out as he will lean; the last foot in it comes down as if it were over (drive, "grip"; pose, "wide"). That is what keeps a flicked stick from crossing his feet.
 'use strict';
 const RealMan = (() => {
   const node = typeof module !== 'undefined', Mo = node ? require('./motion.js') : Motion, M = node ? require('./real-measure.js') : RealMeasure, Tr = node ? require('./real-tracks.js') : RealTracks;
@@ -80,6 +84,8 @@ const RealMan = (() => {
   /* 6. STARTS, STOPS, THE TURN ROUND AND THE STAND (M191; real-cuts.js) */
   const FEEL = { moment: 0.25, commit: 0.7, hurry: 1.2, atOnce: false, start: 7, brake: 6 };   // CJ's rule for a step (docs/DECISIONS.md, "The new body"), first values are guesses; start: how hard he gets going (m/s2, CJ 21 Dec), brake: how hard he stops
   const C = (node ? require('./real-cuts.js') : RealCuts).make({ bones, fix: t => { const T = TILT[t.id.split('_')[0]]; if (!T) return; const a = T.trunk / DEG, h = T.head / DEG, c = Math.cos(a), s = Math.sin(a), hc = Math.cos(h), hs = Math.sin(h); for (const b of t.F) { for (const k of [...TRUNK, ...SD.flatMap(S => ARM.map(x => x + S))]) b[k] = roll(b[k], c, s); b.headV = roll(b.headV, hc, hs); b.noseV = roll(b.noseV, hc, hs); } } });
+  // TUNE, found by sweeps over flicked sticks (go-check.js 2 and 3): long, stretch: how much longer than recorded a step may get;  over, gain: how fast his body goes back over his feet;  inner: the grip (m/s2) a bend has off the inside foot;  wide, ends, win: 8. above;
+  // sharp: more than this off his way a slow man turns round over his feet;  soon: what a second of a longer stop costs in the choice, twist: a degree of shoulder, brakeFirst: a braking step before a turn (all in cm of picture);  up: how near his speed a start must be to end in the jog;  lot: choices this close are drawn by lot
   const STAND = C.stands[0].F[0], STILL = 0.35, SHARP = 60 / DEG, BEND = 30 / DEG, RUNS = 2.2, FREE = 0.22, SETTLE = 0.3, MOST = 3.4, SHORT = 0.07, TUNE = { long: 1.2, over: 1, gain: 5, exit: 140, inner: 3, wide: 0.5, ends: 1, win: 30, sharp: 0.5, soon: 10, twist: 1, brakeFirst: 5, stretch: 1.25, push: 1, run: 0, slowest: 1, up: 1, lot: 4 };   // TUNE.long: a step of his turn gets no longer than this over the recorded one; he gets to a higher speed with the next. STILL: under this speed, with both feet down, he can do anything at once. SHARP: more than this off his way is a sharp turn. BEND: less than this is steering, free as ever. RUNS: from this speed on he jogs. MOST: the fastest the real one turns (143_42, 197 degrees a second). SHORT: a blend shorter than this is a jump; so late in a short step the change waits for the first moment of the next. FREE, SETTLE: seconds from the stand into a move, and back
   const top = t => Math.max(...t.vz), acc = (t, a, b) => { const v = t.vz, i = v.findIndex((x, q) => q >= a && x > 0.8), j = v.findIndex((x, q) => q > i && x > 0.75 * Math.max(...v.slice(a, b))); return (v[j] - v[i]) / (j - i) * 120; };
   for (const t of C.starts) { t.ref = M.mean(t.land.slice(1).map(l => t.vz[l.q])); t.acc = acc(t, 0, t.n); }
@@ -138,7 +144,7 @@ const RealMan = (() => {
   }
   const same = (m, S, I, B) => { const k = kindOf(m.A), v = m.v; if (k === 'stops') return !I.V || (Math.abs(wrap(I.th - Math.atan2(B.vx, B.vz))) > SHARP && v > 5); if (!I.V) return k === 'stand'; if (k === 'turns') return Math.abs(wrap(I.th - m.aim)) < SHARP; if (k === 'starts' || k === 'jog') return Math.abs(wrap(I.th - (v > 0.6 ? Math.atan2(B.vx, B.vz) : m.h))) < SHARP; return false; };
   // the end of a start or a turn: he jogs on from the first landing at which he is up to it
-  const upTo = (m, s) => { const n = next(s.c, s.q); if (!n) return true; if (s.c.kind === 'turns' && n.q < s.c.mid + TUNE.exit) return false; return (s.c.vz[n.q] * s.k > TUNE.up * m.V && m.v > TUNE.run * m.V) || !next(s.c, n.q); };
+  const upTo = (m, s) => { const n = next(s.c, s.q); if (!n) return true; if (s.c.kind === 'turns' && n.q < s.c.mid + TUNE.exit) return false; return (s.c.vz[n.q] * s.k > (s.c.kind === 'turns' ? 0.82 : TUNE.up) * m.V && m.v > TUNE.run * m.V) || !next(s.c, n.q); };
 
   /* THE BODY UNDER HIS STEPS: called by body.js before it moves the body. Gives back the stick a jog may hear, or nothing when his steps have carried the body themselves */
   function drive(B, c, dt) {

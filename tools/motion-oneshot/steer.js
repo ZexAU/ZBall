@@ -35,12 +35,14 @@ const Steer = (() => {
   const straight = v => by(() => ({ x: 0, z: 1, walk: v }), { vz: v });
   // a start, a stop, the turn round: not led along the clip's path but steered as a person would, by a push, a letting go, a pull back (M191), so timed that picture i of it is picture i of the clip:
   // at (seconds of the clip): the first foot leaves the floor (start), the braking or turning landing (stop, back).  v: how fast he goes before or after.  who: real-man.js
+  // GO: [when, how fast, and the seconds of the clip that are measured]
+  const GO = { start: { '104_06': [0.7, 3.1, 0.6, 2.4], '104_08': [0.78, 3.3, 0.7, 2.4], '143_42': [2.17, 3, 2.0, 3.8] }, stop: { '127_20': [0.59, 4.2, 0.25, 1.75], '127_18': [0.60, 3.9, 0.25, 1.75], '16_08': [0.59, 3.6, 0.25, 1.75] }, back: { '143_42': [3.79, 3, 3.7, 6.4] } };
   function go(kind, at, v, who, lot) {
     const mk = (t0, first) => { const r = by(kind === 'start' ? t => t < t0 ? {} : { x: 0, z: 1, walk: v } : t => t < t0 ? { x: 0, z: 1, walk: v } : kind === 'stop' ? {} : { x: 0, z: -1, walk: v }, kind === 'start' ? {} : { vz: v }); if (lot) r.men[0].lot = lot; return r; };
     if (kind === 'start') return mk(at - 0.215);
     let best = null; const want = kind === 'stop' ? 'stops' : 'turns'; for (let k = 0; k < 60; k++) { const t0 = at - 0.6 + k / 100, r = mk(t0), B = r.men[0]; who.pose(B, 1 / F); let hit = null; while (r.t < at + 0.3 && hit === null) { r.step(1 / F); const J = who.pose(B, 1 / F), s = B.rm.N || B.rm.A; if (s.t === 'cut' && s.c.kind === want && J.falls.length) hit = r.t; } if (hit !== null && (!best || Math.abs(hit - at) < best[0] - 1e-9)) best = [Math.abs(hit - at), t0]; }
     return mk(best[1]);
   }
-  return { follow, go, plan, track, flip, by, straight };
+  return { follow, go, GO, plan, track, flip, by, straight };
 })();
 if (typeof module !== 'undefined') module.exports = Steer;

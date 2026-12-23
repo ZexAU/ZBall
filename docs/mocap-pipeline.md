@@ -194,4 +194,25 @@ Why: `motion.js`, "3. THE CUT". A slide is left out of the cut's own turn only w
 
 **The lean is physics.** In the five wide turns (4 to 14 degrees asked) the line from foot to hips leans 1.03 of atan(speed x turning / 9.81), trunk 0.57, hips 0.63, head 0.65 of it. No wide turn bends sharper than about 6 m from the middle; tighter than that the rule is carried on, not seen. It was measured over whole strides, so it is asked over the last stride (0.7 s) and never more than he is turning at that moment. Asked of each moment by itself, a quick 45 degree change of direction tipped his legs by 42 degrees at once and threw his feet across each other by up to 69 cm (CJ, 23 Dec); now 19 degrees, and no crossing in one such turn. Flicking the stick to and fro still crosses by up to 29 cm: that needs the sharp turn's own recordings.
 
-**Not made:** standing (one picture of 102_32), the fade to and from it, starts, stops, sharp turns, sprint, changing his mind in a step.
+**Not made here, made in M191 (below):** standing, starts, stops, the turn round, changing his mind in a step. Still not made: the sharp turn on the run, a sprint.
+
+### He starts, stops, turns round, and finishes his step (M191, 23 Dec; `real-cuts.js`, `real-man.js`)
+
+How it works is at the top of `real-man.js` (6 to 8). `real-cuts.js` holds the list of clips in use (`USED`); a clip CJ turns down comes out there and nowhere else. Tests: `node tools/motion-oneshot/go-check.js` (changes of move, flicks, taps, how long he takes to answer, the stand), `real-check.js start stop back --steered` (beside their clips), `jog-check.js` (the jog, unchanged), `sheet.js --go` (`sheets/go-*.jpg`).
+
+New clips (all CMU): starts 104_06, 104_08; stops 127_18, 127_19 (one hand flies up, not used), 127_20; 143_42: a stand of 2 s, a start, a jog, a turn right round over planted feet, a jog back, a stop.
+
+| Correction | Size |
+|---|---|
+| 104's floor sinks along his way: levelled | 0.8 cm a metre |
+| 104's toe marker is lost while the foot swings (it spins round the ankle in 0.1 s): filled, foot against shin, from the good pictures around it | 157 of 674 and 115 of 628 foot pictures |
+| A foot that points straight down keeps the way it was looking (only 104_06, 08, 127_18, 19, 20; a few pictures of the older clips have the same fault and are as CJ judged them) | a few pictures a swing |
+| A sole the capture puts under the floor is lifted onto it, one number a footfall | 5 cm at most (104) |
+| Every start, stop and turn also in a mirror, so that either foot can be first | |
+| The last 0.4 s of a stop slowed to nothing | under 0.2 m/s |
+| The stand (143_42, 1.4 s) goes round, its ends' difference spread over it | under 1 cm |
+| Played 0.85 to 1.2 times as fast, steps of a start and a turn up to 1.25 times as long, to fit 4.5 m/s and CJ's 7 m/s2 | |
+| A turn of less or more than the recorded 185 degrees: the turning scaled, as fast as it can be without his turning faster than recorded | |
+
+**A bend starts off the outside foot.** What crossed his feet when the stick was flicked was the lean: it throws both feet outward, and the inside foot, landing first, came down across the other. So the outside foot comes down wide before the bend, off the inside foot he may only add 3 m/s2 of turning, and the last inside foot lands as if the bend were over. A held curve is not touched.
+

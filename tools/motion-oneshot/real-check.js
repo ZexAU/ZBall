@@ -8,10 +8,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), M = require('./real-measure.js'), MOVES = require('./real-moves.js'), Steer = require('./steer.js'), Tracks = require('./real-tracks.js'), RealMan = require('./real-man.js');
 const steered = process.argv.includes('--steered'), WHO = steered ? RealMan : undefined;
-// the start, the stop and the turn round under a stick, beside the clips they are made of: [clip, from, to], and in go: what the steered one is timed by (steer.js go) and how fast he runs
-const GO = [{ id: 'start', label: 'Start, by a push of the stick, beside the clips it is made of', clips: [['104_06', 0.6, 2.4], ['104_08', 0.7, 2.4], ['143_42', 2.0, 3.8]], go: { '104_06': [0.7, 3.1], '104_08': [0.78, 3.3], '143_42': [2.17, 3] } },
-  { id: 'stop', label: 'Stop, by letting go, beside the clips it is made of', clips: [['127_20', 0.25, 1.75], ['127_18', 0.25, 1.75], ['16_08', 0.25, 1.75]], go: { '127_20': [0.59, 4.2], '127_18': [0.60, 3.9], '16_08': [0.59, 3.6] } },
-  { id: 'back', label: 'Turn round, by pulling back, beside its clip', clips: [['143_42', 3.7, 6.4]], go: { '143_42': [3.79, 3] } }];
+// the start, the stop and the turn round under a stick, beside the clips they are made of (steer.js, GO)
+const GO = [['start', 'Start, by a push of the stick, beside the clips it is made of'], ['stop', 'Stop, by letting go, beside the clips it is made of'], ['back', 'Turn round, by pulling back, beside its clip']].map(([id, label]) => ({ id, label, clips: Object.entries(Steer.GO[id]).map(([c, g]) => [c, g[2], g[3]]), go: Steer.GO[id] }));
 const RUN = ['lean', 'side', 'hip', 'bob', 'knee', 'heel', 'twist', 'arm', 'step', 'rate', 'wide', 'cross', 'across', 'down', 'nod', 'look'], SLIDE = ['lean', 'side', 'hip', 'bob', 'knee', 'heel', 'twist', 'arm', 'step', 'rate', 'wide', 'crossT', 'down'], PIVOT = ['lean', 'side', 'hip', 'bob', 'knee', 'heel', 'twist', 'arm', 'down'];
 const ONE = { cross: 1, across: 2, crossT: 1 };   // a share is one number a clip; the furthest is the furthest
 const val = (k, v) => !v.length ? NaN : ONE[k] === 2 ? Math.max(...v) : ONE[k] ? M.mean(v) : M.q(v, 0.5);
