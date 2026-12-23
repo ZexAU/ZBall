@@ -238,11 +238,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M191: You steer the real player: he starts, stops, turns round, and finishes his step
-Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (75 building, 15 measuring)        For: big; the second move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M190
+Status: Waiting for CJ        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (75 building, 15 measuring)        For: big; the second move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M190
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Open the page (same address) and press the three moves marked (new): Start from a stop, clips 5 and 6; Sudden stop, clips 5, 6 and 7; Turn round. For each: good, or not, and what is wrong with it?
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 03:12: "a human can't really change his mind a third through a step though, so we may just need to do speed ups slow downs based on the input"; 03:13: "then we only speed the blending. if an input changes, it continues as normal until say 70% of the way through, then we pick the blend and speed the transition to match whatever metric we decide feels good"; "short buffer at the start where you can change your mind is good. otherwise a tiny tap would lock you into 70% of a step"; 04:59, steering M190: "yeah any flicking causes cross overs. thats the animation blending and input commitment steps that'll sovle that"; 16 Dec, his complaint about turning back: "the character slows down until zero, then spins, then runs the other way like normal".
@@ -275,7 +275,8 @@ Pass lines (the Agent's, only what "Passes if" needs):
 Then publish the page to the same address (https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU), set Waiting for CJ with `CJ: look | its chat | ...`, and write his words under Results. Ask what looks or feels wrong, never for a number.
 Reading rule: a difference inside the real one's own spread is none. Stop condition: a start or stop cannot be joined to the jog without his feet sliding or his body snapping: show the worst and stop. If finishing his step makes him feel late to CJ, that is a finding about the sliders, not a failure.
 Expected in CJ's game: nothing yet. In the sandbox: he stands and breathes, steps off, brakes and stands, turns round without the spin, and a flicked stick no longer ties his legs.
-Results (Agent): -
+Results (Agent): 23 Dec, under way on `motion-oneshot`.
+- **Six new clips on the page, waiting for CJ's word** (Spec 1), https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU. Start from a stop: 5 (104_06), 6 (104_08). Sudden stop: 5 (127_20), 6 (127_18), 7 (127_19). Turn round: 1 (143_42).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
