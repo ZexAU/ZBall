@@ -158,7 +158,7 @@ Read by the Mediator: 24 Dec, 01:56
 ## 23: Ball trials E and F
 | Job | Status | Needs |
 |---|---|---|
-| 23-researcher | Taken | - |
+| 23-researcher | Done | - |
 | 23-checker | Open | 23-researcher |
 
 ## 24: The shortest way to get the new man into the real game
