@@ -127,19 +127,20 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Taken over: 23 Dec 2026, 04:39
 
-**In the middle of:** M189 is being built. Research for the new body runs on `lab`, topics 04 to 08 (CJ's swarm of 23 Dec 04:51; `docs/asked-for.md`); the next move below is written from 04, 05 and 08 once their checks are Done, or from the clips there are if they come to nothing.
+**In the middle of:** M191 and M187 say start and share no file. M189 was Not done (23 Dec): the second miss on a guard who arrives, so topic 09 on `lab` looks for the cause first (rule 11); the task after it needs CJ's yes (rule 16). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
   1. M190, the jog: **Done**, 23 Dec ("near perfect"). Standing and starting are a plain fade there.
-  2. Start and stop, with his rule for changing his mind in a step (`docs/DECISIONS.md`, "The new body": a short moment, on to 70%, then the blend) and its three sliders. Start 1 and 2, Stop 1, and Stop 3 without the flailing arms. Into it goes what M190 leaves: flicks cross his feet (CJ: "thats the animation blending and input commitment steps that'll sovle that"), and W straight to S snaps his upper body round in 0.1 s (the verdict of M190; `mediator/checks/steer-use.js` measures it).
-  3. Tight turns: only 102_03 is plain movement; 2 and 4 are dribble moves to him.
-  4. The run. Thin: Run 1 and the end of Run 6; look for more first.
-  5. Stance, slide and defensive zig zag.
+  2. **M191 (start): start, stop, turn round, and his rule for a step.** It shows him six new clips first.
+  3. Tight turns and sharp cuts. Of the old ones only 102_03 is plain movement. New (topic 05): 16_42 and 16_41 (left 90), 16_44 (right 90), calm even arms, slow to 1.6 to 1.8 m/s; 127_15 and 127_11 (left 50 to 60 at 4.2 m/s and more), 16_52 and 16_51 (left 90), 16_54 (right 74), all bends over two to four steps. No cut on one hard step in CMU; ACCAD's "Run turn left/right 45, 90, 135" are the next to open (its site answers now).
+  4. The run. New (topic 04): ACCAD Male1 C3 "Run" (5.0 m/s, two whole strides, a man near our size, first), Female1 C3 (5.5, wide arms), Male1 C22 (5.7, holds a box: legs only); up to speed 127_06, 104_54, 127_03. **Nothing free holds 6 m/s or more**: a sprint has to be stretched from these, recorded or bought (his call when it comes).
+  5. Stance, slide and defensive zig zag. New (topic 06): 102_28 stays best (begins, changes side three times, stops, rises), 102_23 for in and out; ready stance 140_07 and 140_06 (low hands); hips opening from backwards ACCAD Male1 and Female1 C9 (right), Male2 C9 (left).
   6. The feint and the flicked stick (FG1 to 3), with a goal for his eyes, so that a flick moves him across and does not turn him round. CJ: "our man has no context of purpose".
-  7. The pivot. Feint clips 5 and 6 as catch, look, bring across, go.
+  7. The pivot. Feint clips 5 and 6 as catch, look, bring across, go (likely catches; topic 07). Right foot: 102_15 in reverse, else a mirror of 102_29. With the ball in the recording (BallPlay-M, may be sold): catches 013, 017, 016, on the move rebound_11; a chest pass `016pickle_chestpass`; lay-up 013_008 (both hands). Catch into a shot only 86_14, standing. No dunk, no block, no step into a shot.
+     Traps: person 139 (= 77) is recorded at 60 pictures a second, like 141 and 143; 88 most likely too.
   8. M178, the port into the game, rewritten for the new body first.
 
   What each clip is good for, in his words: M188 in the archive, "CJ, move by move"; his ideas for later: `docs/asked-for.md`. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours; M190 publishes there), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
-- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M189 (start)**, M187, M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M189 mends M179, which was Not done: guards see right but run past their man. It is live on his link like that, and he knows. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
+- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (start)**, the guard after topic 09, M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him 37 times in 39 (15 in 43 before the two; Red 1 about 4 in 10). M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
 - **The swarm build (`all3`).** Everything is on the branch `swarm` (`SWARM.md`); CJ may delete the old repo and its chat. He plays it at https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd and jots thoughts; they are saved in `docs/asked-for.md`. Pieces come in one at a time, picked from what he feels; no round 4. My pick for the first: real bodies together with `planBody` (the cool passing and the hard stops he liked). Its own warning: too many open dunks in 5v5 with `planBody`. The question for him before shots by physics: does a miss feel fair?
 - **After five builds checked the new way, one line each** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
@@ -148,7 +149,7 @@ Taken over: 23 Dec 2026, 04:39
 **Not sure of:**
 - Whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in.
 - Whether the swarm's pieces play as well as they count: nobody watched.
-- Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. M189's check counts it.
+- Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. The next guard's check counts it.
 
 **Only this chat knew:**
 - Tracing a cause is an Agent's work (CJ, 21 Dec 02:07: "feels like you're doing work that should've been a task"). Using M179 took me over half an hour, most of it runs that were too long: stage the same moment twice (`mediator/checks/new-guard.js`), not whole games.
@@ -236,58 +237,55 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M189: A bot guard stops at his man instead of running past him
-Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: small; the fix of M179 (Not done, 23 Dec)
+## M191: You steer the real player: he starts, stops, turns round, and finishes his step
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (75 building, 15 measuring)        For: big; the second move of the new body; only the sandbox, nothing on `main`; no build check. CJ steers it and says what is wrong, in its chat, as with M190
 Owner: agent
-Result: mostly | A bot guard now pulls up in front of a man who stands; a man who drives the other way straight after the catch still gets an open lane as often as before (pass line 3 missed).
-Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
-CJ: -
-Roadmap: line 2, fix what learning reveals
-Born from: the verdict of M179 (its one follow-up; rule 16)
-Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. Now they see him and run at him at full speed, and past him.
-Known: `defenceMove` (src/bot.js) pushes the stick full until 0.45 m from the place (`d / 0.45`); at 7 m/s a body needs about 4 m to stop. The built-in guarding does it right: `stepDefender` (src/defender.js), "arriving: no faster than it can stop". After a catch by a man who only stands there, 20 of 39 are past him a second later (2 before M179); against a drive the lane was open 12 of 12 times (2 before). `BD=1 node mediator/checks/new-guard.js stand 911 912 913` and `drive 921 922` stage it.
-Question it answers: when a guard runs at his man, does he end up in front of him?
-Could never produce: a guard nobody can beat off the dribble.
-Passes if: a bot who runs to the man he guards is in front of him when he gets there: standing if the man stands, going with him if he goes.
-Spec: (1) The bot's stick arrives as the built-in guard's body does: never faster toward his place than his own body can still brake from, by the same braking (`realDecel` and his quickness). (2) The place moves with the man: what counts is his speed against the place's, as he sees it (a reaction late), so he does not slow down behind a man who runs away from him. (3) Say where else in `defenceMove` a place is run at (running back, the rim, a box-out, a loose ball) and whether it needs the same; a loose ball does not.
-Not allowed: a new number that sets his speed; a timer; a lower top speed; a pause.
-Must not change: where a guard's place is; how late he sees; the built-in guarding; a defender whom a person plays; chasing a loose ball.
-Switch: `guardArrive`, 1 by default; regression with it off equals the baseline. `freshEyes` stays on.
+Result: -
+Area: tools/motion-oneshot/ and tools/mocap/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: start | new chat | He starts, stops and turns round like the real player. First it shows you six new clips to say yes or no to, then you steer.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 23 Dec 03:12: "a human can't really change his mind a third through a step though, so we may just need to do speed ups slow downs based on the input"; 03:13: "then we only speed the blending. if an input changes, it continues as normal until say 70% of the way through, then we pick the blend and speed the transition to match whatever metric we decide feels good"; "short buffer at the start where you can change your mind is good. otherwise a tiny tap would lock you into 70% of a step"; 04:59, steering M190: "yeah any flicking causes cross overs. thats the animation blending and input commitment steps that'll sovle that"; 16 Dec, his complaint about turning back: "the character slows down until zero, then spins, then runs the other way like normal".
+Known:
+- M190 (archive) made the jog: `real-man.js`, strides picked at each landing, planted feet, lean. Standing is one still picture; starts, stops and sharp turns are a plain fade. Left over: flicks of the stick cross his feet by up to 29 cm; W straight to S turns his upper body half round in about 0.1 s (`node mediator/checks/steer-use.js <checkout>`, on main, shows it: up to 45° in 1/120 s, the old man 8).
+- Clips he accepted (M188): starts 102_30 and 102_32 ("are great"); stop 16_08 ("good a bit unbalanced"); a stop from a full sprint like 127_05 "if the arms weren't flailing".
+- New from research (`lab`, topics 04 and 05, checked; all CMU, all at 120 pictures a second but 143, at 60). Starts from a real stand: 104_06, 104_08 (into a jog of about 3.1 m/s and on, two strides). Stops: 127_20 (4 to 1 m/s in about 0.6 s and 1.5 m, upright, ends standing by 1.5 s, then walks on), 127_18 (softer, ends feet together), 127_19 (as hard, one hand flies up). Right round: 143_42, pictures 151 to 436 (in at 3.2 m/s, both feet down 0.5 s, turns 184°, out at 3.4; under 1 m/s for about 0.8 s: a stop and a turn, not a fast pivot; nothing faster was found). CJ has seen none of the six.
+- How others do it (`lab`, topic 08, checked): the leftover between two clips is spread over a short time; the step under way is let finish by most; players took a steady delay of up to 0.3 s without harm, an uneven one harms.
+- The sandbox's body (`body.js`) reaches 4.4 m/s in 0.11 s; no recorded start does that. CJ decided on real starts: about 7 m/s² from standing (`docs/DECISIONS.md`, 21 Dec 13:32). It brakes at 6 m/s², close to 127_20.
+Question it answers: does he start, stop and turn round like a real player, and does he finish the step he is in?
+Could never produce: a sprint; a fast 180 out of a sprint; a sharp turn on the run or a feint as good as the recorded ones: those are the next moves. Until then a held sharp turn (W, then D held) is a stand-in: a braking step, a turn over the planted foot, off again. Say so on the page.
+Passes if: from standing you push and he steps off as the real one does, you let go and he brakes and stands, you pull back and he turns round over his feet, and however you flick the stick he finishes his step, answers soon, and never tangles his legs.
+Spec:
+(1) First, within about 15 minutes: the six new clips on the page as new buttons under Start, Sudden stop and a new Turn round, the real one beside our man, as in M188. Set Waiting for CJ: which are good, which not, in his words. Build on meanwhile with the accepted ones; a clip he turns down is not used.
+(2) Standing: a quiet stance that is alive, not a still picture, from the stand at the beginning of the starts or the end of the stops.
+(3) Start: from standing, his first steps are the recorded ones, joined to the jog at a landing. In the sandbox the body gets going at the rate CJ decided (7 m/s², a slider), so that the steps fit it. Either foot first, whichever is free; to the side or behind him he turns into it with his first steps.
+(4) Stop: let go and the next landings are the recorded braking steps, then the stand. Arms calm. From a slow jog a small stop, not the hard one. A start, a stop and a turn are cut at their landings like the jog: he can leave each at any step, by rule (5), and at once whenever both feet are down and he hardly moves (the end of a stop, the middle of a turn round). He never sits out a clip.
+(5) His rule for a step (`docs/DECISIONS.md`, "The new body"), for the man and for the body that carries him. It holds for a change of move: go, stop, turn round, a sharp turn. Bending his run and pushing a little more or less stay as free as in M190. At the start of a step there is a short moment in which a change counts at once; after it the step goes on at its own speed; at 70% the next move is picked by the stick as it is then, the blend into it begins there, and its first landing is where the blend ends; only the blend is hurried. Three sliders on the page, with first values that are guesses: the moment 25% of the step, 70%, the blend 1.2 times as fast. A button "at once" beside them, so CJ can feel the difference. The longest wait at a jog, from the stick to the first thing he sees change, is to stay under 0.25 s; if it cannot, say so.
+(6) Pull straight back: he brakes, turns round over planted feet and goes, from 143_42 if CJ takes it, else from the stop, a turn in steps, and the start. The upper body turns no faster than the recorded one. It should feel quick, not like his complaint of 16 Dec: say how long W to S takes in all, beside today and beside the clip.
+(7) Write down what should come out before each run, then measure.
+Not allowed: shaping the pose by formula where a recording has it; a timer in place of the step's own progress; hiding a crossing by lifting a foot over the other; smoothing beyond the join.
+Must not change: the jog of M190 (its lines come out the same); the old man; the real-beside-ours rows.
+Switch: none (the sandbox).
 Pass lines (the Agent's, only what "Passes if" needs):
-1. Switch off: the regression equals the baseline. `npm run check` once.
-2. The one that fails before and passes after: `SWITCH=guardArrive BD=1 node mediator/checks/new-guard.js stand 911 912 913`. Run past the man at 1.0 s: before about half, after at most 1 in 20; from his place at 0.6 s under 0.4 m.
-3. The same with `drive 921 922`: the lane open clearly less often than off. Older test: `node tools/catch-why.js --guard --size 2 --seed 81`: his picture is never older than his lag.
-For the check (the director's, never the Agent's):
-a. `freshEyes` and `guardArrive` both off, then both on (they are one change to CJ), eight games each of 2v2 and 5v5, seeds 91 to 98, 10 minutes, IQ 100, `explore` 0.
-b. At every change of the ball: how old the picture is he acts on, and how many are older than his own lag.
-c. The new guard's first second: how near he is at 0.3, 0.6 and 1.0 s, how often he is past his man, how often he plants or turns back; the same for a guard who has had his man all along.
-d. A game: shots off the catch, open and covered; steals and turnovers (1v1 too, four games); drives past him; points a possession.
-e. A person on a script who catches and drives at once, against Red 1 and against a bot's stick: how often the lane is open, both off, both on.
-f. Six changes of the ball as strips, off beside on, looked at.
-Reading rule: line 1 exact; the rest the spread over games. Stop condition: guards get there later on average than with both off, or open shots off the catch all but go: stop and show it, do not tune.
-Expected in CJ's game: after a pass Red 2 comes straight at you and pulls up in front of you; he no longer flies by.
-Results (Agent): test `a9fb0dc` (on `main`). Counted only; I watched no pictures.
-- **Built** (`guardArrives`, `guardBrakes`, `manHeld`, `defenceMove` in `src/bot.js`): his stick is never more than his body can still brake from (`realDecel` and his quickness), against how his place moves with the man as he sees him. No new number, timer, lower top speed or pause.
-- **Read this, it goes further than the Spec's words:** (a) Plain "speed against the place's" did not work: 19 of 29 still ran past, because his man runs to the ball and stops dead at the catch. So behind a man who runs away he may go as fast as lets him still stop where that man would if he braked now, and never slower than that man goes. (b) A man with the ball in his hands is stopping (two steps, `src/pivot.js`), so his place counts as standing still. He knows that as late as all else, but for his first moments in the job: there he takes the ball as it is now, since he has the job because that man has the ball.
-- **Line 1, met.** Default at 0: browser and headless both equal the old baseline. (`--set guardArrive=0` reaches only the headless half; the browser half then plays with it on.) Recorded again with it on. `npm run check` once: all passed but its last step, the list in `src/bugroots.js`, which I then made again; that step, two of the replay checks and the regression passed after it, the whole chain was not run twice.
-- **Line 2, met.** `stand 911 912 913`, off / on: past the man at 1.0 s 21 / 0 of 30, at 0.6 s 11 / 0 of 31; from his place at 0.6 s 1.23 / 0.25 m (0.46 at 0.8 s, 0.44 at 1.0 s: he drifts over it and comes back).
-- **Line 3, missed.** `drive 921 922`: the lane open 9 / 9 of 10. He is nearer (from his place at 0.4 s 1.01 / 0.31 m, at 0.6 s 2.70 / 1.54; past the man at 0.6 s 9 / 4 of 9), but still comes at 3 m/s when the man goes the other way, and turning round costs him a plant foot of about 0.45 s. By 0.8 s all 9 are past.
-- **Older test, met.** `catch-why.js --guard --size 2 --seed 81`: his picture at most 0.012 s older than his lag. In that one game (all new guards, off / on; two different games after the first change): from his place at 0.6 s 1.55 / 1.20 m, at 0.3 s 1.36 / 1.21; a plant foot in the first 0.5 s 140 of 212 / 124 of 220.
-- **(3), where else a place is run at:** running back and the rim: the same rule now (those places stand still); I did not measure them apart. The dribble he reaches for (`reachIn`): needed it, a full run at the ball took him past the man; it moves with the man. A box-out and a post-up: not touched, he goes to lean on a body and `sealLimit` holds his speed into it. A loose ball: not touched.
-- **Look at in the check:** steals. With the reach still at a full run the lane was open 7 of 10 and 3 of 10 drives ended within 0.6 s; with it braked 9 and 1. I did not look at how those ended.
-- **Proposed follow-up, the cause of line 3 as far as I found it:** his place is still reckoned 0.18 s on along the run of a man who has the ball in his hands and is stopping, about half a metre too far. In a scratch copy without that (for a held ball only) the lane was open 2 of 10 instead of 9; 8 of the 10 spells ended before 0.6 s, and I did not look at why. Not built: "where a guard's place is" must not change.
-- Files outside the Area: `src/bugroots.js` (generated), `tools/baseline.txt`, `CLAUDE.md`, `docs/STATE.md`. `NIGHT_OFF` holds the switch out of a night. Not done: fouls on in the staged catch (it plays with them off), 5v5, whole games compared. It took about twice its Size, most of it tracing line 3.
+1. The one that fails before and passes after: `steer-use.js`. W then S: his shoulders turn no faster in one 1/120 s than in the recorded turn (today 45°); let go: he stands still within the time of the recorded stop, counted from his first braking step, and nothing drifts after. The same for W to a held D and to W and D together: no snap, no lean of the whole man at once (CJ, 04:56: "any sort of transition he tilts 45 degrees immediately").
+2. Start and stop beside their clips, `real-check.js` with the lines it has: none far. Write the lines for the turn round before you run them.
+3. The stick flicked left and right and W with D tapped, every 0.12 to 1 s: steps across the other foot no further than in his feints (5 cm; today up to 29). A key tapped for 0.1 s from standing: he shifts and settles, no whole step; for 0.2 s one small step. Changing his mind: push again in the middle of a stop, let go in the middle of a start, pull to the side in the middle of a turn round, start to the side and behind: no snap, no crossed feet.
+4. How long from the stick to the first thing that moves and to the new way, at five moments of a step, with the sliders as delivered and at "at once": say the least and the most.
+5. Older test: `node tools/motion-oneshot/jog-check.js`, the same marks. Looked at: strips of a start, a stop, a turn round and a flick, side and front, real over steered where there is one; the page played for ten seconds.
+Then publish the page to the same address (https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU), set Waiting for CJ with `CJ: look | its chat | ...`, and write his words under Results. Ask what looks or feels wrong, never for a number.
+Reading rule: a difference inside the real one's own spread is none. Stop condition: a start or stop cannot be joined to the jog without his feet sliding or his body snapping: show the worst and stop. If finishing his step makes him feel late to CJ, that is a finding about the sliders, not a failure.
+Expected in CJ's game: nothing yet. In the sandbox: he stands and breathes, steps off, brakes and stands, turns round without the spin, and a flicked stick no longer ties his legs.
+Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
-
 
 ## M187: He looks up at the ball without walking into his man
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 30 minutes        For: small; the follow-up of M183
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-still.js
-CJ: wait | - | After M189 and its check: the same file (src/bot.js).
+CJ: start | new chat | A bot at a check ball squares up and looks where he stands, with no half step into your chest.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M183 and its check (its one follow-up)
 Why: CJ, 22 Dec 20:47, "go for it" to the check ball fix, after "bots act on where everyone stood before the whistle". With it the bot looks for about 0.4 s first, and in that time he steps 0.37 m toward the rim (middle value) and walks into the man in front of him. Nobody asked for that step.

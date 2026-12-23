@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M189** (a bot guard stops at his man, `guardArrive`): built, waits for its review. In front of a man who stands; against a drive the other way straight after the catch the lane is still open.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
@@ -70,8 +69,8 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `meetPass` (Teammate > Goes to meet a pass), with `meetReact` 0.2 s | 0, 1 | 1 (M146) | testing (M146); bots only, every mode; 0 = the receiver goes on as he was, and who stood stands |
 | `botFlightThink` (Bot IQ > Bots decide while the ball flies), with `botPassHands` 0.25 s (an estimate) | 0, 1 | 1 (M145) | testing (M145); bots only, every mode, inside `botCatchSee`; 0 = M129 as it was, `botCatchHands` after every catch |
 | `placeSee` (Bot IQ > Bots look up at a check ball) | 0, 1 | 1 (M183) | default (M183 Done, 23 Dec); the bot with the ball after a restart that places everybody, every mode; 0 = he acts at once on where everybody stood before the whistle |
-| `freshEyes` (Bot IQ > New guard sees the floor as it is) | 0, 1 | 1 (M179) | testing (M179 Not done: right, but he runs past his man; stays on, settled with M189); bots only, every mode; 0 = a new guard's first 0.18 s go by where the man he guarded last was then |
-| `guardArrive` (Bot IQ > Bot guard stops at his man) | 0, 1 | 1 (M189) | testing (M189); bots guarding the ball, every mode; 0 = he runs flat out until 0.45 m from his place, and past his man |
+| `freshEyes` (Bot IQ > New guard sees the floor as it is) | 0, 1 | 1 (M179) | testing (M179 Not done: right, but he runs past his man; stays on, settled with the task after topic 09 on `lab`); bots only, every mode; 0 = a new guard's first 0.18 s go by where the man he guarded last was then |
+| `guardArrive` (Bot IQ > Bot guard stops at his man) | 0, 1 | 1 (M189) | testing (M189 Not done: he stops at a man who stands, a quick drive gets past him; stays on till topic 09 is answered); bots guarding the ball, every mode; 0 = he runs flat out until 0.45 m from his place, and past his man |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `catchHandsOut` (Dribble > Hands out for a pass) | 0, 1 | 1 (M169) | default (M169 Done 21 Dec) (M169); every mode, the man a pass is for, bots and people; drawn only, needs `catchArms`; 0 = his hands wait at his waist until the ball is there |

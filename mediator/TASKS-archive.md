@@ -12468,3 +12468,64 @@ Verdict (Mediator): **Done**, 23 Dec 05:01. You hold the stick and the real play
 - Time: 15 minutes to the first page, 20 in all, against 75. CJ found the tilt in two minutes; the Agent's own numbers had not. Steered in its chat again: keep it so.
 Outside review (after two misses): -
 CJ's game: -
+
+## M189: A bot guard stops at his man instead of running past him
+Status: Not done        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 25 minutes (15 building, 10 running)        For: small; the fix of M179 (Not done, 23 Dec)
+Owner: agent
+Result: mostly | A bot guard now pulls up in front of a man who stands; a man who drives the other way straight after the catch still gets an open lane as often as before (pass line 3 missed).
+Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/stall-find.js (`NIGHT_OFF`)
+CJ: -
+Roadmap: line 2, fix what learning reveals
+Born from: the verdict of M179 (its one follow-up; rule 16)
+Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. Now they see him and run at him at full speed, and past him.
+Known: `defenceMove` (src/bot.js) pushes the stick full until 0.45 m from the place (`d / 0.45`); at 7 m/s a body needs about 4 m to stop. The built-in guarding does it right: `stepDefender` (src/defender.js), "arriving: no faster than it can stop". After a catch by a man who only stands there, 20 of 39 are past him a second later (2 before M179); against a drive the lane was open 12 of 12 times (2 before). `BD=1 node mediator/checks/new-guard.js stand 911 912 913` and `drive 921 922` stage it.
+Question it answers: when a guard runs at his man, does he end up in front of him?
+Could never produce: a guard nobody can beat off the dribble.
+Passes if: a bot who runs to the man he guards is in front of him when he gets there: standing if the man stands, going with him if he goes.
+Spec: (1) The bot's stick arrives as the built-in guard's body does: never faster toward his place than his own body can still brake from, by the same braking (`realDecel` and his quickness). (2) The place moves with the man: what counts is his speed against the place's, as he sees it (a reaction late), so he does not slow down behind a man who runs away from him. (3) Say where else in `defenceMove` a place is run at (running back, the rim, a box-out, a loose ball) and whether it needs the same; a loose ball does not.
+Not allowed: a new number that sets his speed; a timer; a lower top speed; a pause.
+Must not change: where a guard's place is; how late he sees; the built-in guarding; a defender whom a person plays; chasing a loose ball.
+Switch: `guardArrive`, 1 by default; regression with it off equals the baseline. `freshEyes` stays on.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Switch off: the regression equals the baseline. `npm run check` once.
+2. The one that fails before and passes after: `SWITCH=guardArrive BD=1 node mediator/checks/new-guard.js stand 911 912 913`. Run past the man at 1.0 s: before about half, after at most 1 in 20; from his place at 0.6 s under 0.4 m.
+3. The same with `drive 921 922`: the lane open clearly less often than off. Older test: `node tools/catch-why.js --guard --size 2 --seed 81`: his picture is never older than his lag.
+For the check (the director's, never the Agent's):
+a. `freshEyes` and `guardArrive` both off, then both on (they are one change to CJ), eight games each of 2v2 and 5v5, seeds 91 to 98, 10 minutes, IQ 100, `explore` 0.
+b. At every change of the ball: how old the picture is he acts on, and how many are older than his own lag.
+c. The new guard's first second: how near he is at 0.3, 0.6 and 1.0 s, how often he is past his man, how often he plants or turns back; the same for a guard who has had his man all along.
+d. A game: shots off the catch, open and covered; steals and turnovers (1v1 too, four games); drives past him; points a possession.
+e. A person on a script who catches and drives at once, against Red 1 and against a bot's stick: how often the lane is open, both off, both on.
+f. Six changes of the ball as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over games. Stop condition: guards get there later on average than with both off, or open shots off the catch all but go: stop and show it, do not tune.
+Expected in CJ's game: after a pass Red 2 comes straight at you and pulls up in front of you; he no longer flies by.
+Results (Agent): test `a9fb0dc` (on `main`). Counted only; I watched no pictures.
+- **Built** (`guardArrives`, `guardBrakes`, `manHeld`, `defenceMove` in `src/bot.js`): his stick is never more than his body can still brake from (`realDecel` and his quickness), against how his place moves with the man as he sees him. No new number, timer, lower top speed or pause.
+- **Read this, it goes further than the Spec's words:** (a) Plain "speed against the place's" did not work: 19 of 29 still ran past, because his man runs to the ball and stops dead at the catch. So behind a man who runs away he may go as fast as lets him still stop where that man would if he braked now, and never slower than that man goes. (b) A man with the ball in his hands is stopping (two steps, `src/pivot.js`), so his place counts as standing still. He knows that as late as all else, but for his first moments in the job: there he takes the ball as it is now, since he has the job because that man has the ball.
+- **Line 1, met.** Default at 0: browser and headless both equal the old baseline. (`--set guardArrive=0` reaches only the headless half; the browser half then plays with it on.) Recorded again with it on. `npm run check` once: all passed but its last step, the list in `src/bugroots.js`, which I then made again; that step, two of the replay checks and the regression passed after it, the whole chain was not run twice.
+- **Line 2, met.** `stand 911 912 913`, off / on: past the man at 1.0 s 21 / 0 of 30, at 0.6 s 11 / 0 of 31; from his place at 0.6 s 1.23 / 0.25 m (0.46 at 0.8 s, 0.44 at 1.0 s: he drifts over it and comes back).
+- **Line 3, missed.** `drive 921 922`: the lane open 9 / 9 of 10. He is nearer (from his place at 0.4 s 1.01 / 0.31 m, at 0.6 s 2.70 / 1.54; past the man at 0.6 s 9 / 4 of 9), but still comes at 3 m/s when the man goes the other way, and turning round costs him a plant foot of about 0.45 s. By 0.8 s all 9 are past.
+- **Older test, met.** `catch-why.js --guard --size 2 --seed 81`: his picture at most 0.012 s older than his lag. In that one game (all new guards, off / on; two different games after the first change): from his place at 0.6 s 1.55 / 1.20 m, at 0.3 s 1.36 / 1.21; a plant foot in the first 0.5 s 140 of 212 / 124 of 220.
+- **(3), where else a place is run at:** running back and the rim: the same rule now (those places stand still); I did not measure them apart. The dribble he reaches for (`reachIn`): needed it, a full run at the ball took him past the man; it moves with the man. A box-out and a post-up: not touched, he goes to lean on a body and `sealLimit` holds his speed into it. A loose ball: not touched.
+- **Look at in the check:** steals. With the reach still at a full run the lane was open 7 of 10 and 3 of 10 drives ended within 0.6 s; with it braked 9 and 1. I did not look at how those ended.
+- **Proposed follow-up, the cause of line 3 as far as I found it:** his place is still reckoned 0.18 s on along the run of a man who has the ball in his hands and is stopping, about half a metre too far. In a scratch copy without that (for a held ball only) the lane was open 2 of 10 instead of 9; 8 of the 10 spells ended before 0.6 s, and I did not look at why. Not built: "where a guard's place is" must not change.
+- Files outside the Area: `src/bugroots.js` (generated), `tools/baseline.txt`, `CLAUDE.md`, `docs/STATE.md`. `NIGHT_OFF` holds the switch out of a night. Not done: fouls on in the staged catch (it plays with them off), 5v5, whole games compared. It took about twice its Size, most of it tracing line 3.
+Verdict (Mediator): **Not done**, 23 Dec 12:15. Half of it holds: he pulls up in front of a man who stands. A man who goes at once gets past him nearly every time, on either side. No long check was spent on it.
+- **Used it as CJ would**, headless, on seeds the builder did not use (931, 932, 933), and in ways the Results do not cover: he catches and stands, waits 0.8 or 1.3 s and then goes, goes to either side, goes straight (`mediator/checks/new-guard.js`, now with `WAY` and `WAIT`). A guard on a bot's stick (Red 2, his team-mate, every watched bot); Red 1's own guarding beside it. The scenes are much alike, so the counts lean on a few kinds of catch.
+
+| the lane to the rim open, of the catches | before M179 and M189 | M179 alone | today, both | Red 1's own guarding |
+|---|---|---|---|---|
+| goes after 0.25 s, away from the guard | 2 of 21 | 20 of 21; 10 of 11 | **10 of 11** | 10 of 24 |
+| goes after 0.25 s, to the guard's side | 13 of 22 | 4 of 22; 1 of 28 | **27 of 28** | 6 of 15 |
+| goes straight at the rim after 0.25 s | - | 10 of 16 | 1 of 16 | 3 of 44 |
+| waits 0.8 s, then away / to his side | - | 17 of 22 / 21 of 24 | 15 of 22 / 7 of 24 | - |
+| waits 1.3 s, then away | - | 15 of 17 | 4 of 17 | - |
+| stands: run past him at 1.0 s | - (M179's verdict: 2 of 39) | 17 of 24 | 0 of 24 | 0 |
+
+- **His "Passes if", "standing if the man stands":** met, 0 of 24 run past, 0.6 m from his place at 1 s. **"Going with him if he goes":** not met: 37 of 39 quick drives open, against 15 of 43 before the two changes, and about 4 in 10 against Red 1. The Results say line 3 missed for the far side; **the near side was shut with M179 alone (1 of 28) and is open now (27 of 28), and that is not in the Results.** Why I did not trace: likely he used to run into the man's way by overrunning, and now he is slow just there.
+- **So for a person the two changes together are worse against a quick drive than what was there before**, and better only when he waits or goes straight. They stay on: the picture he acts on is right now, and turning them off would hide the fault behind the old picture again. CJ is told.
+- Line 1: his numbers taken. Line 2: seen on other seeds, met. Line 3: missed, as he says. His cause (the place is reckoned 0.18 s on along the run of a man who is stopping) is one suspect; in his scratch copy 8 of 10 spells ended before 0.6 s and nobody looked why. Not taken as proven.
+- **Second miss on the same promise (M179, M189): no third build yet** (rule 11). Two fresh chats look for the cause on `lab`, topic 09, without the names of the suspects; the next task is built on what they agree on. It is a second follow-up, so it waits for CJ's yes (rule 16).
+- Time: 61 minutes against 25, most of it tracing line 3. The size was mine and too small: the first fix of a guard who arrives has now taken over twice its size twice.
+Outside review (after two misses): -
+CJ's game: -
