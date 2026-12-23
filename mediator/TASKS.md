@@ -194,9 +194,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M198: Trial pages write down CJ's pick themselves
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Status: Ready for review        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
 Owner: agent
-Result: -
+Result: mostly | The buttons work and a marked moment comes back exactly; only the real presses on claude.ai are left, because no script may press there.
 Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot; how to use it stands at the top of its file, because M199 has docs/mocap-pipeline.md)
 CJ: -
 Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
@@ -227,7 +227,14 @@ Pass lines (the Agent's, only what "Passes if" needs):
 3. The strip of one weird moment, looked at.
 Reading rule: line 2 exact. Stop condition: over 60 minutes, push what works: (1), (2) and (3) are worth having without (4).
 Expected in CJ's game: nothing. The next trial page has the buttons.
-Results (Agent): -
+Results (Agent): commit `3fe01b0` on `motion-oneshot`, new files in `tools/motion-oneshot/trial/` (`trial.js` the file a page includes, `men.js`, `build.js`, `page.html`, `read.js`, `check.js`, `pages/test-a3-a4.json`, `example-weird.jpg`) and a section in `docs/mocap-pipeline.md`. No man's file touched.
+- **The test page:** "This or that", private, A3 and A4 behind letters: https://claude.ai/artifact/3j9snnYYu4BGAhPQTR8gEN (slug `1614fc49-2f1d-46eb-922c-7d0633d62b1b`). To read it: `db_list`, collection `trial`, `as_file`; then on `motion-oneshot`, in `trial/`: `node read.js pages/test-a3-a4.json THAT-FILE OUT-FOLDER`. The file's `order` tells who is who, so let CJ pick first.
+- **Line 1, partly.** On claude.ai itself, signed in on CJ's computer: the page opens and runs, and its lot was written to the store and read back with `db_list`. No press was made there: Claude's browser tools may not click on claude.ai. Every button, mouse and pad, was pressed by script in the local copy of claude.ai's viewer with its stand-in store and `RTCPeerConnection` taken away: 2 picks, 3 weird moments, the words and the lot kept, 0 errors, all read by `read.js` with the men's names. **Left: CJ plays and presses once on the page above, and the Mediator reads it.** The pad's touchpad click as button 17 is from the standard list, not tried on his pad.
+- **Line 2, met.** `check.js`, six weird moments (three plays, both men, 3.9 to 6.1 s, 12,798 to 19,899 joints each): 0 joints apart from what was on the screen, played again in a fresh Chrome. The judge can fail: the stick 0.001 off in one place puts over 10,000 apart. In node instead of Chrome they are off by at most 6e-13 cm (its sine and power differ in the last bit), so `read.js` uses Chrome where there is one. If CJ's browser is another version than ours the same tiny difference is possible; a record cannot show that.
+- **Line 3, looked at:** `example-weird.jpg`, 60 pictures, the recording's name under each side picture, the front view below it; the stops and turns can be followed.
+- **Without a store** (none, and one that refuses): he plays on, "Not saved: copy as text" gives the same lines, `read.js` reads them.
+- **As built, where the Spec left room:** a moment starts 6 to 6.25 s back, or where he took that man, if that is later. The other man comes on where the first one stood, facing the same way, from a stand. The page waits up to 3 s for the store on the first visit, for the lot. A moment is 2 to 9 KB.
+- **Not done:** the game's checks (`npm run check`, the regression), as nothing on `main` changed. A page with a ball was not tried: it has to give `trial.step` all the man's inputs. Nobody has felt the buttons with a pad in hand; I looked at stills only.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

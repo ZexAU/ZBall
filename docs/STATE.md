@@ -10,6 +10,7 @@ read first, by role: the top of `CLAUDE.md`.
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **M195, L2 on defence: he brakes once, goes down and stands** (24 Dec): built, waits for the Mediator's review; what was measured is in its Results. Switch `defSettle`.
+- **M198, trial pages write down CJ's pick** (24 Dec): built on `motion-oneshot`, waits for the Mediator's review; CJ's own presses on the test page are still to come (link in its Results).
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
