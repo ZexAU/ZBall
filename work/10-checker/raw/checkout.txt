@@ -1,0 +1,29 @@
+1v1 all      both  off n  259 pts 1.05+-0.15 | tov 6% steals 3% clean-loss {'defender poke': 10, "off Defender's body, out of the ": 7} | choose: near 1.24 d 7.24 v 0.99
+1v1 all      both  on  n  239 pts 0.93+-0.15 | tov 18% steals 16% clean-loss {"off Defender's body, out of the ": 34, 'defender poke': 12} | choose: near 1.30 d 7.60 v 0.00
+1v1 all      Blue  off n  133 pts 1.01+-0.18 | tov 7% steals 5% clean-loss {'defender poke': 10, "off Defender's body, out of the ": 7} | choose: near 1.24 d 7.24 v 0.99
+1v1 all      Blue  on  n  133 pts 0.86+-0.18 | tov 30% steals 29% clean-loss {"off Defender's body, out of the ": 34, 'defender poke': 12} | choose: near 1.30 d 7.60 v 0.00
+1v1 all      Red   off n  126 pts 1.10+-0.25 | tov 6% steals 1% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+1v1 all      Red   on  n  106 pts 1.02+-0.25 | tov 2% steals 0% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+1v1 shot     both  off n  121 pts 1.08+-0.25 | tov 6% steals 1% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+1v1 shot     both  on  n  110 pts 0.95+-0.24 | tov 2% steals 0% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+1v1 shot     Red   off n  121 pts 1.08+-0.25 | tov 6% steals 1% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+1v1 shot     Red   on  n  103 pts 0.99+-0.25 | tov 2% steals 0% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+1v1 dribble  both  off n  138 pts 1.03+-0.18 | tov 7% steals 5% clean-loss {'defender poke': 10, "off Defender's body, out of the ": 7} | choose: near 1.24 d 7.24 v 0.99
+1v1 dribble  both  on  n  129 pts 0.91+-0.19 | tov 31% steals 30% clean-loss {"off Defender's body, out of the ": 34, 'defender poke': 12} | choose: near 1.30 d 7.60 v 0.00
+1v1 dribble  Blue  off n  133 pts 1.01+-0.18 | tov 7% steals 5% clean-loss {'defender poke': 10, "off Defender's body, out of the ": 7} | choose: near 1.24 d 7.24 v 0.99
+1v1 dribble  Blue  on  n  126 pts 0.89+-0.19 | tov 32% steals 31% clean-loss {"off Defender's body, out of the ": 34, 'defender poke': 12} | choose: near 1.30 d 7.60 v 0.00
+2v2 all      both  off n  250 pts 1.26+-0.18 | tov 3% steals 2% clean-loss {'defender poke': 4, "off Defender's body, out of the ": 2} | choose: near 1.24 d 7.24 v 0.99
+2v2 all      both  on  n  223 pts 0.71+-0.15 | tov 21% steals 19% clean-loss {"off Defender's body, out of the ": 30, 'defender poke': 11, "off You's body, out of the dribb": 5} | choose: near 1.30 d 7.60 v 0.00
+2v2 all      Blue  off n  129 pts 1.46+-0.25 | tov 3% steals 2% clean-loss {'defender poke': 4, "off Defender's body, out of the ": 2} | choose: near 1.24 d 7.24 v 0.99
+2v2 all      Blue  on  n  120 pts 0.58+-0.18 | tov 34% steals 32% clean-loss {"off Defender's body, out of the ": 30, 'defender poke': 11} | choose: near 1.30 d 7.60 v 0.00
+2v2 all      Red   off n  121 pts 1.06+-0.25 | tov 2% steals 2% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+2v2 all      Red   on  n  103 pts 0.85+-0.25 | tov 5% steals 5% clean-loss {"off You's body, out of the dribb": 5} | choose: near 1.30 d 7.60 v 0.00
+2v2 shot     both  off n  110 pts 0.96+-0.26 | tov 3% steals 3% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+2v2 shot     both  on  n  111 pts 0.77+-0.24 | tov 3% steals 2% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+2v2 shot     Blue  on  n   20 pts 0.60+-0.54 | tov 5% steals 0% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+2v2 shot     Red   off n  110 pts 0.96+-0.26 | tov 3% steals 3% clean-loss {} | choose: near 1.23 d 7.24 v 0.99
+2v2 shot     Red   on  n   91 pts 0.81+-0.27 | tov 2% steals 2% clean-loss {} | choose: near 1.30 d 7.60 v 0.00
+2v2 dribble  both  off n  139 pts 1.51+-0.24 | tov 3% steals 2% clean-loss {'defender poke': 4, "off Defender's body, out of the ": 2} | choose: near 1.24 d 7.24 v 0.99
+2v2 dribble  both  on  n  112 pts 0.64+-0.19 | tov 38% steals 37% clean-loss {"off Defender's body, out of the ": 30, 'defender poke': 11, "off You's body, out of the dribb": 5} | choose: near 1.30 d 7.60 v 0.00
+2v2 dribble  Blue  off n  129 pts 1.46+-0.25 | tov 3% steals 2% clean-loss {'defender poke': 4, "off Defender's body, out of the ": 2} | choose: near 1.24 d 7.24 v 0.99
+2v2 dribble  Blue  on  n  100 pts 0.58+-0.19 | tov 40% steals 38% clean-loss {"off Defender's body, out of the ": 30, 'defender poke': 11} | choose: near 1.30 d 7.60 v 0.00
