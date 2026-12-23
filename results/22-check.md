@@ -81,3 +81,28 @@ The plant means the same as in 22-data, but I see the foot on the floor from the
 - Sure: plants, halt and times to 3.5 m/s; A2's 14 cm being measured at the wrong moment; the frozen lunge; the 60 of 60.
 - Fairly sure: found better than A2 with a pad, and hardly with a key.
 - Not checked: a real pad, a film, a phone, the "hardest moment" with my own code, section 8 and the stick's let-go rows.
+
+## Against the conclusion
+
+Added after the check above was pushed. My blind guess at the letters was right: A ordered, B A2 alone, C found.
+
+| What the conclusion says | Does the data support it? |
+|---|---|
+| Both ways plant nearly every time; the search alone was close already | Yes. Mine: ordered 60 of 60 with either stick, found 283 of 300, A2 260 of 300. |
+| The lean and the hold make the plant more certain in the found man | Yes with a pad. With a key my count shows hardly any gain. |
+| Expect little between B and C on a clean throw; the difference is on the way out, where C's foot holds | Half. Sent ahead again, B's foot hardly slides either (middle 0.7 cm). What you should notice there is that B answers about 0.2 s sooner. And with the stick let go, B stands up while C mostly stays in the lunge. |
+| Ordered has the clearest leg kicked down | Yes. I saw the same without knowing which he was: the longest leg and the deepest push. |
+| Ordered costs a harder start, and his slowest tenth of random throws takes about 0.3 s longer | Yes, but nearer 0.2 to 0.3 s. Mine: 0.05 to 0.15 with a pad, 0.23 to 0.36 with a key. |
+| All three are back at speed within 0.05 s of each other after a clean throw | Yes at 3.5 m/s in the data; mine 0.06 at most. At 1.5 m/s mine are up to 0.09 s apart. |
+| The stick: ordered 0.04 s behind a key, aim partly met | Yes. That the found man misses the aim (0.06 to 0.07 s) is not said. |
+| If A feels jerky with a pad, take the catching up out first | Yes. Without it, jumps go from 18 runs to 1, and the hardest moment to what a key gives. The start then stays harder than the other two men's. |
+| Wait and join is the better way in | Yes on time. Not told: with a pad the mixed step had fewer runs with a jump (7 against 18). |
+| The slide on topic 15's page was real, and is gone now | Yes. It is gone because the foot is pinned. |
+| Not slower for holding the foot | Yes against topic 15's page. Against A2 alone, both new men are slower to answer a second throw. |
+| The hand no longer flies up | Yes for the new men on the way out (1 play with a jump in 96 each with a pad). Not for B: his hand still jumps in random throws. |
+| Let go, the ordered man stays in the lunge | Yes. The found man does it too, 12 of 16, and that is not said. |
+| Nobody gets stuck in the crab walk | Yes for the pieces that were named. One tapping stick still gives 1.9 s of sideways travel out of other pieces. |
+| The back spin comes as often as before once he is in the slide | Fits the counts (6 to 10% before, 5 to 10% now), but with 3 to 5 spins each that is weak. For your thumb it is about a third as often. |
+| Male2 C16 is a fair second choice | Yes. The case for it is stronger than told: no jumps with a pad. |
+
+**The advice** (take the ordered one if you like its look, soften the start) fits the data. I would put a second thing beside the soft start: getting up out of the lunge when the stick is let go. It is easy to see, and both new men have it.
