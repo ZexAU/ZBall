@@ -1,0 +1,22 @@
+
+| going over 1.5 m/s | recorded, 9 bounces: middle (least to most) | ours, 148 |
+| let go at, m up | 0.65 (0.45 to 0.78) | 0.77 (0.50 to 0.86) |
+| speed then, m/s | -5.14 (-5.83 to -4.94) | -4.27 (-4.69 to -3.68) |
+| from there to the floor, s | 0.12 (0.07 to 0.13) | 0.14 (0.08 to 0.16) |
+| in the air, s | 0.35 (0.14 to 0.55) | 0.33 (0.20 to 0.46) |
+| met at, m up | 0.87 (0.37 to 1.16) | 0.78 (0.42 to 1.06) |
+| speed then, m/s | 2.49 (0.43 to 4.44) | 2.62 (1.03 to 3.50) |
+| highest in the hand, m | 1.26 (0.72 to 1.35) | 1.09 (0.66 to 1.15) |
+| from bounce to bounce, s | 0.92 (0.85 to 1.10) | 0.68 (0.41 to 0.94) |
+| bounce after the other foot lands, s (minus: before) | 0.10 (-0.16 to 0.82) | 0.05 (-0.58 to 0.15) |
+
+| standing or slower | recorded, 10 bounces: middle (least to most) | ours, 85 |
+| let go at, m up | 0.56 (0.29 to 0.75) | 0.67 (0.58 to 0.68) |
+| speed then, m/s | -4.22 (-5.95 to -1.91) | -4.08 (-4.20 to -3.87) |
+| from there to the floor, s | 0.12 (0.07 to 0.23) | 0.12 (0.12 to 0.13) |
+| in the air, s | 0.29 (0.19 to 0.62) | 0.30 (0.22 to 0.30) |
+| met at, m up | 0.74 (0.31 to 0.96) | 0.70 (0.51 to 0.72) |
+| speed then, m/s | 2.87 (-0.15 to 3.91) | 2.40 (2.36 to 3.08) |
+| highest in the hand, m | 0.96 (0.56 to 1.25) | 0.95 (0.68 to 1.00) |
+| from bounce to bounce, s | 0.68 (0.67 to 0.90) | 0.67 (0.41 to 0.81) |
+| bounce after the other foot lands, s (minus: before) | 1.55 (-0.06 to 3.65) | - (- to -) |

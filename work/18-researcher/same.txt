@@ -1,0 +1,9 @@
+hips, knees and feet under the ball against Trial A alone: most 0 m in 79344 comparisons
+W 1.5 m/s after 0.23 4 m/s after 0.71
+WD 1.5 m/s after 0.23 4 m/s after 0.69
+D 1.5 m/s after 0.18 4 m/s after 0.55
+SD 1.5 m/s after 0.19 4 m/s after 0.73
+S 1.5 m/s after 0.23 4 m/s after 0.74
+SA 1.5 m/s after 0.28 4 m/s after 0.63
+A 1.5 m/s after 0.23 4 m/s after 0.55
+WA 1.5 m/s after 0.23 4 m/s after 0.72
