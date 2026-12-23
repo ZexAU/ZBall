@@ -160,7 +160,7 @@ Read by the Mediator: 24 Dec, 02:25
 | Job | Status | Needs |
 |---|---|---|
 | 23-researcher | Done | - |
-| 23-checker | Taken | 23-researcher |
+| 23-checker | Done | 23-researcher |
 
 ## 24: The shortest way to get the new man into the real game
 Read by the Mediator: 24 Dec, 02:12
