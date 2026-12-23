@@ -127,7 +127,7 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Taken over: 23 Dec 2026, 04:39
 
-**In the middle of:** M191 (the new body) is with CJ in its chat; M187 waits for its review. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it and waits for CJ's yes (rule 16) and its fresh look, then for M187's verdict (the same file). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
+**In the middle of:** M191 (the new body) is with CJ in its chat; M187 waits for its review. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it, with CJ's yes and his way of doing it (he presses L2 to stop and guard, 23 Dec 14:54); it says start as soon as M187 has its verdict and its check is answered (the same file). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
   1. M190, the jog: **Done**, 23 Dec ("near perfect"). Standing and starting are a plain fade there.
   2. **M191 (start): start, stop, turn round, and his rule for a step.** It shows him six new clips first.
@@ -337,43 +337,44 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M192: A guard running out at you slows down in time, because he knows he sees you late
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab`; its fresh look comes with CJ's yes
+## M192: A guard runs out at you, presses L2 in time to stop low in front of you, and guards you from there
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab` and on CJ's own idea of how; had its fresh look 23 Dec
 Owner: agent
 Result: -
 Area: src/bot.js, src/defender.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/ (the staging), tools/baseline.txt
-CJ: answer | mediator | May I have the guard fixed a third time, now that the cause is known? If you catch and go at once while he is still running out at you, you would get by about half the time; once he is there and set, much less. I recommend yes.
+CJ: wait | - | After you send "Review M187.": the same file (src/bot.js).
 Roadmap: line 2, fix what learning reveals
-Born from: the Results of M179 and M189, and topic 09; it needs CJ's yes (rule 16): not given yet
-Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. What he should get: in front of his man, standing if the man stands, going with him if he goes.
+Born from: the Results of M179 and M189, and topic 09; CJ's yes: "go for it", 23 Dec 14:54
+Why: CJ, 23 Dec 14:54, on the plan that he slows down before he reaches you: "go for it. should be that he uses L2 to force the quick stop and initiate proper guarding, rather than just slowing down in time to reach the spot. dont you think?" And 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch.
 Known (topic 09 on `lab`, researcher and checker, main at 9e3b863):
 - **The cause, which the checker tried to break and could not:** he is still running out at his man, at 2.5 to 3 m/s, when he first sees him go (about 0.46 s after the catch). Only his speed toward the man counts: with that taken away he is passed 0 and 2 times in 36. 0.6 m more room at the same speed does nearly as much. So: too fast for how near he is.
 - He plans his run to stop only just at his place, as if he saw at once what the man does (`guardArrives`, `src/bot.js`; `want`, `src/defender.js`, the same in Red 1's own guarding). He sees it 0.19 s late.
-- Second, only once he comes slower: he reaches for the ball as he arrives, and is beaten by that.
+- **Bots never press L2 on defence** (`l2Stance` in `src/bot.js` is for studies only); Red 1's own guarding has no stick at all. What L2 does today for a person (`defStanceStick`, `defStayAssist`, `src/defender.js`): hips square to the man and never open, the stick moves him round the man, a slide at 65% of top speed (up to 10% more by perimeter rating), within 4 m of the man and while in front of him; past him it lets go. **It does not brake harder:** the brake is a body's hardest either way (6 m/s², Harper 2022), so from 3 m/s a stop takes about 0.5 s and 0.75 m. Pressed late, L2 cannot save him; so the moment he presses it is the point.
+- Second, only once he comes slower: he reaches for the ball as he arrives, and is beaten by that. Not part of this task: count it (how often he reaches in the first second and is passed), and propose it if it matters.
 - No causes: his plant foot; the extra room for a driver; his eyes alone. Softer brakes alone do not cure it (68 of 70 past him).
 - `mediator/checks/new-guard.js` counts wrongly: it calls a guard "ahead" who stands 1.5 to 1.8 m to the side of the way to the rim, and a ball lost off a body in the first 0.6 s "stopped". Red 1's own guarding is beaten too, wide. Use the checker's staging (`lab`, `work/09-checker/stage.js`: 70 different starts, three ways to drive; its "wide or behind").
 - A man who picks his line and ignores the guard got by 15 to 29 times in 36 with every cause taken out. That is fine: nobody wants a guard who cannot be beaten.
 Question it answers: when I catch and go, is he still flying at me, or does he come under control and go with me?
 Could never produce: a guard nobody beats off the dribble; a guard who stays back and gives the shot away.
-Passes if: a guard who runs out at a man with the ball comes at a speed he can still answer from, so that he stops in front of one who stands, and goes with one who goes at once in about half the tries.
-Spec: (1) In his plan he counts his own reaction: he comes no faster than lets him see the man go, that much late, and still stop or turn before the man is past him. One rule for every bot that guards the ball and for Red 1's own guarding, from facts they have (their reaction, brakes, distance, how the man moves). (2) Measure it alone. (3) Then the reach: while his feet still run out at the man he does not reach for the ball; once he is there he may. Measure it alone and together with (1). If (1) alone passes, leave (3) out and say so. (4) The checker's staging becomes a tool in `tools/`.
-Not allowed: a fixed pause or slower legs; braking for a man who has no ball and gets none; more room for its own sake.
+Passes if: a guard runs out at a man with the ball, presses L2 in time to stop low and square in front of him, and guards from there: in front of one who stands, sliding with one who goes; a man who goes at once, while he still runs, gets by in about half the tries.
+Spec: (1) The guard uses the person's own button. He runs out as fast as today, then holds L2: hips square, the stop, and from there the slide with his man. He gets nothing from it that a person does not get. (2) When he presses comes from facts he has: how fast he comes, how hard he can brake, how far off the man is, and that he sees the man go his reaction late. So he presses early enough that he can still answer when he sees it. (3) This holds from the moment he runs out at a man with the ball until that man is by him, passes or shoots: one press at the stop, held while he is in front, let go once to run when the man is getting by. No bobbing up and down. Guarding that did not begin with a run-out, off the ball and in transition stays as it is. (4) Both guards: one on a bot's stick (Red 2) and Red 1's own guarding, which has no stick today: give him the same stop at the same moment, and say how. (5) The facts win over the count: if they give 2 in 10 or 9 in 10, do not tune the moment until it fits; show it and say why. (6) It must be seen: he drops into the stance at the stop, as your own man does with L2. If L2 itself turns out to add nothing over planning the stop that early, say so plainly; it stays because CJ wants him to guard that way, but he is told. (7) The checker's staging becomes a tool in `tools/`.
+Not allowed: a harder brake or a faster slide than a person's L2 gives; a fixed pause or slower legs; L2 held all the way out, or while running back in transition (CJ, 17 Dec 15:18); braking for a man who has no ball and gets none; more room for its own sake.
 Must not change: how fast he can run, brake and see; a person's man; pokes by a guard who is set; `freshEyes`; standing still in front of a man who stands (M189).
-Switch: `guardReady`, 1 by default; regression with it off equals the baseline.
+Switch: `guardStance`, 1 by default; regression with it off equals the baseline.
 Pass lines (the Agent's, only what "Passes if" needs):
 1. Switch off: the regression equals the baseline. `npm run check` once.
-2. The one that fails before and passes after, 36 starts not used on `lab` (not 101 to 140, 201 to 240, 931 to 933), the man goes at once, to each side, by the checker's rule and with a line he picks himself: "past him or wide" of all tries, balls lost in the first 0.6 s counted apart. Off nearly always; on between about 4 and 7 in 10 on each side.
-3. The man stands: run past him 0 times, as M189. He waits 1 s and goes: clearly less often past than when he goes at once.
-4. He catches and shoots at once: how near the guard is at the release and what his hand is worth there, off and on. No worse by more than a quarter; if it is, say so: a slower run-out can give the shot away.
-5. Older test: `node tools/catch-why.js --guard`.
+2. The one that fails before and passes after, for both guards, on 36 starts not used on `lab` (not 101 to 140, 201 to 240, 931 to 933): the man goes after 0.1, 0.25, 0.5 and 1 s, to each side, by the checker's rule and with a line he picks himself. "Past him or wide" of all tries, balls lost in the first 0.6 s counted apart. Going at once: off nearly always, on between about 3 and 7 in 10. After 1 s: at least a quarter fewer than going at once. No moment in between at which he always gets by.
+3. The man stands: run past him 0 times, as M189; the guard ends in front of him, square, no further off than his guarding distance is today.
+4. The man shoots at once, after 0.5 and after 1 s: how near the guard is and what his hand is worth, off and on. No worse by more than a quarter.
+5. The stance as he will see it: one press a run-out; how fast he goes and how long he is low above slide speed outside that stop (none); L2 while he still runs out before it, while he runs back, or with the man past him (none). On beside a guard who plans his stop as early but never presses L2. Older test: `node tools/catch-why.js --guard`. Strips of three catches a guard looked at.
 For the check (the director's, never the Agent's):
-a. `guardReady` off and on, eight games of 2v2, four of 1v1, four of 5v5; seeds 141 to 148; 10 minutes, IQ 100, `explore` 0.
+a. `guardStance` off and on, eight games of 2v2, four of 1v1, four of 5v5; seeds 141 to 148; 10 minutes, IQ 100, `explore` 0.
 b. The staged catch on 70 starts of its own, off and on: goes at once, after 0.5 and 1 s, stands, shoots at once; a guard on a bot's stick and Red 1's own.
 c. A game: open drives after a catch, how open the shots after a catch are, points of both, pokes, balls lost, blocks, help.
 d. What M183's check left open: his read a little too near at a check ball, turnovers in 1v1.
 e. Six catches as strips, off beside on, looked at.
-Reading rule: line 1 exact; the rest the spread over starts. Stop condition: a man past him in fewer than 3 of 10, or a shot after the catch clearly freer: stop and show it.
-Expected in CJ's game: Red 2 runs out at you, gets low and slows before he is on you. Go while he is still running and you often get by; wait and he is in front of you.
+Reading rule: line 1 exact; the rest the spread over starts. Stop condition: a man who goes at once gets by in fewer than 3 or more than 7 of 10, or a shot after the catch is clearly freer: stop and show it, with the reason.
+Expected in CJ's game: Red 1 and Red 2 run out at you, drop into their stance a step before you and slide with you. Go while he is still running and you often get by; wait and he is in front of you.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): topic 09 on `lab`, 23 Dec 2026: a researcher and a checker who tried to refute him agree on the cause.
