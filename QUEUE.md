@@ -148,5 +148,5 @@ Read by the Mediator: 24 Dec 2026, 01:14
 ## 22: The 180 in Trial A2's man, two ways
 | Job | Status | Needs |
 |---|---|---|
-| 22-researcher | Open | - |
+| 22-researcher | Taken | - |
 | 22-checker | Open | 22-researcher |
