@@ -12,7 +12,7 @@ const BallOf = Man => {
     met: [0.80, 0.60], up: [1.9, 2.8], upRun: -0.7, goUnder: [0.10, 0.04], raise: 0.15, out: [0.32, 0.26], ahead: [0.22, 0.32], lowBusy: 0.04, metLeast: 0.36,   // standing, running: where he meets it under the shoulder, how fast it still rises, how much lower he lets go, how far out and ahead of his hips
     hold: [0.46, 0.56], after: 0.03, wFoot: 45, wHold: 5, wLeg: 60, leg: 0.2, wLift: 0.25,
     handAcc: 130, armAcc: 260, elbow: 16, turn: 16, over: 0.3, lean: 0.8, leanHalf: 0.045, early: 0.16, chest: 0.27, lose: 0.07,
-    spin: 1, air: 30, back: 90, wNear: 100, waitMost: 0.2, stop: 1, save: 1, brake: 30, bow: -0.08, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 1
+    spin: 1, air: 30, back: 90, wNear: 100, waitMost: 0.2, stop: 1, save: 1, keep: 1.7, brake: 30, bow: -0.08, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 0
   };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mixN = (a, b, k) => a + (b - a) * k, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
   const N = h => h > 0 ? 'L' : 'R', spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const u = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(u, v), d = dot(u, v) * (1 - c); return V(v.x * c + x.x * s + u.x * d, v.y * c + x.y * s + u.y * d, v.z * c + x.z * s + u.z * d); };
@@ -26,7 +26,7 @@ const BallOf = Man => {
     const A = Man.ahead(m, 0), b0 = at(A, m, hand * S.out[0], S.ahead[0], 0.8), u = dirW(m.yaw, hand * 0.7, 0.6, -0.3);
     return { x: b0.x, y: b0.y, z: b0.z, vx: 0, vy: 0.6, vz: 0, hand, to: hand, state: 'hand', t: 0, u, f: V(0, 9, 0), plan: null, look: 0, p: add(b0, u, S.r), pv: V(0, 0, 0), hd: null, w: V(0, 0, 0), wv: V(0, 0, 0), want: false, info: {}, turn: [0, 0, 0, 1], sp: V(0, 0, 0), log: [], free: null, n: 0, o: Object.assign({ lean: 0, wait: 0 }, o), up: { x: 0, z: 0, vx: 0, vz: 0, y: 0, vy: 0 }, st: { x: 0, z: 0 }, held: null, slips: 0 };
   }
-  const swap = b => { b.want = !b.want; b.asked = b.want; b.look = 0; };
+  const swap = b => { b.want = b.want && !b.asked ? true : !b.want; b.asked = b.want; b.look = 0; };
 
   // where the ball is t on, if nobody touches it
   function fly(b, t) { let y = b.y, v = b.vy, s = 0, n = 0; while (n < 6) { const q = Math.sqrt(Math.max(0, v * v + 2 * S.g * Math.max(0, y - S.r))), td = (v + q) / S.g; if (s + td > t) break; s += td; y = S.r; v = q * S.e; n++; if (v < 0.3) return { x: b.x + b.vx * t, y: S.r, z: b.z + b.vz * t, vy: 0, n }; } const u = t - s; return { x: b.x + b.vx * t, y: y + v * u - 0.5 * S.g * u * u, z: b.z + b.vz * t, vy: v - S.g * u, n }; }
@@ -67,7 +67,7 @@ const BallOf = Man => {
     for (const to of S.save && !b.want ? [b.to, -b.to] : [b.to]) for (let t = h; t < 1.1; t += h) {   // the other hand only if his own would come much too short
       const f = fly(b, t); if (f.n + b.n < 1 || f.y < 0.27) continue; const A = Man.ahead(m, t), A2 = Man.ahead(m, t + h), nm = N(to), sh = A.p('sh' + nm); if (f.y > sh.y - 0.12) continue;
       const M0 = metAt(sh.y, m, false), u = face(m, A.yaw, to, b.vx - (A2.x - A.x) / h, b.vz - (A2.z - A.z) / h), P = add(f, u, S.r), rx = b.vx - (A2.x - A.x) / h, rz = b.vz - (A2.z - A.z) / h, sv = Math.hypot(rx, rz) / 2 / S.brake, over = Math.max(0, len(sub(add(P, V(rx, 0, rz), sv), sh)) - armLen), dx = f.x - A.x, dz = f.z - A.z, fw = dx * Math.sin(A.yaw) + dz * Math.cos(A.yaw), out = (dx * Math.cos(A.yaw) - dz * Math.sin(A.yaw)) * to, ar = to !== b.to ? len(sub(P, add(b.q || b.p, V(m.vx, 0, m.vz), t))) / t : len(sub(P, add(b.p, V(m.vx, 0, m.vz), t))) / t;
-      let c = 30 * over * over + 1.5 * (f.y - M0.y) ** 2 + 0.7 * t + (f.vy < 0 ? 0.15 : 0) + (f.n + b.n > 1 ? 0.5 : 0) + 4 * Math.max(0, 0.02 - fw) ** 2 + 3 * Math.max(0, 0.05 - out) ** 2 + 0.05 * Math.max(0, ar - 4) ** 2 + (to !== b.to ? S.save : 0);
+      let c = 30 * over * over + 1.5 * (f.y - M0.y) ** 2 + 0.7 * t + (f.vy < 0 ? 0.15 : 0) + (f.n + b.n > 1 ? 0.5 : 0) + 4 * Math.max(0, 0.02 - fw) ** 2 + 3 * Math.max(0, 0.05 - out) ** 2 + 0.05 * Math.max(0, ar - 4) ** 2 + (to !== b.to ? S.save * (b.crossed ? S.keep : 1) : 0);
       if (c < best.c) if (S.meetLeg) for (const s of 'LR') { const kn = A.p('knee' + s), o = S.leg - Math.min(segD(f, kn, A.p('ankle' + s)), segD(f, A.p('hip' + s), kn)); if (o > 0) c += S.wLeg * o * o; } if (b.m && Math.abs(b.m.t - t) < 0.02) c -= 0.03; if (c < best.c) best = { c, t, over, far: Math.max(0, len(sub(P, sh)) - armLen), sh, f, u, P, A, to };
     }
     return best.c < 1e9 ? best : null;
@@ -117,11 +117,11 @@ const BallOf = Man => {
       I.push = f; b.vx += f.x * dt; b.vy += (f.y - S.g) * dt; b.vz += f.z * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       b.slip = b.apart > S.lose ? (b.slip || 0) + dt : 0;   // out of his reach, trunk and all: it is no longer his
       if (b.vy < 0 && (b.y <= p.yr + 0.002 || b.y < 0.2) || b.vy < -2 && b.apart > 0.03 || b.slip > 0.03) {
-        const own = b.slip <= 0.03; b.loose = !own; if (!own) b.slips++; b.log.push({ t: m.t, k: own ? 'go' : 'slip', hand: b.hand, to: p.to, held: b.t, y: b.y, vy: b.vy }); b.goHand = b.hand; b.state = I.state = 'air'; b.to = p.to; if (p.to !== b.hand) { b.want = false; b.asked = false; } b.n = 0; b.t = 0; b.m = null; b.look = 0; b.slip = 0; b.free = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz };
+        const own = b.slip <= 0.03; b.loose = !own; if (!own) b.slips++; b.log.push({ t: m.t, k: own ? 'go' : 'slip', hand: b.hand, to: p.to, held: b.t, y: b.y, vy: b.vy }); b.goHand = b.hand; b.state = I.state = 'air'; b.to = p.to; b.crossed = p.to !== b.hand; if (p.to !== b.hand) { b.want = false; b.asked = false; } b.n = 0; b.t = 0; b.m = null; b.look = 0; b.slip = 0; b.free = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz };
       }
     } else {
       for (const o of [b, b.free]) { o.vy -= S.g * dt; o.x += o.vx * dt; o.y += (o.vy + 0.5 * S.g * dt) * dt; o.z += o.vz * dt; if (o.y < S.r && o.vy < 0) { const vi = o.vy; o.y = S.r + (S.r - o.y) * S.e; o.vy = -vi * S.e; if (o === b) { b.n++; I.bounce = true; b.look = 0; b.log.push({ t: m.t, k: 'floor', hand: b.to, n: b.n }); } } }
-      if (b.lx !== m.c) b.look = 0; b.lx = m.c; if (b.m) b.m.t -= dt; if (b.look <= 0) { b.m = meet(b, m); b.look = 0.03; if (b.m && b.m.to !== b.to) { b.to = b.m.to; b.log.push({ t: m.t, k: 'other', hand: b.to }); } }
+      if (b.lx !== m.c) b.look = 0; b.lx = m.c; if (b.m) b.m.t -= dt; if (b.look <= 0) { b.m = meet(b, m); b.look = 0.03; if (b.m && b.m.to !== b.to) { b.to = b.m.to; if (b.crossed) { b.want = b.asked = true; b.crossed = false; } b.log.push({ t: m.t, k: 'other', hand: b.to }); } }
       // HELP, if any is allowed: at the floor (S.spin, m/s), on its way up, or at once if it slipped out of his hand (S.air, m/s²), more if it is as good as lost (S.back)
       const M_ = b.m; if (M_ && M_.far > S.over && (S.spin || S.air)) { const g = sub(M_.P, M_.sh), l = Math.hypot(g.x, g.z) || 1, need = M_.far - S.over * 0.7; if (I.bounce && S.spin) { const d = Math.min(S.spin, need / Math.max(0.12, M_.t)); b.vx -= g.x / l * d; b.vz -= g.z / l * d; I.kick = d; b.look = 0; } else if ((b.n || b.loose) && S.air) { const d = Math.min(b.n > 1 || b.t > 0.7 || M_.far > 0.7 ? S.back : S.air, 2 * need / Math.max(0.02, M_.t * M_.t)); b.vx -= g.x / l * d * dt; b.vz -= g.z / l * d * dt; I.steer = d; } }
       I.stray = Math.hypot(b.x - b.free.x, b.y - b.free.y, b.z - b.free.z);

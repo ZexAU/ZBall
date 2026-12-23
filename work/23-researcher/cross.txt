@@ -1,0 +1,18 @@
+C
+standing    asked 16 done 16 s 50/90/most 0.62/0.83/0.87 over one bounce 16 changed unasked 0 lost 0 
+run         asked 16 done 16 s 50/90/most 0.83/0.97/1.27 over one bounce 16 changed unasked 0 lost 0 
+run, cut D  asked 16 done 16 s 50/90/most 0.78/1.09/1.61 over one bounce 15 changed unasked 0 lost 0 to 1.5 m/s the new way 0.14
+run, cut A  asked 16 done 16 s 50/90/most 0.77/0.84/1.48 over one bounce 15 changed unasked 0 lost 0 to 1.5 m/s the new way 0.16
+side 0.8    asked 64 done 59 s 50/90/most 0.46/0.69/0.79 over one bounce 59 changed unasked 5 lost 0 
+lean
+standing    asked 16 done 16 s 50/90/most 0.78/1.06/1.14 over one bounce 16 changed unasked 0 lost 0 
+run         asked 16 done 16 s 50/90/most 0.73/1.09/1.13 over one bounce 16 changed unasked 0 lost 0 
+run, cut D  asked 16 done 16 s 50/90/most 1.06/1.38/1.40 over one bounce 16 changed unasked 0 lost 0 to 1.5 m/s the new way 0.19
+run, cut A  asked 16 done 16 s 50/90/most 0.87/1.29/1.36 over one bounce 16 changed unasked 0 lost 0 to 1.5 m/s the new way 0.19
+side 0.8    asked 64 done 46 s 50/90/most 0.44/0.67/1.66 over one bounce 46 changed unasked 12 lost 0 
+wait
+standing    asked 16 done 16 s 50/90/most 0.88/1.15/1.24 over one bounce 16 changed unasked 0 lost 0 
+run         asked 16 done 16 s 50/90/most 0.82/0.93/1.02 over one bounce 16 changed unasked 0 lost 0 
+run, cut D  asked 16 done 16 s 50/90/most 0.79/1.03/1.37 over one bounce 16 changed unasked 2 lost 0 to 1.5 m/s the new way 0.20
+run, cut A  asked 16 done 16 s 50/90/most 0.86/1.31/1.53 over one bounce 16 changed unasked 0 lost 0 to 1.5 m/s the new way 0.16
+side 0.8    asked 64 done 44 s 50/90/most 0.52/0.78/1.12 over one bounce 44 changed unasked 3 lost 0 

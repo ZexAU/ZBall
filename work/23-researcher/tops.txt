@@ -1,0 +1,21 @@
+C 
+standing    top m 0.96/0.97/0.99 under shoulder 0.45/0.43/0.40 met y 0.70/0.70/0.71 rising 2.36/2.40/2.43 bend deg 0.79/10.48/17.77 deg/s 16.79/98.51/128.63
+half stick  top m 1.04/1.18/1.20 under shoulder 0.41/0.28/0.27 met y 0.68/0.75/0.80 rising 2.12/2.52/2.73 bend deg 0.65/18.10/35.22 deg/s 13.93/146.29/280.38
+run         top m 1.10/1.13/1.15 under shoulder 0.36/0.29/0.29 met y 0.59/0.80/1.00 rising 1.60/2.36/2.77 bend deg 0.49/11.78/34.59 deg/s 9.97/107.71/268.58
+W then D    top m 1.00/1.09/1.13 under shoulder 0.37/0.29/0.26 met y 0.50/0.75/0.89 rising 1.60/2.62/2.79 bend deg 0.57/13.12/32.75 deg/s 11.96/114.98/268.43
+side 0.45   top m 0.84/1.02/1.14 under shoulder 0.35/0.24/0.17 met y 0.49/0.51/0.76 rising 1.70/2.69/3.17 bend deg 0.00/6.79/35.07 deg/s 0.02/76.30/288.37
+side 0.8    top m 0.88/0.98/1.15 under shoulder 0.32/0.23/0.18 met y 0.48/0.57/0.78 rising 1.53/2.52/3.27 bend deg 0.11/11.92/34.33 deg/s 3.14/123.44/274.22
+lean 
+standing    top m 1.01/1.04/1.05 under shoulder 0.43/0.38/0.35 met y 0.65/0.67/0.81 rising 1.79/2.38/2.53 bend deg 1.60/18.01/24.16 deg/s 25.68/140.84/191.06
+half stick  top m 1.00/1.15/1.31 under shoulder 0.38/0.25/0.12 met y 0.53/0.65/0.79 rising 2.12/2.56/3.18 bend deg 1.15/22.28/44.81 deg/s 21.84/162.96/291.17
+run         top m 1.12/1.23/1.24 under shoulder 0.37/0.24/0.15 met y 0.55/0.78/0.81 rising 2.58/2.94/3.26 bend deg 2.18/20.16/44.40 deg/s 33.99/158.32/265.05
+W then D    top m 1.08/1.16/1.16 under shoulder 0.36/0.28/0.13 met y 0.44/0.75/0.84 rising 2.55/2.76/3.29 bend deg 2.54/26.07/45.42 deg/s 34.41/182.62/292.67
+side 0.45   top m 0.78/0.99/1.11 under shoulder 0.40/0.24/0.19 met y 0.27/0.42/0.61 rising 1.91/2.58/3.33 bend deg 3.68/30.63/45.68 deg/s 46.61/234.55/399.77
+side 0.8    top m 0.95/1.02/1.21 under shoulder 0.38/0.23/0.17 met y 0.40/0.62/0.77 rising 1.74/2.60/3.05 bend deg 4.91/38.58/45.67 deg/s 47.65/249.79/429.85
+wait 
+standing    top m 0.97/1.02/1.04 under shoulder 0.43/0.35/0.34 met y 0.65/0.66/0.81 rising 1.79/2.40/2.53 bend deg 2.20/17.76/36.83 deg/s 29.61/142.04/226.42
+half stick  top m 1.03/1.15/1.18 under shoulder 0.38/0.24/0.06 met y 0.53/0.65/0.80 rising 2.06/2.61/3.25 bend deg 1.36/21.01/41.00 deg/s 24.45/157.98/272.25
+run         top m 1.12/1.24/1.25 under shoulder 0.36/0.25/0.18 met y 0.56/0.77/0.81 rising 2.36/2.94/3.23 bend deg 2.83/20.42/32.63 deg/s 34.99/154.10/238.14
+W then D    top m 1.09/1.15/1.27 under shoulder 0.37/0.25/0.18 met y 0.55/0.77/0.82 rising 2.33/2.85/3.06 bend deg 4.92/23.77/45.39 deg/s 43.84/170.36/259.87
+side 0.45   top m 0.85/0.99/1.11 under shoulder 0.38/0.23/-0.00 met y 0.31/0.48/0.62 rising 2.18/2.72/3.19 bend deg 2.00/29.19/45.47 deg/s 33.18/229.11/405.50
+side 0.8    top m 0.83/0.99/1.10 under shoulder 0.40/0.16/-0.01 met y 0.37/0.53/0.72 rising 1.56/2.60/2.97 bend deg 6.12/40.08/45.75 deg/s 54.73/273.87/423.24

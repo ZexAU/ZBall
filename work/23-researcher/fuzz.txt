@@ -1,0 +1,8 @@
+C swaps=0 as is                                    lost   0 = 0.00/min slips   0 other hand   0 of 1473 helped 59 by 0.19, most 4.56 leg 0.9% off99 1.4 most 17.2 jerk99 7 most 25 pull 37% down 7% held 0.36/0.56/0.70
+lean swaps=0 as is                                    lost   0 = 0.00/min slips  10 other hand  88 of 1336 helped 175 by 0.16, most 3.01 leg 3.0% off99 5.6 most 16.2 jerk99 6.7 most 23 pull 1% down 0% held 0.44/0.58/0.72
+wait swaps=0 as is                                    lost   0 = 0.00/min slips   7 other hand 101 of 1368 helped 180 by 0.21, most 3.68 leg 3.2% off99 5 most 12.4 jerk99 6.7 most 15 pull 0% down 0% held 0.42/0.57/0.73
+lean swaps=1 as is                                    lost   1 = 0.06/min slips  15 other hand 107 of 1372 helped 272 by 0.2, most 7.08 leg 4.4% off99 5.6 most 13.3 jerk99 7.5 most 32 pull 1% down 0% held 0.42/0.57/0.85
+wait swaps=1 as is                                    lost   0 = 0.00/min slips  15 other hand 126 of 1404 helped 239 by 0.18, most 3.1 leg 4.4% off99 5.5 most 13.5 jerk99 7.3 most 33 pull 1% down 0% held 0.40/0.56/0.73
+none swaps=0 spin=0,air=0,back=0                      lost  69 = 4.31/min slips  22 other hand 118 of 1277 helped 0 by 0, most 0 leg 3.0% off99 6 most 16.3 jerk99 6.9 most 39 pull 1% down 0% held 0.45/0.59/0.71
+lean swaps=0 spin=0,air=0,back=0                      lost  36 = 2.25/min slips  16 other hand  85 of 1303 helped 0 by 0, most 0 leg 2.9% off99 5.7 most 18.4 jerk99 6.7 most 20 pull 1% down 0% held 0.43/0.59/0.79
+wait swaps=0 spin=0,air=0,back=0                      lost  49 = 3.06/min slips  15 other hand  75 of 1323 helped 0 by 0, most 0 leg 3.0% off99 5.9 most 17.4 jerk99 6.6 most 29 pull 1% down 0% held 0.44/0.60/0.78

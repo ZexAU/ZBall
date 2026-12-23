@@ -1,0 +1,4 @@
+standing {"t":"0.84","x":"0.08","z":"-0.03","hand":"right","log":3}
+stick right {"t":"2.12","x":"3.08","z":"-2.46","hand":"right","log":9}
+button held {"t":"4.73","x":"4.58","z":"-3.81","hand":"left","log":19}
+Space {"t":"7.41","x":"4.58","z":"-3.82","hand":"right","log":30}
