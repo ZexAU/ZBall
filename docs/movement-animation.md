@@ -670,6 +670,8 @@ ones above.
 
 ## Part 7. Procedural versus motion matching
 
+**Overtaken, 24 Dec 2026:** this part (14 Dec) turned motion matching down because "there is no capture data". There was from 15 Dec on, and nobody came back to it until Trial A (`lab`, topic 11), which is the way the new body goes now (`docs/DECISIONS.md`, "The new body is Trial A's way"). What follows is kept as it was written.
+
 Motion matching (Ubisoft's For Honor, then others) searches several minutes of motion capture
 every few frames for the pose that best matches the current pose and the predicted future path,
 and blends to it ([Clavet, GDC 2016, Motion Matching and the Road to Next-Gen Animation](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road)).
