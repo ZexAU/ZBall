@@ -136,3 +136,9 @@ Read by the Mediator: 24 Dec 2026, 01:00
 |---|---|---|
 | 20-researcher | Done | - |
 | 20-checker | Taken | 20-researcher |
+
+## 21: What does RoboMoCap give Trial A?
+| Job | Status | Needs |
+|---|---|---|
+| 21-researcher | Open | - |
+| 21-checker | Open | 21-researcher |
