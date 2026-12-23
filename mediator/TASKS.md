@@ -193,6 +193,45 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 
 ## Open tasks
 
+## M198: Trial pages write down CJ's pick themselves
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Owner: agent
+Result: -
+Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md (how to use it, a few lines)
+CJ: start | new chat | One set of buttons for every trial page: switch man, "this one", "that was weird". Your pick and the moment are saved, so you need not describe it.
+Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
+Born from: CJ's words
+Why: CJ, 24 Dec 02:40: "you know i just realised im doing this exact same thing with my tank model. we built "this or that" and i've been going through that, then it writes some results"; 02:41: "you have the data, and you haev the points you're trying to fill in, i just press the button like a good monkey and watch data go up"
+Known:
+- What trial pages gave on 23 and 24 Dec: two or three men behind letters, first feel in a line, typed in a chat. That decided Trial A, A2, the ordered 180 and ball trial F. What was lost each time: which moment he meant. "hands up trying to be skinny to pass through a screener" took the Mediator a search through strips and a guess (102_22, right in the end).
+- A published page can keep data (`describe_capabilities`, `db`), and a chat with the artifact tools can read it (`db_query`). Not tried in ZBall yet.
+- The men are stepped 120 times a second from the stick alone and give the same picture for the same stick (`page-same.js`), so a saved stick is a saved moment.
+- He plays with a pad; button 0 swaps the ball's hand on ball pages, L2 is the stance. In the game the touchpad marks a glitch.
+- "In the game 1" died on claude.ai and ran everywhere else (24 Dec 02:14): try it as it is served there.
+Question it answers: can I just play and press, and you know what I meant?
+Could never produce: a reason why; numbers for how good a man is.
+Passes if: CJ plays two men without knowing which is which, presses, and the Mediator reads his pick and sees the marked moment again, without a word typed.
+Spec:
+(1) One small file a page includes, given a list of men (name, how to make him, how to step him). It draws: the letters, "This one", "That was weird", and one line for words if he wants to. On the pad: left and right on the cross change man, up is "This one", the touchpad click is "That was weird". Small, out of the picture's way, nothing to set.
+(2) Letters are drawn by lot once a page and kept with its data. Nothing on the page tells which is which; the reading tool does.
+(3) "This one" saves the letter, the time, how long he had each man and how often he changed. He can change his mind; the last one counts, all are kept.
+(4) "That was weird" saves the man, his state 6 s back and the stick (and buttons) of those 6 s, 120 a second. A short "saved" shows on the page.
+(5) A reading tool: from the saved data, the picks with names, and for each weird moment the strip (`strips.py`) with the recording's name under each picture.
+(6) Without the store (no answer, not signed in) nothing breaks: he plays on, and the page offers the same data as text to copy.
+Not allowed: sliders, scores, a rating of one to ten, a question that stops him while he plays; saving anything but what (3) and (4) name.
+Must not change: how any man moves.
+Switch: none (a tool).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. A private test page with Trial A3 and A4, published, opened as claude.ai serves it with `RTCPeerConnection` taken away: every button and pad button pressed by script; the picks and two weird moments read back with the artifact tools. If the store cannot be reached from a script, say so and let CJ press once.
+2. A saved moment played again: 0 joints apart from what was on the screen.
+3. The strip of one weird moment, looked at.
+Reading rule: line 2 exact. Stop condition: over 60 minutes, push what works: (1), (2) and (3) are worth having without (4).
+Expected in CJ's game: nothing. The next trial page has the buttons.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M196: The 180: he kicks his leg down, stops on it and drives back out
 Status: Waiting for CJ        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
 Owner: agent
