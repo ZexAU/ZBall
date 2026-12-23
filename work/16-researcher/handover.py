@@ -1,0 +1,9 @@
+"""handover.py : the calculated body differs from the recording by so much at a mark and the difference is faded out (into the move: 0% to landing; out of it: from 100% on, 0.35 s). Feet as recorded. What does the leg, the balance and the speed say?"""
+from man import *; import parts
+for k in ('M2', 'M1'):
+    s = Man(k); z, a, l = s.m['zero'], s.m['land'], s.m['lift']; D = downs(s); i = np.arange(s.n); W, L = s.w3, s.l3; TR = ['spine', 'mid', 'neck', 'chest', 'sh', 'head', 'nose'] + [q + S for q in ('ua', 'fa', 'hd') for S in 'LR']; print(k)
+    F = {'in, gone by landing': ((i < a) * (1 - ease(z, a, i)), z, a), 'in, gone by the halt': ((i < s.m['halt']) * (1 - ease(z, s.m['halt'], i)), z, s.m['halt']), 'out, from lift, 0.35 s': (ease(l, l + 42, i), l, l + 42)}
+    for n, (w, i0, i1) in F.items():
+        for what, f in [('nothing', lambda B: 0)] + [('body %+d cm along' % c, lambda B, c=c: B.__setitem__('pel', B['pel'] + w[:, None] * W * c / 100)) for c in (-25, -10, -5, 5, 10, 25)] + [('body 10 cm to the side', lambda B: B.__setitem__('pel', B['pel'] + w[:, None] * L * .1)), ('hips 5 cm higher', lambda B: B.__setitem__('pel', B['pel'] + w[:, None] * UP * .05)), ('hips 5 cm lower', lambda B: B.__setitem__('pel', B['pel'] - w[:, None] * UP * .05))] + [('trunk turned %d° less' % c, lambda B, c=c: [B.__setitem__(q, ry(B[q], -w * np.radians(c) * parts.turnsign(s))) for q in TR]) for c in (20, 45)]:
+            J, sh = parts.run(s, f); q = balance(s, J, D)[i0 + 2:i1]; sp = np.linalg.norm(np.gradient((J['pelvis'] - s.J['pelvis']), axis=0), axis=1)[i0:i1].max() * 120
+            print('  %-24s %-24s leg too short %.1f cm, knee off %.0f°, balance mean %.1f worst %.1f cm, speed off by up to %.2f m/s' % (n, what, max(sh[S][i0:i1].max() for S in 'LR') * 100, max(np.abs(kneeang(J, S) - kneeang(s.J, S))[i0:i1].max() for S in 'LR'), np.nanmean(np.abs(q)), np.nanmax(np.abs(q)), sp))

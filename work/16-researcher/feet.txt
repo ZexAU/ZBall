@@ -1,0 +1,15 @@
+M2 push L cm from the hips at 0%
+  push foot comes down at +106 on +8 left | hips at their furthest +61 on +13 left | foot-tip beyond the hips at halt 47 cm
+  inside foot R 8% +54 on -8 left, 21% +56 on -6 left, 34% +56 on -6 left, 48% +57 on -6 left, 61% +57 on -3 left, 96% +41 on +8 left,
+  trunk lean on(+)/left(+), shoulders turned: 0% -10/-2/0, 20% -9/-4/20, 40% -1/-7/44, 53% +2/-10/57, 67% +6/-13/62, 78% +5/-15/68, 90% -5/-14/85, 100% -15/-10/103,
+  on the man: speed at 0% 1.87 m/s, on to the furthest 0.70 m; 3.0 m/s: 0.46 m braking in 0.19 s, then 0.70 = 1.16 m, 0.78 s; 4.5 m/s: 1.40 m braking in 0.44 s, then 0.70 = 2.10 m, 1.03 s; 7.0 m/s: 3.79 m braking in 0.86 s, then 0.70 = 4.50 m, 1.45 s;
+M1 push L cm from the hips at 0%
+  push foot comes down at +144 on -11 left | hips at their furthest +107 on +15 left | foot-tip beyond the hips at halt 36 cm
+  inside foot R 6% +68 on +1 left, 17% +74 on +1 left, 28% +74 on +0 left, 75% +96 on -5 left, 86% +97 on -8 left, 98% +99 on -9 left,
+  trunk lean on(+)/left(+), shoulders turned: 0% -16/-7/0, 20% -17/-12/12, 40% -16/-18/49, 53% -20/-35/78, 67% -27/-49/87, 78% -35/-52/92, 90% -42/-47/103, 100% -44/-35/116,
+  on the man: speed at 0% 2.87 m/s, on to the furthest 1.00 m; 3.0 m/s: 0.06 m braking in 0.02 s, then 1.00 = 1.07 m, 0.65 s; 4.5 m/s: 1.00 m braking in 0.27 s, then 1.00 = 2.00 m, 0.90 s; 7.0 m/s: 3.40 m braking in 0.69 s, then 1.00 = 4.40 m, 1.32 s;
+CMU push R cm from the hips at 0%
+  push foot comes down at +68 on +6 left | hips at their furthest +47 on +2 left | foot-tip beyond the hips at halt 32 cm
+  inside foot L 0% +31 on +17 left, 17% +34 on +17 left, 34% +35 on +17 left, 51% +36 on +16 left, 68% +37 on +12 left,
+  trunk lean on(+)/left(+), shoulders turned: 0% +8/+17/0, 20% +10/+22/8, 40% +7/+28/31, 53% +0/+31/52, 67% -11/+28/77, 78% -18/+24/97, 90% -23/+19/113, 100% -26/+12/128,
+  on the man: speed at 0% 1.42 m/s, on to the furthest 0.37 m; 3.0 m/s: 0.58 m braking in 0.26 s, then 0.37 = 0.95 m, 0.70 s; 4.5 m/s: 1.52 m braking in 0.51 s, then 0.37 = 1.89 m, 0.95 s; 7.0 m/s: 3.92 m braking in 0.93 s, then 0.37 = 4.29 m, 1.36 s;
