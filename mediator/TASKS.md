@@ -197,11 +197,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M196: The 180: he kicks his leg down, stops on it and drives back out
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | The 180 you ranked first, put into Trial A3, with the two things that were still wrong in it mended.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 23:45: "that's what the 180 pivot is for, the player kicks their leg down, comes to a halt and raises back into a sprint. without that, any 180 movement is going to feel like we're on ice and unrealistic"; 24 Dec 02:05, three men behind letters, not told which was which: "A is good, B feels like a mistake, really unusual running transitions, C feels like a casual stroll". A is the **ordered** 180 (a recording started by a rule), B is Trial A2 alone, C is the one the search finds. 01:50: "trial A3 is great. crab walk almost entirely removed, but we've kept a "hands up trying to be skinny to pass through a screener" which looks funny against no one".
