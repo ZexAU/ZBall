@@ -85,5 +85,5 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 ## 13: Where else are there recordings of a man who changes direction quickly?
 | Job | Status | Needs |
 |---|---|---|
-| 13-researcher | Open | - |
+| 13-researcher | Taken | - |
 | 13-checker | Open | 13-researcher |
