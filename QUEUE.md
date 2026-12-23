@@ -142,7 +142,7 @@ Read by the Mediator: 24 Dec 2026, 01:12
 | Job | Status | Needs |
 |---|---|---|
 | 21-researcher | Done | - |
-| 21-checker | Taken | 21-researcher |
+| 21-checker | Done | 21-researcher |
 
 ## 22: The 180 in Trial A2's man, two ways
 | Job | Status | Needs |
