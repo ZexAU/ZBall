@@ -197,28 +197,29 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M197: Trial A's man uses the right movement for the job
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 45 minutes (30 building, 15 measuring)        For: small; the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ (new files for Trial A's man), docs/mocap-pipeline.md, on the branch motion-oneshot
-CJ: start | new chat | Trial A's man stops using the defensive stance when you just run about; hold L2 and he uses it.
+CJ: start | new chat | Trial A's man stops using the defensive stance when you just run about, takes over the casual movement you liked in Trial B, and gets down when you hold L2.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
-Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; 00:15: "trial A, no question"
+Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; "Trial B has some good spots though for more casual movement"; 00:15: "trial A, no question"
 Known:
 - Trial A: branch `lab`, `work/11-researcher/` (`man.js`, `pool.js`, `build-data.js` with the list of recordings, `run.js`, `measure.js`, `page.html`, `build-page.js`), results 11 with its check. All 89 pieces lie in one pool with nothing that says what they are for, but for one stand he may rest in, a list of runs (`RUNS`) and of clips CJ liked (`LIKED`, the slide 102_28 among them).
 - Counted (`node mediator/checks/pool-jobs.js <that folder>`, on `main`): a defensive stance or slide clip (102_23 to 28) is on the screen 2% of the time he moves with a new way every 1 to 3 s, 16% with one every 0.4 to 1 s, 6% in starts, **49% with the stick thrown side to side every 0.8 s**; and in quick play 26% of his standing is out of one.
 - **With those six taken out nothing gets slower** (3.5 m/s after 0.51 to 0.67 s with them, 0.53 to 0.67 without; the same script). But he stays as low: hips 12 cm or more under a stand 61% of the time side to side with them, 64% without. That comes from the player's own feints and from a setting that asks for low hips while the stick is thrown about (`wLow`, `busyHip`, "busy" in `man.js`).
 - What each clip of the basketball player shows, in CJ's words: the Results of M188 (`mediator/TASKS-archive.md` on `main`, "CJ, move by move"); topics 04 to 07 on `lab` for the others.
+- **Trial B's casual spots** (`lab`, `work/12-researcher/`: `moves.js`, `trial-b.html`; page https://claude.ai/artifact/KE1ZphzQViwJeSYYNL3wvz): there the steady jog and every gentle turn are calm runners' (16_45, 09_01, 09_04, 09_07; turns 16_41, 16_43, 16_48), he trots to a stop and stands with his arms hanging. All those runners' clips lie in A's pool too, but A's search prefers the basketball player's (`wOwn`, `LIKED`), who is always going hard. CJ has not said which spots he means; this is the Mediator's reading.
 - He asked for a ready look while the stick is thrown about, out of which he goes at once (23 Dec 22:58). It should read as a player about to go, not as a defender.
 Question it answers: does he move like a player who is just playing, and like a defender only when I press L2?
 Could never produce: the planted 180 (M196); a sprint; the ball.
 Passes if: without L2 no movement of a defender is ever seen, and with L2 held he moves out of the defensive ones; what CJ likes in Trial A feels the same.
 Spec:
 (1) Bring Trial A's man into the sandbox as its own files, playing exactly as on his page (same stick, same picture). From here on the new body is built there.
-(2) Look at every piece of the pool as a strip and write down what job it is for: normal movement, run, defence (L2), feint or cut, walk, stand; one line a piece, in the list the pool is built from. A piece can have parts with different jobs. Where a look is not enough, CJ's words of M188 count.
-(3) The search takes only pieces that fit the job at hand. Without L2: no defence. With L2 held: stance and slides, hips to where he looked as L2 was pressed; what that small set cannot do, say so.
-(4) His stand without L2 is a player's easy stand, not a crouch; L2 takes him down.
+(2) Look at every piece of the pool as a strip and write down what job it is for: casual movement, hard movement (a burst, a run, a cut, a feint), defence (L2), walk, stand; one line a piece, in the list the pool is built from. A piece can have parts with different jobs. Where a look is not enough, CJ's words of M188 count.
+(3) The search takes only pieces that fit the job at hand. Without L2: no defence. **Casual or hard comes from his stick:** a stick held or turned gently, or pushed part of the way, is casual (the calm jog, gentle turns, a trot to a stop, a loose stand); thrown over, thrown back or off from standing at full push is hard. He goes from casual to hard at once, never waits for it. With L2 held: stance and slides, hips to where he looked as L2 was pressed; what that small set cannot do, say so.
+(4) His stand without L2 is a player's easy stand, arms loose, not a crouch; L2 takes him down.
 (5) The ready look with the stick thrown about stays, from the player's own feints, not lower than those are at that moment. Look at it beside the L2 stance: they have to be told apart at a glance.
 Not allowed: sliders for CJ; new recordings (they come when RoboMoCap can be opened); tuning of what he did not mention.
 Must not change: his starts, jogs and cuts, how soon he is under way.
@@ -228,10 +229,10 @@ Pass lines (the Agent's, only what "Passes if" needs):
 2. `pool-jobs.js` on the new files: a defence piece without L2 0% in every row, moving and standing (before 2, 16, 6, 0 and 49%); 3.5 m/s no later than 0.05 s after today's.
 3. With L2 held, the stick each of eight ways, 2 s: only defence pieces; which ways it has nothing good for.
 4. Older test: `measure.js`, starts and cuts: inside the spread the check of topic 11 gives.
-5. Strips, looked at: stand, stand with L2, side to side every 0.45 and 0.8 s, the same with L2.
-Then a page of its own, private to CJ, and `CJ: look | its chat | ...`: run about, then hold L2; does anything he does still belong to another job? His words under Results.
+5. Casual beside hard: a steady jog, a slow wide turn and a gentle let go beside Trial B's; then the stick thrown over out of each: hard at once, 1.5 m/s the new way no later than today. Strips, looked at: stand, stand with L2, side to side every 0.45 and 0.8 s, the same with L2.
+Then a page of its own, private to CJ, and `CJ: look | its chat | ...`: run about easily, then hard, then hold L2; does anything he does still belong to another job, and are the casual bits you liked in Trial B there? His words under Results.
 Reading rule: a difference inside the check's spread of topic 11 is none. Stop condition: without the defence pieces a move he likes gets clearly worse: show it and stop.
-Expected in CJ's game: nothing yet. In the sandbox: he runs, cuts and waits like a player; press L2 and he gets down and slides.
+Expected in CJ's game: nothing yet. In the sandbox: he jogs about loosely, explodes when you throw the stick, waits like a player; press L2 and he gets down and slides.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
