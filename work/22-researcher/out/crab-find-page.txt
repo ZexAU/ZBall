@@ -1,0 +1,13 @@
+A: longest stretch in the slide with the stick still, s: middle 0.00, nine tenths under 0.38, most 0.90; plays over 0.25 s 28, over 0.5 s 7 of 80; in the slide 3.8% of the time; spins of over 140 degrees within 0.5 s of leaving it: 0 of 62
+    0.90 s in 102_27 to 1.05 from 4.37 s | stick 0.00 ahead, 1.76 ahead right, 2.18 right, 2.50 ahead left, 3.45 right, 4.08 back, 4.36 left
+    0.68 s in 102_28m to 4.58 from 4.36 s | stick 0.00 ahead, 1.76 right, 2.46 back left, 3.39 ahead, 3.71 back, 4.36 ahead right
+    0.67 s in 102_27 to 1.00 from 5.59 s | stick 0.00 ahead, 1.98 ahead right, 2.35 ahead left, 3.19 ahead, 3.71 ahead right, 4.63 back left, 5.51 left
+B: longest stretch in the slide with the stick still, s: middle 0.00, nine tenths under 0.56, most 0.90; plays over 0.25 s 25, over 0.5 s 10 of 80; in the slide 4.1% of the time; spins of over 140 degrees within 0.5 s of leaving it: 1 of 61
+    0.90 s in 102_27 to 1.05 from 4.37 s | stick 0.00 ahead, 1.76 ahead right, 2.18 right, 2.50 ahead left, 3.45 right, 4.08 back, 4.36 left
+    0.84 s in 102_27 to 1.05 from 3.67 s | stick 0.00 ahead, 1.51 left, 2.20 ahead left, 2.86 back right, 3.47 back left
+    0.73 s in 102_28m to 4.57 from 4.38 s | stick 0.00 ahead, 1.76 right, 2.46 back left, 3.39 ahead, 3.71 back, 4.36 ahead right
+    spin 102_28m > 102_12m 1x 102_28m@4.50 > 102_12m@0.17 162 deg, stick back left after right 0.55 s before, play 43 at 3.47
+C: longest stretch in the slide with the stick still, s: middle 0.00, nine tenths under 0.53, most 1.03; plays over 0.25 s 18, over 0.5 s 9 of 80; in the slide 3.1% of the time; spins of over 140 degrees within 0.5 s of leaving it: 0 of 39
+    1.03 s in 102_27m to 1.00 from 4.00 s | stick 0.00 ahead, 1.53 ahead right, 2.01 back left, 2.62 ahead left, 3.19 back, 3.52 right, 4.01 back
+    0.90 s in 102_27 to 1.05 from 4.37 s | stick 0.00 ahead, 1.76 ahead right, 2.18 right, 2.50 ahead left, 3.45 right, 4.08 back, 4.36 left
+    0.87 s in 102_27 to 0.95 from 4.92 s | stick 0.00 ahead, 1.43 back, 2.02 right, 2.92 back left, 3.84 left, 4.05 ahead, 4.69 back right

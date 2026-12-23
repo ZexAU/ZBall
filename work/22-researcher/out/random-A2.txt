@@ -1,0 +1,2 @@
+pad A2  to 1.5 0.34 (0.00-0.82) nine tenths 0.68 | to 3.5 0.67 (0.00-1.23) nine tenths 1.09 | plays with a jump 29/60 15 (12-39) | poor joins 198/1585 | longest in the slide 0.07 (0.00-0.23) | 180s asked 0 got 0 | a step slides cm: middle 0.0 nine tenths 0.6 most 9.1 of 1566
+key A2  to 1.5 0.36 (0.00-0.80) nine tenths 0.66 | to 3.5 0.72 (0.00-1.20) nine tenths 1.07 | plays with a jump 60/60 21 (21-45) | poor joins 247/1739 | longest in the slide 0.00 (0.00-0.23) | 180s asked 0 got 0 | a step slides cm: middle 0.0 nine tenths 0.6 most 7.9 of 1541

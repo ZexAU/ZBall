@@ -1,0 +1,2 @@
+pad O   to 1.5 0.40 (0.00-1.07) nine tenths 0.91 | to 3.5 0.71 (0.00-1.51) nine tenths 1.36 | plays with a jump 11/60 14 (11-20) | poor joins 195/1554 | longest in the slide 0.00 (0.00-0.23) | 180s asked 84 got 84 | a step slides cm: middle 0.0 nine tenths 0.6 most 6.6 of 1540
+key O   to 1.5 0.30 (0.00-0.97) nine tenths 0.81 | to 3.5 0.61 (0.00-1.43) nine tenths 1.28 | plays with a jump 2/60 13 (11-15) | poor joins 174/1524 | longest in the slide 0.00 (0.00-0.23) | 180s asked 97 got 97 | a step slides cm: middle 0.0 nine tenths 0.5 most 6.7 of 1582
