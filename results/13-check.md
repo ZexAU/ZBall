@@ -98,3 +98,25 @@ His rule runs from the fastest moment before a step to the fastest after. For a 
 HDM05's movement, RoboMoCap's movement, any paid file, the other rows of table C, and the other error rows. I ran his scripts again on ACCAD, football trials 1 to 12 and the 174 tennis clips, but not on V-cut or HDM05. I looked at five of his strips; they show what he says. I did not look at any clip in the game.
 
 Scripts and raw output: `work/13-checker/`. `raw.py`, `raw_fb.py`, `raw_vcut.py` (rebuilt numbers), `ten_rate.py`, `ten_rate2.py`, `ten_clip.py` (tennis), `split.py`, `starts.py` (seconds by kind). Recordings are not in the repo; paths in the scripts point to `/tmp/d`.
+
+## 7. Against the conclusion
+
+Written after the first parts were pushed, with `13-conclusion.md` open for the first time.
+
+| His answer | Does the data support it? |
+|---|---|
+| Use ACCAD first; best clips Male1 C16, Male2 C13, C14, C11, Male1 C17, C10, C24, C25 | **Yes.** Whole body, steady feet, free to sell with. Check the leg lengths first: Male1 C16 and C17 and Male2 C11 are among the clips that wander by more than 10 cm. |
+| "About 20 turns, stops and side pushes, in at 3 to 4 m/s" | **Partly.** 19 clips hold a turn that counts, and about a dozen of them come in at 3 m/s or more. The side pushes start from standing. The table's "about a dozen clips" is the right number for cuts at speed. |
+| Football for the legs only, for limits and timing | **Yes.** It is the fastest set and the hip markers alone show it. There are 32 half turns, not 33. The 90° cuts are cut short, and only 9 files pass. |
+| Open RoboMoCap before spending money | **Yes, as a next step.** The terms are right. That it fills the gaps is a hope, and he says so. |
+| Tennis for timing and lean, not finished movement | **Yes.** 200 pictures a second stands. Of its quick seconds, only about 10 are first steps in motion in the 174 clips measured. The 1,086 trials that reach 2 m/s are from his own cleanness test, which I did not repeat. |
+| 90° cuts for checking a method only | **Yes, and better for that than he says**, because it has force plates. They tell exactly when the foot is down and how hard it pushes. |
+| Leave HDM05 | **The terms part, yes.** The movement part I did not check. |
+| Low side to side, jab step and jump stop: nothing free opened | **Yes** for ACCAD, football and the 90° cuts. |
+| "Roughly four and a half minutes in all, only ACCAD's 68 s whole body with steady feet" | **No, too high.** Moving only, it is about 2.8 minutes, of which ACCAD is 47 s. The 90° cuts (25 s) also have the body and steady feet, only slow and without head and hands. |
+| Enough to copy single moves, not to teach a system | **Marked as a guess.** The lower seconds make it more likely, not less. |
+| Animo pack is the only one that names jab fakes and jump stops; look at the preview first | **Yes** for its names and terms. That no other pack names them rests on his search, which I did not repeat. |
+| Don't record a friend yet | **Partly.** No measured error was found for the cheap tools, which means unknown, not bad. The 3 to 15 degrees are for other, dearer systems. |
+| A paid studio is the only way to get feet as good as ACCAD's; €200 an hour in Estonia | **Not for the €200 studio.** It uses suits, and he says himself that suits are weaker at the floor. Only the camera studio, from $5,000 a day, fits that sentence. |
+
+**In one line:** the order (ACCAD, then look inside RoboMoCap, football for limits, tennis for timing) is supported. The amount of material is overstated, and the paid and recording advice rests on pages, not on movement anyone has seen.
