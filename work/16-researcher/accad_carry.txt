@@ -1,0 +1,39 @@
+M2 size 1.10: top 3.85 m/s 0.97 s before 0%; at 0% 1.70, at landing 0.98, at lift 1.46 m/s back; on from top speed 3.41 m, from 0% 0.63, from landing 0.13, back again by lift 0.23; move 0.88 s, foot down 0.53 s
+      0%  place on from 0%  0.00 m  speed  1.70  hips  101 cm  hips turned     2°
+     15%  place on from 0%  0.23 m  speed  1.68  hips   97 cm  hips turned     9°
+     25%  place on from 0%  0.36 m  speed  1.25  hips   95 cm  hips turned    28°
+     40%  place on from 0%  0.50 m  speed  0.98  hips   91 cm  hips turned    47°
+     55%  place on from 0%  0.61 m  speed  0.50  hips   83 cm  hips turned    59°
+     67%  place on from 0%  0.63 m  speed -0.01  hips   79 cm  hips turned    61°
+     70%  place on from 0%  0.63 m  speed -0.12  hips   79 cm  hips turned    61°
+     78%  place on from 0%  0.61 m  speed -0.49  hips   78 cm  hips turned    66°
+     90%  place on from 0%  0.53 m  speed -1.14  hips   81 cm  hips turned    82°
+    100%  place on from 0%  0.41 m  speed -1.46  hips   87 cm  hips turned   102°
+    115%  place on from 0%  0.20 m  speed -1.77  hips   86 cm  hips turned   130°
+    feet down (tools/motion-oneshot real-measure.js, slow 1.4): L -73 to -58%; R -49 to -25%; L -19 to 0%; R 8 to 68%; L 40 to 100%; R 99 to 131% | by my looser rule: {'L': [-56, -19, 5, 40, 102, 143], 'R': [-49, -25, 8, 68, 90, 132]}
+M1 size 1.12: top 5.11 m/s 1.09 s before 0%; at 0% 2.58, at landing 1.42, at lift 1.67 m/s back; on from top speed 5.18 m, from 0% 0.89, from landing 0.19, back again by lift 0.22; move 0.89 s, foot down 0.53 s
+      0%  place on from 0%  0.00 m  speed  2.58  hips   94 cm  hips turned     0°
+     15%  place on from 0%  0.33 m  speed  1.95  hips   90 cm  hips turned    11°
+     25%  place on from 0%  0.49 m  speed  1.60  hips   92 cm  hips turned    33°
+     40%  place on from 0%  0.68 m  speed  1.43  hips   88 cm  hips turned    85°
+     55%  place on from 0%  0.84 m  speed  0.77  hips   83 cm  hips turned    94°
+     67%  place on from 0%  0.89 m  speed  0.16  hips   83 cm  hips turned    97°
+     70%  place on from 0%  0.89 m  speed  0.02  hips   83 cm  hips turned    97°
+     78%  place on from 0%  0.88 m  speed -0.38  hips   83 cm  hips turned    98°
+     90%  place on from 0%  0.80 m  speed -1.10  hips   85 cm  hips turned   108°
+    100%  place on from 0%  0.67 m  speed -1.67  hips   86 cm  hips turned   125°
+    115%  place on from 0%  0.41 m  speed -2.31  hips   87 cm  hips turned   144°
+    feet down (tools/motion-oneshot real-measure.js, slow 1.4): L -64 to -51%; L -21 to 0%; R 7 to 13%; L 41 to 100% | by my looser rule: {'L': [-51, -21, 0, 40, 100, 129], 'R': [-39, -31, 7, 34, 47, 50, 73, 118]}
+CMU size 1.00: top 3.10 m/s 0.93 s before 0%; at 0% 1.42, at landing 0.92, at lift 0.86 m/s back; on from top speed 2.81 m, from 0% 0.36, from landing 0.13, back again by lift 0.22; move 1.02 s, foot down 0.82 s
+      0%  place on from 0%  0.00 m  speed  1.42  hips   89 cm  hips turned     5°
+     15%  place on from 0%  0.18 m  speed  0.99  hips   90 cm  hips turned    11°
+     25%  place on from 0%  0.27 m  speed  0.85  hips   89 cm  hips turned    19°
+     40%  place on from 0%  0.36 m  speed  0.10  hips   91 cm  hips turned    33°
+     55%  place on from 0%  0.36 m  speed -0.05  hips   93 cm  hips turned    55°
+     67%  place on from 0%  0.34 m  speed -0.26  hips   94 cm  hips turned    79°
+     70%  place on from 0%  0.34 m  speed -0.32  hips   94 cm  hips turned    84°
+     78%  place on from 0%  0.30 m  speed -0.50  hips   94 cm  hips turned    99°
+     90%  place on from 0%  0.23 m  speed -0.70  hips   94 cm  hips turned   113°
+    100%  place on from 0%  0.15 m  speed -0.86  hips   95 cm  hips turned   120°
+    115%  place on from 0% -0.02 m  speed -1.41  hips   92 cm  hips turned   140°
+    feet down (tools/motion-oneshot real-measure.js, slow 1.4): L -52 to -32%; R -18 to 0%; L -1 to 67%; R 20 to 100%; L 98 to 142% | by my looser rule: {'L': [-52, -32, -1, 81, 95, 142], 'R': [-18, 0, 20, 108, 148]}

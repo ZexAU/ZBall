@@ -1,0 +1,21 @@
+M2 the game's plant started at 0%: its place less the recorded one, m on the man: 20% +0.05 40% -0.01 53% -0.15 67% -0.64 78% -1.08 90% -1.57 100% -1.93
+  all parts, small           slide 0.8 too far 0.0 knee 17° balance 3.5 cm worst 13.3 fastest 3.7 toeL
+  all parts, middling        slide 0.9 too far 0.0 knee 20° balance 27.9 cm worst 75.9 fastest 6.3 wristL
+  head and free arms only    slide 0.0 too far 0.0 knee 0° balance 0.2 cm worst 3.0 fastest 4.4 wristL
+  push foot, L: ball of the foot moves 2.8 cm while down, height 3 to 4 cm, the foot turns 12°
+  inside foot, R: ball of the foot moves 21.8 cm while down, height 2 to 7 cm, the foot turns 97°
+M1 the game's plant started at 0%: its place less the recorded one, m on the man: 20% +0.05 40% -0.11 53% -0.34 67% -0.92 78% -1.44 90% -1.91 100% -2.22
+  all parts, small           slide 0.0 too far 2.6 knee 28° balance 7.3 cm worst 24.8 fastest 5.5 toeL
+  all parts, middling        slide 0.0 too far 0.0 knee 38° balance 39.1 cm worst 61.2 fastest 4.7 toeL
+  head and free arms only    slide 0.0 too far 0.0 knee 0° balance 3.4 cm worst 19.7 fastest 4.1 toeL
+  push foot, L: ball of the foot moves 1.2 cm while down, height 2 to 4 cm, the foot turns 25°
+  inside foot, R: ball of the foot moves 24.4 cm while down, height 8 to 11 cm, the foot turns 119°
+the game's own rule for a turn right round (src/movereal.js), by rating: metres from the stick to the furthest point, seconds to there, seconds on the foot
+  rating 25: 3.0 m/s: 1.05 m, 0.62 s; 4.5 m/s: 2.61 m, 1.03 s; 7.0 m/s: 6.58 m, 1.72 s, foot down 0.54 s
+  rating 50: 3.0 m/s: 0.90 m, 0.53 s; 4.5 m/s: 2.23 m, 0.89 s; 7.0 m/s: 5.65 m, 1.49 s, foot down 0.52 s
+  rating 75: 3.0 m/s: 0.61 m, 0.37 s; 4.5 m/s: 1.56 m, 0.63 s; 7.0 m/s: 3.94 m, 1.04 s, foot down 0.45 s
+  rating 99: 3.0 m/s: 0.52 m, 0.32 s; 4.5 m/s: 1.15 m, 0.46 s; 7.0 m/s: 3.00 m, 0.78 s, foot down 0.39 s
+football half turns in at over 3 m/s: 29; mean braking from top speed to the furthest point 5.0 m/s2 (middle), 2.7 to 6.2 (middle eight tenths); at that braking 3, 4.5, 7 m/s carry 0.9, 2.0, 4.9 m; time 0.58 to 1.28 s | foot down middle 0.54, 0.25 to 0.75 s | at landing middle 1.9 m/s, 0.5 to 2.5
+   trial 7: in 3.8, landing to furthest 0.21 m, foot down 0.64 s, top speed to furthest 2.1 m (middle values, 10 men)
+   trial 8: in 4.8, landing to furthest 0.21 m, foot down 0.57 s, top speed to furthest 2.4 m (middle values, 10 men)
+   trial 9: in 4.7, landing to furthest 0.18 m, foot down 0.35 s, top speed to furthest 2.1 m (middle values, 9 men)
