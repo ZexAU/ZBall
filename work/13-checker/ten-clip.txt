@@ -1,0 +1,11 @@
+('vp1 129', 3.9, 4.9)
+    top speed 2.2
+    L 3.73-4.15 ball of foot drifts 3.5 cm, ankle 4.6, change 0.2 m/s, out 2.1
+    R 2.99-4.11 ball of foot drifts 3.9 cm, ankle 2.7, change 0.4 m/s, out 1.8
+    R 4.83-5.07 ball of foot drifts 2.2 cm, ankle 3.1, change 0.9 m/s, out 0.5
+['/tmp/d/ten/x/c3d_files/vp3/vp3_Session 1_Block 4_212.c3d']
+('vp3 212', 3.9, 4.8)
+    top speed 2.5
+    L 3.12-4.03 ball of foot drifts 2.3 cm, ankle 1.4, change 1.0 m/s, out 2.0
+    L 4.29-4.50 ball of foot drifts 1.7 cm, ankle 2.2, change 0.8 m/s, out 2.5
+174 of his clips, 0 not matched; 2232 times down: ball of the foot drifts, middle 3.0 cm, worst tenth over 7.0 ; only pushes over 1.5 m/s: 25 middle 6.2, worst tenth 10.4

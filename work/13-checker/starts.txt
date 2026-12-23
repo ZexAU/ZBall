@@ -1,0 +1,3 @@
+ACCAD counted by the researcher 67.6 s; moving only: turns 28.6, stops 5.1, starts 13.6, sum 47.3
+tennis counted by the researcher 99.0 s; moving only: turns 1.0, stops 20.8, starts 9.6, sum 31.4
+football counted by the researcher 70.7 s; moving only: turns 51.7, stops 14.2, starts 1.1, sum 66.9

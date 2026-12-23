@@ -1,0 +1,14 @@
+478 times in the air, cm a picture squared [0.0067 0.0129 0.0239] rate at 9.81: [382. 276. 202.]
+1014 hits; hit time s [-0.09  0.98  1.1 ] hand fastest, pictures after serve [128.   222.   386.35]
+all: -5 pictures per second, start 227, from 664 trials, spread 25.6 pictures
+vp0 196 per s, start 27, 61 trials, spread 6.9
+vp1 49 per s, start 153, 43 trials, spread 33.0
+vp11 2 per s, start 212, 117 trials, spread 7.3
+vp12 -0 per s, start 276, 58 trials, spread 23.8
+vp2 67 per s, start 160, 36 trials, spread 13.1
+vp3 93 per s, start 141, 61 trials, spread 6.6
+vp4 216 per s, start -21, 124 trials, spread 28.6
+vp5 -100 per s, start 316, 54 trials, spread 71.3
+vp8 -3 per s, start 210, 91 trials, spread 50.8
+vp9 290 per s, start -53, 28 trials, spread 22.9
+pictures from the serve to the fastest hand, over the hit time: middle 223, quarters 196 252, by player {np.str_('vp0'): 228, np.str_('vp1'): 220, np.str_('vp10'): 205, np.str_('vp11'): 206, np.str_('vp12'): 250, np.str_('vp2'): 230, np.str_('vp3'): 227, np.str_('vp4'): 208, np.str_('vp5'): 216, np.str_('vp6'): 224, np.str_('vp7'): 256, np.str_('vp8'): 226, np.str_('vp9'): 227}

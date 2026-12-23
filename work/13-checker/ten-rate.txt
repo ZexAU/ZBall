@@ -1,0 +1,4 @@
+in the air 16-24 pictures: 459 flights, fall [0.0014 0.0033 0.0095] cm a picture squared -> pictures a second if it falls at 9.81: [825. 548. 322.]
+in the air 25-40 pictures: 612 flights, fall [0.001  0.0024 0.0043] cm a picture squared -> pictures a second if it falls at 9.81: [981. 645. 476.]
+in the air 41-90 pictures: 771 flights, fall [0.0012 0.0023 0.0035] cm a picture squared -> pictures a second if it falls at 9.81: [900. 654. 530.]
+79 trials tried, 75 fit over .98; best pictures-per-row:  {np.float64(0.75): np.int64(1), np.float64(0.85): np.int64(1), np.float64(0.9): np.int64(5), np.float64(0.95): np.int64(12), np.float64(1.0): np.int64(38), np.float64(1.05): np.int64(16), np.float64(1.2): np.int64(2)} size of theirs over mine [1.75 1.89 1.98] fit at exactly 1: [0.9905 0.9971]
