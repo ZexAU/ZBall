@@ -1,0 +1,18 @@
+1. Lock 15-70% against foot landing to halt (15-data sec. 1; Male1 C16 left out, its row fails the check)
+  Female1 C17    lock 0.79 s   landing to halt 0.44 s   15% to landing -0.04 s
+  Male1 C17      lock 0.46 s   landing to halt 0.27 s   15% to landing +0.18 s
+  Male2 C16      lock 0.41 s   landing to halt 0.26 s   15% to landing +0.05 s
+  Football 8     lock 0.52 s   landing to halt 0.35 s   15% to landing +0.11 s
+  Football 9     lock 0.50 s   landing to halt 0.40 s   15% to landing +0.07 s
+  135 Male1 C13  lock 0.47 s   landing to halt 0.34 s   15% to landing +0.11 s
+  135 Male2 C13  lock 0.45 s   landing to halt 0.36 s   15% to landing +0.05 s
+2. Soonest second set 180 after the first throw (Trial A man, Male1 C17)
+  key          leg starts 0.04 + to 70% 0.58 = 0.62 s; + to 2.8 m/s 0.50 = 1.13 s
+  0.1 s stick  leg starts 0.32 + to 70% 0.58 = 0.90 s; + to 2.8 m/s 0.50 = 1.41 s
+3. Waiting for the foot, jog 3.12 steps a second (14-data sec. 1)
+  either foot: most 0.32, mean 0.16 s; one given foot: most 0.64, mean 0.32 s
+4. Speeds one recording covers: way x0.8-1.1, rate x0.9-1.1 (16-data sec. 7)
+  speed x0.72 to x1.21, ratio 1.68; from 2 to 7 m/s needs 2.4 recordings
+5. Recordings wanted, mirrors free, no ball
+  180 (1), 90 and 135 on inside or outside foot (4), hard stop (1) = 6; at 3 speeds 18; starts in 5 directions: 23 in all
+6. Share of speed lost before 0%: M2 56%, M1 50% (16-data sec. 4)
