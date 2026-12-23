@@ -40,7 +40,7 @@ Trial A3 does not exist, so only A2 could be steered: real keys, the page's cloc
 - At 2.5 m/s or more coming in: 1 of my 206 (his 2 of 151). Hips at 80 cm or lower: none in either.
 - Speed session by session (99% value): the same as his to 0.1 m/s in all 14.
 - **The hardest push** (largest change of speed in the turn, middle): D54's sessions 4 to 7 m/s², ACCAD's three 10 to 13, 102 9. That is a second, separate sign that these are calm turns.
-- **Strips** (`strips.png`, three from the pool, then the six fastest I could pick from five sessions): in RoboMoCap the front leg is nearly straight and the hips stay up while the speed runs out, and there is a stretch of 0.3 to 0.5 s at under 0.7 m/s. ACCAD's men have a bent back leg and go straight through.
+- **Strips** (`strips.png`, three from the pool, then the six fastest I could pick from five sessions): in RoboMoCap the front leg is nearly straight and the hips stay up while the speed runs out, and he spends 0.2 to 0.9 s at under 0.7 m/s (middle of each session with more than one turn, except session 14). ACCAD's men have a bent back leg; Male 1 and Female 1 hardly spend any time that slow, Male 2 about 0.3 s.
 
 ## Can the files be trusted?
 - **Clock and size:** in D31 (jump straight up) the hips should speed up downwards at 9.8 m/s². At 120 pictures a second I get 9.3, 9.2, 9.6 and 8.9 for four people (50 jumps). Session 1 is one whose file says 90, and it needs 120 like the rest. So 120 is right, and the sizes in the files are at most about a tenth too small.
@@ -84,3 +84,22 @@ The markers and the cleaned body (closed to us). The videos. His stop times. The
 
 ## Scripts
 `work/21-checker/`: `python3 run.py DATA LAB` gives `numbers.txt` (DATA holds the BVH files named D54_002.bvh and so on), `steps.py` the landings, `low.py` the other actions, `strip.py` the strips, `slip0.js` the slide without empty plants, `steer.js` the stills of A2.
+
+## Against the conclusion
+Written after the part above was pushed. No number above was changed; one sentence about how long they are slow, in the strips paragraph, was made more exact.
+
+| Answer in 21-conclusion.md | Does the data support it? |
+|---|---|
+| Nothing for turns; too calm | **Yes.** Speed, hip height, hardest push and strips all say so, in his numbers and in mine |
+| Nothing for stops or low side to side | **Partly.** True of the three men. Eleven people were not looked at there, and the short version at the top of his file does not say that; his "how sure" does |
+| "About half the speed of ACCAD's people" | **Yes.** 1.5 to 1.6 against 3.2 to 4.3 |
+| "One step, but a soft one" | **Soft, yes. One step, no.** About a third of the turns take two landings or more in the last 0.8 s |
+| "Feet fine in about half the sessions" | **Not shown.** Some of the good sessions are empty measurements. It does not matter to his answer, as he says himself |
+| No better person to pick; session 2 is the best | **Yes, for D54.** Session 2 has the fastest turns in my list too |
+| No Trial A3 | **Yes,** as the brief asks |
+| "It could make him slower and taller" in the pool | **Not tested,** and he says so. A search that weighs speed might just as well never pick these pieces |
+| "Opening the refused host is not worth it" | **Mostly.** Better files would not make the people faster, and the jumps show that clock and size are about right. It is the only way to learn how good the feet are |
+| Sizes unsure by "about a tenth" | **Yes.** The jumps give the same: up to about a tenth |
+| What is still missing, and to record it or look at the paid pack | **Advice, not a finding of this data.** I did not open topic 20's list or topic 13, so I did not check the items or the price |
+
+**In all:** the main answer stands: leave RoboMoCap out for hard turns. Read "nothing for low side to side" as "nothing in the three men we opened".
