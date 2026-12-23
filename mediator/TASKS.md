@@ -351,6 +351,7 @@ Known (the Mediator, on a script: `node mediator/checks/l2-stop.js`, main at 306
 - With the stick kept at the man, L2 never stops him: always chest to chest. L2 also does not take him back out once he is too near.
 - What L2 does today: `defStanceStick` (hips square, the stick moves him round the man, only within 4 m, `defStanceRange`, and in front of him) and `defStayAssist` (bends the stick toward the guarding spot; "it steers: a pull against your stick never slows you").
 - The brake, 6 m/s² (`realDecel`, more or less with quickness), is about the best average of a real stop; the hardest moments measured are 8.5 (Harper 2022). From 4.9 m/s that would be 1.4 m and 0.6 s.
+- The shape of the brake needs no work here: the recorded stops (127_20, 127_19, 127_18, 16_08, from about 4.3 m/s) lose speed almost steadily, at most a fifth of the top speed off a steady brake, and take 0.8 to 1.2 s, longer than the game does from the same speed (0.6). Keep it steady.
 - CJ's rule for assists (`docs/design-principles.md`): they bend an input a little, never take it over, never make a body faster or higher than it is, and a slider can turn them off.
 Question it answers: can I run out at my man, press L2 and end up in front of him, and does that feel like help or like a leash?
 Could never produce: a guard glued to his man; a stop in no distance; help without L2.
