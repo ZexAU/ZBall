@@ -1,0 +1,3 @@
+this trial against Trial A     trunk and head 13 / 31 | legs 26 / 61 | left arm 25 / 44 | right arm 27 / 43
+Trial A, 0.083 s other clock   trunk and head 0 / 9 | legs 0 / 13 | left arm 0 / 11 | right arm 0 / 11
+Trial A, another moment        trunk and head 20 / 42 | legs 52 / 78 | left arm 28 / 47 | right arm 29 / 51
