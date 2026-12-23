@@ -1,0 +1,65 @@
+part             change                                    slide  too far     knee knee spd  balance    worst sideways  fastest    floor arm-body
+                                                              cm       cm        °      °/s       cm       cm       cm      m/s       cm       cm
+as recorded                                                  0.0      0.0      0.4    314.4      6.2     44.0      0.8      2.6      0.0     17.9 toeR
+planted foot     3 cm further out                            0.2      0.0      4.1    347.7      6.2     41.2      0.8      2.8      0.0     17.9 toeR
+planted foot     3 cm nearer                                 0.2      0.0      3.2    286.1      6.3     46.8      0.7      2.4      0.0     17.9 toeR
+planted foot     3 cm to the side                            0.2      0.0      3.3    318.8      6.2     43.8      1.0      2.7      0.0     17.9 toeR
+planted foot     10 cm further out                           0.6      0.0     18.9    450.8      6.6     34.3      0.8      3.3      0.0     17.9 toeR
+planted foot     10 cm nearer                                0.6      0.0      8.7    236.3      7.5     53.0      0.7      2.0      0.0     17.9 toeR
+planted foot     10 cm to the side                           0.6      0.0      8.5    342.0      6.1     42.8      1.8      3.0      0.0     17.9 toeR
+planted foot     25 cm further out                           4.4      5.8     48.1   1186.8      6.9     34.9      1.6      5.2      0.0     17.9 kneeR
+planted foot     25 cm nearer                                1.6      0.0     13.9    216.0     14.6     65.7      0.8      1.7      0.0     17.9 toeR
+planted foot     25 cm to the side                           1.6      0.0     21.8    473.5      5.5     36.2      2.5      3.7      0.0     17.9 toeR
+planted foot     pinned dead still                           7.2      0.0     11.7    314.4      6.8     42.5      1.0      2.6      0.0     17.9 toeR
+swinging leg     own path, same ends                         0.0      0.0      6.0    491.3      6.2     44.0      0.8      3.5      0.0     17.9 toeR
+swinging leg     own path and own foot angle                 0.0      0.0      4.2    447.1      6.2     44.0      0.8      3.5      0.0     17.9 toeR
+swinging leg     own path, lifted 20 cm                      0.0      0.0     29.6    823.7      6.2     43.9      0.8      3.6      0.0     17.9 toeR
+swinging leg     lands 25 ms late                            1.9      0.0      7.7    309.9      6.2     44.1      0.7      2.3      0.0     17.9 toeR
+swinging leg     lands 75 ms late                            8.5      0.0     18.3    390.5      6.2     43.9      0.7      1.9      0.0     17.9 toeR
+swinging leg     lands 150 ms late                          19.4      0.0     26.6    364.2      6.9     48.2      1.4      2.3      0.0     17.9 toeR
+hips' height     3 cm higher                                 0.0      0.0     15.8    350.4      6.3     43.9      1.0      2.7      0.0     17.9 toeR
+hips' height     3 cm lower                                  0.0      0.0     10.5    290.5      6.2     43.3      0.6      2.6      0.0     17.9 toeR
+hips' height     8 cm higher                                 1.2      3.7     41.6    668.6      6.6     51.1      0.7      2.8      0.0     17.9 toeR
+hips' height     8 cm lower                                  0.0      0.0     23.8    265.1      6.1     41.4      0.5      2.6      0.0     17.9 toeR
+hips' height     15 cm higher                                2.9     10.3     61.5   1058.7      6.4     59.0      1.4      4.9      0.0     17.9 kneeL
+hips' height     15 cm lower                                 0.0      0.0     38.5    378.0      6.0     38.0      0.3      2.6      0.0     17.9 toeR
+hips' height     75% of the dip                              0.0      0.0      4.3    328.1      6.1     43.8      0.8      2.6      0.0     17.9 toeR
+hips' height     50% of the dip                              0.0      0.0      8.7    346.6      5.9     43.7      0.8      2.6      0.0     17.9 toeR
+hips' height     0% of the dip                               0.0      0.0     20.2    401.1      5.7     43.8      0.8      2.7      0.0     17.9 toeR
+hips' height     smooth curve through 4 marks                0.0      0.0     13.0    328.1      5.9     42.1      0.5      2.6      0.0     17.9 toeR
+lean             5° more back the way he goes out            0.0      0.0      0.4    314.4      6.2     43.6      0.8      2.7      0.0     17.9 toeR
+lean             5° less                                     0.0      0.0      0.4    314.4      6.3     44.3      0.7      2.6      0.0     17.9 toeR
+lean             5° to the side                              0.0      0.0      0.4    314.4      6.3     44.3      0.9      2.6      0.0     17.9 toeR
+lean             15° more back the way he goes out           0.0      0.0      0.4    314.4      6.2     42.2      0.8      2.9      0.0     17.9 toeR
+lean             15° less                                    0.0      0.0      0.4    314.4      6.4     44.1      0.6      2.6      0.0     17.9 toeR
+lean             15° to the side                             0.0      0.0      0.4    314.4      6.3     44.4      1.3      2.7      0.0     17.9 toeR
+lean             30° more back the way he goes out           0.0      0.0      0.4    314.4      6.1     38.5      0.9      3.6      0.0     17.9 head
+lean             30° less                                    0.0      0.0      0.4    314.4      7.3     42.7      0.5      3.4      0.0     17.9 head
+lean             30° to the side                             0.0      0.0      0.4    314.4      6.3     43.8      1.8      3.4      0.0     17.9 head
+trunk's turning  shoulders 10° on                            0.0      0.0      0.4    314.4      6.3     43.1      0.6      2.7      0.0     17.9 toeR
+trunk's turning  shoulders 10° behind                        0.0      0.0      0.4    314.4      6.2     44.5      1.0      2.6      0.0     17.9 toeR
+trunk's turning  shoulders 25° on                            0.0      0.0      0.4    314.4      6.3     40.8      0.3      2.8      0.0     17.9 toeR
+trunk's turning  shoulders 25° behind                        0.0      0.0      0.4    314.4      6.0     44.1      1.5      2.6      0.0     17.9 toeR
+trunk's turning  shoulders 50° on                            0.0      0.0      0.4    314.4      6.0     35.0      0.1      3.0      0.0     17.9 toeR
+trunk's turning  shoulders 50° behind                        0.0      0.0      0.4    314.4      5.9     41.0      2.4      2.6      0.0     17.9 toeR
+trunk's turning  hips and shoulders 10° behind               0.0      0.0      2.5    327.0      6.2     43.3      1.2      2.6      0.0     17.9 toeR
+trunk's turning  hips and shoulders 25° behind               0.0      0.0      5.7    348.7      6.4     41.1      2.5      2.6      0.0     17.9 toeR
+trunk's turning  hips and shoulders 50° behind               0.0      0.0     10.3    390.8      8.5     35.2      4.4      2.6      0.0     17.9 toeR
+free arm         25% toward bent at the side                 0.0      0.0      0.4    314.4      6.3     44.2      0.7      2.6      0.0     17.9 toeR
+free arm         60% toward bent at the side                 0.0      0.0      0.4    314.4      6.4     44.6      0.7      2.6      0.0     17.9 toeR
+free arm         100% toward bent at the side                0.0      0.0      0.4    314.4      6.6     45.0      0.7      2.6      0.0     17.9 toeR
+free arm         both arms bent at the side                  0.0      0.0      0.4    314.4      6.6     45.8      0.6      2.7      0.0     18.0 wristL
+head             looks 20° on                                0.0      0.0      0.4    314.4      6.2     44.0      0.8      2.6      0.0     17.9 toeR
+head             looks 50° on                                0.0      0.0      0.4    314.4      6.2     44.0      0.8      2.6      0.0     17.9 toeR
+head             looks 90° on                                0.0      0.0      0.4    314.4      6.2     44.0      0.8      2.6      0.0     17.9 toeR
+body's place     3 cm on, feet stay                          0.0      0.0      3.0    309.0      6.4     45.6      0.7      2.6      0.0     17.9 toeR
+body's place     3 cm on, feet taken along                   2.1      0.0      0.4    314.4      6.5     44.4      0.8      2.6      0.0     17.9 toeR
+body's place     3 cm short, feet stay                       0.0      0.0      4.0    319.9      6.3     42.4      0.8      2.7      0.0     17.9 toeR
+body's place     10 cm on, feet stay                         0.0      0.0      8.4    298.0      7.9     49.2      0.7      2.5      0.0     17.9 toeR
+body's place     10 cm on, feet taken along                  7.1      0.0      0.4    314.4      7.4     45.3      0.8      2.6      0.0     17.9 toeR
+body's place     10 cm short, feet stay                      0.0      0.0     17.7    333.3      6.9     38.6      0.8      2.7      0.0     17.9 toeR
+body's place     25 cm on, feet stay                         0.0      0.0     13.7    277.1     16.7     56.6      0.5      2.4      0.0     17.9 toeR
+body's place     25 cm on, feet taken along                 17.8      0.0      0.4    314.4     10.0     47.2      0.8      2.6      0.0     17.9 toeR
+body's place     25 cm short, feet stay                      3.0      5.4     37.1    394.9     11.7     33.1      1.2      2.9      0.0     17.9 toeR
+body's place     the game's own plant, feet stay           192.4    185.4     60.9   1204.9     73.5    319.2      7.8      6.1      0.0     17.9 kneeL
+body's place     the game's own plant, feet taken along    251.0      0.0      0.4    314.4     62.3    358.3      0.8      2.6      0.0     17.9 toeR

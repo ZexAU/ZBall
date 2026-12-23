@@ -1,0 +1,27 @@
+M2 push L
+    0%  pelvis 101.1   L down room  5.5 up  5.6 on 25.4 back 39.8 | R air  room  0.8 up  1.0 on 51.2 back  3.2
+   20%  pelvis  95.7   L air  room 14.2 up 14.4 on 48.6 back 51.4 | R down room  4.7 up  5.0 on 49.2 back 17.8
+   40%  pelvis  91.2   L down room  3.4 up  4.0 on 60.0 back  6.8 | R down room 13.1 up 13.2 on 53.0 back 43.8
+   53%  pelvis  83.8   L down room  9.3 up 10.2 on 60.0 back 19.0 | R down room 19.4 up 19.4 on 56.2 back 58.8
+   67%  pelvis  79.5   L down room 14.5 up 15.8 on 60.0 back 27.4 | R down room 27.6 up 27.8 on 60.0 back 60.0
+   78%  pelvis  78.2   L down room 15.0 up 16.6 on 60.0 back 27.4 | R air  room 32.1 up 32.4 on 60.0 back 60.0
+   90%  pelvis  80.9   L down room  9.9 up 11.2 on 60.0 back 18.6 | R down room 31.8 up 32.2 on 60.0 back 60.0
+  100%  pelvis  86.7   L down room  4.3 up  5.2 on 60.0 back  7.6 | R down room 22.4 up 22.8 on 60.0 back 50.2
+M1 push L
+    0%  pelvis  94.1   L air  room 15.4 up 15.6 on 44.0 back 60.0 | R air  room  4.2 up  5.0 on 60.0 back  7.8
+   20%  pelvis  90.9   L air  room  8.2 up  8.8 on 60.0 back 18.4 | R down room 15.9 up 16.4 on 60.0 back 37.0
+   40%  pelvis  88.1   L down room  0.2 up  0.4 on 60.0 back  0.4 | R air  room 20.1 up 20.2 on 53.4 back 60.0
+   53%  pelvis  83.1   L down room  7.0 up  8.0 on 60.0 back 13.8 | R air  room 22.6 up 23.0 on 56.6 back 60.0
+   67%  pelvis  82.9   L down room  9.3 up 10.2 on 60.0 back 19.8 | R air  room 26.5 up 27.0 on 60.0 back 60.0
+   78%  pelvis  82.8   L down room  9.5 up 10.4 on 60.0 back 20.2 | R down room 29.1 up 29.4 on 60.0 back 60.0
+   90%  pelvis  84.6   L down room  4.9 up  5.6 on 60.0 back  9.8 | R down room 24.9 up 25.4 on 60.0 back 54.4
+  100%  pelvis  86.2   L air  room  6.7 up  8.2 on 60.0 back 11.2 | R down room 19.6 up 20.6 on 60.0 back 38.0
+CMU push R
+    0%  pelvis  88.9   R air  room 17.3 up 17.4 on 55.6 back 53.8 | L down room 13.0 up 13.6 on 60.0 back 30.6
+   20%  pelvis  88.9   R down room  7.3 up  7.8 on 60.0 back 18.4 | L down room 15.4 up 15.6 on 55.0 back 48.8
+   40%  pelvis  91.1   R down room  5.8 up  6.0 on 46.4 back 22.8 | L down room 14.6 up 14.8 on 41.8 back 60.0
+   53%  pelvis  93.2   R down room  6.7 up  6.8 on 41.4 back 29.6 | L down room 11.6 up 11.6 on 39.2 back 52.6
+   67%  pelvis  94.0   R down room  6.7 up  6.8 on 37.2 back 33.2 | L down room 13.3 up 13.4 on 51.4 back 45.8
+   78%  pelvis  93.7   R down room  6.9 up  7.0 on 39.6 back 31.8 | L down room 14.5 up 14.6 on 58.2 back 43.8
+   90%  pelvis  93.5   R down room  5.7 up  6.0 on 44.8 back 23.6 | L air  room 13.4 up 13.6 on 55.4 back 42.6
+  100%  pelvis  94.7   R down room  3.8 up  4.2 on 55.0 back 13.0 | L down room 10.7 up 11.0 on 53.8 back 35.8
