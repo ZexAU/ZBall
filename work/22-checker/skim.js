@@ -1,0 +1,5 @@
+// The rare plants that slide by my count: how many, and is the foot already set (its toe not coming down any more) while it moves? 60 throws, pad
+const o=require('./own.js'),DT=1/120;const P=['heel','toe','tiptoe'];let s=9;const r=()=>(s=s*48271%2147483647)/2147483647;for(let i=0;i<5;i++)r();
+for(const kind of (process.argv[2]||'A2,found,ordered').split(',')){let n=0,big=0;const l=[];for(let k=0;k<60;k++){const h=r()*6.283,T=1.6+r()*1.6,F=o.play(kind,[[.2,h],[T,h+Math.PI]],T+1.2,.1,r()*6.283),i0=Math.round(T/DT),u=[Math.sin(h),Math.cos(h)];let H=i0;while(H<F.length&&F[H].v[0]*u[0]+F[H].v[1]*u[1]>.1)H++;if(H>=F.length)continue;
+ for(const f of[0,1]){if(!F[H].down[f])continue;let a=H;while(a>i0&&F[a-1].down[f])a--;if(a<=i0)continue;const c=P.map(p=>F[a][p+'LR'[f]]),ah=c.reduce((q,b)=>q+(b[0]-F[a].pelvis[0])*u[0]+(b[2]-F[a].pelvis[2])*u[1],0)/3;if(ah<.25)continue;n++;let sl=0,early=0;for(let i=a+1;i<=H;i++){const x=F[i].slip[f]===9?0:F[i].slip[f];sl+=x;if(i<=a+10)early+=x;}if(sl>.02){big++;l.push((sl*100).toFixed(0)+' cm, '+(early*100).toFixed(0)+' of it in the first 0.08 s');}}}
+ console.log(kind.padEnd(8),n,'plants, slide over 2 cm:',big,'|',l.join('; '));}

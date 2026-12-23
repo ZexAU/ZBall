@@ -1,0 +1,3 @@
+A2       71 plants, slide over 2 cm: 5 | 10 cm, 10 of it in the first 0.08 s; 51 cm, 48 of it in the first 0.08 s; 4 cm, 4 of it in the first 0.08 s; 9 cm, 0 of it in the first 0.08 s; 6 cm, 6 of it in the first 0.08 s
+found    80 plants, slide over 2 cm: 3 | 2 cm, 2 of it in the first 0.08 s; 48 cm, 46 of it in the first 0.08 s; 44 cm, 43 of it in the first 0.08 s
+ordered  61 plants, slide over 2 cm: 0 | 
