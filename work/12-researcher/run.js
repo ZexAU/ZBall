@@ -1,6 +1,6 @@
 // run.js: node run.js [name ...]: plays the scripted sticks and prints what he does; --log prints the joins. module: play(L,end) -> frames
 'use strict';
-const fs=require('fs'),path=require('path'),R=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f))),TRK=R('tracks.json'),PL=R('plan.json'),P=require('./params.js'),Man=require('./man.js'),{S,at}=require('./sticks.js');
+const fs=require('fs'),path=require('path'),R=f=>JSON.parse(fs.readFileSync(path.join(__dirname,f))),TRK=R('tracks.json'),PL=JSON.parse(fs.readFileSync(process.env.PLAN||path.join(__dirname,'plan.json'))),P=require('./params.js'),Man=require('./man.js'),{S,at}=require('./sticks.js');
 function play(st,o={}){const m=Man.make(TRK,PL,P);if(o.pre)for(let i=0;i<o.pre;i++)m.step({x:0,z:0});const T=[],n=Math.round(st.end*120);for(let i=0;i<n;i++){const J=m.step(at(st.L,i/120)),f={};for(const k in J)if(J[k].x!==undefined)f[k]={...J[k]};f.feet={1:{...J.feet[1]},'-1':{...J.feet[-1]}};f.src=TRK.tracks[m.ti].id+(m.mir?'m':'');f.kind=TRK.tracks[m.ti].kind;f.at=TRK.tracks[m.ti].t0+m.q/60;f.rate=m.rate;f.left=m.left;f.since=m.since;f.goal=m.goal;f.slid=m.slid;f.steer=m.steered;f.yaw=m.yaw;T.push(f);}T.log=m.log;T.stuck=m.stuck;return T;}
 const vel=(T,i,w=6)=>{const a=Math.max(0,i-w),b=Math.min(T.length-1,i+w),h=120/(b-a);return[(T[b].pelvis.x-T[a].pelvis.x)*h,(T[b].pelvis.z-T[a].pelvis.z)*h];};
 module.exports={play,vel,S,TRK};

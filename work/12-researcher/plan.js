@@ -11,7 +11,7 @@ function feat(nd,mir){const t=TR.tracks[nd.t],q=nd.q,a=Math.max(0,q-1),b=Math.mi
  for(const[k]of JO){const kk=ix(mir?k.replace(/[LR]$/,c=>c==='L'?'R':'L'):k),p=pos(t,q,kk),A=pos(t,a,kk),B=pos(t,b,kk);x.push(p[0]*s,p[1],p[2]);v.push(((B[0]-A[0])*h+rx+w*p[2])*s,(B[1]-A[1])*h,(B[2]-A[2])*h+rz-w*p[0]);}
  const c=t.C[q];return{x:Float32Array.from(x),v:Float32Array.from(v),c:mir?((c&1)<<1)|(c>>1):c,rv:[rx*s,rz]};}
 const F=[nodes.map(n=>feat(n,0)),nodes.map(n=>feat(n,1))],TL=JO.findIndex(j=>j[0]==='toeL'),TRR=JO.findIndex(j=>j[0]==='toeR');
-function dist(a,b,lim){let dx=0,dz=0,n=0;const both=a.c&b.c;if(!both&&(a.c||b.c))return 99;for(const[bit,j]of[[1,TL],[2,TRR]])if(both&bit){dx+=b.x[j*3]-a.x[j*3];dz+=b.x[j*3+2]-a.x[j*3+2];n++;}if(n){dx/=n;dz/=n;}
+function dist(a,b,lim){let dx=0,dz=0,n=0;const both=a.c&b.c;if(!both&&(a.c||b.c))return 99;if(Math.hypot(a.rv[0]-b.rv[0],a.rv[1]-b.rv[1])>o.jolt)return 99;for(const[bit,j]of[[1,TL],[2,TRR]])if(both&bit){dx+=b.x[j*3]-a.x[j*3];dz+=b.x[j*3+2]-a.x[j*3+2];n++;}if(n){dx/=n;dz/=n;}
  let s=0;const L=lim*lim*W/1e4;for(let j=0;j<JO.length;j++){const w=JO[j][1],vt=JO[j][2],i=j*3,x=b.x[i]-a.x[i]-dx,y=b.x[i+1]-a.x[i+1],z=b.x[i+2]-a.x[i+2],u=(b.v[i]-a.v[i])*vt,p=(b.v[i+1]-a.v[i+1])*vt,r=(b.v[i+2]-a.v[i+2])*vt;s+=w*(x*x+y*y+z*z+(u*u+p*p+r*r)*1.6);if(s>L)return 99;}
  return Math.sqrt(s/W)*100;}
 const ED=[],EM=[];let cnt=0;
@@ -27,11 +27,11 @@ function solve(g){const pen=nodes.map(n=>o.pen(g,TR.tracks[n.t].id,TR.tracks[n.t
     if(!e){let t2=wrap(th-f.w);if(g==='run'){const s=o.steer(f.v)*DT;t2-=Math.max(-s,Math.min(s,t2));}b=(stage(g,f,wrap(th))+pen[i])*DT+o.gamma*at(V,i+1,t2);}
     for(const[d,j,m]of ED[i]){const c=joinCost(d)+V[j*TH+(m?(TH-k)%TH:k)];if(c<b)b=c;}
     if(b>50)b=50;const u=i*TH+k;ch=Math.max(ch,Math.abs(V[u]-b));V[u]=b;}}
-  if(ch<.002){console.log(g,'settled after',it);break;}}
+  if(ch<.005){console.log(g,'settled after',it);break;}}
  return V;}
 if(require.main===module){console.log(N,'places,',(cnt/N).toFixed(1),'joins each; without any:',ED.filter(e=>!e.length).length);
  const b=ED.flatMap(e=>e.slice(0,1).map(x=>x[0])).sort((a,b)=>a-b);console.log('nearest join, cm: 10% 50% 90%',[.1,.5,.9].map(q=>b[Math.floor(q*b.length)].toFixed(1)).join(' '));
  const V={};for(const g of G)V[g]=solve(g);const top=Math.max(...G.map(g=>V[g].reduce((a,b)=>b<49?Math.max(a,b):a,0)));console.log('worst value',top);
  const enc=a=>Buffer.from(Uint16Array.from(a,x=>Math.min(65535,Math.round(x*5000))).buffer).toString('base64');
- fs.writeFileSync(path.join(__dirname,'plan.json'),JSON.stringify({N,TH,start,ED:ED.map(e=>e.flatMap(([d,j,m])=>[Math.round(d*10),j*2+m])),V:Object.fromEntries(G.map(g=>[g,enc(V[g])]))}));}
+ fs.writeFileSync(process.env.PLAN||path.join(__dirname,'plan.json'),JSON.stringify({N,TH,start,ED:ED.map(e=>e.flatMap(([d,j,m])=>[Math.round(d*10),j*2+m])),V:Object.fromEntries(G.map(g=>[g,enc(V[g])]))}));}
 module.exports={nodes,start,ED,F,info,TR};

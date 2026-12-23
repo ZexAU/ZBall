@@ -6,7 +6,7 @@
 (function(root){
 const DT=1/120,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v,SD=['L','R'],len=(x,y,z)=>Math.hypot(x,y,z);
 const b64=s=>typeof Buffer!=='undefined'?new Uint8Array(Buffer.from(s,'base64')):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const FEEL={half:.075,gap:.12,from:.2,over:.4,flip:1.15};
+const FEEL={half:.075,gap:.12,from:.15,over:.35,flip:1.15};
 function make(TRACKS,PLAN,P,opt={}){
  const K=TRACKS.keys,nk=K.length,TR=TRACKS.tracks,N=PLAN.N,TH=PLAN.TH,V={},I=Object.fromEntries(K.map((k,i)=>[k,i])),FL=K.map(k=>I[k.replace(/[LR]$/,c=>c==='L'?'R':'L')]),nodeT=new Int16Array(N),nodeQ=new Int16Array(N);
  for(const g in PLAN.V)V[g]=PLAN.V[g].buffer?PLAN.V[g]:new Uint16Array(b64(PLAN.V[g]).slice().buffer);
@@ -40,7 +40,8 @@ function make(TRACKS,PLAN,P,opt={}){
   for(const S of SD)if(m.feet[S].down&&co&(S==='L'?1:2)){const k=I['toe'+S]*3;dx+=D[k]-tmp[k];dz+=D[k+2]-tmp[k+2];n++;}if(n){dx/=n;dz/=n;}else{dx=D[0]-tmp[0];dz=D[2]-tmp[2];}
   m.x+=dx*c+dz*s;m.z+=dz*c-dx*s;const r=rootOf(ti,q,mi);
   for(let k=0;k<nk;k++){const rel=REL[k]!==undefined,i=k*3,vx=Dv[i]*c-Dv[i+2]*s,vz=Dv[i]*s+Dv[i+2]*c;ox[i]=D[i]-(rel?0:dx)-tmp[i];ox[i+1]=D[i+1]-tmp[i+1];ox[i+2]=D[i+2]-(rel?0:dz)-tmp[i+2];
-   ov[i]=vx-((tmp2[i]-tmp[i])*60+(rel?0:r[0]*60+r[2]*60*tmp[i+2]));ov[i+1]=Dv[i+1]-(tmp2[i+1]-tmp[i+1])*60;ov[i+2]=vz-((tmp2[i+2]-tmp[i+2])*60+(rel?0:r[1]*60-r[2]*60*tmp[i]));if(!rel){D[i]-=dx;D[i+2]-=dz;}}
+   ov[i]=vx-((tmp2[i]-tmp[i])*60+(rel?0:r[0]*60+r[2]*60*tmp[i+2]));ov[i+1]=Dv[i+1]-(tmp2[i+1]-tmp[i+1])*60;ov[i+2]=vz-((tmp2[i+2]-tmp[i+2])*60+(rel?0:r[1]*60-r[2]*60*tmp[i]));{const l=len(ov[i],ov[i+1],ov[i+2]),lim=1.2+9*len(ox[i],ox[i+1],ox[i+2]);if(l>lim)for(let a=0;a<3;a++)ov[i+a]*=lim/l;}
+   if(!rel){D[i]-=dx;D[i+2]-=dz;}}
   m.log.push({t:+m.t.toFixed(3),from:TR[m.ti].id+(m.mir?'m':''),at:+(TR[m.ti].t0+m.q/60).toFixed(2),to:TR[ti].id+(mi?'m':''),in:+(TR[ti].t0+q/60).toFixed(2),d,goal:m.goal});m.ti=ti;m.q=q;m.mir=mi;m.since=0;m.joins++;}
  m.step=s=>{want(s);const cell=Math.floor(m.q/2);if(cell!==m.cell||m.changed){decide();m.cell=Math.floor(m.q/2);}
   // on by a hundred-and-twentieth of a second. The rate: a jog slower than the stick asks for is hurried a little
@@ -61,7 +62,7 @@ function make(TRACKS,PLAN,P,opt={}){
      else{f.t=add(f.t,d,-over/l);if(m.feet[S].down){m.slid=Math.max(m.slid,over);const X=f.t.x,Z=f.t.z;m.feet[S].x=m.x+X*c+Z*s;m.feet[S].z=m.z+Z*c-X*s;}}}}
   o.pelvis=pel;const mv=sub(pel,g('pelvis')),q=k=>add(g(k),mv);o.spine=add(pel,un(sub(q('spine'),pel),LEN.spine));o.mid=add(o.spine,un(sub(g('mid'),g('spine')),LEN.mid));o.neck=add(o.mid,un(sub(g('neck'),g('mid')),LEN.neck));o.chest=add(o.mid,un(sub(g('chest'),g('mid')),LEN.chest));o.head=add(o.neck,un(sub(g('head'),g('neck')),LEN.head));o.nose=add(o.head,un(sub(g('nose'),g('head')),LEN.nose));
   const cl_=un(sub(g('shL'),g('shR')));for(const S of SD){const sg=S==='L'?1:-1;o['sh'+S]=add(o.chest,cl_,sg*LEN.shw);o['elbow'+S]=add(o['sh'+S],un(sub(g('elbow'+S),g('sh'+S)),LEN['elbow'+S]));o['wrist'+S]=add(o['elbow'+S],un(sub(g('wrist'+S),g('elbow'+S)),LEN['wrist'+S]));o['tip'+S]=add(o['wrist'+S],un(sub(g('tip'+S),g('wrist'+S)),LEN['tip'+S]));
-   const hip=o['hip'+S]=add(pel,hl,sg*LEN.hipw),f=FT[S],an=add(f.t,f.a),d=sub(an,hip),l=Math.min(len(d.x,d.y,d.z),LEN['knee'+S]+shin[S]-1e-4),u=un(d),A=LEN['knee'+S],C=shin[S],cs=cl((A*A+l*l-C*C)/(2*A*l),-1,1),sn=Math.sqrt(1-cs*cs);let kp=sub(q('knee'+S),hip);kp=add(kp,u,-dot(kp,u));const kl=len(kp.x,kp.y,kp.z),pp=m.pole[S]||un(kp),w=cl(kl/.05,0,1)*.5;kp=un(add({x:pp.x*(1-w),y:pp.y*(1-w),z:pp.z*(1-w)},un(kp),w));kp=un(add(kp,u,-dot(kp,u)));m.pole[S]=kp;
+   const hip=o['hip'+S]=add(pel,hl,sg*LEN.hipw),f=FT[S],an=add(f.t,f.a),d=sub(an,hip),l=Math.min(len(d.x,d.y,d.z),LEN['knee'+S]+shin[S]-1e-4),u=un(d),A=LEN['knee'+S],C=shin[S],cs=cl((A*A+l*l-C*C)/(2*A*l),-1,1),sn=Math.sqrt(1-cs*cs);let kp=sub(q('knee'+S),hip);kp=add(kp,u,-dot(kp,u));const kl=len(kp.x,kp.y,kp.z),pp=m.pole[S]||un(kp),w=cl(kl/.06,0,1)*.2;kp=un(add({x:pp.x*(1-w),y:pp.y*(1-w),z:pp.z*(1-w)},un(kp),w));kp=un(add(kp,u,-dot(kp,u)));m.pole[S]=kp;
    o['knee'+S]=add(add(hip,u,A*cs),kp,A*sn);o['ankle'+S]=an;o['toe'+S]=f.t;o['heel'+S]=add(f.t,f.h);o['tiptoe'+S]=add(f.t,f.p);}
   // into the world, and its speed there, for the next join
   for(let k=0;k<nk;k++){const p=o[K[k]],i=k*3,X=m.x+p.x*c+p.z*s,Z=m.z+p.z*c-p.x*s,rel=REL[k];J[K[k]]={x:X,y:p.y,z:Z};tmp[i]=X;tmp[i+1]=p.y;tmp[i+2]=Z;}
@@ -71,5 +72,6 @@ function make(TRACKS,PLAN,P,opt={}){
   return J;}
  m.pole={};const shin={};for(const s of SD){let a=0;for(let q=0;q<20;q++){const t=TR[0],p=k=>[0,1,2].map(c=>raw(t,q,I[k],c)),A=p('knee'+s),B_=p('ankle'+s);a+=len(A[0]-B_[0],A[1]-B_[1],A[2]-B_[2])/20;}shin[s]=a;}
  m.headR=.0;return m.reset();}
+if(typeof process!=='undefined'&&process.env&&process.env.FEEL)Object.assign(FEEL,JSON.parse(process.env.FEEL));
 const Man={make,FEEL};if(typeof module!=='undefined')module.exports=Man;else root.Man=Man;
 })(typeof window!=='undefined'?window:globalThis);
