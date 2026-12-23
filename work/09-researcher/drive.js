@@ -20,7 +20,7 @@ async function play(seed, F = null, until = o.until) {
   g.ctx.__o = { ...o, until }; g.ctx.__flip = F; g.ctx.__F = {};
   return JSON.parse(g.run(`(()=>{const O=__o;teamSizeSet(2);if(!P.defOn)defSetOn(true,true);watchSet(true,true);const me=players.find(p=>p.id==='home1');me.ctrl='pad';const A1=players.find(p=>p.id==='away1');A1.botDefends=!!O.bd;__reseed();
 const N={x:0,y:0,sprint:false,protect:false,rs:{x:0,y:0,m:0}},out=[];let c=null,had=false,chk=true,n=0,side=1,arrived=0;const r3=x=>+(+x).toFixed(3);
-while(rules.phase!=='over'&&simTime<O.until){if(__flip&&simTime>=__flip.t){const f=__flip;__flip=null;Object.assign(P,f.set||{});Object.assign(__F,f.flags||{});if('bd' in f)A1.botDefends=!!f.bd;for(const k of ['way','wait','sprint','trace','fix'])if(k in f)O[k]=f[k];}
+while(rules.phase!=='over'&&simTime<O.until){if(__flip&&simTime>=__flip.t){const f=__flip;__flip=null;Object.assign(P,f.set||{});Object.assign(__F,f.flags||{});if('bd' in f)A1.botDefends=!!f.bd;for(const k of ['way','wait','sprint','trace','fix','bendAt'])if(k in f)O[k]=f[k];}
 n++;const live=rules.phase==='live',hold=ctl.state==='held'||ctl.state==='dribble';let pad=N;if(!live)chk=true;
  const mine=CTX.att===me&&live&&hold;const p=fivePos(me),H=goalFor(p.x);
  if(mine&&!had){const d=defBody.translation();side=((d.x-p.x)*(H.z-p.z)-(d.z-p.z)*(H.x-p.x))>0?-1:1;
@@ -31,7 +31,7 @@ n++;const live=rules.phase==='live',hold=ctl.state==='held'||ctl.state==='dribbl
   if(O.fix.place){const G=defGuardPoint({x:p.x,z:p.z}),y=defBody.translation().y;defBody.setTranslation({x:G.x,y,z:G.z},true);defBody.setNextKinematicTranslation({x:G.x,y,z:G.z});def.yaw=Math.atan2(p.x-G.x,p.z-G.z);def.stance='square';}}
  if(mine){const t=simTime-c.t,hx=H.x-p.x,hz=H.z-p.z,h=Math.hypot(hx,hz);
   if(c.chk){if(t>0.3&&n%50===0)pad={...N,pass:true};}
-  else{if(t>O.wait){const d=defBody.translation(),near=Math.hypot(d.x-p.x,d.z-p.z)<2.2&&((d.x-p.x)*hx+(d.z-p.z)*hz)>0;const a=O.way==='straight'?0:near?0.9*side*(O.way==='near'?-1:1):0;if(near&&O.way!=='straight')c.bent=1;const ux=(hx*Math.cos(a)-hz*Math.sin(a)),uz=(hx*Math.sin(a)+hz*Math.cos(a));pad={...N,...botStick(ux,uz),sprint:!!O.sprint};if(h<2.6)pad={...pad,rs:{x:0,y:(t%0.8)<0.4?1:0,m:(t%0.8)<0.4?1:0}};}}
+  else{if(t>O.wait){const d=defBody.translation(),near=Math.hypot(d.x-p.x,d.z-p.z)<(O.bendAt||2.2)&&((d.x-p.x)*hx+(d.z-p.z)*hz)>0;const a=O.way==='straight'?0:near?0.9*side*(O.way==='near'?-1:1):0;if(near&&O.way!=='straight')c.bent=1;const ux=(hx*Math.cos(a)-hz*Math.sin(a)),uz=(hx*Math.sin(a)+hz*Math.cos(a));pad={...N,...botStick(ux,uz),sprint:!!O.sprint};if(h<2.6)pad={...pad,rs:{x:0,y:(t%0.8)<0.4?1:0,m:(t%0.8)<0.4?1:0}};}}
  } else if(live&&CTX.off===me){chk=false;const b=fivePos(CTX.att);const s=b.z>H.z?-1:1,m=b.x>H.x?1:-1;
   // where he waits for the ball. wing: as the check. top: 7 m straight out. run "in": as the check (he asks on the way). "set": he asks only once he stands. "cross": runs to and fro past the spot, asks at full run
   const out=H.x>0?-1:1;let tx=H.x+m*5.2,tz=H.z+s*4.6;if(O.spot==='top'){const e=b.z>H.z?-1:1;tx=H.x+out*7;tz=H.z+e*1.2;if(!${/* half court axis found at run time */ 0}&&Math.abs(H.x)<Math.abs(H.z)){tx=H.x+m*1.2;tz=H.z+(H.z>0?-1:1)*7;}}
