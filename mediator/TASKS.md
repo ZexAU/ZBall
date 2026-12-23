@@ -338,11 +338,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M193: L2 on defence helps you stop in front of your man, tried two ways
-Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
+Status: In progress        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 45 minutes (35 building, 10 running)        For: CJ tries it in his own hands and picks; had its fresh look 23 Dec
 Owner: agent
 Result: -
 Area: src/defender.js, src/movereal.js, src/tuning.js, src/panel.js, docs/stance-and-movement.md, tools/ (the staged run), tools/baseline.txt
-CJ: start | new chat | On defence, run out at the ball and press L2: it helps you stop in front of him. Four settings to feel: as today, lock on, a harder stop, or both.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 23 Dec 14:57: "i believe L2 should give a slight lock on/deceleration assist. this let's people run to a spot without overshooting and feel like the game is fighting against them. unless the deceleration is really not as bad as i read from your message. can we try it both ways and see the results"
