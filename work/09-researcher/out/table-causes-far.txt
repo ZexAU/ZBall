@@ -1,0 +1,22 @@
+variant                        n  open   past  clear | guard's speed at .3 .5, m ahead of the man at .4 .6 .8 | ends <=.6 s | how
+as it is                      24    22     20     20 |  3.72  2.82,  1.08  0.20 -0.49 | 3 | {'(shot)': 16, '(knocked loose': 7, 'time': 1}
+freshEyes 0                   24     6      5      5 |  1.80  1.29,  1.56  1.06  0.49 | 1 | {'(knocked loose': 15, '(shot)': 7, 'time': 2}
+guardArrive 0                 23    21     21     21 |  6.47  5.41,  0.75 -0.47 -1.78 | 1 | {'(shot)': 22, '(knocked loose': 1} none 1
+both 0                        23     3      4      4 |  1.98  1.53,  1.65  1.08  0.46 | 1 | {'(knocked loose': 14, 'time': 3, '(shot)': 6} none 1
+no reaction time              23    12     13     10 |  3.29  2.03,  1.27  0.64  0.27 | 2 | {'(knocked loose': 10, '(shot)': 10, '-': 1, 'time': 2} none 1
+no guess ahead                24    16     16     14 |  3.39  2.63,  1.19  0.36 -0.19 | 7 | {'time': 4, '(shot)': 13, '(knocked loose': 7}
+knows the man stops           24    16     16     14 |  3.40  2.68,  1.19  0.36 -0.19 | 7 | {'(shot)': 13, '(knocked loose': 11}
+no plant                      24    22     21     19 |  3.85  2.80,  1.09  0.23 -0.48 | 3 | {'(shot)': 18, 'time': 1, '(knocked loose': 4, 'other man has it (away2)': 1}
+no plant, brakes 50           23     2      3      3 |  3.10  1.87,  1.23  0.63  0.73 | 6 | {'(knocked loose': 14, 'time': 4, '(shot)': 4, 'other man has it (away2)': 1} none 1
+comes in for brakes 3         23     7      6      5 |  2.75  1.96,  1.39  0.76  0.40 | 6 | {'(knocked loose': 13, 'time': 2, '(shot)': 8} none 1
+comes in for brakes 1.5       23     7      6      6 |  2.00  1.50,  1.47  0.97  0.48 | 3 | {'(shot)': 9, '(knocked loose': 11, 'time': 3} none 1
+no sag                        24    21     20     20 |  3.72  2.82,  1.08  0.19 -0.49 | 3 | {'(shot)': 17, 'time': 1, '(knocked loose': 5, 'other man has it (away2)': 1}
+no reach-in                   23    21     20     20 |  3.83  2.71,  1.17  0.29 -0.32 | 2 | {'(shot)': 11, '(knocked loose': 11, '-': 1} none 1
+put still at .25              23    18     17     17 |  1.67  2.52,  1.34  0.53 -0.01 | 5 | {'(knocked loose': 16, '(shot)': 5, 'time': 2} none 1
+still and in place            23    17     16     16 |  0.85  2.10,  0.88  0.15 -0.60 | 7 | {'(shot)': 14, '(knocked loose': 8, 'time': 1} none 1
+man brakes as a body          24     8      6      6 |  3.98  4.02,  1.60  1.30  0.69 | 3 | {'(knocked loose': 18, 'time': 2, '(shot)': 4}
+man speeds up at 10           23    13     11      5 |  3.93  2.90,  1.35  0.69  0.19 | 6 | {'time': 2, '(knocked loose': 14, '(shot)': 7} none 1
+both speed up at 10           23    16     15     15 |  3.94  2.95,  1.37  0.79  0.07 | 5 | {'(shot)': 18, '(knocked loose': 5} none 1
+waits .5                      23    16     16     15 |  3.83  2.65,  1.43  0.90  0.00 | 3 | {'(shot)': 17, '(knocked loose': 6} none 1
+waits .75                     23    17     15     11 |  3.83  2.65,  1.43  1.04  0.75 | 0 | {'(knocked loose': 6, '(shot)': 14, 'time': 1, 'other man has it (away2)': 2} none 1
+no sprint                     23    19     20     17 |  3.83  2.79,  1.19  0.46 -0.16 | 1 | {'(shot)': 14, '(knocked loose': 6, 'time': 3} none 1

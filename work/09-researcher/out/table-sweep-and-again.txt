@@ -1,0 +1,31 @@
+== speed at which he comes out
+variant                        n  open   past  clear | guard's speed at .3 .5, m ahead of the man at .4 .6 .8 | ends <=.6 s | how
+far v0                        23     2      2      2 |  0.07  1.56,  1.03  0.69  0.87 | 3 | {'time': 7, '(knocked loose': 10, '(shot)': 6} none 1
+far v1                        23     2      1      1 |  0.66  1.52,  0.96  0.61  0.83 | 8 | {'time': 7, '(knocked loose': 11, '(shot)': 4, '-': 1} none 1
+far v2                        23     3      3      3 |  1.61  0.64,  0.81  0.19  0.19 | 8 | {'-': 2, '(knocked loose': 10, '(shot)': 9, 'time': 2} none 1
+far v3                        23     8     15      4 |  2.56  1.62,  0.69  0.12  0.00 | 8 | {'(shot)': 9, '(knocked loose': 8, 'time': 6} none 1
+near v0                       23     2      2      2 |  0.07  1.57,  1.03  0.70  0.86 | 14 | {'(knocked loose': 12, '(shot)': 10, '-': 1} none 1
+near v1                       23     2      1      1 |  0.66  1.61,  0.96  0.66  0.80 | 17 | {'(knocked loose': 15, '(shot)': 8} none 1
+near v2                       23     2      1      1 |  1.60  0.73,  0.78  0.22  0.13 | 17 | {'(knocked loose': 15, '(shot)': 8} none 1
+near v3                       23     2      2      2 |  2.56  1.59,  0.66  0.41  0.38 | 17 | {'(knocked loose': 15, '(shot)': 8} none 1
+far noplant v3                23     5      7      7 |  2.48  2.18,  0.68  0.29  0.37 | 8 | {'(shot)': 14, '-': 1, '(knocked loose': 7, 'time': 1} none 1
+near noplant v3               23     2      1      1 |  2.47  2.13,  0.65  0.43  0.58 | 17 | {'(knocked loose': 15, '(shot)': 7, '-': 1} none 1
+far own v3                    23     9     10      6 |  2.61  1.19,  0.69  0.17  0.05 | 8 | {'(shot)': 13, '(knocked loose': 8, 'time': 2} none 1
+near own v3                   23     5      6      4 |  2.60  1.08,  0.66  0.18  0.12 | 17 | {'(knocked loose': 17, '(shot)': 6} none 1
+== the main lines again on seeds not used before
+variant                        n  open   past  clear | guard's speed at .3 .5, m ahead of the man at .4 .6 .8 | ends <=.6 s | how
+far as it is                  28    26     25     25 |  3.72  2.77,  1.33  0.28 -0.52 | 1 | {'(knocked loose': 6, '(shot)': 20, 'time': 2}
+far no reach-in               28    26     25     25 |  3.72  2.74,  1.33  0.35 -0.25 | 1 | {'(knocked loose': 11, '(shot)': 17}
+far soft 3                    27     6      6      5 |  2.65  1.91,  1.56  0.84  0.39 | 8 | {'time': 2, '(knocked loose': 19, '(shot)': 6} none 1
+far soft 3, no reach-in       27     1      0      0 |  2.65  1.72,  1.56  0.92  0.57 | 6 | {'(knocked loose': 23, 'time': 3, '(shot)': 1} none 1
+far in place, no reach-in     27     2      0      0 |  0.09  1.55,  1.04  0.68  0.88 | 1 | {'time': 10, '(knocked loose': 13, '(shot)': 3, '-': 1} none 1
+far no plant                  28    26     25     24 |  3.71  2.65,  1.33  0.30 -0.48 | 1 | {'(shot)': 20, '(knocked loose': 4, 'other man has it (away2)': 2, 'time': 2}
+far own                       27     8      4      3 |  3.42  2.30,  1.45  0.76  0.34 | 6 | {'(knocked loose': 20, '(shot)': 7} none 1
+near as it is                 28    26     26     22 |  3.73  2.76,  1.34  0.33 -0.30 | 0 | {'(knocked loose': 15, '(shot)': 13}
+near no reach-in              28    27     26     22 |  3.73  2.73,  1.34  0.35 -0.20 | 0 | {'(shot)': 13, '(knocked loose': 15}
+near soft 3                   27    16     15     15 |  2.65  1.93,  1.57  0.84  0.30 | 0 | {'(shot)': 23, '(knocked loose': 4} none 1
+near soft 3, no reach-in      27     1      1      0 |  2.65  1.72,  1.58  0.93  0.56 | 0 | {'(shot)': 27} none 1
+near in place, no reach-in    27     1      0      0 |  0.09  1.54,  1.04  0.68  0.88 | 14 | {'(knocked loose': 13, '(shot)': 14} none 1
+near no plant                 28    26     25     25 |  3.71  2.62,  1.34  0.36 -0.29 | 0 | {'(shot)': 12, '(knocked loose': 15, '-': 1}
+near own                      27    10      9      9 |  3.42  2.30,  1.47  0.75  0.23 | 0 | {'(shot)': 27} none 1
+straight soft 3, no reach-in    27     2      0      0 |  2.65  1.73,  1.43  0.58  0.87 | 13 | {'(knocked loose': 19, '(shot)': 7, 'time': 1} none 1
