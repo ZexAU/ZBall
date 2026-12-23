@@ -1,0 +1,13 @@
+3 m/s  the game's body: 0.64 m on past the stick, turns at 0.37 s, 9/10 of his speed back at 0.53 s
+        the sandbox's real player, 72 tries: 0.35 to 1.34 m (middle 0.74, middle eight tenths 0.39 to 1.17), turns at 0.37 to 0.73 s, 9/10 back at 0.77 to 0.99 s, footfalls before he stands 1 to 2, speed 3.00 to 3.00
+        by the moment of the stride (each 1/30 s, lot 31): 0.41 0.37 0.95 0.85 0.75 0.65 0.55 0.45 0.74 0.64 0.54 0.47 0.42 0.37 1.34 1.24 1.14 1.04 0.94 0.84 0.83 0.73 0.63 0.53
+4.5 m/s  the game's body: 1.58 m on past the stick, turns at 0.62 s, 9/10 of his speed back at 0.81 s
+        the sandbox's real player, 72 tries: 0.74 to 1.60 m (middle 1.00, middle eight tenths 0.74 to 1.50), turns at 0.34 to 0.68 s, 9/10 back at 0.83 to 1.32 s, footfalls before he stands 1 to 2, speed 4.50 to 4.50
+        by the moment of the stride (each 1/30 s, lot 31): 0.74 0.74 1.60 1.45 1.30 1.15 1.00 1.19 1.04 0.89 0.74 0.74 0.74 1.53 1.38 1.23 1.08 0.93 1.12 0.97 0.82 0.74 0.74 1.60
+7 m/s  the game's body: 3.99 m on past the stick, turns at 1.03 s, 9/10 of his speed back at 1.42 s
+        the sandbox's real player, 72 tries: 1.76 to 4.52 m (middle 2.87, middle eight tenths 2.05 to 3.81), turns at 0.54 to 1.43 s, 9/10 back at 1.96 to 2.48 s, footfalls before he stands 2 to 5, speed 7.00 to 7.00
+        by the moment of the stride (each 1/30 s, lot 31): 2.38 2.15 2.05 2.19 4.04 3.81 3.58 3.34 2.51 2.27 2.04 1.87 1.77 4.48 4.25 4.01 3.78 3.28 3.05 2.81 2.63 2.51 2.75 2.51
+
+real	0m5.821s
+user	0m8.323s
+sys	0m0.336s

@@ -1,0 +1,41 @@
+PP01 7 in 3.93  landing to furthest 0.03 m  at landing 0.37 m/s  foot down 0.54 s  top speed to furthest 1.54 m
+PP01 8 in 4.51  landing to furthest 0.07 m  at landing 1.00 m/s  foot down 0.25 s  top speed to furthest 1.65 m
+PP01 9 in 4.40  landing to furthest 0.05 m  at landing 0.71 m/s  foot down 0.25 s  top speed to furthest 1.59 m
+PP02 7 in 2.11  landing to furthest 0.12 m  at landing 1.69 m/s  foot down 0.24 s  top speed to furthest 0.26 m
+PP02 8 in 2.13  landing to furthest 0.14 m  at landing 1.74 m/s  foot down 0.24 s  top speed to furthest 0.22 m
+PP02 9 in 4.64  landing to furthest 0.07 m  at landing 1.51 m/s  foot down 0.21 s  top speed to furthest 1.44 m
+PP03 7 in 3.65  landing to furthest 0.16 m  at landing 1.57 m/s  foot down 0.44 s  top speed to furthest 2.92 m
+PP03 8 in 5.18  landing to furthest 0.17 m  at landing 2.06 m/s  foot down 0.35 s  top speed to furthest 2.61 m
+PP03 9 in 5.52  landing to furthest 0.16 m  at landing 2.13 m/s  foot down 0.27 s  top speed to furthest 2.33 m
+PP04 7 in 3.99  landing to furthest 0.11 m  at landing 1.27 m/s  foot down 0.30 s  top speed to furthest 1.94 m
+PP04 8 in 4.82  landing to furthest 0.21 m  at landing 2.00 m/s  foot down 0.44 s  top speed to furthest 2.81 m
+PP04 9 in 4.68  landing to furthest 0.19 m  at landing 2.25 m/s  foot down 0.27 s  top speed to furthest 1.84 m
+PP05 7 in 3.82  landing to furthest 0.20 m  at landing 1.96 m/s  foot down 0.55 s  top speed to furthest 2.75 m
+PP05 8 in 5.03  landing to furthest 0.20 m  at landing 1.98 m/s  foot down 0.49 s  top speed to furthest 2.63 m
+PP05 9 in 5.38  landing to furthest 0.17 m  at landing 1.88 m/s  foot down 0.46 s  top speed to furthest 2.25 m
+PP06 7 in 3.14  landing to furthest 0.14 m  at landing 1.34 m/s  foot down 0.49 s  top speed to furthest 2.00 m
+PP06 8 in 4.16  landing to furthest 0.15 m  at landing 1.63 m/s  foot down 0.52 s  top speed to furthest 2.04 m
+PP06 9 in 4.63  landing to furthest 0.04 m  at landing 0.52 m/s  foot down 0.34 s  top speed to furthest 2.06 m
+PP07 7 in 4.10  landing to furthest 0.26 m  at landing 1.97 m/s  foot down 0.68 s  top speed to furthest 2.51 m
+PP07 8 in 5.23  landing to furthest 0.16 m  at landing 1.56 m/s  foot down 0.58 s  top speed to furthest 2.54 m
+PP07 9 in 5.77  landing to furthest 0.06 m  at landing 1.00 m/s  foot down 0.31 s  top speed to furthest 2.93 m
+PP09 7 in 3.75  landing to furthest 0.16 m  at landing 1.45 m/s  foot down 0.56 s  top speed to furthest 2.27 m
+PP09 8 in 4.88  landing to furthest 0.17 m  at landing 1.72 m/s  foot down 0.48 s  top speed to furthest 2.33 m
+('PP09', '9') does not turn back
+PP10 7 in 3.19  landing to furthest 0.16 m  at landing 1.40 m/s  foot down 0.60 s  top speed to furthest 1.85 m
+PP10 8 in 4.08  landing to furthest 0.06 m  at landing 0.98 m/s  foot down 0.55 s  top speed to furthest 2.10 m
+PP10 9 in 2.28  landing to furthest 0.19 m  at landing 2.04 m/s  foot down 0.51 s  top speed to furthest 0.30 m
+PP11 7 in 3.60  landing to furthest 0.08 m  at landing 1.12 m/s  foot down 0.27 s  top speed to furthest 2.27 m
+PP11 8 in 4.94  landing to furthest 0.22 m  at landing 2.05 m/s  foot down 0.64 s  top speed to furthest 2.65 m
+PP11 9 in 5.42  landing to furthest 0.25 m  at landing 2.00 m/s  foot down 0.62 s  top speed to furthest 2.72 m
+PP12 7 in 4.03  landing to furthest 0.19 m  at landing 1.82 m/s  foot down 0.60 s  top speed to furthest 1.86 m
+PP12 8 in 4.14  landing to furthest 0.19 m  at landing 1.72 m/s  foot down 0.52 s  top speed to furthest 1.53 m
+PP12 9 in 4.71  landing to furthest 0.13 m  at landing 1.20 m/s  foot down 0.22 s  top speed to furthest 1.91 m
+32 half turns. Middle, least, most:
+  in                   4.28 2.11 5.77
+  landing to furthest  0.16 0.03 0.26
+  speed at landing     1.66 0.37 2.25
+  foot down            0.47 0.21 0.68
+  top to furthest      2.08 0.22 2.93
+  landing to furthest grows by 0.005 m for each m/s; spread 0.060
+  ... by 0.110 m for each m/s of speed AT THE LANDING; spread 0.029; correlation 0.88
