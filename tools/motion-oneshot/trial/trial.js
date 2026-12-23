@@ -5,6 +5,13 @@
 //   trial.man: the man on the court now (m)
 // Buttons: letters (cross left, right), "This one" (cross up), "That was weird" (touchpad click), one line for words.
 // Kept in the page's own store (db), collection `trial`: lot-<id>, and one document a press. No store: the same lines as text to copy.
+//
+// HOW TO USE IT
+// - A new trial: copy `pages/test-a3-a4.json`, with a new `id` (a new id draws a new lot), a title that does not tell, and the men (name, the commit he is taken from). `node build.js pages/X.json OUT.html`, then publish with the capability `db`. A page with a ball or other buttons: give `trial.step` everything the man is given, as plain values, and set `man` in the json to how he is made and stepped (`MAN_A` in `men.js` is the example). Do not open the store by hand before he has picked: `order` tells who is who.
+// - Reading: `db_list` of the page's collection `trial` as a file (or the text CJ copied), then `node read.js pages/X.json THAT-FILE OUT-FOLDER`: picks with names, words, and a strip for each weird moment, the recording under each side picture. Do not open the store by hand before he has picked: `order` tells who is who.
+// - A weird moment is the man's whole state 6 to 6.25 s back (less, if he had that man for less) and every input since, 120 a second. Played again in Chrome it is what he saw, 0 joints apart; in node a joint is off by under a billionth of a cm, because sine and power differ in the last bit.
+// - A man must live from his state and the inputs alone. Anything else (the clock, chance, something kept outside `m`) and the moment does not come back. `check.js` presses everything by script and compares every joint; run it for a new kind of man.
+// - No store: the page plays on and offers the same lines as text to copy.
 'use strict';
 const Trial = (() => {
   const BACK = 6, SNAP = 0.25;   // seconds a weird moment goes back; how often his state is kept (so a moment starts 6 to 6.25 s back)
