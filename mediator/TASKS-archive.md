@@ -12795,3 +12795,57 @@ What stays open, not this task's fault:
 - Straight back with L2 has no good recording.
 Outside review (after two misses): -
 CJ's game: 24 Dec 01:08, on the 180 page, whose man is Trial A's with the same pool: "A gets stuck in a defensive crab walk as the major flaw". Then: "actuall they all do if i enforce it. C just did an awesme back spin out of a crab walk". So the fault is staying in the slide, not touching it: the way out of it by a spin must still happen.
+
+## M196: The 180: he kicks his leg down, stops on it and drives back out
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the next move of the new body, on Trial A3; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat. Written anew 24 Dec 02:10 on topic 22, its check and CJ's pick
+Owner: agent
+Result: -
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: look | its chat | Trial A4, https://claude.ai/artifact/7TNWTcu44uM9ZrSFiY2EnQ (private to you). Run, throw it right back, change your mind in the middle of it, let go in the middle of it. Is anything worse than in Trial A3, or than man A of the three?
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 23 Dec 23:45: "that's what the 180 pivot is for, the player kicks their leg down, comes to a halt and raises back into a sprint. without that, any 180 movement is going to feel like we're on ice and unrealistic"; 24 Dec 02:05, three men behind letters, not told which was which: "A is good, B feels like a mistake, really unusual running transitions, C feels like a casual stroll". A is the **ordered** 180 (a recording started by a rule), B is Trial A2 alone, C is the one the search finds. 01:50: "trial A3 is great. crab walk almost entirely removed, but we've kept a "hands up trying to be skinny to pass through a screener" which looks funny against no one".
+Known:
+- The man he liked: branch `lab`, `work/22-researcher/`: `set22.js` (kind `ordered`), put into A2's man by `hooks.js`; recording `set_m1`, topic 15's cleaned copy of ACCAD Male1 C17 (`work/15-researcher/set-data.js`). Page: https://claude.ai/artifact/TrEibb3dyeYGm1Kk56NSuE. Read `results/22-data.md` sections 2, 3, 5 and `results/22-check.md`; both checked the times.
+- His marks on that page: he can call it off in the first 28%, plays on to the halt at 74%, then the search takes over with the foot held. CJ's own numbers are 15 and 70%; he steered 28 and 74 and called it good, so those stay.
+- 60 throws back with a pad: plants 60 of 60, halt 0.67 s, 3.5 m/s after 1.32 s. A joint leaps over 15 cm in 18 of 60, hardest moment 2.28 (the other two men 1.15 and 1.31). **Most of that is `catchUp`** (he lives 10% faster to make up the pad's lost time): without it 1 of 60 and 1.99, and he halts 0.03 s later.
+- **Let go in the middle of it he stays down in the lunge**: 16 of 16 still under 0.85 m six seconds later. Nobody asked CJ about it; it is plain wrong.
+- C's recording (Male2 C16) is the "casual stroll": do not swap it in, though it joins more smoothly.
+- That page keeps him out of the crab walk with a timer (0.25 s, `crab`). A3 does it with tags and better joins. The timer does not come along.
+- B is not worse than Trial A2 as he praised it at 01:11: same random sticks, leaps, jerk and changes a second the same within a few hundredths (the Mediator, 24 Dec). So what bothers him there is A2's own; A3's joins are better (2.16 against 2.93 in quick play).
+- `set22.js` keeps the arm's leftover as a turn that only gets smaller (`armChange`, `armOff`), which ended the flying hand in the new men. A3 has not got it: two wrists leapt 16 to 21 cm in 30 quick plays of mine (F1_C15, 102_15).
+Question it answers: is A3, with this 180, the man I want in the game?
+Could never produce: a low side to side, a 135, a quicker way back than today; a ball; a sprint.
+Passes if: thrown right back at a run he plants, halts and drives out as man A did; let go he comes back up by himself; the rest of A3 feels as it did, without the hands up for nobody.
+Spec:
+(1) The ordered 180 of `set22.js` into A3's own files, with its pinned foot on the way out, its marks (28 and 74%) and its arm rule. It starts as on the page: a run of 2.8 m/s or more and the stick right back.
+(2) `catchUp` out.
+(3) **Let go:** once he has halted and the stick is at rest he brings the feet together and stands up into A3's easy stand, in one or two real steps. A piece of the pool if one fits, else topic 15's worked-out step (its way C, `results/15-data.md`). A new direction at any moment of that counts at once.
+(4) The arm rule holds for every change of piece, not only round the 180.
+(5) A tag `contact` for a piece, or part, that only makes sense against somebody: dear while nobody is near, and nobody is in the sandbox yet. Look at strips of 102_22 from 1.2 s on (the likeliest), 127_20 round 0.8 s and F1_C10 round 3.9 s, and tag what reads as squeezing past a man. It stays in the pool.
+Not allowed: sliders; tuning of A3's starts, jogs, cuts or stand; another recording for the 180.
+Must not change: A3 wherever no 180 is played, but for (4) and (5).
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. 60 throws back, pad, as `vary.js` does: plants at least 58; a joint leaps in at most 3 (18 on the page); halt and 3.5 m/s no more than 0.05 s after the page's 0.67 and 1.32.
+2. Let go 0.45 s after the throw, 16 moments: hips over 0.92 m within 1.2 s of the halt in all 16 (0 of 16 on the page). Then a new direction in the middle of the rise: 1.5 m/s no later than from A3's stand plus 0.1 s.
+3. A3's own numbers again: `pool-jobs.js` (no slide without L2) and `pool-joins.js` (middle no worse than 1.12, 2.16, 3.78 by more than 0.15).
+4. The stick back and forth every 0.45 and 0.6 s: how long a `contact` piece is on the screen, before and after.
+5. Looked at: strips from the side and in front, the page's man A above ours: thrown back, let go, a side out of the halt. Ten seconds with keys.
+Then a page of its own, "Trial A4", private to CJ, in ZBall > Play now, and `CJ: look | its chat | ...`: run, throw it back, change your mind, let go; is anything worse than in A3 or than man A? His words under Results.
+Reading rule: differences under 0.05 s are none. Stop condition: if A3 with the 180 gets choppier in quick play (line 3), show it and stop.
+Expected in CJ's game: nothing yet. In the sandbox: the man you liked in A3, who now kicks his leg down when you throw him back.
+Results (Agent): 24 Dec. Commit a9f5156 on `motion-oneshot`; nothing on `main` but this text. In `tools/motion-oneshot/man-a/`: `man.js` (section "THE 180"), `clips.js`, `pool.js`; new `retag.js`, `piece.js`, `check-180/`; `docs/mocap-pipeline.md`, last section. Page: Trial A4, https://claude.ai/artifact/7TNWTcu44uM9ZrSFiY2EnQ (ZBall > Play now). [Strips, man A above ours](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a4-back.jpg): thrown back, let go, a side out of the halt, ahead out of the halt; looked at.
+- **Line 1, passed** (60 throws, pad; "page" is man A): plants 60 of 60; a joint leaps in 0 (page 18); halt 0.70 s (page 0.67), 3.5 m/s after 1.36 (1.32); hardest moment 1.72 (2.28). With a key 0.62 and 1.28, 0 leaps.
+- **Line 2:** let go 0.45 s after the throw, hips over 0.92 m within 1.2 s of the halt in 16 of 16 (page 0), most within 0.2 s of it. No step had to be worked out: A3's own search finds the way up (F1_C18). A new way 0.15 to 0.8 s into the rise: 1.5 m/s after 0.21 to 0.26 s in the middle, 0.37 at most; from A3's stand 0.27 and 0.39. **By way there is one small miss:** 45 degrees beside straight ahead, 0.5 s in, 0.37 s at worst against 0.23 from the stand, 0.04 over the line.
+- **Line 3:** joins (`pool-joins.js`, middle) 1.05, 2.15, 3.34 (A3 1.12, 2.16, 3.78). The worst tenth went up: 3.23, 4.92, 6.71 (3.13, 4.45, 6.47); the start of a 180 counts as a join in it, 5 to 7 each. `pool-jobs.js`: 0% slide in four rows, **1% in the quick one** (A3 0%): four short passages in 160 s, 0.17 to 0.31 s each, three of them as he leaves the halt of a 180. Side to side every 0.8 s he is now low 35% of the time he runs (A3 16%), because those throws are 180s now.
+- **Line 4** (`check-180/contact.js`, 8 plays of 8 s): hands up in 8 of 8 plays every 0.45 s (4.08 s in all) and 5 of 8 every 0.6 s (0.46 s) before; none after. Only 102_22 from 1.2 to 1.95 s got the tag. 127_20 is one arm out for balance as he stops, F1_C10 a sprinter's arms: left alone.
+- **Line 5:** strips as above; the page steered with keys for 12 s in Chromium (run, back, let go, L2), no errors, stills looked at.
+- **A3 elsewhere** (`check-180/same.js`, 30 random plays, 39,307 pictures up to the first 180): body and legs 0 apart with (5) taken out; only the arms differ, by (4). Wrists that leap over 15 cm in a picture: 3 before, 0 after. L2 (`l2.js`): the same line for line.
+- **Not as on the page:** the stick is heard at once, as in A3, not held back 0.06 s as in man A. When it turns out thrown back he goes on from the run he was in. And he waits a little less for the right step (`waitCost` 20, was 10), which won back most of what `catchUp` gave.
+- **Slower than man A, and I left it:** sent to a side or half ahead out of the halt he is at 1.5 m/s as soon (0.53 and 0.55 s against 0.51 and 0.49), but at 3.5 m/s after 0.92 and 0.99 s, man A 0.71 and 0.73; ahead 0.84 against 0.73. Man A leaves through pieces of the defensive slide, which A3's tags make dear. Asking for more pace there gave 0.79 to a side, but worse joins side to side (4.58, over line 3).
+- **Not done, not seen:** I saw strips and stills, not him moving at full speed; no real pad. "One or two real steps" on the way up I saw in the strip only, not counted.
+- **Proposals:** (a) in his stand he starts the same half second over again every 0.36 to 0.5 s (F1_C18, 127_17); A3 does it too, and tuning the stand was not allowed. (b) Ways out of the halt to a side that are neither a slide nor Male2's stroll.
+Verdict (Mediator): **Done, 24 Dec.** CJ, 02:46, after steering it: "A4 seems good, nothing spectacular but it appears to do its job. there's a few dribble move animations thrown in there still where his hand is clearly dribbling". My own 60 throws back on a9f5156, other ways and bends than the Agent's: no joint leaps over 15 cm, halt 0.70 s, 3.5 m/s back after 1.28 s; let go 0.45 s in, hips up after 0.46 s, 0.53 at worst, 60 of 60. `pool-jobs.js` and `pool-joins.js` give the Agent's numbers. Side to side every 0.8 s he is low more often (35%, A3 16%) since those throws are 180s now; CJ did not name it. **A4 is the man from here on.** The dribbling hand: the basketball player (102) was dribbling a ball the capture did not record; his pieces are on the screen 9% of the time he runs with an easy stick and 32% with a quick one (`rnd` sticks of mine). It goes into M199. The Agent's proposal (a), the stand that starts over every half second, goes there too; (b) waits for a word from CJ.
+Outside review (after two misses): -
+CJ's game: -
