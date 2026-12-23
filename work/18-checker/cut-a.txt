@@ -1,0 +1,7 @@
+W then A left hand - 40 cuts, no edge: long arm over 0.15 s in 1 ; over 0.3 s in 0 ; longest 0.17 s; bounced twice before he had it again: 0
+W then A right hand - 40 cuts, no edge: long arm over 0.15 s in 1 ; over 0.3 s in 1 ; longest 0.41 s; bounced twice before he had it again: 0
+W then D left hand - 40 cuts, no edge: long arm over 0.15 s in 1 ; over 0.3 s in 0 ; longest 0.18 s; bounced twice before he had it again: 0
+W then D right hand - 40 cuts, no edge: long arm over 0.15 s in 0 ; over 0.3 s in 0 ; longest 0.13 s; bounced twice before he had it again: 0
+W then S left hand - 40 cuts, no edge: long arm over 0.15 s in 4 ; over 0.3 s in 0 ; longest 0.21 s; bounced twice before he had it again: 0
+W then S right hand - 40 cuts, no edge: long arm over 0.15 s in 3 ; over 0.3 s in 0 ; longest 0.23 s; bounced twice before he had it again: 0
+as filmed (W at 1 s, A at 2.6 s, right hand): long arm for 0.39 s; bounced twice: true ; he was at -3.8, -4.4 m; edge rule used: false

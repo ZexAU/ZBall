@@ -1,4 +1,4 @@
-// mine.js PAGE.html OUT.json: takes the two plain scripts out of the page itself and runs them with a stick script of my own.
+// mine.js PAGE.html [part parts]: writes /tmp/t/mine-<part>.json. takes the two plain scripts out of the page itself and runs them with a stick script of my own.
 // Nothing of the researcher's measuring is used. What the ball is doing is read from its path alone (three places in a row), not from its own notes.
 'use strict';
 const fs = require('fs'), vm = require('vm'), [page, part = 0, parts = 1] = process.argv.slice(2), DT = 1 / 120, G = 9.81, R = 0.12;

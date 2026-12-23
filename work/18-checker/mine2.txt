@@ -1,0 +1,24 @@
+| case | speed at the end m/s | flights | more than 2 cm off my own free ball % | those: mid/most cm | arm joint changes speed in one picture, m/s p50/p99/most: with the ball | Trial A alone | ball in a leg %: bare line | leg 5 cm thick each way | ball held out on a straight arm near shoulder height % |
+| cut W A | 4.4 | 136 | 0.7 | 3/3 | 0.57/7.3/14.7 | 0.39/1.8/3.2 | 0.0 | 0.7 | 0.0 |
+| cut W D | 4.7 | 133 | 0.0 | nan/0 | 0.59/7.7/14.7 | 0.37/1.5/2.4 | 0.1 | 0.9 | 0.0 |
+| cut W S | 4.4 | 136 | 0.7 | 28/28 | 0.57/7.5/14.7 | 0.35/1.2/3.6 | 0.3 | 1.4 | 0.0 |
+| half | 2.5 | 148 | 0.0 | nan/0 | 0.40/7.2/13.7 | 0.23/2.9/5.3 | 0.0 | 0.0 | 0.0 |
+| let go | 0.2 | 126 | 0.8 | 25/25 | 0.47/7.3/14.7 | 0.25/1.1/1.7 | 0.0 | 0.0 | 0.0 |
+| run | 4.5 | 157 | 0.0 | nan/0 | 0.59/7.7/15.2 | 0.33/1.1/1.7 | 0.0 | 0.0 | 0.0 |
+| side 0.45 | 1.8 | 157 | 9.6 | 22/37 | 0.55/6.9/11.7 | 0.38/2.4/4.4 | 1.2 | 2.8 | 0.1 |
+| side 0.8 | 1.7 | 198 | 6.1 | 13/41 | 0.63/7.0/15.3 | 0.39/2.2/6.1 | 0.5 | 1.0 | 0.1 |
+| stand | 0.1 | 132 | 0.0 | nan/0 | 0.44/6.6/10.8 | 0.15/0.8/0.9 | 0.0 | 0.0 | 0.0 |
+| start A | 4.5 | 75 | 0.0 | nan/0 | 0.55/7.4/10.8 | 0.34/1.6/2.6 | 0.0 | 0.7 | 0.1 |
+| start D | 4.5 | 79 | 0.0 | nan/0 | 0.57/7.5/12.8 | 0.38/1.6/3.3 | 0.0 | 0.1 | 0.0 |
+| start S | 4.6 | 79 | 3.8 | 16/42 | 0.59/7.5/12.4 | 0.36/1.5/3.0 | 0.0 | 0.1 | 0.0 |
+| start SA | 4.7 | 77 | 0.0 | nan/0 | 0.57/7.5/11.4 | 0.37/1.2/2.5 | 0.0 | 0.8 | 0.0 |
+| start SD | 4.5 | 71 | 2.8 | 25/30 | 0.58/7.4/10.8 | 0.33/1.2/2.9 | 0.1 | 1.5 | 0.0 |
+| start W | 4.5 | 74 | 0.0 | nan/0 | 0.53/7.5/14.7 | 0.33/1.1/1.7 | 0.0 | 0.0 | 0.0 |
+| start WA | 4.5 | 77 | 0.0 | nan/0 | 0.54/7.5/12.6 | 0.34/1.2/2.5 | 0.0 | 0.0 | 0.0 |
+| start WD | 4.5 | 71 | 0.0 | nan/0 | 0.54/7.5/14.8 | 0.33/1.1/2.9 | 0.0 | 0.4 | 0.0 |
+| ALL | 3.6 | 1926 | 1.8 | 19/42 | 0.54/7.4/15.3 | 0.33/1.6/6.1 | 0.2 | 0.7 | 0.0 |
+
+recorded bounces, copies left out: 24 | over 1.5 m/s: 9 | slower: 15 (the researcher used 9 and 10)
+moving: bounce after the other foot lands: [-0.03, 0.28, 0.11, 0.1, 0.02, -0.16, 0.73, -0.03, 0.82] -> within 0.1 s: 4 of 9
+slow, no other-foot landing in the file (these the reading rule drops): [('044_006pickle_lleg_2', 1.37), ('044_006pickle_lleg_2', 2.77), ('045_017pickle_lleg_008', 0.17), ('045_017pickle_lleg_008', 0.75), ('045_017pickle_lleg_008', 1.43)]
+slow, all 15 : bounce to bounce middle 0.68 (0.58 to 0.90), 11 | highest middle 0.74 (0.10 to 1.25), 15 | in the air middle 0.37 (0.19 to 0.62), 15

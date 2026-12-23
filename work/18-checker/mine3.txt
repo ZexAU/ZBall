@@ -1,0 +1,23 @@
+arm joint changes speed by more than 4 m/s in one picture:
+  else, in the air 15.3% of those moments, 53% of all such jerks
+  within 0.025 s of meeting 21.7% of those moments, 18% of all such jerks
+  else, in the hand 0.3% of those moments, 1% of all such jerks
+  within 0.025 s of letting go 34.9% of those moments, 27% of all such jerks
+ball in the hand, wrist more than 45 cm out from the shoulder and less than 30 cm under it: % of the time | runs in which it lasts over 0.15 s | longest s
+  stand 0.0 | 0 of 20 | 0.00
+  half 0.0 | 0 of 20 | 0.00
+  run 0.0 | 0 of 20 | 0.00
+  start W 0.0 | 0 of 20 | 0.00
+  start WD 0.5 | 1 of 20 | 0.18
+  start D 0.2 | 0 of 20 | 0.12
+  start SD 0.2 | 0 of 20 | 0.07
+  start S 0.1 | 0 of 20 | 0.04
+  start SA 0.0 | 0 of 20 | 0.00
+  start A 1.5 | 2 of 20 | 0.18
+  start WA 0.2 | 0 of 20 | 0.10
+  cut W D 0.8 | 2 of 20 | 0.17
+  cut W A 0.0 | 0 of 20 | 0.01
+  cut W S 0.2 | 0 of 20 | 0.10
+  side 0.45 1.5 | 1 of 20 | 0.21
+  side 0.8 2.7 | 4 of 20 | 0.23
+  let go 0.0 | 0 of 20 | 0.00
