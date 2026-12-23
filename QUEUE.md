@@ -87,4 +87,4 @@ Read by the Mediator: 23 Dec 2026, 23:55
 | Job | Status | Needs |
 |---|---|---|
 | 13-researcher | Done | - |
-| 13-checker | Taken | 13-researcher |
+| 13-checker | Done | 13-researcher |
