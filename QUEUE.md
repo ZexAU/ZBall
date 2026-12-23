@@ -168,4 +168,4 @@ The page "In the game 1" did not work for CJ (24 Dec 02:14: "nothing like any of
 | Job | Status | Needs |
 |---|---|---|
 | 24-researcher | Done | - |
-| 24-checker | Taken | 24-researcher |
+| 24-checker | Done | 24-researcher |
