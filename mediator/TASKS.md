@@ -194,11 +194,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M197: Trial A's man leans to the right movement, and has Trial B's in him
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
+Status: Waiting for CJ        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: the first step of the new body on Trial A; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/ (new files for Trial A's man), docs/mocap-pipeline.md, on the branch motion-oneshot
-CJ: -
+CJ: look | its chat | Trial A3, https://claude.ai/artifact/Lk9WyotywAxCPp2Uk4KU7z (private to you). Run about easily, then throw the stick about hard, then hold L2 (or C). Does anything he does look out of place or choppy, and are the animations you liked in Trial B there?
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 24 Dec 00:16: "A is so much better, just it uses the wrong animations for the job currently, like he uses L2 stance for normal movement"; "Trial B has some good spots though for more casual movement"; 00:17: "Trial A feels better. Trial B has good animations we need still"; 00:21: "i still feel it's too binding to assign an animation a job. perhaps a tag is a better system. like a jog might work as a transition into a run, but if it's forced as a jog, another anmation might skip past a good blend and look choppy"; 00:15: "trial A, no question"
@@ -233,7 +233,20 @@ Pass lines (the Agent's, only what "Passes if" needs):
 Then a page of its own, private to CJ, and `CJ: look | its chat | ...`: run about easily, then hard, then hold L2; does anything he does look out of place or choppy, and are the animations you liked in Trial B there? His words under Results.
 Reading rule: a difference inside the check's spread of topic 11 is none. Stop condition: without the defence pieces a move he likes gets clearly worse: show it and stop.
 Expected in CJ's game: nothing yet. In the sandbox: he jogs about loosely, explodes when you throw the stick, waits like a player; press L2 and he gets down and slides.
-Results (Agent): -
+Results (Agent): 24 Dec. Commit 882d6f1 on `motion-oneshot`; nothing on `main` but this text. New folder `tools/motion-oneshot/man-a/`; `docs/mocap-pipeline.md`, last section. Strips, looked at: [stand, L2, side to side](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a3-stick.jpg), [jog, part push, thrown back, let go](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a3-run.jpg). "Before" is A2 before the tags, same scripts, same sticks.
+- **Line 1:** Trial A's man and then A2's in the sandbox, each against the code of his own page, 14 s, 45,360 joints: 0 apart (`page-same.js`). Commits 1d35437 and ec6481a.
+- **Line 2, defence without L2** (`pool-jobs.js`): side to side 3% before, 0% now; every 0.4 to 1 s 7% before, 0% now; standing out of a slide clip 5% before, 0% now. Longest stretch over more sticks 1.28 s before, 0.07 s now (`tune.js`). To 3.5 m/s 0.59 to 0.67 s, 0.64 to 0.71 before.
+  Joins (`pool-joins.js`, middle and worst tenth): play 1.10 and 3.12 before, 1.12 and 3.13 now (the same: from other moments 1.12 and 3.18, now 1.11 and 3.27); quick 2.93 and 5.70, now 2.16 and 4.45; side to side 4.99 and 7.17, now 3.78 and 6.47.
+- **Line 3, L2 held** (`l2.js`): stance and slide 97 to 100% in seven ways, 3.1 to 3.5 m/s. **Straight back is weak:** 75%, 2.4 m/s, joins 6.1 (poor); the pool has no slide backwards. On the diagonals his hips turn 31 to 40 degrees from where he looked, to the sides 8 to 10. Down 0.45 s after L2 from standing.
+  Out of the slide, 80 tries: L2 let go and thrown another way he turns over 150 degrees in 18, so nothing blocks a spin; whether it is the one CJ saw I cannot tell.
+- **Line 4** (`measure.js`, and 24 to 40 moments of my own; middle, a tenth to nine tenths): start to 4 m/s 0.72 s (0.59 to 1.00), 0.82 before; back 1.36 (1.29 to 1.57), 1.36 before; to the side 0.76, 0.75 before. Let go: stands after 0.95 s and 1.81 m, 0.88 s and 1.68 m before; the ranges overlap, but it leans the longer way.
+- **Line 5, Trial B's pieces** (`b-pieces.js`, seconds on the screen, before and now): 09_01 0 and 75, 09_04 1 and 29, 16_35 5 and 47, 16_43 5 and 23, 16_48 0 and 6, 16_41 0 and 2, 16_08 0 and 1; the slides 102_24 to 28 come with L2. **Still hardly or never seen:** the pivot 102_29 (0.1 s; B 13 s), 16_54 (0), 102_01 (0.8), 102_03 (0.1). 102_20's bent stand with the hands together (75 s in B, 94 in A2) is nearly gone on purpose (Spec 4).
+  Out of a steady jog, a wide turn and a gentle let go, thrown over: hard within 0.05 s; 1.5 m/s the new way after 0.82 s back and 0.21 to 0.23 to the side (0.84 and 0.22 before).
+- **How:** tags in `clips.js` for all 130 pieces, `lean` in `man.js`. No rule forbids a piece. Tuned by trying: the low hips asked for while the stick is thrown (0.87 m, the middle of the feints 13, 14 and 16; was 0.78), the player's own pieces preferred less in that (0.5, was 1.5), a repeat costs less (2, was 3), a bad join costs a little more. An extra 0.8 for Trial B's easy pieces, so those are helped by name, not by tag alone.
+- **My reading, to check:** a turn of up to 50 degrees at once is gentle, so W to W+D is casual and W to D hard; hard lasts 1.4 s. With 0.9 s he was 0.25 s later at a jog after being thrown back.
+- **Not in the Spec:** the page is called Trial A3; C is L2 on the keys, as in the sandbox; ACCAD is named on the page.
+- **Not done, not seen:** I saw stills and strips, not him moving at full speed, and used keys and a made-up pad signal, no real pad.
+- **Proposal:** a recording of a slide straight back; ACCAD's backpedals (in lab's `pool-all.js`, left out of A2) may hold one.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: 24 Dec 01:08, on the 180 page, whose man is Trial A's with the same pool: "A gets stuck in a defensive crab walk as the major flaw". Then: "actuall they all do if i enforce it. C just did an awesme back spin out of a crab walk". So the fault is staying in the slide, not touching it: the way out of it by a spin must still happen.
