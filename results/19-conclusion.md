@@ -11,7 +11,7 @@ Numbers and how they were made: `19-data.md`. What follows is my reading. I have
 
 ## The six questions
 
-**1. Palm and ball.** Good. When it comes back the palm is about 3 cm from where it should be, rarely more than 7. He has it about 64% of the time, somewhat less than the recorded player (about 75%). In a steady run and standing it is a real ball's flight. Over all cases one bounce in three was helped, mostly by less than 20 cm. A few were helped by a metre, and those you may notice.
+**1. Palm and ball.** Good. When it comes back the palm is about 3 cm from where it should be, and more than 7 only one time in ten. He has it about 64% of the time, somewhat less than the recorded player (about 75%). In a steady run and standing it is a real ball's flight. Over all cases one bounce in three was helped, mostly by less than 20 cm. A few were helped by a metre, and those you may notice.
 
 **2. How much of Trial A is left.** Less than I would have liked. About half the time the trunk is close to what Trial A would show, the legs a third, the arms a quarter. This does not say it is worse: mostly he plays another real recording, now one with a ball. The first step comes as soon. Reaching 4 m/s takes 0.1 to 0.4 s longer in most directions, since many of the quickest starts have no dribble that fits.
 
@@ -25,7 +25,7 @@ Numbers and how they were made: `19-data.md`. What follows is my reading. I have
 
 **Want of recordings, or the way itself?** For the bent ball I think the way itself. With half the ball recordings gone it was no worse. A ball is out of his hand for 0.2 to 0.3 s, and in that time you may turn the stick when his body answers within a few hundredths. A real player cannot do that: he turns while he has the ball. For the jog, the standing and the late speed I think it is want of recordings (a guess).
 
-**5. A hand change through a cut** needs three things: that the press is remembered until he has the ball, that the search looks for a piece that brings the ball across, and a push towards the other hand. It works, but takes 0.6 to 0.7 s, at worst 1 s, since he must first have the ball and then bounce it. To be quicker the cut and the change have to be one: recordings of crossovers out of a run, several speeds, both ways. We have about seven such pieces. The page has no behind the back or between the legs on purpose.
+**5. A hand change through a cut** needs three things: that the press is remembered until he has the ball, that the search looks for a piece that brings the ball across, and a push towards the other hand. It works, but takes 0.6 to 0.7 s, at worst 1 s, since he must first have the ball and then bounce it. To be quicker the cut and the change have to be one: recordings of crossovers out of a run, several speeds, both ways. We have about seven such pieces. Nothing on the page asks for behind the back or between the legs, though two of the BallPlay-M pieces are low changes on the spot and may turn up.
 
 **6. For and against, for the rest of the game** (judgement, none of it tried)
 

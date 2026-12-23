@@ -93,7 +93,7 @@ No dribble found in 102_22, 25, 27. Unclear and left without a ball: 102_10, 23,
 
 `pool.js` (`build-data.js`): Trial A's 89 pieces, plus CMU 06_02 to 06_13 and 12 BallPlay-M pieces: 113 pieces, 301 s, each also mirrored. 47 pieces (161 s) carry a ball: 12 recorded, 33 worked out, 2 guessed.
 
-`man.js` = Trial A's man with the changes listed in `patch-man.py` and the ball in `ball.js`. With the ball switched off it moved exactly like Trial A's over 12 s of scripted stick (difference 0, checked on an earlier version of the ball code; not repeated on the last).
+`man.js` = Trial A's man with the changes listed in `patch-man.py` and the ball in `ball.js`. With the ball switched off it moved exactly like Trial A's over 12 s of scripted stick (run, cuts, let go; largest difference 0, checked on the last version).
 
 - **Added to the search:** where the ball is and how it moves; when it next leaves or meets a hand; which hand has it; which hand it goes to next; whether his hand will be near where it comes down. A piece without a ball costs more. Nothing is shut out.
 - **Also added:** hands count 16 times as much in the match as in Trial A (8 against 0.5); standing with bent knees and without turning is favoured.
