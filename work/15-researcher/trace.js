@@ -1,0 +1,3 @@
+const {run,measure}=require('./cases.js');const w=process.argv[2],c=JSON.parse(process.argv[3]),a=+process.argv[4],b=+process.argv[5];const r=run(w,c),T=r.T;console.log(r.m.log.map(l=>JSON.stringify(l)).join('\n'));
+const v=i=>({x:(T[i+2].J.pelvis.x-T[i-2].J.pelvis.x)*30,z:(T[i+2].J.pelvis.z-T[i-2].J.pelvis.z)*30});
+for(let i=Math.round((r.changed+a)*120);i<(r.changed+b)*120;i+=2){const q=v(i),J=T[i].J;console.log((T[i].t-r.changed).toFixed(3),T[i].mode,'pel v',q.x.toFixed(2),q.z.toFixed(2),'src v',T[i].v.x.toFixed(2),T[i].v.z.toFixed(2),'y',J.pelvis.y.toFixed(3),(T[i].on.L?'L':'-')+(T[i].on.R?'R':'-'),'toeL',J.toeL.x.toFixed(2),J.toeL.y.toFixed(2),J.toeL.z.toFixed(2),'toeR',J.toeR.x.toFixed(2),J.toeR.y.toFixed(2),J.toeR.z.toFixed(2))}
