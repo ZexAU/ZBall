@@ -131,5 +131,5 @@ Read by the Mediator: 24 Dec 2026, 00:20
 ## 20: Does Trial A get better with more recordings, and which would help most?
 | Job | Status | Needs |
 |---|---|---|
-| 20-researcher | Taken | - |
+| 20-researcher | Done | - |
 | 20-checker | Open | 20-researcher |
