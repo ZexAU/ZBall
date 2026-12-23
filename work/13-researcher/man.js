@@ -1,0 +1,6 @@
+// man.js GAME OUT.json files.bvh...: puts each clip on the project's 1.90 m man with the game's own tools/mocap/real.js, unchanged, and saves his joints for measure.py and strip.py
+const [,, G, OUT, ...fs] = process.argv, F = require('fs'), { retarget } = require(G + '/tools/mocap/real.js'), RM = require(G + '/tools/motion-oneshot/real-measure.js');
+const K = ['pelvis','spine','mid','neck','chest','head','nose', ...['L','R'].flatMap(s => ['hip','knee','ankle','heel','toe','tiptoe','sh','elbow','wrist','tip'].map(k => k + s))], r3 = v => Math.round(v * 1e4) / 1e4;
+for (const f of fs) { let r; try { r = retarget(f, { H: 1.9 }); } catch (e) { console.log(f, 'ERROR', e.message); continue; }
+  const st = RM.steps(r.frames, { slow: 1.4 }).map(s => ({ s: s.s, i0: s.i0, i1: s.i1 })), o = { file: r.file, H: 1.9, size: r.fix.size, fix: r.fix, fall: r.fall, keys: K, steps: st, headR: r.frames[0].headR, P: r.frames.map(J => K.flatMap(k => [r3(J[k].x), r3(J[k].y), r3(J[k].z)])) };
+  F.writeFileSync(OUT + '/' + r.file + '.json', JSON.stringify(o)); console.log(r.file, r.frames.length, 'size', r.fix.size.toFixed(2), 'reach', r.fix.reach.toFixed(3), 'legCut', (r.fix.legCut * 100).toFixed(1), 'lowest', (r.fix.lowest * 100).toFixed(1), 'kneeMid', r.fix.kneeMid.toFixed(1), 'still', r.fix.still, 'fall', r.fall.map(x => x.toFixed(1)).join(' ')); }
