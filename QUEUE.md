@@ -152,7 +152,7 @@ Read by the Mediator: 24 Dec 2026, 01:14
 | Job | Status | Needs |
 |---|---|---|
 | 22-researcher | Done | - |
-| 22-checker | Open | 22-researcher |
+| 22-checker | Taken | 22-researcher |
 
 ## 23: Ball trials E and F
 | Job | Status | Needs |
