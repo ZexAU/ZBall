@@ -169,6 +169,9 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
+### Play "The 180"
+CJ: look | mediator | Three men behind letters: https://claude.ai/artifact/TrEibb3dyeYGm1Kk56NSuE. Jog, throw the stick right back, then change your mind halfway. Which one, by first feel? (Topic 22, its check is running. What the letters are is in `results/22-conclusion.md` on `lab`: not told to him before he has picked. The man is A2, not A3.)
+
 ### Play "In the game 1"
 CJ: look | mediator | The new man on the real court, Practice, you alone, no ball: https://claude.ai/artifact/Qso9K6ofYrpaX3GM2SL51W. Does he still feel like Trial A2? What got lost on the way? (A first version; its research is not finished.)
 
