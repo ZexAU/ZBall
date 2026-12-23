@@ -1,0 +1,7 @@
+way 0  seeds 5..6, 3 min each; live time 5.6 min; points 31,51; shots 78; 22x real time
+ the man (or, way 0, the floor) has him 81% of live time; otherwise, s a live minute: in the air 11.1
+ seconds by ball: dribble man 150, free man 84, held man 38, free game 29, held game 26, dribble game 7
+ hand-overs a live minute:  | back to him 5866.0
+ speed dribbling, mid/p90/most 3.29 / 6.00 / 8.37 ; asks for a sprint 51% of the dribble
+ ball lost: off a body 13, defender poke 3
+ finishes begun: layup 17, dunk 11

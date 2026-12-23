@@ -1,0 +1,34 @@
+way 0 seed 5 {
+ "t": 90.00000000001769,
+ "ev": {},
+ "hand to ball surface m, mid/p90": {
+  "man": [
+   null,
+   null, 0 ],
+  "game": [
+   null,
+   null, 0 ]
+ },
+ "low toe moves cm a frame, mid/p90": {
+  "fade": [
+   null,
+   null, 0 ],
+  "man": [
+   null,
+   null, 0 ],
+  "game": [
+   null,
+   null, 0 ]
+ },
+ "fastest joint m/s from the hips, mid/p99": {
+  "fade": [
+   null,
+   null ],
+  "man": [
+   null,
+   null ],
+  "game": [
+   null,
+   null ]
+ }
+} []

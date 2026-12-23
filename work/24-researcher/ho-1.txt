@@ -1,0 +1,54 @@
+way 1 seed 5 {
+ "t": 90.00000000001769,
+ "ev": {
+  "back to him": {
+   "n": 37,
+   "mean joint gap m": 0.376,
+   "foot m": 0.473,
+   "hand m": 0.834,
+   "worst joint mid/p90": [ 0.907, 1.675 ]
+  },
+  "dead ball, pivot": {
+   "n": 9,
+   "mean joint gap m": 0.4,
+   "foot m": 0.672,
+   "hand m": 0.686,
+   "worst joint mid/p90": [ 0.759, 1.102 ]
+  },
+  "L2 protect": {
+   "n": 12,
+   "mean joint gap m": 0.255,
+   "foot m": 0.514,
+   "hand m": 0.43,
+   "worst joint mid/p90": [ 0.654, 0.773 ]
+  },
+  "gather for dunk or layup": {
+   "n": 1,
+   "mean joint gap m": 0.23,
+   "foot m": 0.509,
+   "hand m": 0.497,
+   "worst joint mid/p90": [ 0.527, 0.527 ]
+  },
+  "jump or shot, off the floor": {
+   "n": 4,
+   "mean joint gap m": 0.62,
+   "foot m": 0.689,
+   "hand m": 1.214,
+   "worst joint mid/p90": [ 1.214, 1.384 ]
+  }
+ },
+ "hand to ball surface m, mid/p90": {
+  "man": [ 0.059, 0.188, 166 ],
+  "game": [ 0.039, 0.289, 116 ]
+ },
+ "low toe moves cm a frame, mid/p90": {
+  "fade": [ 3.935, 8.716, 814 ],
+  "man": [ 0.596, 8.662, 2604 ],
+  "game": [ 0.236, 6.016, 1012 ]
+ },
+ "fastest joint m/s from the hips, mid/p99": {
+  "fade": [ 7.779, 25.857 ],
+  "man": [ 4.753, 16.046 ],
+  "game": [ 2.23, 20.464 ]
+ }
+} []

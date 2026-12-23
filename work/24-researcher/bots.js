@@ -1,0 +1,13 @@
+// bots.js "k=v,…" SEED MIN: one 1v1 game of two bots: what each asks of his body and what he gets
+const GAME = process.env.GAME || '/home/user/game', M = require(GAME + '/sim/match.js'), S = require(GAME + '/sim/sim.js');
+const sets = {}; for (const kv of (process.argv[2] || '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); sets[k] = +v; }
+const HOOK = `(() => { const S = { face: [], guard: [], ask: [], short: [], beat: 0, live: 0, rev: [], out: {} }; let last = null, t0 = 0;
+  const o = stepPhysics; stepPhysics = function (dt) { o(dt); if (rules.phase !== 'live') { last = null; return; } const t = defBody.translation(), p = playerBody.translation(), D = Math.PI / 180, wrap = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / D;
+    if (ctl.state === 'dribble' && def.on && def.grounded) { S.live++; S.face.push(wrap(Math.atan2(p.x - t.x, p.z - t.z) - def.yaw)); const g = defGuardPoint(defSeen()); S.guard.push(Math.hypot(g.x - t.x, g.z - t.z)); const H = goalFor(p.x); if (Math.hypot(H.x - p.x, H.z - p.z) < Math.hypot(H.x - t.x, H.z - t.z) - 0.3) S.beat++; }
+    if (ctl.state === 'dribble' && pl.grounded) { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), wx = -fz * frameInput.x + fx * frameInput.y, wz = fx * frameInput.x + fz * frameInput.y, m = Math.hypot(wx, wz), v = Math.hypot(pl.vx, pl.vz);
+      if (m > 0.5) { const a = Math.atan2(wx, wz); if (v > 0.5) S.ask.push(wrap(a - Math.atan2(pl.vx, pl.vz))); if (last === null || wrap(a - last) > 90) { if (v > 1) t0 = simTime; last = a; } if (t0 && (pl.vx * wx + pl.vz * wz) / m > 1.5) { S.rev.push(simTime - t0); t0 = 0; } } else last = null; } };
+  return S; })()`;
+const q = (a, p) => { a.sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : NaN; }, f = (a, d = 2) => [0.5, 0.9].map(p => q(a, p).toFixed(d)).join(' / ');
+(async () => { let H; const mk = S.Sim.create; S.Sim.create = async o => { const s = await mk.call(S.Sim, o); H = s.run(HOOK); return s; };
+  const r = await M.runMatch({ seed: +process.argv[3], minutes: +process.argv[4], rules: 'half', settings: sets, log: false }), b = r.box, s = k => (b.home[k] || 0) + (b.away[k] || 0);
+  console.log((process.argv[2] || 'today').padEnd(16), 'seed', process.argv[3], '| defender: hips off the handler deg mid/p90', f(H.face, 0), '; from his guard spot m', f(H.guard), '; handler past him', (100 * H.beat / H.live).toFixed(0) + '%', '| handler: goes off the stick deg', f(H.ask, 0), '; asked back, 1.5 m/s that way after s', f(H.rev), 'n ' + H.rev.length, '| box', JSON.stringify(Object.fromEntries(Object.keys(b.home).filter(k => typeof b.home[k] === 'number').map(k => [k, s(k)]))).slice(0, 330)); })();

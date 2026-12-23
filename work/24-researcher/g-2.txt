@@ -1,0 +1,8 @@
+way 2  seeds 1..2, 3 min each; live time 5.6 min; points 36,69; shots 91; 12x real time
+ the man (or, way 0, the floor) has him 55% of live time; otherwise, s a live minute: in the air 12.9, L2 protect 6.1, dead ball, pivot foot 5.3, gather for dunk or layup 2.5, other 0.1, shot 0.1
+ seconds by ball: dribble man 96, free man 89, held game 75, dribble game 40, free game 37
+ hand-overs a live minute: dead ball, pivot foot 17.1, L2 protect 10.4, in the air 4.5, gather for dunk or layup 4.3, other 0.4 | back to him 34.8
+ speed dribbling, mid/p90/most 2.78 / 5.91 / 6.71 ; asks for a sprint 45% of the dribble
+ ball lost: off a body 11, defender poke 7
+ finishes begun: layup 13, dunk 12
+ ball in the hand: shoulder to top of ball mid/p90/most 0.62 / 1.15 / 2.52 ; arm 0.86; past the arm 23.8%; his own fingertips from the ball 0.71 / 1.35
