@@ -213,6 +213,8 @@ New clips (all CMU): starts 104_06, 104_08; stops 127_18, 127_19 (one hand flies
 | The stand (143_42, 1.4 s) goes round, its ends' difference spread over it | under 1 cm |
 | Played 0.85 to 1.2 times as fast, steps of a start and a turn up to 1.25 times as long, to fit 4.5 m/s and CJ's 7 m/s2 | |
 | A turn of less or more than the recorded 185 degrees: the turning scaled. The whole turn runs 2.5 times as fast as recorded (slider `FEEL.turn`; CJ, 23 Dec: at the recorded speed "he looks like he's being really polite at a restaurant"), and in it he hears the stick all the time, not only at the start and at 70% of a step | |
+| The braking steps of the turn only 1.3 times as fast, and up to 2.1 times as long, begun at a later landing: at 2.5 times they were steps of 0.08 s (CJ, 23 Dec: "dainty little steps") | 2.8 steps to turn back, was 4.8 |
+| A planted foot more than 4 cm out of his leg's reach is taken up and set down under him in 0.16 s, 7 cm high, instead of dragging: drawn by formula, no recording has it | only in fast flicks and changes |
 
 **A bend starts off the outside foot.** What crossed his feet when the stick was flicked was the lean: it throws both feet outward, and the inside foot, landing first, came down across the other. So the outside foot comes down wide before the bend, off the inside foot he may only add 3 m/s2 of turning, and the last inside foot lands as if the bend were over. A held curve is not touched.
 
