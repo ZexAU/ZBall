@@ -1,0 +1,5 @@
+143_42.bvh               in 3.2 m/s | goes on 3.16 m | until 1.5 m/s back 2.27 s | one foot takes 43%, set 0.41 m ahead, down 0.82 s | hips mean 0.92 low 0.88 | slow 1.08 s, of it tall 1.08 | plants true
+M1_Run_C17               in 5.7 m/s | goes on 6.33 m | until 1.5 m/s back 2.00 s | one foot takes 46%, set 0.56 m ahead, down 0.52 s | hips mean 0.86 low 0.82 | slow 0.33 s, of it tall 0.00 | plants true
+M2_C16_run_turn_around   in 4.3 m/s | goes on 4.01 m | until 1.5 m/s back 1.98 s | one foot takes 40%, set 0.54 m ahead, down 0.53 s | hips mean 0.90 low 0.78 | slow 0.65 s, of it tall 0.19 | plants false
+F1_C17                   in 4.7 m/s | goes on 5.31 m | until 1.5 m/s back 2.05 s | one foot takes 64%, set 0.21 m ahead, down 1.23 s | hips mean 0.68 low 0.57 | slow 0.42 s, of it tall 0.00 | plants false
+F1_C18                   in 4.3 m/s | goes on 4.98 m | until 1.5 m/s back 3.52 s | one foot takes 29%, set 0.47 m ahead, down 0.73 s | hips mean 0.96 low 0.86 | slow 1.72 s, of it tall 1.55 | plants false

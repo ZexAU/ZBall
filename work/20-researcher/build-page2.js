@@ -1,0 +1,4 @@
+// build-page2.js: trial-a2.html = Trial A's page with the fuller pool (pool-turns.js), man2.js and the new pieces counted as his own
+const fs=require('fs'),R=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),bare=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[ \t;])\/\/ ?[^\n]*/gm,(m,a)=>a.trim()?a:'').replace(/\n\s*\n+/g,'\n');
+let h=R('../11-researcher/page.html');const n=h.split('Trial A').length-1;h=h.replace(/Trial A/g,'Trial A2').replace('<meta charset="utf-8">','<meta charset="utf-8">\n<!-- Movement from recordings by mocap.cs.cmu.edu and by the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0, https://accad.osu.edu/research/motion-lab/system-data), put on another body and cut -->');
+h=h.replace('/*POOL*/',()=>bare(R('pool-turns.js'))).replace('/*MAN*/',()=>bare(R('man2.js'))+'\nconst Man = ManOf(POOL_DATA, { own: /^(102_|[MF]\\d_)/ });');fs.writeFileSync(__dirname+'/trial-a2.html',h);console.log(n,'names,',(h.length/1e6).toFixed(2),'MB');

@@ -1,0 +1,5 @@
+  4.8 min recorded | 1 men, search every 0.12 s | page data 4 MB, in memory 19 MB, made ready in 0.6 s | a picture: mean 0.3 ms, middle 0.0, 95% 1.0, 99% 5.8, most 30.0 | over 8 ms in 1% | one search about 2.21 ms
+  4.8 min recorded | 10 men, search every 0.12 s | page data 4 MB, in memory 19 MB, made ready in 0.6 s | a picture: mean 1.4 ms, middle 0.9, 95% 3.9, 99% 7.3, most 70.7 | over 8 ms in 1% | one search about 1.09 ms
+  9.7 min recorded | 10 men, search every 0.12 s | page data 8 MB, in memory 38 MB, made ready in 1.2 s | a picture: mean 2.5 ms, middle 1.6, 95% 7.2, 99% 12.8, most 65.4 | over 8 ms in 4% | one search about 1.87 ms
+ 19.4 min recorded | 10 men, search every 0.12 s | page data 15 MB, in memory 77 MB, made ready in 4.5 s | a picture: mean 4.6 ms, middle 2.8, 95% 14.1, 99% 26.9, most 101.3 | over 8 ms in 17% | one search about 3.49 ms
+ 38.7 min recorded | 10 men, search every 0.12 s | page data 30 MB, in memory 154 MB, made ready in 8.7 s | a picture: mean 7.4 ms, middle 4.8, 95% 22.8, 99% 39.5, most 164.6 | over 8 ms in 32% | one search about 5.62 ms
