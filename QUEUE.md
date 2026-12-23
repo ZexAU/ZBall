@@ -60,4 +60,4 @@ Read by the Mediator: 23 Dec 2026, 12:20
 | Job | Status | Needs |
 |---|---|---|
 | 09-researcher | Done | - |
-| 09-checker | Open | 09-researcher |
+| 09-checker | Taken | 09-researcher |
