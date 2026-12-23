@@ -127,7 +127,7 @@ CJ's requests, the plans (movement, what a player can see, the sim, passing, rol
 Handed over: 23 Dec 2026, 04:35 (the one before, whole: `mediator/HISTORY.md`, "Handoff kept from 21 to 23 Dec")
 Taken over: 23 Dec 2026, 04:39
 
-**In the middle of:** M191 and M187 say start and share no file. M189 was Not done (23 Dec): the second miss on a guard who arrives, so topic 09 on `lab` looks for the cause first (rule 11); the task after it needs CJ's yes (rule 16). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
+**In the middle of:** M191 (the new body) is with CJ in its chat; M187 waits for its review. M189 was Not done (23 Dec), the second miss on a guard who arrives; topic 09 on `lab` found the cause, and M192 is written on it and waits for CJ's yes (rule 16) and its fresh look, then for M187's verdict (the same file). The research of 23 Dec (topics 04 to 08) is read; what each later move takes from it stands in the order below.
 - **The new body (what he cares about most).** On 23 Dec 02:41 he feared "another infinite loop of "not good try again" because our comparison data is nonexistent"; since M188 there is a real player, and "M188 has made me feel hopeful again". The recordings take our man's place in the sandbox, one move a task, on the branch `motion-oneshot`; the formula man is not shaped once more. Each is steered and judged by CJ in its own chat, which worked better than any check. The order:
   1. M190, the jog: **Done**, 23 Dec ("near perfect"). Standing and starting are a plain fade there.
   2. **M191 (start): start, stop, turn round, and his rule for a step.** It shows him six new clips first.
@@ -140,7 +140,7 @@ Taken over: 23 Dec 2026, 04:39
   8. M178, the port into the game, rewritten for the new body first.
 
   What each clip is good for, in his words: M188 in the archive, "CJ, move by move"; his ideas for later: `docs/asked-for.md`. Pages: https://claude.ai/artifact/6Poj2zzWRfz5BDHN5rbgTU (real beside ours; M190 publishes there), the old sandbox https://claude.ai/artifact/YKvRhPiESZ7ob19jEePaQg.
-- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (start)**, the guard after topic 09, M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him 37 times in 39 (15 in 43 before the two; Red 1 about 4 in 10). M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
+- **The tasks that share src/bot.js**, one at a time, each after the check of the one before is answered: **M187 (in review)**, M192 (the guard), M181, M185, M154, M170 (rewrite it first with CJ's catch answers of 21 Dec 23:47), M111. M179 and M189 are both Not done and both live: a guard sees right and stops at a man who stands, but catching and driving at once beats him most times (109 of 140 on topic 09's starts; about half before the two). Red 1's own guarding is beaten too, wide: my count missed that. M181 and M185 also wait for what he says about the swarm build: its `contestHand` and `shotPhys` change what they build on.
 - **The swarm build (`all3`).** Everything is on the branch `swarm` (`SWARM.md`); CJ may delete the old repo and its chat. He plays it at https://claude.ai/artifact/BVocqJfFGbVmr3ZTQ8xoRd and jots thoughts; they are saved in `docs/asked-for.md`. Pieces come in one at a time, picked from what he feels; no round 4. My pick for the first: real bodies together with `planBody` (the cool passing and the hard stops he liked). Its own warning: too many open dunks in 5v5 with `planBody`. The question for him before shots by physics: does a miss feel fair?
 - **After five builds checked the new way, one line each** (time against Size, the check's setup, what CJ, the Mediator and the checker each found):
   1. M183: 28 minutes against 35; setup 1 minute, check 25. CJ: nothing yet. Mediator: Red's bot shoots over him at every check, jumping halves the chance, hands up does nothing. Checker: the same from 472 checks, the step into his man, blocked dunks for Blue's bot, scoring up a quarter, a freeze with fouls on.
@@ -149,7 +149,7 @@ Taken over: 23 Dec 2026, 04:39
 **Not sure of:**
 - Whether shooting is too easy (5v5 threes with a man within 1 m go in 45% against 50% open, M163; M183: 8 of 12 over a man standing there): CJ's call when shots by physics comes in.
 - Whether the swarm's pieces play as well as they count: nobody watched.
-- Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. The next guard's check counts it.
+- Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. Topic 09: he is beaten wide; M192 takes him in.
 
 **Only this chat knew:**
 - Tracing a cause is an Agent's work (CJ, 21 Dec 02:07: "feels like you're doing work that should've been a task"). Using M179 took me over half an hour, most of it runs that were too long: stage the same moment twice (`mediator/checks/new-guard.js`), not whole games.
@@ -337,12 +337,54 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M192: A guard running out at you slows down in time, because he knows he sees you late
+Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 60 minutes (45 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab`; its fresh look comes with CJ's yes
+Owner: agent
+Result: -
+Area: src/bot.js, src/defender.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/ (the staging), tools/baseline.txt
+CJ: answer | mediator | May I have the guard fixed a third time, now that the cause is known? If you catch and go at once while he is still running out at you, you would get by about half the time; once he is there and set, much less. I recommend yes.
+Roadmap: line 2, fix what learning reveals
+Born from: the Results of M179 and M189, and topic 09; it needs CJ's yes (rule 16): not given yet
+Why: CJ, 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch. What he should get: in front of his man, standing if the man stands, going with him if he goes.
+Known (topic 09 on `lab`, researcher and checker, main at 9e3b863):
+- **The cause, which the checker tried to break and could not:** he is still running out at his man, at 2.5 to 3 m/s, when he first sees him go (about 0.46 s after the catch). Only his speed toward the man counts: with that taken away he is passed 0 and 2 times in 36. 0.6 m more room at the same speed does nearly as much. So: too fast for how near he is.
+- He plans his run to stop only just at his place, as if he saw at once what the man does (`guardArrives`, `src/bot.js`; `want`, `src/defender.js`, the same in Red 1's own guarding). He sees it 0.19 s late.
+- Second, only once he comes slower: he reaches for the ball as he arrives, and is beaten by that.
+- No causes: his plant foot; the extra room for a driver; his eyes alone. Softer brakes alone do not cure it (68 of 70 past him).
+- `mediator/checks/new-guard.js` counts wrongly: it calls a guard "ahead" who stands 1.5 to 1.8 m to the side of the way to the rim, and a ball lost off a body in the first 0.6 s "stopped". Red 1's own guarding is beaten too, wide. Use the checker's staging (`lab`, `work/09-checker/stage.js`: 70 different starts, three ways to drive; its "wide or behind").
+- A man who picks his line and ignores the guard got by 15 to 29 times in 36 with every cause taken out. That is fine: nobody wants a guard who cannot be beaten.
+Question it answers: when I catch and go, is he still flying at me, or does he come under control and go with me?
+Could never produce: a guard nobody beats off the dribble; a guard who stays back and gives the shot away.
+Passes if: a guard who runs out at a man with the ball comes at a speed he can still answer from, so that he stops in front of one who stands, and goes with one who goes at once in about half the tries.
+Spec: (1) In his plan he counts his own reaction: he comes no faster than lets him see the man go, that much late, and still stop or turn before the man is past him. One rule for every bot that guards the ball and for Red 1's own guarding, from facts they have (their reaction, brakes, distance, how the man moves). (2) Measure it alone. (3) Then the reach: while his feet still run out at the man he does not reach for the ball; once he is there he may. Measure it alone and together with (1). If (1) alone passes, leave (3) out and say so. (4) The checker's staging becomes a tool in `tools/`.
+Not allowed: a fixed pause or slower legs; braking for a man who has no ball and gets none; more room for its own sake.
+Must not change: how fast he can run, brake and see; a person's man; pokes by a guard who is set; `freshEyes`; standing still in front of a man who stands (M189).
+Switch: `guardReady`, 1 by default; regression with it off equals the baseline.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Switch off: the regression equals the baseline. `npm run check` once.
+2. The one that fails before and passes after, 36 starts not used on `lab` (not 101 to 140, 201 to 240, 931 to 933), the man goes at once, to each side, by the checker's rule and with a line he picks himself: "past him or wide" of all tries, balls lost in the first 0.6 s counted apart. Off nearly always; on between about 4 and 7 in 10 on each side.
+3. The man stands: run past him 0 times, as M189. He waits 1 s and goes: clearly less often past than when he goes at once.
+4. He catches and shoots at once: how near the guard is at the release and what his hand is worth there, off and on. No worse by more than a quarter; if it is, say so: a slower run-out can give the shot away.
+5. Older test: `node tools/catch-why.js --guard`.
+For the check (the director's, never the Agent's):
+a. `guardReady` off and on, eight games of 2v2, four of 1v1, four of 5v5; seeds 141 to 148; 10 minutes, IQ 100, `explore` 0.
+b. The staged catch on 70 starts of its own, off and on: goes at once, after 0.5 and 1 s, stands, shoots at once; a guard on a bot's stick and Red 1's own.
+c. A game: open drives after a catch, how open the shots after a catch are, points of both, pokes, balls lost, blocks, help.
+d. What M183's check left open: his read a little too near at a check ball, turnovers in 1v1.
+e. Six catches as strips, off beside on, looked at.
+Reading rule: line 1 exact; the rest the spread over starts. Stop condition: a man past him in fewer than 3 of 10, or a shot after the catch clearly freer: stop and show it.
+Expected in CJ's game: Red 2 runs out at you, gets low and slows before he is on you. Go while he is still running and you often get by; wait and he is in front of you.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): topic 09 on `lab`, 23 Dec 2026: a researcher and a checker who tried to refute him agree on the cause.
+CJ's game: -
+
 ## M181: Before he shoots he sees where the men around him will be, not only how near
 Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 65 minutes (55 building, 10 running)        For: had its fresh look 22 Dec; the second follow-up of M172, with CJ's yes; after M179, because it reads where guards get to
 Owner: agent
 Result: -
 Area: src/bot.js, src/tuning.js, src/panel.js, docs/bot-iq.md, tools/catch-why.js, tools/stall-find.js (`NIGHT_OFF`)
-CJ: wait | - | After M187 and its check: the same file, and it reads what M179 and M189 change.
+CJ: wait | - | After M192 (the guard) and its check: the same file, and it reads where guards get to.
 Roadmap: line 2, fix what learning reveals
 Born from: the Results of M177; CJ's yes: "Bots shooting over men: Yes", 22 Dec 20:38
 Why: CJ, 22 Dec 20:38, "Yes" to "may I write the fix for bots shooting over men?". CJ, 21 Dec 01:04: "that seems like we wrote in a rule that they have to be moving, so catch and shoot was essentially eliminated": the fix must not bring that back. CJ, 20 Dec 16:47: "the stats and physics of the situation should make the result".

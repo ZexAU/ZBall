@@ -1,5 +1,5 @@
 // The Mediator's use of M179: a person catches a pass from his team-mate in the check-ball give-and-go; how does the new guard come? The same catch twice: SWITCH 0, then 1 from 1.5 s before it.
-// BD=1 node mediator/checks/new-guard.js stand|drive <seeds>    BD=1: the guard is a bot's stick (Red 2, your team-mate, every watched bot); BD=0: Red 1's built-in guarding. SWITCH=name (freshEyes). SET=a=1,b=0: the rest. drive: WAIT=0.25 seconds he holds the ball first; WAY=far (away from the guard, as before) | near (to the guard's side) | straight.
+// BD=1 node mediator/checks/new-guard.js stand|drive <seeds>    BD=1: the guard is a bot's stick (Red 2, your team-mate, every watched bot); BD=0: Red 1's built-in guarding. SWITCH=name (freshEyes). SET=a=1,b=0: the rest. drive: WAIT=0.25 seconds he holds the ball first; CAUTION (topic 09, 23 Dec): "open" misses a guard who stands wide, and few starts differ: use the staging of lab, work/09-checker/stage.js, for counts. WAY=far (away from the guard, as before) | near (to the guard's side) | straight.
 'use strict';const {createContext}=require('../../sim/context');
 const SW=process.env.SWITCH||'freshEyes',SET=Object.fromEntries((process.env.SET||'').split(',').filter(Boolean).map(x=>{const [k,v]=x.split('=');return [k,+v];}));
 const [mode,...sd]=process.argv.slice(2);
