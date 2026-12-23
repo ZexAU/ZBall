@@ -233,11 +233,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M199: The ball on Trial A4: trial F's dribble in the man CJ picked
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: big; the last piece before he goes on the real court; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: big; the last piece before he goes on the real court; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot; the ball in files of its own), docs/mocap-pipeline.md
-CJ: start | new chat | Trial A5: the man you just steered, with F's ball in his hand, and without the ball no more hand dribbling air.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 24 Dec 02:34, on two ball trials behind letters: "E is slinky as hell, and F likes to do long strides, they both get into crab walks a bit, but i think i prefer F overall"; 02:39: "yeah if we remove the crab walk it's heavy leaning F"; "if i consisntely press A to swap hands during moves, it just automatically smooths itself out. he wont swap until it seems reasonable to do so". 02:46, on Trial A4, which has no ball: "there's a few dribble move animations thrown in there still where his hand is clearly dribbling". 01:15, on trial C: "he would probably get caught for carrying though"
