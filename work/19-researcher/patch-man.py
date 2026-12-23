@@ -5,7 +5,7 @@ def r(a, b, n=1):
     global s
     assert s.count(a) == n, (s.count(a), a[:80]); s = s.replace(a, b)
 r("// man.js: a man steered by a stick out of the pool of recordings (pool.js). Works in the page and in node.", "// man.js: made by patch-man.py from Trial A's man.js and ball.js. A man steered by a stick out of the pool of recordings, with a ball.")
-r("  const S = {   // every setting in one place", "  const S = {   // every setting in one place\n    wBall: 4, wBallV: 0.05, wWhen: 4, wNone: 5, wWant: 3, wKeep: 1, wMeet: 30, kick: 6, steer: 60, wTall: 40, wSpin: 3, balls: 1,   // the ball in the search: where it is (m²), how it goes, when it next leaves or meets a hand (s²), a piece without a ball, a piece that does not bring it into the hand he wants, a piece that changes hands unasked")
+r("  const S = {   // every setting in one place", "  const S = {   // every setting in one place\n    wBall: 4, wBallV: 0.05, wWhen: 12, wLate: 3, wSide: 4, wPalm: 8, wNone: 8, wWant: 3, wKeep: 3, wMeet: 30, kick: 6, steer: 60, wTall: 40, wFaced: 3, balls: 1,   // the ball in the search: where it is (m²), how it goes, when it next leaves or meets a hand (s², at most wLate), a piece with the ball at the other hand, how alike the hands are (Trial A: wHand 0.5), a piece without a ball, a piece that does not bring it into the hand he wants, a piece that changes hands unasked")
 # what each clip carries
 r("ready: c.tag === 'ready', p102: c.id.startsWith('102') }", "ready: c.tag === 'ready', p102: /^(102|06|bp)/.test(c.id), is102: c.id.startsWith('102'), inA: c.a, ev: (c.ev || []).map(e => mir ? [e[0], 1 - e[1], e[2], e[3], 1 - e[4]] : e), off3: c.off, ball: !!c.ev }")
 r("return v < 2.6 && !c.p102 ? 1 : 0; });   // walks", "return v < 2.6 && !c.is102 ? 1 : 0; });   // walks")
@@ -23,10 +23,11 @@ r("c += busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy)", "c += busy * ((HOME[CLIP[g
 r("if (same) c = (LEFT[g]", "if (same) c = bc + (LEFT[g]")
 r("(stand && SLOW[g] && !clips[CLIP[g]].p102 ? 1.2 : 0)", "(stand && SLOW[g] && !HOME[CLIP[g]] ? 1.2 : 0)")
 r("(busy ? busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy)", "(busy ? busy * ((HOME[CLIP[g]] ? 0 : S.wBusy)")
+assert s.count('S.wHand') >= 2; i = s.index('  function search('); s = s[:i] + s[i:].replace('S.wHand', 'wPalm'); r('const asA = m.plain || dry,', 'const asA = m.plain || dry, wPalm = asA ? S.wHand : S.wPalm,')
 r("    m.info.cost = best;", "    if (dry) return bf;\n    m.info.cost = best;")
 r("  const Q = new Float32Array(NF);\n", "  const Q = new Float32Array(NF), HOME_A = clips.map(c => c.is102 ? 1 : 0), HOME_D = clips.map(c => c.p102 ? 1 : 0), RUN_A = RUN;\n")
 r("const end = m.i >= m.c.n - 1 - 0.07 * FPS, rest = l < 0.12", "const end = m.i >= m.c.n - 1 - 0.07 * FPS, rest = m.plain && l < 0.12")
 r("{ search(m, st); m.searched = 0; }", "{ if (m.watch) m.watch(m, search(m, st, true), 0); search(m, st); m.searched = 0; if (m.watch) m.watch(m, m.c.f0 + m.i, 1); }")
 r("    return m.J = draw(m, f1, dt);", "    m.J = draw(m, f1, dt); if (!m.plain) stepBall(m, m.J, dt); return m.J;")
-r("return { make, step, pure, S, clips, N, bytes, keys: K, seconds: N1 / FPS };", "return { make, step, pure, change: m => { if (m.ball) { m.ball.want = 1 - (m.ball.press ? m.ball.want : m.ball.h); m.ball.press = m.ball.want !== m.ball.h; } }, S, clips, N, bytes, keys: K, seconds: N1 / FPS, at: { V, NV, NF, F, BST, BWHEN, BPOS, CLIP, palmAt, ROOT } };")
+r("return { make, step, pure, S, clips, N, bytes, keys: K, seconds: N1 / FPS };", "return { make, step, pure, change: m => { if (m.ball) { m.ball.want = 1 - (m.ball.press ? m.ball.want : m.ball.h); m.ball.press = m.ball.want !== m.ball.h; } }, S, clips, N, bytes, keys: K, seconds: N1 / FPS, at: { V, NV, NF, F, BST, BWHEN, BPOS, CLIP, DOWN, OK, palmAt, ROOT } };")
 open('man.js', 'w').write(s)

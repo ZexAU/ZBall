@@ -1,0 +1,6 @@
+all                                ball pieces 47  161 s | bounces 187 lost 3 | off a real flight cm, middle 90% most 0 30 117 | more than 10 cm 28% | pushed by the recording 77%
+half the ball pieces (even ones)   ball pieces 23   94 s | bounces 178 lost 0 | off a real flight cm, middle 90% most 2 34 77 | more than 10 cm 29% | pushed by the recording 87%
+the other half                     ball pieces 25  108 s | bounces 183 lost 0 | off a real flight cm, middle 90% most 0 19 125 | more than 10 cm 19% | pushed by the recording 79%
+without CMU 06                     ball pieces 36  101 s | bounces 180 lost 0 | off a real flight cm, middle 90% most 0 27 154 | more than 10 cm 28% | pushed by the recording 73%
+without BallPlay-M                 ball pieces 35  137 s | bounces 188 lost 0 | off a real flight cm, middle 90% most 1 29 88 | more than 10 cm 31% | pushed by the recording 76%
+CMU 102 only                       ball pieces 24   77 s | bounces 180 lost 1 | off a real flight cm, middle 90% most 0 25 208 | more than 10 cm 33% | pushed by the recording 83%

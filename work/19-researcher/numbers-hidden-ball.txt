@@ -1,0 +1,53 @@
+009_006pickle_dribble2shot         0.93 s  score 2.19 | R 0.39>L0.63/R0.64 v3.4 d0.53 w2.2
+011_018pickle_lrun_1               1.84 s  score 1.61 | R 1.26>L1.52/R1.54 v2.9 d0.43 w1.7
+012_018pickle_pick2rrun_2          2.67 s  score 3.41 | R 1.07>L1.30/R1.29 v3.1 d0.57 w2.2  R 1.99>L2.25/R2.22 v3.2 d0.58 w1.5
+013_018pickle_pick2run_3           2.17 s  score 4.04 | R 0.72>L0.95/R0.96 v3.0 d0.56 w2.1  R 1.61>L1.86/R1.84 v3.3 d0.52 w2.1
+013_018pickle_run2_3               1.34 s  score 3.09 | R 0.11>L0.33/R0.37 v3.0 d0.20 w1.3  R 0.95>L1.24/R1.20 v3.0 d0.48 w1.9
+013_018pickle_run_3                1.34 s  score 3.98 | R 0.25>L0.49/R0.48 v3.3 d0.45 w2.0  R 1.10> v3.2 d0.52 w2.1
+031_015pickle_layup_001_001        1.07 s  score 2.05 | R 0.64>L0.91/R0.88 v2.9 d0.59 w2.0
+034_015pickle_layup_013_008        0.85 s  score 2.27 | R 0.44>L0.65/R0.65 v3.1 d0.63 w2.3
+034_023pickle_layup_007_019        0.67 s  score 2.31 | R 0.31>L0.42/R0.42 v3.6 d0.53 w2.3
+040_018pickle_rturnover_30         2.26 s  score 4.54 | R 0.61>L0.80/R0.79 v3.5 d0.55 w2.3  R 1.39>L1.61/R1.61 v3.4 d0.57 w2.3
+041_018pickle_pick2back_7          4.09 s  score 2.58 | R 1.46>L1.75/R1.75 v2.7 d0.49 w1.7  R 2.18>L2.38/R2.36 v2.9 d0.50 w1.1  L 2.94>L3.16/R3.20 v2.7 d0.44 w0.4
+043_018pickle_llegturn_35          1.76 s  score 4.53 | R 0.11>L0.38/R0.41 v2.6 d0.30 w1.3  R 0.81>L0.93/R0.93 v3.6 d0.56 w2.4  L 1.46>L1.70/R1.70 v2.9 d0.43 w1.2
+044_006pickle_lleg_2               2.81 s  score 2.36 | R 0.61>L0.74/R0.73 v2.1 d0.40 w1.2  L 1.31>L1.43/R1.40 v1.8 d0.38 w0.7  R 2.04>L2.12/R2.12 v2.1 d0.37 w1.1  L 2.73> v1.7 d0.26 w0.5
+045_017pickle_lleg_008             1.76 s  score 2.20 | R 0.11>L0.23/R0.22 v2.7 d0.26 w1.2  L 0.73>L0.96/R0.96 v2.0 d0.29 w0.5  R 1.39>L1.61/R1.53 v2.1 d0.34 w1.1
+numbers over the turns, least and most: late, drop, speed, meet [0.075 0.22  1.566 0.064] [0.083 0.224 1.585 0.096]
+found 28 missed 2 made up 0 wrong hand 0
+leaves off by s: middle 0.017, 90% within 0.033, most 0.033
+floor off by s: middle 0.013, 90% within 0.032, most 0.040
+met off by s: middle 0.042, 90% within 0.087, most 0.125
+30 bounces
+leaves after the palm goes down fastest, s   0.06 0.08 0.10
+palm over ball as it leaves, m               0.15 0.22 0.27
+ball down at, m/s                            2.79 4.77 5.30
+palm down fastest, m/s                       2.06 2.94 3.39
+palm over ball as it is met, m               0.01 0.09 0.16
+to the floor, s                              0.03 0.06 0.11
+floor to hand, s                             0.08 0.13 0.20
+palm drop, m                                 0.29 0.46 0.57
+palm to ball centre, leaving                 0.23 0.27 0.32
+palm to ball centre, met                     0.18 0.20 0.30
+ball speed = -0.01 + 1.57 x palm speed, left over 0.54
+
+HIDDEN AND WORKED OUT
+009_006pickle_dribble2shot         0.93 s  score 2.19 | R 0.39>L0.63/R0.64 v3.4 d0.53 w2.2
+011_018pickle_lrun_1               1.84 s  score 1.61 | R 1.26>L1.52/R1.54 v2.9 d0.43 w1.7
+   missed 0.16 R
+012_018pickle_pick2rrun_2          2.67 s  score 3.41 | R 1.07>L1.30/R1.28 v3.1 d0.57 w2.2  R 1.99>L2.25/R2.22 v3.2 d0.58 w1.5
+013_018pickle_pick2run_3           2.17 s  score 4.04 | R 0.72>L0.94/R0.96 v3.0 d0.56 w2.1  R 1.61>L1.86/R1.84 v3.3 d0.52 w2.1
+013_018pickle_run2_3               1.34 s  score 3.09 | R 0.11>L0.33/R0.37 v3.0 d0.20 w1.3  R 0.95>L1.23/R1.19 v3.0 d0.48 w1.9
+013_018pickle_run_3                1.34 s  score 3.98 | R 0.25>L0.49/R0.48 v3.3 d0.45 w2.0  R 1.10> v3.2 d0.52 w2.1
+031_015pickle_layup_001_001        1.07 s  score 2.05 | R 0.64>L0.91/R0.88 v2.9 d0.59 w2.0
+034_015pickle_layup_013_008        0.85 s  score 2.27 | R 0.44>L0.65/R0.66 v3.1 d0.63 w2.3
+034_023pickle_layup_007_019        0.67 s  score 2.31 | R 0.31>L0.42/R0.42 v3.6 d0.53 w2.3
+040_018pickle_rturnover_30         2.26 s  score 4.54 | R 0.61>L0.79/R0.78 v3.5 d0.55 w2.3  R 1.39>L1.60/R1.61 v3.4 d0.57 w2.3
+041_018pickle_pick2back_7          4.09 s  score 2.58 | R 1.46>L1.75/R1.75 v2.7 d0.49 w1.7  R 2.18>L2.37/R2.35 v2.9 d0.50 w1.1  L 2.94>L3.15/R3.20 v2.7 d0.44 w0.4
+   missed 3.61 R
+043_018pickle_llegturn_35          1.76 s  score 4.53 | R 0.11>L0.38/R0.41 v2.6 d0.30 w1.3  R 0.81>L0.93/R0.93 v3.6 d0.56 w2.4  L 1.46>L1.69/R1.69 v2.9 d0.43 w1.2
+044_006pickle_lleg_2               2.81 s  score 2.38 | R 0.62>L0.75/R0.74 v2.1 d0.40 w1.2  L 1.32>L1.46/R1.41 v1.8 d0.38 w0.7  R 2.05>L2.13/R2.13 v2.1 d0.37 w1.1  L 2.74> v1.7 d0.26 w0.5
+045_017pickle_lleg_008             1.76 s  score 2.20 | R 0.11>L0.22/R0.21 v2.7 d0.26 w1.2  L 0.73>L0.92/R0.86 v2.0 d0.29 w0.5  R 1.39>L1.62/R1.52 v2.1 d0.34 w1.1
+bounces found 28 missed 2 made up 0 wrong hand 0
+leaves   off by, s: middle 0.017, 90% within 0.028, most 0.033, lean +0.006
+floor    off by, s: middle 0.013, 90% within 0.029, most 0.034, lean +0.001
+met      off by, s: middle 0.033, 90% within 0.079, most 0.117, lean +0.006
