@@ -85,3 +85,13 @@ other side is attempting.
   physically is, and it is a slider that can be 0.
 - **No hard locks.** A defensive tool makes offence harder, not impossible, and the reverse. Check new tools in the
   headless sim (points per possession about 1.0 to 1.1, threes about 35%) so neither side runs away with it.
+
+## 11. Physics first, then small help where nobody sees it
+
+(10 is kept for "the body gates everything", `docs/DECISIONS.md`, 16 Dec.) CJ, 24 Dec 01:23: "slight assists to get the move off are fine, it's just that the steal would have similar assists towards the ball, like our high block rating does. so i think we need to have the goal start as physics, then determine what components can break without ruining the illusion".
+
+- **Begin with the real thing** (ball, hand, body as physics has them) and see what does not work or does not feel good. Only there is something bent, one component at a time.
+- **What may be bent is judged by the illusion,** in his hands and at full speed, not by a table: a ball that clips his own calf is fine; a ball that turns in the air is not.
+- **Both sides get help of the same kind.** If the dribbler's ball is helped to his hand, the defender's hand is helped to the ball; how much comes from ratings (handling against steal or block), and it is capped, as `reboundAssist` is.
+- **A touch ends it.** From the moment another player's hand or body meets the ball, nothing helps it back.
+- **Every help is written down where it is:** what it bends, by how much at most, for whom, and in the log when it was used.
