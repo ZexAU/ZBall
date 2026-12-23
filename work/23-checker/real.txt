@@ -1,0 +1,26 @@
+53 bodies
+frames a second by the fall of a shot: 59.5
+back R hand on it 0.45 s, highest 0.93 m, taken along 0.19 m, his speed 0.3, pull 0 of 21
+back L hand on it 0.53 s, highest 0.93 m, taken along 0.14 m, his speed 0.1, pull 0 of 26
+back R hand on it 0.47 s, highest 0.81 m, taken along 0.07 m, his speed 0.0, pull 0 of 22
+legturn R hand on it 0.43 s, highest 1.01 m, taken along 0.51 m, his speed 1.1, pull 0 of 20
+legturn L hand on it 0.45 s, highest 0.92 m, taken along 0.30 m, his speed 1.8, pull 0 of 21
+lleg_style1 L hand on it 0.58 s, highest 0.62 m, taken along 0.04 m, his speed 0.0, pull 0 of 29
+lleg_style1 R hand on it 0.62 s, highest 0.68 m, taken along 0.09 m, his speed 0.0, pull 0 of 31
+lleg_style1 L hand on it 0.53 s, highest 0.57 m, taken along 0.07 m, his speed 0.0, pull 0 of 26
+lleg_style2 L hand on it 0.43 s, highest 0.59 m, taken along 0.13 m, his speed 0.0, pull 0 of 20
+lleg_style2 R hand on it 0.58 s, highest 0.67 m, taken along 0.07 m, his speed 0.1, pull 0 of 29
+lrun R hand on it 0.65 s, highest 1.25 m, taken along 1.33 m, his speed 1.8, pull 3 of 33
+rrun R hand on it 0.65 s, highest 1.18 m, taken along 0.99 m, his speed 1.8, pull 1 of 33
+rturn2lhand R hand on it 0.63 s, highest 1.17 m, taken along 1.42 m, his speed 1.5, pull 0 of 32
+run R hand on it 0.67 s, highest 1.20 m, taken along 1.46 m, his speed 1.9, pull 5 of 34
+run R hand on it 0.65 s, highest 1.17 m, taken along 1.91 m, his speed 2.3, pull 2 of 33
+run R hand on it 0.45 s, highest 1.26 m, taken along 1.69 m, his speed 3.1, pull 1 of 21
+turn R hand on it 0.63 s, highest 1.17 m, taken along 1.42 m, his speed 1.5, pull 0 of 32
+17 touches; pull 3% of 463 moments; hand under the middle 16%, and the ball not rising 1%; down and up in one touch 0
+hand on it s [0.44 0.58 0.65 0.67]
+highest m [0.6  0.93 1.22 1.26]
+taken along m [0.07 0.3  1.55 1.91]
+his speed [0.04 1.07 2.04 3.12]
+moving over 1.5 m/s: 8 hand on it [0.45 0.64 0.66] taken along [0.78 1.42 1.75 1.91]
+palm off the ball cm [4.6 7.5 8.1]
