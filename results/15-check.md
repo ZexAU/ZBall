@@ -128,3 +128,28 @@ The stick changes at 45% (they: 60%), goes over in 0.1 s, 16 throws a case, both
 | The page | holds up: no errors with keys, all three ways leave as described |
 
 **Not checked:** a gamepad or a thumb, phone size, the published page, bumps with my own code, the jogger with my own code, how any of it feels.
+
+## 7. Against the conclusion
+
+Written after the parts above were pushed, with `15-conclusion.md` open for the first time.
+
+| Its answer | Does the data support it? |
+|---|---|
+| CJ's rule works; in the quick 180s 15% is "leg in the air", 70% "just stopped" | **Yes**, for what the body does; the halt lies at 57 to 75% in my rebuild. **As a rule for the thumb, only partly:** the early window is about 0.05 s with a 0.1 s stick, so he will often feel held although he answered at once. A way to count the stick from when it starts to move should be tried. |
+| Tie the ends to the moments, not the numbers | **Reasonable.** The deep 180 lands at 12 to 13% and halts well before 70%: 43% by their count, 47 to 51% by mine. It rests on that one recording. |
+| "Locked for a third of a second after he is ready" in the deep one | **Partly.** 0.27 to 0.38 s, depending on where the halt is put. |
+| Keep 15%, do not wait till the leg lands | **Weakly.** One play a case, on the jogger only. |
+| Before 15% on Trial A: B | **Yes.** Quickest from 16 moments too. Its "0.15 to 0.35 s" is for a key; I saw up to 0.40 s. |
+| "Straight ahead again, all three just jog on" | **Yes for keys** and for a stick that comes early enough. |
+| From 70%: B's movement with C's foot | **An idea, not a result**, and it says so. The parts are right: B is quick, C holds. In C, holding the foot goes with standing up and being late, so whether both can be had is open. |
+| A stop and a crouch: C | **Yes for the stop**: numbers and my own look agree. **For the crouch weaker**: all three looked alike to me, and B's foot slides 3 cm. |
+| A plain fade is out | **Yes, and more so:** besides the sliding foot, a hand flies up to half a metre in one picture. |
+| Nothing recorded pushes out to the other side | **As far as the 83 ACCAD clips go.** The other sources were not searched. |
+| Reading only the stick at 70%, a tap is harmless | **Yes**, now tested. A stick that comes just after 70% was not looked at: there C is late. |
+| Head and shoulders only, no lean | **Partly.** It shows at once to the turn side and ahead. To the other side the data says 0.29 s, no better than nothing, and the conclusion leaves that out. The lean does help there: 0.10 to 0.13 s. So "leave it out" is not what the table says, if being seen at once is the aim. |
+| A bump: give up from about 1 m/s | **A choice.** The line was set, not found, as the data says. |
+| "The 180 does not make the turn quicker: both about 0.7 to 0.9 s" | **Only for a key.** With a 0.1 s stick the 180 is slower: 1.14 against 0.91 s. |
+| Wait "usually about 0.1 s, at most 0.4 s" | **For a key.** With a 0.1 s stick the middle is nearly 0.2 s, and the leg starts 0.32 s after the thumb. |
+| Drift up to 2.2 m, crossed legs rare | **Yes**; drift up to 2.8 m in my runs. |
+
+**First thing to put right before CJ judges it with a pad:** what the man does while the stick is still on its way over. On the page with keys he gets the good case; with a pad he may get the slower one.
