@@ -119,7 +119,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 ## 18: Ball trial C
 | Job | Status | Needs |
 |---|---|---|
-| 18-researcher | Open | - |
+| 18-researcher | Taken | - |
 | 18-checker | Open | 18-researcher |
 
 ## 19: Ball trial D
