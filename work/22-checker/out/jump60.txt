@@ -1,0 +1,2 @@
+A2, key: first jump of each play (time, joint, cm): {"1.583 tipR 21":60}
+plays with a jump after 1.75 s: 35/60

@@ -1,0 +1,6 @@
+pad A2       plants 51/60 halt 0.58 most 0.71  1.5: 0.78  3.5: 1.28 most 1.53 never 0  runs on 1.25  plant ahead m 0.51 plant slides cm 0.00 most 19.14  runs with jump >15cm 6
+pad found    plants 57/60 halt 0.57 most 0.71  1.5: 0.82  3.5: 1.31 most 1.53 never 0  runs on 1.27  plant ahead m 0.51 plant slides cm 0.00 most 29.15  runs with jump >15cm 1
+pad ordered  plants 60/60 halt 0.63 most 0.81  1.5: 0.85  3.5: 1.31 most 1.46 never 0  runs on 1.49  plant ahead m 0.63 plant slides cm 0.00 most 0.01  runs with jump >15cm 12
+key A2       plants 58/60 halt 0.51 most 0.63  1.5: 0.73  3.5: 1.21 most 1.48 never 0  runs on 1.00  plant ahead m 0.53 plant slides cm 0.00 most 6.78  runs with jump >15cm 8
+key found    plants 57/60 halt 0.51 most 0.63  1.5: 0.77  3.5: 1.25 most 1.46 never 0  runs on 0.99  plant ahead m 0.53 plant slides cm 0.00 most 0.00  runs with jump >15cm 0
+key ordered  plants 60/60 halt 0.61 most 0.71  1.5: 0.82  3.5: 1.27 most 1.40 never 0  runs on 1.19  plant ahead m 0.63 plant slides cm 0.01 most 0.02  runs with jump >15cm 4

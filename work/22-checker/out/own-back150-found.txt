@@ -1,0 +1,2 @@
+pad found    plants 146/150 halt 0.57 most 0.72  1.5: 0.82  3.5: 1.32 most 1.56 never 0  runs on 1.27  plant ahead m 0.53 plant slides cm 0.00 most 24.76  runs with jump >15cm 4
+key found    plants 137/150 halt 0.52 most 0.63  1.5: 0.77  3.5: 1.26 most 1.47 never 0  runs on 1.03  plant ahead m 0.53 plant slides cm 0.00 most 24.93  runs with jump >15cm 7

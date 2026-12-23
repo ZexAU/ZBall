@@ -1,0 +1,15 @@
+smooth, read 120 times a second    A2       held on a plant   -  halt 0.62  1.5 0.90  3.5 1.31
+smooth, read 120 times a second    found    held on a plant 27/32  halt 0.61  1.5 0.90  3.5 1.32
+smooth, read 120 times a second    ordered  held on a plant 32/32  halt 0.67  1.5 0.88  3.5 1.34
+line, read 60 times a second       A2       held on a plant   -  halt 0.63  1.5 0.90  3.5 1.32
+line, read 60 times a second       found    held on a plant 28/32  halt 0.62  1.5 0.91  3.5 1.34
+line, read 60 times a second       ordered  held on a plant 32/32  halt 0.67  1.5 0.89  3.5 1.34
+eased, read 60 times a second      A2       held on a plant   -  halt 0.61  1.5 0.92  3.5 1.35
+eased, read 60 times a second      found    held on a plant 28/32  halt 0.62  1.5 0.91  3.5 1.32
+eased, read 60 times a second      ordered  held on a plant 32/32  halt 0.67  1.5 0.88  3.5 1.33
+line, read 30 times a second       A2       held on a plant   -  halt 0.60  1.5 0.89  3.5 1.34
+line, read 30 times a second       found    held on a plant 30/32  halt 0.63  1.5 0.92  3.5 1.35
+line, read 30 times a second       ordered  held on a plant 32/32  halt 0.71  1.5 0.93  3.5 1.39
+eased, read 30 times a second      A2       held on a plant   -  halt 0.61  1.5 0.88  3.5 1.32
+eased, read 30 times a second      found    held on a plant 28/32  halt 0.63  1.5 0.91  3.5 1.35
+eased, read 30 times a second      ordered  held on a plant 32/32  halt 0.70  1.5 0.92  3.5 1.38

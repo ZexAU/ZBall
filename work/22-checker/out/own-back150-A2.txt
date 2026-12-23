@@ -1,0 +1,2 @@
+pad A2       plants 126/150 halt 0.57 most 0.73  1.5: 0.79  3.5: 1.28 most 1.53 never 0  runs on 1.23  plant ahead m 0.50 plant slides cm 0.00 most 26.25  runs with jump >15cm 22
+key A2       plants 134/150 halt 0.51 most 0.70  1.5: 0.73  3.5: 1.24 most 1.46 never 0  runs on 1.01  plant ahead m 0.51 plant slides cm 0.00 most 10.17  runs with jump >15cm 23

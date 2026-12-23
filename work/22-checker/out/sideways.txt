@@ -1,0 +1,17 @@
+sideways: hips go faster than 0.5 m/s, 50 to 130 degrees off the way the hips face, whatever clip it is. share of 8 s, longest without 0.1 s of a break
+side to side every 0.4 s   topic 15 A   51%  longest 1.79  in 102_28 102_27 set_m1 102_24
+side to side every 0.4 s   A2           20%  longest 0.70  in 102_28 M1_C13 M2_C13 102_22
+side to side every 0.4 s   found         9%  longest 0.53  in 102_28 M2_C13 M2_C16a 102_22
+side to side every 0.4 s   ordered       7%  longest 0.37  in M1_C17x M2_C16b 102_28 102_20
+tapped 0.15 every 0.5 s    topic 15 A   18%  longest 0.85  in 102_28 102_23 102_24 102_22
+tapped 0.15 every 0.5 s    A2            4%  longest 0.39  in 102_23 F1_C17 M2_C2 M2_C16a
+tapped 0.15 every 0.5 s    found        16%  longest 1.92  in M1_C25 F1_C24 M1_C9 102_27
+tapped 0.15 every 0.5 s    ordered      14%  longest 1.92  in M1_C25 F1_C24 102_27 M1_C9
+tapped 0.15 every 0.8 s    topic 15 A   27%  longest 0.49  in 102_23 102_24 102_28 102_22
+tapped 0.15 every 0.8 s    A2           10%  longest 0.89  in 102_23 102_24 M2_C13 M1_C17
+tapped 0.15 every 0.8 s    found        10%  longest 0.52  in 102_23 102_24 102_28 M2_C16a
+tapped 0.15 every 0.8 s    ordered       9%  longest 0.71  in 102_23 102_24 102_28 M1_C17x
+tapped side to side        topic 15 A   62%  longest 5.50  in 102_24 102_28 102_27 102_23
+tapped side to side        A2           14%  longest 0.51  in F1_C25 F1_C24 102_23 M2_C16a
+tapped side to side        found         3%  longest 0.39  in M2_C13 F1_C25 102_23 102_28
+tapped side to side        ordered       5%  longest 0.91  in M1_C17x 102_23 102_27 M1_C13

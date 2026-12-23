@@ -1,0 +1,15 @@
+keys, 0 s with none or both down   A2       held on a plant   -  halt 0.56  1.5 0.82  3.5 1.27
+keys, 0 s with none or both down   found    held on a plant 28/32  halt 0.56  1.5 0.85  3.5 1.28
+keys, 0 s with none or both down   ordered  held on a plant 32/32  halt 0.63  1.5 0.85  3.5 1.30
+keys, 0.02 s with none or both down A2       held on a plant   -  halt 0.56  1.5 0.82  3.5 1.27
+keys, 0.02 s with none or both down found    held on a plant 29/32  halt 0.57  1.5 0.87  3.5 1.31
+keys, 0.02 s with none or both down ordered  held on a plant 32/32  halt 0.65  1.5 0.88  3.5 1.32
+keys, 0.04 s with none or both down A2       held on a plant   -  halt 0.56  1.5 0.82  3.5 1.28
+keys, 0.04 s with none or both down found    held on a plant 30/32  halt 0.58  1.5 0.88  3.5 1.31
+keys, 0.04 s with none or both down ordered  held on a plant 32/32  halt 0.68  1.5 0.91  3.5 1.36
+keys, 0.08 s with none or both down A2       held on a plant   -  halt 0.55  1.5 0.87  3.5 1.32
+keys, 0.08 s with none or both down found    held on a plant 29/32  halt 0.58  1.5 0.88  3.5 1.32
+keys, 0.08 s with none or both down ordered  held on a plant 32/32  halt 0.70  1.5 0.92  3.5 1.38
+keys, 0.15 s with none or both down A2       held on a plant   -  halt 0.53  1.5 0.89  3.5 1.30
+keys, 0.15 s with none or both down found    held on a plant 28/32  halt 0.55  1.5 0.89  3.5 1.29
+keys, 0.15 s with none or both down ordered  held on a plant 30/32  halt 0.72  1.5 0.92  3.5 1.38

@@ -1,0 +1,6 @@
+pad A2       1.5: 0.31 0.69  3.5: 0.63 1.12 never 0  plays with a jump 38  longest stay in a slide clip 0.58
+pad found    1.5: 0.29 0.76  3.5: 0.67 1.22 never 0  plays with a jump 4  longest stay in a slide clip 0.38
+pad ordered  1.5: 0.36 0.81  3.5: 0.63 1.27 never 0  plays with a jump 7  longest stay in a slide clip 0.28
+key A2       1.5: 0.33 0.67  3.5: 0.62 1.03 never 0  plays with a jump 31  longest stay in a slide clip 0.37
+key found    1.5: 0.33 0.67  3.5: 0.66 1.16 never 0  plays with a jump 6  longest stay in a slide clip 0.37
+key ordered  1.5: 0.33 0.92  3.5: 0.60 1.39 never 0  plays with a jump 0  longest stay in a slide clip 0.31
