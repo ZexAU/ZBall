@@ -73,7 +73,7 @@ Used by the Mediator: 23 Dec 2026, 04:47 UTC
 ## 11: Trial A: a man driven by searching all the recordings
 | Job | Status | Needs |
 |---|---|---|
-| 11-researcher | Open | - |
+| 11-researcher | Taken | - |
 | 11-checker | Open | 11-researcher |
 
 ## 12: Trial B: a man driven by hand-picked moves joined by recorded ones
