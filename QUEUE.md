@@ -95,7 +95,7 @@ Read by the Mediator: 24 Dec 2026, 00:20
 | Job | Status | Needs |
 |---|---|---|
 | 14-researcher | Done | - |
-| 14-checker | Taken | 14-researcher |
+| 14-checker | Done | 14-researcher |
 
 ## 15: How does he break off a set move, and flow out of it?
 | Job | Status | Needs |
