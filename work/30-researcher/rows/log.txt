@@ -70,3 +70,14 @@ off-b1s-chest {"seed":301,"secs":200,"gap":1.4,"way":"b","off":"chest","duel":{"
 off-b1s-plain {"seed":301,"secs":200,"gap":1.4,"way":"b","off":"plain","duel":{"stand":1,"shield":1,"ease":1}} 35 by 23% theirs 23% by25 3% byFirst 20% loose 29% taken 11% made 20% gapshot 0.65 cpu 50
 off-b1s-hands {"seed":301,"secs":200,"gap":1.4,"way":"b","off":"hands","duel":{"stand":1,"shield":1,"ease":1}} 33 by 21% theirs 21% by25 0% byFirst 21% loose 9% taken 3% made 39% gapshot 0.64 cpu 48
 both-t1s-1 {"seed":101,"secs":240,"gap":1.4,"way":"t","off":"mix","both":true,"duel":{"stand":1,"shield":1,"ease":1}} 38 by 13% theirs 13% by25 8% byFirst 5% loose 24% taken 8% made 37% gapshot 0.64 cpu 56
+def-t-own-mix-2 {"seed":212,"secs":240,"gap":1.4,"way":"t","off":"mix","duel":{},"def":"own"} 43 by 49% theirs 49% by25 33% byFirst 47% loose 14% taken 5% made 51% gapshot 0.89 cpu 47
+def-t-own-mix-1 {"seed":211,"secs":240,"gap":1.4,"way":"t","off":"mix","duel":{},"def":"own"} 42 by 26% theirs 26% by25 14% byFirst 26% loose 17% taken 12% made 43% gapshot 1.26 cpu 47
+both-t1s-2 {"seed":102,"secs":240,"gap":1.4,"way":"t","off":"mix","both":true,"duel":{"stand":1,"shield":1,"ease":1}} 40 by 13% theirs 13% by25 5% byFirst 5% loose 40% taken 18% made 15% gapshot 0.67 cpu 49
+def-t1s-own-mix-1 {"seed":211,"secs":240,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1},"def":"own"} 40 by 43% theirs 43% by25 15% byFirst 35% loose 23% taken 10% made 45% gapshot 1.04 cpu 49
+def-t1s-own-mix-2 {"seed":212,"secs":240,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1},"def":"own"} 43 by 42% theirs 42% by25 30% byFirst 37% loose 19% taken 5% made 44% gapshot 1.11 cpu 47
+both-b1s-1 {"seed":101,"secs":240,"gap":1.4,"way":"b","off":"mix","both":true,"duel":{"stand":1,"shield":1,"ease":1}} 40 by 13% theirs 13% by25 3% byFirst 8% loose 25% taken 10% made 33% gapshot 0.66 cpu 48
+both-b1s-2 {"seed":102,"secs":240,"gap":1.4,"way":"b","off":"mix","both":true,"duel":{"stand":1,"shield":1,"ease":1}} 40 by 15% theirs 15% by25 0% byFirst 15% loose 10% taken 3% made 43% gapshot 0.65 cpu 49
+def-b-own-mix-1 {"seed":211,"secs":240,"gap":1.4,"way":"b","off":"mix","duel":{},"def":"own"} 40 by 43% theirs 43% by25 25% byFirst 33% loose 15% taken 3% made 70% gapshot 1.86 cpu 47
+def-b-own-mix-2 {"seed":212,"secs":240,"gap":1.4,"way":"b","off":"mix","duel":{},"def":"own"} 41 by 46% theirs 46% by25 24% byFirst 44% loose 20% taken 5% made 51% gapshot 1.48 cpu 47
+def-b1s-own-mix-1 {"seed":211,"secs":240,"gap":1.4,"way":"b","off":"mix","duel":{"stand":1,"shield":1,"ease":1},"def":"own"} 41 by 49% theirs 49% by25 34% byFirst 46% loose 10% taken 0% made 59% gapshot 1.49 cpu 49
+def-b1s-own-mix-2 {"seed":212,"secs":240,"gap":1.4,"way":"b","off":"mix","duel":{"stand":1,"shield":1,"ease":1},"def":"own"} 42 by 45% theirs 45% by25 31% byFirst 45% loose 5% taken 2% made 52% gapshot 1.42 cpu 48
