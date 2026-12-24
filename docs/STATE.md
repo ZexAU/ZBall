@@ -11,9 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **M201, ready for review:** two ways for him to carry himself (arms, knees) beside Trial A6, on the game's full body: https://claude.ai/artifact/BduKTooLo72ippAj9h1iPU; branch `motion-oneshot`, nothing in the game yet.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
-
-
-
+- **M202 waits for its review:** the visit `?man=new`: his shot graded from the tilt, he and the hoop in the picture, Trial A6's files, the controls panel, a knocked ball, bug logs with him. Results in the task.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).

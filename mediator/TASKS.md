@@ -262,9 +262,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M202: The new man's shot answers your own timing, the hoop is in the picture, and he is Trial A6
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 95 minutes (65 building, 30 measuring)        For: mends to the visit `?man=new`; CJ's normal game does not move
+Status: Ready for review        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 95 minutes (65 building, 30 measuring)        For: mends to the visit `?man=new`; CJ's normal game does not move
 Owner: agent
-Result: -
+Result: done | His shot is green at the same holds as today's man wherever the ball is, he and the hoop are both in the picture, and he is Trial A6.
 Area: src/newman/, src/loop.js, src/bugstate.js, src/bugroots.js, tools/buglog-replay.js, src/handling.js, src/control.js, src/camera.js, src/panel.js, src/help.js, tools/ (newman-check.js, newman-page.js), docs/movement-animation.md, docs/menu-spec.md
 CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
@@ -308,7 +308,21 @@ b. Five minutes of dribbling and shooting about: does the camera swing, jump or 
 c. Ten minutes of random pad; the normal game with the switch off.
 Reading rule: line 1 to its 2 of 50, line 4 exact. Stop condition: (1) and (4) first, (7) last; if (3) takes longer than 20 minutes, start the visit at the normal zoom instead and say so.
 Expected in CJ's game: at https://zexau.github.io/ZBall/?man=new he shoots by feel and goes green as he does today, the ball now and then leaving a touch later; the hoop is there to aim at; the arm he dribbles with stays up. His normal link is as it was.
-Results (Agent): -
+Results (Agent): commit bdab6fc on main. Switch off: regression same as the baseline, browser and Node; `npm run check` passed once. Baseline not recorded again (the switch is off).
+  - **1, green.** `node tools/newman-check.js green` (new; seed 7700, 50 scenes a hold, half of them standing, finishes left out: 48 of today's man, 49 of him). Held 0.46 and 0.50 s: today's man 48 of 48, him 49 of 49 (13 with the ball in the hand, 36 with it out of it). Held 0.42, 0.54 and 0.58 s: both 0. The meter reads the same to the percent. Before: him 0 of 49 at 0.46 and 0.50, 15 of 49 at 0.58. One more run at 0.48 s, 400 scenes, `--seed 5`: 380 of 380. The shoot key has no meter, so nothing to grade; it waits for the ball as before.
+  - **2, tilt to the ball leaving.** Over those five holds, middle / 90 in 100 / worst: him 0.63 / 0.82 / 0.86 s, today's man 0.50 / 0.58 / 0.59. The 380 at 0.48 s: 0.56 / 0.77 / 0.94, today 0.48 / 0.49 / 0.49. **What made the late ones late:** (a) a fault, mended: with the ball in his hand the stick waited `flickWindow` (0.1 s), in which he pushed the ball down once more, and the shot came a whole bounce later. Now he takes it up at the tilt. (b) Layups: the game's two strides to the take-off, up to 1.2 s; today's man has them too (74 of 262 over 1.0 s, worst 1.35; him 78 of 246, worst 1.52, before 98 of 251 and 1.70). No jump shot was over 1.0 s any more. Left: just outside layup range, where that tenth of a second may still make it a layup, (a) can still happen.
+  - **3, the hoop.** `node tools/newman-page.js view` (new). The ten spots, standing and again at a run, both sizes: the rim is in the picture at the tilt from 20 of 20 and until the ball is through from 20 of 20, he always. Before: 2 and 1 (1280), 2 and 2 (1920). His height in pixels, standing, before 303 (1280 x 800) and 409 (1920 x 1080); now, controls panel open:
+    | spot | 10,1 | -10,1 | 8,3 | -8,3 | 6,0 | -6,0 | 5,3 | -5,3 | 4.7,-4 | -4.7,-4 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | 1280 | 276 | 242 | 161 | 183 | 180 | 180 | 123 | 155 | 190 | 112 |
+    | 1920 | 409 | 326 | 307 | 248 | 343 | 263 | 234 | 210 | 257 | 212 |
+    The open panel covers a lot of the left side, and in my first pictures he stood behind it; so the camera keeps him and the rim beside it, and comes nearer when it is hidden. The rim is asked for within 11 m of it, let go at 11.9. While a shot goes up the aim is fixed; what the picture still lags behind settles (standing 0.2 cm; shooting at a run 35 to 116 cm, from the running before it). **To watch:** two minutes of random running: the picture's middle moves at most 13.9 m/s and the zoom 8.1 m a second at 1920 (16.7 and 13.4 at 1280 with the panel open), as the hoop comes in or goes. Within 9 m of the rim both are in for 4,577 of 4,693 pictures, the rest just after he ran in. I counted that and did not see it move.
+  - **4.** `... same` against 9fa8dbd: joints 0.000 mm, ball 0.000 mm (20, 5 and 5 sticks of 20 s). `... hand`: 40 shots, 20 layups, 10 dunks, 20 pick-ups, 20 L2: all go out, he goes on after all. Its joint-speed line is over as in M178 (40 of 40 shots), nothing done about it. Percentages, `... make`, 200 a spot: 96.5, 98.5, 93.5 against today's 98.5, 98.0, 95.0, inside two sigma.
+  - **5, the log.** CJ's log plays again from all seven of its saves (0 to 6), largest difference 0.5 mm (the file's rounding), whole state the same to the last digit wherever compared: **with the files of A5 it was made with** (a copy of main before this task plus this mend). On main now it cannot: he is A6 and moves otherwise (parts at 0.9 s). A new log, 45 s, him off and on again in the middle, plays from all five saves: `node tools/newman-page.js replay --secs 45`. Cause: putting a save back wrote one recording's name and place over another's. The knock: `... knock`, 20 times: 4.85 m/s at the step's end, before 0.00.
+  - **7, looked at:** the visit's page with a made-up pad (12 of 12 ok) and strips of three shots, drawn frame by frame; one is `mediator/evidence/M202-three-with-meter.jpg`: the meter runs while he still dribbles, goes green at the let-go, then the ball leaves. No real pad, no moving picture.
+  - **Choices to look at:** a shot let go before his arm is up leaves 0.40 s after he has the ball (the game's own time for a tap shot), also an early one with the ball in the hand, which leaves at once with today's man. A layup within range starts at the tilt, 0.1 s sooner than today. The wheel zooms from what is shown, and from then on the zoom is by hand until the page is loaded again.
+  - Outside the Area: `src/shooting.js` (the meter while he waits, the arm's time), `src/mouse.js` (the wheel), a comment each in `boot.js`, `main.js`, `player.js`, `tuning.js`; `CLAUDE.md`, `docs/STATE.md`. Not touched though named: `control.js`, `panel.js`, `help.js` (the controls panel is in `index.html`; `nmHelp` in `newman.js` fills it).
+  - Not done: a defender or team-mate in the visit, a phone, the check's a to c.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
