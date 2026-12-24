@@ -129,7 +129,7 @@ Mean distance of the joints from N's, cm, seen from the hips:
 Built by `build-page29.js` from Trial A5/A6's page, `trial/trial.js` and the men above. Changes: letters H, P, T fixed (the lot was drawn once by a random generator, when it was built); ball or no ball kept on a change of man; "Start at one end" (Y or triangle, R); camera nearer (he fills half the height), turned by right stick, mouse, Q and E; more floor round the lines. One top speed only, 7.
 
 `page29.js`, RTCPeerConnection removed, sandboxed frame, stepped clock: all good at 1280 x 720 and on a 390 x 780 touch screen. Read back for each letter, with and without the ball: the right parts are switched on, Shift sprints to 6.6 to 7.0 m/s, he stands again on the floor that is there. Pad: R2, L2, cross in all four directions, A, B, Y, right stick. Six weird moments played again from the store's record in a fresh page: 0 pictures apart; the biggest record 184 KB (the store takes 256).
-After that check only button and help words and the width of a panel were changed; the touch part was run again on the final file, the wide part was not.
+The wide and touch parts were run on the very file that was published; the long part (weird moments that begin in a sprint) on the build before it, which differs only in help words and the width of a panel.
 One step takes 0.1 ms in the middle, 9 to 10 in the slowest of 100, 18 at most; L's are the same (`time29.js`).
 
 ## How sure, and what was not checked

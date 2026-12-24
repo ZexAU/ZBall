@@ -19,7 +19,7 @@
 ## 2 to 5. What was built
 - **Start**: he drops, one foot goes back, trunk to 39 degrees, first steps 0.93 and 0.75 m and then longer, upright by about step 7 or 8. Also out of a jog and out of the 180, where the sprint now begins half a second sooner.
 - **Full speed**: same legs, arms from 36 before to 70 behind, tall.
-- **Ball**: pushed ahead, lands about 1.3 m in front, rises to chest or shoulder height, one push every 1.4 strides (nearly three steps) at 7 m/s. **You asked for 2 to 3 strides; a free ball only does that if it bounces above his head or he runs faster.** Both arms run in between. It is a free ball, never helped on a straight run.
+- **Ball**: pushed ahead, lands about 1.3 m in front, rises to chest or shoulder height, one push every 1.4 strides (nearly three steps) at 7 m/s. **You asked for 2 to 3 strides; for 2 strides a free ball would have to rise to about 1.5 to 1.6 m, chin height, at every bounce, and for 3 above his head.** (Worked out, not tried.) Both arms run in between. It is a free ball, never helped on a straight run.
 - **Coming out**: arms go quiet first, then he sinks, puts his feet in front and brakes. He needs about 2 m more to stop with the ball than L (7.2 against 5.4), part of it the wait for the ball.
 
 ## 6. What matters most
