@@ -1,0 +1,5 @@
+// strip27.js OUT.json row... : strips for strips.py (tools/motion-oneshot/man-a). A row is WAY:NAME:from:to:step, WAY a, b or 0 (A5 as he is); NAME a stick of sticks27.js
+const ManOf=require('./man-sprint.js'),ST=require('./sticks27.js'),rows=[],men={};
+for(const a of process.argv.slice(3)){const[w,n,f,t,s]=a.split(':'),M=men[w]||(men[w]=ManOf(w==='0'?'':w)),m=M.make();if(M.SP&&process.env.TOP)M.SP.top=+process.env.TOP;const T=[];for(let i=0;i<=t*120;i++){const J=M.step(m,ST.at(n,i/120),1/120);T.push([J,m.c.id,Math.hypot(m.vx,m.vz)]);}
+ for(const view of['side','front']){const fr=[];for(let i=Math.round(f*120);i<=t*120&&fr.length<20;i+=Math.max(1,Math.round(s*120))){const[J,id,v]=T[i],hx=J.hipL.x-J.hipR.x,hz=J.hipL.z-J.hipR.z;fr.push({yaw:Math.atan2(-hz,hx),t:i/120,note:view==='side'?id.replace('_',''):v.toFixed(1)+' '+Math.round(J.pelvis.y*100),J:Object.fromEntries(M.keys.map(k=>[k,[J[k].x,J[k].y,J[k].z]]))});}rows.push({label:w+' '+n,view,frames:fr});}}
+require('fs').writeFileSync(process.argv[2],JSON.stringify(rows));
