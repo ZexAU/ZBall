@@ -2156,11 +2156,11 @@ Reach-limit spikes: 210 (a planted leg past 0.97 of its length within 2 frames),
 `?man=new` in the address (switch `newMan`, never saved, off everywhere else) opens Practice with him alone. His files (`src/newman/`, 4.7 MB) are asked for only then.
 
 - **He leads.** `nmLead` (first thing in `stepPlayer`) steps A5 whole with the stick as it is, 120 a second: body, arms and, while it is his, the ball. The game's body, `ballBody`, `ctl` and `pl` are set from him. `man.js` and `ball.js`
-  are commit 88ad46a of `motion-oneshot`, plus `pick`, `lift` and `liftPalm` in `ball.js` (a ball that is not in his hand yet; the trial page has no such thing). `node tools/newman-check.js same` holds him beside A5's own files.
+  are commit 88ad46a of `motion-oneshot`, plus `pick`, `onWay`, `lift` and `liftPalm` in `ball.js` (a ball that is not in his hand yet; the trial page has no such thing). `node tools/newman-check.js same` holds him beside A5's own files.
 - **Maths of his own** (`maths.js`). With the ball he is as sensitive as weather: a difference in the 16th digit grows tenfold about every 0.7 s, and after 10 to 18 s he picks another step. Browsers and Node differ in just that digit, and
   rounding him each step (the first plan) parted him from the trial page after 3 s. Sines worked out from + - * / and the square root are the same everywhere, so he is.
 - **The ball.** `NM.b` is his ball. Asked for a shot he gives it to the game's code as soon as it is in his hand and not on its way down (`nmHas`); the meter runs from there. A ball won by the game's own rules is his from where it is.
-- **The body goes to the game** for a jump shot, a layup, a dunk and a jump for the ball (`nmGameWants`). The planted gait starts on his feet (`nmSeedGame`) and the arms on his hands (`nmSeedArms`). Back in him he begins in the
+- **The body goes to the game** for a jump shot, a layup, a dunk, a jump for the ball and L2 with the ball, which is the game's own protect (`nmGameWants`; CJ, 24 Dec 16:29). The planted gait starts on his feet (`nmSeedGame`) and the arms on his hands (`nmSeedArms`). Back in him he begins in the
   recorded moment whose feet, speed and height are nearest, his feet where the game's are (`nmComeBack`).
 - **What is drawn** is worked out once a physics step (`nmPose`), the game's pose too, so a screen's speed decides nothing; a picture mixes the last two steps (`nmDraw`). At a change of hands the difference fades (`nmMix`), and so does what
   the game's pose leaps by itself in one step (it turns a shooter to the rim in one). `node tools/newman-check.js hand` counts feet and joints at every change.

@@ -26,7 +26,7 @@ function sticks(i, secs) { const r = rng(7001 + 977 * i), S = []; let t = 0; whi
 async function same() {
   const { Man, Ball } = a5(process.argv.includes('--node-maths')), g = await visit(), SECS = +arg('--secs', 20), N = +arg('--n', 20), rows = [];
   const names = Man.keys;
-  for (const [kind, n] of [['ball', N], ['free', Math.min(5, N)], ['low', Math.min(5, N)], ['low, no ball', Math.min(5, N)]]) {
+  for (const [kind, n] of [['ball', N], ['free', Math.min(5, N)], ['low, no ball', Math.min(5, N)]]) {
     let worst = 0, at = '', worstB = 0, off = 0, far = 0;
     for (let i = 0; i < n; i++) {
       const { S, X } = sticks(i + (kind === 'ball' ? 0 : kind === 'free' ? 100 : kind === 'low' ? 200 : 300), SECS), has = !/free|no ball/.test(kind), low = /low/.test(kind);
@@ -53,7 +53,7 @@ async function same() {
 /* THE CHANGES OF HANDS. Every step's drawn joints are kept (NM.F). At each change (NM.who): the foot that stood glides how far while it is still on the floor; the fastest joint in the quarter second of the change beside the
    fastest in the half second before and after it */
 const JN = `(() => { const f = F => { const o = {}; for (const n of ['P0','nb','head']) o[n] = [F[n].x, F[n].y, F[n].z]; for (const n of ['hip','knee','ank','heel','ball','tip','sh','el','wr','hd']) for (const s of [1, -1]) o[n + s] = [F[n][s].x, F[n][s].y, F[n][s].z]; return o; }, o = f(NM.F), G = NM.who === 'game' && NM.G ? f(NM.G) : null;
-  return JSON.stringify({ who: NM.who, st: ctl.state, pend: ctl.pending ? ctl.pending.finish || ctl.pending.kind : pl.finGather ? 'gather' : null, ball: !!NM.b, g: pl.grounded, down: NM.m.foot.map(f => f.down), t: simTime, G, v: Math.hypot(pl.vx, pl.vz), J: o, pf: ANIM.player.pf ? ANIM.player.pf.map(f => f.st === 'plant') : null, b: (b => [b.x, b.y, b.z])(ballBody.translation()), miss: NM.b ? NM.b.apart : 0 }); })()`;
+  return JSON.stringify({ who: NM.who, mode: stance.mode, st: ctl.state, pend: ctl.pending ? ctl.pending.finish || ctl.pending.kind : pl.finGather ? 'gather' : null, ball: !!NM.b, g: pl.grounded, down: NM.m.foot.map(f => f.down), t: simTime, G, v: Math.hypot(pl.vx, pl.vz), J: o, pf: ANIM.player.pf ? ANIM.player.pf.map(f => f.st === 'plant') : null, b: (b => [b.x, b.y, b.z])(ballBody.translation()), miss: NM.b ? NM.b.apart : 0 }); })()`;
 const grab = g => JSON.parse(g.run(JN)), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function changes(R) {
   const out = [], V = R.map((r, i) => { const o = {}; for (const k in r.J) o[k] = i ? dist(r.J[k], R[i - 1].J[k]) * 120 : 0; return o; }), W = R.map((r, i) => { if (!i || !r.G || !R[i - 1].G) return null; const o = {}; for (const k in r.G) o[k] = dist(r.G[k], R[i - 1].G[k]) * 120; return o; });
@@ -76,7 +76,7 @@ async function scene(g, o) {
   for (let i = 0; i < n; i++) {
     const t = i / 120, p = { x: 0, y: 0 }, s = o.stick(t, R[R.length - 1]); p.x = s[0]; p.y = -s[1];
     if (o.ask !== undefined && t >= o.ask) { if (o.dunk) p.sprint = true; if (up === null || t < up) p.rs = { x: 0, y: 1, m: 1 }; const m = JSON.parse(g.run('JSON.stringify([!!(ctl.pending && ctl.pending.held), ctl.pending ? shotMeterValue(ctl.pending) : 0, shooterRelease(pl).at])')); if (up === null && m[0] && m[1] >= m[2] - 0.01) up = t; if (up === null && t > o.ask + 1.6) up = t; }
-    if (o.jump !== undefined && Math.abs(t - o.jump) < 0.004) p.jump = true;
+    if (o.l2 && o.l2(t)) p.protect = true; if (o.jump !== undefined && Math.abs(t - o.jump) < 0.004) p.jump = true;
     step(g, p); if (!o.today && !o.quiet) R.push(grab(g)); else if (o.pose) { g.run('nmGamePose(1 / P.hz); NM.who = "game"; NM.F = NM.G'); R.push(grab(g)); } const st = g.run('ctl.state'); if (asked === null && o.ask !== undefined && t >= o.ask) asked = t; if (out === null && asked !== null && st === 'free') out = t - asked;
   }
   return { R, out, state: g.run('ctl.state'), who: o.today ? 'today' : g.run('NM.who'), log: g.run('window.__log.lines().slice(-60).join("\\n")') };
@@ -87,18 +87,19 @@ function scenes(kind, n) {
   for (let i = 0; i < n; i++) {
     if (kind === 'shot') { const x = 5 + 5 * r(), z = -5 + 10 * r(), stand = i % 4 === 0, a = r() * 6.2832, yaw = r() * 6.2832; A.push({ x, z, yaw, secs: 4.2, ask: 0.9 + 0.8 * r(), stick: t => stand || t > 1.9 && t < 2.6 ? [0, 0] : [Math.sin(a + (t > 2.6 ? 2 : 0)), Math.cos(a + (t > 2.6 ? 2 : 0))] }); }
     if (kind === 'layup' || kind === 'dunk') { const a = (r() - 0.5) * 2.2, d = 5.5 + 2.5 * r(), x = HOOP - d * Math.cos(a), z = d * Math.sin(a), yaw = Math.atan2(HOOP - x, -z), at = kind === 'dunk' ? 3.2 + 0.6 * r() : 2.2 + 1.3 * r(); const o = { x, z, yaw, secs: 5, ask: 99, dunk: kind === 'dunk' }; o.stick = (t, q) => { if (!q || !q.J.P0 || t > (o.ask === 99 ? 99 : o.ask + 1)) return t > 3.5 ? [Math.sin(yaw + 2.5), Math.cos(yaw + 2.5)] : [0, 0]; const dx = HOOP - 0.3 - q.J.P0[0], dz = -q.J.P0[2], l = Math.hypot(dx, dz); if (l < at && o.ask === 99) o.ask = t; return [dx / l, dz / l]; }; A.push(o); }
+    if (kind === 'shield') { const x = -5 + 10 * r(), z = -3 + 6 * r(), a = r() * 6.2832, on = 0.8 + 0.6 * r(), off = on + 0.5 + r(), a2 = r() * 6.2832; A.push({ x, z, yaw: r() * 6.2832, secs: off + 2, l2: t => t >= on && t < off, stick: t => t < off && i % 4 === 0 ? [0, 0] : t < on + 0.3 ? [Math.sin(a), Math.cos(a)] : t < off + 1 ? [Math.sin(a2), Math.cos(a2)] : [-Math.sin(a2), -Math.cos(a2)] }); }
     if (kind === 'pick') { const x = -4 + 8 * r(), z = -4 + 8 * r(), a = r() * 6.2832, d = 1.5 + 3 * r(), roll = i % 3 === 0, bounce = i % 3 === 1, still = i % 5 === 4, b = { p: { x: x + d * Math.sin(a), y: bounce ? 1.5 : 0.12, z: z + d * Math.cos(a) }, v: { x: roll ? 1.5 * Math.sin(a + 1.5) : still ? -2.5 * Math.sin(a) : 0, y: 0, z: roll ? 1.5 * Math.cos(a + 1.5) : still ? -2.5 * Math.cos(a) : 0 } }; const o = { x, z, yaw: a + (r() - 0.5) * 2, ball: false, loose: b, secs: 5 }; let got = null; o.stick = (t, q) => { if (!q) return [0, 0]; if (q.ball && got === null) got = t; if (got !== null) return t - got < 0.3 && i % 2 ? [0, 0] : [Math.sin(a + 1), Math.cos(a + 1)]; if (still && t < 3) return [0, 0]; if (!q.b) return [0, 0]; const dx = q.b[0] - q.J.P0[0], dz = q.b[2] - q.J.P0[2], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; }; A.push(o); }
   }
   return A;
 }
 async function hand() {
   const g = await visit({ log: true }); if (arg('--set', '')) g.run(arg('--set', '')); const show = process.argv.includes('--show'), N = +arg('--n', 0); let bad = 0;
-  for (const [kind, n] of [['shot', 40], ['layup', 20], ['dunk', 10], ['pick', 20]]) {
+  for (const [kind, n] of [['shot', 40], ['layup', 20], ['dunk', 10], ['pick', 20], ['shield', 20]]) {
     if (arg('--only', kind) !== kind) continue; g.run('P.jumpSpeed = ' + (kind === 'dunk' ? 5.6 : 4.6));   // the usual player's hand does not get over the rim at a jog: a springier one for the dunks
      const S = scenes(kind, N || n), all = [], wait = [], wait0 = [], fast0 = [], kinds = {}; let went = 0, on = 0, i = 0;
     for (const o of S) {
       const q = await scene(g, o), C = changes(q.R), was = [...new Set(q.R.map(r => r.pend).filter(Boolean))].join('+'); kinds[was] = (kinds[was] || 0) + 1;
-      const good = kind === 'pick' ? q.R.some(r => r.ball) : q.out !== null; went += good; const last = q.R[q.R.length - 1], goes = last.who === 'man' && last.g && (kind !== 'pick' || last.ball); on += goes;
+      const good = kind === 'shield' ? q.R.some(r => r.mode === 'protect') && q.R.every(r => r.st === 'dribble') : kind === 'pick' ? q.R.some(r => r.ball) : q.out !== null; went += good; const last = q.R[q.R.length - 1], goes = last.who === 'man' && last.g && (!/pick|shield/.test(kind) || last.ball); on += goes;
       if (kind === 'shot') { wait.push(q.out); const y = await scene(g, { ...o, today: true, pose: true }); wait0.push(y.out); { const k = y.R.findIndex(r => r.pend), v = [0, '']; for (let j = k; j < k + 30; j++) for (const n in y.R[j].J) { const d = dist(y.R[j].J[n], y.R[j - 1].J[n]) * 120; if (d > v[0]) { v[0] = d; v[1] = n; } } fast0.push(v); } g.run('P.newMan = 1'); }
       for (const c of C) { all.push(c); if (show && (c.glide > 0.05 || c.ratio > 1.5)) console.log('   ', kind, i, 'at', (c.i / 120).toFixed(2), 'to', c.to, c.pend || '', 'glide', (c.glide * 100).toFixed(1), c.which, ...['own', 'game'].flatMap(n => ['|', n, c[n].q.toFixed(2), c[n].k, c[n].v.toFixed(1), 'm/s, before and after', c[n].ref.toFixed(1) + ', the game\'s', c[n].g.toFixed(1)])); }
       if (show && (!good || !goes)) console.log('   ', kind, i, 'DID NOT', good ? 'go on' : 'go out', JSON.stringify({ who: last.who, st: last.st, pend: last.pend, g: last.g, ball: last.ball, ask: o.ask }), show && process.argv.includes('--log') ? q.log : ''); i++;

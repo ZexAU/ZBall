@@ -1,7 +1,7 @@
 // newman.js (M178, P.newMan, ?man=new): THE MAN OF TRIAL A5 ON THE REAL COURT. Loaded only in a visit with ?man=new (src/boot.js), with his own files beside this one:
-//   man.js (body), arms.js, pool.js, pool-ball.js: tools/motion-oneshot/man-a on the branch motion-oneshot, commit 88ad46a, to the letter but for whose sines they use (maths.js); ball.js: the same, plus pick, lift and liftPalm (a ball that is not in his hand yet).
+//   man.js (body), arms.js, pool.js, pool-ball.js: tools/motion-oneshot/man-a on the branch motion-oneshot, commit 88ad46a, to the letter but for whose sines they use (maths.js); ball.js: the same, plus pick, onWay, lift and liftPalm (a ball that is not in his hand yet).
 // HE LEADS: whenever the floor is his (nmLead, first thing in stepPlayer) A5 is stepped whole with the stick as it is, and the game's body, ball, ctl and pl are set from him. The game's own animation has the body for a jump
-// shot, a layup, a dunk and a jump for the ball, nothing else (nmGameWants). The ball is his while NM.b is; asked for a shot, he gives it to the game's own code from where it is, with the speed it has (nmBall).
+// shot, a layup, a dunk, a jump for the ball and L2 with the ball (its own protect), nothing else (nmGameWants). The ball is his while NM.b is; asked for a shot, he gives it to the game's own code from where it is, with the speed it has (nmBall).
 // GAME STATE is all in NM (declared in src/player.js, captured by the bug log), stepped with the physics and worked out with maths of its own (maths.js), so Node, every browser and a replay agree whatever the screen's speed. That holds for what is
 // drawn too: his joints, the game's pose while it has the body, and the fading between the two (nmPose) run once a step; a picture only mixes the last two steps (nmDraw).
 'use strict';
@@ -37,11 +37,11 @@ function nmStart() {   // the visit: Practice, he alone, nobody else on the floo
 }
 // the pause menu of the visit (src/menu.js): who he is, and whose movements these are
 const nmRows = () => [{ label: 'Man', get: () => P.newMan > 0, opts: [[true, 'Trial A5'], [false, 'Today\'s']], set: v => { nmSet(v); menuSync(); },
-  desc: () => (P.newMan > 0 ? 'The man of Trial A5. ✕ changes hands, L2 gets him down. R2 is no sprint: it only asks for a dunk, with the right stick. ' : 'Today\'s man, under the same stick. ') + NM_CREDITS + '.' }];
-// His input (applyControl, src/control.js): Square and the lobs do nothing, X changes hands with the ball and jumps without it, L2 is his own, R2 only asks for a dunk with the right stick
+  desc: () => (P.newMan > 0 ? 'The man of Trial A5. ✕ changes hands. L2 with the ball shields it as today, without it he gets down. R2 is no sprint: it only asks for a dunk, with the right stick. ' : 'Today\'s man, under the same stick. ') + NM_CREDITS + '.' }];
+// His input (applyControl, src/control.js): Square and the lobs do nothing, X changes hands with the ball and jumps without it, L2 is his own without the ball and the game's protect with it, R2 only asks for a dunk with the right stick
 function nmInput(inp) {
   const has = !!NM.b; NM.low = !!inp.protect; if (inp.jump && has) NM.swap = true;
-  return { ...inp, protect: false, pass: false, lob: false, bounce: false, dribble: false, jump: inp.jump && !has };
+  return { ...inp, protect: NM.low && nmBallIn(), pass: false, lob: false, bounce: false, dribble: false, jump: inp.jump && !has };
 }
 
 // Where a step to (x, z) really takes him: no nearer to a wall than today's man stands, and round another man if one is on the floor. (The floor is not asked: touching it, the game's controller now and then
@@ -56,11 +56,12 @@ function nmStop(p, x, z) {
 }
 
 /* ---------------- who has the body ---------------- */
-const nmGameWants = () => !!(ctl.pending || pl.finGather || !pl.grounded || pl.dunkGrip || pl.facingLock || pl.jumpBuf > 0);
+const nmBallIn = () => !!NM.b || ctl.state === 'held' || ctl.state === 'dribble';
+const nmGameWants = () => !!(NM.low && nmBallIn() || ctl.pending || pl.finGather || !pl.grounded || pl.dunkGrip || pl.facingLock || pl.jumpBuf > 0);
 // a step of the body, first thing in stepPlayer. true: he had it
 function nmLead(dt) {
   if (simTime - NM.at > 3 / P.hz) nmReset();            // he was off the floor (the main menu, a game with rules): he begins where the player stands
-  if (nmGameWants()) { if (NM.who === 'man') { NM.who = 'game'; NM.turned = true; nmSeedGame(); } return false; }
+  if (nmGameWants()) { if (NM.b) nmGive(); if (NM.who === 'man') { NM.who = 'game'; NM.turned = true; nmSeedGame(); } return false; }
   if (NM.who === 'game') { nmComeBack(); NM.who = 'man'; NM.turned = true; }
   if (!NM.b && (ctl.state === 'held' || ctl.state === 'dribble')) nmTake();
   const m = NM.m, b = NM.b, p = playerBody.translation(), fx = -NmMath.sin(camYaw), fz = -NmMath.cos(camYaw), rx = -fz, rz = fx;
@@ -95,8 +96,13 @@ function nmBallSet() { const b = NM.b; ballBody.setTranslation({ x: b.x, y: b.y,
 function nmTake() {
   const q = ballBody.translation(), v = ballBody.linvel(), m = NM.m, J = NM.J, side = (q.x - m.x) * NmMath.cos(m.yaw) - (q.z - m.z) * NmMath.sin(m.yaw), h = side > 0.05 ? 1 : side < -0.05 ? -1 : -stance.hand || -1, r = ballBody.rotation();
   const b = NM.b = nmBallOf.make(m, J, h); nmBallOf.pick(b, m, J, { x: nmR(q.x), y: nmR(q.y), z: nmR(q.z), vx: nmR(v.x), vy: nmR(v.y), vz: nmR(v.z), hand: h }); b.turn = [r.x, r.y, r.z, r.w];
+  if (ctl.state === 'dribble' && ctl.phase === 'flight') nmBallOf.onWay(b, m, J, ctl.bounced ? 1 : 0, -stance.hand);   // out of the game's own dribble, between two touches: it bounces up to his hand
   const bf = ctl.buffer; ctl.buffer = null; if (ctl.state !== 'dribble') setState('dribble', 'his own dribble'); ctl.took = ctl.saved = false; nmMirror();
   if (bf && simTime - bf.t <= P.inputBuffer && (bf.kind === 'shoot' || bf.kind === 'stickShot' && stickShot.held)) NM.ask = { kind: bf.kind, t: simTime };
+}
+// L2 with the ball: the game's own dribble goes on with it as it is, in the hand or on its way
+function nmGive() {
+  const b = NM.b, air = b.state === 'air'; nmMirror(); nmBallSet(); nmBallOf.take(b, NM.m); NM.b = null; NM.ask = null; ctl.t = 0; ctl.saved = !air; ballBody.setGravityScale(air ? 1 : 0, true);
 }
 // in his hand, and not on its way down out of it: he can take it up from here
 const nmHas = () => { const b = NM.b; return b.state === 'lift' ? b.t >= b.T1 : b.state === 'hand' && !(b.vy < -0.5); };

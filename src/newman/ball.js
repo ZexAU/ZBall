@@ -156,6 +156,8 @@ const BallOf = Man => {
     Object.assign(b, { x: o.x, y: o.y, z: o.z, vx: o.vx, vy: o.vy, vz: o.vz, state: 'lift', hand: o.hand, to: o.hand, t: 0, plan: null, m: null, p: palmAt(J, N(o.hand)), pv: V(m.vx, 0, m.vz) });
     const d = len(sub(b.p, V(b.x, b.y, b.z))) - S.r; b.T1 = clamp(d / 4, 0.03, 0.3); b.T = b.T1 + clamp(0.14 + 0.4 * Math.abs(o.y - 0.85) + 0.25 * Math.hypot(o.x - m.x - 0.32 * Math.sin(m.yaw), o.z - m.z - 0.32 * Math.cos(m.yaw)), 0.14, 0.55);
   }
+  // a dribble he takes over while the ball is on its way: n, how often it has met the floor
+  function onWay(b, m, J, n, hand) { Object.assign(b, { state: 'air', n, t: 0.06, hand, to: hand, m: null, look: 0, crossed: false, loose: false, p: palmAt(J, N(hand)), free: { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz } }); }
   function lift(b, m, dt) {
     if (b.t < b.T1) { b.vy -= S.g * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; if (b.y < S.r) { b.y = S.r; b.vy = Math.abs(b.vy) < 0.6 ? 0 : -b.vy * S.e; } return; }
     const left = Math.max(dt, b.T - b.t), c = at(m, m, b.hand * S.out[0], S.ahead[0], 0.85), a = drive(V(b.x, b.y, b.z), V(b.vx, b.vy, b.vz), V(c.x + m.vx * left, c.y, c.z + m.vz * left), V(m.vx, 0.6, m.vz), Math.max(left, 0.03), 400);
@@ -199,6 +201,6 @@ const BallOf = Man => {
     const ca = clamp((UA * UA + l * l - FA * FA) / (2 * UA * l), -1, 1), sa = Math.sqrt(1 - ca * ca);
     K['elbow' + n] = add(add(s, u, UA * ca), p, UA * sa); K['wrist' + n] = wr; K['tip' + n] = add(wr, hd, 2 * HA);
   }
-  return { make, go, step, swap, take, pick, S, fly, palmAt };
+  return { make, go, step, swap, take, pick, onWay, S, fly, palmAt };
 };
 if (typeof module !== 'undefined') module.exports = BallOf;
