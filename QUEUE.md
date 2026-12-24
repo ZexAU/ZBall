@@ -229,5 +229,5 @@ Used by the Mediator: 24 Dec 2026, 10:51 UTC
 ## 33: With the ball he is a basketball player, not a runner with a ball added
 | Job | Status | Needs |
 |---|---|---|
-| 33-researcher | Open | - |
+| 33-researcher | Taken | - |
 | 33-checker | Open | 33-researcher |
