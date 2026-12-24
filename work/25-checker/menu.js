@@ -23,7 +23,7 @@ const { open, openPopup, launch, ROOT } = require(path.join(HOME, dir, 'tools/pa
   console.log('HOST: ' + (await rows(H.page)).join(' | ').slice(0, 420)); console.log('GUEST: ' + (await rows(G.page)).join(' | ').slice(0, 300));
   await H.page.evaluate(() => gameMenu.close()); await H.page.waitForTimeout(3200);
   // the friend plays red against the host, half court; whoever guards holds L2 through the real key (left Ctrl/pad: here through the pad reader)
-  await H.page.evaluate(() => { netVersus(true); P.rulesMode = 'half'; rulesStart(); }); await H.page.waitForTimeout(1500);
+  await H.page.evaluate(() => { window.__net.setMode('versus'); P.rulesMode = 'half'; rulesStart(); }); await H.page.waitForTimeout(1500);
   const st = () => Promise.all([H.page, G.page].map(q => q.evaluate(() => ({ dfn: CTX.dfn.id + ':' + CTX.dfn.ctrl, l2: def.l2Low, low: ANIM.def ? +(ANIM.def.low || 0).toFixed(2) : null, hip: ANIM.def && ANIM.def.pose ? +(ANIM.def.pose.pelvis.y * 100).toFixed(0) : null, help: P.defHelp, settle: P.defSettle, l2in: !!(def.input && def.input.protect), phase: rules.phase, st: ctl.state }))));
   const key = await H.page.evaluate(() => { const s = (typeof readKeys === 'function' ? readKeys : padTake).toString(); return s.slice(0, 0); });
   for (const who of [H, G]) { await who.page.focus('#c'); }

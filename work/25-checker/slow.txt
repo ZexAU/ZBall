@@ -1,0 +1,24 @@
+
+walks across, stick 0.25, no stop
+  old3 7 s, he went 0 m; I moved 0x, 0 under 0.35 s: 
+  new  7 s, he went 0 m; I moved 0x, 0 under 0.35 s: 
+
+walks across, stick 0.4
+  old3 7 s, he went 0.3 m; I moved 1x, 0 under 0.35 s: 1.33s 21cm
+  new  7 s, he went 0.3 m; I moved 1x, 1 under 0.35 s: 0.33s 28cm
+
+walks across, stick 0.6
+  old3 7 s, he went 9.2 m; I moved 1x, 0 under 0.35 s: 4.65s 40cm
+  new  7 s, he went 9.2 m; I moved 1x, 0 under 0.35 s: 4.61s 40cm
+
+steps side to side, 0.4 s each
+  old3 7 s, he went 4.7 m; I moved 14x, 13 under 0.35 s: 0.47s 10cm, 0.24s 4cm, 0.28s 4cm, 0.27s 4cm, 0.27s 4cm, 0.27s 4cm, 0.27s 4cm, 0.27s 4cm, 0.27s 4cm, 0.26s 4cm, 0.28s 4cm, 0.27s 4cm, 0.28s 4cm, 0.03s 40cm
+  new  7 s, he went 4.7 m; I moved 14x, 2 under 0.35 s: 0.33s 28cm, 0.42s 37cm, 0.4s 34cm, 0.38s 34cm, 0.4s 34cm, 0.38s 34cm, 0.4s 34cm, 0.38s 34cm, 0.39s 33cm, 0.38s 33cm, 0.4s 34cm, 0.38s 34cm, 0.4s 34cm, 0.17s 44cm
+
+a nudge 0.15 s every second
+  old3 7 s, he went 2.2 m; I moved 1x, 0 under 0.35 s: 
+  new  7 s, he went 2.2 m; I moved 7x, 7 under 0.35 s: 0.33s 29cm, 0.3s 25cm, 0.3s 26cm, 0.31s 26cm, 0.3s 26cm, 0.31s 26cm, 0.31s 26cm
+
+jogs 1.2 s, stands 0.8 s
+  old3 7 s, he went 12.6 m; I moved 2x, 0 under 0.35 s: 4.27s 41cm
+  new  7 s, he went 12.6 m; I moved 1x, 0 under 0.35 s: 

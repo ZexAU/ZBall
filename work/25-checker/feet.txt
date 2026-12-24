@@ -1,0 +1,23 @@
+
+the run-ins, L2 at 4, 3, 2 m
+  old3 feet down: slid 11.9 cm/s on average, most in a picture 56.0 cm, over 1 cm in 8 of 567; hips least 71 cm, most moved in a picture 4.3 cm
+  new  feet down: slid 8.5 cm/s on average, most in a picture 51.9 cm, over 1 cm in 7 of 713; hips least 68 cm, most moved in a picture 8.2 cm
+
+he sidesteps, I follow, L2 held
+  old3 feet down: slid 0.3 cm/s on average, most in a picture 0.2 cm, over 1 cm in 0 of 420; hips least 88 cm, most moved in a picture 1.9 cm
+  new  feet down: slid 0.5 cm/s on average, most in a picture 0.2 cm, over 1 cm in 0 of 245; hips least 65 cm, most moved in a picture 4.2 cm
+
+the same, L2 flicked 3 a second
+  old3 feet down: slid 0.4 cm/s on average, most in a picture 0.2 cm, over 1 cm in 0 of 398; hips least 87 cm, most moved in a picture 1.9 cm
+  new  feet down: slid 0.8 cm/s on average, most in a picture 0.3 cm, over 1 cm in 0 of 369; hips least 77 cm, most moved in a picture 3.4 cm
+
+L2, then R2 and a run, then L2
+  old3 feet down: slid 140.1 cm/s on average, most in a picture 616.5 cm, over 1 cm in 26 of 294; hips least 77 cm, most moved in a picture 5.1 cm
+  new  feet down: slid 8.6 cm/s on average, most in a picture 2.1 cm, over 1 cm in 20 of 306; hips least 73 cm, most moved in a picture 13.1 cm
+
+2v2, my man passes while I hold L2, and the ball comes back (a minute)
+  old3 role changes 0, most the hips moved in that picture 0.0 cm; 
+  new  role changes 0, most the hips moved in that picture 0.0 cm; 
+
+Bots only: how often a bot on the ball is drawn low
+  new  NaN% of the time
