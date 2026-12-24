@@ -14,7 +14,7 @@ const Stride = (C, LEN, thigh, shin) => {
     knee: v => line([3.5, 5, 7, 8.2], [90, 100, 112, 118], v),    // the knee's most bend in the air: 90 running, 105 and more sprinting (Novacheck 1998); 114 at the other foot's landing at 8.2 (2025, team players)
     lean: (v, a) => (v < 5 ? 7 : 7 + Math.min(3, v - 5)) + 0.8 * Math.atan(a / 9.81) / D   // 10 at full speed, 34 on the second step
   };
-  const S = { ball: 0.98, tip: 0.012, front: 0.41, arms: 1.35, armsOn: 10 };   // the most the ball of a foot stays under him along the floor (m): a leg of 0.95 m reaches no farther; what of the ground time he is on his toes' tips; where of it he lands
+  const S = { ball: 0.94, tip: 0.012, front: 0.43, arms: 1.35, armsOn: 10, whip: 25, led: 0.4, land: 0.4 };   // the most the ball of a foot stays under him along the floor (m): a leg of 0.95 m reaches no farther; what of the ground time he is on his toes' tips; where of it he lands
   const B = new Float64Array(2 * W + 1), basis = p => { for (let i = 1; i <= W; i++) { const a = 2 * Math.PI * i * p; B[2 * i - 1] = Math.cos(a); B[2 * i] = Math.sin(a); } B[0] = 1; }, val = c => { let s = 0; for (let i = 0; i < B.length; i++) s += c[i] * B[i]; return s; };
   const rec = (cy, n, p, m) => { basis(p); const c = cy.bones[n], v = [val(c[0]), val(c[1]), val(c[2])], l = Math.hypot(v[0], v[1], v[2]) || 1; return [m * v[0] / l, v[1] / l, v[2] / l]; };
   // hips up and down: free fall while both feet are off, a push like half a wave while one is down
@@ -37,27 +37,32 @@ const Stride = (C, LEN, thigh, shin) => {
         return fin(q, (th + dt) * D, (kn + mk) * D, sx, sl, turnBack(foot, ds * D), turnBack(heel, ds * D), turnBack(tt, ds * D)); }
       const L = N.lift(v), Bk = N.back(v), K = N.knee(v); th = ring([[0, 29], [f * 0.5, 13], [f, -Bk + 5], [f + 0.07, -Bk], [0.5, -4], [0.74, L], [0.88, L * 0.72]], q); kn = ring([[0, 24], [f * 0.42, 42], [f * 0.95, 20], [0.4, 62], [0.56, K], [0.76, 78], [0.93, 18]], q);
       // the foot: how far its sole points down from level
-      const sole = ring([[0, 2], [f * 0.45, 4], [f, 52], [f + 0.08, 78], [0.5, 84], [0.72, 30], [0.9, -4]], q) * D, u = [0, Math.sin(-sole), Math.cos(sole)], rise = 0.30, cs = Math.cos(sole), sn = Math.sin(sole); foot = [0, -(FA_ * sn + FU * cs) / FL, (FA_ * cs - FU * sn) / FL];
+      const sole = ring([[0, 2], [f * 0.45, 4], [f, 46], [f + 0.08, 60], [0.5, 62], [0.72, 22], [0.9, -4]], q) * D, u = [0, Math.sin(-sole), Math.cos(sole)], rise = 0.30, cs = Math.cos(sole), sn = Math.sin(sole); foot = [0, -(FA_ * sn + FU * cs) / FL, (FA_ * cs - FU * sn) / FL];
       return fin(q, th * D, kn * D, side * -0.03, side * -0.03, foot, [0, sn, -cs], [0, q < f + 0.02 ? -sn * (1 - cl(q / f * 1.6 - 0.6, 0, 1)) : -sn, 1 - 0]); };
     const turnBack = (d, a) => { const c = Math.cos(a), s = Math.sin(a), y1 = d[1] * c + d[2] * s, z1 = -d[1] * s + d[2] * c; return [d[0], y1, z1]; };
     function fin(q, th, kn, sx, sl, foot, heel, tip) { const n = l => { const m = Math.hypot(...l) || 1; return l.map(x => x / m); }, t = [sx, -Math.cos(th) * Math.sqrt(1 - sx * sx), Math.sin(th) * Math.sqrt(1 - sx * sx)], sh = th - kn, s = [sl, -Math.cos(sh) * Math.sqrt(1 - sl * sl), Math.sin(sh) * Math.sqrt(1 - sl * sl)], fo = n(foot), h = hipAt(q, side); return { t, s, foot: fo, heel: n(heel), tip: n(tip), toe: [0, 1, 2].map(i => h[i] + t[i] * thigh + s[i] * shin + fo[i] * FL) }; }
     const hipAt = (q, sd) => out.hip(q, sd);
-    const st = p < f, q = hang(p), wide = side * 0.035; let toe;
-    if (st) toe = [wide, PAD, pin(p)];
-    else {   // in the air: as the leg hangs, led out of and into the two places where the foot stands still on the floor
-      const u = (p - f) / (1 - f), e = 0.004, d = i => { const g = hang(i ? 0.99999 : f), g2 = hang(i ? 0.99999 - e : f + e), sg = i ? -1 : 1, at0 = i ? [wide, PAD, front] : [wide, PAD, front - span], vz = -span / f, vel = [0, i ? -0.6 * T : 0.9 * T, vz]; return [0, 1, 2].map(j => [at0[j] - g.toe[j], vel[j] - (g2.toe[j] - g.toe[j]) / e * sg]); }, A = d(0), Z = d(1), h = 1 - f, w = 0.42;
-      toe = q.toe.map((x, j) => { let c = 0; if (u < w) { const s = u / w; c += A[j][0] * (1 + 2 * s) * (1 - s) ** 2 + A[j][1] * h * w * s * (1 - s) ** 2; } if (u > 1 - w) { const s = (1 - u) / w; c += Z[j][0] * (1 + 2 * s) * (1 - s) ** 2 - Z[j][1] * h * w * s * (1 - s) ** 2; } return x + c; }); toe[1] = Math.max(toe[1], PAD); }
-    // the heel comes up as far as the leg needs it: the foot turns over the ball while he stands on it, and goes back in the first third of the swing
+    const st = p < f, q = hang(p), wide = side * 0.035;
+    // on the ground the toe stands still and the leg is worked out to reach it. The heel comes up as far as the leg needs it: the foot turns over the ball while he stands on it
     const over = (t, qq, fo) => { const h = hipAt(qq, side); let e = 0; const L = (thigh + shin) * 0.975, far = e => { const r = turnBack(fo, -e); return Math.hypot(t[0] - r[0] * FL - h[0], t[1] - r[1] * FL - h[1], t[2] - r[2] * FL - h[2]); }; if (far(0) <= L) return 0; while (e < 1.5 && far(e) > L) e += 0.05; let lo = e - 0.05, hi = e; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (far(m) > L) lo = m; else hi = m; } return hi; };
-    const u = st ? 0 : (p - f) / (1 - f) / 0.35, e = st ? over(toe, p, q.foot) : u < 1.4 ? Math.max(u < 1 ? over([wide, PAD, front - span], f, hang(f).foot) * (1 - u) ** 2 * (1 + 2 * u) : 0, over(toe, p, q.foot)) : 0;
-    if (e) { q.foot = turnBack(q.foot, -e); q.heel = turnBack(q.heel, -e); q.lift = e; }
+    const ang = d => Math.atan2(d[2], -d[1]);
+    const stood = (qq, x) => { const g = x || hang(qq), t = [wide, PAD, pin(qq)], e = over(t, qq, g.foot), fo = turnBack(g.foot, -e), h = hipAt(qq, side), z = t[2] - fo[2] * FL - h[2], y = t[1] - fo[1] * FL - h[1], d = Math.min(Math.hypot(z, y), (thigh + shin) * 0.999), al = Math.atan2(z, -y), b = Math.acos(cl((thigh * thigh + d * d - shin * shin) / (2 * thigh * d), -1, 1)), kn = Math.PI - Math.acos(cl((thigh * thigh + shin * shin - d * d) / (2 * thigh * shin), -1, 1)); return { a: [al + b, kn, e], toe: t }; };
+    let toe;
+    if (st) { const g = stood(p, q); toe = g.toe; q.e = g.a[2]; }
+    else {   // in the air: the leg's own angles, led out of those he pushed off with and into those he lands with, so that no bone is ever asked to stretch
+      const h = 1 - f, e = 0.004, own = x => [ang(x.t), ang(x.t) - ang(x.s), 0], d = i => { const s = i ? 0 : f, sg = i ? 1 : -1, z = i ? 0.99999 : f + 1e-5, A = stood(s).a, A2 = stood(s + sg * e).a, H = own(hang(z)), H2 = own(hang(z - sg * e)); return [0, 1, 2].map(j => [A[j] - H[j], j === 2 ? (i ? 0 : 2) : cl((A2[j] - A[j]) / (sg * e), -S.whip, S.whip) - (H[j] - H2[j]) / (sg * e)]); }, A = d(0), Z = d(1), u = (p - f) / h, c = [0, 0, 0], wa = S.led, wz = S.land;
+      for (let j = 0; j < 3; j++) { if (u < wa) { const s = u / wa; c[j] += A[j][0] * (1 + 2 * s) * (1 - s) ** 2 + A[j][1] * h * wa * s * (1 - s) ** 2; } if (u > 1 - wz) { const s = (1 - u) / wz; c[j] += Z[j][0] * (1 + 2 * s) * (1 - s) ** 2 - Z[j][1] * h * wz * s * (1 - s) ** 2; } }
+      const o = own(q), th = o[0] + c[0], kn = Math.max(0.06, o[1] + c[1]), sh = th - kn, fo = turnBack(q.foot, -c[2]), H = hipAt(p, side); q.e = c[2];
+      toe = [H[0] + q.t[0] * thigh + q.s[0] * shin + fo[0] * FL, H[1] - Math.cos(th) * thigh - Math.cos(sh) * shin + fo[1] * FL, H[2] + Math.sin(th) * thigh + Math.sin(sh) * shin + fo[2] * FL];
+      const k = Math.max(0, 1 - u / 0.3) ** 2 + Math.max(0, 1 - (1 - u) / 0.3) ** 2; toe[0] += (wide - toe[0]) * k; toe[1] = Math.max(toe[1], PAD); }
+    if (q.e) { q.foot = turnBack(q.foot, -q.e); q.heel = turnBack(q.heel, -q.e); }
     return { toe, q, st };
   }
   const PAD = 0.0285; let FL = 0.2, FA_ = 0.15, FU = 0.08;
   const setFoot = (l, fw, up) => { FL = l; FA_ = fw; FU = up; };
   function pose(way, ph, v, acc, o) {
     const T = N.time(v), ct = N.down(v), ctB = Math.min(ct - S.tip, S.ball / v), f = ctB / T, span = v * ctB, p = frac(ph), brake = cl(-acc / 6, 0, 1), push = cl(acc / 5, 0, 1), front = span * (S.front + 0.16 * brake - 0.10 * push), dl = (N.lean(v, acc) - 7) * D;
-    const base = 0.985 - 0.012 * cl((v - 5) / 2, -1, 1.5) - 0.03 * brake - 0.02 * push, y = q => base + bob(q, T, ct) - bob0(T, ct);
+    const base = 0.972 - 0.012 * cl((v - 5) / 2, -1, 1.5) - 0.03 * brake - 0.02 * push, y = q => base + bob(q, T, ct) - bob0(T, ct);
     const hipW = (q, sd) => { const h = rec(C.run, 'hipRhipL', warp(frac(q), f, 0.285), 1); return h.map(x => x * sd * LEN.hipL / 2); }; o.hip = (q, sd) => { const h = hipW(sd > 0 ? q : q - 0.5, sd); return [h[0], y(sd > 0 ? q : q - 0.5) + h[1], h[2]]; };
     o.y = y(p); o.down = 0; const r = warp(p, f, 0.285), up = n => turnX(rec(C.run, n, r, 1), dl); o.dir = o.dir || {}; const G = o.dir;
     G.spine = turnX(rec(C.run, 'pelvisspine', r, 1), dl * 0.7); G.mid = up('spinemid'); G.neck = up('midneck'); G.chest = up('midchest'); G.shL = up('shRshL'); G.hipL = rec(C.run, 'hipRhipL', r, 1); G.head = turnX(rec(C.run, 'neckhead', r, 1), dl * 0.45); G.nose = turnX(rec(C.run, 'headnose', r, 1), dl * 0.15);
