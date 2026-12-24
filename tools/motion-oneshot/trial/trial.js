@@ -3,7 +3,8 @@
 //   men: [{ name, make(at) -> m, step(m, input, dt) -> J, fixed: [objects m may point at that never change], drop: ['lists in m only kept for the numbers'], piece(m) -> the recording he is in }]
 //   every physics step:  J = trial.step(input)                  input: all the man is given (stick, L2, buttons), plain values
 //   trial.man: the man on the court now (m)
-// Buttons: letters (cross left, right), "This one" (cross up), "That was weird" (touchpad click), one line for words.
+// Buttons: letters (cross left, right), "This one" (cross up), "That was weird" (cross down; L3 and R3 together; the touchpad click where a pad has one), one line for words.
+// Nothing may hang on the touchpad (button 17) alone: through GlosSI CJ's pad is an Xbox pad, buttons 0 to 16.
 // Kept in the page's own store (db), collection `trial`: lot-<id>, and one document a press. No store: the same lines as text to copy.
 //
 // HOW TO USE IT
@@ -94,7 +95,7 @@ const Trial = (() => {
 @media(pointer:coarse){#trial button,#trial input{min-height:44px}}@media(max-width:560px){#trial{width:176px}#trial small{display:none}}` }, document.head);
     const box = el('section', { id: 'trial', ariaLabel: 'Which man' }, document.body), row = el('div', {}, box), letters = men.map((_, i) => el('button', { type: 'button', textContent: L(i), onclick: () => change(i) }, row));
     const button = (text, hint, f) => { const b = el('button', { type: 'button', textContent: text, onclick: f }, box); el('small', { textContent: hint }, b); return b; };
-    const bThis = button('This one', 'cross up', () => pick()), bWeird = button('That was weird', 'touchpad', () => weird());
+    const bThis = button('This one', 'cross up', () => pick()), bWeird = button('That was weird', 'cross down', () => weird());
     const words = el('input', { type: 'text', placeholder: 'Words, if you want', ariaLabel: 'Words, if you want', maxLength: 400, autocomplete: 'off' }, box), out = el('output', {}, box);
     const bCopy = el('button', { type: 'button', hidden: true, onclick: () => copy() }, box), text = el('textarea', { readOnly: true, hidden: true, ariaLabel: 'What you pressed, as text' }, box);
     box.addEventListener('mousedown', e => { if (e.target !== words && e.target !== text) e.preventDefault(); });   // the keys stay with the man
@@ -109,7 +110,7 @@ const Trial = (() => {
 
     /* THE PAD, once a picture; a button counts as it goes down */
     const was = {}; (function pads() {
-      for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const old = was[g.index], now = was[g.index] = [12, 14, 15, 17].map(b => !!(g.buttons[b] && g.buttons[b].pressed)); if (old) now.forEach((d, k) => { if (d && !old[k]) [pick, () => change(cur - 1), () => change(cur + 1), weird][k](); }); }
+      for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const old = was[g.index], now = was[g.index] = [[12], [14], [15], [13], [10, 11], [17]].map(p => p.every(b => g.buttons[b] && g.buttons[b].pressed)); if (old) now.forEach((d, k) => { if (d && !old[k]) [pick, () => change(cur - 1), () => change(cur + 1), weird, weird, weird][k](); }); }
       requestAnimationFrame(pads);
     })();
     enter(at); show(); setTimeout(() => { if (left.length && !db) { failed = true; show(); } }, 15000);
