@@ -23,7 +23,7 @@ Built from the repo and opened in Chromium with WebRTC taken away and a made-up 
 - **M, L2 let go for 0.3 s in every second:** he keeps his chest to me but goes back each time. From 7.3 to 2.1 m in 4.8 s.
 - **Running straight past him:** M and N look alike. Both turn and run. With O I lost the ball in that film.
 - **Guarding on L2:** the three letters look the same.
-- **Guarding by running, jumping at his shot:** in all three films I got no block. With M I was in front, with O I was too far past him under the rim. The new hand went out only with O, too late.
+- **Guarding by running, jumping at his shot:** in all three films I got no block. With N and O I was too far away by the time I jumped, with M I stood at his side and the shot was only contested. The new hand went out only with O, too late.
 
 `node tools/regression.js --node` on the patched copy: same as baseline.
 
@@ -140,3 +140,27 @@ Built from the repo and opened in Chromium with WebRTC taken away and a made-up 
 ## 5. Not checked
 
 Real hands on either side, the page played inside claude.ai, a real pad, Firefox, the camera and the saved log on this page, whose the ball is after a block, other weights and strengths, fouls, a man who sprints at 7 m/s (the brief asks for it; the data has no numbers on it).
+
+## Against the conclusion
+
+Written after the part above was pushed; only then did I open `31-conclusion.md`. (After opening it I put right one line about what I saw in the block films.)
+
+| Its answer | Does the data support it |
+|---|---|
+| Take the chest turned to a slow man, and the ground held when you back in | **Yes, for the bot.** But "no longer gives way in the post" is not true for a man who lets L2 go for 0.3 s in every second: he is at about 2 m after 6 s. That wants mending before it goes into the game |
+| Take the block from behind | **Yes.** The old guard got 0 of 300 in mine |
+| "It may be too good": from 1.5 m, a full step, he gets nearly all | **Half of it.** 1.5 m is where he was put. At the jump he was nearer, and in mine the moment is narrow. I would not weaken it (the 2 m/s) before CJ has tried it |
+| Believing a start only as far as seen gives half the ground | **Yes for 0.2 s, hardly for 0.4 s** |
+| It makes the fake by hand work far less often; decide by feel | **Yes.** But no letter shows trust without memory, so CJ cannot feel that one by itself: M has neither, O has both |
+| Straight back, most of it comes from trust and memory | **Yes.** Mine: 100, 80, 62 and 10% free for old, most, no memory, all |
+| Across, about half comes from facing him | **In the data, yes.** In mine nearly all of it does (27 to 3%) |
+| At the fifth fake he is as far off as at the first | **No.** The numbering was one off (4.1). In the right order he is nearest at the fifth |
+| So the memory is not ready, leave it out | **One of its two reasons falls away.** The other stands in the data: 22 and 23% of the fakes ended with the ball lost, 9 and 7% without memory. In my own fakes nobody lost the ball, so that is open too. The memory deserves another look, not a no |
+| A person: let the stick go is best, leaning is worst, going back gives the ground away | **Letting go is best only with all switches on.** With M he is passed 15 of 16 times |
+| The man slides off to one side because nobody corrects sideways for the person | **A likely reason,** from two rounds he traced. Not measured. It does not say why M and O differ so much |
+| The running help helps the late one and not the one who guesses ahead | **The first, yes. The second is too kind:** my good person was passed 3 times in 100 without and 34 with it |
+| Start with it at half | **Not supported.** At half my good person was still passed more, 17 against 3, the lazy one was not helped, and goals fell for nobody in mine. I would keep it out of the first step, or at 0 with a slider, until CJ has felt it by itself |
+| The price is steals, "nearly three times as often"; mend the poke, not the facing | **More steals, yes.** The three times is from one seed (12 in 97 rounds against 34 in 96). In mine the ball was lost in 28 of 100 rounds against 21 with M, and 56 with O. So most of the price may come with trust and memory together, not with facing. Which of the two, nobody has measured over enough rounds |
+| How sure | **Fair, but for the running help** ("fairly sure" for a late person holds; for others it can hurt) |
+
+**What I would change in the next steps.** Facing, chest and block first, as it says, with the chest kept for a moment after L2 is let go. Then the short start on a letter of its own. The running help last, by itself, with a slider. And count the steals again with trust alone and memory alone.
