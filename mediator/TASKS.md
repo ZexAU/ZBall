@@ -243,11 +243,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M200: Four small things CJ marked in Trial A5
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: mends to a man CJ likes; only the sandbox, no build check. Can run beside M178 (it works on its own copy in `src/newman/`)
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: mends to a man CJ likes; only the sandbox, no build check. Can run beside M178 (it works on its own copy in `src/newman/`)
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | The four things you marked in Trial A5: the hand behind his back, the sudden back step, the crossed arms, the ball that goes too far.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words, on four moments he marked himself
 Why: CJ, 24 Dec 16:28, marking Trial A5: "one hand behind the back", "quick back step", "arms crossed heaps", "ball went away far". 15:27, on the same man: "A5 feels similar, just slightly more grounded, better pacing": so nothing he likes may change.
