@@ -125,3 +125,21 @@ No error, nothing not a number, the ball never away, no joint more than 2 cm und
 - **Looked at:** two shots as strips of pictures, `shot-2560-standing-ball-in-the-air.jpg` and `shot-1280-running.jpg`. The meter fills from the tilt while the ball is still on the floor; he, the rim and the meter are in the picture and beside the controls panel. Until the ball is back in his hand his body shows nothing of the shot; only the meter does.
 - **Counted, not looked at:** the camera, the random pad, everything in the tables.
 - **Not checked:** a real pad, Firefox, the live link, how the lurch feels to play. Layup and dunk timing I only saw go out, not timed against today's man.
+
+# Against the Results
+Written after everything above was pushed. Nothing above was changed for it.
+
+**Where they agree with me**
+- Line 1: green at the same holds, the meter the same to the percent, him 0 before. Same here on 2,923 shots.
+- Line 2: no jump shot over 1.0 s any more. My worst was 0.95 s, theirs 0.94. The reason they give (he pushed the ball down once more during the first tenth of a second) fits the code.
+- Line 4: my runs of the same tools gave the same numbers, percentages included.
+- Line 5: CJ's log plays again only with A5's files and the mend; I built that copy myself and it did, from saves 0, 5 and 6. They tried all seven. A new log plays from every save.
+- Line 6: the regression and `npm run check`. I add eight games played side by side in both versions, the same.
+- They say themselves that an early shot now leaves 0.40 s after he has the ball and no longer at once. I measured the same.
+
+**Where they do not**
+- **Line 3, the hoop.** They have the rim in at the tilt from 20 of 20. Their ten spots start with the ball after he has stood there for a second, and their "run" is half a second across the floor. Coming in from farther out I miss it in 15 of 127 shots. Their line "the rest just after he ran in" says the same thing for dribbling, but not that shots are taken there.
+- **The lurch at the top of the flight is not in the Results.** They say the aim is fixed while the shot goes up, which is true, and stop measuring when the ball starts down. That is the moment the camera starts off. Their "at most 13.9 m/s and 16.7" comes from two minutes of running with no shots in it. With shots I get up to 49.
+- **L2 soon after the tilt is not in the Results.** Their tests never press it during a shot.
+
+**What they add that I did not check:** layups take up to 1.52 s from the tilt (today's man 1.35), and a layup in range now starts 0.1 s sooner than today's man's. The Spec says a finish near the rim stays as today, so that tenth of a second is a small difference from it, by their own words.
