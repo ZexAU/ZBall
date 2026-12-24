@@ -1,0 +1,2 @@
+// stand.js MAN SECONDS : no stick. Where he goes and turns, which recordings
+const [,,nm,T='20']=process.argv;const M=require('./men33.js')(nm);const m=M.make({x:0,z:0,yaw:0});let l=[],w={},sp=[];for(let i=0;i<T*120;i++){M.step(m,{x:0,z:0},1/120);w[m.c.id]=(w[m.c.id]||0)+1/120;sp.push(Math.hypot(m.vx,m.vz));if(i%120===0)l.push(m.x.toFixed(1)+','+m.z.toFixed(1)+' '+(m.yaw*57.3).toFixed(0)+'° '+m.c.id);}console.log(l.join(' | '));sp.sort((a,b)=>a-b);console.log('speed mid',sp[sp.length>>1].toFixed(2),'90%',sp[sp.length*.9|0].toFixed(2),JSON.stringify(w));

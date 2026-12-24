@@ -37,7 +37,7 @@
       let sd = 0, cd = 0; for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1]; cd += S.wLook[j] * (x * w[j][0] + z * w[j][1]); sd += S.wLook[j] * (z * w[j][0] - x * w[j][1]); }
       const rot = stand ? 0 : clamp(Math.atan2(sd, cd), -S.rotMost, S.rotMost), rc = Math.cos(rot), rs = Math.sin(rot); c += S.wRot * rot * rot;
       for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1], X = x * rc + z * rs - w[j][0], Z1 = z * rc - x * rs - w[j][1]; c += S.wGo * S.wLook[j] * (X * X + Z1 * Z1); }
-      if (stand) { const j = NL - 1; c += S.wStill * (1 - F[e + NP + j * 4 + 3]); } else { for (let j = 2; j < NL; j++) { const an = Math.atan2(F[e + NP + j * 4 + 2], F[e + NP + j * 4 + 3]) + rot, o = wy >= 0 ? Math.max(0, -an - 0.45, an - wy - 0.45) : Math.max(0, an - 0.45, wy - an - 0.45); c += S.wSpin * o * o; }
+      if (stand) { const j = NL - 1; c += (S.wStill + 5) * (1 - F[e + NP + j * 4 + 3]); } else { for (let j = 2; j < NL; j++) { const an = Math.atan2(F[e + NP + j * 4 + 2], F[e + NP + j * 4 + 3]) + rot, o = wy >= 0 ? Math.max(0, -an - 0.45, an - wy - 0.45) : Math.max(0, an - 0.45, wy - an - 0.45); c += S.wSpin * o * o; }
         const j = NL - 1, sa = F[e + NP + j * 4 + 2], ca = F[e + NP + j * 4 + 3], s2 = sa * rc + ca * rs, c2 = ca * rc - sa * rs; c += fw * (1 - (s2 * ws + c2 * wc)) * 2; }
       if (c < best) { best = c; bf = g; bp = pc; br = rot; }
     }

@@ -16,7 +16,7 @@ const Man = (() => {
     wRest: 2, stayV: 0.1, stayMin: 0.35, stayRate: 0.55, stayEase: 0.35,   // his easy stand: how still it must be (m/s), the shortest that will do (s), how fast he sways in it (of the recorded), how soon that sway turns round (s)
     wOpen: 0,      // M201, way two: running, starting and standing he leans to pieces in which a man carries himself open (tag open); 0: he does not ask (Trial A6)
     wContact: 3,   // a part that only makes sense against somebody, while nobody is near him
-    airOff: 0.1, wAirT: 60, wMeet: 10, holdMost: 0.8, wHold: 60, wWant: 5, wKeep: 3, wPalm: 9, wPalmV: 0.05, wOff: 1.5, wBack: 14, wTall: 6,
+    restTurn: 2.2, airOff: 0.1, wAirT: 60, wMeet: 10, holdMost: 0.8, wHold: 60, wWant: 5, wKeep: 3, wPalm: 9, wPalmV: 0.05, wOff: 1.5, wBack: 14, wTall: 6,
     every: 0.1, hold: 0.15, halfLeg: 0.05, halfTop: 0.09, halfBody: 0.07, bodyMost: 6, turn: 2.6, footLeave: 0.25, over: 4, overMost: 0.6, knee: 8
   };
   const OWN = /^(102_|[MF]\d_|06_|bp)/;   // counted as the player's own: his recordings, ACCAD's turns, stops and side pushes (Trial A2), and the pieces with a ball
@@ -114,7 +114,7 @@ const Man = (() => {
       let sd = 0, cd = 0; for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1]; cd += S.wLook[j] * (x * w[j][0] + z * w[j][1]); sd += S.wLook[j] * (z * w[j][0] - x * w[j][1]); }
       const rot = stand ? 0 : clamp(Math.atan2(sd, cd), -S.rotMost, S.rotMost), rc = Math.cos(rot), rs = Math.sin(rot); c += S.wRot * rot * rot;
       for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1], X = x * rc + z * rs - w[j][0], Z1 = z * rc - x * rs - w[j][1]; c += S.wGo * S.wLook[j] * (X * X + Z1 * Z1); }
-      if (stand) { const j = NL - 1; c += S.wStill * (1 - F[e + NP + j * 4 + 3]); } else { for (let j = 2; j < NL; j++) { const an = Math.atan2(F[e + NP + j * 4 + 2], F[e + NP + j * 4 + 3]) + rot, o = wy >= 0 ? Math.max(0, -an - 0.45, an - wy - 0.45) : Math.max(0, an - 0.45, wy - an - 0.45); c += S.wSpin * o * o; }
+      if (stand) { const j = NL - 1; c += (S.wStill + 5) * (1 - F[e + NP + j * 4 + 3]); } else { for (let j = 2; j < NL; j++) { const an = Math.atan2(F[e + NP + j * 4 + 2], F[e + NP + j * 4 + 3]) + rot, o = wy >= 0 ? Math.max(0, -an - 0.45, an - wy - 0.45) : Math.max(0, an - 0.45, wy - an - 0.45); c += S.wSpin * o * o; }
         const j = NL - 1, sa = F[e + NP + j * 4 + 2], ca = F[e + NP + j * 4 + 3], s2 = sa * rc + ca * rs, c2 = ca * rc - sa * rs; c += fw * (1 - (s2 * ws + c2 * wc)) * 2; }
       if (c < best) { best = c; bf = g; bp = pc; br = rot; }
     }
@@ -163,6 +163,7 @@ const Man = (() => {
     m.x += dx; m.z += dz; m.yaw += dy; const pv = Math.pow(0.5, dt / 0.03); m.vx = m.vx * pv + dx / dt * (1 - pv); m.vz = m.vz * pv + dz / dt * (1 - pv);
     // turned towards the stick round the foot he stands on
     let turned = 0; if (l > 0.12 && !m.still) { const e = Math.floor(f1) * NF + NP + 2 * 4, x = F[e], z = F[e + 1], c1 = Math.cos(m.yaw), s1 = Math.sin(m.yaw), ax = x * c1 + z * s1, az = -x * s1 + z * c1; if (Math.hypot(ax, az) > 0.5) { const w = wish(m, st)[2]; if (Math.hypot(w[0], w[1]) > 0.4) { const er = wrap(Math.atan2(w[0], w[1]) - Math.atan2(ax, az)); if (Math.abs(er) < 1.3) { turned = clamp(er / 0.25, -S.turn, S.turn) * dt; const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c2 = Math.cos(turned), s2 = Math.sin(turned), qx = m.x - o.x, qz = m.z - o.z; m.x = o.x + qx * c2 + qz * s2; m.z = o.z - qx * s2 + qz * c2; m.yaw += turned; const vx = m.vx; m.vx = vx * c2 + m.vz * s2; m.vz = -vx * s2 + m.vz * c2; } } } }
+    { if (l > 0.12 || Math.hypot(m.vx, m.vz) > 1.2) m.rest = undefined; else { if (m.rest === undefined) m.rest = m.yaw; m.restK = (m.restK || 0) + clamp(clamp(wrap(m.rest - m.yaw) / 0.2, -S.restTurn, S.restTurn) - (m.restK || 0), -12 * dt, 12 * dt); swing(m, m.restK * dt); } if (m.rest === undefined) m.restK = 0; }
     m.info.turn = turned / dt;
     // the difference between the two recordings fades
     let left = 0; if (m.mix) mixOff(m, f1, dt); else for (let k = 0; k < NV; k++) { const [x, v] = spring(m.off[k], m.ov[k], k === 0 || k >= 1 + 11 * 3 && ((k - 1) / 3 - 8) % 7 >= 3 ? S.halfLeg : S.halfTop, dt); m.off[k] = x; m.ov[k] = v; } 
