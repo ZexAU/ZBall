@@ -155,3 +155,14 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 | The controls panel names the old buttons | Mended | M202 |
 | A hand or heel flicks for one step every 3 minutes | In the sandbox's own files | M201 |
 | An arm through the wall by up to 30 cm; settings of the visit not kept | Accepted; the second is on purpose, so the visit cannot touch his normal game | - |
+
+**M202, his shot, the hoop, A6 (topic 32, read 24 Dec; and CJ playing it).** The lessons for the Mediator: a rule in our own files is not CJ's wish (the bar from the tilt was right by the rule and wrong in his hands: ask, or give him both); and a trial that never holds L2 finds nothing wrong with L2. CJ found it in two minutes.
+
+| What was found | By | Answer | Where |
+|---|---|---|---|
+| The bar begins at the tilt; he wants a beat | CJ | Changed | M205 |
+| L2 with the ball: brakes to nothing, faces one way for the whole hold | CJ | His own low dribble instead of the game's protect | M205 |
+| L2 just after the tilt swallows the shot (32 of 60) | check | A fault | M205 |
+| The camera jerks at the top of a shot's flight; the zoom turns 20 times a minute; the rim missing in pull-ups at 8 m | check | Faults of the new camera | M205 |
+| The ball leaves the top of the picture in some shots | check | Accepted: him and the rim matter; before it was most shots | - |
+| A layup begun a hair too far out becomes a jump shot graded 14% | Mediator | The game's own fallback, both men; about 1 in 50 off the dribble at 3.4 m. A small task when the shot is touched next | asked-for |
