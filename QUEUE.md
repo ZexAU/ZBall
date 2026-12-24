@@ -193,4 +193,4 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 Used by the Mediator: 24 Dec 2026, 06:26 UTC
 | Job | Status | Needs |
 |---|---|---|
-| 28-checker | Open | - |
+| 28-checker | Taken | - |
