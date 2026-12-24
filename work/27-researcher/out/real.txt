@@ -1,0 +1,5 @@
+who | m/s | stride s | stride m | ball of foot still s | slip cm mid most | thigh front back | knee | arm front back, elbow | lean | hips cm | leap m/s mid 99%
+M1_Run_C3_Run | 5.45 | 0.658 | 3.62 | 0.125 | 2.2 2.2 | 59 41 | 132 | 8 75 51-109 | 6 | 92-104 | 1.4 15.8
+M1_Run_C22_run_with_box | 6.07 | - | - | 0.083 | 0.6 0.6 | 56 32 | 119 | 11 91 99-125 | 7 | 91-103 | 1.6 11.0
+F1_C3_Run | 5.22 | 0.792 | 4.13 | 0.117 | 1.2 1.2 | 62 51 | 133 | 86 109 81-135 | 4 | 87-103 | 1.6 10.8
+A5 as he is | 4.26 | 0.700 | 3.02 | 0.167 | 0.3 0.4 | 45 33 | 114 | 2 55 84-136 | 14 | 93-104 | 0.7 3.0

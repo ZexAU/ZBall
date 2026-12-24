@@ -2,7 +2,7 @@
      Out of it: R2 let go, he eases off to a run and the search takes over; the stick let go or thrown to the side, he brakes first. The search and the 180 get him at SP.out, a speed the recordings know */
   const CYC = typeof SPRINT_CYCLE !== 'undefined' ? SPRINT_CYCLE : require('./cycle-data.js');
   /*STRIDE*/
-  const SP = { top: 7, from: 3.7, ask: 5.6, tau: 1.0, acc: 4, brake: 6, ease: 3, out: 4.4, easeOut: 4.9, grip: 8, bend: 0.9, jerk: 0.09, bank: 0.8, keep: 40, back: 4 };
+  const SP = { top: 7, from: 3.7, ask: 5.6, tau: 1.0, acc: 4, brake: 6, ease: 3, out: 4.4, easeOut: 4.9, grip: 12, bend: 0.9, jerk: 0.09, bank: 0.8, keep: 40, back: 4 };
   let STR = null; const stride = () => { if (!STR) { STR = Stride(CYC, LENS(), LEN[(at.kneeL - 1) / 3], SHIN); STR.setFoot(LEN[(at.ankleL - 1) / 3], ...FOOTAT); } return STR; }, LENS = () => Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]]));
   const FOOTAT = (() => { let k = 0; while (!DOWN[k]) k++; const l = LEN[(at.ankleL - 1) / 3], h = 0.068; return [Math.sqrt(Math.max(0, l * l - h * h)), h]; })();
   const GC = { id: 'sprint', from: 0, mir: 0, f0: 2 * N1, n: NG, p102: false }, G0 = GC.f0, o_ = {}; const GI = clips.length; clips.push(GC); CLIP.fill(GI, G0, N);

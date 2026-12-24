@@ -1,0 +1,42 @@
+ok   no RTCPeerConnection
+ok   no error shown
+ok   pressed: man K, top 7, ball false
+ok     jogs at 4.7, Shift: sprinting true, up to 6.8 m/s; let go, 1.8 s later 0.0 m/s, piece 143_02
+ok     stands inside the lines or just off: 16.7, 0.4
+ok   pressed: man K, top 8, ball true
+ok     jogs at 3.7, Shift: sprinting true, up to 7.4 m/s; let go, 1.8 s later 0.3 m/s, piece 143_02
+ok     stands inside the lines or just off: -6.1, 0.9
+ok   pressed: man K, top 6, ball false
+ok     jogs at 3.7, Shift: sprinting true, up to 6.0 m/s; let go, 1.8 s later 0.1 m/s, piece 127_17
+ok     stands inside the lines or just off: 12.3, 0.4
+ok   pressed: man L, top 7, ball false
+ok     jogs at 3.7, Shift: sprinting true, up to 6.9 m/s; let go, 1.8 s later 0.2 m/s, piece 127_17
+ok     stands inside the lines or just off: -8.4, 0.5
+ok   pressed: man L, top 8, ball true
+ok     jogs at 3.7, Shift: sprinting true, up to 7.4 m/s; let go, 1.8 s later 0.3 m/s, piece F1_C2
+ok     stands inside the lines or just off: 14.3, -0.0
+ok   pressed: man L, top 6, ball false
+ok     jogs at 3.7, Shift: sprinting true, up to 6.0 m/s; let go, 1.8 s later 0.0 m/s, piece 127_17
+ok     stands inside the lines or just off: -4.0, 0.1
+ok   pressed: man M, top 7, ball false
+ok     jogs at 3.7, Shift: sprinting false, up to 4.9 m/s; let go, 1.8 s later 0.0 m/s, piece 127_17
+ok     stands inside the lines or just off: 10.4, -0.0
+ok   pressed: man M, top 8, ball true
+ok     jogs at 3.7, Shift: sprinting false, up to 4.9 m/s; let go, 1.8 s later 0.0 m/s, piece F1_C2
+ok     stands inside the lines or just off: -4.3, 0.2
+ok   pressed: man M, top 6, ball false
+ok     jogs at 3.7, Shift: sprinting false, up to 4.9 m/s; let go, 1.8 s later 0.0 m/s, piece 127_17
+ok     stands inside the lines or just off: 10.1, -0.3
+ok   pad: R2 sprints, 6.2 m/s
+ok   pad: L2 gets him down
+ok   pad: the ball away or back
+ok   no RTCPeerConnection
+ok   no error shown
+ok   #pad is there
+ok   #low is there
+ok   #fast is there
+ok   #hand is there
+ok   #ball is there
+ok   the ball given by touch
+ok   thumb and Sprint button: sprinting true, up to 6.0 m/s
+all good
