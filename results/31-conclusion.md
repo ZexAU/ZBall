@@ -17,7 +17,7 @@ The 1 m is my choice. If he feels glued to you, make it smaller; if he still jum
 
 ## 2. The fake by hand
 
-It stays, and it no longer works every time. Pulling straight back frees more shots than going across him. Half of the change comes only from his facing you, because he no longer has to turn round first.
+It stays, and it no longer works every time. Pulling straight back frees more shots than going across him. Going across him, about half of the change comes only from his facing you (my guess: he no longer has to turn round first). Straight back, most of it comes from the smaller trust and the memory.
 
 From what he has seen he does come nearer: at the fourth fake about 40 cm nearer than at the first, with no dice. It takes very little: two counts, runs that went through and runs that did not. But at the fifth he was as far off as at the first, and I do not know why. And in more than one of five tries the ball was gone before the shot. So the idea works and this version is not ready.
 
