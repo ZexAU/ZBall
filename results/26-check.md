@@ -117,3 +117,28 @@ About 50 to 80 rounds a cell: under about 16 points can be chance. The run-up is
 ## 5. Not checked
 
 The page inside claude.ai, real hands on a pad, fouls, tiredness, other sizes, arm lengths, cost, `glide.js`, `newman-check.js`. No other topic's findings were seen.
+
+## Against the conclusion
+
+Written after the part above was pushed; only then did I open `26-conclusion.md`.
+
+| Its answer | Does the data support it |
+|---|---|
+| Way (b) before way (a) | **Yes.** With L2 in every version of the made-up person, and with my attacker between bots too |
+| (b) is "the only one that stays in front when a person guards with L2" | **No.** Today's guard against the same new attacker was never put beside it. There he is passed 4% (my person) or 13 to 15% (the researcher's), where (b) has 16% and 8 to 37% |
+| With L2 the two are far apart, 8 and 96% | **Far apart, yes; those sizes, no.** Mine 16 and 62%; the researcher's own person with his stick read right 37 and 88% |
+| Not holding L2 in (a) does better | **Yes.** Mine 24% against 62%. In (a) the button hurts, and without it (a) is as good as (b), 24 against 28% |
+| Between bots the two are level | **Only for that bot.** Mine: 39 against 25% |
+| In (b) the change of hands gets by most | **Not settled.** With my sticks the run-up, the fake and the stop did better than it |
+| (a) starts half a second late and slides at 2 m/s against a man at 4 | **The speed, yes:** I saw the same on the page. The half second is not in the data |
+| (a) fails for want of backwards recordings; no setting got round it | **A fair guess, and it says so.** The recordings are that short. But standing further off helped in both our runs |
+| Tell the search three things | **Yes, as a set.** Nobody tried them one by one |
+| His feet cope with a bump | **In the measured slide, yes.** Not in the look: he goes down nearly on all fours |
+| Weight counts, about two and a half times | **Yes** for the run into a standing man, on five starts |
+| A hand may take the ball when the game's poke would; no leap | **Yes** |
+| It comes back to the dribbler too easily | **The counts, yes.** "Too easily" is taste, and the reason given is a guess |
+| The new attacker is the bigger part of the unfairness | **Yes, strongly.** Mine: 4% to 20% from the attacker alone, 20 to 25% from guard (b), which can be chance |
+| Red and blue come out alike | **Yes.** The one odd pair, 32 against 21%, is 22 against 19% in mine |
+| Mend the lost knock first | **Yes.** Rebuilt on clean main; with the change in place the regression games are unchanged |
+
+**What I would change in the order of steps.** Step 2, today's guard against the new man, is more than a stop on the way. On these numbers it holds him at least as well as (b), with less new code. So let CJ steer that first, and build (b) only if its running looks better to him. Before step 6, put the run-up and the straight run into the chest into the tests: both ways lose to them, and the researcher's bot never does either.
