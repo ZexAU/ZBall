@@ -209,7 +209,7 @@ Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 30-researcher | Done | - |
-| 30-checker | Taken | 30-researcher |
+| 30-checker | Done | 30-researcher |
 
 ## 31: One against one, third round: a guard who believes less, and stands up to a man who backs in
 | Job | Status | Needs |
