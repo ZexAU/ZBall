@@ -242,6 +242,45 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M200: Four small things CJ marked in Trial A5
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: mends to a man CJ likes; only the sandbox, no build check. Can run beside M178 (it works on its own copy in `src/newman/`)
+Owner: agent
+Result: -
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: start | new chat | The four things you marked in Trial A5: the hand behind his back, the sudden back step, the crossed arms, the ball that goes too far.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, on four moments he marked himself
+Why: CJ, 24 Dec 16:28, marking Trial A5: "one hand behind the back", "quick back step", "arms crossed heaps", "ball went away far". 15:27, on the same man: "A5 feels similar, just slightly more grounded, better pacing": so nothing he likes may change.
+Known (his marks: `mediator/buglogs/2026-12-24-1628-trial-a5-marks.jsonl.gz` on main; unpacked, `trial/read.js ../man-a/trial-a5.json FILE OUT` plays them again to the last joint, 6 s each; the moments below are seconds before his press, measured by the Mediator):
+- **1, the hand.** From -4.1 to -3.8 s, in F1_C9m, the free hand is 34 to 45 cm behind his hips on the middle line, 1.05 m high, for 0.4 s, as he drives out of a turn at 3 m/s, the ball in his other hand.
+- **2, the back step.** At -2.7 s, in the ordered 180 (M1_C17xm), entered at 2.5 to 3 m/s from a step backward while the ball is just coming up into the hand: the hips go 4.2, 0.8, then 6.5 m/s within 0.15 s, 2.0 m in 0.45 s, feet at up to 9.8 m/s. He never runs faster than about 5. It is not the ball: without one it happens too, about once in ten minutes of quick stick, always in M1_C17x. The 60 throws of M196 and M199 never caught it, because all of them came out of a straight run.
+- **3, the arms.** The forearms are within 2 to 16 cm of each other, across the chest, at -5.1, -4.2, -3.0 and most of the time from -2.4 to -1.9 s, running at 4 m/s (M1_C9, 102_31, 102_02, 102_14). On random sticks 2% of the running with the ball (16_45, 102_32, 127_07 most), 0% without: the arm that carries the ball crosses the one that swings.
+- **4, the ball.** From -2.5 to -2.0 s it is in the air 0.95 to 1.59 m from his hips, to the side and behind (M2_C16am), and again 1.29 m in front at -1.2 s and 0.96 m behind at -0.6 s: the stick thrown about faster than the ball can follow. On random sticks it is over 1.2 m away 0.5 to 1 times a minute, 1.69 m at most. It was never lost, so no count of ours saw it.
+- Scripts: `mk.js`, `mk2.js` and `freq.js` of the Mediator's are short; count your own way.
+Question it answers: does what I marked still happen?
+Could never produce: a man who feels different from A5.
+Passes if: CJ plays the four moments' kinds of stick and none of the four comes back, and he still says it is A5.
+Spec:
+(1) The free hand never goes behind his back while he has the ball: as he runs, it goes no further back than a runner's hand does, and it stays on its own side.
+(2) Find why the hips are thrown in the 180, and take that cause away. If it is a 180 that begins from a step backward or too slowly, he does not begin it there, and turns as A5 does at that speed.
+(3) The free arm makes room for the ball's arm: it swings on its own side, in front or behind, and does not lie across the other. By a turn that eases in, as his arms are mended today.
+(4) A ball that would come down over about 1 m from his hips is not pushed there: the push goes shorter, or he waits for it as he does before a hard turn. Never by more hidden help in the air.
+Not allowed: sliders; other changes to pace, strides, the 180 from a run, the hand change; cutting a piece out of the pool.
+Must not change: A5 in every play where none of the four happens: the same stick, the same man, except the free arm.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. His four moments, the same start and stick, before and after: hand no further back than 25 cm on the middle line; hips under 5.2 m/s; forearms at least 12 cm apart, or crossed for under 0.1 s; ball under 1.1 m from the hips.
+2. Random stick, 24 plays of 20 s at 0.8 to 2 s and 24 at 0.35 to 0.9 s, with a hand change every 0.5 to 2 s, before and after: each of the four counted a minute; 180s from every speed, forward, sideways and backward, 200 of them: none over 5.2 m/s.
+3. What he likes: M199's table, before and after: nothing worse by more than its spread; lost no more often; step length the same.
+4. Looked at: the four moments as strips, before over after.
+Then the page "Trial A6", private to CJ, in ZBall > Play now, with the trial buttons (A5 beside it behind letters): `CJ: look | its chat | ...`.
+Reading rule: line 1 exact, on his moments. Stop condition: if one of the four can only go by changing how he runs, leave that one, say so, and mend the rest.
+Expected in CJ's game: nothing yet; M178's man takes it over once CJ has played it.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M178: The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
 Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
 Owner: agent
@@ -261,13 +300,14 @@ Known:
 - On that page he was half as big on the screen as on the trial pages, "the same movement is harder to see" (24-check).
 - His numbers differ in the last places between Node and the browser: round place, speed and joints each step (24-check).
 - The motion data's credits have to be shown where he is (as on the trial pages).
+- **CJ's correction, 24 Dec 16:29: L2 with the ball is not A5's.** "refrained from L2 testing because L2 wont do this in game with the ball, it'll be the slower more defensive back to the basket move". The Mediator had written it wrong in (2). So: L2 **with** the ball is the game's own protect (`src/stance.js`, mode `protect`), body, hand and dribble as today, handed over and back like a finish in (4), the ball with it; L2 **without** the ball stays his. Pass line 2's "with L2 held" means without the ball. If the task is already Ready for review when you read this, it is a small second stage in the same chat.
 - **CJ may mark moments on Trial A5** (24 Dec 15:28, `trial/read.js`; the Mediator puts them here as they come). What he marks as wrong is not mended in this task, unless it says so here.
 Question it answers: is he still the man I liked, on my own court, and can I score with him?
 Could never produce: a defender, a team-mate, a bot game, online; a sprint; new animations for shots and dunks.
 Passes if: CJ opens his link, dribbles about on the real court and says it is the man of A5; he shoots, lays it in, gets his rebound and goes on, and nothing jumps so that it bothers him.
 Spec:
 (1) **The switch.** `newMan`, 0 by default; `?man=new` in the address turns it on for that visit and opens Practice with you alone, no defender, no team-mate. His files load only then. A row in the pause menu of that visit changes between him and today's man under the same stick, both with ball and hoop.
-(2) **He leads, all the time, with his own ball.** A5 runs whole, stepped 120 a second by the game's own step: body, arms and, while he has it, the ball. Without the ball (after a rebound, a loose ball, just running) it is he as well, as on the trial page with the ball taken away. L2 is his own too, with and without the ball. Only what (4) names is the game's. The game's body, `ballBody` and `ctl` are set from him each step, so everything that reads them stays true. Same stick, same start: he does on the court what he does on the page. Place, speed and joints are rounded each step, so that Node and the browser agree.
+(2) **He leads, all the time, with his own ball.** A5 runs whole, stepped 120 a second by the game's own step: body, arms and, while he has it, the ball. Without the ball (after a rebound, a loose ball, just running) it is he as well, as on the trial page with the ball taken away. L2 is his own without the ball; with the ball it is the game's (CJ's correction under Known). Only what (4) names is the game's. The game's body, `ballBody` and `ctl` are set from him each step, so everything that reads them stays true. Same stick, same start: he does on the court what he does on the page. Place, speed and joints are rounded each step, so that Node and the browser agree.
 (3) **Hand-overs of the ball.** Shot, layup, dunk and a lost ball go to the game's own code from where the ball and he are, with the speed they have. A ball he picks up or catches comes back to him the same way. A shot is asked for as today. If the ball is on its way down or in the air when he asks, he takes it as soon as his hand can; no other wait is added. Square does nothing: there is nobody to pass to.
 (4) **Hand-overs of the body.** The game's own animation does the jump shot, the layup, the dunk and a jump for the ball, nothing else. Going over: the foot that stands stays where it stands, and the other goes to where the game wants it. Coming back: he begins in the piece of his pool whose feet and speed are nearest. No joint leaps, and no foot on the floor glides there.
 (5) Walls, the hoop's base and out of bounds stop him as they stop today's man, and he does not run on the spot against a wall.
