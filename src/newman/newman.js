@@ -36,7 +36,7 @@ function nmFrame(p, goal, dt) {
 }
 const NM_SIZE = { h: 1.9, w: 1.98 };
 
-function nmNew() { return { who: 'man', m: null, b: null, J: null, F: null, Fp: null, G: null, cap: false, mix: null, turned: false, ask: null, swap: false, low: false, asked: 0, at: simTime }; }
+function nmNew() { return { who: 'man', m: null, b: null, J: null, F: null, Fp: null, G: null, cap: false, mix: null, turned: false, ask: null, swap: false, low: false, pace: null, deep: { x: 0, v: 0 }, asked: 0, at: simTime }; }
 // He stands at (x, z), facing yaw, the ball in his right hand if it is his (as the trial page begins)
 function nmReset(o = {}) {
   const t = playerBody.translation(), x = o.x ?? t.x, z = o.z ?? t.z, yaw = o.yaw ?? pl.yaw, ball = o.ball ?? (ctl.state === 'dribble' || ctl.state === 'held');
@@ -82,7 +82,7 @@ const nmRows = () => [{ label: 'Man', get: () => P.newMan > 0, opts: [[true, 'Tr
 function nmInput(inp) {
   const has = !!NM.b; NM.low = !!inp.protect; if (inp.jump && has) NM.swap = true;
   // M202: asked at the tilt itself, not flickWindow later: with the ball in his hand he takes it up there and then and does not push it down once more first. Where flickWindow may still make a finish of it, it waits as ever (nmUnsure)
-  return { ...inp, protect: NM.low && nmBallIn(), pass: false, lob: false, bounce: false, dribble: false, jump: inp.jump && !has, atOnce: has && !P.flickMoves && !!inp.rs && inp.rs.m > P.shotStick && !stickShot.held && !nmUnsure(inp) };
+  return { ...inp, pass: false, lob: false, bounce: false, dribble: false, jump: inp.jump && !has, atOnce: has && !P.flickMoves && !!inp.rs && inp.rs.m > P.shotStick && !stickShot.held && !nmUnsure(inp) };
 }
 
 // Where a step to (x, z) really takes him: no nearer to a wall than today's man stands, and round another man if one is on the floor. (The floor is not asked: touching it, the game's controller now and then
@@ -101,7 +101,7 @@ function nmUnsure(inp) { if (!P.finishOn) return false; const f = finishFor(); i
 
 /* ---------------- who has the body ---------------- */
 const nmBallIn = () => !!NM.b || ctl.state === 'held' || ctl.state === 'dribble';
-const nmGameWants = () => !!(NM.low && nmBallIn() || ctl.pending || pl.finGather || !pl.grounded || pl.dunkGrip || pl.facingLock || pl.jumpBuf > 0);
+const nmGameWants = () => !!(ctl.pending || pl.finGather || !pl.grounded || pl.dunkGrip || pl.facingLock || pl.jumpBuf > 0);
 // a step of the body, first thing in stepPlayer. true: he had it
 function nmLead(dt) {
   if (simTime - NM.at > 3 / P.hz) nmReset();            // he was off the floor (the main menu, a game with rules): he begins where the player stands
@@ -112,10 +112,11 @@ function nmLead(dt) {
   let sx = rx * frameInput.x + fx * frameInput.y, sz = rz * frameInput.x + fz * frameInput.y;
   // a wall right in front of him: that part of the stick is not heard, so he comes to a stand there and does not run on the spot
   const wx = WALL_X - PR - 0.1, wz = WALL_Z - PR - 0.1; if (Math.abs(p.x) > wx && sx * p.x > 0) sx = 0; if (Math.abs(p.z) > wz && sz * p.z > 0) sz = 0;
-  const st = { x: sx, z: sz, low: NM.low };
+  const st = { x: sx, z: sz, low: NM.low }; if (b) nmLow(m, b, st, dt);
   if (NM.swap) { NM.swap = false; if (b) nmBallOf.swap(b); }
   const J = NM.J = b ? nmBallOf.go(b, m, st, dt) : Man.step(m, st, dt);
   // the game's body goes where he goes; what stops it stops him
+  if (b && NM.low) nmPace(m, J, p, dt); else NM.pace = null;
   const go = nmStop(p, m.x, m.z), ex = go.x - m.x, ez = go.z - m.z, off = Math.hypot(ex, ez);
   if (off > 0) {
     m.x += ex; m.z += ez; for (const k in J) { const q = J[k]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } }
@@ -125,9 +126,38 @@ function nmLead(dt) {
   if (b && b.log.length > 40) b.log.length = 0; if (m.log.length > 40) m.log.length = 0; if (m.says && m.says.length > 40) m.says.length = 0;
   playerBody.setNextKinematicTranslation({ x: go.x, y: PLFEET, z: go.z });
   Object.assign(pl, { vx: m.vx, vy: 0, vz: m.vz, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), grounded: true, coyote: P.coyoteTime, jumpBuf: 0, rp: null, plantT: 0, recoverT: 0, landT: 0, mvPh: 'man', cap: P.jogSpeed, dirMult: 1, reboundJump: false, gathered: false, capJump: false, jumpHeld: false });
-  pl.stompCd = Math.max(0, pl.stompCd - dt); if (stance.mode !== 'jog') { stance.mode = 'jog'; stance.since = simTime; }
+  pl.stompCd = Math.max(0, pl.stompCd - dt); { const w = b && NM.low ? 'protect' : 'jog'; if (stance.mode !== w) { stance.mode = w; stance.since = simTime; if (w === 'protect') log('STANCE', 'Protect on: his own low dribble, ball on the ' + (b.hand < 0 ? 'right' : 'left')); } }   // for the rest of the game he is protecting
   if (b) nmMirror();
   return true;
+}
+/* HIS OWN LOW DRIBBLE (M205). L2 with the ball: low to his man, no faster than protectSpeed, looking where the stick goes; with a defender on him (protectFrom) his side or back to that one and the ball on the far side, as today's man has it.
+   Asked for a shot with the ball out of his hand his hips go down as well, until he has it: that is how his body answers the tilt. (Not the rest of low: turned off his way then, he would now and then leave the ball behind.) man.js keeps the way he looked as low began (m.face) and leans the longer the more to
+   recordings of defence, which slide sideways; both are said here instead, before his step, and low is begun here too, or he would set it back in that step.
+   hip: how high his hips are low (m; his recordings alone have them there only sliding), most: at most so much lower than recorded, half: s to half of that; under: so much lower he meets the ball; turn: rad/s round his standing foot, with a defender on him; brake: m/s² */
+const NM_LOW = Object.freeze({ hip: 0.79, most: 0.16, half: 0.1, under: 0.2, turn: 5, brake: 6 }), nmTurn = a => NmMath.atan2(NmMath.sin(a), NmMath.cos(a));
+function nmLow(m, b, st, dt) {
+  if (st.low) {
+    const d = protectFrom(); if (!m.low) { m.low = true; m.face = m.yaw; m.stick.due = true; } m.wrong = 0;
+    if (d) m.face = nmShield(m, b, d); else if (NmMath.hypot(st.x, st.z) > 0.3) m.face = NmMath.atan2(st.x, st.z);
+    const k = P.protectSpeed / Man.S.jogLow; st.x *= k; st.z *= k; contactWant('you', st.x * Man.S.jogLow, st.z * Man.S.jogLow);
+    // with a defender on him he does not wait for a recording that turns: he is turned round the foot he stands on as well, as man.js turns him to the stick
+    if (d) { const e = nmTurn(m.face - m.yaw), t = Math.sign(e) * Math.min(Math.max(0, Math.abs(e) - 0.35) * 10, NM_LOW.turn) * dt, o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c = NmMath.cos(t), s = NmMath.sin(t), x = m.x - o.x, z = m.z - o.z, vx = m.vx;
+      if (t) { m.x = o.x + x * c + z * s; m.z = o.z - x * s + z * c; m.yaw += t; m.vx = vx * c + m.vz * s; m.vz = -vx * s + m.vz * c; } }
+  }
+  // his hips down, and with them where he meets the ball
+  const o = NM.deep, to = st.low || NM.ask && NM.ask.start === null && !finishFor() ? Math.max(0, Math.min(NM_LOW.most, NM.J.pelvis.y + (m.dip || 0) - NM_LOW.hip)) : 0; if (!o.x && !to) { m.under = 0; return; }
+  const y = 2 * 0.69314718 / NM_LOW.half, x = o.x - to, j = o.v + x * y, e = NmMath.exp(-y * dt); o.x = to + e * (x + j * dt); o.v = e * (o.v - j * y * dt); if (!to && o.x < 1e-4) o.x = o.v = 0;
+  m.under = o.x + NM_LOW.under * Math.min(1, o.x / 0.05); if (o.x > (m.dip || 0)) m.dip = o.x;
+}
+// side or back to him: of the two ways round the one that has the ball farther from him
+function nmShield(m, b, d) {
+  const dx = d.x - m.x, dz = d.z - m.z, to = NmMath.atan2(dx, dz), off = P.protectAngle * Math.PI / 180, h = b.state === 'air' ? b.to : b.hand, near = y => (NmMath.cos(y) * dx - NmMath.sin(y) * dz) * h; return near(to + off) < near(to - off) ? to + off : to - off;
+}
+// Low with the ball: what a recorded step is over protectSpeed is taken off it (from a run he comes down to it by his own steps, NM_LOW.brake at the least), and another body pushes him as it pushes today's man in L2 (src/contact.js)
+function nmPace(m, J, p, dt) {
+  NM.pace = Math.max(P.protectSpeed, (NM.pace === null ? NmMath.hypot(m.vx, m.vz) : NM.pace) - NM_LOW.brake * dt);
+  const dx = m.x - p.x, dz = m.z - p.z, v = NmMath.hypot(dx, dz) / dt, k = v > NM.pace ? NM.pace / v : 1, c = contactVel('you', dx * k / dt, dz * k / dt), ex = c.vx * dt - dx, ez = c.vz * dt - dz; if (NmMath.hypot(ex, ez) < 1e-9) return;
+  m.x += ex; m.z += ez; for (const n in J) { const q = J[n]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } } const w = NmMath.hypot(m.vx, m.vz); if (w > NM.pace) { m.vx *= NM.pace / w; m.vz *= NM.pace / w; }
 }
 // To a millionth. What the game's own code hands to him (its sines are the browser's own) is rounded as it comes in, at the changes of hands; between them he is worked out with src/newman/maths.js, the same everywhere
 const nmR = v => Math.round(v * 1e6) / 1e6;
@@ -142,7 +172,7 @@ function nmTake() {
   const b = NM.b = nmBallOf.make(m, J, h); nmBallOf.pick(b, m, J, { x: nmR(q.x), y: nmR(q.y), z: nmR(q.z), vx: nmR(v.x), vy: nmR(v.y), vz: nmR(v.z), hand: h }); b.turn = [r.x, r.y, r.z, r.w];
   if (ctl.state === 'dribble' && ctl.phase === 'flight') nmBallOf.onWay(b, m, J, ctl.bounced ? 1 : 0, -stance.hand);   // out of the game's own dribble, between two touches: it bounces up to his hand
   const bf = ctl.buffer; ctl.buffer = null; if (ctl.state !== 'dribble') setState('dribble', 'his own dribble'); ctl.took = ctl.saved = false; nmMirror();
-  if (bf && simTime - bf.t <= P.inputBuffer && (bf.kind === 'shoot' || bf.kind === 'stickShot' && stickShot.held)) NM.ask = { kind: bf.kind, t: simTime, start: simTime, m: null, next: null };   // caught and shot: the meter starts on the catch, as with today's man
+  if (bf && simTime - bf.t <= P.inputBuffer && (bf.kind === 'shoot' || bf.kind === 'stickShot' && stickShot.held)) NM.ask = { kind: bf.kind, t: simTime, tilt: simTime, start: simTime, m: null, next: null };   // caught and shot: the meter starts on the catch, as with today's man
 }
 // L2 with the ball: the game's own dribble goes on with it as it is, in the hand or on its way
 function nmGive() {
@@ -156,26 +186,29 @@ const nmHas = () => { const b = NM.b; return b.state === 'lift' ? b.t >= b.T1 : 
 /* ASKED FOR A SHOT (M202). NM.ask: { kind, t: when the shot was asked for, start: when the stick was tilted, m: the meter where it was let go, next: its grade }. The meter counts from the tilt, wherever the ball is, and the grade is
    given where the stick is let go (or the meter is full), as with today's man. What waits for the ball is only the shot: he brings it up as soon as his hand has it, and it leaves when the arm is up and the stick let go. */
 const nmMeterAt = a => (simTime - a.start) / Math.max(0.05, shooterRelease(pl).fill);
-const nmMeter = () => { const a = NM.ask; return a && a.kind === 'stickShot' && a.m === null && !finishFor() ? nmMeterAt(a) : null; };   // what the meter shows while he waits for the ball (updateMeter, src/shooting.js)
-function nmGrade(a, how) { gradeMeter(a.m, how, a.start); a.next = nextShot; nextShot = null; }
+const nmMeter = () => { const a = NM.ask; return a && a.kind === 'stickShot' && a.start !== null && a.m === null && !finishFor() ? nmMeterAt(a) : null; };   // what the meter shows while he waits for the ball (updateMeter, src/shooting.js)
+function nmGrade(a, how) { gradeMeter(a.m, how, a.start ?? simTime); a.next = nextShot; nextShot = null; }
 function nmAskStep() {
-  const a = NM.ask; if (!a || a.kind !== 'stickShot' || a.m !== null) return; const m = nmMeterAt(a), go = !stickShot.held && simTime - a.t > 0.08;
+  const a = NM.ask; if (!a || a.kind !== 'stickShot' || a.m !== null) return; const m = a.start === null ? 0 : nmMeterAt(a), go = !stickShot.held && simTime - a.t > 0.08;
   if (!go && m < 1) return; a.m = m; a.how = go ? 'released' : 'held too long'; if (!finishFor()) nmGrade(a, a.how + ' before he had the ball');   // near the rim it is a finish, and those have no meter
 }
+// what is left of the beat now that he has the ball: the bar begins NM_BEAT after the tilt, or now if that is over. A shot off a catch has none, its bar began on the catch
+const NM_BEAT = 0.2, nmBeat = a => a.start === null ? Math.max(0, a.tilt + NM_BEAT - simTime) : 0;
 // the game's own shot, with the meter and the grade it has. up: when his arm is up: the green's middle as ever, less what he waited, but no sooner than the body brings a ball up (a tap shot's time, shotReleaseTime)
 function nmShoot(a) {
-  requestShot(null, true); const pd = ctl.pending; if (!pd) return; pd.start = a.start; const R = shooterRelease(pl), least = shotReleaseTime(pd); pd.up = Math.max(least, R.fill * R.at - (simTime - a.start));
+  const beat = nmBeat(a); requestShot(null, true, beat); const pd = ctl.pending; if (!pd) return; pd.start = a.start ?? simTime + beat; const R = shooterRelease(pl), least = shotReleaseTime(pd); pd.up = Math.max(least, R.fill * R.at + pd.start - simTime);
   if (a.m === null) return; if (!a.next) nmGrade(a, a.how); pd.held = false; pd.up = least; pd.next = a.next; if (shotTypeOf(pd).resolve) pd.shotType = pl.grounded ? 'set' : 'jumper';
 }
 // in place of stepBallControl while the ball is his. true: it was
 function nmBall(dt) {
+  { const pd = ctl.pending; if (pd && pd.beat && pl.grounded && simTime + dt >= pd.start - 1e-6 && pd.hop > 0) { shotHop(pd.hop); pl.capJump = true; pd.hop = 0; } }   // the beat is over: he leaves the floor as the bar begins
   nmLost(); if (!NM.b) { NM.ask = null; return false; }
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt); const inp = handleInput; handleInput = {};
-  if ((inp.stickShot || inp.shoot) && !(NM.ask && NM.ask.m !== null)) NM.ask = { kind: inp.stickShot ? 'stickShot' : 'shoot', t: simTime, start: inp.stickShot && stickShot.t0 !== null ? stickShot.t0 : simTime - dt, m: null, next: null };   // a grade given stands, whatever the stick does after it
+  if ((inp.stickShot || inp.shoot) && !(NM.ask && NM.ask.m !== null)) NM.ask = { kind: inp.stickShot ? 'stickShot' : 'shoot', t: simTime, tilt: inp.stickShot && stickShot.t0 !== null ? stickShot.t0 : simTime - dt, start: null, m: null, next: null };   // a grade given stands, whatever the stick does after it
   nmAskStep(); if (!NM.ask || !nmHas()) return true;
   const a = NM.ask; NM.ask = null; nmBallSet(); nmBallOf.take(NM.b, NM.m); NM.b = null; ctl.phase = 'hand'; stickShot.t0 = null; NM.asked = simTime - a.t;
   if (NM.asked > 0.02) log('MAN', 'Asked for a shot with the ball out of his hand: he had it ' + (NM.asked * 1000).toFixed(0) + ' ms later');
-  if (a.kind === 'shoot') { requestShot(); return true; }
+  if (a.kind === 'shoot') { requestShot(null, false, nmBeat(a)); return true; }
   const fin = finishFor(); if (fin) { setState('held', 'gathered for a ' + fin); requestFinish(fin); } else nmShoot(a);
   return true;
 }

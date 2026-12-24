@@ -35,7 +35,7 @@ const BallOf = Man => {
   // let go at height a to be met at c, still rising at vu: how fast down, how long to the floor, how long in all
   const push = (a, c, vu) => { let u = Math.sqrt(vu * vu + 2 * S.g * Math.max(0, c - S.r)), i = u / S.e, d2 = i * i - 2 * S.g * Math.max(0, a - S.r); if (d2 < 4) { d2 = 4; i = Math.sqrt(4 + 2 * S.g * Math.max(0, a - S.r)); u = i * S.e; vu = Math.sqrt(Math.max(0, u * u - 2 * S.g * (c - S.r))); } const vd = Math.sqrt(d2), td = (i - vd) / S.g; return { vd, td, T: td + (u - vu) / S.g }; };
   // where he likes to meet it: height, how fast it rises
-  const metAt = (sy, m, crossing) => { const k = runs(m), q = busyOf(m); return { y: clamp(sy - mixN(S.met[0] - S.raise, S.met[1], k) - q * S.lowBusy - (crossing ? 0.12 : 0), S.metLeast, 0.95), v: crossing ? 1.3 : mixN(S.up[0], S.up[1] + S.upRun, k) * (1 - 0.15 * q) }; };
+  const metAt = (sy, m, crossing) => { const k = runs(m), q = busyOf(m); return { y: clamp(sy - (m.under || 0) - mixN(S.met[0] - S.raise, S.met[1], k) - q * S.lowBusy - (crossing ? 0.12 : 0), S.metLeast, 0.95), v: crossing ? 1.3 : mixN(S.up[0], S.up[1] + S.upRun, k) * (1 - 0.15 * q) }; };
 
   // THE PLAN while it is in the hand: when it goes, from where, how fast, to where. Tried against where his body, feet and arm will be
   function plan(b, m) {

@@ -95,8 +95,9 @@ function stepPlayer(dt) {
   const landed = stepFootfall(dt, sp0), dead = footBound() && pl.grounded && !pl.finGather;   // a gather's two steps are the finish's own (src/finishing.js)
   if (dead) { const f = pivotStep(sp0, wx, wz, top, landed); wx = f.wx; wz = f.wz; top = f.top; }
   pl.cap = top;                                         // this step's top speed, for the bug log (src/buglog.js)
-  const tx = shooting ? 0 : wx * top;
-  const tz = shooting ? 0 : wz * top;
+  const beat = shooting && pl.grounded && shotBeat(ctl.pending) > 0;   // M205, the new man only: the beat on the floor before his hop. He keeps what is left of his run, as he does when he hops at once
+  const tx = beat ? pl.vx : shooting ? 0 : wx * top;
+  const tz = beat ? pl.vz : shooting ? 0 : wz * top;
   // accelerate toward the target velocity; braking/reversing uses the (stronger) decel
   const dx = tx - pl.vx, dz = tz - pl.vz, dl = Math.hypot(dx, dz);
   const braking = (tx * pl.vx + tz * pl.vz) < 0 || Math.hypot(tx, tz) < Math.hypot(pl.vx, pl.vz) - 1e-3;

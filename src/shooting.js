@@ -43,6 +43,7 @@ function shotBlocksJump() { const pd = ctl.pending; return (pd && pd.kind === 's
 function shotPose() {
   const pd = ctl.pending;
   if (!pd || pd.kind !== 'shot' || !pl.grounded) return { dip: 0, max: 0 };
+  if (pd.beat) { const d = 0.228 * Math.min(1, pd.beat / 0.15); return { dip: d, max: d }; }   // M205: down by the end of the beat to where the drawn take-off begins (0.12 of his height, loadDrop in src/anim.js), so his legs do not leap into it
   const ps = shotTypeOf(pd).pose;
   return { dip: ps.dip, max: ps.dip };
 }
@@ -72,7 +73,10 @@ function capShotDrift(why, quiet) {
   pl.vx = f * ux - l * uz; pl.vz = f * uz + l * ux;
   if (!quiet) log('PLAYER', 'Drift capped (' + why + '): ' + Math.hypot(f0, l0).toFixed(2) + ' -> ' + Math.hypot(f, l).toFixed(2) + ' m/s (' + (f >= 0 ? 'toward ' : 'away ') + Math.abs(f).toFixed(2) + ', side ' + Math.abs(l).toFixed(2) + ')');
 }
-function requestShot(target, held) {
+function shotHop(hop) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
+// beat (M205, the new man only, src/newman/newman.js nmShoot): s on the floor before the hop: the ball goes up and the legs load, and the bar begins as he leaves the floor (pd.start). 0 for everybody else
+const shotBeat = pd => pd && pd.beat || 0;
+function requestShot(target, held, beat = 0) {
   if (typeof rulesNoShot === 'function' && rulesNoShot()) { if (rules.inbound.saidNoShot !== true) { rules.inbound.saidNoShot = true; log('RULES', 'No shot on a throw-in: pass it in'); } return; }   // M80
   const pp0 = playerBody.translation(), H = goalFor(pp0.x), bl = Math.hypot(H.x - pp0.x, H.z - pp0.z) || 1;
   const dir = { x: (H.x - pp0.x) / bl, z: (H.z - pp0.z) / bl };   // shots go at the basket on your half
@@ -88,9 +92,10 @@ function requestShot(target, held) {
   if (!pl.grounded) gather = pl.gathered ? 'gathered' : split && sinceTO <= P.gatherWindow ? 'gather' : 'moving';
   else if (!split && hop > 0) gather = 'gather';
   if (gather === 'gather') { const sp = Math.hypot(pl.vx, pl.vz); pl.vx *= P.shotCarry; pl.vz *= P.shotCarry; pl.gathered = true; gather = 'gathered'; if (sp > 0.5) log('PLAYER', 'Shot gather: ' + sp.toFixed(2) + ' -> ' + (sp * P.shotCarry).toFixed(2) + ' m/s'); }
-  if (!split && pl.grounded && hop > 0) { pl.vy = hop; pl.grounded = false; pl.coyote = 0; pl.takeoff = simTime; pl.gathered = true; { const tp = playerBody.translation(); pl.takeoffPos = { x: tp.x, z: tp.z }; } log('PLAYER', 'Jump shot hop'); }
+  if (!split && pl.grounded && hop > 0 && !(beat > 0)) shotHop(hop);
   capShotDrift('shot'); if (!pl.grounded) pl.capJump = true;
   ctl.pending = { kind: 'shot', shotType: type, target: target || null, dir, t: 0, held: !!held, start: simTime, gather, from: shotFromLocal() };
+  if (beat > 0) Object.assign(ctl.pending, { beat, hop, start: simTime + beat });
   if (split && !pl.grounded) log('SHOT', (gather === 'gathered' ? 'Gathered jumper' : 'Moving shot') + ': started ' + (sinceTO * 1000).toFixed(0) + ' ms after take-off (window ' + (P.gatherWindow * 1000).toFixed(0) + ' ms), drift ' + Math.hypot(pl.vx, pl.vz).toFixed(2) + ' m/s');
   if (type === 'freeThrow') log('SHOT', 'Free throw: a set shot, feet stay on the floor (' + (P.shotMode === 'split' ? 'split' : 'stick') + ' mode)');
   if (T.lockFacing) pl.facingLock = true;
@@ -126,7 +131,7 @@ function shotRangeRating(who, feet, H) {
   const range = three ? 'three' : d < P.closeRange ? 'close' : 'mid';
   return { range, rating: shooterRatings(who)[range], three, d };
 }
-function shotMeterValue(pd) { return (simTime - pd.start) / Math.max(0.05, shooterRelease(pl).fill); }
+function shotMeterValue(pd) { return Math.max(0, simTime - pd.start) / Math.max(0.05, shooterRelease(pl).fill); }
 function airTiming() {
   if (pl.grounded) return 'on the ground';
   const g = P.gravity, t = pl.vy >= 0 ? pl.vy / g : -pl.vy / (g * P.fallMultiplier);
@@ -148,7 +153,7 @@ function gradeMeter(m, how, start = ctl.pending ? ctl.pending.start : simTime) {
   log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + (ctl.pending ? shotTypeOf(ctl.pending) : SHOT_TYPES[pl.grounded ? 'set' : 'jumper']).label + ', released ' + airTiming());
   meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
   statsMeter(m);
-  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + (simTime - start).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
+  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + Math.max(0, simTime - start).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
 }
 const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
 const _mv = new THREE.Vector3();
@@ -209,12 +214,12 @@ function updateMeter(pp) {
    { ramp, release, marks, ballAt(t) } from the current body for a block or a contest: where the ball is t seconds from now. */
 function shotRefTime(pd) { if (pd.up) return pd.up; if (pd.held) { const R = shooterRelease(pl); return Math.max(0.12, R.fill * R.at); } return shotReleaseTime(pd); }
 const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math.min(P.shotGatherTime, rel * 0.55));
-  const R = shooterRelease(pl), cat = pd.held ? Math.max(ramp + 0.05, rel * Math.max(0.5, (R.at - R.baseSize / 2) / R.at)) : rel;   // fully extended where the green starts, so a release in the green is always from the anchor
-  return moveMake(rel, {
+  const R = shooterRelease(pl), B = shotBeat(pd), cat = pd.held ? Math.max(ramp + 0.05, B + (rel - B) * Math.max(0.5, (R.at - R.baseSize / 2) / R.at)) : rel;   // fully extended where the green starts, so a release in the green is always from the anchor
+  const mv = moveMake(rel, {
     w: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 1, m: 0 }],
     d: [{ t: 0, v: 0, m: 0 }, { t: ramp * 0.4, v: 1, m: 0 }, { t: ramp, v: 0, m: 0 }],
     x: [{ t: 0, v: 0, m: 0 }, { t: ramp, v: 0, m: 0 }, { t: cat, v: 1, m: 2.6 / Math.max(0.05, cat - ramp) }]
-  }, { dip: ramp * 0.4, set: ramp, catapult: cat, release: rel }); };
+  }, { dip: ramp * 0.4, set: ramp, catapult: cat, release: rel }); if (B) mv.beat = B; return mv; };
 // the ball relative to the body at time t of the move: from the hold anchor a to the shooting anchor b by way of the hip pocket and the set point
 // the shooting hand: every primary shot is shot from it (P.shootHand, default right), whichever hand was dribbling
 const shotLefty = () => P.shootHand < 0;
@@ -233,7 +238,7 @@ function shotPath(mv, t, a, b) {
   // The ball rides the capture's shooting hand (src/shotpose.js): the hand's path before the release, hung off the game's release point b so the
   // release is exactly where it always was. w blends it in from the hold anchor a over the gather (hold at the chest, then up to the set point).
   const w = moveAt(mv, 'w', t), H = P.plHeight, c = Math.cos(pl.yaw), sn = Math.sin(pl.yaw);
-  const r = shotBallRel(Math.min(1, t / Math.max(0.05, mv.marks.catapult)), shotLefty()), rx = r.x * H, ry = r.y * H, rz = r.z * H;
+  const B = mv.beat || 0, r = shotBallRel(Math.min(1, Math.max(0, t - B) / Math.max(0.05, mv.marks.catapult - B)), shotLefty()), rx = r.x * H, ry = r.y * H, rz = r.z * H;
   const q = { x: b.x + rx * c + rz * sn, y: b.y + ry, z: b.z - rx * sn + rz * c };
   return { x: a.x + (q.x - a.x) * w, y: a.y + (q.y - a.y) * w, z: a.z + (q.z - a.z) * w };
 }
@@ -248,11 +253,12 @@ function shotTimeline(pd) {
 // (0 at the start, 1 at the release or the green centre) and rel the seconds since the release (-1 before it). Null otherwise.
 function shotAnim() {
   const pd = ctl.pending, lr = ctl.lastRelease;
+  if (pd && pd.beat && !pd.finish) { const B = pd.beat, t = pd.t - B, on = pl.grounded; return { u: on ? 0.55 * Math.min(1, pd.t / B) : Math.min(1.6, t / Math.max(0.05, shotRefTime(pd) - B)), uc: on ? 0 : t / Math.max(0.05, (pd.move ? pd.move.marks.catapult : shotRefTime(pd)) - B), rel: -1, jump: !on }; }   // M205: the capture's jump begins at the hop, not at the beat
   if (pd && pd.kind === 'shot' && !pd.finish) { const rt = Math.max(0.05, shotRefTime(pd)); return { u: Math.min(1.6, pd.t / rt), uc: pd.t / Math.max(0.05, pd.move ? pd.move.marks.catapult : rt), rel: -1, jump: !pl.grounded }; }   // uc: the share of the way to full extension (1 where the arm is out: the release, or where the green starts)
   if (ctl.state === 'free' && lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 1.2) return { u: 1, uc: 1, rel: simTime - lr.t, jump: !pl.grounded };
   return null;
 }
-function shotReleaseTime(pd) { const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) + fatRelease(CTX.att) : 0.24; }   // M77: a tired jump shot is slower to release (src/fatigue.js)
+function shotReleaseTime(pd) { const B = shotBeat(pd); if (B) return B + shotReleaseTime(null); const T = shotTypeOf(pd); if (typeof T.release === 'number') return T.release; const hop = P.jumpSpeed * Math.sqrt(P.shotJumpScale); return hop > 0.05 ? Math.max(0.1, P.shotReleaseAt * hop / P.gravity) + fatRelease(CTX.att) : 0.24; }   // M77: a tired jump shot is slower to release (src/fatigue.js)
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 // Where a shot aims: the rim centre (a hair long), spread by shot quality. Later, quality will come from
 // the shooter's form, timing and defence; the physics after release stays real.

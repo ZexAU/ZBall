@@ -304,7 +304,7 @@ function stepBallControl(dt) {
     const pd0 = ctl.pending;
     if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go
       const m = shotMeterValue(pd0);
-      pd0.meter = m;
+      pd0.meter = simTime < pd0.start - 1e-6 ? undefined : m;   // M205: no bar before its beat is over (the new man only)
       if ((!stickShot.held && (pd0.t > 0.08 || pd0.up && simTime - pd0.start > 0.08)) || m >= 1) {   // pd0.up: the new man's, who may have had to wait for the ball (M202, src/newman/newman.js nmShoot)
         const up = pd0.up && pd0.t < shotReleaseTime(pd0);     // M202, the new man only: let go before his arm is up. The grade stands, the ball leaves when it is up
         pd0.held = false; if (!up) pd0.t = 1e9;
