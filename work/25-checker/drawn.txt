@@ -1,0 +1,84 @@
+
+stands, no L2
+  old3 hips 90 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90
+  new  hips 90 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90
+
+L2 down 1.5 s, up
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 77 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 82 80 79 78 78 78 78 78 77 77 77 77 77 77 79 85 88 89 89 89 89 90 90 90 90 90 90 90 90
+
+L2 tapped 0.1 s
+  old3 hips 90 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90
+  new  hips 83 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 84 88 89 90 90 90 90 90 90
+
+L2 tapped 0.25 s
+  old3 hips 90 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90
+  new  hips 79 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 82 80 84 88 89 90 90 90 90
+
+L2 on and off, 4 a second
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 80 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 82 86 83 83 86 81 86 83 83 85 80 85 82 82 85 80 85 82 82 85 80 85 82 83 85 81 85 83 83
+
+L2 on and off, 8 a second
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 82 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 87 86 83 84 85 85 85 82 84 85 85 84 82 83 84 84 84 82 83 84 85 84 82 83 85 85 85 82 84
+
+L2 held, R2 tapped
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 78 to 91 cm, most in one picture 1.7 cm (at 0.208); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 91 89 82 80 80 86 87 81 79 80 86 86 81 79 79 85 86 81 78 79 85 86 81 79 80 86 87 81 79
+
+L2 and R2 at once, stick off him
+  old3 hips 85 to 105 cm, most in one picture 4.1 cm (at 0.342); lower ankle 7.9 to 34.4 cm, slides 2.11 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 90 90 91 98 100 98 103 99 100 104 99 98 104 104 94 85 89 88 86 85 86 88 88 88 89 91 92 92 91
+  new  hips 77 to 104 cm, most in one picture 3.6 cm (at 0.342); lower ankle 7.9 to 34.4 cm, slides 1.83 m/s   [-0.592 held]
+       91 91 91 91 91 91 89 82 80 84 95 99 98 103 99 100 103 97 95 101 103 94 85 89 88 86 83 78 77 78 84 88 90 92 92 91
+
+run in, L2 at once, let go
+  old3 hips 80 to 92 cm, most in one picture 1.6 cm (at 0.642); lower ankle 7.8 to 21 cm, slides 0.44 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 90 89 88 84 88 89 81 80 83 85 86 86 88 92 92 91 90 88 88 88 89 89 89 90 90 90 90 90 90
+  new  hips 71 to 91 cm, most in one picture 2.2 cm (at 0.642); lower ankle 7.9 to 21 cm, slides 0.57 m/s   [-0.592 held]
+       91 91 91 91 91 91 91 90 89 88 84 86 85 74 71 73 74 73 72 74 76 78 77 77 77 77 79 85 88 89 89 90 90 90 90 90
+
+he shoots, L2 held
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 77 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 89 82 80 79 78 78 78 78 78 77 77 79 85 88 89 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+
+he shoots, L2 tapped
+  old3 hips 89 to 91 cm, most in one picture 0 cm (at -0.575); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+  new  hips 80 to 91 cm, most in one picture 1.7 cm (at 0.008); lower ankle 7.9 to 7.9 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 89 82 84 88 83 82 87 84 80 85 86 83 87 88 89 89 89 89 89 89 89 90 90 90 90 90 90 90 90 90
+
+he shoots, I jump, L2 held
+  old3 hips 77 to 91 cm, most in one picture 4.2 cm (at 1.858); lower ankle 7.9 to 15.8 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 119 152 168 174 169 148 112 79 78 82 90 90 90 90 90 90 90 90 90 90 90
+  new  hips 73 to 91 cm, most in one picture 4.2 cm (at 1.858); lower ankle 7.9 to 15.8 cm, slides 0 m/s   [-0.592 held, 0.725 held*shot, 1.108 free]
+       91 91 91 91 91 91 89 82 80 79 78 78 78 78 78 114 152 168 174 169 148 112 73 76 81 89 89 90 90 90 90 90 90 90 90 90
+
+he drives and stops, L2 tapped
+  old3 hips 88 to 92 cm, most in one picture 1.1 cm (at 1.742); lower ankle 7.9 to 15.7 cm, slides 0.26 m/s   [-0.592 held, 0.008 dribble]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 88 88 89 91 92 92 90 88 88 89 90 90 89 89 90 90 90 90 90 90 90 90
+  new  hips 78 to 91 cm, most in one picture 1.9 cm (at 1.675); lower ankle 7.9 to 12 cm, slides 0.02 m/s   [-0.592 held, 0.008 dribble]
+       91 91 91 91 91 91 89 82 84 88 82 81 86 84 81 87 87 80 81 85 82 83 89 85 80 84 87 81 83 87 83 83 87 84 80 85
+
+he loses it, picks it up; L2 held
+  old3 hips 88 to 93 cm, most in one picture 0.6 cm (at 1.692); lower ankle 7.8 to 9.7 cm, slides 0 m/s   [-0.592 held, 0.508 free, 1.625 held]
+       91 91 91 91 91 91 91 91 91 90 90 90 90 90 90 90 90 90 90 90 90 89 89 90 91 92 91 89 88 88 90 92 92 91 90 88 88 88 90 91 92 92 91 91 91 91
+  new  hips 75 to 91 cm, most in one picture 1.8 cm (at 1.625); lower ankle 7.8 to 9.5 cm, slides 0 m/s   [-0.592 held, 0.508 free, 1.625 held]
+       91 91 91 91 91 91 89 82 80 79 78 80 86 88 89 90 90 90 90 90 90 89 89 83 81 80 79 76 75 76 78 80 79 77 76 75 76 77 78 78 78 78 78 78 78 78

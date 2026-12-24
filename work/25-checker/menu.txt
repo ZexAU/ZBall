@@ -1,0 +1,30 @@
+
+build quick 1v1: Quick game | PAUSED | Resume | Restart game | Game setup | › | Live stats | ‹ | Watch bots only | › | My ratings | › | Stats | › | Settings | › | Export bug log | Quit to main menu | › | Back to the game.
+   "L2" anywhere while walking: false; "undefined" anywhere: false
+   closes again with O: true
+
+build quick 2v2: Quick game | PAUSED | Resume | Restart game | Game setup | › | Live stats | ‹ | Watch bots only | › | My ratings | › | Stats | › | Settings | › | Export bug log | Quit to main menu | › | Back to the game.
+   "L2" anywhere while walking: false; "undefined" anywhere: false
+   closes again with O: true
+
+build practice: Practice | PAUSED | Resume | Reset ball | Practice setup | › | My ratings | › | Stats | › | Settings | › | Export bug log | Quit to main menu | › | Back to the game.
+   "L2" anywhere while walking: false; "undefined" anywhere: false
+   closes again with O: true
+
+saved picks, defHelp after a load: {"now":3,"settle":1,"low":0.12}
+   saved {"defHelp":0} -> 3
+   saved {"defHelp":2} -> 3
+   saved {"since":195,"defHelp":0} -> 0
+
+roles host true guest true
+HOST: Online game | PAUSED | Resume | Live stats | ‹ | Watch bots only | › | My ratings | › | Settings | › | Export bug log | Leave game | › | Back to the game.
+GUEST: Online game | PAUSED BY HOST | Settings | › | Export bug log | Leave game | › | Controls, camera, sound and what is on screen.
+before [{"dfn":"away1:remote","l2":0,"low":0,"hip":91,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":91,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+ L2 held [{"dfn":"away1:remote","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+ let go  [{"dfn":"away1:remote","l2":0,"low":0,"hip":89,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":89,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+before [{"dfn":"home1:pad","l2":0,"low":0,"hip":86,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"home1:pad","l2":0,"low":0,"hip":86,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+ L2 held [{"dfn":"home1:pad","l2":1,"low":1,"hip":74,"help":3,"settle":1,"l2in":true,"phase":"live","st":"held"},{"dfn":"home1:pad","l2":1,"low":1,"hip":74,"help":3,"settle":1,"l2in":true,"phase":"off","st":"held"}]
+ let go  [{"dfn":"home1:pad","l2":0,"low":0,"hip":85,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"home1:pad","l2":0,"low":0.01,"hip":85,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+before [{"dfn":"away1:remote","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+ L2 held [{"dfn":"away1:remote","l2":0,"low":0,"hip":91,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
+ let go  [{"dfn":"away1:remote","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"live","st":"held"},{"dfn":"away1:bot","l2":0,"low":0,"hip":90,"help":3,"settle":1,"l2in":false,"phase":"off","st":"held"}]
