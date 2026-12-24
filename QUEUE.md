@@ -214,5 +214,5 @@ Read by the Mediator: 24 Dec, 19:15
 ## 31: One against one, third round: a guard who believes less, and stands up to a man who backs in
 | Job | Status | Needs |
 |---|---|---|
-| 31-researcher | Open | 30-checker |
+| 31-researcher | Taken | 30-checker |
 | 31-checker | Open | 31-researcher |
