@@ -114,7 +114,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 
 A basketball game with a realistic feel (real ball, rim, body and reach numbers, FIBA sizes) shown arcade style (isometric
 camera, stick-skeleton players). It runs in the browser: Three.js, Rapier physics, lil-gui, no build step. CJ (the owner,
-GitHub `ZexAU`) plays mostly on PC with a PlayStation-style controller, sometimes on mobile. Modes: Play (Quick Game, Practice),
+GitHub `ZexAU`) plays mostly on PC with a PlayStation-style controller, sometimes on mobile (through GlosSI, so the browser may see an Xbox pad: no touchpad button; mark with L3 + R3, 24 Dec). Modes: Play (Quick Game, Practice),
 Multiplayer (host-authoritative PeerJS, one friend, lobby up to 4 humans is not built), a bot game behind the main menu.
 `CLAUDE.md` has the modes, the systems list and the working rules; `docs/design-principles.md` has the standing design rules.
 
