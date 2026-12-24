@@ -247,11 +247,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M203: Trial A7: he sprints on R2
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (65 building, 25 measuring)        For: the sprint CJ picked, put into his man; only the sandbox, no build check
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (65 building, 25 measuring)        For: the sprint CJ picked, put into his man; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/, tools/motion-oneshot/trial/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | The sprint you picked (P) goes into the man you picked (B): low start, the ball thrown ahead, and an off hand that fits his run.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words on The sprint 2
 Why: CJ, 24 Dec 19:42, on three men behind letters (T the first sprint, H the new start and ball, P the same with a sprinter's arms at full speed): "T seems like a better paced run jog, like he's just beaten the man and just needs to coast to the hoop. he's the shoulder drop gotcha though, or maybe even a limp test / H looks like he throws it too far ahead and has to catch up to re-gather the ball i think same run as P / P looks like he handles the ball better". 19:45: "off hand moves way too quick in proportion to the run on all of them oh H and P"; on a coast: "i think coast is too limited and it won't see any specific play (...) likely not even worth having. perhaps add it as a tool we can pivot or transition, but dont plan a separate input for it". 17:25: "you can't bounce a ball comfortable while running like a jog"; "you need to learn forward into it and do bigger dribbles".
