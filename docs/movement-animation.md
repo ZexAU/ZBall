@@ -2151,6 +2151,18 @@ Reach-limit spikes: 210 (a planted leg past 0.97 of its length within 2 frames),
 
 </details>
 
+## A hand up, M204 (24 Dec 2026)
+
+The game asks for a raised hand where a man standing straight would have it (`defArmAt`, `plArmAt`); he is drawn low in his stance. The shoulder made up all of the difference and stood up to 28 cm over the base of the neck. With
+`shoulderKeep` (Animation, 1), in `src/skeleton.js`:
+- **The shoulder** gives at most 4% of his height (7.6 cm at 1.90 m) toward a hand that goes up: the middle of 5 to 10 cm for a reach straight up, an estimate. Bone pins (Ludewig 2009, PMC2657311) give a free raise 6 degrees at the
+  collarbone and 39 at the shoulder blade, which is less; the rest is the shrug of a man who reaches.
+- **The body** gives the rest, only as much as the hand needs (`skelStretch`): the legs straighten as far as both feet allow (98.5% of their length), the trunk comes upright and bends 0.15 rad so that the raised arm's side is the high one.
+- **The drawn hand** is short of the game's place by what is still missing. Contest, block and reach read `defArmAt`, never the drawing.
+- In and out in `armRaiseTime` (0.18 s), the hips no faster than `animPelvisRate`; a hand let go comes down round the front in that time (`skelLower`).
+- Not touched: the hand on the ball, a jump shot, a dunk's own shoulder, a hand that goes out or down (a poke, a low ball).
+`node tools/hand-up.js` measures it (three bodies, on the ball, with L2, off the ball, two minutes of 2v2), `node tools/hand-up.js sheet DIR` draws it.
+
 ## The man of Trial A6 on the real court, M178 and M202 (24 Dec 2026; Trial A5 until M202)
 
 `?man=new` in the address (switch `newMan`, never saved, off everywhere else) opens Practice with him alone. His files (`src/newman/`, 4.7 MB) are asked for only then.

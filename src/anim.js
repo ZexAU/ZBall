@@ -39,6 +39,7 @@ const ANIM_DEFAULTS = {
   animPGFarDrop: 0.06,  // planted gait: a planted foot needing the hips more than this share of height lower to reach is stepped instead
   swingClear: 1,         // M109, planted gait: 1 = a swinging foot stays off the floor until it lands and comes straight down on its spot; 0 = it hangs from the hips as they are, and drags when they are low
   gatherSteps: 1,        // M68, planted gait: 1 = a layup's or dunk's gather takes its last two steps (penultimate, plant), each onto a spot fixed as the foot lifts, the plant foot down before the take-off; 0 = the running stride runs on through it
+  shoulderKeep: 1,       // M204: 1 = with a hand up the shoulder rises no more than a real one and the body stretches for the rest (src/skeleton.js skelStretch); 0 = the shoulder makes up all that the stance took off, clear of the body
   shotBody: 1,           // M157, planted gait: 1 = the jump shot's pose is worked out for the body that is drawn (its own arms, hips and shoulders); 0 = with the stick figure's lengths
   animPelvisRate: 2.5,   // m/s the hips may rise or sink while grounded (a hard stop's trailing foot would otherwise drop them 14 cm in a frame)
   animCrossHip: 1.3,     // rad the hips open toward travel in a crossover step (shoulders stay square)
@@ -1133,6 +1134,7 @@ function updateAnim(dt) {
   addA('animLandDip', 0, 2, 0.01, 'Landing dip', 'How deep the knees bend on landing, scaled by how fast you came down.');
   addA('swingClear', 0, 1, 1, 'Swinging foot clears the floor (0/1)', 'M109, planted gait. On: a foot in the air stays off the floor until it lands, however low the hips are, and comes straight down. Off: it drags along the floor when a man slows, turns or guards.');
   addA('gatherSteps', 0, 1, 1, 'Gather takes two steps (0/1)', 'M68, planted gait. On: a layup or dunk gathers with two real steps, the plant foot down and still before the jump. Off: the running stride runs on through the gather, one heel kicked up behind.');
+  addA('shoulderKeep', 0, 1, 1, 'Hand up: shoulder stays on (0/1)', 'M204. On: with a hand up he stretches, legs and trunk, and his shoulder stays on his body. Off: the shoulder floats up to the hand. Drawing only.');
   addA('shotBody', 0, 1, 1, 'Jump shot fits the body (0/1)', 'M157, planted gait. On: the jump shot is worked out for the body that is drawn, so after the release the arm bends and comes down and the shoulder stays in the body. Off: worked out with the stick figure\'s longer arms.');
   addA('animPelvisRate', 0.5, 8, 0.1, 'Hip speed (m/s)', 'The most the hips rise or sink while grounded. Stops a planted foot out of reach from dropping them in one frame.');
 }

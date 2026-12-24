@@ -66,7 +66,7 @@ function handsDrawn(p, x, feetY, z, yaw) {
   const s = bodySize(p), dk = dunkDrawn(p.d.def, x, feetY, z, yaw, s.h, s.ws); if (dk !== undefined) { if (dk) { out[dk.side] = dk.p; if (dk.o) out[dk.o.side] = dk.o.p; } return out; }   // M128, M139
   const a = playerBody.translation(), reach = P.defContestRange + armLean(s.h, s.ws);
   const up = def.on && handsShotUp() && (Math.hypot(a.x - x, a.z - z) < reach || HANDS.by === p.id), k = armRaiseK(p.id, up);
-  if (up) { const arm = botAsDef(p, () => defArmAt(x, feetY, z, yaw)); out.R = skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, k), s.h, s.ws); return out; }
+  if (up) { out.up = true; const arm = botAsDef(p, () => defArmAt(x, feetY, z, yaw)); out.R = skelPalmFromTip(arm.a, armRaiseTip(arm.a, arm.b, k), s.h, s.ws); return out; }
   const D = p.d.def, pk = pokeDrawn(D, x, feetY, z, yaw); if (pk) return pk; if (!(D.pokeT > 0)) return out;   // M155
   const b = { x, feetY, z, yaw, h: s.h, ws: s.ws }, q = ballBody.translation(), side = reachEnvelope(b, q).side;
   out[side] = { ...reachClamp(reachShoulders(b)[side], q, reachArm(b)), w: Math.min(1, D.pokeT / Math.max(1e-3, P.defPokeTime)) };

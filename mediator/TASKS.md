@@ -374,9 +374,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M204: With a hand up the shoulder stays on the body
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
+Status: Ready for review        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
 Owner: agent
-Result: -
+Result: done | With a hand up the shoulder stays on the body, on the floor, in the air and as he lands; the body stretches for the hand and the play is the same to the last digit.
 Area: src/skeleton.js, src/sbody.js, src/anim.js, src/tuning.js, tools/ (its check), docs/movement-animation.md
 CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
@@ -408,7 +408,23 @@ b. Rebounds, both hands up at a dunk, a shot's follow-through: is any shoulder o
 c. Drawn hand against reckoned hand.
 Reading rule: line 2 exact. Stop condition: if straightening the legs is more than the time allows, do (2) and say so.
 Expected in CJ's game: a guard with a hand up stands taller and his arm belongs to him, in the air too.
-Results (Agent): -
+Results (Agent): the commit "M204: Ready for review" on `main`. No question open.
+- **Files:** src/skeleton.js (the work), src/anim.js (the switch), tools/hand-up.js (new), src/bugroots.js (generated), docs, CLAUDE.md. Outside the Area: src/defender.js, one word in `handsDrawn` that tells the drawing that a helper's hand is on its way up. src/sbody.js and src/tuning.js did not need a change (the Animation switches live in src/anim.js).
+- **Line 1**, `node tools/hand-up.js` (`--set shoulderKeep=0` for before; seed 7, the 2v2 seed 3). Exit 1 before, 0 after. The raised arm's shoulder, the most, cm; the other shoulder stays 50 to 58 over the pelvis:
+  | on the ball | over the pelvis, floor / air, before | after | from the base of the neck, before | after |
+  |---|---|---|---|---|
+  | 1.75 m | 79 / 69 | 60 / 60 | +18 / +8 | -2 / -2 |
+  | 1.90 m | 85 / 75 | 64 / 64 | +19 / +9 | -2 / -2 |
+  | 2.11 m | 92 / 83 | 69 / 69 | +21 / +12 | -2 / -2 |
+  | 1.90 m, L2 held | 93 / 86 | 64 / 64 | +28 / +21 | -2 / -2 |
+  Without a hand up: 54 over the pelvis, 11 under the neck (1.90 m), unchanged. Your own man off the ball stands straight already: 65 before, 64 after. Two minutes of 2v2 between bots: the shoulder over the neck in 287 of 801 raised hands before, 0 of 799 after.
+- **Into it and out of it:** on landing the hand dropped 1.6 m in one picture and the trunk 33 cm; now the hand comes down in 0.18 s and the trunk moves under 9 cm a picture in every case (6 for 1.90 m on the ball). The hand's first picture on its way up (hip to ready, about 0.7 m) is as it was: that is the game's own raise.
+- **Line 2:** the regression equals the baseline, browser and headless, with the switch on and with it off; the baseline is not touched. `npm run check` once: passed. Older test that shares the code: `node tools/catch-arms.js --size 2 --seeds 1 --secs 90`, off and on the same counts and the same game.
+- **Line 3, looked at:** strips from in front and the side, before and after (`node tools/hand-up.js sheet DIR`): on the ball, with L2, your own man off the ball. By a script not kept: a bot guard and a helper in 2v2 (after only, hand up on the floor and on the run, no jump in the strip), and `?man=new` going up for a ball with both hands. He has no guard's hand up in his Practice, so L2 off the ball was not looked at.
+- **The drawn hand against the reckoned one (4), for the Mediator:** it was never on it: the arm is too short for that place. 1.90 m, fingertips: 11 cm short before, 13 after on the floor; in the air 9 before, 3 to 8 after. Long man 14 before, 17 after on the floor. So over 5 cm nearly always on the floor. Bots in 2v2, palm: over 5 cm in 383 of 449 before, 393 after (on the ball), half under 13.8 before, 11.2 after; nine in ten under 17 before, 23 after (hands on their way up are in it); helpers 248 of 324 before, 243 of 322 after, half under 10.9 before, 12.8 after.
+- **One departure from the Spec's words:** the trunk bends AWAY from the raised hand ("leans to that side" in the Spec): that is what brings that shoulder up; a lean toward it takes it down.
+- **Tuned by me, no source:** 7.6 cm is the middle of the Spec's 5 to 10. The bone-pin study I found (Ludewig 2009) gives angles, not centimetres, and less than this for a free raise. The bend is 0.15 rad, by eye.
+- **Not done:** 5v5, online and a whole match not looked at; no jump of a bot looked at, only counted. As he touches down with the hand still up his hips rise about 3 cm, then sink.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
