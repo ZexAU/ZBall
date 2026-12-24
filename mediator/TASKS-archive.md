@@ -12907,3 +12907,84 @@ Verdict (Mediator): **Done, 24 Dec.** `lab`, `results/25-check.md`: "Passes if" 
 Line 3 of the pass lines (28 of 40 run-outs in front of him, 29 before) is inside one run-out, no difference.
 Outside review (after two misses): -
 CJ's game: -
+
+## M199: The ball on Trial A4: trial F's dribble in the man CJ picked
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (70 building, 20 measuring)        For: big; the last piece before he goes on the real court; only the sandbox, nothing on `main`; no build check. CJ steers it in its chat
+Owner: agent
+Result: mostly | The ball is in A4 and stays with him, the 180 too; he still loses it now and then on a wild stick, and at a throw every 0.8 s he answers fewer than F.
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot; the ball in files of its own), docs/mocap-pipeline.md
+CJ: look | its chat | Trial A5, https://claude.ai/artifact/YK7BThaVqSf86gkDXzN9zf (private to you). Dribble about, spam the hand change, throw it right back, try to lose it; then take the ball away (B, or O on the pad) and run. Something looks off: touchpad click, or "That was weird". Is this the man, with the ball, that you want on the real court?
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 24 Dec 02:34, on two ball trials behind letters: "E is slinky as hell, and F likes to do long strides, they both get into crab walks a bit, but i think i prefer F overall"; 02:39: "yeah if we remove the crab walk it's heavy leaning F"; "if i consisntely press A to swap hands during moves, it just automatically smooths itself out. he wont swap until it seems reasonable to do so". 02:46, on Trial A4, which has no ball: "there's a few dribble move animations thrown in there still where his hand is clearly dribbling". 01:15, on trial C: "he would probably get caught for carrying though"
+Known:
+- The man: Trial A4, commit a9f5156, `tools/motion-oneshot/man-a/` (tags in `clips.js`, the 180 in `man.js`).
+- The ball: branch `lab`, `work/23-researcher/`: `hand.js`, `ball-trial-ef.html` (F is version b, `wait`), `make-man3.js` (the ball's say, `nearCost`; seven pieces of real dribbling, `pool3.js`). Results 23 and its check. The body is searched, the ball and the arm on it are worked out; the hand can push only, never pull.
+- Both E and F are built on A2, where the crab walk is from; A3's tags took it out without cutting a piece.
+- Why the hand dribbles air: player 102 had a ball that was not recorded. His feints and starts are pieces CJ calls "great" and "fantastic": the body of them is wanted, only the ball arm gives it away. With a ball in his hand that same arm is right.
+- **Faults of F the check found:** after a cut or a stop the ball comes up to chest or shoulder height for 0.3 to 0.5 s and goes along with him, highest 1.33 m (the real player 1.24 to 1.26, in a run only); with a hand change pressed every 0.3 to 0.8 s a forearm is over 1 cm too long 6.9% of the time, 8 cm at most; hidden help bends about 1 flight in 5 there, 84 of 1,163 by over 30 cm and 23 by over a metre; the ball now and then through a shin or thigh.
+- F answers fewer throws side to side every 0.45 s than E (115 against 148 of 192). CJ was told, and kept F. Not to be mended at the price of the long strides.
+- `swap`: a second press before the change takes the first one back; four presses in a row gave 44 of 64 changes.
+- Help is allowed, small, capped and unseen (`docs/design-principles.md`, 11).
+- The 180 is started by a rule and holds the search for about half a second. Nobody has tried it with a ball.
+Question it answers: is this the man, with the ball, that I want on the real court?
+Could never produce: a shot, a pass, a defender, a sprint; a ball another player can touch.
+Passes if: with the ball CJ finds F's dribble in A4's body, no crab walk, his long strides, and a 180 that keeps the ball; without it nobody dribbles air.
+Spec:
+(1) F's ball, hand and say into A4, as files of their own, with the seven dribbling pieces, tagged as the rest are; without the ball those seven are dear, and rule (2) holds for them too. **His long strides stay:** they are why CJ took F. The page has a button that takes the ball away and gives it back.
+(2) **The ball arm belongs to us, always.** With the ball: as in F. Without it: wherever the piece on the screen shows a dribbling arm, that arm swings as a free arm does at that speed (the other arm, half a stride on, or what suits better), let in and out as a turn, as A4's arms are. The body, legs and other arm of the piece stay. No piece is cut or made dear for this, unless the arm cannot be mended in it.
+(3) The 180 with the ball: thrown right back he keeps his 180, plant and all, and the ball goes along: in the hand or one bounce, never left behind. He may start it later for the ball, by F's way of waiting, at most 0.3 s after the stick.
+(4) Without L2 the slide stays out, with the ball as well as without.
+(5) The hand change is F's, to the letter: it waits, is never forced, and a second press takes the first back. CJ likes how it plays.
+(6) After a cut or a stop he does not carry it along: the ball stays under his shoulder, and is not held over 1 m high for more than 0.2 s while he moves on. No arm is drawn longer than it is: the hand lets go or the trunk goes with it.
+(7) Help no larger than F's; no flight that is not as good as lost bent by over 30 cm.
+(8) His easy stand no longer starts the same half second over and over (F1_C18, 127_17): a longer piece, or he stays in it.
+Not allowed: sliders; E's leaning in place of F's waiting; tuning A4's starts, jogs, cuts.
+Must not change: A4 without the ball, but for (2) and (8).
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Before any change of his: F's ball in A4 beside F's own page, the same stick: what is lost, helped, answered. This is the "before" of the rest.
+2. With the ball, 20 minutes of random stick with a hand change every 0.3 to 0.8 s, and the cases of topic 23: lost no more than F (1 in 40 tries of 20 s); pull under 2%; no down and up in the hand; sideways travel without L2 (counted from the drawn body: hips over 0.5 m/s, 50 to 130 degrees off the way they face, `work/23-checker` and 22-check have such counts) no more than in A4 without the ball plus 3 points, no stretch over 0.5 s. Length of his steps in a run and in side to side beside F's, same stick: no shorter than 5%.
+3. 60 throws right back with the ball: plants at least 55; ball kept 60 of 60; how long he waits for the ball, at most 0.3 s; halt and 3.5 m/s at most that much after A4's without a ball (0.70 and 1.36).
+4. Without the ball: strips of every piece of player 102, and of the seven, that comes up under an easy and a quick stick, before and after: no hand pumps. `pool-joins.js` no worse than A4 (1.05, 2.15, 3.34) by more than 0.15.
+5. After cuts and stops: highest ball under his shoulder, held over 1 m for at most 0.2 s; longest arm at most 1 cm over; flights bent over 30 cm only where the ball was as good as lost, with their number. What does not get there stands in the Results with its size.
+6. Looked at: strips of side to side, thrown back, a stop, a start, with and without the ball; ten seconds with keys.
+Then the page "Trial A5", private to CJ, in ZBall > Play now, with the buttons of M198 if they are in, else as it is; `CJ: look | its chat | ...`: dribble about, spam the hand change, throw it right back, try to lose it; then take the ball away and run. His words under Results.
+Reading rule: random sticks need the same seeds before and after. Stop condition: if the 180 cannot keep the ball in 60 minutes of trying, he turns with the ball as F does today (no ordered 180 while he has it), the Results say so first, and CJ steers it like that: then the 180 with the ball is a task of its own.
+Expected in CJ's game: nothing yet. In the sandbox: A4 with a ball he handles the way F did. If CJ likes it, he goes on the real court next.
+Results (Agent): 24 Dec. Commit `88ad46a` on `motion-oneshot` (`031b5b9` only names it for the reader); nothing on `main` but this text and my line in `docs/STATE.md`. In `tools/motion-oneshot/man-a/`: new `ball.js`, `clips-ball.js`, `pool-ball.js`, `arms.js` and what builds and checks them; `man.js`, `page.html`, `build-page.js` changed; `docs/mocap-pipeline.md`, last section, says how it works. Page: Trial A5, https://claude.ai/artifact/YK7BThaVqSf86gkDXzN9zf (ZBall > Play now), with M198's buttons. Strips, looked at: [with the ball, F on top](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a5-ball.jpg), [arms before and after](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a5-arms.jpg).
+"Random" is 60 tries of 20 s with a hand change every 0.3 to 0.8 s, the stick of 23-checker (seeds 9001 + 613 i, i 0 to 59); "cases" are topic 23's, 176 tries. My own count from the picture (`ball-check.js`), the same for all, so F's numbers differ a little from its check. "Before" is F's ball in A4 with nothing else changed (line 1).
+
+| | F's page | before | A5 | A4, no ball |
+|---|---|---|---|---|
+| lost, random / cases | 1 of 60 / 0 of 176 | 2 / 0 | **2 / 1** | - |
+| the hand would have to pull, random | 1.6% | 1.3% | 1.5% | - |
+| down and up in the hand, random and cases | 0 | 0 | 0 | - |
+| flights helped, random / cases | 22 / 4.3% | 27 / 6.2% | 8.5 / 1.4% | - |
+| bent over 30 cm though not lost, random / cases | 52 of 1,756 / 0 | 66 / 3 | **16 of 1,709 / 2** | - |
+| the same, as good as lost | 83 / 5 | 103 / 18 | 43 / 6 | - |
+| held over 1 m for more than 0.2 s while he moves, random / cases | 43 / 347 times | 46 / 413 | 0 / 0 | - |
+| highest ball in the hand | 1.33 m | 1.37 | 1.08 | - |
+| an arm over 1 cm too long, random | 6.6%, 11 cm | 7.6%, 14 cm | 0 | 0 |
+| sideways without L2, random / cases | 13.6 / 10.1% | 8.8 / 8.9% | 8.0 / 8.4% | 7.3 / 6.8% |
+| stretches of it over 0.5 s, random | 79 | 12 | **12** | 11 |
+| step in a run, random / cases | 1.27 / 1.37 m | 1.26 / 1.36 | 1.27 / 1.36 | 1.25 / 1.36 |
+| throws answered, side to side 0.45 / 0.8 s | 135 of 224 / 108 of 112 | 133 / 83 | 135 / **77** | 200 / 92 |
+| to 3.5 m/s, starts / all cases | 0.57 / 0.68 s | 0.56 / 0.68 | 0.56 / 0.71 | 0.56 / 0.63 |
+
+- **Line 2, mostly.** On 120 tries he lost it 2 times, both in the first 60 (F in its 60: 1): the line of 1 in 40 holds on the 120, not on the 60. Each time the ball lay within half a metre of him and he was too slow to it. **Not met:** no sideways stretch over 0.5 s; A4 without a ball has as many (11). Side to side every 0.45 s he goes sideways 21.5% of the time (F 28.4, A4 12.5), more than 3 points over A4 in that one stick. Steps side to side: 1.08 m at speed against F's 1.12 (3% shorter), 0.85 in all against 0.87.
+- **Why he answers fewer throws at 0.8 s than F:** most of those are 180s now, and A4 alone answers 92.
+- **Line 3, passed** (`check-180/ball.js`, the 60 throws of M196, pad / key): plants 60 / 60, ball kept 60 / 60, one bounce in the middle, 0 and 2 flights helped (one by 0.73 m). He begins the 180 0.18 / 0.16 s after the throw, 0.33 / 0.25 at most (without a ball 0.09 / 0.01). Halt 0.79 s, 3.5 m/s after 1.45 (0.70 and 1.36 without). A joint leaps over 15 cm in 2 and 1 of 60 (0 without; 15.7 and 17.6 cm in the two I looked at).
+- **Line 4:** strips of all 23 recordings of player 102 that dribble, and of the seven (of 06_13's 40 s only 6): no hand pumps. Taken from the recordings, not only those that came up. Whole plays without a ball, stand rule off: body and legs 0 apart from A4 (96,040 pictures); an arm is ours in 22%. **In 102_01, 30, 32 and 33 he still stands the first half second with both hands in front, as if he held a ball**: not a dribble, left alone. Joins (`pool-joins.js`): 1.03, 2.10, **3.61** (A4 1.05, 2.15, 3.34). The third is 0.27 worse, over the line; it is two plays, which now begin from another moment of the stand. On that test's sticks from six more moments (`tune.js`, "wide") both men have 3.82.
+- **Line 5, passed** but for the 16 and 2 flights above: help was given, and then he got nearer by himself. Holding help back until it is sure lost him the ball 2 to 13 times in 60, so I left it.
+- **(5) The hand change** is F's code untouched. One press: goes after 0.33 s in the middle (F 0.32); pressed twice within 0.1 s: 20 changes of 64 in both.
+- **(8) The stand:** from 2 s after he is let go he stays in one piece in 24 of 24, with and without the ball (A4 0 of 24, 1.4 new starts a second).
+- **Line 6:** the page steered with keys and a made-up pad in Chromium, no errors, stills looked at; also at phone size.
+- **Added beyond F, to look at:** he bends his knees for a low ball (25 cm at most); his own legs push the ball away less, so it is in a leg about as often as with F (5.3 against 5.1%).
+- **Seen and still not nice:** at a start the ball can hang behind him at chest height for about 0.3 s; it is behind his hips 10% of the time it is in his hand (F 7%). The palm is up to 18 cm off the ball at the worst moment (F 15), 3.6 cm at 95% as in F.
+- **Outside my Area:** `trial/trial.js` (M198), two small changes: with one man there are no letters; and **a fault mended**: a marked moment came back wrong when something in his state was pointed at twice (dropped lists were counted in one direction only). Now 0 apart in two moments with the ball, and in 30 of 30 kept states.
+- **Not done, not seen:** I saw strips and stills, never him at full speed; no real pad; the store on claude.ai was not pressed (a stand-in was); L2 with the ball was not measured.
+- **Proposals:** (a) the start: F's say does not wait when he stands, so a ball already on its way down is left behind him. (b) Low, quick dribbling with a cut would still help most (topic 23 said so too).
+Verdict (Mediator): **Done, 24 Dec.** CJ, 15:27, after steering it beside trial F: "A5 feels similar, just slightly more grounded, better pacing". F was the measure (14:19: "i still cant get over how good F in the last trial feels"). I ran the page built from `motion-oneshot` with WebRTC taken away before he got it (same checksum as the published one, every button pressed), the 60 throws back again (the Agent's numbers: plants 60 of 60, ball kept 60 of 60, 3.5 m/s after 1.45 s) and 24 tries of random stick on seeds nobody had used (60 to 83): lost 0, no arm too long, ball never over 1 m for long, sideways 8.5% of the time with 6 stretches over 0.5 s, his own row. **A5 is the man from here on.** Open, none of it named by CJ: sideways stretches over 0.5 s (as many without the ball); at a start the ball can hang behind him for 0.3 s; both hands in front for the first half second of 102_01, 30, 32, 33. He offered to mark moments on the page (15:28); what he marks goes into M178's Known or a task of its own.
+Outside review (after two misses): -
+CJ's game: -
