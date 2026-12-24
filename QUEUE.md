@@ -215,7 +215,7 @@ Read by the Mediator: 24 Dec 2026, 21:21
 ## 31: One against one, third round: a guard who believes less, and stands up to a man who backs in
 | Job | Status | Needs |
 |---|---|---|
-| 31-researcher | Taken | 30-checker |
+| 31-researcher | Done | 30-checker |
 | 31-checker | Open | 31-researcher |
 
 ## 32: Does M202 do what it promises? The new man's shot answers your own timing, the hoop is in the picture, and he is Trial A6
