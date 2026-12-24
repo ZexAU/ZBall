@@ -13,6 +13,7 @@ const Man = (() => {
     wFoot: 11, wFootV: 0.16, wBody: 0.8, wHip: 14, wLean: 2.5, wHand: 0.5, wDown: 0.35, wShort: 1.2, wStay: 0.7, wRot: 1.0, wOwn: 1, rotMost: 0.6,
     wAir: 12,      // a piece of dribbling while he has no ball
     wRest: 2, stayV: 0.1, stayMin: 0.35, stayRate: 0.55, stayEase: 0.35,   // his easy stand: how still it must be (m/s), the shortest that will do (s), how fast he sways in it (of the recorded), how soon that sway turns round (s)
+    wOpen: 0,      // M201, way two: running, starting and standing he leans to pieces in which a man carries himself open (tag open); 0: he does not ask (Trial A6)
     wContact: 3,   // a part that only makes sense against somebody, while nobody is near him
     every: 0.12, hold: 0.18, halfLeg: 0.05, halfTop: 0.09, halfBody: 0.07, bodyMost: 6, turn: 2.6, footLeave: 0.25, over: 4, overMost: 0.6, knee: 8
   };
@@ -54,7 +55,7 @@ const Man = (() => {
     LEFT[f] = (c.n - 1 - i) / FPS; OK[f] = LEFT[f] > 0.2 && i > 0 ? 1 : 0;
   }
   // the tags of every moment, and of the next S.ahead seconds: a part that is about to end is a bridge, one that is about to begin is not free
-  const TAG = {}, NEXT = {}; for (const k of ['casual', 'hard', 'run', 'cut', 'defence', 'walk', 'stand', 'stop', 'contact', 'dribble']) { const a = TAG[k] = new Float32Array(N), b = NEXT[k] = new Float32Array(N); clips.forEach((c, ci) => { const parts = P.clips[ci >> 1].tags; for (let i = 0; i < c.n; i++) { const t = c.from + i / FPS, p = parts.find(p => t < p[1]) || parts[parts.length - 1]; a[c.f0 + i] = p[2][k] || 0; } const w = Math.round(S.ahead * FPS); for (let i = 0; i < c.n; i++) { let s = 0, n = 0; for (let j = i; j <= i + w && j < c.n; j++) { s += a[c.f0 + j]; n++; } b[c.f0 + i] = s / n; } }); }
+  const TAG = {}, NEXT = {}; for (const k of ['casual', 'hard', 'run', 'cut', 'defence', 'walk', 'stand', 'stop', 'contact', 'dribble', 'open']) { const a = TAG[k] = new Float32Array(N), b = NEXT[k] = new Float32Array(N); clips.forEach((c, ci) => { const parts = P.clips[ci >> 1].tags; for (let i = 0; i < c.n; i++) { const t = c.from + i / FPS, p = parts.find(p => t < p[1]) || parts[parts.length - 1]; a[c.f0 + i] = p[2][k] || 0; } const w = Math.round(S.ahead * FPS); for (let i = 0; i < c.n; i++) { let s = 0, n = 0; for (let j = i; j <= i + w && j < c.n; j++) { s += a[c.f0 + j]; n++; } b[c.f0 + i] = s / n; } }); }
   const EASY = new Float32Array(N), HALT = new Float32Array(N); for (let f = 0; f < N; f++) { EASY[f] = NEXT.stand[f]; HALT[f] = Math.max(NEXT.stand[f], NEXT.stop[f] * (0.5 + 0.5 * NEXT.casual[f]), 0.6 * NEXT.walk[f]); }
   const bytes = raw.byteLength + V.byteLength + ROOT.byteLength + TOE.byteLength + F.byteLength + LEFT.byteLength + 3 * N;
 
@@ -71,6 +72,7 @@ const Man = (() => {
       let b = 9; for (let i = c.n - 1; i >= 0; i--) { const h = Math.min(i + 12, c.n - 1); b = Math.min(b, join[c.f0 + h]); OUT[c.f0 + i] = b; } } }
 
   // the recording of the 180: played by a rule (step), never found by the search. Its marks, in its own pictures: the leg starts to reach, it lands, he is halted on it, it leaves the floor
+  clips.forEach(c => { if (c.id === 'F1_C17') for (let i = 0; i < 4; i++) OK[c.f0 + i] = 0; });   // its first pictures jump 2 cm: it is not begun there (M201)
   const M180 = { from: 51, land: 73, halt: 90, lift: 104 }, SET180 = clips.map(c => c.id === 'M1_C17x' ? 1 : 0);
 
   /* THE MAN */
@@ -98,7 +100,7 @@ const Man = (() => {
     // what a part costs or saves by its tags. L2: the stance; standing: an easy stand; the stick held or turned gently: casual; thrown: hard. His defence without L2 costs from the first, and more with every moment he has been in it
     const bend = mag > 0.35 && sp > 1 ? S.wBend * easy * clamp((Math.abs(wrap(Math.atan2(st.x, st.z) - Math.atan2(m.vx, m.vz))) - 0.25) / 0.5, 0, 1) : 0;   // turning gently: a recorded turn rather than a straight jog that is turned
     const lean = low ? g => (S.wLow2 + long) * (1 - NEXT.defence[g]) : stand ? (sp > 1 ? g => (S.wDef + long) * NEXT.defence[g] + S.wStand * 0.5 * (1 - HALT[g]) : g => (S.wDef + long) * NEXT.defence[g] + S.wStand * (1 - EASY[g])) : g => (S.wDef + long) * NEXT.defence[g] + S.wCasual * easy * (1 - NEXT.casual[g]) + bend * Math.max(0, 1 - NEXT.cut[g] / 0.4) + S.wHard * hard * (1 - NEXT.hard[g]);
-    const wC = m.near ? 0 : S.wContact, wA = m.ball ? 0 : S.wAir, tags = g => lean(g) + wC * NEXT.contact[g] + wA * NEXT.dribble[g];
+    const wC = m.near ? 0 : S.wContact, wA = m.ball ? 0 : S.wAir, wO = low ? 0 : S.wOpen * (1 - busy), tags = g => lean(g) + wC * NEXT.contact[g] + wA * NEXT.dribble[g] + (wO ? wO * (1 - NEXT.open[g]) * (stand ? 1 : 1 - NEXT.cut[g]) : 0);
     const wRot = S.wRot * (1 + S.easyRot * (stand || low ? 0 : easy)), pace = S.wGo * (stand || low ? 1 : 1 - S.easyGo * easy);   // casual: he need not keep the pace to the inch
     const a = S.wFoot, b = S.wFootV, stay = m.c.f0 + m.i; let best = 1e9, bf = -1, bp = 0, br = 0;
     for (let g = 0; g < N; g++) {

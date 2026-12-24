@@ -1,14 +1,14 @@
 // mend-arms.js : arms.js, a free arm for every dribbling one (clips-ball.js, ARMS). For each such moment the free arms of the whole pool are looked through for the bodies that stand and move most like his (feet, their speed, hips, trunk, over 0.13 s);
 // the arms of the eight nearest are averaged and smoothed over time. So the arm swings as a free arm does with those legs at that speed. The body, the legs and the other arm are not touched.
 'use strict';
-const fs=require('fs'),OUT=__dirname+'/arms.js';if(fs.existsSync(OUT))fs.unlinkSync(OUT);
+const fs=require('fs'),OPEN=process.argv[2]==='open',OUT=__dirname+(OPEN?'/arms-open.js':'/arms.js');if(!OPEN&&fs.existsSync(OUT))fs.unlinkSync(OUT);   // open (M201, way two): only out of player 102's own free arms and ACCAD's two men, arms-open.js
 const M=require('./man.js'),{ARMS}=require('./clips-ball.js'),{V,F,NV,NF,DOWN,clipOf}=M.inside,FPS=60;
-const FREE=/^(102_10$|16_|09_|104_|127_|143_|[MF]\d_C(2|9|1\d)[ab]?$)/,NOT=/^F1_C17$/,src=[];M.clips.forEach(c=>{if(FREE.test(c.id)&&!NOT.test(c.id))for(let i=2;i<c.n-2;i++)src.push(c.f0+i);});
+const FREE=/^(102_10$|16_|09_|104_|127_|143_|[MF]\d_C(2|9|1\d)[ab]?$)/,NOT=/^F1_C17$/,MEN=/^M\d_|^102_/,src=[];M.clips.forEach(c=>{if(OPEN?MEN.test(c.id)&&!ARMS[c.id]:FREE.test(c.id)&&!NOT.test(c.id))for(let i=2;i<c.n-2;i++)src.push(c.f0+i);});
 const W=[];for(let k=0;k<18;k++)W.push(k<6?11:k<12?.05:k<14?.8:k===14?10:k===15?.2:4);const OFF=[0,-4,4],SHW=1+4*3;   // the shoulders' line, trunk's turn: also compared
 const end=(c,f)=>Math.max(c.f0,Math.min(c.f0+c.n-1,f)),clip=new Array(M.N);M.clips.forEach(c=>{for(let i=0;i<c.n;i++)clip[c.f0+i]=c;});
 const SRC=OFF.map(o=>Int32Array.from(src,f=>end(clip[f],f+o)));
 function near(f,k=8){const c=clip[f],best=[];let lim=1e9;const q=OFF.map(o=>end(c,f+o));for(let n=0;n<src.length;n++){let s=0;for(let j=0;j<3&&s<lim;j++){const a=q[j]*NF,b=SRC[j][n]*NF;for(let i=0;i<18;i++){const d=F[a+i]-F[b+i];s+=W[i]*d*d;}if(j===0){const u=q[0]*NV+SHW,v=SRC[0][n]*NV+SHW;for(let i=0;i<3;i++){const d=V[u+i]-V[v+i];s+=12*d*d;}}}if(s<lim){best.push([s,src[n]]);best.sort((a,b)=>a[0]-b[0]);if(best.length>k)best.pop();if(best.length===k)lim=best[k-1][0];}}return best;}
-const bone=[8,9,10],parts=[],bytes=[];let o=0,cost=[];const only=process.argv[2];
+const bone=[8,9,10],parts=[],bytes=[];let o=0,cost=[];
 clipOf.forEach((p,ci)=>{const spec=ARMS[p.id];if(!spec)return;const c=M.clips[ci*2],on=[new Uint8Array(p.n),new Uint8Array(p.n)];const w=spec.split(/\s+/);for(let k=0;k<w.length;k+=2){const[a,b]=w[k+1].split('-'),i0=a===''?0:Math.round((+a-p.from)*FPS),i1=b===''?p.n:Math.round((+b-p.from)*FPS);for(let i=Math.max(0,i0);i<Math.min(p.n,i1);i++)on[w[k]==='L'?0:1][i]=1;}
  for(const s of[0,1]){let i=0;while(i<p.n){if(!on[s][i]){i++;continue;}let e=i;while(e<p.n&&on[s][e])e++;const raw=[];for(let j=i;j<e;j++){const b=near(c.f0+j);cost.push(b[0][0]);const m=new Float64Array(9);let ws=0;for(const[k,g]of b){const w=1/(0.02+k);ws+=w;for(let t=0;t<3;t++){const q=g*NV+1+(bone[t]+s*7)*3,l=Math.hypot(V[q],V[q+1],V[q+2])||1;for(let x=0;x<3;x++)m[t*3+x]+=w*V[q+x]/l;}}raw.push(m.map(x=>x/ws));}
   for(let j=0;j<raw.length;j++){const m=new Float64Array(9);let ws=0;for(let d=-9;d<=9;d++){const r=raw[Math.max(0,Math.min(raw.length-1,j+d))],w=Math.exp(-d*d/2/16);ws+=w;for(let x=0;x<9;x++)m[x]+=w*r[x];}for(let t=0;t<3;t++){const l=Math.hypot(m[t*3],m[t*3+1],m[t*3+2])||1;for(let x=0;x<3;x++)bytes.push(Math.round(m[t*3+x]/l*127)&255);}}

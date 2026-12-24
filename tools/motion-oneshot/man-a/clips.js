@@ -2,8 +2,12 @@
 // A part is 'from-to tag tag' in the recording's own seconds ('-to' from its start, 'from-' to its end); a part carries as many tags as fit, 'casual.4' carries it a little. Tags lean, they shut nothing out (man.js).
 //   casual  loose, nobody is after him        hard   he means it: a push, a hard brake       run  jog and run alike        cut    a cut, a feint, a turn on a foot
 //   defence stance and slide, arms out, low   walk   a walk                                  stand  he may rest in it (1: easy, arms hanging; .4: hands on a ball, or bent)     stop  he comes to a halt
+//   open    he carries himself like a ballplayer: elbows off the trunk, hands low, knees over his feet (M201; on whole pieces, OPEN below: measured, check-carry/real.js)
 //   contact only makes sense against somebody: dear while nobody is near him (looked at too, and left alone: 127_20 round .8, one arm out for balance as he stops; F1_C10 round 3.9, a sprinter's arms)
 'use strict';
+const OPEN = id => /^102_/.test(id) ? 0.8 : /^M[12]_/.test(id) ? 1 : /^F1_/.test(id) ? 0.3 : 0;
+// the stands on their own, by where the knees are: over the feet (cm between knees / ankles: 102_22 26 / 28, M1_C24 28 / 24, M1_C25 37 / 42), or inside them, or an arm held up
+const OPEN_STAND = { '102_22': 1, M1_C24: 1, M1_C25: 0.8 };
 module.exports = [
   // the basketball player
   ['102_01', 0, 0, '-.5 stand.5 | .5-1.3 hard run.5 | 1.3- run casual.6 hard.4'],                  // "another super casual one"
@@ -70,4 +74,4 @@ module.exports = [
   ['F1_C18', 0, 0, '-1 run casual.7 | 1-2 stop casual | 2-3 stand casual | 3- run hard.8'],
   ['F1_C24', 0, 0, '-.4 stand casual | .4-1 cut hard defence.3 | 1-1.9 defence.5 | 1.9- cut hard defence.3'], ['F1_C24', 2.46, 0, '- run cut.5 hard.5 casual.3'],
   ['F1_C25', 0, 0, '-.8 stand casual | .8-1.4 cut hard defence.3 | 1.4-2.2 defence.5 | 2.2-2.8 cut hard | 2.8- run casual.5 hard.5']
-];
+].map(c => [c[0], c[1], c[2], c[3].split('|').map(p => { const o = / stand/.test(p) ? OPEN_STAND[c[0]] || 0 : OPEN(c[0]); return p.trim() + (o ? ' open' + (o < 1 ? String(o).slice(1) : '') : ''); }).join(' | ')]);

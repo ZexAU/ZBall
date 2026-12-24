@@ -10,8 +10,8 @@ const CarryOf = Man => {
     stand: { pump: -2, gain: 0.3, bend: 42, more: 0.2, out: 13, inw: 16, w: 0.8 },
     ready: { pump: 10, gain: 0.35, bend: 72, more: 0.2, out: 25, inw: 4, w: 0.8 },
     run:   { pump: -26, gain: 0.78, bend: 76, more: 0.8, out: 15, inw: 8, w: 0.92 },
-    drive: { gain: 0.6, bend: 0, out: 2 }, ballGain: 0.7,          // a start; the free arm beside a ball (102's: 34 degrees where ACCAD's men have 47)
-    from: 0.9, to: 2.6, acc: [2.5, 7], cutKeep: 0.65, lowKeep: 0.75,               // m/s ahead: from here to there it is a run; m/s² ahead: from here to there a start; how much of a cut's own arms stays, of L2's (player 102's own stance)
+    drive: { pump: -14, gain: 0.55, bend: -4, out: 2 }, ballGain: 0.7,          // a start; the free arm beside a ball (102's: 34 degrees where ACCAD's men have 47)
+    from: 0.9, to: 2.6, acc: [1.5, 5], cutKeep: 0.65, lowKeep: 0.75,               // m/s ahead: from here to there it is a run; m/s² ahead: from here to there a start; how much of a cut's own arms stays, of L2's (player 102's own stance)
     half: 0.07, legHalf: 0.022, take: 0.2, give: 0.28,            // s to half: from one way of carrying to another; the arm behind the leg. s in all: an arm that goes for the ball; one that comes from it
     room: 0.21,                                   // m: his forearm from the ball arm's
     clear: -0.007, most: 40,                                         // m between an arm and the trunk of the game's full body (under 0: flesh gives that much); the upper arm goes out by so many degrees at most for it
@@ -42,7 +42,7 @@ const CarryOf = Man => {
     const v = m.vx * ah.x + m.vz * ah.z, sp = Math.hypot(m.vx, m.vz), stick = Math.hypot(m.stick.lx || 0, m.stick.lz || 0), rest = stick < 0.12 && !m.low && !m.pend && m.mode !== 'set';
     const was = c.vf; spring(c, 'vf', v, 0.04, dt); spring(c, 'af', (c.vf - was) / dt, 0.05, dt);
     // which way of carrying himself: what he does says it, not a timer
-    const busy = m.low ? 1 : clamp((m.stick.busy || 0) * Math.pow(0.5, (m.t - (m.stick.last || -9)) / 0.8) - 1.2, 0, 1), run = (m.low ? 0 : ease((c.vf - S.from) / (S.to - S.from))) * (1 - 0.8 * busy * (1 - ease((c.vf - 3) / 1.2))), still = rest ? 1 - ease((sp - 0.3) / 1.2) : 0, ready = (1 - run) * (1 - still), drive = m.low ? 0 : (1 - busy) * ease((c.af - S.acc[0]) / (S.acc[1] - S.acc[0])) * clamp((stick - 0.55) / 0.35, 0, 1) * ease((c.vf - 0.3) / 1);
+    const busy = m.low ? 1 : clamp((m.stick.busy || 0) * Math.pow(0.5, (m.t - (m.stick.last || -9)) / 0.8) - 1.2, 0, 1), drive = m.low ? 0 : (1 - busy) * ease((c.af - S.acc[0]) / (S.acc[1] - S.acc[0])) * clamp((stick - 0.55) / 0.35, 0, 1) * ease((c.vf - 0.1) / 0.6), run = Math.max(drive, (m.low ? 0 : ease((c.vf - S.from) / (S.to - S.from))) * (1 - 0.8 * busy * (1 - ease((c.vf - 3) / 1.2)))), still = (rest ? 1 - ease((sp - 0.3) / 1.2) : 0) * (1 - run), ready = 1 - run - still;   // a start is a run from its first push
     const cut = m.mode === 'set' || m.pend ? 1 : clamp(Math.max(T.cut[f] - 0.4, 0) / 0.6 + (stick < 0.12 ? 0 : 0.5 * T.stop[f]), 0, 1) * (1 - still);
     for (const k of KEYS) { let to = S.stand[k] * still + S.ready[k] * ready + S.run[k] * run; if (S.drive[k]) to += S.drive[k] * drive; if (k === 'w') to *= (1 - S.cutKeep * cut) * (m.low ? 1 - S.lowKeep : 1); spring(c.p, k, to, S.half, dt); }
     const P = c.p, thigh = n => { const d = sub(J['knee' + n], J['hip' + n]); return Math.atan2(dot(d, ah), Math.max(0.12, -d.y)) / R; }, tL = thigh('L'), tR = thigh('R'), leg = { L: clamp((tR - tL) / 2, -45, 45), R: clamp((tL - tR) / 2, -45, 45) };
