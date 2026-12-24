@@ -131,3 +131,13 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 | The regression does not see this change | Accepted: `check-ball-case.js --person --look` and `mediator/checks/check-ball-start.js` see it, and M194 has to run both | - |
 | Threes in 1v1 up from 175 to 231, no reason found | Found: they are Red's, from the balls Blue loses (seeds 131, 132). Goes with M194 | open |
 | More balls picked up at a walk (39 to 106 in 2v2) | The same lost balls; M194 | open |
+
+### 24 Dec 2026, 14:19 (M195, `results/25-check.md`; "right": Done stands)
+
+| Found | Answer | State |
+|---|---|---|
+| From straight beside his man (90 degrees) L2 stops him there, the way to the rim open | A fault; how a guard runs and stops changes with the new man, so it is mended in M192 | open |
+| Two moves for one press when he stops beside his place, or comes under 2 m/s | Allowed by the Spec; M192 | open |
+| A step at every twitch of the man | M192: wait out a twitch | open |
+| Passed 5.2 more in 100 in 1v1 if L2 is held and the stick never touched again | Accepted: no more points against; L2 does not guard for him | - |
+| Ends 2 m off from 4 m; a rare dip of the drawn hips | As the Spec has it; the old drawing goes with the new man | - |

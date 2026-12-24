@@ -367,57 +367,6 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M195: With L2 you stop, and then you stand
-Status: Ready for review        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 35 minutes (25 building, 10 running)        For: the fix of M193 after his try; small
-Owner: agent
-Result: mostly | L2 with the stick let go is one brake, down into the stance, and then he stands still; pass line 3 is one run-out short (28 of 40, was 29).
-Area: src/defender.js, src/skeleton.js, src/tuning.js, src/panel.js, src/menu.js, tools/menu-test.js, docs/menu-spec.md, docs/stance-and-movement.md, tools/l2-stop.js
-CJ: -
-Roadmap: line 2, fix what learning reveals (his feet and movement notes)
-Born from: the verdict of M193 (its one follow-up)
-Why: CJ, 23 Dec 23:18: "none of the settings feel intentional with how floaty our player feels. both gives the best feeling, but i'm not confident enough in the setting to conclude exactly how it's helping, even while reading what they do"
-Known (`node mediator/checks/l2-person.js floaty`, main at 11e242e):
-- L2 held, the stick let go, at Both, pressed 3.5 m from a man who stands: from 4.8 to 1.0 m/s in 0.45 s, then he creeps on for 1.9 s, 1.0 to 0.1 m/s, 0.9 m in all; pressed at 2.9 m 1 s and 0.3 m. The same as before M193 (`defHelp` 0). It is `defStayAssist` (`src/defender.js`): its pull shrinks with the distance left, so he never arrives.
-- With the stick kept at him there is no creep: he brakes and stands at 1.30 m.
-- `defStayAssist` also keeps a person who lets the stick go in front of a man who moves. That is wanted and stays.
-- The stance's drawing is hardly lower than standing (`crouch` 0.04 for the square stance, `src/skeleton.js`). In the recorded stance and slide CJ likes (102_28) and in the feints the hips are 10 to 20 cm under a stand.
-Question it answers: when I press L2, does he stop and stand there because I said so?
-Could never produce: his legs planting a braking step as a real one's do: that is the new body's.
-Passes if: a person on defence who presses L2 brakes once, sinks as he brakes, and stands still; a body never creeps.
-Spec: (1) With L2 held, the stick let go and a man who stands: one brake, planned so that it ends at guarding distance when there is room, and then he stands. If he stops short of his place by more than a step's worth, he takes it at a slide's speed and ends it with a stop, or stays: no speed that fades out. Which of the two feels meant: the Agent tries both, picks, and says why. (2) When the man moves, the pull that keeps him in front stays as strong as today, by the same rule: he slides, or he stands. (3) He goes down as he brakes and is in his stance as he stands: hips clearly lower than a stand (start from 12 cm at 1.90 m, a slider), the hands as today; up again when L2 is let go. Every defender in the L2 stance is drawn so, bots too once they use it (M192). (4) One L2: `defHelp` 3 (Both) is the default; the row with four choices leaves the pause menu, and the choice stays in the tuning panel.
-Not allowed: a shorter stop than Both has today; moving him against his stick; any change to a stop without L2 (he decides that by feel, see `docs/asked-for.md`).
-Must not change: the stop with the stick kept at him; closing in with a new push; L2 with the ball; the guest online plays by the host's setting; `defHelp` 0 as it was.
-Switch: `defSettle`, 1 by default; with it and `defHelp` at 0 the regression equals the baseline.
-Pass lines (the Agent's, only what "Passes if" needs):
-1. The regression at 0 equals the baseline; `npm run check` once (the menu test in it).
-2. `node mediator/checks/l2-person.js floaty`, "L2, both", and L2 pressed 4, 3.5, 3 and 2.5 m away with the stick let go: from his brake to a stand no time under 0.5 m/s longer than 0.2 s. Fails before (1 to 1.9 s).
-3. `node mediator/checks/l2-person.js thumb`, Both: in front of him no less often than today (29 and 29 of 40). Older test: `node tools/l2-stop.js by`, the stance held in front of a man who goes: he gets by no more often.
-4. Strips of one stop from the side, off over on, looked at: he sinks as he brakes. `npm run check:pose`.
-For the check (the director's, never the Agent's):
-a. A person on a script on defence, off and on, half-court 1v1 and 2v2, seeds 161 to 166: how often he is passed, how near he is at shots, pokes; bodies of 1.75, 1.95 and 2.15 m.
-b. The stick let go beside a man who jogs, stops, and goes again: no stop and start every few steps, no creeping.
-c. L2 pressed and let go quickly, with R2, as the man passes, shoots, picks up the ball; the drawn hips and feet through each (no jump, feet on the floor).
-d. The pause menu, offline and as an online host.
-Reading rule: line 1 exact. Stop condition: he is passed clearly more often because he no longer creeps along: show it and stop.
-Expected in CJ's game: run at the man with the ball, press L2: he drops, brakes and stands in front of him. No gliding.
-Results (Agent): commit 6826360 (main).
-- **What it does.** L2 held, the stick let go: one even brake to his place, between his own stop (6 m/s²) and Both's 8.5, then he stands (`defSettleStep`, src/defender.js). His man moves: he slides at the pull's one speed (1.0 m/s, as strong as before, from the first step) and stops. `defHelp` 3 is the default, the row is out of the pause menu.
-- **Stopped short: he stays.** Tried both. Taking the rest at a slide's speed made one press of L2 a stop, a dash at 3.3 m/s and a stop; staying is one brake and a stand, which is what "Passes if" says. A new push closes in. In his man's chest, or beside him by over 0.5 m (`defSettleStep`), he does go to his place, at 1.0 m/s, and stops.
-- **The Known on the drawing was not the cause.** `crouch` 0.04 in src/skeleton.js is only used with the animation off. In play every defender on the ball is drawn 12 to 13 cm under a stand already, L2 or not (measured, 1.98 m), so L2 changed nothing one could see. Now L2 takes him 12 cm further down (`defLow`, slider): 24 to 25 cm at 1.98 m, up again when it is let go. The hands' places are as they were. This is in src/anim.js.
-- **Outside the Area:** src/anim.js (above); sim/context.js, one word, because of this: CJ's last pick in the pause menu is saved in his browser and would have outlived the row, so src/tuning.js drops a saved `defHelp` from before M195 once (tested on the file alone: 0 and 2 become 3, a pick made after it stays). Also README.md, CLAUDE.md, docs/STATE.md, src/bugroots.js (generated).
-- **Line 1:** regression with `defSettle` 0 and `defHelp` 0 equal to the baseline; with both on equal too, so it is not recorded again. `npm run check` passed.
-- **Line 2** (`node tools/l2-stop.js settle`, new; seed 7), longest on the move under 0.5 m/s, before and after: pressed at 4 m 1.54 and 0.08 s, 3.5 m 1.54 and 0.08, 3 m 1.54 and 0.08, 2.5 m 1.38 and 0.03. He stands after 0.55 to 0.81 s (1.90 to 3.16), at 2.01, 1.48, 1.30 and 1.09 m. `l2-person.js floaty`, "L2, both": stands after 0.77 s (1.91), runs on 1.84 m (2.19); half his speed is gone after 0.38 s (0.29), because with room he brakes evenly to his place.
-- **Line 3, missed by one:** `l2-person.js thumb`, Both: stick kept 29 of 40 (29), let go 28 (29). The one is the farthest press of the 40 (4.44 m): he stands at 1.86 m, the count ends at 1.80. Taking the rest gives 29. In that list "lock on" and "harder stop" alone with the stick let go fall too (24 to 20, 20 to 17): they are only in the tuning panel now.
-- **Line 3, `l2-stop.js by`:** from a stand 5 of 24 get by (2 before), out of the run-out 5 (5). These are bodies that just touch, so I counted 128 starts (`--many`, new): 31 (30 before) and 72 (72). I read the 2 against 5 as chance.
-- **Line 4:** strips off and on looked at (`node tools/l2-stop.js sheet OUTDIR`, L2 at 3.5 m): on, he is down within 0.3 s of pressing and holds still from 0.9 s; off, he is still upright and gliding at 1.36 s. `check:pose` passed (in `npm run check`); its entries do not hold L2 on defence.
-- **Unchanged:** `l2-stop.js again` and the stop with the stick kept at him give the same metres as before.
-- **Still wrong:** in the middle of the brake the hips dip up to 9 cm below where he ends (a foot far behind pulls them down, as in every hard stop) and come up again.
-- **Not done, not checked:** a real online game (the new state is one number in the snapshot; `check:snapshot` passed); a pad in the hand, so how it feels; everything under "For the check". I looked at stills, not at a moving picture.
-Used by the Mediator (24 Dec 02:55, main at 7715f6d; long check: `lab`, topic 25): `l2-person.js floaty` and `thumb`, `l2-stop.js settle`, `move`, `by` and the strips give the Agent's numbers. Off over on: before he stood upright and crept for a second and a half; now he is down within 0.3 s, brakes on a long step and stands still from 0.9 s. No reason to hold it back; the verdict follows the check.
-Verdict (Mediator): -
-Outside review (after two misses): -
-CJ's game: -
-
 ## M192: A guard runs out at you, presses L2 in time to stop low in front of you, and guards you from there
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab` and on CJ's own idea of how; had its fresh look 23 Dec
 Owner: agent
@@ -428,6 +377,7 @@ Roadmap: line 2, fix what learning reveals
 Born from: the Results of M179 and M189, and topic 09; CJ's yes: "go for it", 23 Dec 14:54
 Why: CJ, 23 Dec 14:54, on the plan that he slows down before he reaches you: "go for it. should be that he uses L2 to force the quick stop and initiate proper guarding, rather than just slowing down in time to reach the spot. dont you think?" And 22 Dec 20:38, "Yes" to guards who no longer act on an old picture after a catch.
 Known (topic 09 on `lab`, researcher and checker, main at 9e3b863):
+- **Left over from M195** (`lab`, `results/25-check.md`, findings 1, 2, 4): L2 and the stick let go straight beside his man (90 degrees round) he stops and stays, the way to the rim open (`S.short = S.ran && s > 0.7 * da` in `defSettleStep` takes his place for "ahead"); a run under 2 m/s does not count as a run-out and gives two moves for one press; at every twitch of the man (0.15 s of stick) he takes a step of 25 to 35 cm.
 - **The cause, which the checker tried to break and could not:** he is still running out at his man, at 2.5 to 3 m/s, when he first sees him go (about 0.46 s after the catch). Only his speed toward the man counts: with that taken away he is passed 0 and 2 times in 36. 0.6 m more room at the same speed does nearly as much. So: too fast for how near he is.
 - He plans his run to stop only just at his place, as if he saw at once what the man does (`guardArrives`, `src/bot.js`; `want`, `src/defender.js`, the same in Red 1's own guarding). He sees it 0.19 s late.
 - **Bots never press L2 on defence** (`l2Stance` in `src/bot.js` is for studies only); Red 1's own guarding has no stick at all. What L2 does today for a person (`defStanceStick`, `defStayAssist`, `src/defender.js`): hips square to the man and never open, the stick moves him round the man, a slide at 65% of top speed (up to 10% more by perimeter rating), within 4 m of the man and while in front of him; past him it lets go. **It does not brake harder:** the brake is a body's hardest either way (6 m/s², Harper 2022), so from 3 m/s a stop takes about 0.5 s and 0.75 m. Pressed late, L2 cannot save him; so the moment he presses it is the point.
