@@ -1,0 +1,14 @@
+line no ball farthest apart 0
+line ball farthest apart 0
+let no ball farthest apart 0
+let ball farthest apart 0
+jogup no ball farthest apart 0
+jogup ball farthest apart 0
+turn45 no ball farthest apart 0
+turn45 ball farthest apart 0
+turn90 no ball farthest apart 0
+turn90 ball farthest apart 0
+turn180 no ball farthest apart 0
+turn180 ball farthest apart 0
+circle no ball farthest apart 0
+circle ball farthest apart 0
