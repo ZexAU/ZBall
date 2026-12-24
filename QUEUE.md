@@ -181,7 +181,7 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 26-researcher | Done | - |
-| 26-checker | Open | 26-researcher |
+| 26-checker | Taken | 26-researcher |
 
 ## 27: A sprint for the new man, from what we have: tried two ways
 Read by the Mediator: 24 Dec, 17:28
