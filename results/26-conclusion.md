@@ -26,7 +26,7 @@ Numbers in `26-data.md`. What follows is my reading of them. The letters' meanin
 **Tell the search three things:** the speed he really has after the touch, how much of the stick can still go into the other man, and that he must look for a new piece now. Without them, two men who run at each other slip past at full speed.
 
 - **His feet cope.** They slide a few centimetres in the second after a bump, not more.
-- **Weight now counts.** A heavy man moves a light one about two and a half times as far as the other way round, and about as far as today.
+- **Weight now counts.** A heavy man moves a light one about two and a half times as far as the other way round, and about as far as today. A light man moves a heavy one more than today (0.55 against 0.11 m).
 - **Still wrong:** he does not brace or stagger. When bumped in way (a) he bends far over, and heads and hands go through the other.
 
 ## 3. The ball

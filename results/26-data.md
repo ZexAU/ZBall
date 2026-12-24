@@ -59,7 +59,7 @@ In (a) low he reached about 2.2 m/s where 3.6 was asked (`trace.js`, one look at
 
 **Where his chest points** (20-minute games, middle value, away from his man): (a) 52 degrees, (b) 141, today 124. A bot guard turns his hips and runs. With the made-up person and L2: (a) 31, (b) 21, today 7.
 
-**Pictures:** four sheets, `film-*.jpg`, a still every 0.1 s, made by the page's own drawing. Looked at: six sheets in all. In (a) he is deep and wide before the drive. When touched he bends over until his back is nearly level (`film-a-away-stop-5.jpg`, 0.4 to 1.0 s). In (b) he stands higher with arms out, and his legs fold tight under him now and then (`film-b-away-back-4.jpg`, 0.8 to 1.1 s).
+**Pictures:** four sheets, `film-*.jpg`, a still every 0.1 s, made by the page's own drawing. Looked at: seven sheets in all. In (a) he is deep and wide before the drive. When touched he bends over until his back is nearly level (`film-a-away-stop-5.jpg`, 0.4 to 1.0 s). In (b) he stands higher with arms out, and his legs fold tight under him now and then (`film-b-away-back-4.jpg`, 0.8 to 1.1 s).
 
 ## 2. Bodies that meet
 
@@ -112,7 +112,7 @@ Equal weights, middle of five starts. Speeds are at the touch, 0.3 s later, 1 s 
 | Speed as it goes free, middle value | 4.8 to 5.0 m/s | 4.4 m/s |
 
 - **Reaction:** both bots may turn to it after 0.18 s. A person's wait is `P.defReaction`.
-- **No leap:** at the moment it goes free the ball moves about 4 cm in one step, which is its own speed (5 m/s at 120 steps a second). The same at the pick up.
+- **No leap:** at the moment it goes free the ball moves about 4 cm in one step, which is its own speed (5 m/s at 120 steps a second). At the pick up it is 4 cm in (a), 1.4 in (b).
 - **On main as it is** (`mainbug.js`, run on clean main): a knock of 4.85 m/s, given inside the step where a poke is given, is 0.01 m/s at the end of that step with the new man, and 4.83 with today's. `src/loop.js:17` puts the ball back where his dribble had it.
 - **Also on main:** `dribbleMeets` (`src/loop.js:20`) moves a ball that his dribble then places anew, and his ball leaves `src/handling.js:272` before the game's own steps. With the rules off, `looseMen` (`src/dribble.js:148`) lets no defender pick up a loose ball. These three were read, not run.
 
@@ -145,7 +145,7 @@ Twenty minutes each (seeds 11 to 14, 5 minutes a seed), bot against bot, sides c
 
 ## Not checked
 
-- **The page inside claude.ai itself:** I cannot sign in there. I opened the built files in Chromium with WebRTC taken away and under rules like claude.ai's for what a page may load. Every button was pressed and what it switches read back. A made-up pad and the W key moved him, L2 made him low, and the right stick shot. The listing of the first version on claude.ai showed all 83 files; for the second I only have its "saved" answer.
+- **The page inside claude.ai itself:** I cannot sign in there. I opened the built files in Chromium with WebRTC taken away and under rules like claude.ai's for what a page may load. Every button was pressed and what it switches read back. A made-up pad and the W key moved him, L2 made him low, and the right stick shot. claude.ai's own list for the second version, the one up now, shows all 83 files, and the check sums of the two changed ones match mine.
 - **Real hands on a pad.** Fouls, tiredness, other sizes and ratings, teammates, online.
 - **Seen by accident:** nothing of other topics' findings.
 
