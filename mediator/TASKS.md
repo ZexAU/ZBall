@@ -203,11 +203,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M201: He carries himself like a ballplayer: arms in the jog and the start, knees in the stand
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (55 building, 20 measuring)        For: how he looks, not how he moves; two ways behind letters; only the sandbox, no build check
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (55 building, 20 measuring)        For: how he looks, not how he moves; two ways behind letters; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | His arms in the jog and at the start, and his knees as he stands: two versions behind letters, on the game's full body.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words, on the man in the real game
 Why: CJ, 24 Dec 16:48, on `?man=new`: "yeah it's the new guy, defnitely better than ours. the jog animation definitely looks like it was from a female though. elbows tucked, short arm swings on take off. better, but this is likely prominent now there's a full torso. i notice the same on Trial A5, like knees in during idle". Older, and still true, 22 Dec 15:41, on the old sandbox: "arms like to swing a lot regardless of the step (...) he goes into full arm mode, instead of the "hands ready" or small movements with the legs".
