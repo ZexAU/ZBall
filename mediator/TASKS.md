@@ -239,48 +239,55 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
-## M178: The sandbox's body in the game: the footwork of 22 Dec drawn on every player
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 90 minutes (80 building, 10 running)        For: drawing only, a game's result must not move at all; its fresh look (rule 26) once CJ's specifics are in
+## M178: The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
+Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
 Owner: agent
 Result: -
-Area: src/motion.js (new), src/anim.js, src/skeleton.js, src/boot.js, src/bugroots.js, tools/motion-oneshot/ (new on main), docs/movement-animation.md
-CJ: wait | - | After the new body has his moves in the sandbox (M190, the jog, is Done); the Mediator rewrites this one then.
-Roadmap: line 2, fix what learning reveals (his feet notes of 22 Dec).
-Born from: CJ's words.
-Why: CJ, 22 Dec 13:01: "a similar sandbox, but adaptable to our game, that uses our idea (skeleton type, style) but fixes our legs, turns, pivots, etc."; 15:39, after steering it: "tried it, it feels crazy good. not perfect, and likely misses a couple "game" steps, but if i was building an olympics simulator, i'd start from this". Before: "feet get stuck on each other so often"; "two players getting tangled where their feet look identical for a time" (00:18, 00:21).
-CJ's specifics (22 Dec, from 15:40; he is still adding):
-- 15:41, arms: "arms like to swing a lot regardless of the step, because it implies i'll start running in a direction, he goes into full arm mode, instead of the "hands ready" or small movements with the legs, slow/small movements with the arms". Why (read in the code): the arms follow one run flag that a hard start turns on within 0.22 s, and the swing is at full size from 1.4 m/s, whatever the step. Wanted: arm size follows the real speed and how long he has been running; a short step, a shuffle or the first step of a start keeps the hands ready in front, moving little and slowly with the legs; the full pump only once he is really running.
-- 23 Dec 02:41, steering the sandbox again ("im going to jot all my thoughts because this was meant to be "the" standard that we try and achieve"):
-  - "jogging looks like power creep walking where there isn't much body movement and sprinting is just a fast version of it"
-  - "zig zags has him crossing his legs like he's very drunk"
-  - "L2 makes him do squats instead of a leaning forward prepared stance"
-  - "certain inputs while holding L2 can making him do a full spin"
-  - "im very scared for this step that we'll have another infinite loop of "not good try again" because our comparison data is nonexistent"
-- **So this task waits.** The sandbox is not the standard yet; its test only measured feet that slip, never whether he moves like a person. First M188 (a real player to compare with, which CJ approves), then the sandbox mended against it, one move at a time, then this.
-- **From topic 24 and its check, for the rewrite (read 24 Dec 02:55).** He leads the body (way 1): the check's own numbers give the sandbox's man in every row; it is the only way that keeps him. To put into the Spec, each measured there: (a) when the ball changes hands and only one side is of his kind, he stays drawn where he lost it, 3 to 4 m from his body: he must end with his role; (b) dribble moves and tiredness do not slow him; (c) a heavy man who runs into him as he stands hardly moves him (0.35 m, today 1.87); (d) his size on the screen is half of the trial pages', so the same movement is harder to see: a nearer camera on the page CJ judges; (e) the feet when the game takes over and hands back (shot, finish, L2, jump), half a metre apart; (f) no sprint: about 24 of the 30 lost dunks; (g) his joints and speeds differ in the twelfth place between Node and the browser: round them each step; (h) no online until his joints are in the snapshot. Order as in `results/24-conclusion.md` part 7, on A5 instead of A2.
-- **The next version in the game (24 Dec 02:32).** "In the game 1" (topic 24, `lab`) never showed CJ the new man: its start script stopped where claude.ai blocks online play (`$('netbtn')` missing), so he steered today's man (02:14: "if you told me it was the old game 1:1 i'd believe you"). It is not mended but replaced: the next page carries Trial A3 (A4 once M196 is through), not A2, with `if ($('netbtn'))` in `work/24-researcher/page/start.js`, and is opened with `RTCPeerConnection` taken away and every button pressed before CJ gets it. Still to ask him there: does he feel right on the real court, and is his slower start all right?
-Known: the Mediator's check of the branch is on "Asked for, not yet a task". `Motion.pose(S, dt)` (branch `motion-oneshot`, tools/motion-oneshot/motion.js) takes what the game knows and returns every joint; it wants 120 calls a second, the game draws once a picture (`updateAnim`, src/anim.js). It draws feet, legs, hips, trunk lean and a plain arm swing; it has no dribble, catch, shot, block or dunk arms. The switches of drawing live in `AP` (src/anim.js) with their own panel folder there.
-Lesson (docs/review-lessons.md, the T30 row): a port that brought over only "feet do not slide" was sent back, because CJ expected the sandbox as it looks. Judge this one beside the whole sandbox.
-Question it answers: do the players in my game move like the man I steered in the sandbox?
-Could never produce: a body that starts, stops or turns differently (the game still moves the bodies); better dribble, shot or dunk arms.
-Passes if: when a man runs, stops, cuts, turns, slides, pivots, gathers or jumps in the game he moves as in the sandbox: planted feet stay put, turns happen on the feet and two men's legs keep out of each other; his hands still do what they do today with the ball, a shot, a catch, a block and a dunk; and no game is played any differently.
-Spec: (1) `motion.js` comes to `src/` as it is on the branch, and the sandbox comes to main loading that one file (one system, not two). (2) With the switch on, everything `Motion.pose` draws is what the game draws for every man on the floor (you, team-mate, defender, helper, 5v5's six, an online friend's screen too): feet, legs, hips, trunk lean, free arms. Hands the game already places (the ball, a dribble, a catch, a reach, a shot, a block, a dunk) go on top, as today. (3) It is stepped at a fixed 120 a second whatever the screen draws, so 30, 60 and 144 pictures a second draw the same feet; paused and slow motion hold. (4) A layer that has the legs today (the jump shot's capture, a dunk or layup in the air) keeps them, and hands them over with no jump, both ways. (5) A restart, a check ball or any teleport starts the feet under the body in the same picture (M174's second cause). (6) The faults the Mediator found stay as they are and are listed in the Results as seen in the game; mending them is the next task.
-Not allowed: writing any game state from it, `Math.random`; changing how a body moves; mending the module's own look here beyond what the game needs to feed it.
-Switch: `AP.newBody`, 1 by default, in the Animation folder of src/anim.js; 0 draws as today.
+Area: src/newman/ (new), src/player.js, src/handling.js, src/dribble.js, src/loop.js, src/sbody.js, src/boot.js, src/tuning.js, src/panel.js, src/bugroots.js, tools/ (its checks), docs/movement-animation.md
+CJ: start | new chat | The man from Trial A5 on your real court, with ball and hoop. You open it with your own game link plus ?man=new; your normal game stays as it is.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words
+Why: CJ, 24 Dec 01:19: "even if we have to pause half the game to get this man in in some capacity, we'll do it"; 15:27, on Trial A5: "A5 feels similar, just slightly more grounded, better pacing", beside trial F, of which 14:19: "i still cant get over how good F in the last trial feels". 02:14, on the page that showed him the old man by mistake: "in the game feels nothing like any of our tests from tonight. if you told me it was the old game 1:1 i'd believe you": that must never be true of this one.
+Known:
+- The man: `tools/motion-oneshot/man-a/` on `motion-oneshot`, commit 88ad46a: `man.js` (body), `ball.js` (ball and arm), `arms.js`, the pools. 4.7 MB. Same stick, same man, to the last bit.
+- The body in the game was tried: `lab`, `work/24-researcher/in-the-game.patch` (on Trial A2; `src/manin.js`, hooks in `stepPlayer`, `loop.js`, `sbody.js`), results 24 and its check. **He leads:** the game's body goes where he goes, walls and lines stop him. In the other two ways he is no longer the man CJ liked.
+- **His ball was not tried in the game.** Topic 24 kept the game's dribble (`dribblePush` in src/dribble.js, the hand anchors in src/handling.js) and bent his arm to it. What CJ likes, a hard turn that waits for the ball and a hand change that waits, lives in A5's `ball.js` and in how it weighs on the search. With the game's dribble he would be another man.
+- The game's ball is a body in Rapier that everybody reads (`ballBody`, `ctl`): shot, pass, hoop, score, pokes, the bug log.
+- Hand-overs topic 24 measured: the game takes the body over for shots, layups, dunks, L2, a dead ball; faded in 0.18 s the arms are fine and the feet jump by about half a metre.
+- He has no sprint and starts slower than today's man (3.5 m/s after 0.5 s against 0.12). Known, wanted for now.
+- On that page he was half as big on the screen as on the trial pages, "the same movement is harder to see" (24-check).
+- His numbers differ in the last places between Node and the browser: round place, speed and joints each step (24-check).
+- The motion data's credits have to be shown where he is (as on the trial pages).
+- **CJ may mark moments on Trial A5** (24 Dec 15:28, `trial/read.js`; the Mediator puts them here as they come). What he marks as wrong is not mended in this task, unless it says so here.
+Question it answers: is he still the man I liked, on my own court, and can I score with him?
+Could never produce: a defender, a team-mate, a bot game, online; a sprint; new animations for shots and dunks.
+Passes if: CJ opens his link, dribbles about on the real court and says it is the man of A5; he shoots, lays it in, gets his rebound and goes on, and nothing jumps so that it bothers him.
+Spec:
+(1) **The switch.** `newMan`, 0 by default; `?man=new` in the address turns it on for that visit and opens Practice with you alone, no defender, no team-mate. His files load only then. A row in the pause menu of that visit changes between him and today's man under the same stick, both with ball and hoop.
+(2) **He leads, all the time, with his own ball.** A5 runs whole, stepped 120 a second by the game's own step: body, arms and, while he has it, the ball. Without the ball (after a rebound, a loose ball, just running) it is he as well, as on the trial page with the ball taken away. L2 is his own too, with and without the ball. Only what (4) names is the game's. The game's body, `ballBody` and `ctl` are set from him each step, so everything that reads them stays true. Same stick, same start: he does on the court what he does on the page. Place, speed and joints are rounded each step, so that Node and the browser agree.
+(3) **Hand-overs of the ball.** Shot, layup, dunk and a lost ball go to the game's own code from where the ball and he are, with the speed they have. A ball he picks up or catches comes back to him the same way. A shot is asked for as today. If the ball is on its way down or in the air when he asks, he takes it as soon as his hand can; no other wait is added. Square does nothing: there is nobody to pass to.
+(4) **Hand-overs of the body.** The game's own animation does the jump shot, the layup, the dunk and a jump for the ball, nothing else. Going over: the foot that stands stays where it stands, and the other goes to where the game wants it. Coming back: he begins in the piece of his pool whose feet and speed are nearest. No joint leaps, and no foot on the floor glides there.
+(5) Walls, the hoop's base and out of bounds stop him as they stop today's man, and he does not run on the spot against a wall.
+(6) He is drawn as the game draws its players today. In Practice with him the camera begins nearer, so that he is as big on the screen as on the trial page; zoom as always.
+(7) R2 does nothing with him and the pause menu's row says so in a word. The motion data's credits, as on the trial page, stand where he can be seen (the pause menu of that visit will do).
+Not allowed: the game's dribble with his body; today's man running for a rebound or on L2; changing how A5 moves to make a hand-over easier; sliders; turning it on by default.
+Must not change: with the switch off, everything.
+Switch: `newMan`, **0 by default** (an exception to "on by default", because half the game is not made for him yet).
 Pass lines (the Agent's, only what "Passes if" needs):
-1. Regression with it off and on: the same as the baseline both times, and the baseline is not recorded again. `npm run check` once, or each step that fails named with whether it fails on main without this.
-2. The one that fails before and passes after: what the game itself draws (not what the module returns), 60 s of 2v2, seed 211, off and on: legs of two men meeting a minute, planted steps that slid over 5 cm, ankles over 18 m/s against the body. On: at most 5, 1% and 5 a man a minute.
-3. While no other layer has the legs, the ankles drawn are within 1 cm of the module's own.
-4. CJ's own man with a scripted stick: a sprint, let go, a 180, a slide, a pivot, a jump shot off the run, a dunk. A strip of it, sandbox and game side by side, looked at; what still differs from the sandbox said in words.
-5. Older tests: `npm run check:pose` and `npm run check:shotref`.
+1. Switch off: the regression equals the baseline, `npm run check` once; the page loads no byte of his.
+2. **He is the man of A5:** the same 20 sticks of 20 s with hand changes in A5's own files and in the game, in the open court: every joint and the ball within 1 cm, all the way (open court only: at a wall he has to part from the page). And without the ball, and with L2 held, 5 each. First thing built, first thing shown.
+3. 40 shots off the dribble, 20 layups, 10 dunks, 20 balls picked up, from standing and running: every one goes out and he goes on after it. At each hand-over, over the whole of it: the standing foot glides at most 5 cm in all, no joint goes faster than 1.5 times its fastest in the half second before and after. From the press to the ball leaving his hand beside today's man, the same presses: the middle and the worst.
+4. The same make percentages as today's man from three spots, 200 shots each, within the spread.
+5. `?man=new` on GitHub Pages itself after the push, opened in Chromium: he is on (read back from the game), the row changes him and back, no errors. A made-up pad: dribble, X, right stick, O.
+6. Looked at: strips from the game's own camera of a start, a 180, side to side, a shot off the dribble, a layup, a rebound; the first three beside the trial page.
+7. A bug log of 30 s with him plays again with no difference.
 For the check (the director's, never the Agent's):
-a. The counts of line 2 on ten minutes of 5v5 and of 2v2, on seeds of your own, off and on.
-b. Each handover (run to jump shot and back, gather to dunk and back, catch, pivot to dribble, block, check-ball reset): no joint moves further in one picture than it does with the switch off, five of each.
-c. The same run drawn at 30, 60 and 144 pictures a second: the footprints agree within 2 cm.
-d. Strips at 10 pictures a second, sandbox and game side by side: jog, sprint, stop, a 90 and a 180 cut, a defensive slide, both pivots, a finish; bodies of 1.75, 2.05 and 2.21 m; CJ's log of 19 Dec 00:38 (`mediator/buglogs/2026-12-19-0038-5v5-skate.json.gz`) off and on.
-e. The time a picture takes in 5v5, off and on.
-Reading rule: lines 1 and 3 exact. Stop condition: if the game's result moves at all, or the arms cannot sit on the new body without breaking the shot (check:shotref), stop and show it.
-Expected in CJ's game: every player moves like the man in the sandbox; hands, shots and dunks as today.
+a. Line 2 on sticks of its own, near walls and lines too, and at 30, 60 and 144 pictures a second.
+b. Two hundred hand-overs of each kind from random moments: leaps, feet, balls that get stuck or lost.
+c. Ten minutes of random pad in Practice: errors, a ball or man out of the world, a state nothing leads out of.
+d. The normal game, 1v1, 2v2 and online, with the switch off.
+Reading rule: lines 1 and 7 exact, line 2 to its centimetre. Stop condition: (2) comes first. If layups or dunks will not go in the time, leave them out (the right stick then always shoots) and say so first in the Results. If the jump shot will not go either, push him with dribbling and picking up only and let CJ steer that: whether he is the man comes before whether he scores.
+Expected in CJ's game: at https://zexau.github.io/ZBall/?man=new he steers the man of Trial A5 on the real court, and can shoot, a touch later than today when the ball is on its way down. No sprint, no pass. His normal link is as it was.
 Results (Agent): -
 Verdict (Mediator): -
 Outside review (after two misses): -
