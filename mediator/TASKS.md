@@ -174,6 +174,9 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 ### Play the new man on the real court
 CJ: look | mediator | https://zexau.github.io/ZBall/?man=new, finished now: dribble, shoot off the dribble, lay it in, get your rebound, L2 with the ball. Does the shot come too late after you ask for it? Do his arms jump as it begins? (M178)
 
+### Play "The sprint" and "One against one 1"
+CJ: look | mediator | First rough pages of topics 27 and 26, letters clicked with the mouse: https://claude.ai/artifact/9zjYMpFs8c4C3LgGDQhNMW (R2 to run, men K, L, M) and https://claude.ai/artifact/7GScjtpv6G851jttNrdkWo (attack, then guard, ways G and H). First feel: which letter, and what looks wrong? (Which is which: `work/27-researcher/build-page27.js` and `work/26-researcher/build-page.py` on `lab`; not told to him before he has picked.)
+
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
