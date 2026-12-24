@@ -2,7 +2,7 @@
 //   const trial = await Trial.start({ id, men, dt, at });       id: this trial's name (a new trial, a new id). at: where the first man starts, { x, z, yaw }
 //   men: [{ name, make(at) -> m, step(m, input, dt) -> J, fixed: [objects m may point at that never change], drop: ['lists in m only kept for the numbers'], piece(m) -> the recording he is in }]
 //   every physics step:  J = trial.step(input)                  input: all the man is given (stick, L2, buttons), plain values
-//   trial.man: the man on the court now (m)
+//   trial.man: the man on the court now (m); trial.letter: his; trial.restart(at): he begins anew there (at.ball: with the ball or without; so does a change of letter)
 // Buttons: letters (cross left, right), "This one" (cross up), "That was weird" (cross down; L3 and R3 together; the touchpad click where a pad has one), one line for words.
 // Nothing may hang on the touchpad (button 17) alone: through GlosSI CJ's pad is an Xbox pad, buttons 0 to 16.
 // Kept in the page's own store (db), collection `trial`: lot-<id>, and one document a press. No store: the same lines as text to copy.
@@ -104,7 +104,7 @@ const Trial = (() => {
     const hit = b => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 250); };
     function show() { letters.forEach((b, i) => { b.classList.toggle('on', i === cur); b.setAttribute('aria-pressed', i === cur); }); const n = failed ? left.length : 0; bCopy.hidden = !n; bCopy.textContent = `Not saved: copy as text (${n})`; if (!n) text.hidden = true; }
     async function copy() { text.value = left.map(r => JSON.stringify(r)).join('\n'); text.hidden = false; try { await navigator.clipboard.writeText(text.value); say('copied, paste it in the chat'); } catch (e) { text.focus(); text.select(); say('press Ctrl+C'); } }
-    function change(i) { i = (i + N) % N; if (i === cur) return; const { x, z, yaw } = man; cur = i; changes++; enter({ x, z, yaw }); show(); }
+    function change(i) { i = (i + N) % N; if (i === cur) return; const { x, z, yaw } = man, ball = !!man.ballOf; cur = i; changes++; enter({ x, z, yaw, ball }); show(); }
     function pick() { hit(bThis); note('pick', { had: Object.fromEntries(had.map((s, i) => [L(i), Math.round(s * 10) / 10])), changes }); }
     function weird() { hit(bWeird); if (!steps) return; note('weird', { dt, steps: inputs.length, state: JSON.stringify(snaps[0].s), stick: runs(inputs) }); }
 
@@ -114,7 +114,7 @@ const Trial = (() => {
       requestAnimationFrame(pads);
     })();
     enter(at); show(); setTimeout(() => { if (left.length && !db) { failed = true; show(); } }, 15000);
-    return { step, get man() { return man; } };
+    return { step, restart: enter, get letter() { return L(cur); }, get man() { return man; } };
   }
   return { start, pack, unpack, replay };
 })();

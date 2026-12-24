@@ -4,33 +4,38 @@
 <meta charset="utf-8">
 <!-- Movement from recordings by mocap.cs.cmu.edu and by the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0, https://accad.osu.edu/research/motion-lab/system-data), and from BallPlay-M, SkillMimic (Apache 2.0), put on another body and cut -->
 <title>/*TITLE*/</title>
-<meta name="claude:search" content="/*TITLE*/: a basketball player dribbling a ball on a wooden court, seen from above at an angle. Change hands with Space, take the ball away with B. Steer him with the keys W A S D, a gamepad's left stick or a finger; hold C or L2 and he gets down to defend.">
+<meta name="claude:search" content="/*TITLE*/: a basketball player with a ball on a wooden court, two of him behind letters. Hold R2, Shift or the Sprint button and he sprints, with the ball or without it; buttons to say which one is right and to mark a weird moment. Steer with a gamepad, W A S D or a finger; turn the camera with the right stick, the mouse or Q and E.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:600 17px/1.3 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-h1{position:fixed;left:12px;top:12px;margin:0;padding:8px 14px 132px;background:rgba(10,20,22,.84);border-radius:6px;font-size:26px;line-height:1.1;min-width:270px}
-p{position:fixed;left:26px;top:50px;margin:0;color:#b9c7c4}
+#top{position:fixed;left:12px;top:12px;padding:8px 14px 12px;background:rgba(10,20,22,.84);border-radius:6px;width:316px}
+h1{margin:0;font-size:26px;line-height:1.1}
+p{margin:4px 0 8px;color:#b9c7c4;font-size:16px}
+#top button{height:44px;width:100%;margin-top:6px;border:2px solid #f3efe6;border-radius:6px;background:transparent;color:#f3efe6;font:inherit;cursor:pointer}
+#top button:hover{background:rgba(243,239,230,.16)}#top button:focus-visible{outline:3px solid #e2672c;outline-offset:2px}
+#speed{margin:8px 0 0;font-size:20px;font-variant-numeric:tabular-nums}
 #pad{position:fixed;left:26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:rgba(243,239,230,.16);touch-action:none;display:none}
 #pad i{position:absolute;left:40px;top:40px;width:52px;height:52px;border-radius:50%;background:#f3efe6}
-#low{position:fixed;right:26px;bottom:58px;width:84px;height:84px;border:0;border-radius:50%;background:rgba(243,239,230,.16);color:#f3efe6;font:inherit;touch-action:none;user-select:none;display:none}
+#fast{position:fixed;right:26px;bottom:58px;width:104px;height:104px;border:0;border-radius:50%;background:#e2672c;color:#1b1310;font:inherit;touch-action:none;user-select:none;-webkit-user-select:none;display:none}
+#fast.on{background:#f3efe6}
+#low{position:fixed;right:144px;bottom:58px;width:84px;height:84px;border:0;border-radius:50%;background:rgba(243,239,230,.16);color:#f3efe6;font:inherit;touch-action:none;user-select:none;display:none}
 #low.on{background:#f3efe6;color:#13262a}
-#ball{position:fixed;left:26px;top:122px;height:44px;padding:0 16px;border:2px solid #f3efe6;border-radius:6px;background:transparent;color:#f3efe6;font:inherit;cursor:pointer}
-#ball:hover{background:rgba(243,239,230,.16)}#ball:focus-visible{outline:3px solid #e2672c;outline-offset:2px}
-#hand{position:fixed;right:26px;bottom:158px;height:56px;padding:0 18px;border:0;border-radius:28px;background:#f3efe6;color:#13262a;font:inherit;touch-action:none;user-select:none;display:none}
-@media(pointer:coarse){#pad,#low,#hand{display:block}}
+#hand{position:fixed;right:26px;bottom:176px;height:56px;padding:0 18px;border:0;border-radius:28px;background:#f3efe6;color:#13262a;font:inherit;touch-action:none;user-select:none;display:none}
+@media(pointer:coarse){#pad,#low,#fast,#hand{display:block}}
 small{position:fixed;left:12px;right:12px;bottom:8px;font-size:13px;color:#3a2a17;pointer-events:none}
 #err{position:fixed;left:16px;right:16px;top:40%;padding:16px;background:#7a2217;border-radius:6px}
 [hidden]{display:none!important}
-@media(max-width:620px){#trial{top:196px!important}}
+@media(max-width:620px){#top{width:auto;right:196px;padding:6px 10px 10px}p{display:none}h1{font-size:20px}#trial{width:176px!important}#trial small{display:none}#top button{padding:0 4px}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="A basketball court with one player on it"></canvas>
-<h1>/*TITLE*/</h1><p>W A S D, or the left stick<br>Change hands: Space, or ✕ / A<br>Get down: hold C, or L2</p>
-<div id="pad"><i></i></div><button id="low" type="button">L2</button><button id="hand" type="button">Change hands</button><button id="ball" type="button">Take the ball away</button>
+<div id="top"><h1>/*TITLE*/</h1><p>Sprint: hold R2, or Shift<br>Steer: left stick, or W A S D<br>Camera: right stick, mouse, Q, E<br>Start at one end: △ / Y, or R<br>Change hands: ✕ / A, or Space<br>Ball away, back: ○ / B, or key B<br>Get down: hold L2, or C</p>
+<button id="end" type="button">Start at one end</button><button id="ball" type="button">Take the ball away</button><div id="speed" aria-hidden="true">0.0 m/s</div></div>
+<div id="pad"><i></i></div><button id="low" type="button">L2</button><button id="hand" type="button">Change hands</button><button id="fast" type="button">Sprint</button>
 <small>Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)</small>
 <div id="err" role="alert" hidden></div>
 <script>/*TRIAL*/</script>
@@ -44,7 +49,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color('#13262a'); 
 const sun = new THREE.DirectionalLight('#fff6e8', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 50 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
 
 /* the court, as in the footwork sandbox */
-const CX = 14, CZ = 7.5, WX = 16, WZ = 9.5;
+const CX = 14, CZ = 7.5, WX = 21, WZ = 14.5;
 { const S = 64, cv = document.createElement('canvas'); cv.width = WX * 2 * S; cv.height = WZ * 2 * S; const g = cv.getContext('2d'), X = x => (x + WX) * S, Z = z => (z + WZ) * S, px0 = X(-CX), pz0 = Z(-CZ), pw = CX * 2 * S, ph = CZ * 2 * S;
   g.fillStyle = '#1f4a4a'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#d9a46a'; g.fillRect(px0, pz0, pw, ph); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, plank = 0.18 * S;
   for (let z = pz0; z < pz0 + ph; z += plank) { let x = px0 - rnd() * 3 * S; while (x < px0 + pw) { const len = (1.5 + rnd() * 2.5) * S, l = 62 + rnd() * 10; g.fillStyle = `hsl(30 ${55 + rnd() * 10}% ${l}%)`; g.fillRect(Math.max(x, px0), z, Math.min(len, px0 + pw - x), plank - 1); x += len; } }
@@ -78,28 +83,37 @@ const ask = { swap: false, away: false }, other = () => ask.swap = true, away = 
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.target.matches('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) other(); } if (e.code === 'KeyB' && !e.repeat) away(); });
 $('hand').onpointerdown = e => { e.preventDefault(); other(); }; $('ball').onclick = () => { away(); $('ball').blur(); };
 const was = [false, false]; function press() { const now = [false, false]; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) for (const i of [0, 1]) if (g.buttons[i] && g.buttons[i].pressed) now[i] = true; if (now[0] && !was[0]) other(); if (now[1] && !was[1]) away(); was[0] = now[0]; was[1] = now[1]; }
-const held = { key: false, touch: false }; addEventListener('keydown', e => { if ((e.code === 'KeyC' || e.key === 'Shift') && !e.target.matches('input,textarea')) held.key = true; }); addEventListener('keyup', e => { if (e.code === 'KeyC' || e.key === 'Shift') held.key = false; }); addEventListener('blur', () => held.key = false);
-{ const b = $('low'), set = v => { held.touch = v; b.classList.toggle('on', v); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); set(true); }; b.onpointerup = b.onpointercancel = () => set(false); }
+const held = { key: false, touch: false }; addEventListener('keydown', e => { if (e.code === 'KeyC' && !e.target.matches('input,textarea')) held.key = true; if (e.key === 'Shift' && !e.target.matches('input,textarea')) held.run = true; }); addEventListener('keyup', e => { if (e.code === 'KeyC') held.key = false; if (e.key === 'Shift') held.run = false; }); addEventListener('blur', () => held.key = held.run = false);
+for (const [id, k] of [['low', 'touch'], ['fast', 'tapRun']]) { const b = $(id), set = v => { held[k] = v; b.classList.toggle('on', v); }; b.oncontextmenu = e => e.preventDefault(); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); set(true); }; b.onpointerup = b.onpointercancel = () => set(false); }
 function low() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.buttons[6] && (g.buttons[6].pressed || g.buttons[6].value > 0.3)) return true; return held.key || held.touch; }
+// R2 is button 7
+function fast() { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.buttons[7] && (g.buttons[7].pressed || g.buttons[7].value > 0.3)) return true; return !!(held.run || held.tapRun); }
 function stick() {
   const on = (...c) => c.some(k => keys.has(k)) ? 1 : 0; let x = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + touch.x, y = on('KeyS', 'ArrowDown') - on('KeyW', 'ArrowUp') + touch.y;
   for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const l = Math.hypot(g.axes[0], g.axes[1]); if (l > 0.18) { const k = Math.min(1, (l - 0.18) / 0.72) / l; x += g.axes[0] * k; y += g.axes[1] * k; } }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   const a = cam.userData.yaw, c = Math.cos(a), s = Math.sin(a); let wx = x * c + y * s, wz = -x * s + y * c;   // right on the screen, and towards the camera
-  if (Math.abs(man.x) > CX - 0.3 && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - 0.3 && wz * man.z > 0) wz = 0; return { x: wx, z: wz, low: low() };
+  const room = v => 0.3 + 0.8 * Math.max(0, Math.abs(v) - 4); if (Math.abs(man.x) > CX - room(man.vx) && wx * man.x > 0) wx = 0; if (Math.abs(man.z) > CZ - room(man.vz) && wz * man.z > 0) wz = 0; return { x: wx, z: wz, low: low(), fast: fast() };   // the faster he is, the sooner the edge of the court takes the stick away
 }
 
-let man; const trial = await Trial.start({ id: /*ID*/, men, dt: DT, at: { yaw: -Math.PI / 4 + Math.PI / 2 } }), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3((man = trial.man).x, 0.8, man.z); cam.userData.yaw = Math.PI / 4;
-let J = trial.step({ x: 0, z: 0, low: false }), P = J, ball = man.ballOf; const at = () => ball ? { x: ball.x, y: ball.y, z: ball.z } : null; let b0 = at(), b1 = b0, last = performance.now(), acc = 0;
+let man; const END = { x: -CX + 0.9, z: 0, yaw: Math.PI / 2 }, trial = await Trial.start({ id: /*ID*/, men, dt: DT, at: END }), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), look = new THREE.Vector3((man = trial.man).x, 0.95, man.z); cam.userData.yaw = 0.3; cam.userData.tilt = 14;
+let J = trial.step({ x: 0, z: 0, low: false }), P = J, ball = man.ballOf; const at = () => ball ? { x: ball.x, y: ball.y, z: ball.z } : null; // start at one end, looking down the court: button 3 of a pad, R. The ball stays as it was
+let fresh = false; const atEnd = () => { trial.restart({ ...END, ball: !!man.ballOf }); fresh = true; }; $('end').onclick = () => { atEnd(); $('end').blur(); }; addEventListener('keydown', e => { if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.target.matches('input,textarea')) atEnd(); }); let y3 = false; let b0 = at(), b1 = b0, last = performance.now(), acc = 0;
 const mix = (a, b, k) => { const o = { headR: b.headR }; for (const n in b) { const q = b[n], p = a[n]; if (q && q.x !== undefined) o[n] = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, z: p.z + (q.z - p.z) * k }; } return o; };
+// the camera: right stick, Q and E, or drag
+const spin = { l: 0, r: 0 }; addEventListener('keydown', e => { if (e.target.matches('input,textarea') || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyQ') spin.l = 1; if (e.code === 'KeyE') spin.r = 1; }); addEventListener('keyup', e => { if (e.code === 'KeyQ') spin.l = 0; if (e.code === 'KeyE') spin.r = 0; }); addEventListener('blur', () => spin.l = spin.r = 0);
+const tiltTo = v => cam.userData.tilt = Math.max(4, Math.min(60, v)); canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId); canvas.onpointermove = e => { if (canvas.hasPointerCapture(e.pointerId)) { cam.userData.yaw -= e.movementX * 0.008; tiltTo(cam.userData.tilt + e.movementY * 0.2); } };
+function turnCam(el) { let x = spin.r - spin.l, y = 0, b3 = false; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const a = g.axes[2] || 0, c = g.axes[3] || 0; if (Math.abs(a) > 0.15) x += a; if (Math.abs(c) > 0.15) y += c; if (g.buttons[3] && g.buttons[3].pressed) b3 = true; } if (b3 && !y3) atEnd(); y3 = b3; cam.userData.yaw += x * 2.4 * el; if (y) tiltTo(cam.userData.tilt + y * 45 * el); }
 function frame(now) {
-  const el = Math.min(0.1, (now - last) / 1000); last = now; acc += el; press(); const s = stick(); while (acc >= DT) { P = J; b0 = b1; const i = { x: s.x, z: s.z, low: s.low }; if (ask.swap) i.swap = true; if (ask.away) i.away = true; ask.swap = ask.away = false; J = trial.step(i); man = window.man = trial.man; if (ball !== man.ballOf) { ball = man.ballOf; ballMesh.visible = !!ball; b0 = null; $('ball').textContent = ball ? 'Take the ball away' : 'Give him the ball'; } b1 = at(); b0 = b0 || b1; acc -= DT; }
-  drawMan(mix(P, J, acc / DT)); if (ball) { const k = acc / DT; ballMesh.position.set(b0.x + (b1.x - b0.x) * k, b0.y + (b1.y - b0.y) * k, b0.z + (b1.z - b0.z) * k); ballMesh.quaternion.set(...ball.turn); } const w = innerWidth, h = innerHeight, asp = w / h, hh = 2.3 * Math.max(1, 0.8 / asp), a = cam.userData.yaw, p = 24 * Math.PI / 180, k = 1 - Math.exp(-7 * el); look.x += (man.x + man.vx * 0.12 - look.x) * k; look.z += (man.z + man.vz * 0.12 - look.z) * k;
+  const el = Math.min(0.1, (now - last) / 1000); last = now; acc += el; press(); turnCam(el); const s = stick(); if (man !== trial.man) fresh = true; while (acc >= DT) { P = J; b0 = b1; const i = { x: s.x, z: s.z, low: s.low, fast: s.fast }; if (ask.swap) i.swap = true; if (ask.away) i.away = true; ask.swap = ask.away = false; J = trial.step(i); man = window.man = trial.man; if (ball !== man.ballOf) { ball = man.ballOf; ballMesh.visible = !!ball; b0 = null; $('ball').textContent = ball ? 'Take the ball away' : 'Give him the ball'; } b1 = at(); b0 = b0 || b1; if (fresh) { fresh = false; P = J; b0 = b1; } acc -= DT; }
+  drawMan(mix(P, J, acc / DT)); if (ball) { const k = acc / DT; ballMesh.position.set(b0.x + (b1.x - b0.x) * k, b0.y + (b1.y - b0.y) * k, b0.z + (b1.z - b0.z) * k); ballMesh.quaternion.set(...ball.turn); } const w = innerWidth, h = innerHeight, asp = w / h, hh = 1.75 * Math.max(1, 0.9 / asp), a = cam.userData.yaw, p = cam.userData.tilt * Math.PI / 180, k = 1 - Math.exp(-7 * el); if (Math.hypot(man.x - look.x, man.z - look.z) > 6) { look.x = man.x; look.z = man.z; } look.x += (man.x + man.vx * 0.2 - look.x) * k; look.z += (man.z + man.vz * 0.2 - look.z) * k;
   if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
   cam.position.set(look.x + Math.sin(a) * Math.cos(p) * 60, look.y + Math.sin(p) * 60, look.z + Math.cos(a) * Math.cos(p) * 60); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh }); cam.updateProjectionMatrix(); cam.lookAt(look); sun.position.set(look.x - 6, 18, look.z + 9); sun.target.position.copy(look);
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
-window.shown = () => ({ man, J });   // for trial/check.js
+window.shown = () => ({ man, J, letter: trial.letter, stick: stick(), cam: cam.userData.yaw, tilt: cam.userData.tilt });   // for trial/check.js
+setInterval(() => $('speed').textContent = Math.hypot(man.vx, man.vz).toFixed(1) + ' m/s', 150);
+{ const pad = $('pad'), nub = pad.firstElementChild, set = (x, y) => { touch.x = x; touch.y = y; nub.style.transform = 'translate(' + x * 40 + 'px,' + y * 40 + 'px)'; }, go = e => { const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - 66) / 46, y = (e.clientY - r.top - 66) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } set(x, y); }; pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); go(e); }; pad.onpointermove = e => { if (pad.hasPointerCapture(e.pointerId)) go(e); }; pad.onpointerup = pad.onpointercancel = () => set(0, 0); }
 Object.assign(window, { man, stickNow: stick, ballNow: () => ball }); requestAnimationFrame(frame);
 </script>
 </body>

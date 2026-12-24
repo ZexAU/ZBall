@@ -59,6 +59,13 @@ const BallOf = Man => {
     }
     return best;
   }
+  // THE BALL IS OUT IN FRONT and the stick goes over (M203): how far he may bend his run that way already (radians) and still have his hand on the ball when it is back. As fast as his feet can turn him at this speed, and no more than S9.bend: beyond that he would have to brake
+  function bendTo(b, m, st) {
+    const l = Math.hypot(st.x, st.z), v = Math.hypot(m.vx, m.vz); if (b.state !== 'air' || !b.m || l < 0.7 || !st.fast || st.low || v < 3) return 0; const h = headXZ(m.vx, m.vz), to = wrap9(headXZ(st.x, st.z) - h); if (Math.abs(to) > 2) return 0;
+    const T = b.m.t, f = b.m.f, n = N(b.to), J = m.J, w = Man.SP.grip / Math.max(3, v) * 0.5, sh = J['sh' + n], c0 = Math.cos(m.yaw), s0 = Math.sin(m.yaw), dx = sh.x - m.x, dz = sh.z - m.z, out = dx * c0 - dz * s0, fw = dx * s0 + dz * c0, y0 = m.yaw;
+    for (const k of [1, 0.8, 0.6, 0.45, 0.3, 0.15]) { const e = Math.min(Math.abs(to), S9.bend) * k, g = Math.sign(to), t1 = Math.min(T, e / w), a = w * t1, R = v / w, x = g * R * (1 - Math.cos(a)) + g * Math.sin(a) * v * (T - t1), z = R * Math.sin(a) + Math.cos(a) * v * (T - t1), mx = m.x + z * Math.sin(h) + x * Math.cos(h), mz = m.z + z * Math.cos(h) - x * Math.sin(h), yw = y0 + g * a, q = at({ yaw: yw }, { x: mx, z: mz }, out, fw, sh.y), P = add(f, face9(m, yw, b.to), S.r); if (len(sub(P, q)) < armLen - S9.spare) return g * e; }
+    return 0;
+  }
   // from which side the palm comes to it: his outside and a little behind, over the top when he stands, lower on it when he runs
   // and on the side it is getting away to, if it moves against his body (rx, rz), because only from there can he stop it
   const face = (m, yaw, h, rx = 0, rz = 0) => { const k = runs(m), d = dirW(yaw, h * 0.75, mixN(0.6, 0.12, k), mixN(-0.25, -0.5, k)), l = Math.hypot(rx, rz), w = S.stop * Math.max(0, l - 0.7) / (l || 1); return w ? unit(V(d.x + rx * w, d.y, d.z + rz * w)) : d; };
@@ -78,10 +85,10 @@ const BallOf = Man => {
   const low = (d, most) => { const h = Math.hypot(d.x, d.z), R = armLen + S.bent; if (h >= R || d.y > 0) return 0; return clamp(-d.y - Math.sqrt(R * R - h * h), 0, most); };
   const drive = (p, v, q, w, t, most) => { const k = 6 / (t * t), a = V(0, 0, 0); for (const c of 'xyz') a[c] = k * (q[c] - p[c]) - (4 * v[c] + 2 * w[c]) / t; const l = len(a); return l > most ? mul(a, most / l) : a; };
 
-  /* THE BALL AT SPEED (topic 29). In a sprint he pushes it out in front of him with a long arm and runs after it. The hand is behind it and a little above, it goes down and forward, comes up high off the floor, and he takes it again near the top of its rise.
+  /* THE BALL AT SPEED (M203; P's, lab topic 29). In a sprint he pushes it out in front of him with a long arm and runs after it. The hand is behind it and a little above, it goes down and forward, comes up high off the floor, and he takes it again near the top of its rise.
      It is a free ball all the way: gravity, and a floor that grips it. A ball that comes down without spin loses S9.grip of its speed along the floor at its first bounce (a hollow ball, grip 0.15: Cross); that is why he can run onto it.
      Between two touches the arm swings with the other one. A stick turned or let go while it is out there is heard when he has it again */
-  const S9 = { grip: 0.54, top: 1.30, meetV: -0.7, ahead: 0.55, out: 0.17, hold: 0.19, first: 0.26, reach: 0.25, low: 0.88, wait: 1.3, waitGo: 0.4, behind: 0.6, side: 0.12, head: 0.30, wHead: 60 };   // head: so much room between his head and the ball's skin (m)
+  const S9 = { grip: 0.54, top: 1.30, meetV: -0.7, ahead: 0.55, out: 0.17, hold: 0.19, first: 0.26, reach: 0.25, low: 0.88, wait: 1.3, waitGo: 0.4, behind: 0.6, side: 0.12, head: 0.30, wHead: 60, bend: 0.8, spare: 0.18 };   // head: so much room between his head and the ball's skin (m)
   const sprints = (m, b) => b.sprint !== false && !!m.gen && !(m.gen.last === 'stop' || m.gen.last === 'turn' || m.gen.last === 'ease') && m.gen.want > 5 && Math.abs(wrap9(headXZ(m.stick.lx, m.stick.lz) - headXZ(m.vx, m.vz))) < 0.3;
   const headXZ = (x, z) => Math.atan2(x || 0, z || 0), wrap9 = a => Math.atan2(Math.sin(a), Math.cos(a));
   const thOf = (td, T, fast) => fast ? td + S9.grip * (T - td) : T;
@@ -114,7 +121,7 @@ const BallOf = Man => {
     const pd = b.state === 'hand' && b.vy < -0.5 && b.plan, air = b.state === 'air' || !!pd;   // once it is on its way down it is as good as gone
     { const l = Math.hypot(st.x, st.z); b.sprint = !!b.held9 || !!st.fast && !st.low && l > 0.7; const out = b.fast && b.state === 'air' || pd && pd.fast && b.vy < -1.5 || b.state === 'hand' && b.plan && b.plan.fast && (b.t > 0.06 || (b.vx - m.vx) * Math.sin(m.yaw) + (b.vz - m.vz) * Math.cos(m.yaw) > 1), z = m.gen && !m.gen.last;
       if (out && z && !b.held9 && (!st.fast || st.low || Math.hypot(st.x - b.st.x, st.z - b.st.z) > 0.15)) { b.held9 = { x: b.st.x, z: b.st.z, t: 0 }; b.sprint = true; }
-      if (b.held9) { b.held9.t += dt; b.held = null; if (out && b.held9.t < S9.wait) { b.waits = true; m.ballIn = b.m ? b.m.t : 0.3; return { x: b.held9.x, z: b.held9.z, low: false, fast: true }; } b.waited = b.held9.t; b.held9 = null; b.sprint = !!st.fast && !st.low && l > 0.7; b.st = { x: st.x, z: st.z }; b.hardT = 0; }
+      if (b.held9) { b.held9.t += dt; b.held = null; if (out && b.held9.t < S9.wait) { b.waits = true; m.ballIn = b.m ? b.m.t : 0.3; const e = bendTo(b, m, st), h = headXZ(m.vx, m.vz) + e; return e ? { x: Math.sin(h), z: Math.cos(h), low: false, fast: true } : { x: b.held9.x, z: b.held9.z, low: false, fast: true }; } b.waited = b.held9.t; b.held9 = null; b.sprint = !!st.fast && !st.low && l > 0.7; b.st = { x: st.x, z: st.z }; b.hardT = 0; }
       // off from a stand: he waits until he has it, then throws it ahead and goes after it
       if (st.fast && !st.low && l > 0.7 && !m.gen && m.mode !== 'set' && Math.hypot(m.vx, m.vz) < 1.2 && (b.go9 || 0) < S9.waitGo && (b.state === 'air' || b.vy < -0.6)) { b.go9 = (b.go9 || 0) + dt; b.waits = true; return { x: 0, z: 0, low: false, fast: false }; } if (l < 0.3 || m.gen) b.go9 = 0; }
     const l = Math.hypot(st.x, st.z), g = Math.hypot(b.st.x, b.st.z), hard = Math.hypot(st.x - b.st.x, st.z - b.st.z) > S.hard; b.waits = false;

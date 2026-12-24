@@ -250,12 +250,11 @@ const Man = (() => {
     const ux = h.x / l, uz = h.z / l, al = x * ux + z * uz, sd = Math.abs(x * uz - z * ux); if (al > 0.85 * l && sd < 0.3) { h.t = h.rest = 0; if (v < 1) { h.x = x; h.z = z; } return { x, z }; }
     h.t += dt; if (Math.hypot(x, z) < 0.3 && v < 4) h.rest = (h.rest || 0) + dt; if (al < -0.3 || (al < -0.1 && v > 12 && sd < 0.25) || sd > 0.35 || h.rest > 0.015 || h.t > 0.12) { h.x = x; h.z = z; h.t = h.rest = 0; const g = Math.hypot(x, z); if (al < -0.1 && v > 4) { h.go = { x: x / g, z: z / g, a: g, t: 0 }; return { x: h.go.x, z: h.go.z }; } return { x, z }; }
     return { x: h.x, z: h.z }; }
-  /* THE SPRINT. R2 (stick.fast) held and the stick well over: from a run of SP.from he goes over into the written strides, at the moment of them that fits his body best, speeds up as a man does, and holds SP.top.
-     Out of it: R2 let go, he eases off to a run and the search takes over; the stick let go or thrown to the side, he brakes first. The search and the 180 get him at SP.out, a speed the recordings know */
+  /* THE SPRINT (M203): P of The sprint 2 (lab, topics 27 and 29). R2 (stick.fast) held and the stick well over: from a stand, a jog or the 180 he drops, leans and drives out with short steps that grow, and holds X9.top.
+     It is one more piece of his pool, but written while he runs, 2 s ahead (GC, G0). R2 let go: he eases off to a run and the search takes over; the stick let go or thrown to the side: he brakes first.
+     The arms written here are P's. Only the ball's arm still shows them; an arm with no ball is carry.js's (sprintRow) */
   const CYC = typeof SPRINT_CYCLE !== 'undefined' ? SPRINT_CYCLE : require('./sprint-cycle.js');
-  // stride.js: ONE STRIDE AT ANY SPEED, two ways. Put into man.js by make-man.js (it uses his bones' lengths, LEN, SHIN and at).
-//   way 'a': the recorded stride (cycle-data.js) stretched to the published numbers.   way 'b': legs worked out from the numbers alone, under the recorded trunk and arms.
-//   pose(way, ph, v, acc, o) fills o: y (hips' height), toe [L, R] (x, y, z against the hips' floor point), dir {bone: unit vector}, down (1 left, 2 right). ph: 0 the left foot lands, 0.5 the right one
+  // ONE STRIDE AT ANY SPEED, out of the recorded one (sprint-cycle.js) and the published numbers. poseN fills o: y (hips' height), toeL, toeR (x, y, z against the hips' floor point), dir {bone: unit vector}, down (1 left, 2 right). Phase 0: the left foot lands, 0.5 the right one
 const Stride = (C, LEN, thigh, shin) => {
   const cl = (v, a, b) => v < a ? a : v > b ? b : v, D = Math.PI / 180, W = C.W, frac = x => x - Math.floor(x);
   /* THE NUMBERS. Stride length and time on the ground: Dorn, Schache and Pandy 2012 (runners of 1.76 m at 3.49, 5.17, 6.96, 8.99 m/s), brought to a man of 1.90 m as runners of the same shape scale: lengths by k, times and speeds by its root */
@@ -281,9 +280,7 @@ const Stride = (C, LEN, thigh, shin) => {
   const warp = (p, f, own) => p < f ? p * own / f : own + (p - f) * (1 - own) / (1 - f);
   const PAD = 0.0285; let FL = 0.2, FA_ = 0.15, FU = 0.08;
   const setFoot = (l, fw, up) => { FL = l; FA_ = fw; FU = up; };
-// stride29.js: THE SPRINTER'S STRIDE. Put inside Stride (stride.js) by make-man29.js; it uses that file's recorded curves and published lengths.
-//   One picture is worked out from one row R of numbers (sprint29.js writes the rows). A foot on the floor stands where the row says it stands, so the body can speed up over it as hard as it likes.
-//   F: what is switched on. start (the drop, the short steps), lean, arms (they pump while he drives), top (arms and trunk at full speed), out (how the effort goes out of him)
+// One picture is worked out from one row R of numbers (next9 writes the rows). A foot on the floor stands where the row says it stands, so the body can speed up over it as hard as it likes
 const Q = { ph: 0, v: 1, a: 2, e: 3, lean: 4, arm: 5, b: 6, x: 7, hip: 8, ts: 9, ct: 10, front: 11, t: 12, hold: 13, sb: 14, bob: 15, amp: 16, ws: 17, foot: 18 }, QF = 7, QW = 18 + 2 * QF;   // of a foot: 0 how it is (0 in the air, 1 stands, 2 steps back), 1 where it stands, 2 how far to its side, 3 and 4 the same as it left the floor (3 against the hips), 5 the phase at which it left, 6 where the step back goes
 const A29 = { front: [42, 62], back: [64, 70], inFront: [74, 78], inBack: [98, 116], peak: 0.27, side: [0.10, 0.20], cross: -0.30, twist: 9 };   // arms at full speed and on the first step: upper arm before and behind the trunk (degrees; first step: Ito and others 64 and 69), the elbow's inside angle in front and behind, the phase of his own leg at which the hand is in front
 const WN = [4, 3];   // as he leaves the floor the leg is nearly straight, and there a hand's breadth is a big angle: no faster than this (radians a stride)
@@ -320,7 +317,7 @@ function turnX2(d, e) { const c = Math.cos(e), z = Math.sin(e); return [d[0], d[
   return { poseN, Q: Object.assign({ QW }, Q), N, S, A: A29, setFoot };
 };
 
-  const SP = { top: 7, from: 3.7, ask: 5.6, tau: 1.0, acc: 4, brake: 6, ease: 3, out: 4.4, easeOut: 4.9, grip: 12, bend: 0.9, jerk: 0.09, bank: 0.8, keep: 40, back: 4 };
+  const SP = { top: 7, ask: 5.6, brake: 6, ease: 3, easeOut: 4.9, grip: 12, bend: 0.9, bank: 0.8, keep: 40 };
   let STR = null; const stride = () => { if (!STR) { STR = Stride(CYC, LENS(), LEN[(at.kneeL - 1) / 3], SHIN); STR.setFoot(LEN[(at.ankleL - 1) / 3], ...FOOTAT); } return STR; }, LENS = () => Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]]));
   const FOOTAT = (() => { let k = 0; while (!DOWN[k]) k++; const l = LEN[(at.ankleL - 1) / 3], h = 0.068; return [Math.sqrt(Math.max(0, l * l - h * h)), h]; })();
   const GC = { id: 'sprint', from: 0, mir: 0, f0: 2 * N1, n: NG, p102: false }, G0 = GC.f0; const GI = clips.length; clips.push(GC); CLIP.fill(GI, G0, N);
@@ -341,8 +338,7 @@ function turnX2(d, e) { const c = Math.cos(e), z = Math.sin(e); return [d[0], d[
   // he leans into a bend: all of him turned round the line he runs on, at the floor
   function bank(m, J, dt) { const v = Math.hypot(m.vx, m.vz), w = m.gen ? clamp((m.info.turn || 0) * v / 9.81, -0.8, 0.8) * SP.bank : 0; m.tr = m.gen ? (m.tr || 0) + ((m.info.turn || 0) - (m.tr || 0)) * (1 - Math.pow(0.5, dt / 0.1)) : 0; m.bk1 = (m.bk1 || 0) + (w - (m.bk1 || 0)) * (1 - Math.pow(0.5, dt / 0.09)); m.bk = (m.bk || 0) + (m.bk1 - (m.bk || 0)) * (1 - Math.pow(0.5, dt / 0.09)); if (Math.abs(m.bk) < 1e-4) return J; const c = Math.cos(m.bk), s = Math.sin(m.bk), lx = Math.cos(m.yaw), lz = -Math.sin(m.yaw), K = {}; for (const k in J) { const p = J[k]; if (p && p.x !== undefined && p.y !== undefined) { const l = (p.x - m.x) * lx + (p.z - m.z) * lz, y = p.y, l2 = l * c + y * s, y2 = Math.max(k.startsWith('t') || k.startsWith('h') && k.startsWith('heel') ? 0.02 : 0, y * c - l * s); K[k] = v3(p.x + (l2 - l) * lx, y2, p.z + (l2 - l) * lz); } else K[k] = p; } return K; }
 
-  /* THE SPRINT 2 (topic 29). FL: which parts of it this man has; none: he sprints as in topic 27. start: from a stand, a jog and the 180 he drops, leans and drives out with short steps that grow. lean, arms, top, out: see stride29.js
-     Rows R (stride29.js, Q): one picture each, every one worked out from the one before, so that he can be asked for something else at any moment */
+  /* THE ROWS (Q): one picture each, every one worked out from the one before, so that he can be asked for something else at any moment */
   const X9 = { top: 7, ballTop: 0.95, a0: 8.6, vr: 8.25, early: 3.5, step: 0.226, tb: 0.13, stepBack: -0.30, brake: 5.5, out: 3.4, stand: 1.3, turnIn: 1.0, off: 0.6, eTop: 8, fromSet: 103 };
   const row = i => RB.subarray(i * 40, i * 40 + 40), Q9 = () => stride().Q, tab = (X, Y, x) => { if (x <= X[0]) return Y[0]; for (let i = 1; i < X.length; i++) if (x < X[i]) { const u = (x - X[i - 1]) / (X[i] - X[i - 1]); return Y[i - 1] + (Y[i] - Y[i - 1]) * u; } return Y[Y.length - 1]; };
   const half = (x, to, h, dt) => x + (to - x) * (1 - Math.pow(0.5, dt / h)), mixN = (a, b, k) => a + (b - a) * k;
