@@ -186,7 +186,7 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 ## 27: A sprint for the new man, from what we have: tried two ways
 | Job | Status | Needs |
 |---|---|---|
-| 27-researcher | Open | - |
+| 27-researcher | Taken | - |
 | 27-checker | Open | 27-researcher |
 
 ## 28: Does M178 do what it promises? The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
