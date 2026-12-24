@@ -1,0 +1,4 @@
+// sameball.js : M with the page's ball against A5's own man and ball, joint by joint and ball by ball
+const M=require('./man-sprint.js')(''),A=require(process.env.GAME+'/tools/motion-oneshot/man-a/man.js'),B1=require('./ball-sprint.js')(M),B0=require(process.env.GAME+'/tools/motion-oneshot/man-a/ball.js')(A),S=require('./sticks27.js'),{JN}=require('./gait.js'),D=1/120;let far=0,n=0,top=0;
+for(const s of[...Object.keys(S.P),'circle'])for(const h of[-1,1]){const a=A.make(),b=M.make();let J=A.step(a,{x:0,z:0},D),K=M.step(b,{x:0,z:0},D);const p=B0.make(a,J,h,{}),q=B1.make(b,K,h,{});for(let i=0;i<8*120;i++){const t=S.at(s,i*D);J=B0.go(p,a,{x:t.x,z:t.z},D);K=B1.go(q,b,t,D);n++;top=Math.max(top,Math.hypot(a.vx,a.vz));far=Math.max(far,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),...JN.map(k=>Math.hypot(J[k].x-K[k].x,J[k].y-K[k].y,J[k].z-K[k].z)));}}
+console.log('with the ball: M against A5,',n,'pictures, farthest joint or ball apart',far,'m; his fastest',top.toFixed(2),'m/s');
