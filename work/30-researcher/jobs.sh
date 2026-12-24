@@ -1,0 +1,2 @@
+# sh jobs.sh GAME LIST : each line of LIST is "name json", run by 26-checker/run.js, four at a time; rows in rows/name.json, one line each in rows/log.txt
+G=$1; H=$(cd "$(dirname "$0")"; pwd); mkdir -p $H/rows; grep -v '^#' $2 | xargs -P 4 -d '\n' -I{} sh -c 'L=$1; n=${L%% *}; j=${L#* }; [ -s "$3/rows/$n.json" ] || (echo "$n $(node $3/../26-checker/run.js $2 $3/rows/$n.json "$j" 2>&1 | tail -1)" >> $3/rows/log.txt)' _ {} $G $H

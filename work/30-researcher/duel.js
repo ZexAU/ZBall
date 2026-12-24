@@ -4,7 +4,7 @@
 // Rounds, no rules of the game: the ball at 7.5 m, till it is in, missed, taken or 14 s are over. Then the other man attacks (DUEL.swap).
 'use strict';
 const DUEL = { on: false, way: 'a', swap: true, only: null, n: 0, phase: 'ready', t: 0, s: null, say: '', pts: { home: 0, away: 0 }, spot: 0, B: null, rows: [], events: [], hold: 1.0, r2: false, keepBody: true, tell: true, ballBody: true, open: false,
-  keep: 2000, cam: false, slide: 3.6, faceTurn: 2.2, near: [2.2, 2.8], end: 1.2, lowTop: [2.6, 3.4], out: 0.7 };
+  keep: 2000, cam: false, stand: 0, slide: 3.6, faceTurn: 2.2, near: [2.2, 2.8], end: 1.2, lowTop: [2.6, 3.4], out: 0.7 };
 let GM = null;
 const duelOn = () => DUEL.on, duelMan = () => DUEL.on && DUEL.way !== 'today';
 const duelRim = () => HOOPS[0], dAng = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 57.29578;
@@ -57,6 +57,17 @@ function duelLead(dt, t, seen) {
   defBody.setNextKinematicTranslation({ x: m.x, y: FEET, z: m.z }); return true;
 }
 const nmWall = (x, z) => { const lx = WALL_X - PR - 0.02, lz = WALL_Z - PR - 0.02; return { x: Math.max(-lx, Math.min(lx, x)), z: Math.max(-lz, Math.min(lz, z)) }; };
+
+/* ---------- topic 30: WHERE THE GUARD STANDS (DUEL.stand), for the bot that guards and for the pull of a person's L2 alike. h: the man, led by what was seen of his speed; vc: how fast he was seen to come at the rim.
+   He stands base in front of him where he can shoot; a man farther out than `far` is let go: he follows him out only `follow` of the way. Against a man who comes he keeps the room he needs to get up to that speed backwards (room + (vc - own)^2 / 2 back).
+   He gives no ground nearer to the rim than `hold`: there he stands and his chest stops him ---------- */
+const STAND = { base: 1.3, far: 7.3, follow: 0.35, room: 0.95, back: 4.5, most: 3.2, hold: 1.5, chest: 0.66, brake: 5.5 };
+function duelStand(h, vc, t) {
+  const S = STAND, H = duelRim(), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1e-6, ux = dx / d, uz = dz / d, own = def.vx * ux + def.vz * uz, miss = Math.max(0, vc - Math.max(0, own));
+  let gd = vc > 0.3 ? Math.max(S.base, Math.min(S.most, S.room + miss * miss / (2 * S.back))) : S.base; if (d > S.far + S.base) gd = Math.max(gd, S.base + (1 - S.follow) * (d - S.far - S.base));
+  const s0 = d - gd, low = Math.max(0.35, Math.min(S.hold, d - S.chest)), stop = s0 - low < own * Math.abs(own) / (2 * S.brake), s = stop ? low : Math.max(low, s0), k = stop || s0 < low ? 0 : d > S.far + S.base && gd > S.base ? S.follow : 1;
+  return { x: H.x - ux * s, z: H.z - uz * s, k };   // k: how much of the man's own way along the line his place goes with him
+}
 
 /* ---------- his ball and the other man's body (dribbleTouch, M153, for a ball that is worked out). From the touch on nobody helps it: he has it again if his own hand gets there, else it is the game's free ball ---------- */
 function duelBall() {
