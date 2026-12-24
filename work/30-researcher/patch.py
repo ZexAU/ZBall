@@ -18,4 +18,8 @@ sub('bugroots.js', ("['NM', 'let'],", "['NM', 'let'], ['DUEL', 'const'], ['GM', 
 sub('buglog.js', ("  d.words = bug.words.slice();\n", "  if (duelOn() && typeof duelLog === 'function') d.duel = duelLog();   // topic 30\n  d.words = bug.words.slice();\n"))
 sub('bot.js', ("      if (!stops) u = { x: seen.vx - turn * (seen.vx - toRim * hx / hd), z: seen.vz - turn * (seen.vz - toRim * hz / hd) };\n", "      if (!stops) u = { x: seen.vx - turn * (seen.vx - toRim * hx / hd), z: seen.vz - turn * (seen.vz - toRim * hz / hd) };\n      if (duelOn() && DUEL.stand) { const q = duelStand(lead, toRim, t); g = q; if (!stops) { const a = (1 - q.k) * toRim / hd; u.x -= a * hx; u.z -= a * hz; } }   // topic 30\n"))
 sub('defender.js', ("  const gd = Math.min(P.defGuard + P.defSag * Math.max(0, closing) / 4,", "  if (duelOn() && DUEL.stand) return duelStand({ x: h.x + dx / d * closing * P.defReaction, z: h.z + dz / d * closing * P.defReaction }, closing);   // topic 30\n  const gd = Math.min(P.defGuard + P.defSag * Math.max(0, closing) / 4,"))
+p = G / 'src/newman/ball.js'; b = p.read_text()   # topic 30: b.sh, how far out and ahead of his usual place the ball goes, away from a near man (duel.js duelShield)
+for a, n in (('mixN(S.out[0], S.out[1], k)', 2), ('mixN(S.ahead[0], S.ahead[1], k)', 2)):
+    assert b.count(a) == n, (a, b.count(a)); b = b.replace(a, '(' + a + (' + (b.sh ? b.sh.out : 0))' if 'out' in a else ' + (b.sh ? b.sh.ahead : 0))'))
+p.write_text(b)
 print('30 in')

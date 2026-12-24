@@ -1,0 +1,8 @@
+off-t1s-plain {"way":"t","seed":301,"secs":200,"off":"plain","duel":{"stand":1,"shield":1,"ease":1}}
+off-t1s-chest {"way":"t","seed":301,"secs":200,"off":"chest","duel":{"stand":1,"shield":1,"ease":1}}
+off-t1s-hands {"way":"t","seed":301,"secs":200,"off":"hands","duel":{"stand":1,"shield":1,"ease":1}}
+off-t1s-walk {"way":"t","seed":301,"secs":200,"off":"walk","duel":{"stand":1,"shield":1,"ease":1}}
+off-t0s-plain {"way":"t","seed":301,"secs":200,"off":"plain","duel":{"stand":0,"shield":1,"ease":1}}
+off-t0s-chest {"way":"t","seed":301,"secs":200,"off":"chest","duel":{"stand":0,"shield":1,"ease":1}}
+off-t0s-hands {"way":"t","seed":301,"secs":200,"off":"hands","duel":{"stand":0,"shield":1,"ease":1}}
+off-t0s-walk {"way":"t","seed":301,"secs":200,"off":"walk","duel":{"stand":0,"shield":1,"ease":1}}

@@ -1,0 +1,5 @@
+near-man-calm {"way":"t","def":"calm","pull":{"run":0},"rounds":30,"seed":5}
+run-man-calm {"way":"t","def":"calm","pull":{"run":1.0},"rounds":30,"seed":5}
+wait02-bot-t1 {"way":"t","duel":{"stand":1},"pull":{"run":1.0,"wait":0.2},"rounds":25,"seed":5}
+wait08-bot-t1 {"way":"t","duel":{"stand":1},"pull":{"run":1.0,"wait":0.8},"rounds":25,"seed":5}
+wait12-bot-t1 {"way":"t","duel":{"stand":1},"pull":{"run":1.0,"wait":1.2},"rounds":25,"seed":5}

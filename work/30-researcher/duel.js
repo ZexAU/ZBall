@@ -4,7 +4,7 @@
 // Rounds, no rules of the game: the ball at 7.5 m, till it is in, missed, taken or 14 s are over. Then the other man attacks (DUEL.swap).
 'use strict';
 const DUEL = { on: false, way: 'a', swap: true, only: null, n: 0, phase: 'ready', t: 0, s: null, say: '', pts: { home: 0, away: 0 }, spot: 0, B: null, rows: [], events: [], hold: 1.0, r2: false, keepBody: true, tell: true, ballBody: true, open: false,
-  keep: 2000, cam: false, stand: 0, slide: 3.6, faceTurn: 2.2, near: [2.2, 2.8], end: 1.2, lowTop: [2.6, 3.4], out: 0.7 };
+  keep: 2000, cam: false, stand: 0, shield: 0, ease: 0, slide: 3.6, faceTurn: 2.2, near: [2.2, 2.8], end: 1.2, lowTop: [2.6, 3.4], out: 0.7 };
 let GM = null;
 const duelOn = () => DUEL.on, duelMan = () => DUEL.on && DUEL.way !== 'today';
 const duelRim = () => HOOPS[0], dAng = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 57.29578;
@@ -70,8 +70,13 @@ function duelStand(h, vc, t) {
 }
 
 /* ---------- his ball and the other man's body (dribbleTouch, M153, for a ball that is worked out). From the touch on nobody helps it: he has it again if his own hand gets there, else it is the game's free ball ---------- */
+// topic 30, DUEL.shield: near a man in front of him the ball is bounced farther back and a little farther out, so that his own body is between the two; the plan of the next bounce is told where (ball.js, b.sh)
+function duelShield(b) {
+  const p = playerBody.translation(), t = defBody.translation(), dx = t.x - p.x, dz = t.z - p.z, R = Math.hypot(dx, dz), f = (dx * Math.sin(pl.yaw) + dz * Math.cos(pl.yaw)) / (R || 1), w = Math.max(0, Math.min(1, (1.7 - R) / 0.7)) * Math.max(0, Math.min(1, f * 1.5)) * DUEL.shield;
+  if (!b.sh) b.sh = { out: 0, ahead: 0 }; b.sh.ahead = -0.4 * w; b.sh.out = 0.08 * w;
+}
 function duelBall() {
-  const b = NM && NM.b; if (!b || !DUEL.ballBody || ctl.state !== 'dribble' || !def.on) return;
+  const b = NM && NM.b; if (b && DUEL.shield && def.on) duelShield(b); else if (b && b.sh) b.sh = null; if (!b || !DUEL.ballBody || ctl.state !== 'dribble' || !def.on) return;
   const t = defBody.translation(), r = P.ballRadius, D = PR + r, dx = b.x - t.x, dz = b.z - t.z, d = Math.hypot(dx, dz), top = t.y - FEET + P.defHeight;
   if (d < D && d > 1e-6 && b.y < top) {
     const nx = dx / d, nz = dz / d, into = (b.vx - def.vx) * nx + (b.vz - def.vz) * nz, hand = b.state !== 'air'; b.x = t.x + nx * D; b.z = t.z + nz * D;
@@ -146,7 +151,12 @@ function duelPose(dt) {
   if (NM.who === 'game' || duelMan() && GM.who === 'game') duelCapture(dt);
   nmPose(dt); if (NM.F) duelArms(NM.F, 1, CTX.att, playerBody.translation(), PLFEET, pl.yaw, null);
   if (duelMan()) { asGuard(() => nmPose(dt)); if (GM.F && GM.who === 'man') duelArms(GM.F, -1, CTX.dfn, defBody.translation(), FEET, def.yaw, def); }
-  duelBones(NM.F); if (duelMan()) duelBones(GM.F);
+  duelBones(NM.F); if (duelMan()) { if (DUEL.ease) duelEase(GM.F); duelBones(GM.F); }
+}
+// topic 30, DUEL.ease: his arms go no faster than an arm does (m a step, seen from his own body) when he drops into the stance, comes out of it, or the body changes hands between the two ways of moving
+function duelEase(F) {
+  if (!F) return; const c = defBody.translation(), q = GM.arm && simTime - GM.arm.t < 0.02 ? GM.arm : null, most = 0.09, now = { t: simTime };
+  for (const k of ['el', 'wr', 'hd']) { now[k] = {}; for (const s of [1, -1]) { const v = F[k][s].clone(); v.x -= c.x; v.y -= c.y; v.z -= c.z; if (q) { const d = v.clone().sub(q[k][s]), l = d.length(); if (l > most) v.copy(q[k][s]).addScaledVector(d, most / l); } now[k][s] = v; F[k][s] = v.clone(); F[k][s].x += c.x; F[k][s].y += c.y; F[k][s].z += c.z; } } GM.arm = now;
 }
 // an arm is as long as it is: a fade between two poses, or a hand out for a ball far off, may not stretch it
 let BONE = null;
