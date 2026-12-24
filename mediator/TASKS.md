@@ -171,6 +171,9 @@ Parked tasks: `docs/asked-for.md`. Older lists: `mediator/HISTORY.md`.
 
 ## Waiting on CJ, not a task
 
+### Play the new man on the real court
+CJ: look | mediator | https://zexau.github.io/ZBall/?man=new, finished now: dribble, shoot off the dribble, lay it in, get your rebound, L2 with the ball. Does the shot come too late after you ask for it? Do his arms jump as it begins? (M178)
+
 ## Worth a look (never blocks)
 
 One line each, newest first; the Mediator clears a line once he has said anything about it, or after a week.
@@ -338,6 +341,7 @@ Results (Agent): commit 0e2f6f6 on main; live at https://zexau.github.io/ZBall/?
   - Choices to look at: X changes hands with the ball (as on the trial page) and jumps without it, so with Shot mode Split he has only the set shot; O does nothing. R2 with the right stick still asks for a dunk. The visit's player is 1.90 m with a 1.98 m wingspan, as the recordings are, with the player's own ratings. So near, the hoop is often off the picture until he zooms out. Nothing set in the visit is saved.
   - Not done: a defender or team-mate put on in Practice setup (drawn and in his way, but not tried); a phone; the check's a to d.
   - Proposal: M200 mends A5's files on `motion-oneshot`; `src/newman/man.js` is that file but for one line at its top, `ball.js` but for that, two cubes and the game-only part.
+Used by the Mediator (24 Dec 17:05, main at 0e2f6f6's src): the page test again (11 of 11 ok), its pictures looked at; 12 minutes of every button at random in Node, four seeds: no error, no hop over 12 cm in a step, never stuck, man and ball never out of the walls, 83 to 85% of the time his own; a loose ball run straight at, 96 of 96 picked up (still, rolling, at the wall, in a corner), 0.2 to 0.4 s later than today's man. The missed line (a joint too fast as the shot begins) is the game's own shot and is for CJ's eye. No reason to hold it back.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: 24 Dec 16:48, on the first rough version: "yeah it's the new guy, defnitely better than ours". So the question it was built for has its first yes. How he carries his arms and knees is M201, not this task.
