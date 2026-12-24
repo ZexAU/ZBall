@@ -1,7 +1,7 @@
 Setup took 1 minute before checking began; the check took 35.
 
-1. **The timing is right. Met.** In all 3,000 graded shots of his that I staged (200 for each of five holds, standing, jogging and out of the 180) the green comes at the same holds as with today's man, wherever the ball is. No shot of his that was let through left later than 0.95 s.
-2. **The hoop is there for most shots, not for all. Partly met.** Shooting from up to 8 m, the rim was in the picture at the tilt for 110 of 127 shots; before the build it was 5 of 44. The misses are all shots he pulls up for while running in.
+1. **The timing is right. Met.** In all 2,923 graded shots of his that I counted (up to 200 for each of five holds, standing, jogging and out of the 180) the green comes at the same holds as with today's man, wherever the ball is. No shot of his that was let through left later than 0.95 s.
+2. **The hoop is there for most shots, not for all. Partly met.** Shooting from up to 8 m, the rim was in the picture at the tilt for 112 of 127 shots; before the build it was 5 of 44. The misses are all shots he pulls up for while running in.
 3. **The camera moves abruptly at the top of nearly every shot's flight.** It stands still while the ball goes up, then starts off at about 6 m/s from one picture to the next and slides about 1 m. On a shot from a run it can start at 15 to 49 m/s. The version before does not do this.
 4. **L2 pressed just after the tilt can swallow the shot.** 32 of 60 shots never went when L2 came 0.02 s after it; today's man lost none, and the version before lost none that early.
 5. **He is the man of Trial A6, a new bug log plays again from every save, and the normal game is unchanged.** Ten minutes of random pad gave no error and no hang.
@@ -34,7 +34,7 @@ Seen in numbers from the real page (`cam32.js`, a made-up pad, 60 pictures a sec
 
 - The fault itself is older than M202. What is new is that it now also reaches the first tenth of a second, where the version before lost none. Later than that it has become rarer.
 - Where: `nmGive` (`src/newman/newman.js:148`) sets `NM.ask` to null. L2 gives the ball to the game's own dribble, and the shot he asked for is forgotten with it. That is read from the code; the counts are run.
-- L2 held all along, or let go at the tilt, is fine: 60 of 60 went, all but one graded green.
+- L2 held all along, or let go at the tilt, is fine: 60 of 60 went, all graded green.
 
 ## 3. The rim is missing when he pulls up while running in
 `cam32.js` and `camread.js`; "in the picture" means the whole ring, and not behind the controls panel.
