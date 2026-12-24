@@ -17,3 +17,16 @@ I drew the lot by script and did not read the key. I knew only that at least thr
 | 10 | player | sure | as 3 |
 | 11 | not | guess | trunk stiff, off arm hangs still, long lunging steps under an arm that does not mind them |
 | 12 | player | fairly | turns on the spot, carries the ball across in front, weight goes with it |
+
+# A second lot of six, because way one came up only once in the first
+
+Drawn from recorded, way one and way two, first second of each looked at. Written before opening its key, but after the first key, so I knew what a recorded stand looks like (he walks round on the spot).
+
+| film | verdict | how sure | why |
+|---|---|---|---|
+| 1 | not | guess | arms, back and shoulders like a player; feet nailed to one spot and knees that hardly give |
+| 2 | player | sure | takes his time with the ball up, then steps off into it |
+| 3 | not | guess | as 1 |
+| 4 | player | fairly | walks, trunk and shoulders go down with the ball, off arm answers |
+| 5 | not | guess | as 1, more life in the shoulders |
+| 6 | not | fairly | as film 11: the off arm hangs, the trunk stays, the steps go on under it |

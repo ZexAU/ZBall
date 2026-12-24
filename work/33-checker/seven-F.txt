@@ -1,0 +1,24 @@
+=== F
+1 stand: fingertip step in 1/120 s, 50% / 99% / most, cm          1.12 / 5.76 / 10.42
+  steps over 5 cm a second of dribbling (6 m/s)                   2.23   change of step >1.5 cm: 13.20 a s, most 8.78
+3 stand: elbow behind shoulder, ball on hand, 50% / 98%, cm       11.0 / 29.6
+  ball at the catch ahead / out / high, cm                        27.9 / 32.9 / 81.9  catches/s 1.30
+6 stand: off hand range 5-95% to-fro / up-down / in-out, cm; bent 30.6 / 14.8 / 34.8; 40
+7 stand: ball shoulder up and down 2-98%, cm                      24.3
+4 start (8 ways): trunk tips most, deg                            49.9 (41.0 to 61.1; 37.9..62.0)
+  at, s                                                           0.56 (0.17 to 0.90; 0.03..1.11)
+  comes back up within half a second, deg                         20.9 (6.8 to 36.0; 4.5..46.1)
+5 start: ball in hand, least ahead of hips along the way he goes, cm-19.1 (-61.8 to 29.3; -66.7..38.8)
+  the same, along where his hips face, cm                         -7.7 (-44.0 to 33.7; -50.7..39.3)
+  longest on the hand, s                                          0.52 (0.37 to 0.60; 0.33..0.69)
+  to 3 m/s, s                                                     0.49 (0.41 to 0.52; 0.35..0.56)
+2 180 from a stand, full stick: backward s                        0.00 (0.00 to 1.24; 0.00..1.27)
+  backward m; tries over 0.5 m of 24                              0.00 (0.00 to 3.95; 0.00..3.99); 5
+  faces the new way after, s (never: -)                           0.37 (0.36 to 1.57; 0.35..1.58) never 0
+2 180 from a stand, half stick: backward s                        0.00 (0.00 to 0.35; 0.00..0.79)
+  backward m; tries over 0.5 m of 24                              0.00 (0.00 to 0.47; 0.00..1.69); 1
+  faces the new way after, s (never: -)                           0.26 (0.25 to 0.97; 0.25..1.25) never 0
+1 random sticks: change of the hand step as he lets go, 50/90%, cm0.98 / 4.75
+ball: flights; off the straight line by >2 / >10 / >30 cm; most, cm159; 27.0% / 22.0% / 11.9%; 257
+  no floor between hands; longest flight s; ball step most cm     2; 0.80; 7.5
+  ball >80 cm from hips, % of the time                            3.9
