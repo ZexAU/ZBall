@@ -180,7 +180,7 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 ## 26: One against one, both men of the new kind: tried two ways
 | Job | Status | Needs |
 |---|---|---|
-| 26-researcher | Taken | - |
+| 26-researcher | Done | - |
 | 26-checker | Open | 26-researcher |
 
 ## 27: A sprint for the new man, from what we have: tried two ways
