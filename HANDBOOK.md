@@ -27,6 +27,8 @@ Publish it private to him and, if your tools can, file it at once in his folder 
 
 Before you publish a page made from the game, open it once as claude.ai shows it: with `window.RTCPeerConnection` taken away (an init script in Playwright), press every button on it, and read back that what the page is about is really switched on. (24 Dec: "In the game 1" showed CJ the old man all along.)
 
+**A page writes down the whole visit by itself** (CJ, 24 Dec: "no remarks, it's really hard to time then and explain"): stick, buttons and letter from first to last, so that his words in chat are enough to find the moment. Marking is never asked of him.
+
 **A page he plays on needs a camera he can use, before anything else is on it** (24 Dec: two 1v1 pages in a row could not be judged for want of one). The first view is the game's own isometric one, as he plays every day. He can turn it and zoom it from the pad and with keys, and the page says how. Press each of these for a second on the finished page and compare the pictures before and after: a number that changes while the picture stays the same is a dead button. His pad is an Xbox pad to the browser (no touchpad button), his browser is Firefox on Windows, 2560 wide.
 
 ## This project
