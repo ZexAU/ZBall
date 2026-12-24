@@ -201,4 +201,4 @@ Used by the Mediator: 24 Dec 2026, 06:26 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 29-researcher | Done | - |
-| 29-checker | Taken | 29-researcher |
+| 29-checker | Done | 29-researcher |
