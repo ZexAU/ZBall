@@ -54,7 +54,7 @@ const DEFAULTS = {
   plantTime: 0.08,      // s the feet are down braking before going the new way
   // REALISTIC MOVEMENT (T36, src/movereal.js, docs/research/movement-realism.md). 'real': braking, curves and plants within what a
   // body can do; 'arcade': the movement above as it always was (none of the real* values apply). Values are for a 75-quickness body.
-  newMan: 0,            // M178: 1 = the man of Trial A5 leads the body and the ball (src/newman/newman.js). Only a visit with ?man=new can turn it on: his files are not loaded otherwise, and it is never saved
+  newMan: 0,            // M178: 1 = the man of Trial A6 leads the body and the ball (src/newman/newman.js). Only a visit with ?man=new can turn it on: his files are not loaded otherwise, and it is never saved
   moveModel: 'real',
   realDecel: 6.0,       // m/s² the hardest a body brakes (maximal stops average -4.4 and reach -6 late in the stop, peaks -8.5; Harper 2022)
   realGrip: 10.0,       // m/s² the sideways push in a curve (court shoes grip about 1 g): faster means a wider curve

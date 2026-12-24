@@ -46,6 +46,10 @@ function bugKind(v) {
   return tag === 'Array' ? 'a' : tag === 'Map' ? 'm' : tag === 'Set' ? 's' : tag === 'Object' ? 'o' : 't';
 }
 const BUG_SKIP = { s: 1 };
+// M202: a constant the state points at (the new man's recordings, src/newman/newman.js): given what was saved of it, the constant itself, or undefined. It is told apart by which one it is, so a copy is not enough,
+// and it must never be written into: before, a save put back over another moment wrote one recording's name and place over another's. BUG_FRESH: roots nothing else holds a piece of; they are built anew and not in place
+let bugConstOf = null;
+const BUG_FRESH = new Set(['NM']);
 function bugNumEnc(v) { return Number.isFinite(v) && !Object.is(v, -0) ? v : { n: Number.isNaN(v) ? 'NaN' : v === Infinity ? 'Inf' : v === -Infinity ? '-Inf' : '-0' }; }
 function bugNumDec(e) { return e.n === 'NaN' ? NaN : e.n === 'Inf' ? Infinity : e.n === '-Inf' ? -Infinity : -0; }
 
@@ -111,7 +115,7 @@ function bugRestore(snap) {
     if (e.rb !== undefined) { const b = world.getRigidBody(e.rb); if (inPlace && bugKind(live || 0) === 'rb' && live !== b) { live.rawSet = b.rawSet; live.colliderSet = b.colliderSet; live.handle = b.handle; return live; } return b; }   // a wrapper held by a const binding is patched in place; everywhere else a slot gets the world's own wrapper for that handle
     if (e.co !== undefined) { const c = world.getCollider(e.co); if (inPlace && bugKind(live || 0) === 'co' && live !== c) { live.colliderSet = c.colliderSet; live.handle = c.handle; live._parent = c._parent; live._shape = c._shape; return live; } return c; }
     const id = e.r, had = map.get(id); if (had !== undefined) return had;
-    const d = objs[id];
+    const d = objs[id], one = bugConstOf && d.k === 'o' ? bugConstOf(d.v) : undefined; if (one) { map.set(id, one); return one; }
     const t = fits(live, d) ? live : make(d);
     map.set(id, t); claimed.add(t);
     if (d.k === 'a') { t.length = d.v.length; for (let i = 0; i < d.v.length; i++) t[i] = dec(d.v[i], t[i]); }
@@ -132,7 +136,7 @@ function bugRestore(snap) {
   for (const pass of ['const', 'let']) for (const [name, kind, fixed] of BUG_ROOTS) {
     if (fixed || kind !== pass || !(name in snap.roots)) continue;
     let live; try { live = bugGet(name); } catch (e) { continue; }
-    const v = dec(snap.roots[name], live, kind === 'const');
+    const v = dec(snap.roots[name], BUG_FRESH.has(name) ? undefined : live, kind === 'const');
     if (kind === 'let' && v !== live) bugSet(name, v);
   }
   if (typeof bugRebind === 'function') bugRebind();   // bindings the game builds out of closures (src/players.js)

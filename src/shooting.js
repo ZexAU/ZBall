@@ -133,7 +133,7 @@ function airTiming() {
   return (pl.vy >= 0 ? (t * 1000).toFixed(0) + ' ms before' : (t * 1000).toFixed(0) + ' ms after') + ' the top of the jump, ' + (simTime - (pl.takeoff || simTime)).toFixed(2) + ' s after take-off';
 }
 let meterShow = null;  // { m, result, until }
-function gradeMeter(m, how) {
+function gradeMeter(m, how, start = ctl.pending ? ctl.pending.start : simTime) {
   const R = shooterRelease(pl), half = R.size / 2, off = m - R.at, err = Math.max(0, Math.abs(off) - half);
   const bad = Math.min(1, err / Math.max(0.01, P.meterFalloff));       // 0 in the green, 1 at the worst
   const vmove = Math.abs(pl.grounded ? 0 : pl.vy) / Math.max(0.1, P.jumpSpeed);   // 0 at the top of a jump, 1 at take-off speed
@@ -148,7 +148,7 @@ function gradeMeter(m, how) {
   log('SHOT', (P.shotMode === 'split' ? 'Split mode' : 'Stick mode') + ': ' + (ctl.pending ? shotTypeOf(ctl.pending) : SHOT_TYPES[pl.grounded ? 'set' : 'jumper']).label + ', released ' + airTiming());
   meterShow = { m: Math.min(1, m), result, until: performance.now() + 700 };
   statsMeter(m);
-  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + ((simTime - (ctl.pending ? ctl.pending.start : simTime))).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
+  log('SHOT', 'Meter ' + how + ' at ' + (m * 100).toFixed(0) + '% (' + (simTime - start).toFixed(2) + ' s), green ' + ((R.at - half) * 100).toFixed(0) + '-' + ((R.at + half) * 100).toFixed(0) + '%: ' + result.toUpperCase() + (err ? ', ' + (err * R.fill * 1000).toFixed(0) + ' ms ' + result : '') + (vpen > 0.005 ? ', vertical motion -' + vpen.toFixed(2) : '') + (dpen > 0.005 ? ', moving shot drift ' + drift.toFixed(2) + ' m/s -' + dpen.toFixed(2) : '') + (P.shotStats ? ', green ' + (R.size / R.baseSize * 100).toFixed(0) + '% wide (' + R.range + ' rating ' + R.rating + (R.contest > 0.005 ? ', contest ' + R.contest.toFixed(2) : '') + ')' : ', quality ' + q.toFixed(2)) + (!P.shotStats && bias ? ', ' + (bias > 0 ? '+' : '') + bias.toFixed(2) + ' m ' + (bias > 0 ? 'long' : 'short') : ''));
 }
 const meterEl = document.getElementById('meter'), meterG = meterEl.querySelector('.g'), meterF = meterEl.querySelector('.f');
 const _mv = new THREE.Vector3();
@@ -185,7 +185,7 @@ function updateShotCall(pp) {
 function updateMeter(pp) {
   updateShotCall(pp);
   const pd = ctl.pending, live = pd && pd.kind === 'shot' && pd.meter !== undefined && pd.held;
-  const lm = netGuestMeter();                    // online friend shooting: the meter runs on their own clock (net.js)
+  const lm = nmOn() ? nmMeter() : netGuestMeter();   // online friend shooting: the meter runs on their own clock (net.js); M202: a shot the new man was asked for with the ball out of his hand
   const show = lm != null ? { m: Math.min(1, lm), result: null } : live ? { m: Math.min(1, pd.meter), result: null } : meterShow && performance.now() < meterShow.until ? meterShow : null;
   if (!show) { meterEl.style.display = 'none'; return; }
   _mv.set(pp.x, 0, pp.z).project(activeCam);   // floor point under the player: the meter never rises with the jump
@@ -207,7 +207,7 @@ function updateMeter(pp) {
    little early or late shows as a partly or fully extended arm; the release time and point themselves are unchanged
    (the anchor and shotReleaseTime), as is every number the make roll and the contest read. shotTimeline(pd) gives
    { ramp, release, marks, ballAt(t) } from the current body for a block or a contest: where the ball is t seconds from now. */
-function shotRefTime(pd) { if (pd.held) { const R = shooterRelease(pl); return Math.max(0.12, R.fill * R.at); } return shotReleaseTime(pd); }
+function shotRefTime(pd) { if (pd.up) return pd.up; if (pd.held) { const R = shooterRelease(pl); return Math.max(0.12, R.fill * R.at); } return shotReleaseTime(pd); }
 const shotMove = pd => { const rel = shotRefTime(pd), ramp = Math.max(0.06, Math.min(P.shotGatherTime, rel * 0.55));
   const R = shooterRelease(pl), cat = pd.held ? Math.max(ramp + 0.05, rel * Math.max(0.5, (R.at - R.baseSize / 2) / R.at)) : rel;   // fully extended where the green starts, so a release in the green is always from the anchor
   return moveMake(rel, {

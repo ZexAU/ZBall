@@ -124,7 +124,7 @@ canvas.addEventListener('wheel', e => {
   }
   if (dirOn()) return dirMouse('wheel', e);
   const f = Math.exp(e.deltaY * 0.001);
-  if (camMode === 'iso') P.isoZoom = THREE.MathUtils.clamp(P.isoZoom * f, 5, 40);
+  if (camMode === 'iso') P.isoZoom = THREE.MathUtils.clamp(camZoomNow() * f, 5, 40);
   else P.followDist = THREE.MathUtils.clamp(P.followDist * f, 3, 20);
   gui.controllersRecursive().forEach(c => c.updateDisplay());
 }, { passive: false });

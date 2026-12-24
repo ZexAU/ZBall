@@ -14,7 +14,7 @@ function stepPhysics(dt) {
   stepMouse();
   ballAirForces(dt);
   world.step();
-  if (nmOn() && NM.b) nmBallSet();   // M178: the ball in his dribble is where he has it
+  if (nmOn() && nmKeeps()) nmBallSet();   // M178: the ball in his dribble is where he has it, while he still has it (M202)
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag && !(looseOn() && !LOOSE.own)) ballPlayerContact(); // the hand owns the ball while handling it
   dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)

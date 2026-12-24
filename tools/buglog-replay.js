@@ -52,6 +52,8 @@ async function replay(d, opts = {}) {
     await run('for (const p of players) if (p.skel.sb && !(p.skel.sb.body && p.skel.sb.body.mesh)) p.skel.sb = null; __bad = 0;'); res.restores++;   // (the random numbers making the seats drew are no part of the game)
   };
   await restore(ck0);
+  // M202: the new man's pose is worked out inside the step, and what is drawn for the first time there (bars, lines) draws random numbers for its ids. In a file that begins later than his visit it was all made long before: made here first, then the save put back again
+  if (man && eng.poses && ck0.tick > 0) { await run('renderState(1, 1 / P.hz); if (NM) nmGamePose(1 / P.hz);'); await restore(ck0); res.restores--; }
   const frames = d.frames.filter(f => f[0] >= ck0.frame);
   const colOf = {}; for (const c of watch.concat(FOOT)) colOf[c] = colIx.indexOf(c);
   // Files from before M132 left out a picture drawn again with the same blend (a pause): how many there were is read off the wall clock between this record and the next, at 120 a second.

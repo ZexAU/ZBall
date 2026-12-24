@@ -22,15 +22,18 @@ function resize() {
   persp.aspect = w / h; persp.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
+const camShown = { hh: 0 };   // half of what the isometric camera shows top to bottom while it finds the zoom by itself (M202, the visit ?man=new only); 0: P.isoZoom has it
+const camZoomNow = () => camShown.hh > 0 ? camShown.hh * 2 : P.isoZoom;   // what a turn of the wheel starts from
 function updateCamera(dt, playerPos, ballPos) {
   const goal = playerPos.clone().lerp(ballPos, P.ballBias); goal.y = NM !== null ? 0.8 : 0;   // M178: so near, the picture is centred on the man and not on the floor under him, as on the trial page
-  camTarget.lerp(goal, 1 - Math.exp(-P.camSmooth * dt));
+  const near = NM !== null ? nmFrame(playerPos, goal, dt) : null;     // M202: he and the hoop, as near as that allows (src/newman/newman.js); null: zoomed by hand, or not his court
+  camTarget.lerp(goal, 1 - Math.exp(-P.camSmooth * dt)); camShown.hh = !near ? 0 : camShown.hh ? camShown.hh + (near - camShown.hh) * (1 - Math.exp(-5 * dt)) : near;
   if (camMode === 'iso') {
     let d = isoYawTarget - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     camYaw += d * (1 - Math.exp(-10 * dt));
     const pitch = THREE.MathUtils.degToRad(P.isoPitch), dist = 60;
     ortho.position.set(camTarget.x + Math.sin(camYaw) * Math.cos(pitch) * dist, camTarget.y + Math.sin(pitch) * dist, camTarget.z + Math.cos(camYaw) * Math.cos(pitch) * dist);
-    const hh = (typeof five === 'function' && five() ? P.fiveZoom : P.isoZoom) / 2, hw = hh * innerWidth / innerHeight;
+    const hh = (typeof five === 'function' && five() ? P.fiveZoom : camZoomNow()) / 2, hw = hh * innerWidth / innerHeight;
     Object.assign(ortho, { left: -hw, right: hw, top: hh, bottom: -hh });
     ortho.updateProjectionMatrix();
     ortho.lookAt(camTarget);

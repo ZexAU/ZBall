@@ -305,17 +305,19 @@ function stepBallControl(dt) {
     if (pd0.held) {                               // right-stick shot: aim follows the stick until it's let go
       const m = shotMeterValue(pd0);
       pd0.meter = m;
-      if ((!stickShot.held && pd0.t > 0.08) || m >= 1) {
-        pd0.held = false; pd0.t = 1e9;
+      if ((!stickShot.held && (pd0.t > 0.08 || pd0.up && simTime - pd0.start > 0.08)) || m >= 1) {   // pd0.up: the new man's, who may have had to wait for the ball (M202, src/newman/newman.js nmShoot)
+        const up = pd0.up && pd0.t < shotReleaseTime(pd0);     // M202, the new man only: let go before his arm is up. The grade stands, the ball leaves when it is up
+        pd0.held = false; if (!up) pd0.t = 1e9;
         const mg = !stickShot.held ? netGuestHold() : null;   // online friend shooting: their own hold time, free of lag (net.js)
         gradeMeter(mg != null ? mg : m, !stickShot.held ? (mg != null ? 'released (friend\'s own hold time)' : 'released') : 'held too long');
+        if (up) { pd0.up = shotReleaseTime(pd0); pd0.move = null; pd0.next = nextShot; nextShot = null; }
       }
     }
     if (pd0.kind === 'shot') {                    // the hands bring the ball up to the shooting pocket along the shot's move (src/shooting.js)
       const mv = pd0.move || (pd0.move = shotMove(pd0)), a = shotStart(pd0, p, pl.yaw), b = plAnchor('shoot', p, pl.yaw);
       springTo(shotPath(mv, pd0.t, a, b), 40);
     } else { const q = pd0.wait ? passTurn(pd0, p) : plAnchor('hold', p, pl.yaw); springTo(q, 40); }
-    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : pd0.wait || P.passWindup)) { const pd = ctl.pending; ctl.pending = null;
+    if (!pd0.held && ctl.pending.t >= (ctl.pending.kind === 'shot' ? shotReleaseTime(ctl.pending) : pd0.wait || P.passWindup)) { const pd = ctl.pending; ctl.pending = null; if (pd.next) nextShot = pd.next;
       if (pd.kind !== 'shot' && (fiveKeepsPass(pd) || (pd.wait && CTX.att.bot && CTX.att.bot.keeps2(pd)))) { setState('held', 'kept the pass'); return; }   // M99 (5v5 bots); M145 (2v2, off a catch)
       passTo(pd.kind, pd.target, pd.dir, null, pd.kind === 'shot' ? undefined : pd.t); }
     return;

@@ -14,7 +14,7 @@ export const FILES = [
   'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'dircam', 'loop', 'players', 'help', 'offdef', 'five', 'offball', 'fatigue', 'stats', 'statsdash', 'live', 'animview', 'bugroots', 'bugstate', 'bugsummary', 'buglog', 'main'
 ];
 
-// THE MAN OF TRIAL A5 (M178): only in a visit with ?man=new. His files are asked for then and at no other time; they come before main.js, which starts that visit in Practice.
+// THE MAN OF TRIAL A6 (M178, M202): only in a visit with ?man=new. His files are asked for then and at no other time; they come before main.js, which starts that visit in Practice.
 export const MAN_FILES = ['newman/maths', 'newman/pool', 'newman/pool-ball', 'newman/arms', 'newman/man', 'newman/ball', 'newman/newman'];
 const MAN = new URLSearchParams(location.search).get('man') === 'new';
 

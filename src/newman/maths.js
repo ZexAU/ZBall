@@ -1,4 +1,4 @@
-// maths.js (M178): the sines, powers and lengths the man of Trial A5 is worked out with (man.js, ball.js), out of + - * / and the square root alone, which every browser and Node do alike to the last digit.
+// maths.js (M178): the sines, powers and lengths the man of Trial A6 is worked out with (man.js, ball.js), out of + - * / and the square root alone, which every browser and Node do alike to the last digit.
 // Why: Math.sin and its like differ in the last digit from one browser to the next, and with the ball in his hand such a difference grows tenfold about every 0.7 s: after some ten seconds he picks another step. With these he is
 // the same man in Node, in Chrome and in Firefox, and a bug log plays again. sin, cos, atan, exp: fdlibm (Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Permission to use, copy, modify, and
 // distribute this software is freely granted, provided that this notice is preserved.)

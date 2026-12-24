@@ -58,7 +58,7 @@ let cc = makeCC();
 const newPl = () => ({ vx: 0, vy: 0, vz: 0, yaw: 0, grounded: false, coyote: 0, jumpBuf: 0, landVy: 0, landT: 0, stompCd: 0, stepD: 0, stepFoot: 1, finGather: null });   // stepD, stepFoot: the footfalls (src/pivot.js)
 let pl = newPl();
 
-// M178 (P.newMan, ?man=new): the man of Trial A5 and all that is his (src/newman/newman.js, loaded only then). null in every other visit
+// M178 (P.newMan, ?man=new): the man of Trial A6 and all that is his (src/newman/newman.js, loaded only then). null in every other visit
 let NM = null;
 const nmOn = () => NM !== null && P.newMan > 0 && P.rulesMode === 'off' && !watch.on && net.role === 'off';   // in Practice; the bots' game behind the main menu, a game with rules and an online room are today's men
 
