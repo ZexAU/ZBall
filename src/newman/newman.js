@@ -11,12 +11,12 @@ bugConstOf = v => v.f0 === undefined || v.mir === undefined ? undefined : Man.cl
 const NM_CREDITS = 'Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)';
 const NM_ZOOM = 4.1;   // m of court top to bottom: at the game's camera angle he is as tall on the screen as on the trial page (4.6 m seen from 24 degrees)
 /* THE VISIT'S CAMERA (M202, M205): he and the rim of his half both in the picture, as near as that allows; far from the hoop as near as NM_ZOOM. P.isoZoom at any other value was set by hand, and then it is the camera of every visit.
-   come: so many m from the rim it comes into the picture, or run: so many m where he will be lead s from now as he runs at it, so that it is in before he pulls up; go: so many and it is let go again; ease: s to half of the way over; edge: m kept free round the two;
+   come: so many m from the rim it comes into the picture, or run: so many m where he will be lead s from now as he runs at it, so that it is in before he pulls up; go: so many and it is let go again; half: over the middle line the other rim is his only once he will be so many m past it (or shoots); ease: s to half of the way over; edge: m kept free round the two;
    up: how high the ball is over the floor at the top of his shot; play: so much (m, half of top to bottom) may be more in the picture than is needed before it goes nearer again, and only after that has lasted stay s, nearer m/s: small runs to and fro do not turn the zoom;
    leap: m/s: what the aim moves more than that in one picture (a shot begins, the ball is at the top, he brakes) it goes over smoothly, half of it in fade s; lag: s the picture is behind him, and look: as much ahead of him it looks; zoom: s the zoom is behind
    left: pixels of the picture the open controls panel covers on the left: he and the rim are beside it, never behind it */
-const NM_CAM = Object.freeze({ come: 11, run: 10.5, lead: 0.8, go: 13, ease: 0.2, edge: 0.5, up: 3.4, rim: 3.05, play: 0.4, stay: 2, nearer: 2.5, leap: 6, fade: 0.22, lag: 0.143, zoom: 0.25 });
-const nmAim = { p: null, up: false, left: 0, look: 0, a: null, o: null, c: null, w: [] };   // a: the aim of the last picture (hh: half of the metres top to bottom), o: what is left of its leaps, c: the picture itself; each with its speed. w: for each rim, whether it is asked for (on), how far over to it the picture is (x, 0 to 1), and the zoom it has (z)
+const NM_CAM = Object.freeze({ come: 11, run: 10.5, lead: 0.8, go: 13, half: 2, ease: 0.2, edge: 0.5, up: 3.4, rim: 3.05, play: 0.4, stay: 3, nearer: 2.5, leap: 6, fade: 0.22, lag: 0.143, zoom: 0.25 });
+const nmAim = { p: null, side: null, up: false, left: 0, look: 0, a: null, o: null, c: null, w: [] };   // a: the aim of the last picture (hh: half of the metres top to bottom), o: what is left of its leaps, c: the picture itself; each with its speed. w: for each rim, whether it is asked for (on), how far over to it the picture is (x, 0 to 1), and the zoom it has (z)
 const nmFour = f => ({ x: f('x'), y: f('y'), z: f('z'), hh: f('hh') });
 // goal: moved to where the camera looks. Returns half the metres top to bottom, or null: leave it all as it is
 function nmFrame(p, goal, dt) {
@@ -30,9 +30,10 @@ function nmFrame(p, goal, dt) {
     if (--A.look < 0) { A.look = 20; const r = $('help').getBoundingClientRect(); A.left = r.height > innerHeight * 0.3 && r.left < innerWidth * 0.1 && r.right < innerWidth * 0.6 ? r.right : 0; }
     // across and up the picture, from him: his feet, his hands at a shot, the rim's two sides and its net
     const c = Math.cos(camYaw), s = Math.sin(camYaw), t = THREE.MathUtils.degToRad(P.isoPitch), ct = Math.cos(t), st = Math.sin(t), across = (x, z) => x * c - z * s, high = (x, y, z) => y * ct - (x * s + z * c) * st;
+    { const x = p.x + pl.vx * C.lead; if (put || up || !A.side || goalFor(x) !== A.side && Math.abs(x) > C.half) A.side = goalFor(put || up ? p.x : x); }
     HOOPS.forEach((H, i) => {
       const o = A.w[i] || (A.w[i] = { on: false, x: 0, v: 0, z: 0, n: 0 }), d = Math.hypot(H.x - p.x, H.z - p.z), soon = Math.hypot(H.x - p.x - pl.vx * C.lead, H.z - p.z - pl.vz * C.lead);
-      o.on = o.on && flies || goalFor(p.x) === H && (o.on ? d < C.go : d < C.come || soon < C.run);   // and the hoop stays until the shot is there
+      o.on = o.on && flies || A.side === H && (o.on ? d < C.go : d < C.come || soon < C.run);   // and the hoop stays until the shot is there
       if (put || first) { o.x = +o.on; o.v = 0; } else { o.x -= o.on; nmSpring(o, nmRate(C.ease), dt); o.x += +o.on; } const w = o.x; if (w < 1e-3) { o.z = o.n = 0; return; }
       const a = across(H.x - p.x, H.z - p.z), b = high(H.x - p.x, C.rim, H.z - p.z), e = C.edge, ax = across(vx, vz), az = high(vx, 0, vz), bx = across(lx, lz), bz = high(lx, 0, lz);
       const x0 = Math.min(Math.min(ax, bx) - 0.3, a - 0.25) - e, x1 = Math.max(Math.max(ax, bx) + 0.3, a + 0.25) + e, y0 = Math.min(az, bz, b - 0.45) - e, y1 = Math.max(Math.max(az, bz) + C.up * ct, b + 0.25) + e;
