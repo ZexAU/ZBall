@@ -286,6 +286,46 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M201: He carries himself like a ballplayer: arms in the jog and the start, knees in the stand
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (55 building, 20 measuring)        For: how he looks, not how he moves; two ways behind letters; only the sandbox, no build check
+Owner: agent
+Result: -
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: wait | - | After M200, which changes the same files. Then you pick between two versions by first feel.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, on the man in the real game
+Why: CJ, 24 Dec 16:48, on `?man=new`: "yeah it's the new guy, defnitely better than ours. the jog animation definitely looks like it was from a female though. elbows tucked, short arm swings on take off. better, but this is likely prominent now there's a full torso. i notice the same on Trial A5, like knees in during idle". Older, and still true, 22 Dec 15:41, on the old sandbox: "arms like to swing a lot regardless of the step (...) he goes into full arm mode, instead of the "hands ready" or small movements with the legs".
+Known (the Mediator, on Trial A5, 88ad46a, random stick and 32 straight starts):
+- **It is not the woman's recordings.** ACCAD's Female1 is 1% of the jog, about 20% of the first 0.8 s of a start, 10% or less of the stand. Taking her clips out would not change what he sees, and would cost the turns CJ likes (F1_C9, C13, C16).
+- **The jog** is 89% runners of CMU: 16_45 (42%, CJ's "Run 3", "almost identical to a jog, which it may be suitable for"), 09_01, 16_46, 127_07, 09_04. Without the ball the elbow is 3 cm outside the shoulder (1 to 5) and the hand swings 35 cm fore and aft; ACCAD's pieces have the elbow 7 to 13 cm out.
+- **The start:** the hand travels 66 cm in the first 0.9 s (51 to 86), the upper arm 102 degrees. With the ball only one arm is free, and M200 is changing how it swings.
+- **The stand** is 127_04 and 127_17, 80% of the time: knees 20 cm apart over ankles 25 cm apart, hips 19: knees inside the feet.
+- On the trial page he is a stick figure; in the game he has a wide trunk, and there the tucked arms show. So this is judged with the game's body on him.
+- His arms can be ours without touching the body: `arms.js` and M199's free arm do that already.
+Question it answers: does he look like a ballplayer when he stands, starts and jogs?
+Could never produce: another pace, another path, other footwork; a change in the turns.
+Passes if: CJ, seeing him with the game's full body, no longer sees tucked elbows, short arms at the start or knees falling in, and he moves as he did.
+Spec:
+(1) **Way one, the arms and knees worked out:** the recording keeps the body, the legs' steps and the timing. The elbows come out from the trunk, the arms swing further as he goes faster and hardest in the first steps of a real start, and stay small and ready in a shuffle or a short step. In the stand the knees are over the feet, feet about shoulder width, a little bent, hands loose in front.
+(2) **Way two, other recordings:** tags for how he carries himself, so that the jog, the start and the stand lean to pieces of the pool that already look so (player 102, ACCAD's Male1 and Male2). No piece is shut out.
+(3) Real numbers for both: elbow, swing and knees from player 102 and the ACCAD men in the pool at the same speeds, not from taste.
+(4) Both, and A6 as it is, on one trial page behind letters, with the game's full body on all three (`src/charrig.js`, `src/sbody.js`, or the like) and the trial buttons.
+Not allowed: sliders; a change of pace, strides or turns; the full pump in a short step.
+Must not change: where he is and how fast, step by step, in way one: the same stick, the same path to the bit.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Elbow, swing and knees in stand, start, jog and shuffle: A6, way one, way two, and the real players at the same speed. Way one within the real men's range.
+2. Way one: hips and feet 0 apart from A6 over 20 plays, but for the stand's feet. Way two: M199's table beside A6.
+3. No arm through the trunk of the game's full body; no joint leaps where the arms go over.
+4. Looked at: strips from the side and in front, with the full body, of a stand, a start, a jog, a stop, with and without the ball.
+Then `CJ: look | its chat | ...`: stand, start, jog, let go; which letter, first feel.
+Reading rule: line 2 exact for way one. Stop condition: if the full body cannot be had on the page within 20 minutes, show it in a copy of the game with `?man=new` instead.
+Expected in CJ's game: nothing yet; the way he picks goes to M178's man.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M178: The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
 Status: Ready for review        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
 Owner: agent
@@ -352,7 +392,7 @@ Results (Agent): commit 0e2f6f6 on main; live at https://zexau.github.io/ZBall/?
   - Proposal: M200 mends A5's files on `motion-oneshot`; `src/newman/man.js` is that file but for one line at its top, `ball.js` but for that, two cubes and the game-only part.
 Verdict (Mediator): -
 Outside review (after two misses): -
-CJ's game: -
+CJ's game: 24 Dec 16:48, on the first rough version: "yeah it's the new guy, defnitely better than ours". So the question it was built for has its first yes. How he carries his arms and knees is M201, not this task.
 
 ## M192: A guard runs out at you, presses L2 in time to stop low in front of you, and guards you from there
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab` and on CJ's own idea of how; had its fresh look 23 Dec
