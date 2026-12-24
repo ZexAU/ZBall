@@ -1,0 +1,9 @@
+T straight, 10 s, both hands: flights 32, helped 0, longest 0.38 s; floor keeps 1.00 along (1.00 to 1.00), 0.80 up; hand pictures 1092, pulled towards the palm 0 (middle NaN m/s2), lifted from above 21; ball inside the head 0 times, 0 pictures
+T turn 90, 16 tries: flights 107, helped 1, longest 0.47 s; floor keeps 1.00 along (0.87 to 1.00), 0.80 up; hand pictures 4254, pulled towards the palm 8 (middle 37 m/s2), lifted from above 26; ball inside the head 0 times, 0 pictures
+   done in 1.46 s (most 1.73), 6.7 m; not done 0
+T turn 180, 16 tries: flights 105, helped 3, longest 0.36 s; floor keeps 1.00 along (0.87 to 1.00), 0.80 up; hand pictures 4660, pulled towards the palm 0 (middle NaN m/s2), lifted from above 50; ball inside the head 0 times, 0 pictures
+   done in 1.52 s (most 1.64), 4.5 m; not done 0
+T stick let go, 16 tries: flights 106, helped 2, longest 0.41 s; floor keeps 1.00 along (0.87 to 1.00), 0.80 up; hand pictures 4016, pulled towards the palm 0 (middle NaN m/s2), lifted from above 54; ball inside the head 0 times, 0 pictures
+   done in 1.43 s (most 1.55), 5.3 m; not done 0
+T stick thrown about, 120 s: flights 175, helped 17, longest 0.88 s; floor keeps 1.00 along (0.59 to 1.00), 0.80 up; hand pictures 7995, pulled towards the palm 11 (middle 39 m/s2), lifted from above 472; ball inside the head 0 times, 0 pictures
+   lost 0

@@ -1,0 +1,53 @@
+
+H: speed at .25 .5 1 1.5 2 s: 0.8 2.4 4.9 6.3 7.0; from the stick 5 m 1.43 10 m 2.16; from 0.5 m on, 5 m 1.04 10 m 1.77; 95% of 7.0 after 1.68; best 0.2 s of speeding up 6.8 m/s2
+L at 0.03 step  -   floor 0.158 air -0.042 trunk 3 lowest point ahead 0.10 toe ahead 0.10 toe leaves 0.04 hips 0.95 arm -1/-31 elbow 111-152 thigh up 41
+R at 0.15 step -0.39 floor 0.225 air 0.075 trunk 22 lowest point ahead -0.26 toe ahead -0.33 toe leaves -0.58 hips 0.89 arm 21/-103 elbow 80-120 thigh up 55
+L at 0.45 step 0.93 floor 0.192 air 0.033 trunk 39 lowest point ahead 0.25 toe ahead 0.18 toe leaves -0.37 hips 0.88 arm 22/-109 elbow 77-116 thigh up 57
+R at 0.68 step 0.75 floor 0.183 air 0.050 trunk 38 lowest point ahead 0.30 toe ahead 0.23 toe leaves -0.49 hips 0.87 arm 25/-107 elbow 77-116 thigh up 57
+L at 0.91 step 0.98 floor 0.167 air 0.050 trunk 34 lowest point ahead 0.30 toe ahead 0.22 toe leaves -0.58 hips 0.87 arm 30/-102 elbow 77-116 thigh up 57
+R at 1.13 step 1.18 floor 0.167 air 0.083 trunk 28 lowest point ahead 0.37 toe ahead 0.29 toe leaves -0.61 hips 0.88 arm 37/-95 elbow 77-116 thigh up 57
+L at 1.38 step 1.44 floor 0.150 air 0.100 trunk 22 lowest point ahead 0.35 toe ahead 0.28 toe leaves -0.62 hips 0.89 arm 43/-89 elbow 77-116 thigh up 57
+R at 1.63 step 1.65 floor 0.133 air 0.150 trunk 16 lowest point ahead 0.40 toe ahead 0.32 toe leaves -0.52 hips 0.90 arm 42/-80 elbow 78-113 thigh up 57
+L at 1.91 step 1.86 floor 0.117 air 0.175 trunk 10 lowest point ahead 0.32 toe ahead 0.24 toe leaves -0.51 hips 0.91 arm 16/-66 elbow 86-116 thigh up 56
+R at 2.20 step 2.07 floor 0.125 air 0.175 trunk 9 lowest point ahead 0.08 toe ahead 0.28 toe leaves -0.54 hips 0.92 arm 9/-66 elbow 88-121 thigh up 56
+L at 2.50 step 2.11 floor 0.125 air 0.183 trunk 7 lowest point ahead 0.09 toe ahead 0.29 toe leaves -0.52 hips 0.92 arm 7/-66 elbow 89-123 thigh up 56
+R at 2.81 step 2.13 floor 0.117 air 0.200 trunk 9 lowest point ahead 0.06 toe ahead 0.26 toe leaves -0.50 hips 0.92 arm 7/-65 elbow 89-124 thigh up 56
+R at 3.42 step 4.26 floor 0.117 air 0.183 trunk 9 lowest point ahead 0.01 toe ahead 0.20 toe leaves -0.56 hips 0.92 arm 7/-65 elbow 89-124 thigh up 56
+L at 3.73 step 2.13 floor 0.117 air 0.183 trunk 7 lowest point ahead 0.03 toe ahead 0.23 toe leaves -0.53 hips 0.92 arm 7/-66 elbow 89-124 thigh up 56
+R at 4.03 step 2.13 floor 0.117 air 0.200 trunk 9 lowest point ahead 0.06 toe ahead 0.26 toe leaves -0.50 hips 0.92 arm 7/-65 elbow 89-124 thigh up 56
+L at 4.34 step 2.13 floor 0.100 air 0.200 trunk 7 lowest point ahead 0.25 toe ahead 0.17 toe leaves -0.47 hips 0.92 arm 7/-66 elbow 89-124 thigh up 56
+
+P: speed at .25 .5 1 1.5 2 s: 0.8 2.4 4.9 6.3 7.0; from the stick 5 m 1.43 10 m 2.16; from 0.5 m on, 5 m 1.04 10 m 1.77; 95% of 7.0 after 1.68; best 0.2 s of speeding up 6.8 m/s2
+L at 0.03 step  -   floor 0.158 air -0.042 trunk 3 lowest point ahead 0.10 toe ahead 0.10 toe leaves 0.04 hips 0.95 arm 6/-34 elbow 112-149 thigh up 41
+R at 0.15 step -0.39 floor 0.225 air 0.075 trunk 22 lowest point ahead -0.26 toe ahead -0.33 toe leaves -0.58 hips 0.89 arm 28/-108 elbow 79-119 thigh up 55
+L at 0.45 step 0.93 floor 0.192 air 0.033 trunk 39 lowest point ahead 0.25 toe ahead 0.18 toe leaves -0.37 hips 0.88 arm 22/-109 elbow 77-116 thigh up 57
+R at 0.68 step 0.75 floor 0.183 air 0.050 trunk 38 lowest point ahead 0.30 toe ahead 0.23 toe leaves -0.49 hips 0.87 arm 25/-107 elbow 77-116 thigh up 57
+L at 0.91 step 0.98 floor 0.167 air 0.050 trunk 34 lowest point ahead 0.30 toe ahead 0.22 toe leaves -0.58 hips 0.87 arm 30/-102 elbow 77-116 thigh up 57
+R at 1.13 step 1.18 floor 0.167 air 0.083 trunk 28 lowest point ahead 0.37 toe ahead 0.29 toe leaves -0.61 hips 0.88 arm 37/-95 elbow 77-116 thigh up 57
+L at 1.38 step 1.44 floor 0.150 air 0.100 trunk 22 lowest point ahead 0.35 toe ahead 0.28 toe leaves -0.62 hips 0.89 arm 43/-89 elbow 77-116 thigh up 57
+R at 1.63 step 1.65 floor 0.133 air 0.150 trunk 16 lowest point ahead 0.40 toe ahead 0.32 toe leaves -0.52 hips 0.90 arm 45/-82 elbow 76-113 thigh up 57
+L at 1.91 step 1.86 floor 0.117 air 0.175 trunk 10 lowest point ahead 0.32 toe ahead 0.24 toe leaves -0.52 hips 0.91 arm 38/-73 elbow 74-102 thigh up 56
+R at 2.20 step 2.06 floor 0.125 air 0.183 trunk 8 lowest point ahead 0.07 toe ahead 0.27 toe leaves -0.55 hips 0.92 arm 36/-70 elbow 73-99 thigh up 56
+L at 2.51 step 2.12 floor 0.117 air 0.183 trunk 6 lowest point ahead 0.03 toe ahead 0.23 toe leaves -0.53 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+R at 2.81 step 2.13 floor 0.117 air 0.200 trunk 8 lowest point ahead 0.06 toe ahead 0.26 toe leaves -0.50 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+R at 3.42 step 4.26 floor 0.117 air 0.183 trunk 8 lowest point ahead 0.01 toe ahead 0.20 toe leaves -0.56 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+L at 3.73 step 2.13 floor 0.117 air 0.183 trunk 6 lowest point ahead 0.03 toe ahead 0.23 toe leaves -0.53 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+R at 4.03 step 2.13 floor 0.117 air 0.200 trunk 8 lowest point ahead 0.06 toe ahead 0.26 toe leaves -0.50 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+L at 4.34 step 2.13 floor 0.100 air 0.200 trunk 7 lowest point ahead 0.25 toe ahead 0.17 toe leaves -0.47 hips 0.92 arm 36/-70 elbow 73-98 thigh up 56
+
+T: speed at .25 .5 1 1.5 2 s: 2.3 3.7 5.0 6.1 6.7; from the stick 5 m 1.30 10 m 2.08; from 0.5 m on, 5 m 1.08 10 m 1.85; 95% of 7.0 after 1.92; best 0.2 s of speeding up 10.1 m/s2
+R at 0.01 step  -   floor 0.267 air -0.075 trunk -1 lowest point ahead 0.01 toe ahead 0.01 toe leaves -0.43 hips 0.86 arm 0/-51 elbow 87-154 thigh up 49
+L at 0.20 step 0.59 floor 0.317 air 0.117 trunk 33 lowest point ahead 0.41 toe ahead 0.34 toe leaves -0.62 hips 0.84 arm -17/-92 elbow 66-153 thigh up 57
+R at 0.63 step 1.52 floor 0.233 air 0.150 trunk 24 lowest point ahead 0.21 toe ahead 0.42 toe leaves -0.57 hips 0.90 arm -17/-72 elbow 78-121 thigh up 49
+L at 1.02 step 1.73 floor 0.167 air 0.167 trunk 16 lowest point ahead 0.15 toe ahead 0.35 toe leaves -0.50 hips 0.90 arm -6/-70 elbow 84-122 thigh up 49
+R at 1.35 step 1.91 floor 0.167 air 0.167 trunk 13 lowest point ahead 0.20 toe ahead 0.39 toe leaves -0.57 hips 0.91 arm 1/-68 elbow 88-122 thigh up 52
+L at 1.68 step 2.02 floor 0.150 air 0.158 trunk 11 lowest point ahead 0.42 toe ahead 0.34 toe leaves -0.58 hips 0.90 arm 5/-67 elbow 89-124 thigh up 58
+R at 1.99 step 2.09 floor 0.142 air 0.175 trunk 11 lowest point ahead 0.39 toe ahead 0.39 toe leaves -0.52 hips 0.91 arm 6/-66 elbow 89-124 thigh up 58
+L at 2.31 step 2.12 floor 0.150 air 0.142 trunk 8 lowest point ahead 0.41 toe ahead 0.33 toe leaves -0.65 hips 0.90 arm 7/-65 elbow 89-124 thigh up 63
+R at 2.60 step 2.13 floor 0.150 air 0.150 trunk 7 lowest point ahead 0.44 toe ahead 0.44 toe leaves -0.56 hips 0.91 arm 8/-65 elbow 89-124 thigh up 62
+L at 2.90 step 2.13 floor 0.150 air 0.175 trunk 6 lowest point ahead 0.47 toe ahead 0.47 toe leaves -0.53 hips 0.92 arm 8/-65 elbow 89-124 thigh up 60
+R at 3.23 step 2.12 floor 0.125 air 0.175 trunk 8 lowest point ahead 0.39 toe ahead 0.32 toe leaves -0.50 hips 0.92 arm 8/-65 elbow 89-124 thigh up 58
+L at 3.52 step 2.13 floor 0.150 air 0.142 trunk 6 lowest point ahead 0.42 toe ahead 0.35 toe leaves -0.65 hips 0.90 arm 8/-65 elbow 89-124 thigh up 63
+R at 3.82 step 2.13 floor 0.150 air 0.150 trunk 7 lowest point ahead 0.44 toe ahead 0.44 toe leaves -0.56 hips 0.91 arm 8/-65 elbow 89-124 thigh up 62
+L at 4.12 step 2.13 floor 0.150 air 0.175 trunk 6 lowest point ahead 0.47 toe ahead 0.47 toe leaves -0.53 hips 0.92 arm 8/-65 elbow 89-124 thigh up 60
+R at 4.44 step 2.12 floor 0.125 air 0.175 trunk 8 lowest point ahead 0.40 toe ahead 0.32 toe leaves -0.50 hips 0.92 arm 8/-65 elbow 89-124 thigh up 58

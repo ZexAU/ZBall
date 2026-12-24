@@ -1,0 +1,12 @@
+H turn 90 one way: 80 tries, 16 with a helped ball; flights 288, helped 4 by places, 17 by the ball's own note; hardest 90 m/s2, steered 1.09 m at most; caught 0.57 to 1.43 s after the stick
+H turn 90 other way: 80 tries, 16 with a helped ball; flights 297, helped 2 by places, 16 by the ball's own note; hardest 90 m/s2, steered 0.58 m at most; caught 0.56 to 1.48 s after the stick
+H turn 180: 80 tries, 20 with a helped ball; flights 291, helped 20 by places, 20 by the ball's own note; hardest 90 m/s2, steered 0.58 m at most; caught 0.54 to 2.39 s after the stick
+H let go: 80 tries, 1 with a helped ball; flights 292, helped 1 by places, 1 by the ball's own note; hardest 90 m/s2, steered 0.58 m at most; caught 0.56 to 0.56 s after the stick
+P turn 90 one way: 80 tries, 41 with a helped ball; flights 283, helped 41 by places, 41 by the ball's own note; hardest 90 m/s2, steered 1.26 m at most; caught 0.58 to 1.85 s after the stick
+P turn 90 other way: 80 tries, 3 with a helped ball; flights 283, helped 4 by places, 4 by the ball's own note; hardest 30 m/s2, steered 0.19 m at most; caught 0.57 to 1.32 s after the stick
+P turn 180: 80 tries, 48 with a helped ball; flights 288, helped 47 by places, 48 by the ball's own note; hardest 30 m/s2, steered 0.37 m at most; caught 0.53 to 2.38 s after the stick
+P let go: 80 tries, 15 with a helped ball; flights 299, helped 15 by places, 15 by the ball's own note; hardest 30 m/s2, steered 0.18 m at most; caught 0.57 to 0.87 s after the stick
+T turn 90 one way: 80 tries, 5 with a helped ball; flights 297, helped 4 by places, 5 by the ball's own note; hardest 30 m/s2, steered 0.10 m at most; caught 0.38 to 1.83 s after the stick
+T turn 90 other way: 80 tries, 13 with a helped ball; flights 301, helped 12 by places, 13 by the ball's own note; hardest 30 m/s2, steered 0.23 m at most; caught 0.38 to 2.39 s after the stick
+T turn 180: 80 tries, 16 with a helped ball; flights 289, helped 16 by places, 16 by the ball's own note; hardest 30 m/s2, steered 0.16 m at most; caught 0.36 to 0.97 s after the stick
+T let go: 80 tries, 5 with a helped ball; flights 297, helped 5 by places, 5 by the ball's own note; hardest 30 m/s2, steered 0.09 m at most; caught 0.38 to 0.46 s after the stick

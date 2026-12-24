@@ -1,0 +1,4 @@
+page P stand s: tries of 16 with a helped ball | 0.5: 6, 0.6: 0, 0.7: 1, 0.8: 1 | in all 8 of 64
+his P stand s: tries of 16 with a helped ball | 0.5: 0, 0.6: 0, 0.7: 0, 0.8: 0 | in all 0 of 64
+page H stand s: tries of 16 with a helped ball | 0.5: 1, 0.6: 0, 0.7: 1, 0.8: 0 | in all 2 of 64
+page T stand s: tries of 16 with a helped ball | 0.5: 3, 0.6: 2, 0.7: 3, 0.8: 4 | in all 12 of 64

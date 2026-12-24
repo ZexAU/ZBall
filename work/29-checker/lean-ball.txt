@@ -1,0 +1,3 @@
+H push against away-from-palm: middle 22 deg, 95 of 100 under 65, over 60: 84 of 1336 | gap ball to head in the first 2 s, 20 starts: least -0.03, middle 0.08, under 0.15 m in 15
+P push against away-from-palm: middle 22 deg, 95 of 100 under 64, over 60: 82 of 1348 | gap ball to head in the first 2 s, 20 starts: least -0.03, middle 0.08, under 0.15 m in 15
+T push against away-from-palm: middle 27 deg, 95 of 100 under 56, over 60: 83 of 2219 | gap ball to head in the first 2 s, 20 starts: least 0.45, middle 0.51, under 0.15 m in 0
