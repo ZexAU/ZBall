@@ -62,7 +62,7 @@ Hold this loosely. I saw 12 to 24 pictures of each, 1/12 s apart. I knew the mak
 | 3. Answer to the stick | holds up | my `turns.js`: 90 left / right / 180: way one 0.35 / 0.53 / 1.41, way two 0.49 / 0.47 / 1.19, A6 0.55 / 0.48 / 1.23, F 0.46 / 0.50 / 1.04. Way one's 180 at worst 2.06 s |
 | 4. Ball and joints | holds up with a warning | two things left out, below |
 | From the web, other recordings | not checked | I did not open the sources |
-| 5. Films, 6. page | not checked | I read the page test's output only. The page itself I did not open |
+| 5. Films, 6. page | not checked | the films I did not open, since they have names on them. For the page see the last part |
 
 **Hips height in the run.** For players it is the middle of the whole bounce; for our men `ours-table.js` takes it at the one moment the ball leaves the hand. By one ruler (middle of the run): players 87 cm, way one **92** (the table says 101), F 98, A6 99, way two 99 (says 100). So way one runs lower than the others, nearer to the players, and the table hides it.
 
@@ -74,3 +74,27 @@ Hold this loosely. I saw 12 to 24 pictures of each, 1/12 s apart. I knew the mak
 
 ## Not checked
 Firefox, a real pad, the page on claude.ai, the page's camera, whether the visit is really kept; topic 19's reading of when the hand touches the ball in 102 and 06, on which every "recorded player" number about touches rests (the recordings hold no ball); the ball in the legs; the feet.
+
+# Against the conclusion
+Written after the part above was pushed. The conclusion asks the checker to steer the page before reading its key. I read the whole file in one go, so I saw the key first.
+
+| the conclusion says | supported? |
+|---|---|
+| Both ways end the walk backward | yes, 24 tries of 24, full and half stick |
+| The hand jumps about half as hard as he lets go | yes. By my sums 1.6 times less for way one, 2 times for way two, and more than that standing |
+| One thing decides trunk, shoulders, arms and ball | yes, read in `touch.js` |
+| Way two answers like A6 | yes |
+| Way two's ball is nearly always near him | yes: over 80 cm away 0.1% of the time |
+| Way one's 180 in a run is slower, about 1.5 s against 1.2 | yes, 1.4 to 1.5, at worst 2.1 |
+| Fall and catch at the start: way two "mended", way one "not mended" | **the numbers yes, the words no.** Recorded players tip 56 degrees and give back 15. Way one does what they do (51 and 14). Way two gives back 4, and is the odd one out. The conclusion says itself that a deep lean is not wrong, but still counts way one's start against it in points 2 and 3 |
+| Ball left behind: mostly mended in both | only straight ahead. Starting to the side or back, both still have the ball far behind on some tries |
+| Way one "is a player from head to foot" | yes for whose body it is. For how he looks, only partly: four of my five films of him were "not" |
+| Way one's "sometimes the ball is pulled back" | yes, and it is more: he also keeps it on the hand over 0.8 s in 1 touch of 20, which the conclusion does not say |
+| Way two may look too regular, his legs are a runner's | yes. That is what gave him away in four films of four |
+| In a run way two leans 41 degrees as player 102 does | yes for the lean (102: 37 in the middle by my sums). But his hips are 99 cm high, the player's 87, way one's 92. It is a player's lean on a runner's legs |
+| Way two is the safer one | yes, for the stick and the ball |
+| Way two is the one to build on (called a guess) | **not settled by this data.** The brief's question is whether he looks like a basketball player. On that, way two did worst in my films, below F. What speaks for him is answer and control, not looks |
+
+What the data does support: way two is the better behaved, way one is the nearer to a player in the start, the hips and the upper body, and neither yet passes for one. The test was small and on still pictures, so CJ's own eye on G and J outweighs it.
+
+**The page.** I built it again from the repo with the settings of commit 8cd47c4 and ran the researcher's page test. The test was cut off by my time limit before its last part, so I have its pictures and not its printout. In the pictures I looked at, the camera turns and zooms by key and by pad, the man runs by key and by pad, and the kept time goes up (`work/33-checker/page/sheet.jpg`). `lot.json` and the build agree with the key: G way two, J way one, V Ball trial F. I did not open the published page, and did not check that a kept visit plays back.
