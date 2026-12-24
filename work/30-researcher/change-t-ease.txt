@@ -1,0 +1,14 @@
+way t, joints watched 10
+out of it, run    0: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.3, jump 0.113
+out of it, run   45: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.104
+out of it, run   90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.098
+out of it, run  135: first metre    0.26 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.23 s, least speed that way 0.2, jump 0.091
+out of it, run  -90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.098
+into it, at him: at the press 4.8 m/s; stance on    0.00 s, chest to him    0.00 s, stands (under 0.5 m/s)    0.52 s; 0.8 s later 1.08 m before him, -0.01 to the side; jump 0.074
+into it, from the side: at the press 6.9 m/s; stance on    0.00 s, chest to him    0.25 s, stands (under 0.5 m/s)    0.76 s; 0.8 s later 0.80 m before him, -1.62 to the side; jump 0.085
+beside him, -0.5 m behind, from the stance: in front again before the rim 6 of 6, after 0.42 s from his start (0.25 s of it seeing)
+beside him, 0 m behind, from the stance: in front again before the rim 6 of 6, after 0.63 s from his start (0.25 s of it seeing)
+beside him, 0.5 m behind, from the stance: in front again before the rim 6 of 6, after 0.84 s from his start (0.25 s of it seeing)
+beside him, -0.5 m behind, from standing up: in front again before the rim 6 of 6, after 0.58 s from his start (0.25 s of it seeing)
+beside him, 0 m behind, from standing up: in front again before the rim 6 of 6, after 0.88 s from his start (0.25 s of it seeing)
+beside him, 0.5 m behind, from standing up: in front again before the rim 6 of 6, after 1.17 s from his start (0.25 s of it seeing)

@@ -5,12 +5,12 @@ run -0.5 7.6/7.2/1.0/0.0g  7.5/7.2/1.0/0.0g  7.4/7.2/0.9/0.0g  7.1/7.1/0.8/1.7g 
 run 0 7.1/7.2/0.9/0.0g  7.1/7.2/0.9/0.0g  6.9/7.2/0.9/0.0g  6.6/7.1/0.9/1.7g  6.4/6.8/0.8/4.7g  6.0/6.3/0.6/5.4g  5.6/5.7/0.7/7.0g  5.3/5.0/0.7/7.0g  4.9/4.4/0.9/7.0g  4.5/3.7/0.9/7.0g  4.2/3.2/1.0/6.6g  3.9/2.7/1.2/6.0g  3.8/2.4/1.6/5.4g  3.6/2.2/1.9/4.8g  3.6/2.1/2.3/4.2g  3.5/2.0/2.6/3.6g  3.5/2.1/2.8/3.0g
 run 0.5 7.9/8.4/1.0/0.0g  7.8/8.4/1.1/0.0g  7.6/8.4/1.1/0.0g  7.4/8.4/1.3/1.7g  7.1/8.0/1.1/4.7g  6.8/7.6/0.9/4.9g  6.4/7.0/0.7/7.0g  6.0/6.3/0.6/6.6g  5.4/5.7/0.7/7.3g  5.0/4.9/0.7/7.9g  4.5/4.2/0.7/7.6g  4.2/3.5/0.9/7.0g  3.9/2.9/1.0/6.4g  3.6/2.4/1.2/5.8g  3.4/2.0/1.4/5.2g  3.3/1.7/1.6/4.6g  3.2/1.5/1.8/4.0g
 way t, joints watched 10
-out of it, run    0: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.3, jump 0.113
-out of it, run   45: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.104
-out of it, run   90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.098
+out of it, run    0: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.3, jump 0.279
+out of it, run   45: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.206
+out of it, run   90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.137
 out of it, run  135: first metre    0.26 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.23 s, least speed that way 0.2, jump 0.091
-out of it, run  -90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.098
-into it, at him: at the press 4.8 m/s; stance on    0.00 s, chest to him    0.00 s, stands (under 0.5 m/s)    0.52 s; 0.8 s later 1.08 m before him, -0.01 to the side; jump 0.074
+out of it, run  -90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.137
+into it, at him: at the press 4.8 m/s; stance on    0.00 s, chest to him    0.00 s, stands (under 0.5 m/s)    0.52 s; 0.8 s later 1.08 m before him, -0.01 to the side; jump 0.075
 into it, from the side: at the press 6.9 m/s; stance on    0.00 s, chest to him    0.25 s, stands (under 0.5 m/s)    0.76 s; 0.8 s later 0.80 m before him, -1.62 to the side; jump 0.085
 beside him, -0.5 m behind, from the stance: in front again before the rim 6 of 6, after 0.42 s from his start (0.25 s of it seeing)
 beside him, 0 m behind, from the stance: in front again before the rim 6 of 6, after 0.63 s from his start (0.25 s of it seeing)

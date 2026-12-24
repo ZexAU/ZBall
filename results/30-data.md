@@ -4,8 +4,8 @@ For CJ, in five lines:
 1. Main at 81b8db19b8d95314cc8edbe53689de661c2266de (a patched copy; main untouched). The page: https://claude.ai/artifact/RpZLYP3yB6xVdUv9LEbPJs ("One against one 2", private to you). Steer it before you read on.
 2. The camera starts in the game's own view. Every press of the zoom changes the picture from the next picture on, both ways; the right stick's click gives a second, lower view.
 3. With bots guarding, a made-up attacker's run-up gets by today's guard 28 times in 100 and way (b) 50. With the new standing rule it is 0 and 0; with the rule and the ball kept away from a near man, 4 and 4.
-4. Pull back and shoot: 2.2 to 2.9 m of room at the let-go against a bot, 3.4 to 4.3 m against a made-up person who runs back or leans in, 2.4 m against one who gives ground no faster than his man comes.
-5. Out of the stance both guards run 6.3 m/s after 0.21 s. Beaten by a step, today's guard was in front again 36 times of 36; way (b) 6 of 36.
+4. Pull back and shoot: 2.0 to 2.9 m of room at the let-go against a bot. From the start position a made-up person who runs back or leans in leaves 3.4 to 4.3 m, one who gives ground no faster than his man comes 2.4 m.
+5. Out of the stance both guards run 6.3 m/s after 0.21 s. Beaten by a step, today's guard was in front again 36 times of 36; way (b) 2 of 36.
 
 Written by the researcher, 24 December 2026. No interpretation here; that is in 30-conclusion.md. The letters stand only at the very end of this file.
 
@@ -134,10 +134,11 @@ wait08-bot-t1               25  1.07   4.3   4.5 |  2.57   0.9   1.3 |  0.92  2.
 wait12-bot-t1               25  1.07   4.3   4.5 |  2.68   0.9   1.2 |  1.45  1.61  1.93  1.05   6.2 | 0.67  44%   0%   8%
 ```
 
-- In some `run-man` rows less than half of the 30 rounds came to a pull (13 to 21 of 30): the ball was lost or the man was past first. n is what was pulled.
+- After a run-up the persons' gaps at the let-go are smaller than from the start: 1.2 to 1.5 m (read, step, hop), 2.1 m (calm). late and back shot at the rim (0.8 to 0.9 m from it).
+- In most `run-man` rows less than half of the 30 rounds came to a pull (13 to 16 of 30; lean 19, calm 21): the ball was lost or the man was past first. n is what was pulled.
 - The shooter lets go in the middle of the green every time. "in" is therefore high, and only compares the rows.
 
-## Question 5: into the stance and out of it, a person's stick (`change.js`; full output in change-t.txt, change-b.txt)
+## Question 5: into the stance and out of it, a person's stick (`change.js`; full output in change-t.txt, change-b.txt, with `ease` in the files so named)
 
 | | today's guard | way (b) |
 |---|---|---|
@@ -146,11 +147,11 @@ wait12-bot-t1               25  1.07   4.3   4.5 |  2.68   0.9   1.2 |  1.45  1.
 | speed the wrong way before that | none | none |
 | most an arm or leg joint moved in one step (1/120 s) seen from his body | 0.28 m to the rim, 0.14 across | 0.19, 0.14 |
 | the same with `ease` | 0.11, 0.10 | 0.12, 0.13 |
-| running at his man, L2 pressed 1.2 m before his place | stands after 0.52 s | 0.50 s |
-| coming from the side at 6.4 to 6.9 m/s, L2 pressed, stick let go | chest to him 0.25 s, stands 0.76 s, 1.6 m to the side of the line | 0.19 s, 0.70 s, 1.2 m |
-| man runs from beside him, he sees it 0.25 s later and runs for the line, in front again before the rim | 36 of 36, after 0.42 to 1.17 s | 6 of 36 |
+| running at his man, L2 pressed 1.2 m before his place | stands after 0.52 s | 0.52 s |
+| coming from the side at 6.2 to 6.9 m/s, L2 pressed, stick let go | chest to him 0.25 s, stands 0.76 s, 1.6 m to the side of the line | 0.17 s, 0.68 s, 1.0 m |
+| man runs from beside him, he sees it 0.25 s later and runs for the line, in front again before the rim | 36 of 36, after 0.42 to 1.17 s | 2 of 36, after 2.1 s |
 
-The last row: six starts of 6 rounds each: from the stance and from standing up, the guard half a metre ahead, level, half a metre behind. Way (b)'s 6 are all "from the stance, half a metre ahead". In its other rounds his own running has him, and he goes the wrong way first: up to 0.6 m away from the rim, turning round only after 0.6 to 0.7 s (change-b.txt, the lines beginning "stance 0" and "run 0"). The man was not told that a guard comes; he runs straight.
+The last row: six starts of 6 rounds each: from the stance and from standing up, the guard half a metre ahead, level, half a metre behind. In way (b) his own running has him there. He reaches 3 m/s about 0.8 to 0.9 s after his man starts, today's guard after 0.3 to 0.4 s; from then on he runs 4 to 5 m/s, about as fast as his man, and does not make up the 1 to 2 m (change-t.txt, change-b.txt, first lines: man to rim / guard to rim / gap / guard's speed, every 0.1 s). The man runs straight and is not told that a guard comes. My first run of this test put way (b)'s guard down with his feet left behind, and he stepped the wrong way; that is mended here, and the numbers are from the mended test.
 
 ## The look
 
