@@ -14,7 +14,7 @@ const Stride = (C, LEN, thigh, shin) => {
     knee: v => line([3.5, 5, 7, 8.2], [90, 100, 112, 118], v),    // the knee's most bend in the air: 90 running, 105 and more sprinting (Novacheck 1998); 114 at the other foot's landing at 8.2 (2025, team players)
     lean: (v, a) => (v < 5 ? 7 : 7 + Math.min(3, v - 5)) + 0.8 * Math.atan(a / 9.81) / D   // 10 at full speed, 34 on the second step
   };
-  const S = { ball: 0.94, tip: 0.012, front: 0.43, arms: 1.35, armsOn: 10, whip: 25, led: 0.4, land: 0.4 };   // the most the ball of a foot stays under him along the floor (m): a leg of 0.95 m reaches no farther; what of the ground time he is on his toes' tips; where of it he lands
+  const S = { ball: 0.94, tip: 0.012, front: 0.43, arms: 1.35, armsOn: 10, hand: 25, whip: 25, led: 0.4, land: 0.4 };   // the most the ball of a foot stays under him along the floor (m): a leg of 0.95 m reaches no farther; what of the ground time he is on his toes' tips; where of it he lands
   const B = new Float64Array(2 * W + 1), basis = p => { for (let i = 1; i <= W; i++) { const a = 2 * Math.PI * i * p; B[2 * i - 1] = Math.cos(a); B[2 * i] = Math.sin(a); } B[0] = 1; }, val = c => { let s = 0; for (let i = 0; i < B.length; i++) s += c[i] * B[i]; return s; };
   const rec = (cy, n, p, m) => { basis(p); const c = cy.bones[n], v = [val(c[0]), val(c[1]), val(c[2])], l = Math.hypot(v[0], v[1], v[2]) || 1; return [m * v[0] / l, v[1] / l, v[2] / l]; };
   // hips up and down: free fall while both feet are off, a push like half a wave while one is down
@@ -69,7 +69,7 @@ const Stride = (C, LEN, thigh, shin) => {
     for (const sd of [1, -1]) { const s = sd > 0 ? 'L' : 'R', q = frac(sd > 0 ? p : p + 0.5), L = leg(way, sd, q, v, acc, 0, 0, f, span, front, o); if (L.st) o.down |= sd > 0 ? 1 : 2; o['toe' + s] = L.toe; G['knee' + s] = L.q.t; G['ankle' + s] = L.q.foot.map(x => -x); G['heel' + s] = L.q.heel; G['tiptoe' + s] = L.q.tip;
       // the arms: recorded; way a: swung wider round their middle, and a little more in front
       const r2 = warp(q, f, 0.285), ua = rec(C.run, 'shelbow', r2, sd), fa = rec(C.run, 'elbowwrist', r2, sd), ha = rec(C.run, 'wristtip', r2, sd); let e = dl; if (way === 'a') { const w = cl((v - 4.5) / 2, 0, 1), a = Math.atan2(ua[2], -ua[1]) / D; e = dl * 0.6 + -((a + 37) * (S.arms - 1) + S.armsOn) * w * D; } else e = dl * 0.6;
-      const tb = d => { const c = Math.cos(e), z = Math.sin(e); return [d[0], d[1] * c - d[2] * z, d[1] * z + d[2] * c]; }; G['elbow' + s] = tb(ua); G['wrist' + s] = tb(fa); G['tip' + s] = tb(ha); }
+      const tb = d => { const c = Math.cos(e), z = Math.sin(e); return [d[0], d[1] * c - d[2] * z, d[1] * z + d[2] * c]; }; G['elbow' + s] = tb(ua); const e0 = e; if (way === 'a') e += S.hand * D * cl((v - 4.5) / 2, 0, 1) * cl((Math.atan2(ua[2], -ua[1]) / D + 50) / 45, 0, 1); G['wrist' + s] = tb(fa); G['tip' + s] = tb(ha); e = e0; }
     return o;
   }
   return { pose, N, S, setFoot };

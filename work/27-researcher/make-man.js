@@ -14,5 +14,8 @@ put('new Float64Array(clips.length / 2)', 'new Float64Array(clips.length)');
 put('const jog = m.low ? S.jogLow : S.jog,', 'const jog = m.low ? S.jogLow : m.fast ? SP.ask : S.jog,');
 put('turned = clamp(er / 0.25, -S.turn, S.turn) * dt;', 'const tm = m.gen ? (m.foot[0].down || m.foot[1].down ? SP.grip / Math.max(3, Math.hypot(m.vx, m.vz)) : 0) : S.turn; turned = clamp(er / (m.gen ? 0.1 : 0.25), -tm, tm) * dt;');
 put('  function step(m, stick, dt) {', fs.readFileSync(__dirname + '/sprint.js', 'utf8').replace('/*STRIDE*/', () => fs.readFileSync(__dirname + '/stride.js', 'utf8').replace(/if \(typeof module[^\n]*\n/, '')) + '\n  function step(m, stick, dt) { if (!WAY) return step0(m, stick, dt); const J = sprint(m, stick, dt); return bank(m, J, dt); }\n  function step0(m, stick, dt) {');
+// in a sprint's bend the ball is told where the bend takes him, and that he leans
+put('const x = P0.x, z = P0.z, yaw = P0.yaw,', 'if (m.gen && m.tr) { const w = m.tr * u, c = Math.cos(w / 2), s = Math.sin(w / 2), dx = P0.x - m.x, dz = P0.z - m.z; P0 = { x: m.x + dx * c + dz * s, z: m.z + dz * c - dx * s, yaw: P0.yaw + w }; } const cb = m.gen ? Math.cos(m.bk || 0) : 1, sb = m.gen ? Math.sin(m.bk || 0) : 0, x = P0.x, z = P0.z, yaw = P0.yaw,');
+put('s = AH[o], w = AH[o + 2]; return { x: x + s * a + w * b, y: AH[o + 1],', 's = AH[o] * cb + AH[o + 1] * sb, w = AH[o + 2]; return { x: x + s * a + w * b, y: AH[o + 1] * cb - AH[o] * sb,');
 put('return { make, step, pure, ahead,', 'return { SP, Str: () => STR, make, step, pure, ahead,');
 fs.writeFileSync(__dirname + '/man-sprint.js', '// made by make-man.js from tools/motion-oneshot/man-a/man.js, stride.js and sprint.js: change it there\n' + s); console.log('man-sprint.js', (s.length / 1e3).toFixed(0) + ' kB');
