@@ -1,0 +1,4 @@
+sL-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1}}
+sO-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}}
+sM-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"run":0.5,"reach":1}}
+sT-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"run":0.5,"reach":1}}

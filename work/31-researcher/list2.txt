@@ -1,0 +1,4 @@
+csq-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"square":1}}
+cch-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"chest":1}}
+csc-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1}}
+ctr-1 {"way":"t","off":"mix","seed":1,"secs":420,"duel":{"stand":1,"shield":1,"ease":1,"trust":1}}

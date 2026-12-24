@@ -1,0 +1,4 @@
+csq-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"square":1}} 69 by 12% theirs 12% by25 4% byFirst 7% loose 42% taken 16% made 29% gapshot 0.66 cpu 55
+cch-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"chest":1}} 65 by 12% theirs 12% by25 5% byFirst 8% loose 22% taken 9% made 26% gapshot 0.65 cpu 54
+ctr-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"trust":1}} 68 by 3% theirs 3% by25 0% byFirst 3% loose 16% taken 6% made 24% gapshot 0.64 cpu 55
+csc-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1}} 69 by 12% theirs 12% by25 4% byFirst 7% loose 42% taken 16% made 29% gapshot 0.66 cpu 55

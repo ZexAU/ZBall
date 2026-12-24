@@ -1,0 +1,4 @@
+sL-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1}} 65 by 12% theirs 12% by25 5% byFirst 8% loose 22% taken 9% made 26% gapshot 0.65 cpu 57
+sT-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"run":0.5,"reach":1}} 64 by 8% theirs 8% by25 5% byFirst 6% loose 56% taken 31% made 16% gapshot 0.66 cpu 58
+sO-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 64 by 8% theirs 8% by25 5% byFirst 6% loose 58% taken 31% made 14% gapshot 0.66 cpu 58
+sM-1 {"seed":1,"secs":420,"gap":1.4,"way":"t","off":"mix","duel":{"stand":1,"shield":1,"ease":1,"square":1,"chest":1,"run":0.5,"reach":1}} 69 by 12% theirs 12% by25 4% byFirst 7% loose 42% taken 16% made 29% gapshot 0.66 cpu 60
