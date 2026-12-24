@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M198, trial pages write down CJ's pick** (24 Dec): built on `motion-oneshot`; sent back once, "That was weird" is now on the cross down; waits for the Mediator's review.
 - **M178, the man of Trial A5 on the real court** (24 Dec): https://zexau.github.io/ZBall/?man=new, Practice, you alone, ball and hoop; the normal link is as it was. Waits for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 

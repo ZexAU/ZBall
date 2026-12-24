@@ -12988,3 +12988,56 @@ Results (Agent): 24 Dec. Commit `88ad46a` on `motion-oneshot` (`031b5b9` only na
 Verdict (Mediator): **Done, 24 Dec.** CJ, 15:27, after steering it beside trial F: "A5 feels similar, just slightly more grounded, better pacing". F was the measure (14:19: "i still cant get over how good F in the last trial feels"). I ran the page built from `motion-oneshot` with WebRTC taken away before he got it (same checksum as the published one, every button pressed), the 60 throws back again (the Agent's numbers: plants 60 of 60, ball kept 60 of 60, 3.5 m/s after 1.45 s) and 24 tries of random stick on seeds nobody had used (60 to 83): lost 0, no arm too long, ball never over 1 m for long, sideways 8.5% of the time with 6 stretches over 0.5 s, his own row. **A5 is the man from here on.** Open, none of it named by CJ: sideways stretches over 0.5 s (as many without the ball); at a start the ball can hang behind him for 0.3 s; both hands in front for the first half second of 102_01, 30, 32, 33. He offered to mark moments on the page (15:28); what he marks goes into M178's Known or a task of its own.
 Outside review (after two misses): -
 CJ's game: -
+
+## M198: Trial pages write down CJ's pick themselves
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Owner: agent
+Result: done | "That was weird" is on the cross down now, and on L3 and R3 together; both pages have it, and what CJ saved is still there.
+Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot; how to use it stands at the top of its file, because M199 has docs/mocap-pipeline.md)
+CJ: -
+Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
+Born from: CJ's words
+Why: CJ, 24 Dec 02:40: "you know i just realised im doing this exact same thing with my tank model. we built "this or that" and i've been going through that, then it writes some results"; 02:41: "you have the data, and you haev the points you're trying to fill in, i just press the button like a good monkey and watch data go up"
+Known:
+- What trial pages gave on 23 and 24 Dec: two or three men behind letters, first feel in a line, typed in a chat. That decided Trial A, A2, the ordered 180 and ball trial F. What was lost each time: which moment he meant. "hands up trying to be skinny to pass through a screener" took the Mediator a search through strips and a guess (102_22, right in the end).
+- A published page can keep data (`describe_capabilities`, `db`), and a chat with the artifact tools can read it (`db_query`). Not tried in ZBall yet.
+- The men are stepped 120 times a second from the stick alone and give the same picture for the same stick (`page-same.js`), so a saved stick is a saved moment.
+- He plays with a pad; button 0 swaps the ball's hand on ball pages, L2 is the stance. In the game the touchpad marks a glitch.
+- "In the game 1" died on claude.ai and ran everywhere else (24 Dec 02:14): try it as it is served there.
+Question it answers: can I just play and press, and you know what I meant?
+Could never produce: a reason why; numbers for how good a man is.
+Passes if: CJ plays two men without knowing which is which, presses, and the Mediator reads his pick and sees the marked moment again, without a word typed.
+Spec:
+(1) One small file a page includes, given a list of men (name, how to make him, how to step him). It draws: the letters, "This one", "That was weird", and one line for words if he wants to. On the pad: left and right on the cross change man, up is "This one", the touchpad click is "That was weird". Small, out of the picture's way, nothing to set.
+(2) Letters are drawn by lot once a page and kept with its data. Nothing on the page tells which is which; the reading tool does.
+(2b) **Sent back 24 Dec 16:17, one small change.** CJ plays through GlosSI: his PlayStation pad reaches the browser as an Xbox pad, without button 17. "touch pad doesn't work it seems, i saw this one light up". So the cross down (button 13) is "That was weird", and L3 + R3 pressed together as well (the game's own way to mark); the touchpad stays for a pad that has it. The label says "cross down". The rule for every later page: nothing may hang on button 17 alone. Publish Trial A5 over itself with it (same id, so what he saved stays), and the test page. Try it with a made-up pad of 17 buttons (0 to 16).
+(3) "This one" saves the letter, the time, how long he had each man and how often he changed. He can change his mind; the last one counts, all are kept.
+(4) "That was weird" saves the man, his state 6 s back and the stick (and buttons) of those 6 s, 120 a second. A short "saved" shows on the page.
+(5) A reading tool: from the saved data, the picks with names, and for each weird moment the strip (`strips.py`) with the recording's name under each picture.
+(6) Without the store (no answer, not signed in) nothing breaks: he plays on, and the page offers the same data as text to copy.
+Not allowed: sliders, scores, a rating of one to ten, a question that stops him while he plays; saving anything but what (3) and (4) name.
+Must not change: how any man moves.
+Switch: none (a tool).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. A private test page with Trial A3 and A4, published, opened as claude.ai serves it with `RTCPeerConnection` taken away: every button and pad button pressed by script; the picks and two weird moments read back with the artifact tools. If the store cannot be reached from a script, say so and let CJ press once.
+2. A saved moment played again: 0 joints apart from what was on the screen.
+3. The strip of one weird moment, looked at.
+Reading rule: line 2 exact. Stop condition: over 60 minutes, push what works: (1), (2) and (3) are worth having without (4).
+Expected in CJ's game: nothing. The next trial page has the buttons.
+Results (Agent): commit `715219e` on `motion-oneshot`, new files in `tools/motion-oneshot/trial/` (`trial.js` the file a page includes, `men.js`, `build.js`, `page.html`, `read.js`, `check.js`, `pages/test-a3-a4.json`, `example-weird.jpg`); how to use it is at the top of `trial.js` (it stood in `docs/mocap-pipeline.md` in `3fe01b0` for a few minutes; taken out again, as M199 has that file). No man's file touched.
+- **The test page:** "This or that", private, A3 and A4 behind letters: https://claude.ai/artifact/3j9snnYYu4BGAhPQTR8gEN (slug `1614fc49-2f1d-46eb-922c-7d0633d62b1b`). To read it: `db_list`, collection `trial`, `as_file`; then on `motion-oneshot`, in `trial/`: `node read.js pages/test-a3-a4.json THAT-FILE OUT-FOLDER`. The file's `order` tells who is who, so let CJ pick first.
+- **Line 1, partly.** On claude.ai itself, signed in on CJ's computer: the page opens and runs, and its lot was written to the store and read back with `db_list`. No press was made there: Claude's browser tools may not click on claude.ai. Every button, mouse and pad, was pressed by script in the local copy of claude.ai's viewer with its stand-in store and `RTCPeerConnection` taken away: 2 picks, 3 weird moments, the words and the lot kept, 0 errors, all read by `read.js` with the men's names. **Left: CJ plays and presses once on the page above, and the Mediator reads it.** The pad's touchpad click as button 17 is from the standard list, not tried on his pad.
+- **Line 2, met.** `check.js`, six weird moments (three plays, both men, 3.9 to 6.1 s, 12,798 to 19,899 joints each): 0 joints apart from what was on the screen, played again in a fresh Chrome. The judge can fail: the stick 0.001 off in one place puts over 10,000 apart. In node instead of Chrome they are off by at most 6e-13 cm (its sine and power differ in the last bit), so `read.js` uses Chrome where there is one. If CJ's browser is another version than ours the same tiny difference is possible; a record cannot show that.
+- **Line 3, looked at:** `example-weird.jpg`, 60 pictures, the recording's name under each side picture, the front view below it; the stops and turns can be followed.
+- **Without a store** (none, and one that refuses): he plays on, "Not saved: copy as text" gives the same lines, `read.js` reads them.
+- **As built, where the Spec left room:** a moment starts 6 to 6.25 s back, or where he took that man, if that is later. The other man comes on where the first one stood, facing the same way, from a stand. The page waits up to 3 s for the store on the first visit, for the lot. A moment is 2 to 9 KB.
+- **Not done:** the game's checks (`npm run check`, the regression), as nothing on `main` changed. A page with a ball was not tried: it has to give `trial.step` all the man's inputs. Nobody has felt the buttons with a pad in hand; I looked at stills only.
+**(2b), 24 Dec 16:48:** commit `13f2531` on `motion-oneshot`: `trial/trial.js` (the buttons, the label, the rule at its top), `trial/check.js` (now a pad of 17 buttons, once one of 18).
+- **Both pages updated over themselves, same ids:** Trial A5 (version `1798093039-004c`; three places in the text changed, nothing else, so the man is the same) and "This or that" (`1798093041-bb13`; it also has M199's mend of the marked moment). Read after it: his marks and presses on A5 are still in the store.
+- **Made-up pad, buttons 0 to 16, stand-in store, no `RTCPeerConnection`.** A5 before: the cross down marks nothing. After: cross down 1 mark, L3 alone 0, R3 alone 0, both together 1, cross up 1 pick, 0 errors, read back by `read.js`. On the test page the same; and the touchpad still marks on a pad of 18.
+- `check.js` again: nine moments, two men, 13,338 to 19,791 joints: 0 apart from the screen.
+- **Not done:** his real pad through GlosSI, and a press on claude.ai itself: a script may not press there. Of the pages I saw stills only.
+Proved by CJ, 24 Dec 16:17: three "This one" presses with his pad on claude.ai lie in the store of Trial A5 and were read back with `db_list`. They were test presses ("no decisions have been made, only test buttons"): not a pick.
+Verdict (Mediator): **Done, 24 Dec.** "Passes if", but for the two men: CJ marked four moments on Trial A5 and typed a few words to each (16:28); they were read back, played again to the joint, and each showed what he had typed. They became M200. The buttons for his pad (cross down, or both sticks; 13f2531) are read in the code and stand on both pages; his own press on the cross down will show on the next trial page. Two men behind letters were pressed by script only; M200's page is the first real one.
+Outside review (after two misses): -
+CJ's game: -
