@@ -9,6 +9,7 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
+- **M201, ready for review:** two ways for him to carry himself (arms, knees) beside Trial A6, on the game's full body: https://claude.ai/artifact/BduKTooLo72ippAj9h1iPU; branch `motion-oneshot`, nothing in the game yet.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
