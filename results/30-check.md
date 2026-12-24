@@ -4,7 +4,7 @@ For CJ, in five lines:
 1. The data holds up. The table's rounds I ran again came back exactly, and new rounds give the same answers. The camera and the saved log do what it says.
 2. Against a bot, the new standing rule stops the run-up: 4 in 100 get by L, 28 get by J and 51 get by K.
 3. With a person guarding, the rule shows no gain: he is passed 41 times in 100 with L and 32 with J, when he uses L2 only now and then.
-4. L stands against his man: the bodies touch at 79 of 100 shots (J: 1). He is passed less, but as many shots go in (24 in 100, J 23). Whether that feels glued is for you to judge.
+4. L stands against his man: the bodies touch at 78 of 100 shots (J: 1). He is passed less, but as many shots go in (24 in 100, J 23). Whether that feels glued is for you to judge.
 5. J gets back in front after a lost step because he runs 7 to 8 m/s and the new attacker about 5. K's own running is about 5 too, so he does not catch up.
 
 Written by the checker, 24 December 2026. Main at 81b8db19b8d95314cc8edbe53689de661c2266de with the researcher's `patch.py` on a copy. My scripts, rows and films: `work/30-checker/`.
@@ -60,7 +60,7 @@ A cell is 70 to 130 rounds, 35 to 56 for t1 and b1s: under about 12 points, or 2
 | Rounds | 1080 | 999 | 860 |
 | By him | 18% | 26% | 12% |
 | Shots that go in, of all rounds | 23% | 25% | 24% |
-| Bodies touching at the shot (under 0.70 m) | 1% | 0% | 79% |
+| Bodies touching at the shot (under 0.70 m) | 1% | 1% | 78% |
 
 - **What the rule gives:** much against the run-up and the chest. On plain, stop, hands, fake and walk together L is passed 14% and J 15%.
 - **What the ball switch does:** over run-up, chest, side to side and back, the rule alone has the ball loose in 61% of rounds and taken in 42%. With the ball switch it is 14 and 6%, and as many get by (10 and 10%).
@@ -117,3 +117,28 @@ A cell is 70 to 130 rounds, 35 to 56 for t1 and b1s: under about 12 points, or 2
 ## 5. Not checked
 
 Real hands on either side, the page played inside claude.ai, Firefox, a real pad, fouls, the paper on braking, how far a joint jumps, way (b) with the rule but without the ball switch.
+
+## Against the conclusion
+
+Written after the part above was pushed; only then did I open `30-conclusion.md`. (After opening it I put right one number above by a point: bodies touching, 78 instead of 79, and K 1 instead of 0.)
+
+| Its answer | Does the data support it |
+|---|---|
+| Keep today's guard, leave way (b) | **Yes.** K is passed more in all nine attacks of mine, 26 against 18 in 100, and does not get back when beaten |
+| Near his man they are the same picture | **Yes.** Same to the centimetre until one of them leaves the stance |
+| What decides it is the recovery: (b) starts half a second later and is then no faster than his man | **Yes.** Mine 24 of 24 against 4 of 24 |
+| Today's guard pays for it "with a start no real man has" | **Half of it.** His top speed counts too: 7 to 8 m/s against the attacker's 5. That should be said before he is kept as he is |
+| It may be what CJ felt in H | **A guess, and it says so.** H was not measured here |
+| The run-up and the chest are mended by where he stands | **The run-up, yes, for the bot.** The chest is better, not mended: L is still passed 15 to 25 times in 100. For a person who guards nothing is mended |
+| Alone the rule is too strong, the attacker loses the ball too often | **Yes.** Mine: loose in 61% of rounds, 14% with the ball switch |
+| So the two belong together | **For the attacker's sake, yes.** But then as many shots go in as against today's guard (24 and 23 in 100), and a person may guard worse with it (41 against 32, near the edge of chance). The conclusion says neither |
+| It could feel too close; then make 1.3 and 0.95 m larger | **The worry, yes:** bodies touch at 78 of 100 shots. **The cure is not tested.** Near the rim it is the 1.5 m line where he stops giving ground that brings them together, so those two numbers may not change it |
+| Pull back and shoot stays, about 2 m | **Yes.** Mine 2.2 m from the start, 1.7 after a run-up |
+| 0.7 m less than against today's guard | **Not settled.** Mine 0.2 m less. The middle value jumps between two groups |
+| The shot must come at once | **Yes in the data** (1.8 m, then 1.0). I did not rebuild it |
+| For a person, going back only as fast as the man comes is best | **Yes from the start, in the data.** After a run-up the order turns round, and it says so. I did not rebuild that man |
+| Both change over quickly, nothing to mend | **The times, yes.** For (b) it holds only for the first tenths of a second |
+| A person "without L2" is passed 4 times in 10, because the rule reaches him only through L2 | **The number, yes; the reason, not shown.** That made-up person does use L2, against a slow man. And with L2 held near the rule gives no gain either (18 and 20) |
+| The replay message should be mended | **Yes.** The same 36 draws every time |
+
+**What I would change in the next steps.** Put a letter with the rule alone (t1) beside L, or say on the page that L also changes the attacker's ball; otherwise CJ judges two things as one. And do not count on the rule for a person who guards: step 3, the help while he runs, is the only one of the steps that is meant for him, so it should not wait for L.
