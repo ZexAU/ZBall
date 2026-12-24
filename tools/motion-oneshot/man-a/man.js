@@ -21,7 +21,7 @@ const Man = (() => {
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   /* THE POOL */
   const bytesOf = d => node ? Uint8Array.from(Buffer.from(d, 'base64')) : Uint8Array.from(atob(d), c => c.charCodeAt(0)), raw = (() => { const a = PARTS.map(p => bytesOf(p.d)), o = new Uint8Array(a[0].length + a[1].length); o.set(a[0]); o.set(a[1], a[0].length); return o; })(), src = new Int16Array(raw.buffer);
-  const N1 = P.clips.reduce((a, c) => a + c.n, 0), N = 2 * N1, clips = [];
+  const N1 = P.clips.reduce((a, c) => a + c.n, 0), NG = 132, N = 2 * N1 + NG, clips = [];
   // what a picture is stored as, in the frame of his own hips' floor point and facing: lengths of bones are put back when he is drawn
   const DIR = [['pelvis', 'spine'], ['spine', 'mid'], ['mid', 'neck'], ['mid', 'chest'], ['shR', 'shL'], ['hipR', 'hipL'], ['neck', 'head'], ['head', 'nose']];
   for (const s of ['L', 'R']) DIR.push(['sh' + s, 'elbow' + s], ['elbow' + s, 'wrist' + s], ['wrist' + s, 'tip' + s], ['hip' + s, 'knee' + s], ['toe' + s, 'ankle' + s], ['toe' + s, 'heel' + s], ['toe' + s, 'tiptoe' + s]);
@@ -44,7 +44,7 @@ const Man = (() => {
   const rootAt = (c, i, o) => {   // past a recording's end he goes on as he went
     if (i <= c.n - 1) { const a = Math.floor(i), f = c.f0 + a, u = i - a, g = Math.min(f + 1, c.f0 + c.n - 1); for (let k = 0; k < 3; k++) o[k] = ROOT[f * 3 + k] * (1 - u) + ROOT[g * 3 + k] * u; return o; }
     const e = c.f0 + c.n - 1, w = Math.min(9, c.n - 1), k = (i - c.n + 1) / w; o[0] = ROOT[e * 3] + (ROOT[e * 3] - ROOT[(e - w) * 3]) * k; o[1] = ROOT[e * 3 + 1] + (ROOT[e * 3 + 1] - ROOT[(e - w) * 3 + 1]) * k; o[2] = ROOT[e * 3 + 2]; return o; };
-  for (const c of clips) for (let i = 0; i < c.n; i++) {
+  const featAt = (c, i) => {
     const f = c.f0 + i, q = f * NF, a = c.f0 + Math.max(0, i - 2), b = c.f0 + Math.min(c.n - 1, i + 2), h = (b - a) / FPS, y = ROOT[f * 3 + 2], cs = Math.cos(y), sn = Math.sin(y), loc = (x, z) => [x * cs - z * sn, x * sn + z * cs], toeW = (g, s) => { const yy = ROOT[g * 3 + 2], c1 = Math.cos(yy), s1 = Math.sin(yy), x = TOE[g * 6 + s * 3], z = TOE[g * 6 + s * 3 + 2]; return [ROOT[g * 3] + x * c1 + z * s1, TOE[g * 6 + s * 3 + 1], ROOT[g * 3 + 1] - x * s1 + z * c1]; };
     for (let k = 0; k < 6; k++) F[q + k] = TOE[f * 6 + k];
     for (const s of [0, 1]) { const u = toeW(a, s), v = toeW(b, s), d = loc((v[0] - u[0]) / h, (v[2] - u[2]) / h); F[q + 6 + s * 3] = d[0]; F[q + 7 + s * 3] = (v[1] - u[1]) / h; F[q + 8 + s * 3] = d[1]; }
@@ -53,7 +53,8 @@ const Man = (() => {
     ['L', 'R'].forEach((s, j) => { for (let k = 0; k < 3; k++) F[q + 18 + j * 3 + k] = V[f * NV + at['elbow' + s] + k] + V[f * NV + at['wrist' + s] + k]; });
     const r = [0, 0, 0]; S.look.forEach((t, j) => { rootAt(c, i + t * FPS, r); const d = loc(r[0] - ROOT[f * 3], r[1] - ROOT[f * 3 + 1]), w = r[2] - y; F[q + NP + j * 4] = d[0]; F[q + NP + j * 4 + 1] = d[1]; F[q + NP + j * 4 + 2] = Math.sin(w); F[q + NP + j * 4 + 3] = Math.cos(w); });
     LEFT[f] = (c.n - 1 - i) / FPS; OK[f] = LEFT[f] > 0.2 && i > 0 ? 1 : 0;
-  }
+  };
+  for (const c of clips) for (let i = 0; i < c.n; i++) featAt(c, i);
   // the tags of every moment, and of the next S.ahead seconds: a part that is about to end is a bridge, one that is about to begin is not free
   const TAG = {}, NEXT = {}; for (const k of ['casual', 'hard', 'run', 'cut', 'defence', 'walk', 'stand', 'stop', 'contact', 'dribble', 'open']) { const a = TAG[k] = new Float32Array(N), b = NEXT[k] = new Float32Array(N); clips.forEach((c, ci) => { const parts = P.clips[ci >> 1].tags; for (let i = 0; i < c.n; i++) { const t = c.from + i / FPS, p = parts.find(p => t < p[1]) || parts[parts.length - 1]; a[c.f0 + i] = p[2][k] || 0; } const w = Math.round(S.ahead * FPS); for (let i = 0; i < c.n; i++) { let s = 0, n = 0; for (let j = i; j <= i + w && j < c.n; j++) { s += a[c.f0 + j]; n++; } b[c.f0 + i] = s / n; } }); }
   const EASY = new Float32Array(N), HALT = new Float32Array(N); for (let f = 0; f < N; f++) { EASY[f] = NEXT.stand[f]; HALT[f] = Math.max(NEXT.stand[f], NEXT.stop[f] * (0.5 + 0.5 * NEXT.casual[f]), 0.6 * NEXT.walk[f]); }
@@ -86,7 +87,7 @@ const Man = (() => {
   const cubic = (A, w, c, i, k) => { const a = Math.floor(i), u = i - a; if (u < 1e-6) return A[a * w + k]; const lo = c.f0, hi = c.f0 + c.n - 1, p0 = A[Math.max(lo, a - 1) * w + k], p1 = A[a * w + k], p2 = A[Math.min(hi, a + 1) * w + k], p3 = A[Math.min(hi, a + 2) * w + k]; return p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0))); };
   // where the stick wants him: straight from how he goes now to the way asked, as hard as a man can
   function wish(m, st) {
-    const out = [], h = 1 / 60; let vx = m.vx, vz = m.vz, x = 0, z = 0, t = 0, j = 0; const jog = m.low ? S.jogLow : S.jog, tx = st.x * jog, tz = st.z * jog, a = Math.hypot(tx, tz) > 0.1 ? S.up : S.down;
+    const out = [], h = 1 / 60; let vx = m.vx, vz = m.vz, x = 0, z = 0, t = 0, j = 0; const jog = m.low ? S.jogLow : m.fast ? SP.ask : S.jog, tx = st.x * jog, tz = st.z * jog, a = Math.hypot(tx, tz) > 0.1 ? S.up : S.down;
     for (const T of S.look) { while (t < T - 1e-6) { const dx = tx - vx, dz = tz - vz, d = Math.hypot(dx, dz), k = d > a * h ? a * h / d : 1; vx += dx * k; vz += dz * k; x += vx * h; z += vz * h; t += h; } out.push([x, z]); }
     return out;
   }
@@ -150,7 +151,7 @@ const Man = (() => {
   function sway(m, dt) { const o = m.stay, h = S.stayRate / S.stayEase, room = (o.to > 0 ? o.b - m.i : m.i - o.a) / FPS; if (room < o.v * o.v / 2 / h && o.v * o.to > 0) o.to = -o.to; o.v += clamp(o.to - o.v, -h * dt, h * dt); return clamp(m.i + o.v * dt * FPS, o.a, o.b); }
   function live(m, stick, dt) {   // he lives on by dt, the 180 not counted (that is in step, further down)
     let sx = stick.x || 0, sz = stick.z || 0; if (!!stick.low !== !!m.low) { m.low = !!stick.low; m.face = m.yaw; m.wrong = 0; m.stick.due = true; } const l = Math.hypot(sx, sz); if (l > 1) { sx /= l; sz /= l; } if (l < 0.12) sx = sz = 0; const st = { x: sx, z: sz };
-    m.t += dt; m.since += dt; m.searched += dt; m.stick.t += dt; m.info = { rate: 1 }; (m.seen = m.seen || new Float64Array(clips.length / 2).fill(-9))[CLIP[m.c.f0] >> 1] = m.t;   // no piece is played over and over
+    m.t += dt; m.since += dt; m.searched += dt; m.stick.t += dt; m.info = { rate: 1 }; (m.seen = m.seen || new Float64Array(clips.length).fill(-9))[CLIP[m.c.f0] >> 1] = m.t;   // no piece is played over and over
     m.changed = false;
     if (!m.ball && m.dip) m.dip = Math.max(0, m.dip - 1.2 * dt);
     const ref = m.stick, dv = Math.hypot(sx - ref.x, sz - ref.z); let now = false; if (dv > 0.35) { if (ref.t > 0.12) ref.t = 0; ref.x = sx; ref.z = sz; now = true; if (!ref.last || m.t - ref.last > 0.12) { ref.busy = Math.min(3, (ref.busy || 0) * Math.pow(0.5, (m.t - (ref.last || -9)) / 0.8) + 1); } ref.last = m.t; } ref.move = Math.hypot(sx - (ref.lx || 0), sz - (ref.lz || 0)) > 1e-4; if (ref.move) { let ex = sx + (sx - (ref.lx || 0)) / dt * 0.08, ez = sz + (sz - (ref.lz || 0)) / dt * 0.08; const e = Math.hypot(ex, ez); if (l > 0.2 && ex * sx + ez * sz <= 0) ex = ez = 0; else if (e > 1) { ex /= e; ez /= e; } st.x = ex; st.z = ez; } ref.lx = sx; ref.lz = sz; if (now) ref.due = true; mood(m, st, dt); if (!now && dv > 0.02) { ref.x += (sx - ref.x) * 0.1; ref.z += (sz - ref.z) * 0.1; }
@@ -164,7 +165,7 @@ const Man = (() => {
     { let ox = 0, oz = 0, n = 0; for (const o of m.foot) if (o.down && !o.keep) { ox += o.ox; oz += o.oz; n++; } if (n) { const g = Math.hypot(ox, oz) / n, k = Math.min(S.over * g, S.overMost) / (g || 1) / n; ox *= k; oz *= k; } const e = 1 - Math.pow(0.5, dt / 0.05); m.dx = (m.dx || 0) + (ox - (m.dx || 0)) * e; m.dz = (m.dz || 0) + (oz - (m.dz || 0)) * e; dx += m.dx * dt; dz += m.dz * dt; }
     m.x += dx; m.z += dz; m.yaw += dy; const pv = Math.pow(0.5, dt / 0.03); m.vx = m.vx * pv + dx / dt * (1 - pv); m.vz = m.vz * pv + dz / dt * (1 - pv);
     // turned towards the stick round the foot he stands on
-    let turned = 0; if (l > 0.12 && !m.still) { const e = Math.floor(f1) * NF + NP + 2 * 4, x = F[e], z = F[e + 1], c1 = Math.cos(m.yaw), s1 = Math.sin(m.yaw), ax = x * c1 + z * s1, az = -x * s1 + z * c1; if (Math.hypot(ax, az) > 0.5) { const w = wish(m, st)[2]; if (Math.hypot(w[0], w[1]) > 0.4) { const er = wrap(Math.atan2(w[0], w[1]) - Math.atan2(ax, az)); if (Math.abs(er) < 1.3) { turned = clamp(er / 0.25, -S.turn, S.turn) * dt; const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c2 = Math.cos(turned), s2 = Math.sin(turned), qx = m.x - o.x, qz = m.z - o.z; m.x = o.x + qx * c2 + qz * s2; m.z = o.z - qx * s2 + qz * c2; m.yaw += turned; const vx = m.vx; m.vx = vx * c2 + m.vz * s2; m.vz = -vx * s2 + m.vz * c2; } } } }
+    let turned = 0; if (l > 0.12 && !m.still) { const e = Math.floor(f1) * NF + NP + 2 * 4, x = F[e], z = F[e + 1], c1 = Math.cos(m.yaw), s1 = Math.sin(m.yaw), ax = x * c1 + z * s1, az = -x * s1 + z * c1; if (Math.hypot(ax, az) > 0.5) { const w = wish(m, st)[2]; if (Math.hypot(w[0], w[1]) > 0.4) { const er = wrap(Math.atan2(w[0], w[1]) - Math.atan2(ax, az)); if (Math.abs(er) < 1.3) { const tm = m.gen ? (m.foot[0].down || m.foot[1].down ? SP.grip / Math.max(3, Math.hypot(m.vx, m.vz)) : 0) : S.turn; turned = clamp(er / (m.gen ? 0.1 : 0.25), -tm, tm) * dt; const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c2 = Math.cos(turned), s2 = Math.sin(turned), qx = m.x - o.x, qz = m.z - o.z; m.x = o.x + qx * c2 + qz * s2; m.z = o.z - qx * s2 + qz * c2; m.yaw += turned; const vx = m.vx; m.vx = vx * c2 + m.vz * s2; m.vz = -vx * s2 + m.vz * c2; } } } }
     m.info.turn = turned / dt;
     // the difference between the two recordings fades
     let left = 0; if (m.mix) mixOff(m, f1, dt); else for (let k = 0; k < NV; k++) { const [x, v] = spring(m.off[k], m.ov[k], k === 0 || k >= 1 + 11 * 3 && ((k - 1) / 3 - 8) % 7 >= 3 ? S.halfLeg : S.halfTop, dt); m.off[k] = x; m.ov[k] = v; } 
@@ -182,7 +183,7 @@ const Man = (() => {
     // feet first: held where they stand, or on the way back to where the recording has them
     const feet = [0, 1].map(s => { const o = m.foot[s], n = s ? 'R' : 'L', w = [0, 1, 2].map(k => cubic(TOE, 6, m.c, f, s * 3 + k)), rx = m.x + w[0] * cs + w[2] * sn, rz = m.z - w[0] * sn + w[2] * cs, ry = w[1], rec = dn >> s & 1, px = o.x, pz = o.z, pyy = o.y;
       o.free = Math.max(0, o.free - dt); const far = Math.hypot(o.x - rx, o.z - rz), hipd = Math.hypot(o.x - m.x, o.z - m.z);
-      const leave = () => { const e = fr * NF + 6 + s * 3; o.down = false; o.ox = o.x - rx; o.oz = o.z - rz; o.oy = o.y - ry; o.vx = clamp(-(F[e] * cs + F[e + 2] * sn), -7, 7); o.vz = clamp(-(-F[e] * sn + F[e + 2] * cs), -7, 7); o.vy = clamp(-F[e + 1], -4, 4); };   // it stood still: it starts from that
+      const leave = () => { const e = fr * NF + 6 + s * 3; o.down = false; o.ox = o.x - rx; o.oz = o.z - rz; o.oy = o.y - ry; o.vx = clamp(-(F[e] * cs + F[e + 2] * sn), -7, 7); o.vz = clamp(-(-F[e] * sn + F[e + 2] * cs), -7, 7); o.vy = clamp(-F[e + 1], -4, 4); if (m.gen) o.vx = o.vz = o.vy = 0; };   // it stood still: it starts from that
       if (o.keep) keepFoot(m, o, s, dt); if (o.down && o.keep) { /* he stands on it */ }
       else if (o.down && !rec) { leave(); o.own = false; }
       else if (o.down && (far > S.footLeave)) { leave(); o.own = true; o.free = 0.1; m.info.own = true; }
@@ -249,7 +250,152 @@ const Man = (() => {
     const ux = h.x / l, uz = h.z / l, al = x * ux + z * uz, sd = Math.abs(x * uz - z * ux); if (al > 0.85 * l && sd < 0.3) { h.t = h.rest = 0; if (v < 1) { h.x = x; h.z = z; } return { x, z }; }
     h.t += dt; if (Math.hypot(x, z) < 0.3 && v < 4) h.rest = (h.rest || 0) + dt; if (al < -0.3 || (al < -0.1 && v > 12 && sd < 0.25) || sd > 0.35 || h.rest > 0.015 || h.t > 0.12) { h.x = x; h.z = z; h.t = h.rest = 0; const g = Math.hypot(x, z); if (al < -0.1 && v > 4) { h.go = { x: x / g, z: z / g, a: g, t: 0 }; return { x: h.go.x, z: h.go.z }; } return { x, z }; }
     return { x: h.x, z: h.z }; }
-  function step(m, stick, dt) {
+  /* THE SPRINT. R2 (stick.fast) held and the stick well over: from a run of SP.from he goes over into the written strides, at the moment of them that fits his body best, speeds up as a man does, and holds SP.top.
+     Out of it: R2 let go, he eases off to a run and the search takes over; the stick let go or thrown to the side, he brakes first. The search and the 180 get him at SP.out, a speed the recordings know */
+  const CYC = typeof SPRINT_CYCLE !== 'undefined' ? SPRINT_CYCLE : require('./sprint-cycle.js');
+  // stride.js: ONE STRIDE AT ANY SPEED, two ways. Put into man.js by make-man.js (it uses his bones' lengths, LEN, SHIN and at).
+//   way 'a': the recorded stride (cycle-data.js) stretched to the published numbers.   way 'b': legs worked out from the numbers alone, under the recorded trunk and arms.
+//   pose(way, ph, v, acc, o) fills o: y (hips' height), toe [L, R] (x, y, z against the hips' floor point), dir {bone: unit vector}, down (1 left, 2 right). ph: 0 the left foot lands, 0.5 the right one
+const Stride = (C, LEN, thigh, shin) => {
+  const cl = (v, a, b) => v < a ? a : v > b ? b : v, D = Math.PI / 180, W = C.W, frac = x => x - Math.floor(x);
+  /* THE NUMBERS. Stride length and time on the ground: Dorn, Schache and Pandy 2012 (runners of 1.76 m at 3.49, 5.17, 6.96, 8.99 m/s), brought to a man of 1.90 m as runners of the same shape scale: lengths by k, times and speeds by its root */
+  const k = 1.90 / 1.76, rk = Math.sqrt(k), SP = [2, 3.49, 5.17, 6.96, 8.99], SL = [1.50, 2.62, 3.42, 3.99, 4.10], CT = [0.343, 0.243, 0.188, 0.145, 0.118];
+  const line = (X, Y, x) => { let i = 0; while (i < X.length - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], u = cl((x - X[i]) / h, 0, 1), m = j => j <= 0 ? (Y[1] - Y[0]) / (X[1] - X[0]) : j >= X.length - 1 ? (Y[j] - Y[j - 1]) / (X[j] - X[j - 1]) : (Y[j + 1] - Y[j - 1]) / (X[j + 1] - X[j - 1]); return Y[i] * (1 + 2 * u) * (1 - u) ** 2 + m(i) * h * u * (1 - u) ** 2 + Y[i + 1] * u * u * (3 - 2 * u) + m(i + 1) * h * u * u * (u - 1); };
+  const N = {
+    time: v => line(SP, SL, v / rk) * k / v,                      // of a whole stride, s
+    down: v => line(SP, CT, v / rk) * rk,                         // of one foot, s
+    lift: v => (0.102 * v + 0.273) / D,                           // the thigh's highest, degrees before the vertical (Clark and others 2020)
+    back: v => (0.020 * v + 0.367) / D,                           // and farthest back
+    knee: v => line([3.5, 5, 7, 8.2], [90, 100, 112, 118], v),    // the knee's most bend in the air: 90 running, 105 and more sprinting (Novacheck 1998); 114 at the other foot's landing at 8.2 (2025, team players)
+    lean: (v, a) => (v < 5 ? 7 : 7 + Math.min(3, v - 5)) + 0.8 * Math.atan(a / 9.81) / D   // 10 at full speed, 34 on the second step
+  };
+  const S = { ball: 0.94, tip: 0.012, front: 0.43, arms: 1.35, armsOn: 10, hand: 25, behind: 0.56, whip: 25, led: 0.4, land: 0.4 };   // the most the ball of a foot stays under him along the floor (m): a leg of 0.95 m reaches no farther; what of the ground time he is on his toes' tips; where of it he lands
+  const B = new Float64Array(2 * W + 1), basis = p => { for (let i = 1; i <= W; i++) { const a = 2 * Math.PI * i * p; B[2 * i - 1] = Math.cos(a); B[2 * i] = Math.sin(a); } B[0] = 1; }, val = c => { let s = 0; for (let i = 0; i < B.length; i++) s += c[i] * B[i]; return s; };
+  const rec = (cy, n, p, m) => { basis(p); const c = cy.bones[n], v = [val(c[0]), val(c[1]), val(c[2])], l = Math.hypot(v[0], v[1], v[2]) || 1; return [m * v[0] / l, v[1] / l, v[2] / l]; };
+  // hips up and down: free fall while both feet are off, a push like half a wave while one is down
+  const bob = (p, T, ct) => { const h = T / 2, q = frac(p * 2) * h, fl = h - ct, g = 9.81, A = g * h / ct * Math.PI / 2, w = Math.PI / ct; if (q < ct) return -g * fl / 2 * q - g * q * q / 2 + A / w * (q - Math.sin(w * q) / w); const t = q - ct; return bob0(T, ct) + g * fl / 2 * t - g * t * t / 2; };
+  const bob0 = (T, ct) => { const h = T / 2, fl = h - ct, g = 9.81; return -g * fl / 2 * ct - g * ct * ct / 2 + g * h / 2 * ct; };
+  const turnX = (d, a) => { const c = Math.cos(a), s = Math.sin(a); return [d[0], d[1] * c - d[2] * s, d[1] * s + d[2] * c]; };   // forward for a > 0
+  const hump = (p, c, w) => { let d = Math.abs(p - c); d = Math.min(d, 1 - d); return d >= w ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * d / w); };
+  // where of the recorded stride a phase of ours lies: his foot is down for a part `own`, ours for `f`
+  const warp = (p, f, own) => p < f ? p * own / f : own + (p - f) * (1 - own) / (1 - f);
+  const PAD = 0.0285; let FL = 0.2, FA_ = 0.15, FU = 0.08;
+  const setFoot = (l, fw, up) => { FL = l; FA_ = fw; FU = up; };
+// stride29.js: THE SPRINTER'S STRIDE. Put inside Stride (stride.js) by make-man29.js; it uses that file's recorded curves and published lengths.
+//   One picture is worked out from one row R of numbers (sprint29.js writes the rows). A foot on the floor stands where the row says it stands, so the body can speed up over it as hard as it likes.
+//   F: what is switched on. start (the drop, the short steps), lean, arms (they pump while he drives), top (arms and trunk at full speed), out (how the effort goes out of him)
+const Q = { ph: 0, v: 1, a: 2, e: 3, lean: 4, arm: 5, b: 6, x: 7, hip: 8, ts: 9, ct: 10, front: 11, t: 12, hold: 13, sb: 14, bob: 15, amp: 16, ws: 17, foot: 18 }, QF = 7, QW = 18 + 2 * QF;   // of a foot: 0 how it is (0 in the air, 1 stands, 2 steps back), 1 where it stands, 2 how far to its side, 3 and 4 the same as it left the floor (3 against the hips), 5 the phase at which it left, 6 where the step back goes
+const A29 = { front: [42, 62], back: [64, 70], inFront: [74, 78], inBack: [98, 116], peak: 0.27, side: [0.10, 0.20], cross: -0.30, twist: 9 };   // arms at full speed and on the first step: upper arm before and behind the trunk (degrees; first step: Ito and others 64 and 69), the elbow's inside angle in front and behind, the phase of his own leg at which the hand is in front
+const WN = [4, 3];   // as he leaves the floor the leg is nearly straight, and there a hand's breadth is a big angle: no faster than this (radians a stride)
+function legN(side, q, R, o) {
+  const k = Q.foot + (side > 0 ? 0 : QF), st = R[k], v = R[Q.v], e = R[Q.e], T = 2 * R[Q.ts], f = R[Q.ct] / T, front = R[Q.front], vl = v + (7.2 - v) * e * (v < 7.2 ? 1 : 0), f1 = Math.min(st ? f : R[k + 5], 0.42), own = 0.285, z0 = st === 0 ? 0 : R[k + 1] - R[Q.x], e0 = 0.22 * e;
+  const back = (d, a) => { const c = Math.cos(a), s = Math.sin(a); return [d[0], d[1] * c + d[2] * s, -d[1] * s + d[2] * c]; }, n1 = l => { const m = Math.hypot(...l) || 1; return l.map(x => x / m); };
+  const hang = p => { const w = cl((vl - 5.2) / 1, 0, 1), r = warp(p, f1, own), mx = n => { const a1 = rec(C.run, n, r, side); if (w <= 0) return a1; const b1 = rec(C.box, n, r, side); return a1.map((x, i) => x * (1 - w) + b1[i] * w); }, t = mx('hipknee'), s = mx('kneeankle'), th = Math.atan2(t[2], -t[1]) / D, sh = Math.atan2(s[2], -s[1]) / D, up = Math.max(0, N.lift(vl) - 49.5) * hump(p, 0.74, 0.34), bk = Math.min(0, 31 - N.back(v)) * hump(p, 0.34, 0.16), mk = Math.max(-6 - 14 * e, N.knee(v) - 118 - 16 * e) * hump(p, 0.6, 0.3), dt = up + bk, ds = (dt - mk) * D;
+    return { th: (th + dt) * D, kn: (th - sh + mk) * D, sx: t[0], sl: s[0], foot: n1(back(mx('ankletoe'), ds)), heel: n1(back(mx('toeheel'), ds)), tip: n1(back(mx('toetiptoe'), ds)) }; };
+  const bone = (a, x) => { const c = Math.sqrt(1 - x * x); return [x, -Math.cos(a) * c, Math.sin(a) * c]; }, LG = (thigh + shin) * 0.978;
+  // a leg that reaches a toe at (w, y, z) from the hip at phase p: thigh, knee, how far the heel is up
+  const reach = (g, p, w, y, z) => { const h = o.hip(p, side), t = [w, y, z], fo0 = back(g.foot, -e0), far = u => { const r = back(fo0, -u); return Math.hypot(t[0] - r[0] * FL - h[0], t[1] - r[1] * FL - h[1], t[2] - r[2] * FL - h[2]); }; let u = 0; if (far(0) > LG) { let near = 0; while (u < 1.3 && far(u) > LG) { u += 0.05; if (far(u) < far(near)) near = u; } if (far(u) > LG) u = near; else { let lo = u - 0.05, hi = u; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (far(m) > LG) lo = m; else hi = m; } u = hi; } }
+    const fo = back(fo0, -u), Z = t[2] - fo[2] * FL - h[2], Y = t[1] - fo[1] * FL - h[1], d = Math.min(Math.hypot(Z, Y), (thigh + shin) * 0.999), al = Math.atan2(Z, -Y), be = Math.acos(cl((thigh * thigh + d * d - shin * shin) / (2 * thigh * d), -1, 1)), kn = Math.PI - Math.acos(cl((thigh * thigh + shin * shin - d * d) / (2 * thigh * shin), -1, 1)); return [al + be, kn, e0 + u]; };
+  let th, kn, ex, toe, g; const wn = side * (0.035 + 0.075 * R[Q.ws]);
+  if (st) { g = hang(Math.min(st === 2 ? 0.98 : q, st === 2 ? 1 : f)); const y = PAD + (st === 2 ? 0.035 * Math.sin(Math.PI * cl((q - 0.72) / 0.28, 0, 1)) : 0); toe = [R[k + 2], y, z0]; [th, kn, ex] = reach(g, q, toe[0], y, z0); }
+  else { const fl = R[k + 5], h = 1 - fl, d = 0.004, vT = v * T, P = i => i ? [wn, front] : [R[k + 4], R[k + 3]], own2 = x => [x.th, x.kn, 0], end = i => { const s = i ? 0 : fl, sg = i ? 1 : -1, zq = i ? 0.99999 : fl + 1e-5, gz = hang(zq), g2 = hang(zq - sg * d), gs = hang(i ? 0 : Math.min(fl, f)), [w, z] = P(i), A = reach(gs, s, w, PAD, z), A2 = reach(gs, s + sg * d, w, PAD, z - vT * sg * d), H = own2(gz), H2 = own2(g2); return [0, 1, 2].map(j => [A[j] - H[j], j === 2 ? (i ? 0 : 2) : cl((A2[j] - A[j]) / (sg * d), -(i ? S.whip : WN[j]), i ? S.whip : WN[j]) - (H[j] - H2[j]) / (sg * d)]); };
+    const A = end(0), Z = end(1), u = cl((q - fl) / h, 0, 1), c = [0, 0, 0], wa = S.led, wz = S.land; for (let j = 0; j < 3; j++) { if (u < wa) { const s = u / wa; c[j] += A[j][0] * (1 + 2 * s) * (1 - s) ** 2 + A[j][1] * h * wa * s * (1 - s) ** 2; } if (u > 1 - wz) { const s = (1 - u) / wz; c[j] += Z[j][0] * (1 + 2 * s) * (1 - s) ** 2 - Z[j][1] * h * wz * s * (1 - s) ** 2; } }
+    g = hang(q); th = g.th + c[0]; kn = Math.max(0.06, g.kn + c[1]); ex = c[2]; const H = o.hip(q, side), fo = back(g.foot, -ex), a = bone(th, g.sx), s = bone(th - kn, g.sl); toe = [0, 1, 2].map(i => H[i] + a[i] * thigh + s[i] * shin + fo[i] * FL); const kk = Math.max(0, 1 - u / 0.3) ** 2 + Math.max(0, 1 - (1 - u) / 0.3) ** 2; toe[0] += ((u < 0.5 ? R[k + 4] : wn) - toe[0]) * kk; toe[1] = Math.max(toe[1], PAD); }
+  return { toe, st: st === 1, t: bone(th, g.sx), foot: back(g.foot, -ex), heel: back(g.heel, -ex), tip: back(g.tip, -ex) };
+}
+function poseN(R, o) {
+  const v = R[Q.v], e = R[Q.e], T = 2 * R[Q.ts], ct = R[Q.ct], f = ct / T, p = frac(R[Q.ph]), y = q => R[Q.hip] + R[Q.bob] * (bob(q, T, ct) - bob0(T, ct)), dl = (R[Q.lean] - 6) * D, fw = Math.min(f, 0.42), G = o.dir = o.dir || {};
+  const hipW = (q, sd) => rec(C.run, 'hipRhipL', warp(frac(q), fw, 0.285), 1).map(x => x * sd * LEN.hipL / 2); o.hip = (q, sd) => { const h = hipW(sd > 0 ? q : q - 0.5, sd); return [h[0], y(sd > 0 ? q : q - 0.5) + h[1], h[2]]; };
+  o.y = y(p); o.down = 0; const r = warp(p, fw, 0.285), up = n => turnX(rec(C.run, n, r, 1), dl);
+  G.spine = turnX(rec(C.run, 'pelvisspine', r, 1), dl * 0.85); G.mid = up('spinemid'); G.neck = up('midneck'); G.chest = up('midchest'); G.hipL = rec(C.run, 'hipRhipL', r, 1); G.head = turnX(rec(C.run, 'neckhead', r, 1), dl * (0.45 + 0.3 * e)); G.nose = turnX(rec(C.run, 'headnose', r, 1), dl * (0.15 + 0.4 * e));
+  const arm = R[Q.arm], tw = A29.twist * D * arm * R[Q.amp] * Math.cos(2 * Math.PI * (p - A29.peak)); { const s = rec(C.run, 'shRshL', r, 1), c = Math.cos(tw), z = Math.sin(tw); G.shL = turnX([s[0] * c - s[2] * z, s[1], s[0] * z + s[2] * c], dl); }
+  for (const sd of [1, -1]) { const s = sd > 0 ? 'L' : 'R', q = frac(sd > 0 ? p : p + 0.5), L = legN(sd, q, R, o); if (L.st) o.down |= sd > 0 ? 1 : 2; o['toe' + s] = L.toe; G['knee' + s] = L.t; G['ankle' + s] = L.foot.map(x => -x); G['heel' + s] = L.heel; G['tiptoe' + s] = L.tip;
+    // the old arms (as in stride.js, way a), and a sprinter's: they swing about the shoulder of a trunk that leans
+    const r2 = warp(q, fw, 0.285), ua = rec(C.run, 'shelbow', r2, sd), fa = rec(C.run, 'elbowwrist', r2, sd), ha = rec(C.run, 'wristtip', r2, sd), wv = cl((v - 4.5) / 2, 0, 1), an = Math.atan2(ua[2], -ua[1]) / D, e1 = dl * 0.6 - ((an + 37) * (S.arms - 1) + S.armsOn) * wv * D, e2 = e1 + S.hand * D * wv * cl((an + 50) / 45, 0, 1), old = [turnX2(ua, e1), turnX2(fa, e2), turnX2(ha, e2)];
+    const m2 = (a, i = e) => a[0] + (a[1] - a[0]) * i, cs = Math.cos(2 * Math.PI * (q - A29.peak)), am = R[Q.amp], fr = m2(A29.front), bk = m2(A29.back), b = R[Q.b], th = ((fr - bk) / 2 * am - 14 * (1 - am) + (fr + bk) / 2 * am * cs) * D - (R[Q.lean] - 2) * D, k = (cs * am + 1) / 2, inn = (m2(A29.inBack) + (m2(A29.inFront) - m2(A29.inBack)) * k + 12 * (1 - am)) * D, ou = A29.side[0] + (A29.side[1] - A29.side[0]) * (1 - k) + 0.30 * b, c1 = Math.sqrt(1 - ou * ou), fx = 0.04 + (A29.cross - 0.04) * k + 0.30 * b, c2 = Math.sqrt(1 - fx * fx), th2 = th + Math.PI - inn, nw = [[sd * ou, -Math.cos(th) * c1, Math.sin(th) * c1], [sd * fx, -Math.cos(th2) * c2, Math.sin(th2) * c2], [sd * fx, -Math.cos(th2 + 0.12) * c2, Math.sin(th2 + 0.12) * c2]];
+    ['elbow', 'wrist', 'tip'].forEach((n, i) => { const w = arm, a = old[i], c = nw[i], x = [0, 1, 2].map(j => a[j] * (1 - w) + c[j] * w), l = Math.hypot(...x) || 1; G[n + s] = x.map(j => j / l); }); }
+  return o;
+}
+function turnX2(d, e) { const c = Math.cos(e), z = Math.sin(e); return [d[0], d[1] * c - d[2] * z, d[1] * z + d[2] * c]; }
+  return { poseN, Q: Object.assign({ QW }, Q), N, S, A: A29, setFoot };
+};
+
+  const SP = { top: 7, from: 3.7, ask: 5.6, tau: 1.0, acc: 4, brake: 6, ease: 3, out: 4.4, easeOut: 4.9, grip: 12, bend: 0.9, jerk: 0.09, bank: 0.8, keep: 40, back: 4 };
+  let STR = null; const stride = () => { if (!STR) { STR = Stride(CYC, LENS(), LEN[(at.kneeL - 1) / 3], SHIN); STR.setFoot(LEN[(at.ankleL - 1) / 3], ...FOOTAT); } return STR; }, LENS = () => Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]]));
+  const FOOTAT = (() => { let k = 0; while (!DOWN[k]) k++; const l = LEN[(at.ankleL - 1) / 3], h = 0.068; return [Math.sqrt(Math.max(0, l * l - h * h)), h]; })();
+  const GC = { id: 'sprint', from: 0, mir: 0, f0: 2 * N1, n: NG, p102: false }, G0 = GC.f0; const GI = clips.length; clips.push(GC); CLIP.fill(GI, G0, N);
+  // one more picture of the written piece: i, out of its state [phase, speed, speeding up]
+  const STB = new Float64Array(NG * 3), ST = Array.from({ length: NG }, (_, i) => STB.subarray(i * 3, i * 3 + 3)), RB = new Float64Array(NG * 40), VIEW = { V: V.subarray(G0 * NV, N * NV), ROOT: ROOT.subarray(G0 * 3, N * 3), TOE: TOE.subarray(G0 * 6, N * 6), DOWN: DOWN.subarray(G0, N), F: F.subarray(G0 * NF, N * NF), get AH() { return AH.subarray(G0 * NA, N * NA); }, STB, RB };
+  // what is written ahead belongs to the man: he carries it, and a man taken out of a saved moment brings his own
+  let GA = null; const sync = m => { if (!GA) GA = Object.assign({}, VIEW); if (m.gen) { if (m.GA && m.GA.V !== GA.V) for (const k in GA) GA[k].set(m.GA[k]); m.GA = GA; } else m.GA = null; };
+  function leaveSprint(m, st, why) { m.gen = null; m.lock = false; m.must = false; say(m, 'out of it', { why, v: Math.hypot(m.vx, m.vz) }); search(m, st); m.searched = 0; m.hardT = why === 'ease' ? 9 : 0; }
+  function sprint2(m, stick, dt, x, z, mag = 1, off = 0) {
+    const g = m.gen, v = ST[clamp(Math.floor(m.i), 0, NG - 1)][1]; let want = SP.top, most = SP.brake, why = '';
+    // what the stick is after, heard for 0.05 s before he acts on it, so that a stick on its way over is not taken for one let go
+    if (mag < 0.35) { want = 2; why = 'stop'; } else if (off > SP.bend) { want = 3.4; why = 'turn'; } else if (!stick.fast || stick.low) { want = 4.6; most = SP.ease; why = 'ease'; }
+    g.t = why === g.why ? (g.t || 0) + dt : 0; g.why = why; const now = why && g.t < 0.05 ? g.last || '' : why; if (now !== g.last && (g.t >= 0.05 || !why)) { g.last = now; }
+    if (g.last !== why && why) { want = g.want; most = g.most; } if (want !== g.want || SP.top !== g.top) { g.want = want; g.most = most; g.top = SP.top; anew9(m, g); } else if (m.i > SP.keep) anew9(m, g);
+    if (g.last && v <= (g.last === 'ease' ? SP.easeOut : X9.out) && !(g.last === 'ease' && v < 1)) { leaveSprint(m, { x, z }, g.last); return step0(m, stick, dt); }
+    const h = headOf(m.vx, m.vz), st = g.last && g.last !== 'ease' ? { x: Math.sin(h), z: Math.cos(h) } : { x, z }; if (m.yawLeft) { const E = u => u * u * (3 - 2 * u), a = m.yawT, b = m.yawT = Math.min(1, a + dt / 0.25); swing(m, m.yawLeft * (E(b) - E(a))); if (b >= 1) m.yawLeft = 0; }
+    if (!m.mode) m.mode = 'run'; hear(m, x, z, dt); return live(m, st, dt); }
+  // he leans into a bend: all of him turned round the line he runs on, at the floor
+  function bank(m, J, dt) { const v = Math.hypot(m.vx, m.vz), w = m.gen ? clamp((m.info.turn || 0) * v / 9.81, -0.8, 0.8) * SP.bank : 0; m.tr = m.gen ? (m.tr || 0) + ((m.info.turn || 0) - (m.tr || 0)) * (1 - Math.pow(0.5, dt / 0.1)) : 0; m.bk1 = (m.bk1 || 0) + (w - (m.bk1 || 0)) * (1 - Math.pow(0.5, dt / 0.09)); m.bk = (m.bk || 0) + (m.bk1 - (m.bk || 0)) * (1 - Math.pow(0.5, dt / 0.09)); if (Math.abs(m.bk) < 1e-4) return J; const c = Math.cos(m.bk), s = Math.sin(m.bk), lx = Math.cos(m.yaw), lz = -Math.sin(m.yaw), K = {}; for (const k in J) { const p = J[k]; if (p && p.x !== undefined && p.y !== undefined) { const l = (p.x - m.x) * lx + (p.z - m.z) * lz, y = p.y, l2 = l * c + y * s, y2 = Math.max(k.startsWith('t') || k.startsWith('h') && k.startsWith('heel') ? 0.02 : 0, y * c - l * s); K[k] = v3(p.x + (l2 - l) * lx, y2, p.z + (l2 - l) * lz); } else K[k] = p; } return K; }
+
+  /* THE SPRINT 2 (topic 29). FL: which parts of it this man has; none: he sprints as in topic 27. start: from a stand, a jog and the 180 he drops, leans and drives out with short steps that grow. lean, arms, top, out: see stride29.js
+     Rows R (stride29.js, Q): one picture each, every one worked out from the one before, so that he can be asked for something else at any moment */
+  const X9 = { top: 7, ballTop: 0.95, a0: 8.6, vr: 8.25, early: 3.5, step: 0.226, tb: 0.13, stepBack: -0.30, brake: 5.5, out: 3.4, stand: 1.3, turnIn: 1.0, off: 0.6, eTop: 8, fromSet: 103 };
+  const row = i => RB.subarray(i * 40, i * 40 + 40), Q9 = () => stride().Q, tab = (X, Y, x) => { if (x <= X[0]) return Y[0]; for (let i = 1; i < X.length; i++) if (x < X[i]) { const u = (x - X[i - 1]) / (X[i] - X[i - 1]); return Y[i - 1] + (Y[i] - Y[i - 1]) * u; } return Y[Y.length - 1]; };
+  const half = (x, to, h, dt) => x + (to - x) * (1 - Math.pow(0.5, dt / h)), mixN = (a, b, k) => a + (b - a) * k;
+  const LEANV = [0, 2, 4, 5, 6, 6.6, 7.2], LEAN = [46, 44, 39, 33, 24, 17, 11];   // the trunk from upright while he drives, over his speed (of a man whose top is 7)
+  // what a row's speed and push make of the rest of it: how long a step, how long on the floor, how far ahead he lands
+  function gaitOf(r, q) { const N = stride().N, v = r[q.v], w = clamp(r[q.a] / 3.2, 0, 1) * clamp(r[q.e] * 1.5, 0, 1), vn = Math.max(v, 3.2), b = r[q.b]; const slow = 1 - 0.14 * b; r[q.ts] = mixN(N.time(vn) / 2, X9.step, w) * slow; r[q.ct] = mixN(N.down(vn), tab([2, 4.4, 5.3, 5.9, 7], [0.205, 0.187, 0.168, 0.157, 0.142], v), w); const sp = Math.min(r[q.ct] * v, 0.94); r[q.front] = mixN(sp * 0.43 + 0.32 * b, tab([1, 2, 4, 5, 6, 7], [0.12, 0.19, 0.28, 0.31, 0.35, 0.38], v), w); r[q.front] = Math.min(r[q.front], 0.10 + Math.sqrt(Math.max(0, 0.9 ** 2 - (r[q.hip] - 0.07) ** 2))); if (sp - r[q.front] > 0.60) r[q.ct] = (r[q.front] + 0.60) / Math.max(v, 0.1); r[q.ws] = clamp((r[q.lean] - 14) / 28, 0, 1); }
+  function next9(o, r, g) {   // the row 1/60 s after o
+    const q = Q9(), h = 1 / FPS, W = q.QW; for (let i = 0; i < W; i++) r[i] = o[i]; const v0 = o[q.v], up = g.want > v0, vr = Math.max(X9.vr, g.want + 0.6), most = X9.a0 * (1 - v0 / vr), first = r[q.t] < X9.tb && r[q.sb] >= 0;
+    let w = up ? Math.min(most, (g.want - v0) / 0.2) : -Math.min(g.most > 5 ? X9.brake : g.most, (v0 - g.want) / 0.12); if (first) w = Math.min(w, X9.early); r[q.t] += h;
+    r[q.a] = half(o[q.a], w, up ? 0.03 : 0.07, h); const v = r[q.v] = Math.max(0, v0 + r[q.a] * h); r[q.x] = o[q.x] + (v + v0) / 2 * h;
+    const vs = v * 7 / Math.max(5, g.want), e = !up ? 0 : first || r[q.hold] ? 1 : clamp(w / Math.max(0.5, most), 0, 1), b = up ? 0 : clamp(-r[q.a] / 5, 0, 1); r[q.e] = half(o[q.e], e, 0.07, h); r[q.b] = half(o[q.b], b, 0.05, h);
+    const top = 8, drive = tab(LEANV, LEAN, vs), br = -5; r[q.lean] = half(o[q.lean], up ? mixN(top, drive, r[q.e]) : mixN(top, br, r[q.b]), 0.055, h);
+    // the effort goes out of the arms first, the legs follow
+    const tired = !up && v0 > g.want + 0.15; r[q.amp] = half(o[q.amp], tired ? 0.3 : 1, 0.06, h); r[q.arm] = half(o[q.arm], 1, 0.05, h);
+    r[q.hip] = half(o[q.hip], 0.972 - 0.012 * clamp((v - 5) / 2, -1, 1.5) - 0.10 * clamp((r[q.lean] - 9) / 35, 0, 1) - 0.13 * r[q.b], 0.05, h); gaitOf(r, q);
+    // on in the stride. The first push off the floor takes longer
+    const T = 2 * (r[q.hold] ? (first ? 0.28 / 2 / X9.tb * 0 + X9.tb / 0.28 / 2 : 0.29) : r[q.ts]), ph0 = o[q.ph], ph = r[q.ph] = ph0 + h / T; if (r[q.bob] < 1) r[q.bob] = r[q.hold] ? r[q.bob] : Math.min(1, r[q.bob] + h / 0.3);
+    for (const s of [0, 1]) { const k = q.foot + s * 7, f0 = (ph0 + s * 0.5) % 1, f1 = (ph + s * 0.5) % 1, wn = (s ? -1 : 1) * (0.035 + 0.075 * r[q.ws]), f = r[q.ct] / T;
+      if (o[k] === 2) { const u = clamp((f1 < f0 ? 1 : (f1 - 0.72) / 0.28), 0, 1), z0 = o[k + 5]; r[k + 1] = z0 + (o[k + 6] - z0) * u * u * (3 - 2 * u); r[k + 2] += (wn - r[k + 2]) * 0.2; if (f1 < f0) { r[k] = 1; r[k + 1] = o[k + 6]; } }
+      else if (o[k] === 0) { if (f1 < f0) { const u = (1 - f0) / (f1 + 1 - f0), xl = o[q.x] + (r[q.x] - o[q.x]) * u; r[k] = 1; r[k + 1] = xl + r[q.front]; r[k + 2] = wn; if (r[q.hold] && s !== r[q.sb]) r[q.hold] = 0; } }
+      else { const late = r[q.hold] === 1 + s; if ((late ? f1 >= 0.55 : f1 >= f) || r[k + 1] - r[q.x] < -Math.sqrt(Math.max(0.04, 1.045 ** 2 - (r[q.hip] - 0.02) ** 2))) { r[k] = 0; r[k + 3] = r[k + 1] - r[q.x]; r[k + 4] = r[k + 2]; r[k + 5] = Math.min(f1, 0.6); } } }
+    return r; }
+  const O9 = {}; function write9(i) { const r = row(i), f = G0 + i, q = f * NV, o = stride().poseN(r, O9); V[q] = o.y; for (const n in o.dir) { const k = n === 'shL' ? 'shW' : n === 'hipL' ? 'hipW' : n, w = at[k], l = LEN[(w - 1) / 3], d = o.dir[n]; V[q + w] = d[0] * l; V[q + w + 1] = d[1] * l; V[q + w + 2] = d[2] * l; } for (let k = 0; k < 3; k++) { TOE[f * 6 + k] = o.toeL[k]; TOE[f * 6 + 3 + k] = o.toeR[k]; } DOWN[f] = o.down; ST[i][0] = r[0]; ST[i][1] = r[1]; ST[i][2] = r[2]; const p = f * 3; ROOT[p] = 0; ROOT[p + 1] = r[Q9().x]; ROOT[p + 2] = 0; }
+  const feats = (a, b) => { for (let i = Math.max(0, a); i < b; i++) { featAt(GC, i); OK[G0 + i] = 0; jointsAt(G0 + i); } };
+  function fill9(i0, g) { for (let i = i0; i < NG; i++) { next9(row(i - 1), row(i), g); write9(i); } feats(i0 - 5, NG); }
+  function anew9(m, g) { const k = Math.floor(m.i) + 2, d = Math.max(0, k - 5); if (d) { for (const [A, w] of [[V, NV], [ROOT, 3], [TOE, 6], [DOWN, 1], [F, NF], [AH, NA]]) A.copyWithin(G0 * w, (G0 + d) * w, (G0 + k) * w); STB.copyWithin(0, d * 3, k * 3); RB.copyWithin(0, d * 40, k * 40); m.i -= d; } fill9(k - d, g); }
+  // a row out of nothing: at phase ph, speed v, driving with e
+  function fresh(r, ph, v, e, g) { const q = Q9(); r.fill(0); r[q.ph] = ph; r[q.v] = v; r[q.e] = e; r[q.a] = e * X9.a0 * (1 - v / X9.vr); r[q.lean] = mixN(8, tab(LEANV, LEAN, v), e); r[q.arm] = 1; r[q.amp] = 1; r[q.bob] = 1; r[q.t] = 9; r[q.sb] = -1; r[q.hip] = 0.972 - 0.05 * e; gaitOf(r, q); const T = 2 * r[q.ts], f = r[q.ct] / T; for (const s of [0, 1]) { const k = q.foot + s * 7, p = (ph + s * 0.5) % 1, wn = (s ? -1 : 1) * (0.035 + 0.075 * r[q.ws]); r[k + 2] = r[k + 4] = wn; r[k + 5] = f; r[k + 3] = r[q.front] - v * T * f; if (p < f) { r[k] = 1; r[k + 1] = r[q.x] + r[q.front] - v * T * p; } } return r; }
+  const shift = (r, x) => { const q = Q9(); r[q.x] += x; for (const s of [0, 1]) r[q.foot + s * 7 + 1] += x; };
+  function start9(m, g, heading) {   // he goes over into it. From a stand: he drops, one foot goes back under him, and he drives off it
+    const q = Q9(), v = Math.hypot(m.vx, m.vz), sn = Math.sin(heading), cs = Math.cos(heading), loc = o => { const x = o.x - m.x, z = o.z - m.z; return [x * cs - z * sn, x * sn + z * cs]; }, ft = m.foot.map(loc), fwd = m.vx * sn + m.vz * cs;
+    if (v < X9.stand && m.mode !== 'set') {
+      const B = ft[0][1] < ft[1][1] - 0.03 ? 0 : ft[1][1] < ft[0][1] - 0.03 ? 1 : (m.ball || -1) > 0 ? 0 : 1, A = 1 - B, r = row(3), back = ft[B][1] < -0.2; r.fill(0); r[q.v] = Math.max(0, fwd); r[q.a] = 0.5; r[q.lean] = 8; r[q.hip] = m.py || 0.96; r[q.amp] = 1; r[q.arm] = 0.3; r[q.t] = back ? 9 : 0; r[q.sb] = B; r[q.hold] = 1 + A; gaitOf(r, q); const pB = back ? 0.02 : 0.72; r[q.ph] = B ? pB + 0.5 : pB;
+      for (const s of [0, 1]) { const k = q.foot + s * 7; r[k] = 1; r[k + 1] = ft[s][1]; r[k + 2] = clamp(ft[s][0], -0.2, 0.2); r[k + 4] = r[k + 2]; if (s === B && !back) { r[k] = 2; r[k + 5] = ft[s][1]; r[k + 6] = X9.stepBack; } }
+      for (let i = 0; i < 3; i++) { row(i).set(r); shift(row(i), (i - 3) * r[q.v] / FPS); } for (let i = 0; i < 4; i++) write9(i);
+    } else {
+      const f = m.c.f0 + Math.floor(m.i), cy = Math.cos(m.yaw), sy = Math.sin(m.yaw), Qn = Float32Array.from(feat(f)); m.foot.forEach((o, s) => { const x = o.x - m.x, z = o.z - m.z; Qn[s * 3] = x * cy - z * sy; Qn[s * 3 + 1] = o.y; Qn[s * 3 + 2] = x * sy + z * cy; }); if (m.py) Qn[14] = m.py; const v1 = Math.max(1.5, v), e = clamp((g.want - v) / 1.5, 0.2, 1); let best = null;
+      fresh(row(0), 0, v1, e, g); const n = Math.max(8, Math.round(2 * row(0)[q.ts] * FPS)); for (let i = 0; i < n + 6; i++) { fresh(row(i), i / n % 1, v1, e, g); shift(row(i), v1 * i / FPS); write9(i); } for (let i = 3; i < n + 3; i++) { featAt(GC, i); let c = apart(Qn, feat(G0 + i)); for (const s of [0, 1]) if (m.foot[s].down !== !!(DOWN[G0 + i] >> s & 1)) c += 0.35; if (!best || c < best.c) best = { c, ph: (i / n) % 1 }; }
+      m.info.poseCost = best.c; for (let i = 0; i < 4; i++) { const r = fresh(row(i), (best.ph - (3 - i) / n + 1) % 1, v1, e, g); if (i === 3) { r[q.lean] = clamp(Math.atan2((m.J.neck.x - m.J.pelvis.x) * sn + (m.J.neck.z - m.J.pelvis.z) * cs, m.J.neck.y - m.J.pelvis.y) * 57.3, 5, 45); r[q.hip] = m.py || r[q.hip]; r[q.v] = v; } shift(r, (i - 3) * v1 / FPS); if (i === 3) for (const s of [0, 1]) { const k = q.foot + s * 7; if (r[k] === 1 && m.foot[s].down) { r[k + 1] = ft[s][1]; r[k + 2] = clamp(ft[s][0], -0.25, 0.25); } } write9(i); } }
+    fill9(4, g); m.info.lookCost = 0; if (m.mode === 'set') { loose(m); m.mix = null; } m.stay = null; m.yawLeft = wrap(heading - m.yaw); m.yawT = 0; change(m, G0 + 3); m.gen = g; m.lock = true; m.mode = 'run'; m.pend = null; m.mix = null; say(m, 'sprint', { v }); }
+  function sprint9(m, stick, dt) {
+    const x = stick.x || 0, z = stick.z || 0, mag = Math.hypot(x, z), v = Math.hypot(m.vx, m.vz), want = !!stick.fast && !stick.low && mag > 0.7, h = mag > 0.35 ? headOf(x, z) : 0, off = mag > 0.35 && v > 0.5 ? Math.abs(wrap(h - headOf(m.vx, m.vz))) : 0, face = Math.abs(wrap(h - m.yaw)); m.fast = want;
+    if (m.gen) return sprint2(m, stick, dt, x, z, mag, off);
+    m.wantT = want ? (m.wantT || 0) + dt : 0; const set = m.mode === 'set';
+    const ok = want && !stick.wait9 && m.wantT > 0.03 && !m.pend && (m.foot[0].down || m.foot[1].down || v > 1.3) && (set ? m.i >= X9.fromSet && face < X9.turnIn && off < 0.7 && v > 1.2 : v < X9.stand ? face < X9.turnIn && (v < 0.4 || off < 1.2) : off < X9.off && face < 0.9 && m.since > 0.03 && !(m.mode === 'run' && m.mix));
+    if (!ok) return step0(m, stick, dt); start9(m, { want: SP.top, most: SP.brake, top: SP.top }, v < X9.stand ? h : headOf(m.vx, m.vz)); hear(m, x, z, dt); return sprint2(m, stick, dt, x, z, 1, 0); }
+
+  const bend9 = (m, u) => { const x = m.stick.lx || 0, z = m.stick.lz || 0, v = Math.hypot(m.vx, m.vz); if (m.gen.last || Math.hypot(x, z) < 0.35 || v < 1) return (m.tr || 0) * u; const e = wrap(headOf(x, z) - headOf(m.vx, m.vz)); return Math.abs(e) > 1.2 ? 0 : Math.sign(e) * Math.min(Math.abs(e), Math.max(Math.abs(m.tr || 0), Math.min(1.1, SP.grip / Math.max(3, v) * 0.55)) * u); };
+
+  // the stride he is in, for the arm with no ball (carry.js): its phase, how long this step is (m), his lean (degrees), what is left of the effort
+  function sprintRow(m) { if (!m.gen) return null; sync(m); const q = Q9(), i = Math.min(m.i, NG - 2), a = row(Math.floor(i)), b = row(Math.floor(i) + 1), u = i - Math.floor(i), at = k => a[k] + (b[k] - a[k]) * u; return { ph: at(q.ph), step: at(q.v) * at(q.ts), lean: at(q.lean), amp: at(q.amp), peak: stride().A.peak }; }
+  function step(m, stick, dt) { sync(m); SP.top = X9.top * (m.ball ? X9.ballTop : 1); const J = sprint9(m, stick, dt); if (!!m.gen !== !!m.GA) sync(m); return bank(m, J, dt); }
+  function step0(m, stick, dt) {
     const x0 = stick.x || 0, z0 = stick.z || 0, low = !!stick.low, h0 = hear(m, x0, z0, dt), v = Math.hypot(m.vx, m.vz), h = headOf(m.vx, m.vz);
     const st = { x: x0, z: z0, low }, mag = Math.hypot(h0.x, h0.z), go = mag > 0.35, th = go ? headOf(h0.x, h0.z) : 0; if (!m.mode) m.mode = 'run';
     // the stick is heard at once, as ever. Only what he was in as it left is kept: if it turns out thrown back, 0.06 s later, he goes on from there and not from the stop he has begun
@@ -268,19 +414,20 @@ const Man = (() => {
 
   /* AHEAD, for the ball: his shoulders, knees, ankles, toes and hips t seconds on, if what he plays now plays on (an ordered 180 counts, also one he still waits for). Local: left, up, ahead of the hips' floor point. As in Ball trials C to F */
   const AK = ['shL', 'shR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'tiptoeL', 'tiptoeR', 'hipL', 'hipR'], NA = AK.length * 3, AH = new Float32Array(N * NA);
-  for (let f = 0; f < N; f++) { const q = f * NV, d = (n, k = 1) => { const a = at[n], l = LEN[(a - 1) / 3] / (Math.hypot(V[q + a], V[q + a + 1], V[q + a + 2]) || 1) * k; return [V[q + a] * l, V[q + a + 1] * l, V[q + a + 2] * l]; }, sum = (...a) => a.reduce((u, v) => [u[0] + v[0], u[1] + v[1], u[2] + v[2]]), neg = v => v.map(x => -x), o = f * NA, put = (i, v) => { AH[o + i * 3] = v[0]; AH[o + i * 3 + 1] = v[1]; AH[o + i * 3 + 2] = v[2]; };
+  const jointsAt = f => { const q = f * NV, d = (n, k = 1) => { const a = at[n], l = LEN[(a - 1) / 3] / (Math.hypot(V[q + a], V[q + a + 1], V[q + a + 2]) || 1) * k; return [V[q + a] * l, V[q + a + 1] * l, V[q + a + 2] * l]; }, sum = (...a) => a.reduce((u, v) => [u[0] + v[0], u[1] + v[1], u[2] + v[2]]), neg = v => v.map(x => -x), o = f * NA, put = (i, v) => { AH[o + i * 3] = v[0]; AH[o + i * 3 + 1] = v[1]; AH[o + i * 3 + 2] = v[2]; };
     const pel = [0, V[q], 0], hw = d('hipW', 0.5), chest = sum(pel, d('spine'), d('mid'), d('chest')), sw = d('shW', 0.5);
-    ['L', 'R'].forEach((s, j) => { const toe = [TOE[f * 6 + j * 3], TOE[f * 6 + j * 3 + 1], TOE[f * 6 + j * 3 + 2]], hip = sum(pel, j ? neg(hw) : hw); put(j, sum(chest, j ? neg(sw) : sw)); put(2 + j, sum(hip, d('knee' + s))); put(4 + j, sum(toe, d('ankle' + s))); put(6 + j, sum(toe, d('tiptoe' + s))); put(8 + j, hip); }); }
+    ['L', 'R'].forEach((s, j) => { const toe = [TOE[f * 6 + j * 3], TOE[f * 6 + j * 3 + 1], TOE[f * 6 + j * 3 + 2]], hip = sum(pel, j ? neg(hw) : hw); put(j, sum(chest, j ? neg(sw) : sw)); put(2 + j, sum(hip, d('knee' + s))); put(4 + j, sum(toe, d('ankle' + s))); put(6 + j, sum(toe, d('tiptoe' + s))); put(8 + j, hip); }); };
+  for (let f = 0; f < 2 * N1; f++) jointsAt(f);
   const r0 = [0, 0, 0], r1 = [0, 0, 0], ease = u => u * u * (3 - 2 * u);
   function ahead(m, t) {
     let c = m.c, i = m.i, x0 = m.x, z0 = m.z, r, left = m.yawLeft || 0, yt = m.yawT || 0, bx = m.bx, bz = m.bz, u = t; if (m.stay) u = 0;
     const go = (s) => { rootAt(c, i, r0); rootAt(c, i + s * FPS, r1); const e = left * (1 - ease(yt)), e1 = left * (1 - ease(Math.min(1, yt + s / T.turn))), w = r + e - (e + e1) / 2, cs = Math.cos(w), sn = Math.sin(w), dx = r1[0] - r0[0], dz = r1[1] - r0[1], k = S.halfBody / 0.693 * (1 - Math.pow(0.5, s / S.halfBody)); return { x: x0 + dx * cs + dz * sn + bx * k, z: z0 + dz * cs - dx * sn + bz * k, yaw: r1[2] + r + e - e1 }; };
     rootAt(c, i, r0); r = m.yaw - r0[2]; let P0, past;
     if (m.pend && t > m.pend.left) { const b = m.pend.b, a = go(Math.max(0, m.pend.left)); u = t - Math.max(0, m.pend.left); c = b.p.c; i = M180.from + b.j; x0 = a.x; z0 = a.z; { const q = (c.f0 + i) * NF, cs = Math.cos(a.yaw), sn = Math.sin(a.yaw); bx = m.vx - (F[q + 12] * cs + F[q + 13] * sn); bz = m.vz - (-F[q + 12] * sn + F[q + 13] * cs); } yt = 0; rootAt(c, i, r0); r = a.yaw - r0[2]; left = wrap(m.pend.h - b.p.way - r); }
-    P0 = go(u); past = i + u * FPS > c.n - 1; const x = P0.x, z = P0.z, yaw = P0.yaw, a = Math.cos(yaw), b = Math.sin(yaw), f = c.f0 + Math.min(c.n - 1, Math.round(i + u * FPS));
-    return { x, z, yaw, down: DOWN[f], past, p(n) { const o = f * NA + AK.indexOf(n) * 3, s = AH[o], w = AH[o + 2]; return { x: x + s * a + w * b, y: AH[o + 1], z: z - s * b + w * a }; } };
+    P0 = go(u); past = i + u * FPS > c.n - 1; if (m.gen) { const w = bend9(m, u), c = Math.cos(w / 2), s = Math.sin(w / 2), dx = P0.x - m.x, dz = P0.z - m.z; P0 = { x: m.x + dx * c + dz * s, z: m.z + dz * c - dx * s, yaw: P0.yaw + w }; } const cb = m.gen ? Math.cos(m.bk || 0) : 1, sb = m.gen ? Math.sin(m.bk || 0) : 0, x = P0.x, z = P0.z, yaw = P0.yaw, a = Math.cos(yaw), b = Math.sin(yaw), f = c.f0 + Math.min(c.n - 1, Math.round(i + u * FPS));
+    return { x, z, yaw, down: DOWN[f], past, p(n) { const o = f * NA + AK.indexOf(n) * 3, s = AH[o] * cb + AH[o + 1] * sb, w = AH[o + 2]; return { x: x + s * a + w * b, y: AH[o + 1] * cb - AH[o] * sb, z: z - s * b + w * a }; } };
   }
   const SHIN = (() => { const p = k => [src[ix[k]] / 1e3, src[ix[k] + 1] / 1e3, src[ix[k] + 2] / 1e3], a = p('kneeL'), b = p('ankleL'); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); })();
-  return { make, step, pure, ahead, faces, LEN: Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]])), inside: { V, F, ROOT, DOWN, at, NV, NF, NP, ND, armRec, MW, clipOf: P.clips }, S, T, TAG, clips, N, bytes, keys: K, seconds: N1 / FPS };
+  return { X9, sprintRow, SP, Str: () => STR, make, step, pure, ahead, faces, LEN: Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]])), inside: { V, F, ROOT, DOWN, at, NV, NF, NP, ND, armRec, MW, clipOf: P.clips }, S, T, TAG, clips, N, bytes, keys: K, seconds: N1 / FPS };
 })();
 if (typeof module !== 'undefined') module.exports = Man;
