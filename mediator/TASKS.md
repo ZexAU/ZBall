@@ -201,11 +201,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M205: The new man's shot bar comes a beat after the shot begins, L2 is his own low dribble, and the camera stays calm
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 100 minutes (70 building, 30 measuring)        For: mends to the visit `?man=new` from CJ's own play; his normal game does not move
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 100 minutes (70 building, 30 measuring)        For: mends to the visit `?man=new` from CJ's own play; his normal game does not move
 Owner: agent
 Result: -
 Area: src/newman/, src/handling.js, src/control.js, src/shooting.js, src/stance.js, src/camera.js, tools/ (newman-check.js, newman-page.js), docs/movement-animation.md
-CJ: start | new chat | On your real court with the new man: the shot starts at once and its bar shows up a beat later, L2 is his own low dribble and turns with your stick, and the camera no longer jerks.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ playing M202, and its check (topic 32)
 Why: CJ, 24 Dec 23:01: "can we make it so the timing has the delay again. because a lot of these animations have the buffers, something suddenly becoming instant takes you off guard. the animation should begin as soon as it can, but the bar for timing appears a beat later." 23:02: "L2 is very bugged on ball in \"Your real court with him on it\"".
