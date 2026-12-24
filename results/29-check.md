@@ -81,3 +81,26 @@ In the air the ball follows gravity in every picture. The first bounce keeps 0.5
 
 ## Not checked
 claude.ai and its store; a real pad; the page as film; Rapier and other players; man K; most of the published sources. Where the foot lands (`com.js`) was not measured for N2 and K.
+
+## Against the conclusion
+Written after the check above was pushed. The key agrees with what I read from the page's code, and my blind reading agrees with it: T is the old man and looked like a jogger.
+
+**The data supports**
+- K and L start upright, with long steps, a lot of air and the ball beside them. Their own numbers say so.
+- The start is that of a player: lean, step length, floor time and air time sit beside the published numbers.
+- At full speed without the ball only the arms tell H and P apart. I saw the same without the key.
+- The wait for the ball, the 2 m more to stop, and the free ball on a straight run.
+- Steps a second (3.3) are too slow for a sprinter. I would add the knees, which come no higher than L's.
+
+**Supported with a warning**
+- "As quick as the rugby backs (1.03 s)." Their clock starts when the back foot lifts, his at a light 0.5 m on. Counted their way he needs about 1.06 s (1.43 less the 0.37 s until his back foot leaves). Close enough, but not the same measurement.
+- "For 2 strides the ball would have to rise to 1.5 to 1.6 m." Only if he takes it on its way down, at about 0.9 to 1.0 m.
+- "Rises to chest or shoulder height." True at full speed. In the start he is bent low, and the ball comes up beside his face.
+- The order ball, start, arms, slowing down. It fits my own look at the stills, but it is a judgement; the centimetres do not prove it.
+
+**The data does not support**
+- "The new man still wins over 5 and 10 m." Only from the light. From the stick he is 0.13 s behind the old man at 5 m and 0.08 s behind at 10 m.
+- "P is also the cleaner one with the ball: 0 helped balls in the turns and stops." That is one run-up. Over other run-ups P had more helped balls than H (8 of 64 tries against 2; with a 0.5 s stand 107 of 320 against 53). This should not be a reason to take P.
+- "Either alone changes less than both" (start and lean). No run took both away together, so there is no number for it.
+
+**What to look at first if it goes on:** the ball at his face in the start, then the first 0.4 s after the stick, then helped balls in turns counted over several run-ups.
