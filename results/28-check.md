@@ -126,3 +126,26 @@ Changes in the first half second of a scene are not measured, so some counts are
 **The other pass lines.** 7: the Agent's own tool, run by me, records 30 s and plays it again with no difference (`out/replay.txt`). 5: not checked on GitHub Pages; from the build's folder in Chromium the Agent's tool passes every step. 6: I looked at strips of the shot, layup, dunk request, rebound, L2, wall and 180, but not beside the trial page.
 
 **Not checked:** GitHub Pages itself, Firefox, a real pad, CJ's own saved players and settings, a slow computer, the start and side-to-side strips (made, not looked at).
+
+## Against the Results
+
+Written after the check above was pushed. Nothing above was changed.
+
+**They agree with me**
+- Line 2: the same man, joints 0 and ball 0.001 mm apart. They also say openly that A5's files get the build's sines and two cubes written out, and that he parts by a centimetre after 10 to 18 s without that. I found the same.
+- Line 3's joint speed is reported as missed, with much the same numbers (40 of 40 shots, middle 2.5; I have 200 of 200, middle 3.0). They blame the game's own shot; I do too.
+- Lines 1 and 7, and the percentages in line 4: the same outcome.
+- They say that the usual player does not get up to dunk, that the hoop is often out of the picture, and that nothing set in the visit is saved.
+
+**They differ, or leave something out**
+1. **The shot's timing is not in the Results.** They give only the later release (middle 0.69 s against 0.48). That is the same cause seen from the other side: they let go when the meter is green, so the wait shows as a later shot. If the stick is held as long as today, the wait shows as an early shot, and 0 of 50 are green (finding 1). This is the thing CJ is most likely to meet and find nowhere.
+2. **My press to release of 0.57 against 0.58 s (finding 5) hides that wait**, because I let go after a fixed time. For how much later a shot in the green leaves, their 0.21 s in the middle case is the better number.
+3. **Standing foot:** they have at most 2.9 cm, I have at most 0.6 cm. Mine stops counting when the foot is lifted or after half a second, and skips the first half second of a scene. Both are inside the 5 cm.
+4. **The Spec says "rounded each step"; they did it another way**, with sines of their own, and say so. I did not list it as a change. The reason holds up in my runs: he stays the same at 30, 60 and 144 pictures a second and the bug log plays again. The aim (Node and the browser agree) is met.
+5. **Not in the Results:** the controls panel that says the old buttons, and the ball that floats off his hand for a moment as a shot begins.
+
+**Where I was wrong**
+- In table 3, "O once" is not O. It is the game's shoot key, F on the keyboard. O does nothing on the pad, as the Results say.
+- I had not looked at the start and side-to-side strips. I have now (`pics/start-new.jpg`, `pics/side-new.jpg`): no leap and no broken limb in the pictures, one every tenth of a second.
+
+**Still open after both:** a defender or team-mate switched on in Practice setup during his visit, and a phone. They say they did not try either, and neither did I.
