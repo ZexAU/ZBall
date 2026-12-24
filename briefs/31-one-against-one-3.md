@@ -15,6 +15,12 @@ Known (measured by the Mediator, `work/31-mediator/`, topic 30's copy at 20:20, 
 - **L2 with the ball, backing in, still walks L to his own basket:** from 7.5 m, 4 s: the man makes 6.3 m (J, K 7.0), the guard goes ahead of him, they touch in 33% of that time, nearly all of it under the rim. With no stick nobody moves. **He has his back to the man all that time:** L's chest is turned away by 180 degrees from 0.5 s to about 2.8 s, J's to 3.5 s, and he walks at the man's own 1.8 m/s (`back.js`). A guard who slides goes back faster than that with his chest to his man, so nothing forces him to turn: find what opens him there (`defOpenDist`, `defStance*` in src/defender.js, or the place he is sent to being always just ahead of him) and mend that, wherever else it makes him turn his back to a slow man with the ball. A post-up counts only within `postRange` 4.5 m and a metre (`postUpBy`, `postSpot`, src/contact.js).
 - Topic 30: a person who guards without L2 is passed about 4 times in 10, with or without the rule, which reaches him only through L2.
 
+Added 21:21, from the check of topic 30 (results/30-check.md):
+- L changes two things at once: the guard's rule and the attacker's ball. On the new page the letters differ in the guard only; the shielded ball is in all of them.
+- **For a person who guards the rule gives nothing yet** (passed 41 in 100 with L, 32 with J, near the edge of chance). So question 4, the help while he runs, weighs more than it looks.
+- L stands body to body at 78 of 100 shots. Is that what it feels like too? The distances 1.3 and 0.95 m may not change it near the rim; the 1.5 m line does.
+- Today's guard recovers because he runs 7 to 8 m/s against the new attacker's 5. The attacker's sprint comes (M203, 7 m/s): say how each answer changes when he has it.
+
 Find out:
 1. **How much ground does a small start deserve?** What can he know at that moment: speed seen for how long, how far can the man be by the time he could answer? He corrects himself as soon as he sees the man stop. His brakes and legs stay the game's own: CJ on a guard who was too real: "it just doesn't function".
 2. **The fake by hand stays** (run at him, L2, turn, shoot), and does not work every time. How often does it make a shot free now, and with question 1 mended? Tried five times in a row, does he stay nearer the fourth time, from what he has seen and not from a dice roll? If that needs a memory he does not have, say what it would take.
