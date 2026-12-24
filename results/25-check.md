@@ -1,4 +1,4 @@
-Setup took 1 minutes before checking began; the check took 45.
+Setup took 1 minutes before checking began; the check took 41.
 
 - Judgement: **met**, with warnings. Run at a man who stands, press L2, let the stick go: he brakes once, goes down as he brakes, and stands. The creep of about 1.5 s is gone in all 26 ways I ran in and let the stick go.
 - Warning 1: if he stops beside his place (off his man's line, or from a slow run), he stops, slides on at 1 m/s for 0.6 to 1.8 s, and stops again: two moves for one press. The Spec allows that. And from straight beside his man (90° round) he does not go: he stays there with the way to the rim open.
@@ -83,3 +83,25 @@ Pokes are few (under one a game), so only a large change would show. The distanc
 - Bots on the ball are not drawn lower: 0% of one minute of 2v2.
 
 What I did not do: the whole of `npm run check`, the Harder stop and Lock on settings by themselves in games, the old default (Lock on) in whole games, a real pad in a hand.
+
+## Against the Results
+
+Read only after everything above was written and pushed.
+
+**They agree with me on**
+- The stops: they have 0.08, 0.08, 0.08 and 0.03 s of creep from 4, 3.5, 3 and 2.5 m, standing at 2.01, 1.48, 1.30 and 1.09 m. I have 0.08, 0.08, 0.07 and 0.03 s, at 2.00, 1.51, 1.30 and 1.08 m.
+- The regression with both switches at 0, and the stop with the stick kept at him, unchanged.
+- He goes 12 cm further down, and a defender on the ball was already drawn low before.
+- The stop is gentler when there is room: half his speed is gone after 0.38 s, before 0.29 (my finding 5).
+- The hips dip up to 9 cm in mid-brake: my strip shows 69 cm on the way to 78.
+- A saved `defHelp` is dropped once.
+
+**Where they do not agree with me, or do not say it**
+- "In his man's chest, or beside him by over 0.5 m, he does go to his place." Not from 90° round or more: he stays 1.84 m from it (my finding 1).
+- They describe the second move but not how often a player meets it or how long it lasts, up to 1.8 s (finding 2). That a run under 2 m/s does it too is not mentioned.
+- Getting by: they count 31 against 30 of 128 from a stand and 72 against 72 out of the run-out. That is one staged moment, where the guard slides back in front. My games with a guard who does the same show no sure change either. The rise I found is only for a guard who never touches the stick again, in 1v1, and they did not test that.
+- The quick step at every twitch of the man (finding 4) and the rare dip while he steps (finding 6) are not mentioned.
+
+**What they left open, and I ran:** the friend online, on two pages in one browser: it works both ways, and both screens draw him low. Not over a real internet link.
+
+**What I could not confirm:** the numbers from `l2-person.js`, among them the missed line (28 of 40 against 29), because I did not run that file.
