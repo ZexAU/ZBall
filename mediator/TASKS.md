@@ -372,11 +372,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M204: With a hand up the shoulder stays on the body
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
 Owner: agent
 Result: -
 Area: src/skeleton.js, src/sbody.js, src/anim.js, src/tuning.js, tools/ (its check), docs/movement-animation.md
-CJ: start | new chat | When a guard has a hand up and jumps, his shoulder stays on his body instead of floating above it.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words, steering One against one 2
 Why: CJ, 24 Dec 20:31: "also during auto hand up and you jump, the hand stays up and the shoulder disconnects from the body completely".
