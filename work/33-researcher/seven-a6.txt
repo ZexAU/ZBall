@@ -1,0 +1,7 @@
+=== a6
+ stands, 1.5 touches/s | at the catch ball from hips: ahead 23 cm, out to the side 31 , height 76 | elbow behind the shoulder while the hand is on it: mid 12 most 19 , below shoulder least 23 | ball shoulder dip range 0.6 cm | hand biggest step 8.4 cm; arm turns about itself most 4 deg in one step, over 15 deg 0.0 a s
+   off hand moves (5-95%): fore-aft 10.6 up-down 2.4 cm; elbow bent 27 deg
+ takes off with the ball: trunk leans most 42 deg at 0.58 s, comes back up 10 deg in the next 0.5 s | ball in the hand farthest BEHIND his hips -10 cm (worst 24 ) | longest time on the hand 0.38 s, worst 0.56
+ stick behind him from a stand: goes backward for 1.20 s and 3.81 m (worst 3.82 ), faces that way after 1.61 s (never: 0 )
+ on random sticks: the hand changes its speed in one step, as he lets go of the ball: mid 2.57 90% 5.66 cm; any other moment mid 0.52 90% 2.23 cm | ball over 80 cm from his hips 2.5% of the time
+ answer: from a stand to 3 m/s 0.53 s; top 4.5 m/s, off the line 1 deg mid 3 95%; in a run to 3 m/s the new way: 90 left 0.51 (worst 0.68) 90 right 0.45 (worst 0.62) 180 1.23 (worst 1.46) ; stops in 0.72

@@ -3,7 +3,7 @@
 'use strict';
 const UpOf = (Man, D) => {
   const L = Man.LEN, FPS = 60, H = D.H, A = D.A, N1 = H + A, NL = 9, K = D.names.length, W = K * 3;
-  const S = { up: 0.13, off: 0.05, turn: 0, start: 0.16, waitMost: 0.22, hard: 0.7, slow: 1.3, about: 1.75, aboutStick: 0.3 };
+  const S = { up: 0.13, low: 0.08, leastLean: 0.1, off: 0.05, turn: 0, start: 0.16, waitMost: 0.22, hard: 0.7, slow: 1.3, about: 1.75, aboutStick: 0.3 };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), MIR = D.names.map(n => D.names.indexOf(n.endsWith('L') ? n.slice(0, -1) + 'R' : n.endsWith('R') ? n.slice(0, -1) + 'L' : n));
   // every kind three times on end, for either hand: pictures of the pool as touch.js reads them
   const n3 = 3 * N1, F = NL * 2 * n3, V = new Float32Array(F * W), ST = new Int8Array(F), TL = new Float32Array(F), TO = new Int8Array(F), LAY = new Float32Array(F * 3), PV = new Float32Array(F * 6), PALM = new Float32Array(F * 6), clips = [], at = [0, 0.4, 1];
@@ -29,9 +29,9 @@ const UpOf = (Man, D) => {
     return st;
   }
   function step(w, stick, dt) {
-    const a = w.a, st = hear(w, stick, dt), v0x = a.vx, v0z = a.vz; a.ball = w.tb.side; a.ballIn = 0; const J = Man.step(a, st, dt); copy(w); w.info = a.info; w.py = J.pelvis.y;
+    const a = w.a, st = hear(w, stick, dt), v0x = a.vx, v0z = a.vz; a.ball = w.tb.side; a.ballIn = 0; { const to = S.low * clamp(1 - w.lv / 0.35, 0, 1); a.dip = (a.dip || 0) + clamp(to - (a.dip || 0), -0.4 * dt, 0.25 * dt); } const J = Man.step(a, st, dt); copy(w); w.info = a.info; w.py = J.pelvis.y;
     // how fast he goes, and a little of how hard he sets off: that is his lean
-    const m = clamp(Math.hypot(st.x, st.z), 0, 1), v = Math.hypot(w.vx, w.vz), want = clamp((v + S.start * 60 * 0.12 * Math.max(0, m * 4 - v) / 4) / 4.2, 0, 1); { const y = 2 * 0.693 / S.up, x = w.lv - want, j = w.lvv + x * y, e = Math.exp(-y * dt); w.lv = want + e * (x + j * dt); w.lvv = e * (w.lvv - j * y * dt); }
+    const m = clamp(Math.hypot(st.x, st.z), 0, 1), v = Math.hypot(w.vx, w.vz), want = clamp((v + S.start * 60 * 0.12 * Math.max(0, m * 4 - v) / 4) / 4.2, S.leastLean, 1); { const y = 2 * 0.693 / S.up, x = w.lv - want, j = w.lvv + x * y, e = Math.exp(-y * dt); w.lv = want + e * (x + j * dt); w.lvv = e * (w.lvv - j * y * dt); }
     // on with the bounce, in step with the ball
     w.i += dt * FPS * w.rate; if (w.i >= 2 * N1) w.i -= N1; let p = w.i % N1; const side = w.tb.side, cs = side > 0 ? 0 : NL;
     let l = w.c.l; if (Math.abs(w.lv * (NL - 1) - l) > 0.6) l = Math.round(clamp(w.lv, 0, 1) * (NL - 1)); let q = p; if (w.tb.air && p < H) q = p > H / 2 ? H : p < 6 ? N1 - 0.5 : H; else if (!w.tb.air && p >= H) q = w.tb.age < 0.1 ? 0 : H - 0.5; const c = clips[cs + l]; if (c !== w.c || q !== p) to(w, c, N1 + q);
