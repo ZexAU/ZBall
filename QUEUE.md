@@ -227,12 +227,14 @@ Used by the Mediator: 24 Dec 2026, 10:51 UTC
 | 32-checker | Done | - |
 
 ## 33: With the ball he is a basketball player, not a runner with a ball added
+Read by the Mediator: 25 Dec 2026, 03:36
 | Job | Status | Needs |
 |---|---|---|
 | 33-researcher | Done | - |
 | 33-checker | Done | 33-researcher |
 
 ## 34: Does M204 do what it promises? With a hand up the shoulder stays on the body
+Read by the Mediator: 25 Dec 2026, 03:36
 Used by the Mediator: 24 Dec 2026, 12:54 UTC
 | Job | Status | Needs |
 |---|---|---|
