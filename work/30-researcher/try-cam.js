@@ -1,0 +1,13 @@
+// node try-cam.js GAME PAGE OUT : the two views at 1280 x 644, through the pad, read from the picture (how many pixels tall blue is, by the camera that drew it): one press, a held press, both ways, at the ends, over the rounds; stills
+const { open } = require('../26-checker/page'), [, , G, P, O] = process.argv; require('fs').mkdirSync(O, { recursive: true });
+(async () => { const q = await open(G, P, { w: 1280, h: 644 }), pg = q.pg, ev = (f, a) => pg.evaluate(f, a);
+  await ev(() => { window.__tall = () => { const p = playerBody.translation(), y = h => new THREE.Vector3(p.x, h, p.z).project(activeCam).y; return +((y(1.9) - y(0)) / 2 * innerHeight).toFixed(1); }; window.__hold2 = (i, n) => { const b = __p.buttons, a = [__tall()]; b[i] = { pressed: true, value: 1 }; for (let k = 0; k < n; k++) { __pics(1); a.push(__tall()); } b[i] = { pressed: false, value: 0 }; __pics(6); a.push(__tall()); return a; }; });
+  const st = () => ev(() => DCAM.view + ' ' + DCAM.size[DCAM.view].toFixed(1) + ' m, yaw ' + (camYaw * 57.3).toFixed(0) + ', ' + activeCam.type + ', toast "' + ((document.getElementById('toast') || {}).textContent || '') + '"');
+  for (const v of ['iso', 'near']) { await ev(() => { DUEL.spot = 0; duelPlace(); __pics(45); });
+    for (let i = 0; i < 5; i++) { await ev(i => { DUEL.spot = i; duelPlace(); __pics(28); }, i); if (i < 3) await q.shot(`${O}/${v}-start${i}.jpg`); } await ev(() => { DUEL.hold = 1e9; duelPlace(); __pics(40); });
+    console.log(v, await st(), 'tall', await ev(() => __tall()));
+    for (const [n, i, k] of [['up, one press', 12, 2], ['down, one press', 13, 2], ['up held 1.5 s', 12, 45], ['up at the end', 12, 3], ['down held 3 s', 13, 90], ['down at the end', 13, 3], ['up, one press', 12, 2]]) { const a = await ev(([i, k]) => __hold2(i, k), [i, k]); console.log('  ', n.padEnd(16), 'pixels before', a[0], '| next pictures', a.slice(1, 5).join(' '), '| after', a[a.length - 1], '|', await st()); if (k > 40) await q.shot(`${O}/${v}-${i === 12 ? 'nearest' : 'furthest'}.jpg`); }
+    const s0 = await st(); await ev(() => { DUEL.hold = 1; duelPlace(); __pics(60); duelPlace(); __pics(60); }); console.log('   two rounds on:', s0, '->', await st());
+    for (const i of [15, 15, 14]) { await ev(i => __hold2(i, 2), i); await ev(() => __pics(20)); console.log('   turn', i, await st()); } await ev(v => { DCAM.size[v] = v === 'iso' ? 12.5 : 13; }, v); await ev(() => __pics(20));
+    await ev(() => { __hold2(11, 2); __pics(5); }); console.log('   right stick pressed:', await st()); }
+  console.log(q.errs); await q.end(); })().catch(e => { console.log(e); process.exit(1); });
