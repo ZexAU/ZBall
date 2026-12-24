@@ -141,3 +141,17 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 | A step at every twitch of the man | M192: wait out a twitch | open |
 | Passed 5.2 more in 100 in 1v1 if L2 is held and the stick never touched again | Accepted: no more points against; L2 does not guard for him | - |
 | Ends 2 m off from 4 m; a rare dip of the drawn hips | As the Spec has it; the old drawing goes with the new man | - |
+
+**M178, the new man on the real court (topic 28, read 24 Dec).** The lesson for the Mediator: my own trial pressed buttons at random for 12 minutes and never timed a shot. Anything CJ does by feel is tried by feel: the same press on both men, side by side.
+
+| What the check found | Answer | Where |
+|---|---|---|
+| The same hold of the stick is green 50 of 50 with today's man, 0 of 50 with him | A fault: the meter must count from the tilt | M202 |
+| The rim is out of the picture from 9 of 10 shooting spots | The Mediator's Spec asked for the near camera; the camera shows him and the rim | M202 |
+| Joints faster than 1.5 times at every change into a shot | The game's own quick shot, no leap in the pictures; stays unless CJ sees it | - |
+| The ball up to 38 cm from the palm for a few steps as a shot begins | The same: the game's own way up; for the day he gets a shot of his own | - |
+| A shot now and then leaves 1.0 to 1.6 s after the press | Looked into | M202 |
+| Never a dunk with the visit's player | His jump does not reach; a player who jumps higher dunks (156 of 200) | - |
+| The controls panel names the old buttons | Mended | M202 |
+| A hand or heel flicks for one step every 3 minutes | In the sandbox's own files | M201 |
+| An arm through the wall by up to 30 cm; settings of the visit not kept | Accepted; the second is on purpose, so the visit cannot touch his normal game | - |

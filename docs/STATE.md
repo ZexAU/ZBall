@@ -9,7 +9,6 @@ read first, by role: the top of `CLAUDE.md`.
 
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
-- **M178, the man of Trial A5 on the real court** (24 Dec): https://zexau.github.io/ZBall/?man=new, Practice, you alone, ball and hoop; the normal link is as it was. Waits for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
@@ -75,7 +74,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `guardArrive` (Bot IQ > Bot guard stops at his man) | 0, 1 | 1 (M189) | testing (M189 Not done: he stops at a man who stands, a quick drive gets past him; stays on, settled with M192); bots guarding the ball, every mode; 0 = he runs flat out until 0.45 m from his place, and past his man |
 | `defHelp` (Defender > L2 on defence), with `defLock` 1, `defLockBrake` 8.5, `defLockAim` 0.8 (feel values) | 0, 1, 2, 3 | 3 (M195) | default (M195 Done, 24 Dec); a person guarding the ball with L2 held, every mode; 0 = L2 does not help him stop, 1 = he brakes in time for his man, 2 = he brakes harder, 3 = both |
 | `defSettle` (Defender > L2 stops, then stands), with `defSettleStep` 0.5 and `defLow` 0.12 (feel values) | 0, 1 | 1 (M195) | default (M195 Done, 24 Dec); needs `defHelp` over 0; L2 held and the stick let go he brakes once and stands, and in the L2 stance he is drawn lower; 0 = he drifts to his place |
-| `newMan` (no slider; the address `?man=new`, and the row Man in that visit's pause menu) | 0, 1 | **0** (M178; an exception to on by default: half the game is not made for him yet) | testing (M178); Practice, you alone; 1 = the man of Trial A5 leads body and ball; never saved, his files load only in that visit |
+| `newMan` (no slider; the address `?man=new`, and the row Man in that visit's pause menu) | 0, 1 | **0** (M178; an exception to on by default: half the game is not made for him yet) | testing (M178 Done 24 Dec; M202 mends his shot's timing and the camera); Practice, you alone; 1 = the man of Trial A5 leads body and ball; never saved, his files load only in that visit |
 | `dribbleTouch` (Rules > Dribble ends only on a touch) | 0, 1 | 1 (M153) | testing (M153 Not done, 21 Dec: stays on; M158 Done, M159 to come); every mode, bots and people; 0 = a bounce near the guard is picked up (`pickupCrowd`) and a dribbled ball passes through bodies |
 | `catchArms` (Dribble > Arms at a catch) | 0, 1 | 1 (M160) | default (M160 Done, 21 Dec; M168 the last few, Done 21 Dec); every mode, bots and people; drawn only; 0 = the hands are at the ball in one picture, some by way of where they were the last time |
 | `catchHandsOut` (Dribble > Hands out for a pass) | 0, 1 | 1 (M169) | default (M169 Done 21 Dec) (M169); every mode, the man a pass is for, bots and people; drawn only, needs `catchArms`; 0 = his hands wait at his waist until the ball is there |
