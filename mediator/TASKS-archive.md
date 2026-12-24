@@ -13041,3 +13041,74 @@ Proved by CJ, 24 Dec 16:17: three "This one" presses with his pad on claude.ai l
 Verdict (Mediator): **Done, 24 Dec.** "Passes if", but for the two men: CJ marked four moments on Trial A5 and typed a few words to each (16:28); they were read back, played again to the joint, and each showed what he had typed. They became M200. The buttons for his pad (cross down, or both sticks; 13f2531) are read in the code and stand on both pages; his own press on the cross down will show on the next trial page. Two men behind letters were pressed by script only; M200's page is the first real one.
 Outside review (after two misses): -
 CJ's game: -
+
+## M200: Four small things CJ marked in Trial A5
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 60 minutes (45 building, 15 measuring)        For: mends to a man CJ likes; only the sandbox, no build check. Can run beside M178 (it works on its own copy in `src/newman/`)
+Owner: agent
+Result: mostly | All five are gone on his own moments and as he stands; on random stick a ball still gets over 1.1 m away now and then, far less often than in A5.
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: look | its chat | Trial A6, https://claude.ai/artifact/Qrdd9675Wca87Kq5CZiBR8 (private to you, in ZBall > Play now). Two men behind letters, cross left and right changes; one of them is A5. Stand and dribble and watch his shoulder; throw the stick about, circle it fast, throw it back as he steps backward. Cross up for the one you want, cross down for anything weird. Is it still A5, only without the five things?
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, on four moments he marked himself
+Why: CJ, 24 Dec 16:28, marking Trial A5: "one hand behind the back", "quick back step", "arms crossed heaps", "ball went away far". 15:27, on the same man: "A5 feels similar, just slightly more grounded, better pacing": so nothing he likes may change.
+Known (his marks: `mediator/buglogs/2026-12-24-1628-trial-a5-marks.jsonl.gz` on main; unpacked, `trial/read.js ../man-a/trial-a5.json FILE OUT` plays them again to the last joint, 6 s each; the moments below are seconds before his press, measured by the Mediator):
+- **1, the hand.** From -4.1 to -3.8 s, in F1_C9m, the free hand is 34 to 45 cm behind his hips on the middle line, 1.05 m high, for 0.4 s, as he drives out of a turn at 3 m/s, the ball in his other hand.
+- **2, the back step.** At -2.7 s, in the ordered 180 (M1_C17xm), entered at 2.5 to 3 m/s from a step backward while the ball is just coming up into the hand: the hips go 4.2, 0.8, then 6.5 m/s within 0.15 s, 2.0 m in 0.45 s, feet at up to 9.8 m/s. He never runs faster than about 5. It is not the ball: without one it happens too, about once in ten minutes of quick stick, always in M1_C17x. The 60 throws of M196 and M199 never caught it, because all of them came out of a straight run.
+- **3, the arms.** The forearms are within 2 to 16 cm of each other, across the chest, at -5.1, -4.2, -3.0 and most of the time from -2.4 to -1.9 s, running at 4 m/s (M1_C9, 102_31, 102_02, 102_14). On random sticks 2% of the running with the ball (16_45, 102_32, 127_07 most), 0% without: the arm that carries the ball crosses the one that swings.
+- **4, the ball.** From -2.5 to -2.0 s it is in the air 0.95 to 1.59 m from his hips, to the side and behind (M2_C16am), and again 1.29 m in front at -1.2 s and 0.96 m behind at -0.6 s: the stick thrown about faster than the ball can follow. On random sticks it is over 1.2 m away 0.5 to 1 times a minute, 1.69 m at most. It was never lost, so no count of ours saw it.
+- **5, added 24 Dec 17:05: the shoulder that drops after each bounce.** CJ, 16:58, with a bug log from the real court (`mediator/buglogs/2026-12-24-1658-newman-shoulder-dips.json.gz`, it plays again exactly; he stands and dribbles): "the shoulder drops after each bounce, i think he's going into the pick up loop before the ball has a chance to bounce back". He is right. A5 standing, no stick, one dribble 0.65 s: the ball is on the floor at 0.14 s; from 0.15 s the trunk goes over by 14 cm and the ball's shoulder down by 6 to 8 cm in 0.09 s, lowest at 0.28 s; the hand meets the ball at 0.32 s, 74 cm high and still rising; at 0.40 s he is upright again and the ball comes up to 99 cm anyway. Without the ball the shoulder moves 0.9 cm. He bends because his arm does not reach 74 cm from a straight stand. At half stick and in a jog it is there on top of the run (21 cm up and down against 12 without the ball). Look at `met`, `early` and the lean of `ball.js`.
+- Scripts: `mk.js`, `mk2.js` and `freq.js` of the Mediator's are short; count your own way.
+Question it answers: does what I marked still happen?
+Could never produce: a man who feels different from A5.
+Passes if: CJ plays the four moments' kinds of stick and none of the four comes back, he stands and dribbles without his shoulder going down to the ball, and he still says it is A5.
+Spec:
+(1) The free hand never goes behind his back while he has the ball: as he runs, it goes no further back than a runner's hand does, and it stays on its own side.
+(2) Find why the hips are thrown in the 180, and take that cause away. If it is a 180 that begins from a step backward or too slowly, he does not begin it there, and turns as A5 does at that speed.
+(3) The free arm makes room for the ball's arm: it swings on its own side, in front or behind, and does not lie across the other. By a turn that eases in, as his arms are mended today.
+(4) A ball that would come down over about 1 m from his hips is not pushed there: the push goes shorter, or he waits for it as he does before a hard turn. Never by more hidden help in the air.
+(5) Standing and moving slowly he lets the ball come to his hand: he meets it as high as his arm reaches without the trunk, and the trunk stays quiet. He still bends for a ball that is really low (a cut, a wide change of hands), and a jog may keep what a jog needs. The rhythm of the dribble and how high the ball comes stay.
+Not allowed: sliders; other changes to pace, strides, the 180 from a run, the hand change; cutting a piece out of the pool.
+Must not change: A5 in every play where none of the four happens: the same stick, the same man, except the free arm.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. His four moments, the same start and stick, before and after: hand no further back than 25 cm on the middle line; hips under 5.2 m/s; forearms at least 12 cm apart, or crossed for under 0.1 s; ball under 1.1 m from the hips. Standing dribble, 20 s, both hands: the shoulder moves at most 2 cm, the trunk's lean at most 3 cm; the ball never held up from below, pull no more than before.
+2. Random stick, 24 plays of 20 s at 0.8 to 2 s and 24 at 0.35 to 0.9 s, with a hand change every 0.5 to 2 s, before and after: each of the four counted a minute; 180s from every speed, forward, sideways and backward, 200 of them: none over 5.2 m/s.
+3. What he likes: M199's table, before and after: nothing worse by more than its spread; lost no more often; step length the same.
+4. Looked at: the four moments as strips, before over after.
+Then the page "Trial A6", private to CJ, in ZBall > Play now, with the trial buttons (A5 beside it behind letters): `CJ: look | its chat | ...`.
+Reading rule: line 1 exact, on his moments. Stop condition: if one of the four can only go by changing how he runs, leave that one, say so, and mend the rest.
+Expected in CJ's game: nothing yet; M178's man takes it over once CJ has played it.
+Results (Agent): 24 Dec. Branch `motion-oneshot`: the man is commit `9fa8dbd` (`man.js`, `ball.js` in `tools/motion-oneshot/man-a/`), the page, checks and text `6a4133b` (`page.html`, `build-page.js`, new `trial-a6.json`, new `check-marks/`; `docs/mocap-pipeline.md`, last section, says how each mend works). Nothing on `main` but this and my line in `docs/STATE.md`; `src/newman/` not touched. [Strips, A5 over A6](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/a6-marks.jpg), looked at.
+
+**Why each happened, and what is mended**
+- **(2) The back step.** The recording of the 180 comes to it running forward. Begun going backward he was spun half round his foot in 0.3 s, and the difference in speed was taken before he had turned, so 6 m/s too much was carried along. In 200 throws the only ones clearly over 5.2 m/s were the 4 that needed a turn of over 130 degrees; the others need under 80, nothing between. Now he begins it only if he looks within 86 degrees of the way he runs.
+- **(4) The ball.** Not aimed wrong: slung. A ball far out in the hand was pulled in with no top speed, up to 7 m/s against him, and let go like that. It has one now (1.8 to 2.8 m/s). And he waits, 0.28 s at most, when he would leave behind a ball he has pushed, also for a smaller turn of the stick. No new help in the air.
+- **(1), (3) The free arm** is moved as little as keeps its hand 25 cm behind his hips at most, on its own side, and its forearm clear of the other; eased in and out. In runs in the recordings a hand is 29 cm behind at the 99th of 100 pictures.
+- **(5) The shoulder.** Not the meeting: after the hand let go, the place it was sent to followed the ball down to 0.69 m, out of his arm's reach, and the trunk then bent down to that place. Now it goes only as far as the meeting needs. In full under 2.6 m/s, gone at 4.
+
+**Line 1, his moments** (played again in node; A5 / now)
+| | hand behind on the middle line | hips at most | forearms under 12 cm, longest | ball at most |
+|---|---|---|---|---|
+| mark 1 | 49 cm / 0 | 4.6 / 5.0 m/s | 0 / 0 s | 0.82 / 0.94 m |
+| mark 2 | 25 / 0 | 6.6 / 5.15 | 0.25 / 0.06 | 0.79 / 0.92 |
+| mark 3 | 0 / 0 | 5.2 / 4.9 | 0.10 / 0.03 | 1.05 / 0.96 |
+| mark 4 | 4 / 0 | 4.5 / 4.5 | 0.22 / 0.02 | 1.59 / 1.09 |
+
+Passed. The numbers of `sling` and `leave` were chosen among some fifteen that did equally well on random stick, because with these his moments pass too. With the same stick he comes another way into some moments now, so at mark 1 the arm was also tried alone, on A5's own path (body and ball 0 apart): 49 cm to 0.
+Standing 20 s, right / left hand: the shoulder 7.1 / 7.1 cm a bounce, now **0.2 / 0.2** (0.6 at most); trunk 16 / 17 cm, now **1.0**; a dribble 0.65 / 0.67 s and the ball's top 0.99 / 1.02 m as before; pull 0.2 / 0.7%, now 0.5 / 0.7%; palm under the ball 0.2 / 1.1%, now 0.1 / 1.1%. **Once in 20 s the trunk moves 8.6 cm, over the line of 3: his own shift of weight in the recording, the same without a ball (8.5).** At 1.2 m/s 9.9 cm, now 3.9 (4.0 without a ball); 2.2 m/s 12.5, now about 10 (9.6); a jog as before.
+
+**Line 2, random stick,** a minute, slow / quick (24 plays each, `sticks.js`; A5, then now)
+- hand behind his back 0.63 / 1.88, now 0 / 0.63 (0.12 s in all in 8 minutes, all but once in the moment the ball changes hands); forearms crossed over 0.1 s 2.75 / 4.63, now 0.13 / 0.38.
+- ball over 1.1 m away 0.25 / 1.38, now 0.25 / 0.13, at most 1.79, now 1.38 m. On plays never used for tuning (200 to 223): 0.5 / 1.38, now **0 / 0.5**. **Not gone.**
+- 200 throws right back: 4 over 5.2 m/s (7.2 at most), now 1, at 5.20 (it entered at 5.19). **In ordinary running the hips still pass 5.2 for up to 0.08 s about ten times a minute, as in A5:** he is turned round the foot he stands on. That is his pace; left alone.
+
+**Line 3, M199's table** (60 random tries / 132 cases; A5, then now): lost 2 / 1, now 1 / 0; flights helped 8.5 / 1.8%, now 5.9 / 0.9%; step in a run 1.27 / 1.36 m, now 1.27 / 1.38; sideways 8.0 / 8.2%, now 8.0 / 7.6%; stretches over 0.5 s 12 / 2, now 9 / 0; throws answered 159 of 252, now 164; to 3.5 m/s 0.71 s both; pull 1.5 / 0.5%, now 1.3 / 0.4%. The 60 throws back (pad / keys): plants 60 / 60, kept 60 / 60, 3.5 m/s after 1.45 / 1.44 s, now 1.41 / 1.40.
+- **Worse:** he waits for the ball 2.9 / 5.7% of the time (0.7 / 1.4%); 1.5 m/s after 0.32 s in place of 0.29; behind his hips the ball is 10.5% of the time in the hand (9.9).
+- Without the ball he is A5 to the last joint in 46 of 48 plays; in the other two the 180 from a step backward is gone. With the ball, whole plays do not stay the same as A5's: one bounce met elsewhere and he goes on differently.
+
+**The page:** Trial A6, A5 beside him behind letters drawn by lot. Pressed by script in Chrome with a made-up pad of 17 buttons: letters, cross up, cross down, both sticks, the ball away and back; read back by `read.js`; no errors.
+**Not done, not seen:** I saw strips and stills, never him at full speed; no real pad; the bug log of the real court was not played again, I measured A5 standing in the sandbox (the same 7 cm); L2 with the ball not measured. The 60 throws were run before the last change (the hand's limit from 27 to 25 cm).
+**Proposal:** `F1_C17` jumps 2 cm at its start (7.7 m/s for 0.02 s); a clean start of that piece would take it out.
+Verdict (Mediator): **Done, 24 Dec.** CJ, 17:18, with A5 and A6 behind letters, not told which: "with B i can immediately see the dribble arm is fixed"; B is A6 (the lot in the page's store: 0, 1). My own counts on 9fa8dbd, 16 minutes of my random sticks with the ball, before and after: hand behind his back 0.4 and 0.6 a minute, now 0 and 0; hips over 5.4 m/s once, now never (5.3 at most); forearms within 12 cm 2% of running, now under half a percent; ball over 1.2 m away 0.5 and 1.0 a minute, now 0.1 and 0.1, 1.28 m at most (1.69). Standing, the ball's shoulder 8.0 cm a bounce, now 1.3, as without a ball. "Mostly" stands for a ball that still gets over 1.1 m away now and then: good enough to play with. **Trial A6 is the man from here on.** He goes to the real court together with what CJ picks in M201, once the check of M178 (topic 28) is answered. The Agent's proposal (a clean start for F1_C17) goes into M201.
+Outside review (after two misses): -
+CJ's game: -

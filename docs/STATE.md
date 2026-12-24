@@ -10,7 +10,6 @@ read first, by role: the top of `CLAUDE.md`.
 A built task that waits for its review has a bullet here; with no such bullet, nothing waits. What each closed task did, and how far to trust it, is in its Results and Verdict (`mediator/TASKS-archive.md`).
 
 - **M178, the man of Trial A5 on the real court** (24 Dec): https://zexau.github.io/ZBall/?man=new, Practice, you alone, ball and hoop; the normal link is as it was. Waits for the Mediator's review.
-- **M200, Trial A6** (24 Dec, sandbox only, branch `motion-oneshot`): A5 with the five things CJ marked mended, A5 beside him behind letters; https://claude.ai/artifact/Qrdd9675Wca87Kq5CZiBR8. Waits for the Mediator's review.
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 
 
