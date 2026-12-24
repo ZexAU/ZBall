@@ -1,1 +1,1 @@
-a 41 | guard: his own 107.7 cm/s over 72 s ; the game's body 0.0 cm/s over 9 s ; within 0.3 s of a change 15.2 cm/s over 13 s | changes 45 in 28 rounds | ball man: his own 16.6 cm/s over 69 s ; the game's 5.8 cm/s over 25 s
+a 41 | guard: his own 0.5 cm/s over 72 s ; the game's body 0.0 cm/s over 9 s ; within 0.3 s of a change 1.5 cm/s over 13 s | changes 45 in 28 rounds | ball man: his own 1.1 cm/s over 69 s ; the game's 5.7 cm/s over 25 s
