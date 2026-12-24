@@ -1,0 +1,3 @@
+// node try.js GAME PAGE OUT : the page as claude.ai shows it (26-checker/page.js), first look: a still of each starting place, both roles
+const { open } = require('../26-checker/page'), [, , G, P, O, w = 1280, h = 720] = process.argv; require('fs').mkdirSync(O, { recursive: true });
+(async () => { const q = await open(G, P, { w: +w, h: +h }); for (let i = 0; i < 5; i++) { await q.pg.evaluate(i => { DUEL.spot = i; duelPlace(); __pics(50); }, i); await q.shot(`${O}/start${i}-${w}.jpg`); } console.log(await q.pg.evaluate(() => [DUEL.way, DUEL.phase, DCAM.D, innerHeight, JSON.stringify(DCAM.free())]), q.errs); await q.end(); })().catch(e => { console.log(e); process.exit(1); });

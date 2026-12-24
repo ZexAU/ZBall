@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One against one 2</title>
+<meta name="claude:search" content="A basketball trial page: one against one on half a court in 3D. You attack or guard against one simple bot with a gamepad or keyboard, switch between versions of the guard behind letters, turn the camera, mark moments and save a bug log.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+#hud,#help,#board{display:none!important}
+.bar{position:fixed;left:0;right:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:7px 12px;background:#0d1a1c;color:#f3efe6;font:600 17px/1.25 "Barlow Condensed",system-ui,sans-serif;z-index:5}
+#top{top:0}#bot{bottom:0;font-weight:500;font-size:16px}
+.bar span.g{display:flex;gap:4px;align-items:center}
+.bar button{font:inherit;font-weight:600;color:#f3efe6;background:#24393c;border:0;border-radius:5px;padding:0 13px;min-height:44px;cursor:pointer}
+.bar button[aria-pressed=true]{background:#ff7a2f;color:#17110c}.bar button:focus-visible{outline:3px solid #ffd23f}
+.bar kbd{font:inherit;font-weight:700;color:#ffd23f}
+#say{margin-left:auto;font-size:19px}
+#toast{top:auto;bottom:calc(var(--bot,60px) + 12px)}
+#how{flex:1 1 300px}
+</style>
+</head>
+<body>
+<div id="loading"><div>Loading the court and his movements…<small id="lmsg">About 6 MB on first load</small></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="top" class="bar">
+<span class="g">Guard @@LETTERS@@</span>
+<span class="g">You <button id="mA" type="button">attack</button><button id="mD" type="button">guard</button><button id="mS" type="button">take turns</button></span>
+<span class="g"><button id="good" type="button">This one</button><button id="weird" type="button">That was weird</button><button id="save" type="button">Save the log</button><button id="again" type="button">New round</button></span>
+<span id="say" aria-live="polite"></span></div>
+<div id="bot" class="bar"><span id="how"></span><button id="hide" type="button" aria-expanded="true">Hide help</button></div>
+@@REST@@
+<script>
+// which letter is which guard was drawn by lot (build-page.py)
+window.__WAYS = @@WAYS@@; window.__duelMarks = [];
+{ // Only the page's own keys reach the game (its test keys drop balls and turn the other camera); the arrows are the camera's
+  const PASS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyF', 'KeyX', 'KeyZ', 'KeyO', 'KeyM', 'Escape', 'Tab', 'Enter']), DO = { Digit1: 'good', Digit2: 'weird', Digit3: 'save', KeyR: 'again', KeyG: 'next' }, CAM = window.__camKeys = new Set(), menu = () => typeof gameMenu !== 'undefined' && gameMenu.open;
+  addEventListener('keydown', e => { if (menu() || e.ctrlKey || e.metaKey || e.altKey) return; if (/^Arrow/.test(e.code)) { CAM.add(e.code); e.preventDefault(); e.stopImmediatePropagation(); return; } if (PASS.has(e.code)) return; e.stopImmediatePropagation(); if (DO[e.code] && !e.repeat && window.__duelDo) window.__duelDo(DO[e.code]); }, true);
+  addEventListener('keyup', e => CAM.delete(e.code), true); addEventListener('blur', () => CAM.clear());
+}
+window.__duelPage = function () {
+  // the game's own names (DUEL, P, H1, duelPlace ...) are read as they are: its files are plain scripts, like this one
+  const $ = i => document.getElementById(i), W = window.__WAYS, L = Object.keys(W), M = [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']], st = { w: L[0], m: 'swap', help: true };
+  H1.ctrl = 'pad'; A1.ctrl = 'bot'; DUEL.cam = true; DUEL.keep = 40; const setWay = k => { st.w = k; Object.assign(DUEL, @@BASE@@, W[k]); };
+  setWay(st.w); duelStart({ way: DUEL.way, swap: true, only: null, hold: 1 });
+  const HELP = '<b>Attack:</b> left stick moves, <kbd>A</kbd> changes hands, right stick up and let go in the green shoots. <b>Guard:</b> left stick, hold <kbd>LT</kbd> to stay low with your chest to him, <kbd>A</kbd> jumps; your hand goes for the ball by itself. <b>Camera:</b> d-pad left and right turn it, up and down go nearer and further. <kbd>Y</kbd> This one, <kbd>B</kbd> That was weird, <kbd>X</kbd> new round, <kbd>LB</kbd> <kbd>RB</kbd> other guard, <kbd>View</kbd> saves the log (the last two minutes). <b>Keys:</b> WASD, Space, F shoots, X is LT, arrows are the camera, 1 This one, 2 That was weird, 3 save, R new round, G other guard. Movement: mocap.cs.cmu.edu; Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0).';
+  const SHORT = 'You are blue. D-pad: camera. <kbd>Y</kbd> This one, <kbd>B</kbd> That was weird, <kbd>X</kbd> new round, <kbd>View</kbd> save the log.';
+  const bars = () => { const b = $('bot').offsetHeight; document.documentElement.style.setProperty('--bot', b + 'px'); return { top: $('top').offsetHeight, bottom: b }; }; let free = bars(); DCAM.free = () => free; const fresh = () => { free = bars(); }; new ResizeObserver(fresh).observe($('top')); new ResizeObserver(fresh).observe($('bot'));
+  const paint = () => {
+    for (const k of L) $('w' + k).setAttribute('aria-pressed', st.w === k);
+    for (const [i, m] of M) $(i).setAttribute('aria-pressed', st.m === m);
+    $('say').textContent = (DUEL.phase === 'over' ? DUEL.say + '. ' : DUEL.s && DUEL.s.team === 'home' ? 'You attack. ' : 'You guard. ') + 'You ' + DUEL.pts.home + ', he ' + DUEL.pts.away;
+  };
+  window.duelPaint = paint; window.__duelNow = () => ({ letter: st.w, you: st.m });
+  const back = () => { paint(); $('c').focus(); }, place = () => { bug.dirty = true; duelPlace(); back(); }, tell = t => { toast(t); };
+  const mark = (what) => { const s = DUEL.s || {}, note = what + ': guard ' + st.w + ', ' + (s.team === 'home' ? 'you attack' : 'you guard') + ', round ' + s.n; bugMark('you', note); window.__duelMarks.push({ tick: bug.tickN, sim: +simTime.toFixed(2), what, letter: st.w, team: s.team, round: s.n, phase: DUEL.phase }); tell(what + ', noted' + (what === 'This one' ? '' : '. Save the log to send it')); };
+  const DO = { good: () => mark('This one'), weird: () => mark('That was weird'), save: () => { tell('Saving the log…'); Promise.resolve(bugExport()).then(n => { window.__saved = n || null; }); }, again: place, next: () => { setWay(L[(L.indexOf(st.w) + 1) % L.length]); place(); tell('Guard ' + st.w); }, prev: () => { setWay(L[(L.indexOf(st.w) + L.length - 1) % L.length]); place(); tell('Guard ' + st.w); },
+    hide: () => { st.help = !st.help; $('how').innerHTML = st.help ? HELP : SHORT; $('hide').textContent = st.help ? 'Hide help' : 'Show help'; $('hide').setAttribute('aria-expanded', st.help); DCAM.look = 0.5; } };
+  window.__duelDo = k => { DO[k](); };
+  for (const k of ['good', 'weird', 'save', 'again', 'hide']) $(k).onclick = () => { DO[k](); $('c').focus(); };
+  for (const k of L) $('w' + k).onclick = () => { setWay(k); place(); };
+  for (const [i, m] of M) $(i).onclick = () => { st.m = m; DUEL.only = m === 'swap' ? null : m; place(); };
+  // the pad's other buttons, read once a picture (duelCam): the d-pad held turns the camera or goes nearer
+  const PADS = { 2: 'again', 3: 'good', 1: 'weird', 8: 'save', 4: 'prev', 5: 'next' }, was = {};
+  window.duelFrame = dt => {
+    const K = window.__camKeys; let turn = K.has('ArrowRight') - K.has('ArrowLeft'), near = K.has('ArrowUp') - K.has('ArrowDown');
+    for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g || !g.connected) continue; const b = i => !!(g.buttons[i] && g.buttons[i].pressed); if (!gameMenu.open) { turn += b(15) - b(14); near += b(12) - b(13); } for (const i in PADS) { const d = b(i); if (d && !was[i] && !gameMenu.open) DO[PADS[i]](); was[i] = d; } break; }
+    if (turn || near) duelCamAsk(Math.sign(turn) * 1.3 * dt, Math.sign(near) * 0.9 * dt);
+  };
+  DO.hide(); paint();
+};
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs",
+  "lil-gui":"https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+}}
+</script>
+<script type="module" src="src/boot.js"></script>
+</body>
+</html>
