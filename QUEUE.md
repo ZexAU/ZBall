@@ -209,4 +209,4 @@ Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 30-researcher | Done | - |
-| 30-checker | Open | 30-researcher |
+| 30-checker | Taken | 30-researcher |
