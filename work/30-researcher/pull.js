@@ -1,0 +1,7 @@
+// node pull.js GAME out.json '{"way":"t","duel":{"stand":0},"def":"read"|"bot","pull":{...},"rounds":40,"seed":1}'
+'use strict'; const path = require('path'), fs = require('fs'), G = path.resolve(process.argv[2]), out = process.argv[3], o = { seed: 1, rounds: 40, way: 't', def: 'bot', ...JSON.parse(process.argv[4]) };
+(async () => { const { createContext, bootFiles } = require(G + '/sim/context.js'), MAN = fs.readFileSync(G + '/src/boot.js', 'utf8').match(/MAN_FILES = \[([\s\S]*?)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)); const g = await createContext({ seed: o.seed, log: false, files: [...bootFiles().slice(0, -1), ...MAN, 'main'] });
+  g.run('var __manVisit = true; nmStart(); camYaw = isoYawTarget = 0;'); for (const f of ['/../26-checker/sticks.js', '/sticks2.js']) g.run(fs.readFileSync(__dirname + f, 'utf8')); if (o.pre) g.run(o.pre); g.run(`Object.assign(PB.o, ${JSON.stringify(o.pull || {})})`); const bot = o.def === 'bot';
+  g.run(`H1.ctrl = 'pad'; A1.ctrl = 'bot'; duelStart(${JSON.stringify({ way: o.way, swap: false, only: bot ? 'home' : 'away', ...(o.duel || {}) })});`); if (!bot) g.run('duelBot = () => PB.off();');
+  const pad = bot ? 'PB.off()' : `PB.def('${o.def}')`; let i = 0; while (g.run('PB.rows.length') < o.rounds && i++ < o.rounds * 14) g.run(`for (let i = 0; i < 120; i++) { controlFrame(${pad}, simTime * 1000); stepOnce(1 / P.hz); PB.count(); }`);
+  const rows = JSON.parse(g.run('JSON.stringify(PB.rows)')); fs.writeFileSync(out, JSON.stringify({ o, rows })); console.log(rows.length); })();
