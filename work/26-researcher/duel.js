@@ -135,6 +135,15 @@ function duelPose(dt) {
   if (NM.who === 'game' || duelMan() && GM.who === 'game') duelCapture(dt);
   nmPose(dt); if (NM.F) duelArms(NM.F, 1, CTX.att, playerBody.translation(), PLFEET, pl.yaw, null);
   if (duelMan()) { asGuard(() => nmPose(dt)); if (GM.F && GM.who === 'man') duelArms(GM.F, -1, CTX.dfn, defBody.translation(), FEET, def.yaw, def); }
+  duelBones(NM.F); if (duelMan()) duelBones(GM.F);
+}
+// an arm is as long as it is: a fade between two poses, or a hand out for a ball far off, may not stretch it
+let BONE = null;
+function duelBones(F) {
+  if (!F) return; const G = [[F.sh, F.el], [F.el, F.wr], [F.wr, F.hd]]; if (!BONE) { const J = nmJoints(NM.J, sbSkel(P.plHeight, P.plWingspan).D); BONE = [J.el[1].distanceTo(J.sh[1]), J.wr[1].distanceTo(J.el[1]), J.hd[1].distanceTo(J.wr[1])]; }
+  for (const s of [1, -1]) { const S = F.sh[s], W = F.wr[s], hd = F.hd[s].clone().sub(W), A = BONE[0], B = BONE[1], v = W.clone().sub(S), l = v.length() || 1e-6; v.divideScalar(l); const m = Math.max(Math.abs(A - B) + 0.01, Math.min(A + B - 1e-3, l)); if (Math.abs(F.el[s].distanceTo(S) - A) < 0.005 && Math.abs(W.distanceTo(F.el[s]) - B) < 0.005 && Math.abs(hd.length() - BONE[2]) < 0.005) continue;
+    const x = (A * A + m * m - B * B) / (2 * m), y = Math.sqrt(Math.max(0, A * A - x * x)), pole = F.el[s].clone().sub(S); pole.addScaledVector(v, -pole.dot(v)); if (pole.lengthSq() < 1e-6) pole.set(0, -1, 0).addScaledVector(v, v.y); pole.normalize();
+    F.el[s] = S.clone().addScaledVector(v, x).addScaledVector(pole, y); F.wr[s] = S.clone().addScaledVector(v, m); if (hd.lengthSq() < 1e-6) hd.copy(v); F.hd[s] = F.wr[s].clone().addScaledVector(hd.normalize(), BONE[2]); }
 }
 // a hand that is out for the ball (a poke, a loose ball) or up at a shot, on his own arm
 function duelArms(F, who, p, c, feet, yaw, D) {
