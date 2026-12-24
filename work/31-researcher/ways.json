@@ -1,0 +1,45 @@
+{
+ "base": {
+  "stand": 0,
+  "shield": 0,
+  "ease": 0,
+  "square": 0,
+  "chest": 0,
+  "trust": 0,
+  "mem": 0,
+  "run": 0,
+  "reach": 0,
+  "M": null,
+  "ch": null
+ },
+ "ways": {
+  "M": {
+   "way": "t",
+   "stand": 1,
+   "shield": 1,
+   "ease": 1,
+   "square": 1,
+   "chest": 1,
+   "run": 1,
+   "reach": 1
+  },
+  "N": {
+   "way": "t",
+   "stand": 1,
+   "shield": 1,
+   "ease": 1
+  },
+  "O": {
+   "way": "t",
+   "stand": 1,
+   "shield": 1,
+   "ease": 1,
+   "square": 1,
+   "chest": 1,
+   "trust": 1,
+   "mem": 1,
+   "run": 1,
+   "reach": 1
+  }
+ }
+}
