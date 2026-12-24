@@ -1,6 +1,6 @@
-// gait.js: THE NUMBERS of a steady sprint, out of what is drawn. node gait.js [ways] [speeds]: for each way and speed 6 s of it, beside the published numbers
+// gait29.js: THE NUMBERS of a steady sprint, out of what is drawn. node gait.js [ways] [speeds]: for each way and speed 6 s of it, beside the published numbers
 //   foot down: the ball of the foot moves under 0.5 m/s and is under 5 cm. slip: how far it moves while down. hips: lowest, highest. leap: the hardest change of a joint's speed in 1/120 s, m/s. slack: the hips had to be brought down for a leg too short, cm
-const ManOf=require('./man-sprint.js'),{Str}={},ways=(process.argv[2]||'a,b').split(','),vs=(process.argv[3]||'5,6,7,8,9').split(',').map(Number),F=120;
+const {man:ManOf}=require('./men29.js'),{Str}={},ways=(process.argv[2]||'a,b').split(','),vs=(process.argv[3]||'5,6,7,8,9').split(',').map(Number),F=120;
 const JN=['mid','neck','head',...['L','R'].flatMap(s=>['elbow','wrist','hip','knee','ankle','toe'].map(k=>k+s))],q=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.round(p*(s.length-1))];},D=57.29578;
 function track(M,v,plan,secs,m=M.make()){const T=[];M.SP.top=v;for(let i=0;i<secs*F;i++){const J=M.step(m,plan(i/F),1/F);T.push({J,x:m.x,z:m.z,v:Math.hypot(m.vx,m.vz),yaw:m.yaw,id:m.c.id,i:Object.assign({},m.info),dn:m.foot.map(f=>f.down)});}return{T,m};}
 function steps(T,a,b){const out=[];for(const s of['L','R']){let k=null;for(let i=a+1;i<b;i++){const p=T[i].J['toe'+s],o=T[i-1].J['toe'+s],on=Math.hypot(p.x-o.x,p.z-o.z)*F<.5&&p.y<.05;if(on&&!k)k={s,i0:i};if(!on&&k){k.i1=i;if(k.i1-k.i0>4)out.push(k);k=null;}}}return out.sort((x,y)=>x.i0-y.i0).filter(k=>k.i0>a+2);}
