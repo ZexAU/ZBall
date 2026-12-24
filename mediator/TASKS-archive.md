@@ -13248,3 +13248,65 @@ Used by the Mediator (24 Dec 21:21, main at 27dc8bd): the first checker's own `g
 Verdict (Mediator): **Done, 24 Dec.** The check (topic 32) counted 2,923 shots: green at the same holds as today's man wherever the ball is, 0 before; A6 to the bit; a knocked ball keeps its knock; bug logs play again from every save; the normal game untouched. **Two things are not as promised, and one is not wanted.** The camera: the rim is there for 112 of 127 shots, not for all, and at the top of a shot's flight it starts off with a jerk (6 m/s from one picture to the next, up to 49 after a run), which is new. L2 pressed just after the tilt swallows the shot (32 of 60). I filmed one shot and saw neither. And CJ, 23:01, playing it: "can we make it so the timing has the delay again". The bar from the tilt was my reading of the game's rule, not a wish of his. All three are M205. Every finding with its answer: `docs/review-lessons.md`.
 Outside review (after two misses): -
 CJ's game: -
+
+## M201: He carries himself like a ballplayer: arms in the jog and the start, knees in the stand
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 75 minutes (55 building, 20 measuring)        For: how he looks, not how he moves; two ways behind letters; only the sandbox, no build check
+Owner: agent
+Result: mostly | Both ways are there beside A6 on the full body, with elbows out, longer arms and knees over the feet; with the ball, way one's free arm still dips over 3 cm into the trunk 2% of the time (A6: 17%), and A6's rare one-step flick is still there.
+Area: tools/motion-oneshot/man-a/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: look | its chat | How he carries himself 1, https://claude.ai/artifact/BduKTooLo72ippAj9h1iPU (private to you). Three men behind letters, cross left and right changes; one of them is A6. Stand, start, jog, let go, with the ball and without it (B, or O on the pad). Cross up for the one you want, cross down for anything weird. Which letter carries himself like a ballplayer? First feel is enough.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, on the man in the real game
+Why: CJ, 24 Dec 16:48, on `?man=new`: "yeah it's the new guy, defnitely better than ours. the jog animation definitely looks like it was from a female though. elbows tucked, short arm swings on take off. better, but this is likely prominent now there's a full torso. i notice the same on Trial A5, like knees in during idle". Older, and still true, 22 Dec 15:41, on the old sandbox: "arms like to swing a lot regardless of the step (...) he goes into full arm mode, instead of the "hands ready" or small movements with the legs".
+Known (the Mediator, on Trial A5, 88ad46a, random stick and 32 straight starts):
+- **Built on Trial A6** (M200 Done, commit 9fa8dbd on `motion-oneshot`), wherever this says A5. His free arm already makes room there (hand at most 25 cm behind the hips, clear of the other forearm) and his shoulder stays up as he dribbles standing: both stay. A5's numbers below were not taken again on A6.
+- Also on the way, if it is cheap: about every 3 minutes a hand or heel flicks 20 to 36 cm for one step while he dribbles, on A5's own files (check of M178, `work/28-checker/a5leap.js` on `lab`). Say whether A6 still does it.
+- On the way: `F1_C17` jumps 2 cm at its start (7.7 m/s for 0.02 s); give it a clean start.
+- **It is not the woman's recordings.** ACCAD's Female1 is 1% of the jog, about 20% of the first 0.8 s of a start, 10% or less of the stand. Taking her clips out would not change what he sees, and would cost the turns CJ likes (F1_C9, C13, C16).
+- **The jog** is 89% runners of CMU: 16_45 (42%, CJ's "Run 3", "almost identical to a jog, which it may be suitable for"), 09_01, 16_46, 127_07, 09_04. Without the ball the elbow is 3 cm outside the shoulder (1 to 5) and the hand swings 35 cm fore and aft; ACCAD's pieces have the elbow 7 to 13 cm out.
+- **The start:** the hand travels 66 cm in the first 0.9 s (51 to 86), the upper arm 102 degrees. With the ball only one arm is free, and M200 is changing how it swings.
+- **The stand** is 127_04 and 127_17, 80% of the time: knees 20 cm apart over ankles 25 cm apart, hips 19: knees inside the feet.
+- On the trial page he is a stick figure; in the game he has a wide trunk, and there the tucked arms show. So this is judged with the game's body on him.
+- His arms can be ours without touching the body: `arms.js` and M199's free arm do that already.
+Question it answers: does he look like a ballplayer when he stands, starts and jogs?
+Could never produce: another pace, another path, other footwork; a change in the turns.
+Passes if: CJ, seeing him with the game's full body, no longer sees tucked elbows, short arms at the start or knees falling in, and he moves as he did.
+Spec:
+(1) **Way one, the arms and knees worked out:** the recording keeps the body, the legs' steps and the timing. The elbows come out from the trunk, the arms swing further as he goes faster and hardest in the first steps of a real start, and stay small and ready in a shuffle or a short step. In the stand the knees are over the feet, feet about shoulder width, a little bent, hands loose in front.
+(2) **Way two, other recordings:** tags for how he carries himself, so that the jog, the start and the stand lean to pieces of the pool that already look so (player 102, ACCAD's Male1 and Male2). No piece is shut out.
+(3) Real numbers for both: elbow, swing and knees from player 102 and the ACCAD men in the pool at the same speeds, not from taste.
+(4) Both, and A6 as it is, on one trial page behind letters, with the game's full body on all three (`src/charrig.js`, `src/sbody.js`, or the like) and the trial buttons.
+Not allowed: sliders; a change of pace, strides or turns; the full pump in a short step.
+Must not change: where he is and how fast, step by step, in way one: the same stick, the same path to the bit.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Elbow, swing and knees in stand, start, jog and shuffle: A6, way one, way two, and the real players at the same speed. Way one within the real men's range.
+2. Way one: hips and feet 0 apart from A6 over 20 plays, but for the stand's feet. Way two: M199's table beside A6.
+3. No arm through the trunk of the game's full body; no joint leaps where the arms go over.
+4. Looked at: strips from the side and in front, with the full body, of a stand, a start, a jog, a stop, with and without the ball.
+Then `CJ: look | its chat | ...`: stand, start, jog, let go; which letter, first feel.
+Reading rule: line 2 exact for way one. Stop condition: if the full body cannot be had on the page within 20 minutes, show it in a copy of the game with `?man=new` instead.
+Expected in CJ's game: nothing yet; the way he picks goes to M178's man.
+Results (Agent): 24 Dec. Branch `motion-oneshot`: the men are commit `e9cddcb` (new `carry.js` = way one; `man.js`, `clips.js`, `pool.js` (tags only), `mend-arms.js`, new `arms-open.js` = way two), the page, strips and text `3d6ba2c` (`page.html`, `build-page.js`, new `fullbody.js`, `trial-c1.json`, `check-carry/`; `docs/mocap-pipeline.md`, last section). All in `tools/motion-oneshot/man-a/`, but for the strips in `sheets/`. On `main` only this and my line in `docs/STATE.md`.
+**Why he looked tucked:** in the full body A6's free arm is over 1 cm inside the trunk 39% of the time, his elbows bent 106 degrees with the hands at his chest.
+**Line 1** (middle of 100 pictures, no ball; `table.js`, its own scripted plays; real: player 102 / ACCAD's two men):
+| | A6 | way one | way two | real |
+|---|---|---|---|---|
+| jog: elbow bend, degrees | 106 | 78 | 81 | 57 / 76 |
+| jog: elbow out from the shoulder, cm | 4 | 8 | 6 | 1 / 5 |
+| jog: hand high, cm | 114 | 95 | 99 | 80 / 96 |
+| jog: hand swings, cm | 27 | 62 | 51 | 60 / 57 |
+| start: hand swings; elbow out, cm | 79; 7 | 95; 10 | 75; 6 | 67; 5 / 75; 7 |
+| stand: knees / ankles apart, cm | 18 / 25 | 33 / 33 | 26 / 27 | 25 / 27, 34 / 33 |
+| shuffle: hand swings; elbow out, cm | 35; 5 | 27; 10 | 40; 5 | 33; 12 / - |
+Way one's middles all lie between the real men's 10th and 90th. Not all of its tails do: in a start the upper arm turns up to 98 degrees in one of ten, the real men 88. With the ball the free arm swings less (jog 48 cm).
+**Line 2.** Way one, 20 random plays (400 s, seeds of `check-marks/sticks.js`, half with the ball): way, facing, speed, hips, trunk, head and ball exactly 0 apart; feet apart 15% of the time, 12 cm at most: the stand, and the step out of it (that one also over 1.5 m/s). Way two is made of other pieces, so he moves a little differently: jog all ACCAD men (A6: 97% runners); to 4 m/s 0.78 s (0.82); jog 4.16 m/s (4.23), waving 3.2 to 5.2 (3.7 to 5.1); let go he runs on 1.2 m (1.8); the ball over 88 tries (`ball-check.js us cases 8`): 0 lost, as A6; hands that jerk hardest 17.8 (10.2).
+**Line 3** (`leaps.js`, 24 plays of 20 s each, with and without the ball). Free arm over 3 cm in the trunk: A6 17%, way one 0.02% (with the ball 2.2%), way two 12% (15%). Leaps, 999th of 1000, hand tip, no ball: A6 6.8 m/s in a step, way one 3.8, way two 6.5; with the ball 10.3, 9.8, 10.9. So way two does **not** pass this line, nor does A6: a recording knows nothing of this trunk.
+**Line 4.** Looked at, side and front, with and without the ball: [stand](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/c1-stand.jpg), [start](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/c1-start.jpg), [jog](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/c1-jog.jpg), [stop](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/c1-stop.jpg), [shuffle](https://github.com/ZexAU/ZBall/blob/motion-oneshot/tools/motion-oneshot/sheets/c1-shuffle.jpg). The page pressed through by script (`trial/check.js`): no errors, marked moments play again 0 apart. I saw stills only, never the motion.
+**On the way.** The flick: A6 still does it, 27 in 16 minutes over 15 cm in one step on random stick; way one 24, way two 21 (`flick.js`). Not mended: it is no cheap one. `F1_C17`: he can no longer begin on its first four pictures; the recording itself is as it was.
+**Proposed follow-ups:** the flick; if he likes way two, way one's clearing of the trunk on top of it.
+**Not done:** pace and turns of way two beyond the table above; nothing in the game itself.
+Used by the Mediator (24 Dec 21:21): the page built from `motion-oneshot` 3d6ba2c without WebRTC: three men, no error; the strips of stand and jog looked at side and front: A6's knees pinched and hands at the chest, in both ways gone; `same.js` again: way one 0 apart from A6 in way, speed, trunk and ball over 400 s. Holds. The pick is CJ's eye; nothing is in the page's store yet (21:20).
+Verdict (Mediator): **Done, 24 Dec, with CJ's pick: way one.** 23:04, letters drawn by lot (A way two, B way one, C A6): "B, although none of them are excellent. A and C seem similar, B has a more neutral stance". So the worked-out arms and knees (`carry.js`) go on, and leaning to other recordings (way two, `wOpen`) is put away: he could not tell it from A6. Way one's path, trunk and ball are A6's to the bit (run again by me), so it lies on top of whatever comes. "None of them are excellent" stands: what still looks wrong on B is asked of him; the next round starts from his answer. The one-step flick (27 in 16 minutes) goes with it.
+Outside review (after two misses): -
+CJ's game: -
