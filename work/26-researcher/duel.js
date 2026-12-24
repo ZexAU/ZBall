@@ -3,7 +3,7 @@
 //   way 'a': he leads always; near his man he is asked for the guarding pieces with his chest to him.   way 'b': plain running is his; near his man the game's own slide has the body.   way 'today': today's guard.
 // Rounds, no rules of the game: the ball at 7.5 m, till it is in, missed, taken or 14 s are over. Then the other man attacks (DUEL.swap).
 'use strict';
-const DUEL = { on: false, way: 'a', swap: true, only: null, n: 0, phase: 'ready', t: 0, s: null, say: '', pts: { home: 0, away: 0 }, spot: 0, B: null, rows: [], events: [], hold: 1.0, r2: false, keepBody: true, tell: true, ballBody: true,
+const DUEL = { on: false, way: 'a', swap: true, only: null, n: 0, phase: 'ready', t: 0, s: null, say: '', pts: { home: 0, away: 0 }, spot: 0, B: null, rows: [], events: [], hold: 1.0, r2: false, keepBody: true, tell: true, ballBody: true, open: false,
   slide: 3.6, faceTurn: 2.2, near: [2.2, 2.8], end: 1.2, lowTop: [2.6, 3.4], out: 0.7 };
 let GM = null;
 const duelOn = () => DUEL.on, duelMan = () => DUEL.on && DUEL.way !== 'today';
@@ -46,7 +46,7 @@ function duelLead(dt, t, seen) {
   if (game) { if (GM.who === 'man') { GM.who = 'game'; GM.turned = true; GM.sw = simTime; asGuard(nmSeedGame); } return false; }
   if (GM.who === 'game') { asGuard(nmComeBack); GM.who = 'man'; GM.turned = true; GM.sw = simTime; GM.low = false; }
   const m = GM.m, H = duelRim(), R = Math.hypot(t.x - seen.x, t.z - seen.z), face = Math.atan2(seen.x - t.x, seen.z - t.z), off = R > 0.3 ? dAng(face + Math.PI, Math.atan2(H.x - seen.x, H.z - seen.z)) : 0, loose = ctl.state === 'free';
-  if (CTX.dfn.ctrl === 'pad') GM.low = !!(def.input && def.input.protect) && !loose && off < 100 && R < 6;
+  if (CTX.dfn.ctrl === 'pad') { const q = defSeenOn(seen), mv = Math.hypot(q.vx, q.vz); GM.low = !!(def.input && def.input.protect) && !loose && off < 100 && R < 6 && (!DUEL.open || mv < DUEL.lowTop[GM.low ? 1 : 0]); }
   else { const g = defGuardPoint(seen, defSeenClosing(seen)), dp = Math.hypot(g.x - t.x, g.z - t.z), q = defSeenOn(seen), mv = Math.hypot(q.vx, q.vz); GM.low = !loose && (GM.low ? R < 3.4 && off < 75 && dp < DUEL.out + 0.5 && mv < DUEL.lowTop[1] : R < 2.8 && off < 55 && dp < DUEL.out && mv < DUEL.lowTop[0]); }
   const pace = GM.low ? DUEL.slide : Man.S.jog; let sx = def.wantX / pace, sz = def.wantZ / pace; { const l = Math.hypot(sx, sz); if (l > 1) { sx /= l; sz /= l; } }
   const wx = WALL_X - PR - 0.1, wz = WALL_Z - PR - 0.1; if (Math.abs(t.x) > wx && sx * t.x > 0) sx = 0; if (Math.abs(t.z) > wz && sz * t.z > 0) sz = 0;
@@ -100,7 +100,7 @@ function duelBot() {
 
 /* ---------- rounds ---------- */
 function duelPlace() {
-  const S = DUEL, team = S.only || (S.swap && S.n % 2 ? 'away' : 'home'); rolesSwap(team, true); const H = duelRim(), a = [0, 0.7, -0.7, 0.35, -0.35][S.spot++ % 5] + 0.2 * (Math.random() - 0.5), D0 = 7 + Math.random(), x = H.x - D0 * Math.cos(a), z = D0 * Math.sin(a), yaw = Math.atan2(H.x - x, H.z - z);
+  const S = DUEL, team = S.only || (S.swap && S.n % 2 ? 'away' : 'home'); rolesSwap(team, true); duelRoom(); const H = duelRim(), a = [0, 0.7, -0.7, 0.35, -0.35][S.spot++ % 5] + 0.2 * (Math.random() - 0.5), D0 = 7 + Math.random(), x = H.x - D0 * Math.cos(a), z = D0 * Math.sin(a), yaw = Math.atan2(H.x - x, H.z - z);
   setState('free', 'a new round'); LOOSE.on = false; LOOSE.men = {}; Object.assign(ctl, { cooldown: 0, lastRelease: null, incoming: null, buffer: null, pending: null, move: null, hit: null, recv: null }); Object.assign(stickShot, newStickShot()); handleInput = {}; contact.pairs = {}; contact.wish = {};
   if (NM) { NM.b = null; } Object.assign(pl, newPl(), { yaw, grounded: true }); playerBody.setTranslation({ x, y: PLFEET, z }, true); playerBody.setNextKinematicTranslation({ x, y: PLFEET, z });
   const gx = x + (H.x - x) / D0 * 1.7, gz = z + (H.z - z) / D0 * 1.7, gy = yaw + Math.PI; defSetOn(true, true); defBody.setTranslation({ x: gx, y: FEET, z: gz }, true); defBody.setNextKinematicTranslation({ x: gx, y: FEET, z: gz }); Object.assign(def, { px: gx, py: FEET, pz: gz, yaw: gy, pyaw: gy, vx: 0, vy: 0, vz: 0, grounded: true, jumpAt: -1, pk: null, pokeCd: 0, wantX: 0, wantZ: 0, input: null });
@@ -157,8 +157,10 @@ function duelArms(F, who, p, c, feet, yaw, D) {
 function duelDraw(a) { nmDraw(a); if (duelMan()) asGuard(() => nmDraw(a)); handMesh.visible = defHand.visible = defArm.visible = false; }
 
 /* ---------- start ---------- */
+// how far off he plays: way a needs 1.8 m and 1.6 m more at a fast man (his feet have no quick way back); way b and today the game's own 1.3 and 0.8
+function duelRoom() { const a = duelMan() && DUEL.way === 'a'; P.defGuard = DUEL.guard || (a ? 1.8 : 1.3); P.defSag = a && !DUEL.guard ? 1.6 : 0.8; }
 function duelStart(o = {}) {
-  Object.assign(DUEL, o); P.defOn = true; P.defGuard = o.guard || (P.newMan > 0 && DUEL.way !== 'today' ? 1.8 : P.defGuard); if (P.newMan > 0 && DUEL.way !== 'today' && !o.guard) P.defSag = 1.6; P.fatigueOn = 0; for (const p of [H1, A1]) { p.botDefends = true; if (!p.bot) p.bot = new Bot({ name: 'the other one' }); }
+  Object.assign(DUEL, o); P.defOn = true; DUEL.guard = o.guard || 0; duelRoom(); P.fatigueOn = 0; for (const p of [H1, A1]) { p.botDefends = true; if (!p.bot) p.bot = new Bot({ name: 'the other one' }); }
   Object.assign(P, { plHeight: NM_SIZE.h, plWingspan: NM_SIZE.w, defHeight: NM_SIZE.h, defWingspan: NM_SIZE.w }); applyPlayerSize(); ctxSave();
   H1.kit.off = pickKeys(OFF_KEYS); H1.kit.def = pickKeys(DEF_KEYS); A1.kit.off = { ...H1.kit.off }; A1.kit.def = { ...H1.kit.def }; if (o.kits) o.kits(H1, A1); Object.assign(P, CTX.att.kit.off, CTX.dfn.kit.def);
   DUEL.on = true; DUEL.n = 0; DUEL.rows = []; DUEL.pts = { home: 0, away: 0 }; duelPlace();

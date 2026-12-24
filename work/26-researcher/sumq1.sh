@@ -1,0 +1,1 @@
+for w in a b today; do for r in home-plain home-stop home-hands home-back; do printf "$w $r: "; node sum.js rows/q1-$w-$r-2?.json 2>/dev/null | grep '^all'; done; printf "$w he guards: "; node sum.js rows/q1-$w-away-2?.json 2>/dev/null | grep -E '^all|beaten'; done
