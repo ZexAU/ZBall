@@ -152,6 +152,7 @@ Taken over: 23 Dec 2026, 04:39
 - Whether the swarm's pieces play as well as they count: nobody watched.
 - Whether Red 1 is now too easy to beat with a quick first step (the lane open 22 of 82 times against 3 before M179, on a script): I took it for a real closeout. Topic 09: he is beaten wide; M192 takes him in.
 
+**CJ's folders on his PC, moved 24 Dec:** `C:\Games\Claude\ZBallSwarm` is now `C:\Games\Claude\Research\ZBall\Swarm 1`; the reports and script zips of ZBallSwarm2 are in `C:\Games\Claude\Research\ZBall\Swarm 2` (its raw game logs are inside those zips); the old animation files of ZBallOld are in `C:\Games\Claude\Research\ZBall\Old animation`.
 **Only this chat knew:**
 - Tracing a cause is an Agent's work (CJ, 21 Dec 02:07: "feels like you're doing work that should've been a task"). Using M179 took me over half an hour, most of it runs that were too long: stage the same moment twice (`mediator/checks/new-guard.js`), not whole games.
 - That script plays CJ's give-and-go at the check ball; `BD=1` is a guard on a bot's stick (Red 2, his team-mate), `BD=0` Red 1's own guarding. The two are different code: try both.
