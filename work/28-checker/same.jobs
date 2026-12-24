@@ -1,0 +1,12 @@
+--kind ball --fps 0 --n 10
+--kind ball --fps 30 --n 10
+--kind ball --fps 60 --n 10
+--kind ball --fps 144 --n 10
+--kind free --fps 60 --n 5
+--kind low --fps 60 --n 5
+--kind free --fps 144 --n 5
+--kind low --fps 30 --n 5
+--kind ball --fps 60 --n 40 --place wall
+--kind free --fps 60 --n 12 --place wall
+--kind ball --fps 0 --n 10 --maths raw
+--kind ball --fps 0 --n 10 --maths node

@@ -1,0 +1,42 @@
+   parts: stick 0 step 1586 wristR 0.0128 ball 0.0037
+   parts: stick 0 step 1831 elbowL 0.0403 ball 0.0003
+   parts: stick 0 step 1743 elbowR 0.0131 ball 0.0049
+   parts: stick 1 step 1678 tipR 0.0117 ball 0.0001
+   parts: stick 1 step 2274 tipR 0.0296 ball 0.0002
+   parts: stick 1 step 1950 elbowL 0.0206 ball 0.0015
+   parts: stick 2 step 2239 elbowR 0.0163 ball 0.0069
+   parts: stick 2 step 1728 elbowR 0.0198 ball 0.0054
+   parts: stick 2 step 1905 elbowR 0.0198 ball 0.0000
+   parts: stick 3 step 1797 tipL 0.0110 ball 0.0000
+   parts: stick 3 step 2096 wristR 0.0118 ball 0.0025
+   parts: stick 4 step 818 wristL 0.0283 ball 0.0003
+   parts: stick 5 step 1842 tipR 0.0248 ball 0.0023
+   parts: stick 5 step 2292 tipL 0.0104 ball 0.0029
+   parts: stick 6 step 1569 tipR 0.0195 ball 0.0012
+   parts: stick 5 step 2234 tipL 0.0105 ball 0.0009
+   parts: stick 6 step 1473 tipL 0.0114 ball 0.0016
+   parts: stick 7 step 2355 elbowR 0.0178 ball 0.0020
+   parts: stick 7 step 1970 elbowL 0.0223 ball 0.0012
+   parts: stick 9 step 2163 tipL 0.0123 ball 0.0054
+ball | open | 30 | 10 sticks of 20 s, 18997 steps compared | joints at most 40.2852 mm (elbowL, stick 0, step 1830) | ball 5.3731 mm | parted over 1 cm: 8
+   parts: stick 8 step 2074 tipR 0.0107 ball 0.0041
+   parts: stick 9 step 1864 elbowL 0.0207 ball 0.0003
+ball | open | 60 | 10 sticks of 20 s, 20068 steps compared | joints at most 22.3455 mm (elbowL, stick 7, step 1969) | ball 5.3609 mm | parted over 1 cm: 8
+   parts: stick 10 step 1941 tipL 0.0126 ball 0.0007
+   parts: stick 11 step 2276 tipL 0.0104 ball 0.0021
+   parts: stick 1 step 1990 tipL 0.0104 ball 0.0017
+   parts: stick 13 step 1751 elbowR 0.0305 ball 0.0006
+   parts: stick 15 step 1764 tipL 0.0179 ball 0.0016
+   parts: stick 3 step 1929 tipR 0.0546 ball 0.0015
+   parts: stick 16 step 2208 tipR 0.0108 ball 0.0057
+free | open | 60 | 6 sticks of 20 s, 14398 steps compared | joints at most 0.0000 mm () | ball 0.0000 mm | parted over 1 cm: 0
+   parts: stick 4 step 1372 elbowL 0.0187 ball 0.0006
+   parts: stick 17 step 1840 elbowR 0.0130 ball 0.0010
+   parts: stick 5 step 1985 tipL 0.0126 ball 0.0002
+   parts: stick 19 step 2033 elbowR 0.0214 ball 0.0007
+ball | open | steps alone | 20 sticks of 20 s, 42627 steps compared | joints at most 30.5090 mm (elbowR, stick 13, step 1750) | ball 6.9143 mm | parted over 1 cm: 13
+   parts: stick 7 step 1920 tipR 0.0110 ball 0.0012
+   parts: stick 8 step 537 kneeL 0.0000 ball 0.0122
+   parts: stick 9 step 1915 tipR 0.0146 ball 0.0030
+ball | open | 144 | 10 sticks of 20 s, 18848 steps compared | joints at most 54.5538 mm (tipR, stick 3, step 1928) | ball 12.2466 mm | parted over 1 cm: 7
+low | open | 60 | 6 sticks of 20 s, 14398 steps compared | joints at most 0.0000 mm () | ball 0.0000 mm | parted over 1 cm: 0

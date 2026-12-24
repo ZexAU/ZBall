@@ -1,0 +1,11 @@
+--scene start --out pics/start-new.jpg
+--scene turn --out pics/turn-new.jpg
+--scene side --out pics/side-new.jpg
+--scene layup --out pics/layup-new.jpg
+--scene dunk --out pics/dunk-new.jpg
+--scene rebound --out pics/rebound-new.jpg
+--scene shield --out pics/shield-new.jpg
+--scene wall --out pics/wall-new.jpg
+--scene shot --man old --out pics/shot-old.jpg
+--scene layup --man old --out pics/layup-old.jpg
+--scene shield --man old --out pics/shield-old.jpg
