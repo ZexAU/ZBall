@@ -149,21 +149,18 @@ Read by the Mediator: 24 Dec 2026, 01:14
 | 21-checker | Done | 21-researcher |
 
 ## 22: The 180 in Trial A2's man, two ways
-Read by the Mediator: 24 Dec, 01:56
 | Job | Status | Needs |
 |---|---|---|
 | 22-researcher | Done | - |
 | 22-checker | Done | 22-researcher |
 
 ## 23: Ball trials E and F
-Read by the Mediator: 24 Dec, 02:25
 | Job | Status | Needs |
 |---|---|---|
 | 23-researcher | Done | - |
 | 23-checker | Done | 23-researcher |
 
 ## 24: The shortest way to get the new man into the real game
-Read by the Mediator: 24 Dec, 02:12
 The page "In the game 1" did not work for CJ (24 Dec 02:14: "nothing like any of our tests", the button dead): `start.js` reads `$('netbtn')`, which is not there where WebRTC is blocked, as on claude.ai, so it stopped before the new man was switched on. He steered today's man only; his words say nothing about the new one. Mend: `if ($('netbtn')) ...`, tried by the Mediator with WebRTC taken away.
 | Job | Status | Needs |
 |---|---|---|
@@ -185,7 +182,6 @@ Read by the Mediator: 24 Dec, 19:15
 | 26-checker | Done | 26-researcher |
 
 ## 27: A sprint for the new man, from what we have: tried two ways
-Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 27-researcher | Done | - |
