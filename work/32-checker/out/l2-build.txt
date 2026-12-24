@@ -1,0 +1,10 @@
+L2 0.1 s after, held 0.48                  today  no shot 0 of 60 leaves middle 0.48 worst 1.23 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.1 s after, held 0.48                  him    no shot 22 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":36,"no grade":24}
+L2 0.02 s after, held 0.48                 today  no shot 0 of 60 leaves middle 0.48 worst 1.13 {"green 0.819":59,"no grade":1}
+L2 0.02 s after, held 0.48                 him    no shot 33 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":26,"no grade":34}
+L2 held all along, held 0.48               today  no shot 0 of 60 leaves middle 0.48 worst 0.48 {"green 0.819":60}
+L2 held all along, held 0.48               him    no shot 0 of 60 leaves middle 0.48 worst 0.48 {"green 0.819":60}
+R2 held, held 0.48                         today  no shot 0 of 60 leaves middle 0.48 worst 1.18 {"green 0.819":58,"no grade":2}
+R2 held, held 0.48                         him    no shot 0 of 60 leaves middle 0.53 worst 0.88 {"green 0.819":59,"no grade":1}
+L2 let go at the tilt, held 0.48           today  no shot 0 of 60 leaves middle 0.48 worst 1.34 {"green 0.819":59,"no grade":1}
+L2 let go at the tilt, held 0.48           him    no shot 0 of 60 leaves middle 0.53 worst 0.85 {"green 0.819":60}

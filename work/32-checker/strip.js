@@ -1,0 +1,10 @@
+// Pictures of a shot with the page's own drawing: node strip.js REPO OUTDIR WxH x z run [today]
+'use strict';
+const path = require('path'), fs = require('fs'), [, , REPO, DIR, WH, X, Z, RUN, TD] = process.argv, [width, height] = WH.split('x').map(Number), { open, launch } = require(path.join(REPO, 'tools/page'));
+(async () => { fs.mkdirSync(DIR, { recursive: true }); const b = await launch(), { page, errors } = await open(b, REPO, { freeze: true, query: '?man=new', viewport: { width, height } });
+ await page.evaluate(([x, z, td]) => (0, eval)(`((x, z, td) => { let now = performance.now(); Object.defineProperty(performance, 'now', { value: () => now, configurable: true }); const rr = renderer.render.bind(renderer); window.__draw = false; renderer.render = (...a) => { if (__draw) rr(...a); };
+  const gp = window.__gp = { connected: true, id: 'x', index: 0, mapping: 'standard', axes: [0,0,0,0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [gp]; window.__pic = n => { for (let i = 0; i < n; i++) { __draw = i === n - 1; now += 1000 / 60; frame(now); } }; if (td) nmSet(false); setState('free', 'x'); nmReset({ x, z, yaw: 1.5, ball: true }); if (td) nmSet(false); __pic(80); })`)(x, z, td), [+X, +Z, !!TD]);
+ const s = async n => { await page.screenshot({ path: path.join(DIR, n + '.jpg'), type: 'jpeg', quality: 80 }); }; await s('0-before');
+ const go = +RUN ? [-0.7, -0.7] : [0, 0]; await page.evaluate(g => { __gp.axes[0] = g[0]; __gp.axes[1] = g[1]; __pic(+(g[0] !== 0) * 40 + 1); }, go);
+ for (let k = 0; k < 14; k++) { await page.evaluate(k => { __gp.axes[3] = k < 4 ? -1 : 0; if (k > 2) { __gp.axes[0] = 0; __gp.axes[1] = 0; } __pic(k === 3 ? 7 : 7); }, k); await s('s' + String(k).padStart(2, '0')); }
+ console.log(DIR, await page.evaluate(() => (0, eval)('window.__log.lines().filter(l => /Meter|MAN/.test(l)).slice(-3).join("\\n")')), errors.filter(e => !/Failed to load/.test(e))); await b.close(); })().catch(e => { console.error(e); process.exit(1); });

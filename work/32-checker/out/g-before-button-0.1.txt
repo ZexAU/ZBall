@@ -1,0 +1,2 @@
+before button 0.1 today n 100 finish 0 no ball 0 green 0 not one grade 100 meter - leave med 0.41 p90 0.41 max 0.41 over 1 s 0
+before button 0.1 him   n 100 finish 0 no ball 0 green 0 not one grade 100 meter - leave med 0.53 p90 0.72 max 0.79 over 1 s 0

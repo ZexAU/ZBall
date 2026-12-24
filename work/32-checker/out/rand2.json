@@ -1,0 +1,119 @@
+{
+ "who": {
+  "man+ball": 3654,
+  "game": 3941,
+  "man": 10405
+ },
+ "sts": {
+  "dribble": 4760,
+  "free": 13111,
+  "held": 129
+ },
+ "shots": 36,
+ "bad": [],
+ "pops": 61,
+ "popEx": [
+  [
+   253.91,
+   "wrR",
+   20.2,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   125.88,
+   "wrR",
+   20,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   253.89,
+   "wrR",
+   19.3,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   62.34,
+   "wrL",
+   19.1,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   241.26,
+   "wrR",
+   19.1,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   294.61,
+   "wrR",
+   19.1,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   125.87,
+   "wrR",
+   18.9,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   44.71,
+   "wrR",
+   18.6,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   62.36,
+   "wrL",
+   18.6,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   14.04,
+   "wrR",
+   18.5,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   294.59,
+   "wrR",
+   18.5,
+   "game>game",
+   "dribble",
+   "shot"
+  ],
+  [
+   269.89,
+   "wrR",
+   18.1,
+   "game>game",
+   "dribble",
+   "shot"
+  ]
+ ],
+ "maxV": 20.20437329829672,
+ "askLong": 0.3166666666669187,
+ "below": 0,
+ "makes": 7,
+ "on": true,
+ "errors": []
+}

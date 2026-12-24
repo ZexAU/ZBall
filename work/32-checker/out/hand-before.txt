@@ -1,0 +1,20 @@
+shot   40: went out 40, he goes on 40 | 84 changes of hands: standing foot glides, middle 0.0 most 0.6 cm (0 over 5) | fastest joint beside before and after, middle 1.47 most 4.40 (41 over 1.5); the game's own shot counted too 1.17 1.69 (7) | {"shot":38,"gather+layup":2}
+       the nearer palm to the ball's middle while he shoots, farthest: middle 23 most 33 cm
+       to game: 40 own 2.52 most 4.40 over 1.5: 40 {"hd":16,"el":15,"knee":1,"ank":1,"wr":7}
+       to man: 40 own 1.11 most 1.47 over 1.5: 0 {}
+       to ball: 4 own 1.32 most 1.64 over 1.5: 1 {"knee":1}
+       press to release, s: him, middle 0.69 worst 0.97 | today's man 0.48 0.87 | his fastest joint as a shot begins: middle 103.9 most 125.6 m/s {"hd-1":13,"heel1":6,"hd1":7,"heel-1":7,"tip1":1,"el1":2,"knee1":2,"tip-1":1,"wr1":1}
+layup  20: went out 20, he goes on 20 | 57 changes of hands: standing foot glides, middle 0.0 most 1.0 cm (0 over 5) | fastest joint beside before and after, middle 1.04 most 2.14 (19 over 1.5); the game's own shot counted too 1.03 1.48 (0) | {"gather+layup":20}
+       to game: 20 own 1.69 most 2.14 over 1.5: 19 {"ank":8,"knee":8,"sh":3}
+       to man: 20 own 1.03 most 1.48 over 1.5: 0 {}
+       to ball: 17 own 0.59 most 1.28 over 1.5: 0 {}
+dunk   10: went out 10, he goes on 10 | 29 changes of hands: standing foot glides, middle 0.0 most 2.9 cm (0 over 5) | fastest joint beside before and after, middle 1.04 most 2.10 (8 over 1.5); the game's own shot counted too 1.04 1.68 (2) | {"gather+dunk":9,"gather+layup":1}
+       to game: 10 own 1.93 most 2.10 over 1.5: 6 {"hd":6}
+       to man: 10 own 1.02 most 1.07 over 1.5: 0 {}
+       to ball: 9 own 0.71 most 1.68 over 1.5: 2 {"el":2}
+pick   20: went out 20, he goes on 20 | 20 changes of hands: standing foot glides, middle 0.5 most 2.2 cm (0 over 5) | fastest joint beside before and after, middle 1.48 most 1.99 (8 over 1.5); the game's own shot counted too 1.48 1.99 (8) | {"":20}
+       to ball: 20 own 1.48 most 1.99 over 1.5: 8 {"el":4,"knee":1,"tip":2,"wr":1}
+shield 20: went out 20, he goes on 20 | 40 changes of hands: standing foot glides, middle 0.0 most 1.6 cm (0 over 5) | fastest joint beside before and after, middle 1.46 most 6.38 (18 over 1.5); the game's own shot counted too 1.11 1.58 (2) | {"":20}
+       to game: 20 own 2.07 most 6.38 over 1.5: 16 {"wr":5,"el":4,"knee":5,"ball":1,"tip":1}
+       to man: 20 own 1.09 most 1.58 over 1.5: 2 {"el":2}
+94 OVER THE LINE

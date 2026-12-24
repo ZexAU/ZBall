@@ -1,0 +1,23 @@
+    shield 0 at 1.13 to game  glide 0.0  | own 13.06 hd1 13.1 m/s, before and after 1.0, the game's 13.2 | game 1.17 el-1 6.9 m/s, before and after 5.9, the game's 2.8
+    shield 1 at 0.88 to game  glide 0.0 ball-1 | own 1.67 el1 11.1 m/s, before and after 6.7, the game's 15.0 | game 1.21 hd-1 11.5 m/s, before and after 7.8, the game's 9.4
+    shield 2 at 0.91 to game  glide 0.0  | own 2.08 el-1 15.0 m/s, before and after 7.2, the game's 13.6 | game 1.17 wr-1 13.7 m/s, before and after 7.7, the game's 11.7
+    shield 2 at 2.08 to man  glide 1.0 ball-1 | own 1.57 el-1 9.2 m/s, before and after 5.9, the game's 0.0 | game 1.57 el-1 9.2 m/s, before and after 5.9, the game's 0.0
+    shield 4 at 0.93 to game  glide 0.0 ball1 | own 13.04 hd1 13.0 m/s, before and after 1.0, the game's 13.2 | game 1.24 el-1 7.3 m/s, before and after 5.9, the game's 2.3
+    shield 6 at 1.26 to game  glide 0.0  | own 1.62 knee1 12.3 m/s, before and after 7.6, the game's 12.2 | game 1.06 hd1 14.2 m/s, before and after 9.8, the game's 13.3
+    shield 7 at 1.25 to game  glide 0.0  | own 1.60 knee-1 16.7 m/s, before and after 10.4, the game's 16.2 | game 1.03 knee-1 16.7 m/s, before and after 10.4, the game's 16.2
+    shield 7 at 2.43 to man  glide 0.0 ball1 | own 1.63 el1 8.7 m/s, before and after 5.3, the game's 0.0 | game 1.63 el1 8.7 m/s, before and after 5.3, the game's 0.0
+    shield 8 at 1.23 to game  glide 0.0 ball1 | own 13.05 hd1 13.1 m/s, before and after 1.0, the game's 13.2 | game 1.03 ball-1 2.0 m/s, before and after 1.0, the game's 1.9
+    shield 9 at 1.05 to game  glide 0.0  | own 2.06 knee-1 16.1 m/s, before and after 7.8, the game's 13.9 | game 1.16 knee-1 16.1 m/s, before and after 7.8, the game's 13.9
+    shield 10 at 0.87 to game  glide 0.0  | own 2.43 knee-1 16.6 m/s, before and after 6.8, the game's 20.5 | game 1.38 el-1 12.4 m/s, before and after 8.4, the game's 9.0
+    shield 10 at 2.23 to man  glide 0.0 ball-1 | own 1.80 el1 9.6 m/s, before and after 5.3, the game's 0.0 | game 1.80 el1 9.6 m/s, before and after 5.3, the game's 0.0
+    shield 11 at 0.82 to game  glide 0.0  | own 2.35 el1 10.0 m/s, before and after 4.3, the game's 18.3 | game 1.12 wr1 14.3 m/s, before and after 7.2, the game's 12.8
+    shield 12 at 0.93 to game  glide 0.0  | own 13.04 hd1 13.0 m/s, before and after 1.0, the game's 13.2 | game 1.24 el-1 7.3 m/s, before and after 5.9, the game's 2.3
+    shield 14 at 1.02 to game  glide 0.0  | own 1.66 el-1 14.4 m/s, before and after 8.7, the game's 12.1 | game 1.19 el-1 14.4 m/s, before and after 8.7, the game's 12.1
+    shield 15 at 0.85 to game  glide 0.1 ball-1 | own 1.69 ball1 14.1 m/s, before and after 8.3, the game's 14.6 | game 1.33 el-1 7.2 m/s, before and after 5.3, the game's 5.4
+    shield 16 at 1.38 to game  glide 0.0  | own 13.07 hd1 13.1 m/s, before and after 1.0, the game's 13.2 | game 1.04 ball-1 2.0 m/s, before and after 1.0, the game's 1.9
+    shield 18 at 1.26 to game  glide 0.1 ball-1 | own 1.62 tip1 13.9 m/s, before and after 8.6, the game's 13.8 | game 1.19 hd1 15.9 m/s, before and after 10.7, the game's 13.3
+    shield 19 at 1.04 to game  glide 0.0  | own 2.07 el-1 12.8 m/s, before and after 6.2, the game's 10.4 | game 1.24 el-1 12.8 m/s, before and after 6.2, the game's 10.4
+shield 20: went out 20, he goes on 20 | 40 changes of hands: standing foot glides, middle 0.0 most 1.6 cm (0 over 5) | fastest joint beside before and after, middle 1.46 most 13.07 (19 over 1.5); the game's own shot counted too 1.13 1.80 (3) | {"":20}
+       to game: 20 own 2.06 most 13.07 over 1.5: 16 {"hd":5,"el":5,"knee":4,"ball":1,"tip":1}
+       to man: 20 own 1.12 most 1.80 over 1.5: 3 {"el":3}
+19 OVER THE LINE

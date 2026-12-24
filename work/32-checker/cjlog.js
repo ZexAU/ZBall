@@ -1,0 +1,3 @@
+// CJ's bug log played again: node cjlog.js REPO
+const p = require('path'), R = process.argv[2], { replay } = require(p.join(R, 'tools/buglog-replay')), z = require('zlib'), fs = require('fs');
+(async () => { const d = JSON.parse(z.gunzipSync(fs.readFileSync(p.join('/home/user/build/mediator/buglogs/2026-12-24-1910-newman-behind-the-back.json.gz')))); for (const from of [0, 5, 6]) { try { const r = await replay(d, { engine: 'chromium', from }); console.log(R, 'from', from, 'ok', r.ok, 'steps', r.ticks, 'most', (r.maxDev * 1000).toFixed(2), 'mm', JSON.stringify(r.first || r.firstDev || '').slice(0, 200)); } catch (e) { console.log(R, 'from', from, 'ERROR', String(e.message).slice(0, 200)); } } process.exit(0); })();

@@ -1,0 +1,2 @@
+build button 0.1 today n 200 finish 0 no ball 0 green 0 not one grade 200 meter - leave med 0.41 p90 0.41 max 0.41 over 1 s 0
+build button 0.1 him   n 200 finish 0 no ball 0 green 0 not one grade 200 meter - leave med 0.50 p90 0.72 max 0.84 over 1 s 0

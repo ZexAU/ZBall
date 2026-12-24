@@ -1,0 +1,4 @@
+ball          20 sticks of 20 s: joints at most 0.000 mm apart (), ball 0.000 mm, the game's body to his 0.001 mm, farthest out 11.5 m
+free          5 sticks of 20 s: joints at most 0.000 mm apart (), ball 0.000 mm, the game's body to his 0.000 mm, farthest out 8.9 m
+low, no ball  5 sticks of 20 s: joints at most 0.000 mm apart (), ball 0.000 mm, the game's body to his 0.000 mm, farthest out 6.2 m
+He is the man of A6

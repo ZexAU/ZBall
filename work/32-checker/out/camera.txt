@@ -1,0 +1,231 @@
+
+/tmp/c-a-2560.json 300 s; metres top to bottom 4.1 to 4.1 middle 4.1 ; him 545 545 545 px
+ shots 40 (others finishes or none: 0) rim in and clear of the panel at the tilt 2 ; all the way 0 ; he all the way 38 ; ball all the way 1
+   missing at 2.0 s, 9.5 m out, first 0 rim 0% him 100% view 4.1 at 3.7 3.6
+   missing at 16.4 s, 10.5 m out, first 0 rim 0% him 100% view 4.1 at -2.1 -1.7
+   missing at 23.5 s, 7.6 m out, first 0 rim 0% him 100% view 4.1 at -13.9 -7.5
+   missing at 29.6 s, 8.2 m out, first 0 rim 0% him 100% view 4.1 at -9.8 7.7
+   missing at 34.5 s, 9.5 m out, first 0 rim 0% him 100% view 4.1 at -9.1 8.9
+   missing at 43.6 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at 2.0 0.7
+   missing at 50.0 s, 4.6 m out, first 0 rim 0% him 100% view 4.1 at 15.6 3.4
+   missing at 59.1 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -2.2 1.7
+   missing at 65.8 s, 9.1 m out, first 0 rim 0% him 100% view 4.1 at -7.6 7.7
+   missing at 80.2 s, 10.5 m out, first 0 rim 0% him 100% view 4.1 at 1.9 -0.0
+   missing at 86.1 s, 5.8 m out, first 0 rim 0% him 100% view 4.1 at 14.0 -5.6
+   missing at 95.5 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -3.4 5.2
+   missing at 101.4 s, 6.7 m out, first false rim 0% him 100% view 4.1 at -14.2 -6.5
+   missing at 107.9 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -3.8 -5.8
+   missing at 113.7 s, 4.2 m out, first 0 rim 0% him 100% view 4.1 at -14.0 3.8
+   missing at 119.0 s, 4.5 m out, first 0 rim 0% him 100% view 4.1 at -9.8 3.6
+   missing at 125.5 s, 8.9 m out, first 0 rim 0% him 100% view 4.1 at -9.1 -8.3
+   missing at 133.0 s, 6.4 m out, first 0 rim 0% him 100% view 4.1 at -8.9 -5.3
+   missing at 139.2 s, 5.8 m out, first 0 rim 0% him 92% view 4.1 at -11.1 -5.6
+   missing at 150.6 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at 2.1 -0.6
+   missing at 159.5 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -2.7 3.7
+   missing at 165.4 s, 5.7 m out, first 0 rim 0% him 100% view 4.1 at -9.7 -5.0
+   missing at 172.1 s, 8.0 m out, first 0 rim 0% him 100% view 4.1 at -12.8 8.0
+   missing at 183.2 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at 2.0 1.0
+   missing at 190.3 s, 4.4 m out, first false rim 0% him 100% view 4.1 at 12.1 -4.4
+   missing at 194.7 s, 6.6 m out, first 0 rim 0% him 100% view 4.1 at 11.5 6.5
+   missing at 200.2 s, 4.1 m out, first true rim 40% him 100% view 4.1 at 10.1 -3.4
+   missing at 205.3 s, 4.1 m out, first true rim 3% him 100% view 4.1 at 14.5 -3.5
+   missing at 215.7 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -2.0 -0.3
+   missing at 224.7 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at -9.3 -2.7
+   missing at 230.1 s, 6.9 m out, first 0 rim 0% him 100% view 4.1 at -5.7 1.5
+   missing at 236.6 s, 8.7 m out, first 0 rim 0% him 100% view 4.1 at -4.5 3.6
+   missing at 243.4 s, 7.3 m out, first 0 rim 0% him 100% view 4.1 at -14.3 7.1
+   missing at 252.6 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at -5.3 7.6
+   missing at 264.7 s, 10.4 m out, first 0 rim 0% him 100% view 4.1 at 2.0 -0.7
+   missing at 271.1 s, 9.1 m out, first 0 rim 0% him 94% view 4.1 at 6.8 7.2
+   missing at 278.1 s, 8.4 m out, first 0 rim 12% him 100% view 4.1 at 5.1 -4.2
+   missing at 285.6 s, 7.3 m out, first 0 rim 0% him 100% view 4.1 at 10.1 7.0
+   missing at 291.6 s, 6.3 m out, first false rim 0% him 100% view 4.1 at 10.9 -6.1
+   missing at 297.3 s, 6.1 m out, first 0 rim 0% him 100% view 4.1 at 14.0 5.9
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 1.43 worst 3.60 ; zoom m, middle 0.00 worst 0.00
+ middle of the picture m/s: middle 2.57 99 in 100 4.7 most 5.0 ; change from picture to picture most 1.05 99.9 0.37 | zoom % a second: 99 in 100 0 most 0 ; change from picture to picture most 0.0
+ fastest at 53.6 s  dribble he 13.60923 -3.11675 v 4.58499
+ zoom turns round 0 times (0.0 a minute), within 2 s of the last 0
+ within 11 m: rim clear in 15.1% he 99.8% ; all the time: he 99.8% ball 64.8%
+
+/tmp/c-b-1280.json 300 s; metres top to bottom 4.1 to 14.7 middle 6.5 ; him 84 190 303 px
+ shots 45 (others finishes or none: 0) rim in and clear of the panel at the tilt 36 ; all the way 36 ; he all the way 45 ; ball all the way 37
+   missing at 2.0 s, 9.3 m out, first 0 rim 31% him 100% view 8.6 at 3.9 3.8
+   missing at 13.9 s, 10.5 m out, first 0 rim 52% him 100% view 7.8 at -1.9 0.2
+   missing at 54.7 s, 10.4 m out, first 0 rim 55% him 100% view 5.1 at 3.1 -4.6
+   missing at 65.8 s, 10.4 m out, first 0 rim 55% him 100% view 9.1 at -2.1 0.7
+   missing at 87.1 s, 10.5 m out, first 0 rim 6% him 100% view 7.3 at 2.2 2.5
+   missing at 102.5 s, 10.4 m out, first 0 rim 32% him 100% view 9.5 at -2.0 0.2
+   missing at 133.2 s, 10.4 m out, first 0 rim 28% him 100% view 6.3 at 2.7 3.7
+   missing at 168.0 s, 10.5 m out, first 0 rim 46% him 100% view 7.2 at -2.4 3.0
+   missing at 247.8 s, 10.4 m out, first 0 rim 51% him 100% view 6.8 at 2.4 2.9
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.67 worst 2.30 ; zoom m, middle 0.87 worst 1.71
+ middle of the picture m/s: middle 1.59 99 in 100 11.3 most 42.6 ; change from picture to picture most 42.59 99.9 7.10 | zoom % a second: 99 in 100 86 most 156 ; change from picture to picture most 106.5
+ fastest at 169.2 s  free he -4.62553 1.62145 v 0.54934
+ zoom turns round 116 times (23.2 a minute), within 2 s of the last 40
+ within 11 m: rim clear in 94.4% he 100.0% ; all the time: he 100.0% ball 94.9%
+
+/tmp/c-b-1920-t2.json 300 s; metres top to bottom 4.1 to 10.9 middle 5.1 ; him 154 328 409 px
+ shots 44 (others finishes or none: 1) rim in and clear of the panel at the tilt 34 ; all the way 34 ; he all the way 44 ; ball all the way 30
+   missing at 2.0 s, 10.3 m out, first 0 rim 32% him 100% view 5.3 at 2.2 0.9
+   missing at 12.4 s, 10.4 m out, first 0 rim 53% him 100% view 4.2 at -2.3 2.6
+   missing at 49.0 s, 10.5 m out, first 0 rim 39% him 100% view 5.9 at 2.0 -1.0
+   missing at 75.0 s, 10.4 m out, first 0 rim 37% him 100% view 6.0 at -2.3 2.6
+   missing at 104.5 s, 10.4 m out, first 0 rim 29% him 100% view 4.5 at 3.0 -4.5
+   missing at 113.0 s, 10.4 m out, first 0 rim 51% him 100% view 6.8 at -2.2 -2.0
+   missing at 125.0 s, 10.4 m out, first 0 rim 32% him 100% view 6.2 at 2.1 0.9
+   missing at 185.3 s, 10.4 m out, first 0 rim 44% him 100% view 4.7 at -2.5 -3.1
+   missing at 237.3 s, 10.4 m out, first 0 rim 26% him 100% view 4.3 at -5.0 -7.4
+   missing at 258.3 s, 10.4 m out, first 0 rim 52% him 100% view 6.0 at 2.0 -0.5
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.62 worst 2.42 ; zoom m, middle 0.45 worst 1.17
+ middle of the picture m/s: middle 1.62 99 in 100 10.9 most 45.0 ; change from picture to picture most 45.05 99.9 6.57 | zoom % a second: 99 in 100 75 most 150 ; change from picture to picture most 149.9
+ fastest at 259.5 s  free he 4.46149 1.16943 v 0.60286
+ zoom turns round 102 times (20.4 a minute), within 2 s of the last 18
+ within 11 m: rim clear in 94.0% he 100.0% ; all the time: he 100.0% ball 91.1%
+
+/tmp/c-b-2560-shut.json 300 s; metres top to bottom 4.1 to 9.8 middle 5.0 ; him 228 444 545 px
+ shots 43 (others finishes or none: 0) rim in and clear of the panel at the tilt 29 ; all the way 29 ; he all the way 43 ; ball all the way 26
+   missing at 2.0 s, 9.3 m out, first 0 rim 35% him 100% view 5.7 at 3.9 3.8
+   missing at 13.9 s, 10.5 m out, first 0 rim 42% him 100% view 5.7 at -1.9 0.2
+   missing at 54.7 s, 10.4 m out, first 0 rim 55% him 100% view 4.5 at 3.1 -4.6
+   missing at 65.8 s, 10.4 m out, first 0 rim 53% him 100% view 5.8 at -2.1 0.7
+   missing at 86.9 s, 10.5 m out, first 0 rim 21% him 100% view 6.3 at 2.2 2.4
+   missing at 102.0 s, 10.5 m out, first 0 rim 32% him 100% view 6.2 at -2.1 -1.8
+   missing at 118.5 s, 10.4 m out, first 0 rim 39% him 100% view 6.5 at 2.0 -1.0
+   missing at 135.4 s, 10.4 m out, first 0 rim 29% him 100% view 5.1 at -2.0 1.2
+   missing at 164.8 s, 10.4 m out, first 0 rim 44% him 100% view 6.7 at 2.4 3.0
+   missing at 173.5 s, 10.5 m out, first 0 rim 51% him 100% view 4.2 at 2.0 -0.1
+   missing at 188.8 s, 10.5 m out, first 0 rim 29% him 100% view 4.7 at -2.1 1.6
+   missing at 213.8 s, 10.4 m out, first 0 rim 56% him 100% view 6.5 at 2.2 1.7
+   missing at 226.2 s, 10.4 m out, first 0 rim 33% him 100% view 6.0 at -2.3 -2.4
+   missing at 236.5 s, 10.5 m out, first 0 rim 46% him 100% view 6.1 at 2.9 4.4
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.71 worst 2.29 ; zoom m, middle 0.27 worst 1.05
+ middle of the picture m/s: middle 1.84 99 in 100 10.2 most 46.0 ; change from picture to picture most 46.01 99.9 7.99 | zoom % a second: 99 in 100 63 most 201 ; change from picture to picture most 200.3
+ fastest at 103.2 s  free he -4.85248 -2.70556 v 0.62199
+ zoom turns round 89 times (17.8 a minute), within 2 s of the last 27
+ within 11 m: rim clear in 91.5% he 100.0% ; all the time: he 100.0% ball 91.3%
+
+/tmp/c-b-2560-t1.json 300 s; metres top to bottom 4.1 to 9.4 middle 5.2 ; him 237 430 545 px
+ shots 49 (others finishes or none: 0) rim in and clear of the panel at the tilt 41 ; all the way 41 ; he all the way 49 ; ball all the way 34
+   missing at 2.0 s, 10.3 m out, first 0 rim 56% him 100% view 6.4 at 2.2 1.2
+   missing at 43.1 s, 10.4 m out, first 0 rim 52% him 100% view 5.0 at -2.0 -0.0
+   missing at 88.4 s, 10.4 m out, first 0 rim 29% him 100% view 6.5 at 2.0 0.2
+   missing at 146.6 s, 10.5 m out, first 0 rim 50% him 100% view 6.4 at -3.0 4.5
+   missing at 152.6 s, 10.4 m out, first 0 rim 28% him 100% view 7.3 at 2.2 -2.1
+   missing at 211.4 s, 10.5 m out, first 0 rim 49% him 100% view 5.0 at -2.3 -2.5
+   missing at 263.8 s, 10.4 m out, first 0 rim 53% him 100% view 7.0 at 2.1 -1.2
+   missing at 276.3 s, 10.4 m out, first 0 rim 28% him 100% view 6.1 at -2.8 -4.0
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.63 worst 2.20 ; zoom m, middle 0.51 worst 1.15
+ middle of the picture m/s: middle 1.76 99 in 100 9.4 most 36.8 ; change from picture to picture most 36.75 99.9 6.68 | zoom % a second: 99 in 100 65 most 190 ; change from picture to picture most 189.8
+ fastest at 265.0 s  free he 4.94383 -2.49377 v 0.93411
+ zoom turns round 105 times (21.0 a minute), within 2 s of the last 21
+ within 11 m: rim clear in 95.1% he 100.0% ; all the time: he 100.0% ball 91.4%
+
+/tmp/c-b-2560.json 300 s; metres top to bottom 4.1 to 9.8 middle 5.4 ; him 228 413 545 px
+ shots 43 (others finishes or none: 0) rim in and clear of the panel at the tilt 29 ; all the way 29 ; he all the way 43 ; ball all the way 26
+   missing at 2.0 s, 9.3 m out, first 0 rim 34% him 100% view 6.5 at 3.9 3.8
+   missing at 13.9 s, 10.5 m out, first 0 rim 43% him 100% view 6.0 at -1.9 0.2
+   missing at 54.7 s, 10.4 m out, first 0 rim 55% him 100% view 4.7 at 3.1 -4.6
+   missing at 65.8 s, 10.4 m out, first 0 rim 54% him 100% view 6.6 at -2.1 0.7
+   missing at 86.9 s, 10.5 m out, first 0 rim 19% him 100% view 6.5 at 2.2 2.4
+   missing at 102.0 s, 10.5 m out, first 0 rim 34% him 100% view 6.2 at -2.1 -1.8
+   missing at 118.5 s, 10.4 m out, first 0 rim 35% him 100% view 6.5 at 2.0 -1.0
+   missing at 135.4 s, 10.4 m out, first 0 rim 29% him 100% view 5.6 at -2.0 1.2
+   missing at 164.8 s, 10.4 m out, first 0 rim 43% him 100% view 6.8 at 2.4 3.0
+   missing at 173.5 s, 10.5 m out, first 0 rim 50% him 100% view 4.2 at 2.0 -0.1
+   missing at 188.8 s, 10.5 m out, first 0 rim 29% him 100% view 4.7 at -2.1 1.6
+   missing at 213.8 s, 10.4 m out, first 0 rim 52% him 100% view 6.5 at 2.2 1.7
+   missing at 226.2 s, 10.4 m out, first 0 rim 37% him 100% view 6.0 at -2.3 -2.4
+   missing at 236.5 s, 10.5 m out, first 0 rim 45% him 100% view 6.2 at 2.9 4.4
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.70 worst 2.35 ; zoom m, middle 0.48 worst 1.05
+ middle of the picture m/s: middle 1.83 99 in 100 11.1 most 49.0 ; change from picture to picture most 49.01 99.9 8.37 | zoom % a second: 99 in 100 67 most 199 ; change from picture to picture most 198.8
+ fastest at 103.2 s  free he -4.85248 -2.70556 v 0.62199
+ zoom turns round 107 times (21.4 a minute), within 2 s of the last 33
+ within 11 m: rim clear in 91.4% he 100.0% ; all the time: he 100.0% ball 92.4%
+
+/tmp/d-a-2560.json 300 s; metres top to bottom 4.1 to 4.1 middle 4.1 ; him 545 545 545 px
+ shots 44 (others finishes or none: 1) rim in and clear of the panel at the tilt 5 ; all the way 3 ; he all the way 42 ; ball all the way 4
+   missing at 4.7 s, 8.0 m out, first 0 rim 0% him 100% view 4.1 at 5.4 3.8
+   missing at 11.8 s, 6.2 m out, first 0 rim 0% him 100% view 4.1 at 9.9 5.7
+   missing at 17.5 s, 5.7 m out, first 0 rim 0% him 100% view 4.1 at 15.3 -4.9
+   missing at 22.4 s, 5.0 m out, first 0 rim 0% him 100% view 4.1 at 15.6 3.8
+   missing at 29.0 s, 7.0 m out, first 0 rim 54% him 100% view 4.1 at 7.8 -5.3
+   missing at 35.1 s, 4.9 m out, first false rim 0% him 85% view 4.1 at 12.4 -4.9
+   missing at 44.4 s, 8.0 m out, first 0 rim 0% him 100% view 4.1 at -4.5 0.3
+   missing at 55.5 s, 4.9 m out, first 0 rim 0% him 100% view 4.1 at -9.4 3.9
+   missing at 60.7 s, 6.0 m out, first false rim 0% him 100% view 4.1 at -13.3 -6.0
+   missing at 68.8 s, 8.0 m out, first 0 rim 0% him 100% view 4.1 at -7.7 -6.4
+   missing at 74.6 s, 4.7 m out, first 0 rim 0% him 100% view 4.1 at -12.2 4.6
+   missing at 79.5 s, 5.6 m out, first 0 rim 0% him 100% view 4.1 at -7.0 -1.1
+   missing at 92.0 s, 8.0 m out, first 0 rim 13% him 100% view 4.1 at 4.5 0.4
+   missing at 101.6 s, 7.9 m out, first 0 rim 75% him 100% view 4.1 at 6.6 -5.4
+   missing at 106.9 s, 5.7 m out, first false rim 21% him 100% view 4.1 at 11.1 -5.6
+   missing at 112.1 s, 7.5 m out, first 0 rim 0% him 94% view 4.1 at 5.8 3.5
+   missing at 117.7 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at 8.7 1.7
+   missing at 126.5 s, 7.9 m out, first 0 rim 0% him 100% view 4.1 at -4.5 -0.4
+   missing at 131.4 s, 4.0 m out, first true rim 52% him 100% view 4.1 at -15.2 -2.9
+   missing at 138.5 s, 4.0 m out, first 0 rim 0% him 100% view 4.1 at -10.1 3.3
+   missing at 145.9 s, 6.8 m out, first 0 rim 0% him 100% view 4.1 at -10.4 -6.5
+   missing at 152.1 s, 5.6 m out, first 0 rim 0% him 100% view 4.1 at -9.7 4.9
+   missing at 157.5 s, 5.3 m out, first true rim 28% him 100% view 4.1 at -15.0 -4.6
+   missing at 163.2 s, 7.6 m out, first 0 rim 0% him 100% view 4.1 at -9.0 6.8
+   missing at 171.6 s, 7.9 m out, first 0 rim 0% him 100% view 4.1 at -5.2 3.2
+   missing at 178.6 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at -9.1 -2.4
+   missing at 184.7 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at -11.6 4.0
+   missing at 188.1 s, 4.2 m out, first 0 rim 0% him 100% view 4.1 at -8.6 1.6
+   missing at 193.9 s, 4.1 m out, first false rim 0% him 100% view 4.1 at -12.3 -4.1
+   missing at 197.8 s, 5.2 m out, first 0 rim 0% him 100% view 4.1 at -7.4 -1.4
+   missing at 207.9 s, 7.9 m out, first 0 rim 86% him 100% view 4.1 at 4.7 -1.7
+   missing at 216.2 s, 7.9 m out, first 0 rim 0% him 100% view 4.1 at 8.8 7.1
+   missing at 222.1 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at 10.5 3.6
+   missing at 241.8 s, 6.6 m out, first 0 rim 99% him 100% view 4.1 at 8.8 -5.5
+   missing at 253.7 s, 7.9 m out, first 0 rim 0% him 100% view 4.1 at -4.8 2.2
+   missing at 261.6 s, 7.9 m out, first 0 rim 20% him 100% view 4.1 at -11.7 -7.9
+   missing at 268.9 s, 6.3 m out, first 0 rim 0% him 100% view 4.1 at -10.1 5.8
+   missing at 273.9 s, 5.8 m out, first false rim 0% him 100% view 4.1 at -14.3 -5.5
+   missing at 282.6 s, 8.0 m out, first 0 rim 0% him 100% view 4.1 at -5.0 2.9
+   missing at 286.7 s, 4.1 m out, first 0 rim 0% him 100% view 4.1 at -8.3 0.2
+   missing at 292.4 s, 4.0 m out, first 0 rim 0% him 100% view 4.1 at -11.3 3.9
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 1.18 worst 3.03 ; zoom m, middle 0.00 worst 0.00
+ middle of the picture m/s: middle 2.43 99 in 100 4.8 most 5.0 ; change from picture to picture most 1.03 99.9 0.35 | zoom % a second: 99 in 100 0 most 0 ; change from picture to picture most 0.0
+ fastest at 251.6 s  dribble he 3.38621 3.73121 v 5.17632
+ zoom turns round 0 times (0.0 a minute), within 2 s of the last 0
+ within 11 m: rim clear in 22.7% he 99.7% ; all the time: he 99.6% ball 72.4%
+
+/tmp/d-b-1280.json 300 s; metres top to bottom 4.1 to 15.1 middle 6.3 ; him 82 199 303 px
+ shots 42 (others finishes or none: 0) rim in and clear of the panel at the tilt 38 ; all the way 38 ; he all the way 42 ; ball all the way 40
+   missing at 23.3 s, 7.9 m out, first false rim 34% him 100% view 7.8 at -5.4 -3.6
+   missing at 64.9 s, 7.9 m out, first 0 rim 61% him 100% view 7.6 at 4.5 0.7
+   missing at 259.4 s, 7.9 m out, first false rim 37% him 100% view 8.2 at -4.7 -2.0
+   missing at 285.4 s, 7.9 m out, first false rim 34% him 100% view 8.2 at -6.8 -5.6
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.64 worst 1.46 ; zoom m, middle 0.42 worst 1.76
+ middle of the picture m/s: middle 1.68 99 in 100 12.4 most 17.7 ; change from picture to picture most 17.73 99.9 8.13 | zoom % a second: 99 in 100 95 most 149 ; change from picture to picture most 149.2
+ fastest at 260.6 s  free he -7.71557 -2.82612 v 1.51819
+ zoom turns round 108 times (21.6 a minute), within 2 s of the last 34
+ within 11 m: rim clear in 94.9% he 100.0% ; all the time: he 99.9% ball 96.6%
+
+/tmp/d-b-1920.json 300 s; metres top to bottom 4.1 to 10.6 middle 5.4 ; him 158 309 409 px
+ shots 44 (others finishes or none: 1) rim in and clear of the panel at the tilt 36 ; all the way 36 ; he all the way 44 ; ball all the way 35
+   missing at 2.6 s, 7.9 m out, first false rim 99% him 100% view 5.8 at 4.8 2.1
+   missing at 36.0 s, 7.9 m out, first 0 rim 88% him 100% view 6.1 at -4.7 1.9
+   missing at 77.7 s, 7.9 m out, first false rim 40% him 100% view 6.6 at 6.1 -4.7
+   missing at 98.4 s, 7.9 m out, first 0 rim 86% him 100% view 5.8 at -4.8 2.0
+   missing at 120.7 s, 7.9 m out, first false rim 84% him 100% view 6.7 at 5.1 -3.0
+   missing at 167.1 s, 7.9 m out, first 0 rim 41% him 100% view 5.9 at -4.7 1.5
+   missing at 182.8 s, 7.9 m out, first false rim 38% him 100% view 6.0 at 4.5 -0.4
+   missing at 199.8 s, 8.0 m out, first 0 rim 83% him 100% view 6.2 at -5.1 3.2
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.64 worst 1.21 ; zoom m, middle 0.25 worst 1.03
+ middle of the picture m/s: middle 1.95 99 in 100 10.3 most 18.4 ; change from picture to picture most 18.44 99.9 9.72 | zoom % a second: 99 in 100 70 most 149 ; change from picture to picture most 149.0
+ fastest at 183.9 s  free he 7.05024 -1.77434 v 0.9991
+ zoom turns round 104 times (20.8 a minute), within 2 s of the last 28
+ within 11 m: rim clear in 95.3% he 100.0% ; all the time: he 100.0% ball 96.5%
+
+/tmp/d-b-2560.json 300 s; metres top to bottom 4.1 to 9.6 middle 5.3 ; him 233 421 545 px
+ shots 41 (others finishes or none: 0) rim in and clear of the panel at the tilt 38 ; all the way 38 ; he all the way 41 ; ball all the way 27
+   missing at 84.1 s, 7.9 m out, first 0 rim 97% him 100% view 5.9 at -4.6 -1.6
+   missing at 121.6 s, 8.0 m out, first 0 rim 92% him 100% view 6.0 at -4.5 -0.7
+   missing at 241.4 s, 7.9 m out, first 0 rim 93% him 100% view 5.6 at -4.8 -2.1
+ camera while the shot goes up (picked up to the ball at the top): moved m, middle 0.62 worst 1.18 ; zoom m, middle 0.23 worst 1.11
+ middle of the picture m/s: middle 1.65 99 in 100 10.7 most 17.5 ; change from picture to picture most 17.50 99.9 7.64 | zoom % a second: 99 in 100 70 most 123 ; change from picture to picture most 119.5
+ fastest at 85.2 s  free he -7.37413 -2.53591 v 1.12192
+ zoom turns round 99 times (19.8 a minute), within 2 s of the last 20
+ within 11 m: rim clear in 96.9% he 100.0% ; all the time: he 100.0% ball 93.8%

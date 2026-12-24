@@ -1,0 +1,5 @@
+// where the picture's middle or zoom jumps: node jumps.js FILE [least m/s change in one picture]
+const R = JSON.parse(require('fs').readFileSync(process.argv[2])), D = R.out, L = +(process.argv[3] || 4); let last = -99, n = 0;
+const V = D.map((d, k) => k ? Math.hypot(d[1] - D[k-1][1], d[2] - D[k-1][2], d[3] - D[k-1][3]) * 60 : 0);
+for (let k = 2; k < D.length; k++) if (Math.abs(V[k] - V[k-1]) > L && k - last > 30) { last = k; n++; const d = D[k], e = D[k-1]; let m = 0; for (let j = k; j < Math.min(k + 60, D.length); j++) m = Math.max(m, Math.hypot(D[j][1] - e[1], D[j][2] - e[2], D[j][3] - e[3])); console.log(d[0].toFixed(2), 's  middle', V[k-1].toFixed(1), '>', V[k].toFixed(1), 'm/s, zoom', (e[4]*2).toFixed(2), '>', (d[4]*2).toFixed(2), '; within 1 s it has moved', m.toFixed(1), 'm; state', e[13] + '>' + d[13], e[12] || '-', d[12] || '-', 'he', d[6].toFixed(1), d[7].toFixed(1), 'ball', d[9].toFixed(1), d[10].toFixed(1), d[11].toFixed(1), 'vy', d[21].toFixed(1), 'bounces', e[23], d[23], 'side', e[20], d[20], 'him on screen px', (d[25]-e[25]).toFixed(0), (d[26]-e[26]).toFixed(0)); }
+console.log(process.argv[2], n, 'jumps');

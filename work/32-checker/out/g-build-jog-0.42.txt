@@ -1,0 +1,4 @@
+build jog 0.42 today n 187 finish 13 no ball 0 green 0 not one grade 0 meter 0.708-0.708 leave med 0.43 p90 0.43 max 0.43 over 1 s 0
+build jog 0.42 him   n 185 finish 15 no ball 0 green 0 not one grade 0 meter 0.708-0.708 leave med 0.47 p90 0.73 max 0.83 over 1 s 0
+build jog 0.46 today n 189 finish 11 no ball 0 green 189 not one grade 0 meter 0.778-0.778 leave med 0.47 p90 0.47 max 0.47 over 1 s 0
+build jog 0.46 him   n 190 finish 10 no ball 0 green 190 not one grade 0 meter 0.778-0.778 leave med 0.50 p90 0.74 max 0.88 over 1 s 0

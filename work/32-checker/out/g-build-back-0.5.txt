@@ -1,0 +1,6 @@
+build back 0.5 today n 197 finish 3 no ball 0 green 197 not one grade 0 meter 0.847-0.847 leave med 0.52 p90 0.52 max 0.52 over 1 s 0
+build back 0.5 him   n 198 finish 2 no ball 0 green 198 not one grade 0 meter 0.847-0.847 leave med 0.52 p90 0.77 max 0.90 over 1 s 0
+build back 0.54 today n 198 finish 2 no ball 0 green 0 not one grade 0 meter 0.917-0.917 leave med 0.56 p90 0.56 max 0.56 over 1 s 0
+build back 0.54 him   n 196 finish 4 no ball 0 green 0 not one grade 0 meter 0.917-0.917 leave med 0.56 p90 0.76 max 0.88 over 1 s 0
+build back 0.58 today n 199 finish 1 no ball 0 green 0 not one grade 0 meter 0.986-0.986 leave med 0.60 p90 0.60 max 0.60 over 1 s 0
+build back 0.58 him   n 198 finish 2 no ball 0 green 0 not one grade 0 meter 0.986-0.986 leave med 0.60 p90 0.73 max 0.95 over 1 s 0

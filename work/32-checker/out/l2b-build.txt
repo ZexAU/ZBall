@@ -1,0 +1,10 @@
+L2 0.02 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.17 {"green 0.819":59,"no grade":1}
+L2 0.02 s after                            him    no shot 32 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":27,"no grade":33}
+L2 0.05 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.07 {"green 0.819":59,"no grade":1}
+L2 0.05 s after                            him    no shot 27 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":32,"no grade":28}
+L2 0.15 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.21 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.15 s after                            him    no shot 16 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":42,"no grade":18}
+L2 0.2 s after                             today  no shot 0 of 60 leaves middle 0.48 worst 1.21 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.2 s after                             him    no shot 13 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":45,"no grade":15}
+L2 0.3 s after                             today  no shot 0 of 60 leaves middle 0.48 worst 1.22 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.3 s after                             him    no shot 7 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":51,"no grade":9}

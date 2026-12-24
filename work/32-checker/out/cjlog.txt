@@ -1,0 +1,15 @@
+/tmp/mix from 0 ok false steps 7805 most 29449.50 mm {"tick":896,"t":7.475,"col":"bx","replay":7.771481513977051,"file":7.744,"dev":0.02748151397705101}
+/home/user/build from 0 ok false steps 7805 most 29048.71 mm {"tick":101,"t":0.85,"col":"by","replay":0.8100427389144897,"file":0.8,"dev":0.010042738914489702}
+/home/user/before from 0 ok false steps 7805 most 9081.31 mm {"tick":5713,"t":47.617,"col":"h1.x","replay":-1.7842975854873657,"file":-1.796,"dev":0.011702414512634318}
+/tmp/mix from 5 ok false steps 2212 most 7703.28 mm {"tick":5988,"t":49.908,"col":"bz","replay":4.117818355560303,"file":4.107,"dev":0.010818355560302528}
+/home/user/build from 5 ok false steps 2212 most 5762.96 mm {"tick":5646,"t":47.058,"col":"bx","replay":-0.732974648475647,"file":-0.748,"dev":0.015025351524353026}
+/home/user/before from 5 ok false steps 2212 most 0.50 mm ""
+/home/user/before from 6 ERROR page.evaluate: TypeError: Cannot read properties of undefined (reading 'f0')
+    at http://game.test/src/newman/man.js:80:56
+    at Array.forEach (<anonymous>)
+    at Object.make (http://game.test/src
+/tmp/mix from 6 ok true steps 1012 most 0.50 mm ""
+/home/user/build from 6 ok false steps 1012 most 818.04 mm {"tick":7247,"t":60.4,"col":"h1.z","replay":-2.8901801109313965,"file":-2.9010000000000002,"dev":0.01081988906860376}
+/tmp/mix2 from 0 ok true steps 7805 most 0.50 mm ""
+/tmp/mix2 from 5 ok true steps 2212 most 0.50 mm ""
+/tmp/mix2 from 6 ok true steps 1012 most 0.50 mm ""

@@ -1,0 +1,10 @@
+L2 0.02 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.17 {"green 0.819":59,"no grade":1}
+L2 0.02 s after                            him    no shot 0 of 60 leaves middle 0.48 worst 1.13 {"green 0.819":59,"no grade":1}
+L2 0.05 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.07 {"green 0.819":59,"no grade":1}
+L2 0.05 s after                            him    no shot 0 of 60 leaves middle 0.48 worst 1.26 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.15 s after                            today  no shot 0 of 60 leaves middle 0.48 worst 1.21 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.15 s after                            him    no shot 25 of 60 leaves middle 0.48 worst 0.82 {"no grade":26,"early 0.611":1,"early 0.639":27,"early 0.583":2,"early 0.597":1,"early 0.569":2,"early 0.625":1}
+L2 0.2 s after                             today  no shot 0 of 60 leaves middle 0.48 worst 1.21 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.2 s after                             him    no shot 23 of 60 leaves middle 0.48 worst 0.82 {"no grade":24,"early 0.611":1,"early 0.639":27,"early 0.583":2,"early 0.5":1,"early 0.542":1,"early 0.597":1,"early 0.569":2,"early 0.625":1}
+L2 0.3 s after                             today  no shot 0 of 60 leaves middle 0.48 worst 1.22 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.3 s after                             him    no shot 20 of 60 leaves middle 0.48 worst 0.83 {"no grade":21,"early 0.611":1,"early 0.625":28,"early 0.444":1,"early 0.583":2,"early 0.5":1,"early 0.542":1,"early 0.597":1,"early 0.417":1,"early 0.569":2,"early 0.472":1}

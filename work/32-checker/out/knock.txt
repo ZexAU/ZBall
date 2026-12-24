@@ -1,0 +1,3 @@
+today's man  knocked at 4.85 m/s 20 times: least at the end of the step 4.79 m/s, 0.1 s on 2.83 m/s, loose 20 of 20
+him          knocked at 4.85 m/s 20 times: least at the end of the step 4.85 m/s, 0.1 s on 4.79 m/s, loose 20 of 20
+The knock is kept

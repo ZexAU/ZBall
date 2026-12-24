@@ -1,0 +1,9 @@
+build 8 3 dribbling on the spot 10 s: he moves on the screen px 1 0 zoom cm 1.0 camera most m/s 0.03
+5.5 2 dribbling on the spot 10 s: he moves on the screen px 1 0 zoom cm 1.0 camera most m/s 0.03
+4.7 -4 dribbling on the spot 10 s: he moves on the screen px 1 1 zoom cm 0.9 camera most m/s 0.03
+1.4 0 dribbling on the spot 10 s: he moves on the screen px 0 1 zoom cm 1.0 camera most m/s 0.03
+1 1 dribbling on the spot 10 s: he moves on the screen px 0 1 zoom cm 1.0 camera most m/s 0.03
+0 0 dribbling on the spot 10 s: he moves on the screen px 71 16 zoom cm 3.0 camera most m/s 0.30
+-6 0 dribbling on the spot 10 s: he moves on the screen px 1 1 zoom cm 0.9 camera most m/s 0.02
+to and fro near the 11 m line, 20 s: view 4.1 to 7.3 m, turned 11 times, he ended at x -2.2
+wheel: 4.93 > 5.45 5.45 5.45 5.45 5.45 5.45 > 5.45, in again 5.00, isoZoom 5.00

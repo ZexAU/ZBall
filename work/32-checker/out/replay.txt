@@ -1,0 +1,7 @@
+recorded 30 s, today's man from 12 to 17 s, pictures by what he did: {"man+ball":574,"game shot":171,"game":485,"man":568,"man shot":2}
+from save 0 (start, step 0): 3608 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 43 (0 missing), the whole state the same to the last digit at 2 of 2
+from save 1 (periodic, step 1200): 2408 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 31 (0 missing), the whole state the same to the last digit at 1 of 1
+from save 2 (external, step 1447): 2161 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 28 (0 missing), the whole state the same to the last digit at 1 of 1
+from save 3 (external, step 2047): 1561 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 15 (0 missing), the whole state the same to the last digit at 1 of 1
+from save 4 (periodic, step 3247): 361 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 3 (0 missing), the whole state the same to the last digit at 0 of 0
+The bug log plays again

@@ -1,0 +1,4 @@
+build stand 0.42 today n 200 finish 0 no ball 0 green 0 not one grade 0 meter 0.708-0.708 leave med 0.43 p90 0.43 max 0.43 over 1 s 0
+build stand 0.42 him   n 200 finish 0 no ball 0 green 0 not one grade 0 meter 0.708-0.708 leave med 0.57 p90 0.78 max 0.85 over 1 s 0
+build stand 0.46 today n 200 finish 0 no ball 0 green 200 not one grade 0 meter 0.778-0.778 leave med 0.47 p90 0.47 max 0.47 over 1 s 0
+build stand 0.46 him   n 200 finish 0 no ball 0 green 200 not one grade 0 meter 0.778-0.778 leave med 0.55 p90 0.80 max 0.85 over 1 s 0

@@ -1,0 +1,13 @@
+sf different fields 7 [
+  '.speed.wallSeconds 81.7 81.9',
+  '.matches.0.wallMs 15561 15709',
+  '.matches.1.wallMs 14174 13527',
+  '.matches.2.wallMs 13619 13617',
+  '.matches.3.wallMs 12736 13491',
+  '.matches.4.wallMs 12920 12978'
+] size 2697
+s5 different fields 3 [
+  '.speed.wallSeconds 68.7 68.2',
+  '.matches.0.wallMs 34627 34508',
+  '.matches.1.wallMs 33960 33620'
+] size 4016

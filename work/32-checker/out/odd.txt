@@ -1,0 +1,18 @@
+tap 0.05 s                                 today  no shot 0 of 60 leaves middle 0.13 worst 1.15 {"early 0.236":58,"early 0.139":1,"no grade":1}
+tap 0.05 s                                 him    no shot 0 of 60 leaves middle 0.44 worst 1.19 {"early 0.139":35,"early 0.153":23,"no grade":2}
+tap 0.1 s                                  today  no shot 0 of 60 leaves middle 0.18 worst 1.21 {"early 0.319":58,"early 0.139":1,"no grade":1}
+tap 0.1 s                                  him    no shot 0 of 60 leaves middle 0.44 worst 1.19 {"early 0.181":58,"no grade":2}
+let go at 0.2 s                            today  no shot 0 of 60 leaves middle 0.20 worst 1.21 {"early 0.347":58,"early 0.139":1,"no grade":1}
+let go at 0.2 s                            him    no shot 0 of 60 leaves middle 0.44 worst 1.19 {"early 0.347":58,"no grade":2}
+held 1.5 s                                 today  no shot 0 of 60 leaves middle 0.59 worst 1.50 {"late 1":58,"early 0.625":1,"no grade":1}
+held 1.5 s                                 him    no shot 0 of 60 leaves middle 0.59 worst 1.19 {"late 1":58,"no grade":2}
+let go at 0.1, tilted again 0.2 to 0.7     today  no shot 0 of 60 leaves middle 0.18 worst 1.21 {"early 0.319":58,"early 0.139":1,"no grade":1}
+let go at 0.1, tilted again 0.2 to 0.7     him    no shot 0 of 60 leaves middle 0.44 worst 1.19 {"early 0.181":58,"no grade":2}
+let go at 0.2, tilted again 0.3 to 0.78    today  no shot 0 of 60 leaves middle 0.20 worst 1.22 {"early 0.347":58,"early 0.139":1,"no grade":1}
+let go at 0.2, tilted again 0.3 to 0.78    him    no shot 0 of 60 leaves middle 0.44 worst 1.19 {"early 0.347":58,"no grade":2}
+X in the middle, held 0.48                 today  no shot 2 of 60 leaves middle 0.48 worst 0.48 {"green 0.819":58,"no grade":2}
+X in the middle, held 0.48                 him    no shot 2 of 60 leaves middle 0.48 worst 0.82 {"green 0.819":58,"no grade":2}
+L2 0.1 s after the tilt, held 0.48         today  no shot 0 of 60 leaves middle 0.48 worst 1.23 {"green 0.819":58,"early 0.139":1,"no grade":1}
+L2 0.1 s after the tilt, held 0.48         him    no shot 22 of 60 leaves middle 0.48 worst 1.19 {"green 0.819":36,"no grade":24}
+stick at half tilt (0.5)                   today  no shot 60 of 60 leaves middle - worst - {"no grade":60}
+stick at half tilt (0.5)                   him    no shot 60 of 60 leaves middle - worst - {"no grade":60}

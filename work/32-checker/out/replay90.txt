@@ -1,0 +1,12 @@
+recorded 90 s, today's man from 36 to 51 s, pictures by what he did: {"man+ball":1614,"game shot":401,"game":1208,"man":2124,"man shot":53}
+from save 0 (start, step 0): 10808 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 101 (0 missing), the whole state the same to the last digit at 7 of 7
+from save 1 (periodic, step 1200): 9608 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 86 (0 missing), the whole state the same to the last digit at 6 of 6
+from save 2 (periodic, step 2400): 8408 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 74 (0 missing), the whole state the same to the last digit at 5 of 5
+from save 3 (periodic, step 3600): 7208 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 68 (0 missing), the whole state the same to the last digit at 4 of 4
+from save 4 (external, step 4328): 6480 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 60 (0 missing), the whole state the same to the last digit at 4 of 4
+from save 5 (periodic, step 5528): 5280 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 46 (0 missing), the whole state the same to the last digit at 3 of 3
+from save 6 (external, step 6127): 4681 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 41 (0 missing), the whole state the same to the last digit at 3 of 3
+from save 7 (periodic, step 7327): 3481 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 33 (0 missing), the whole state the same to the last digit at 2 of 2
+from save 8 (periodic, step 8527): 2281 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 15 (0 missing), the whole state the same to the last digit at 1 of 1
+from save 9 (periodic, step 9727): 1081 steps, largest difference 0.50 mm (the file is rounded to a millimetre), feet 0.50 mm, random draws not in the file 0, events 9 (0 missing), the whole state the same to the last digit at 0 of 0
+The bug log plays again
