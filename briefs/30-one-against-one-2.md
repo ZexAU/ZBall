@@ -22,7 +22,7 @@ Find out:
 4. The dribble that keeps the ball on the side away from a near man (step 6 of results 26), if there is time.
 
 Deliver: a page "One against one 2", private, new letters by lot, CJ attacks and guards. First on it, before any mending:
-- **The camera.** It begins where both men, the ball and the rim are seen, nearer than on the first page and never from straight above. On the pad: d-pad left and right turn it, up and down go nearer and further; the same on keys. It holds still while he plays, the men are never under the bars of text.
+- **The camera.** (Changed 20:05 on CJ's word, 20:01: "dpad just rotates, no zoom or isometric".) **First view: the game's own isometric one,** as he plays every day, following play; a view from nearer and lower is the second, one press apart. Every press of the zoom shows at once, both ways, and stays from round to round. On the pad: d-pad left and right turn it, up and down go nearer and further; the same on keys. It holds still while he plays, the men are never under the bars of text.
 - **The bug log can be saved:** the page is given `downloads` when it is made (`capabilities: {"downloads": {}}`; `bugExport` in `src/buglog.js` uses it by itself) and has a button for it, on the pad too. If the replay of such a log does not work, say so.
 - The trial buttons ("This one", "That was weird": cross up and down is then not free for the camera: choose, and write on the page what is what).
 Try it as claude.ai serves it (HANDBOOK, "A page for CJ").
