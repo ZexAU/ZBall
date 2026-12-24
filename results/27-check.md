@@ -75,7 +75,7 @@ Why (`out/why.txt`, one late start): the sprint takes him only above 3.7 m/s, ru
 
 - The help is real help: nearly every helped flight got pushes that add up to 0.5 m/s or more.
 - With the ball my leaps are about five times his. His script skips elbows, wrists, trunk and head as soon as there is a ball (`wild27.js`, the line with `elbow|wrist|mid|neck|head`), and he has no heels in his list. Most of mine are the wrist and elbow. A5 has them too, about half as many.
-- Without the ball nearly all of A5's leaps are heels; leave the heels out and A5 has 0 and 2, against his 1.
+- Without the ball nearly all of A5's leaps are heels; leave the heels out and A5 has 2 and 0, against his 1.
 
 ## 3. Three published numbers, looked up again
 
@@ -109,3 +109,22 @@ Other mistakes and gaps in the text:
 - Strides, slides, starts, turns and help are counted on the page's own men and repeat exactly. How often a late start comes in play depends on how often he must turn round first; my 100 stances turn him to every side equally.
 - What I say of the look is one reader's eye on still pictures. Nobody has yet judged it moving at true speed.
 - Not checked: the held bend, the ball in stops and turns, 9 and 10 m/s with the ball, the phone size, a real pad, the page on claude.ai, his sources other than the four above.
+
+## Against the conclusion
+
+Written after the part above was pushed; only then did I open 27-conclusion.md.
+
+| What it says | Does the data support it? |
+|---|---|
+| He can sprint from what we have; not a film played too fast, up to 8 m/s | **Yes, for steady running.** The step rate and the pictures bear it out. The words leave out the start: when he must turn round first, he does not sprint for about 1.7 s. |
+| Take the stretched way (L) | **Open.** In the numbers the two are as good as equal: same starts, stops, help and slides. The difference is the foot in the air. It is a matter of taste, and he calls it a guess himself. |
+| 7 m/s suits him; professional players reach about 6.3 in 10 m | **Partly.** The 6.3 is right, but that is where 10 m got them, not their top speed. It does not point to 7 rather than 6 or 8. He calls this a guess too. |
+| At 8 m/s starting and stopping take 18 of the 28 m; at 7, 9 m and more than 5 | **Yes, from a good stance.** At 7, after a turn round, it is 13 m to get there, not 9. |
+| The ball stays with him on a straight line | **Yes.** |
+| In hard turns it needs help about six times as often as now | **More often: yes. Six times: no.** By my sticks it is 11 to 14% against 3 to 5%, about three times. And this was a stick thrown about, not hard turns alone; those he measured apart, at 2 to 6% helped. |
+| The joins hold; he goes in at a jog's speed on the step that fits | **Feet and legs: yes. Getting in: not always**, see the start. |
+| The few hard leaps left are most likely in the braking steps | **Not shown.** With the ball most of them are in the wrists and elbows, which his count left out. |
+| The arms are the least true part | **Yes**, and more so than he says: they hardly come in front of him at all. |
+| Turns of more than about 50° take twice as long as now | **Yes.** 90°: 1.5 s against 0.8 to be on the new way. To have his speed back takes three times as long, but it is a higher speed. |
+| 9 and 10 m/s break down | **Yes for 10** by my count (thighs 78 to 79°, 0.10 s on the ground). I did not run 9. |
+| Next: try L and K at 7 with the ball, then the build | **The trial, yes. The build, not before the late start is mended:** a player who turns and holds R2 meets it at once. The arms can wait for the trial's answer. |
