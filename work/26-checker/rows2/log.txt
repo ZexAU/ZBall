@@ -1,0 +1,12 @@
+today newMan 0 seed 23 stick in the L2 frame 96 rounds, by 27 | not taken 42 by 27 | under 1 s 51
+a newMan 1 seed 23 as he is 53 rounds, by 50 | not taken 53 by 50 | under 1 s 0
+a newMan 1 seed 23 stick in the L2 frame 60 rounds, by 55 | not taken 60 by 55 | under 1 s 0
+today newMan 0 seed 24 stick in the L2 frame 98 rounds, by 28 | not taken 42 by 28 | under 1 s 55
+a newMan 1 seed 24 as he is 52 rounds, by 51 | not taken 52 by 51 | under 1 s 0
+b newMan 1 seed 23 stick in the L2 frame 49 rounds, by 19 | not taken 39 by 19 | under 1 s 0
+a newMan 1 seed 24 stick in the L2 frame 61 rounds, by 51 | not taken 61 by 51 | under 1 s 0
+b newMan 1 seed 24 stick in the L2 frame 44 rounds, by 15 | not taken 35 by 15 | under 1 s 0
+today newMan 1 seed 24 as he is 67 rounds, by 12 | not taken 22 by 12 | under 1 s 0
+today newMan 1 seed 23 as he is 65 rounds, by 8 | not taken 27 by 8 | under 1 s 0
+today newMan 1 seed 24 stick in the L2 frame 62 rounds, by 7 | not taken 24 by 5 | under 1 s 0
+today newMan 1 seed 23 stick in the L2 frame 64 rounds, by 10 | not taken 28 by 10 | under 1 s 0

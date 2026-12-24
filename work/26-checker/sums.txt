@@ -1,0 +1,71 @@
+def-a-l2                 85 by  62% theirs  62% clean  58% first  51% loose  49% taken   7% out  11% pts   75 gap@shot 1.61 rimside  23%
+def-a-no                101 by  24% theirs  24% clean  22% first  23% loose  69% taken  54% out   7% pts   28 gap@shot 0.75 rimside  32%
+def-a-own                87 by  49% theirs  49% clean  48% first  48% loose  52% taken  10% out   3% pts   74 gap@shot 0.85 rimside  29%
+def-a-still              86 by 100% theirs 100% clean 100% first  48% loose  52% taken   0% out   0% pts  128 gap@shot 2.14 rimside   0%
+def-a19-l2               80 by  38% theirs  38% clean  34% first  24% loose  76% taken   5% out  15% pts   65 gap@shot 1.13 rimside  46%
+def-b-l2                 83 by  16% theirs  16% clean   1% first  14% loose   4% taken   2% out   0% pts  108 gap@shot 0.71 rimside  90%
+def-b-no                 82 by  28% theirs  28% clean  13% first  27% loose  33% taken  22% out   6% pts   83 gap@shot 1.93 rimside  54%
+def-b-own                83 by  13% theirs  13% clean   1% first  13% loose  10% taken   5% out   4% pts  125 gap@shot 1.44 rimside  67%
+def-b-still              88 by 100% theirs 100% clean 100% first  48% loose  52% taken   0% out   0% pts   70 gap@shot 2.13 rimside   0%
+def-newtoday-l2          84 by   4% theirs   4% clean   0% first   4% loose   1% taken   1% out   0% pts  117 gap@shot 0.69 rimside  90%
+def-newtoday-no          79 by  25% theirs  25% clean  19% first  24% loose  33% taken  20% out   8% pts   76 gap@shot 1.25 rimside  60%
+def-today-l2             96 by  66% theirs  66% clean  54% first  18% loose  64% taken  15% out   1% pts   96 gap@shot 0.89 rimside  25%
+def-today-no             90 by  56% theirs  56% clean  56% first  13% loose  48% taken   6% out   1% pts   89 gap@shot 0.80 rimside  39%
+def-today-own            92 by  40% theirs  40% clean  38% first   0% loose  55% taken  14% out   1% pts   80 gap@shot 0.82 rimside  53%
+def-today-still          94 by 100% theirs 100% clean 100% first 100% loose   0% taken   0% out   0% pts  102 gap@shot 0.87 rimside   0%
+off-a-arc                71 by   4% theirs   4% clean   0% first   4% loose   0% taken   0% out  82% pts    3 gap@shot 1.62 rimside  88%
+off-a-back               78 by  28% theirs  28% clean   1% first  28% loose  59% taken  45% out  14% pts   18 gap@shot 0.67 rimside  72%
+off-a-chest              72 by  28% theirs  28% clean  10% first  26% loose  46% taken   0% out  44% pts   50 gap@shot 0.73 rimside  60%
+off-a-feint              78 by  28% theirs  28% clean   1% first  28% loose  59% taken  45% out  14% pts   18 gap@shot 0.67 rimside  72%
+off-a-hands              78 by  28% theirs  28% clean   1% first  28% loose  59% taken  45% out  14% pts   18 gap@shot 0.67 rimside  72%
+off-a-plain              78 by  28% theirs  28% clean   1% first  28% loose  59% taken  45% out  14% pts   18 gap@shot 0.67 rimside  72%
+off-a-runup              48 by  58% theirs  58% clean  56% first  46% loose  52% taken  19% out  17% pts   75 gap@shot 1.63 rimside  12%
+off-a-stop               78 by  28% theirs  28% clean   1% first  28% loose  59% taken  45% out  14% pts   18 gap@shot 0.67 rimside  72%
+off-a-walk               68 by  57% theirs  57% clean   6% first  57% loose   4% taken   4% out   0% pts   47 gap@shot 0.65 rimside  62%
+off-a-zigzag             69 by  39% theirs  39% clean   4% first  28% loose  36% taken   3% out  23% pts   52 gap@shot 0.85 rimside  22%
+off-b-arc                75 by   0% theirs   0% clean   0% first   0% loose   0% taken   0% out  97% pts    0 gap@shot 1.28 rimside 100%
+off-b-back               68 by  24% theirs  24% clean   1% first  22% loose  59% taken  19% out  38% pts   29 gap@shot 1.72 rimside  93%
+off-b-chest              69 by  45% theirs  45% clean   0% first  45% loose   0% taken   0% out   0% pts  113 gap@shot 1.75 rimside  72%
+off-b-feint              71 by  18% theirs  18% clean   0% first  18% loose  55% taken  13% out  44% pts   48 gap@shot 1.75 rimside  84%
+off-b-hands              70 by  20% theirs  20% clean   4% first  20% loose  56% taken  19% out  37% pts   31 gap@shot 1.72 rimside  58%
+off-b-plain              71 by  18% theirs  18% clean   1% first  18% loose  55% taken  15% out  42% pts   34 gap@shot 1.62 rimside  97%
+off-b-runup              48 by  52% theirs  52% clean  40% first  40% loose  38% taken  21% out   4% pts   75 gap@shot 1.78 rimside  36%
+off-b-stop               69 by  16% theirs  16% clean   1% first  16% loose  55% taken  17% out  39% pts   46 gap@shot 1.67 rimside  90%
+off-b-walk               67 by  31% theirs  31% clean   1% first  31% loose   0% taken   0% out   1% pts  107 gap@shot 1.73 rimside  71%
+off-b-zigzag             71 by  14% theirs  14% clean   1% first  14% loose  73% taken  20% out  51% pts   23 gap@shot 1.63 rimside  81%
+off-today-arc            61 by   0% theirs   0% clean   0% first   0% loose   0% taken   0% out  57% pts   13 gap@shot 1.49 rimside 100%
+off-today-back           54 by  15% theirs  15% clean   9% first   2% loose  69% taken  19% out   0% pts   70 gap@shot 1.50 rimside  95%
+off-today-chest          70 by   3% theirs   4% clean   1% first   3% loose   4% taken   3% out   0% pts   74 gap@shot 1.76 rimside  99%
+off-today-feint          61 by   8% theirs   8% clean   2% first   0% loose  54% taken  13% out   2% pts   79 gap@shot 1.52 rimside  87%
+off-today-hands          60 by   2% theirs   5% clean   2% first   0% loose  63% taken  10% out   0% pts   77 gap@shot 1.56 rimside  94%
+off-today-plain          64 by   2% theirs   6% clean   0% first   2% loose  55% taken  14% out   0% pts   78 gap@shot 1.61 rimside  87%
+off-today-runup          45 by  22% theirs  22% clean  18% first  20% loose  31% taken  13% out   0% pts   84 gap@shot 1.64 rimside 100%
+off-today-stop           68 by   1% theirs   3% clean   1% first   0% loose  57% taken  22% out   0% pts   82 gap@shot 1.66 rimside 100%
+off-today-walk           64 by   3% theirs   3% clean   0% first   0% loose  58% taken  14% out   2% pts   81 gap@shot 1.58 rimside  96%
+off-today-zigzag         60 by   2% theirs   3% clean   0% first   0% loose  60% taken  17% out   0% pts   77 gap@shot 1.54 rimside  98%
+q4-a                    231 by  39% theirs  39% clean  13% first  32% loose  43% taken  29% out  13% pts   27 gap@shot 0.69 rimside  48% home:38% away:40%
+q4-b                    225 by  23% theirs  23% clean   4% first  22% loose  40% taken  11% out  38% pts   48 gap@shot 1.66 rimside  73% home:21% away:25%
+q4-newtoday             241 by  20% theirs  20% clean   2% first  20% loose  44% taken  41% out  14% pts   37 gap@shot 1.67 rimside  73% home:20% away:19%
+q4-today                196 by   4% theirs   5% clean   2% first   3% loose  49% taken  11% out   7% pts   67 gap@shot 1.52 rimside  93% home:4% away:3%
+q4soon-a                105 by  40% theirs  40% clean  10% first  34% loose  33% taken  13% out  14% pts   50 gap@shot 1.01 rimside  51% home:45% away:35%
+q4soon-b                102 by  30% theirs  30% clean   9% first  29% loose  30% taken  14% out  16% pts   65 gap@shot 1.71 rimside  75% home:25% away:36%
+q4soon-newtoday         101 by  23% theirs  23% clean   3% first  20% loose  34% taken  24% out   9% pts   51 gap@shot 1.67 rimside  75% home:25% away:20%
+soon-a-arc               76 by   5% theirs   5% clean   4% first   1% loose  93% taken  36% out  55% pts    5 gap@shot 0.73 rimside  43%
+soon-a-back              56 by  21% theirs  21% clean   2% first  20% loose  38% taken  34% out   0% pts   54 gap@shot 1.41 rimside  30%
+soon-a-feint             61 by  48% theirs  48% clean   2% first  36% loose  39% taken   0% out   0% pts  102 gap@shot 1.53 rimside  52%
+soon-a-hands             64 by  52% theirs  52% clean   3% first  52% loose   2% taken   2% out   0% pts   88 gap@shot 1.34 rimside  49%
+soon-a-stop              63 by  38% theirs  38% clean  10% first  30% loose  37% taken  24% out   0% pts   67 gap@shot 1.46 rimside  77%
+soon-b-arc               74 by   4% theirs   4% clean   0% first   4% loose  57% taken   0% out  77% pts    3 gap@shot 1.52 rimside 100%
+soon-b-back              53 by  21% theirs  21% clean   2% first  17% loose  43% taken  30% out   4% pts   57 gap@shot 1.76 rimside  69%
+soon-b-feint             49 by  53% theirs  53% clean  14% first  43% loose  22% taken   2% out   8% pts   73 gap@shot 1.59 rimside  43%
+soon-b-hands             66 by  33% theirs  33% clean   3% first  29% loose  29% taken  17% out   2% pts   85 gap@shot 1.70 rimside  85%
+soon-b-stop              58 by  47% theirs  47% clean   5% first  43% loose  12% taken   0% out   3% pts   72 gap@shot 1.61 rimside  82%
+soon-today-arc           60 by   2% theirs   3% clean   0% first   2% loose   0% taken   0% out   3% pts   70 gap@shot 1.53 rimside  90%
+soon-today-back          53 by  15% theirs  17% clean   9% first   2% loose  53% taken  19% out   0% pts   79 gap@shot 1.43 rimside 100%
+soon-today-feint         59 by  10% theirs  12% clean   3% first   5% loose  59% taken  12% out   0% pts   78 gap@shot 1.42 rimside  98%
+soon-today-hands         61 by   0% theirs   2% clean   0% first   0% loose  56% taken  13% out   0% pts   56 gap@shot 1.24 rimside 100%
+soon-today-stop          58 by   2% theirs   3% clean   2% first   0% loose  59% taken  14% out   0% pts   86 gap@shot 1.42 rimside  96%
+a {'arc': '4/27', 'back': '4/15', 'chest': '8/15', 'feint': '14/34', 'hands': '14/30', 'plain': '6/21', 'runup': '11/23', 'stop': '13/29', 'walk': '9/18', 'zigzag': '7/19'}
+b {'arc': '0/29', 'back': '2/22', 'chest': '7/14', 'feint': '5/15', 'hands': '8/27', 'plain': '3/25', 'runup': '7/17', 'stop': '6/17', 'walk': '10/30', 'zigzag': '4/29'}
+today {'arc': '0/28', 'back': '0/14', 'chest': '1/13', 'feint': '0/18', 'hands': '0/21', 'plain': '0/24', 'runup': '4/22', 'stop': '0/17', 'walk': '2/21', 'zigzag': '0/18'}
+newtoday {'arc': '0/32', 'back': '3/24', 'chest': '8/17', 'feint': '5/17', 'hands': '6/31', 'plain': '2/24', 'runup': '6/18', 'stop': '6/29', 'walk': '7/24', 'zigzag': '4/25'}
