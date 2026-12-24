@@ -145,7 +145,7 @@ function duelArms(F, who, p, c, feet, yaw, D) {
     const x = (A * A + m * m - B * B) / (2 * m), y = Math.sqrt(Math.max(0, A * A - x * x)), pole = E.clone().sub(S); pole.addScaledVector(v, -pole.dot(v)); if (pole.lengthSq() < 1e-5) pole.set(0, -1, 0).addScaledVector(v, v.y); pole.normalize();
     F.el[s] = S.clone().addScaledVector(v, x).addScaledVector(pole, y); F.wr[s] = S.clone().addScaledVector(v, m); F.hd[s] = F.wr[s].clone().addScaledVector(hd, C); nmSide(F, s, sbSkel(P.defHeight, P.defWingspan).D); }
 }
-function duelDraw(a) { nmDraw(a); if (duelMan()) asGuard(() => nmDraw(a)); handMesh.visible = false; }
+function duelDraw(a) { nmDraw(a); if (duelMan()) asGuard(() => nmDraw(a)); handMesh.visible = defHand.visible = false; }
 
 /* ---------- start ---------- */
 function duelStart(o = {}) {
