@@ -1,0 +1,1 @@
+const {clips}=require('./pool19.js');for(const c of clips)if(c.ev){let p=null;console.log(c.id.padEnd(20),(c.n/60).toFixed(2),c.ev.map(e=>{const h=p===null?'first':(e[0]-p).toFixed(2);p=e[3];return `[hold ${h}] ${'LR'[e[1]]}${e[0]} air ${e[3]===null?'-':(e[3]-e[0]).toFixed(2)} ${'LR'[e[4]]}`}).join(' '));}
