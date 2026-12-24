@@ -344,6 +344,7 @@ Results (Agent): the commit "M204: Ready for review" on `main`. No question open
 - **One departure from the Spec's words:** the trunk bends AWAY from the raised hand ("leans to that side" in the Spec): that is what brings that shoulder up; a lean toward it takes it down.
 - **Tuned by me, no source:** 7.6 cm is the middle of the Spec's 5 to 10. The bone-pin study I found (Ludewig 2009) gives angles, not centimetres, and less than this for a free raise. The bend is 0.15 rad, by eye.
 - **Not done:** 5v5, online and a whole match not looked at; no jump of a bot looked at, only counted. As he touches down with the hand still up his hips rise about 3 cm, then sink.
+Used by the Mediator (24 Dec 23:24, main at 2eb5919): `node tools/hand-up.js` run again: "One body", 0 of 799 raised hands with the shoulder over the neck. The strips of the guard's jump looked at picture by picture, front and side, before and after, with and without L2: before, the arm stands beside the head, off the body; after, it grows out of the shoulder as it goes up, in the air, as he lands and as it comes down, and he straightens for it. Holds. The bend AWAY from the raised hand is right, my Spec had it the wrong way round. The drawn hand short of the reckoned one by 11 to 13 cm on the floor, half the time: accepted, it was so before. Not looked at by me: rebounds, dunks, a bot's jump, 2v2 by eye; that is the check's.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
