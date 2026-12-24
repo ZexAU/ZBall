@@ -1,0 +1,2 @@
+const { duel, step } = require('./lib'); (async () => { const [G, way, secs, nm, seed] = process.argv.slice(2); const g = await duel(G, { seed: +(seed||1), newMan: nm === '0' ? 0 : 1, duel: { way }, log: true }); const t0 = Date.now();
+ for (let i = 0; i < secs * 120; i++) step(g); console.log('ran', secs, 's in', (Date.now() - t0) / 1000); for (const r of g.run('DUEL.rows')) console.log(JSON.stringify(r)); if (process.argv[7]) console.log(g.run('window.__log.lines().slice(-80).join("\\n")')); })().catch(e => { console.error(e); process.exit(1); });
