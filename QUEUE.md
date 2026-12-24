@@ -208,5 +208,5 @@ Read by the Mediator: 24 Dec, 19:15
 ## 30: One against one, second round: a guard that holds, and a camera to see him with
 | Job | Status | Needs |
 |---|---|---|
-| 30-researcher | Taken | - |
+| 30-researcher | Done | - |
 | 30-checker | Open | 30-researcher |
