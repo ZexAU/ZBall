@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 - **M204 waits for its review:** with a hand up the shoulder stays on the body and he stretches for it (`shoulderKeep`); drawing only. Results in the task.
+- **M203 waits for its review:** the new man sprints on R2, on the page Trial A7 and the branch `motion-oneshot` only; nothing in the game. Results in the task.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).

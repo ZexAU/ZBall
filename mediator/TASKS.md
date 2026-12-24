@@ -247,11 +247,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M203: Trial A7: he sprints on R2
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (65 building, 25 measuring)        For: the sprint CJ picked, put into his man; only the sandbox, no build check
+Status: Ready for review        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (65 building, 25 measuring)        For: the sprint CJ picked, put into his man; only the sandbox, no build check
 Owner: agent
-Result: -
+Result: done | He sprints on R2 with P's start, legs and ball, an off hand that swings only as far as his step is long, the ball clear of his face, and without R2 he is the man before to the bit.
 Area: tools/motion-oneshot/man-a/, tools/motion-oneshot/trial/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Trial A7, https://claude.ai/artifact/6CJZEXnaQ9Bi5P1zNPpWGg (private to you). Two men behind letters, cross left and right changes; only one of them sprints. Hold R2 and go: from a stand, with the stick behind him, a bend at full speed, let go; with the ball and without it (B, or O on the pad), Y or triangle puts him back at one end. Tell it in chat: is this his sprint?
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words on The sprint 2
 Why: CJ, 24 Dec 19:42, on three men behind letters (T the first sprint, H the new start and ball, P the same with a sprinter's arms at full speed): "T seems like a better paced run jog, like he's just beaten the man and just needs to coast to the hoop. he's the shoulder drop gotcha though, or maybe even a limp test / H looks like he throws it too far ahead and has to catch up to re-gather the ball i think same run as P / P looks like he handles the ball better". 19:45: "off hand moves way too quick in proportion to the run on all of them oh H and P"; on a coast: "i think coast is too limited and it won't see any specific play (...) likely not even worth having. perhaps add it as a tool we can pivot or transition, but dont plan a separate input for it". 17:25: "you can't bounce a ball comfortable while running like a jog"; "you need to learn forward into it and do bigger dribbles".
@@ -287,7 +287,28 @@ Pass lines (the Agent's, only what "Passes if" needs):
 Then `CJ: look | its chat | ...`.
 Reading rule: line 1 exact. Stop condition: (4) goes last; leave it out if the time is up, and say so first.
 Expected in CJ's game: nothing yet; it comes to the real court after the 1v1, in the order he agreed to.
-Results (Agent): -
+Results (Agent):
+- **To test:** `motion-oneshot` 3ff27cb (the page's man; a264572 has the pin, strips and `docs/mocap-pipeline.md`, "He sprints on R2"). Page: Trial A7, https://claude.ai/artifact/6CJZEXnaQ9Bi5P1zNPpWGg, private, store on. The page draws which letter is which; I have not opened its store.
+- **Changed:** `man-a/man.js`, `ball.js`, `carry.js`, `page.html`, new `sprint-cycle.js`, `trial-a7.json`, `check-sprint/`; `trial/trial.js` (start at one end; the ball stays as it was at a change of man). No file of the game, so no regression and no `npm run check`.
+- **Line 1:** `node check-sprint/same.js 20`: 20 plays (sticks 0 to 19), 10 with the ball, 400 s: **0 apart**. The judge (R2 pressed once) 6.6 m apart.
+- **Line 2, the off hand** (`hand.js`, palm about the shoulder, m/s, 95 in 100 and most; 6 starts, both hands with the ball; start = first 1.5 s):
+
+| | A7 | P | H | T |
+|---|---|---|---|---|
+| start, ball | 3.5, 4.1 | 9.9, 10.4 | 9.8, 10.3 | 5.5, 7.8 |
+| top, ball | 4.2, 4.3 | 5.2, 5.7 | 6.9, 7.6 | 5.5, 8.2 |
+| start, none | 4.4, 5.1 | 9.8, 10.3 | 9.8, 10.3 | 6.5, 7.8 |
+| top, none | 5.4, 5.5 | 5.3, 5.3 | 7.2, 7.5 | 6.4, 6.6 |
+| cm of swing a metre of step: start, top (ball) | 40, 25 | 120, 31 | 118, 35 | 49, 33 |
+
+  Never faster than T's most in his start (7.8). These are my numbers for the palm; the Mediator's 8.2 and 5.0 were measured another way. `carry.js` alone owns that arm; the ball's arm stays P's.
+- **Line 3, ball to head** (`face.js`, 20 starts, first 2 s): least 26.6 cm, middle 29.6, under 15 in 0 (P: 1.8, 14.2, 16 of 20). At full speed the ball is P's: 0.78 s a bounce, lands 1.26 m ahead (`ball.js`; P 0.79, 1.26). **45 degrees with the ball** (`turn.js`, 40 turns): 0.93 s, worst 1.57 (P 1.19 and 1.57, T 0.63 and 0.97); flights helped 3 of 149 (P 0, T 15).
+- **Line 4, R2 from 100 stances** (`press.js`): middle 0.36 s, worst 1.18 (P 0.36, 2.08). The slow ones come from a jog or a slide the other way, nearly all with the ball. What was wrong: with the stick behind him he took a recorded run backward and stayed in it.
+- **Line 5:** `page.js`, the page without RTCPeerConnection in a sandboxed frame, a made-up Xbox pad, keys, mouse, fingers: all ok; three weird moments played again 0 apart; one begun in mid-sprint too (`again.js`, 0 of 800 steps, ball and none). Strips: `sheets/a7-start.jpg`, `a7-top.jpg`, `a7-stop.jpg` (P beside him).
+- **(2b)** T's stride is left out: nothing in the stills asked for a piece in between.
+- **Still wrong:** about 0.2 s later than T over the first 5 m, as P (1.52 s from the press, T 1.31). 90 and 180 degrees and a stop with the ball take as long as P. The hand on the ball still jumps hard at the push, as P's does; CJ named that fault on the other men the same evening (23:14). On a wild stick (4 runs of 20 s, `wild.js`) 8 of 115 flights are helped, the ball once came within 10 cm of his head, and the hand that has just let the ball go moves up to 22 m/s for a moment at a hand change (P 24).
+- **Counted, not watched:** I looked at stills and page pictures, never at him moving. Not tried: a real pad, claude.ai itself with the page open.
+- **Follow-up, proposed:** the ball hand at the push, in the sprint and out of it, together with topic 33.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
