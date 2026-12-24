@@ -30,14 +30,21 @@
 // G and H: which way is which was drawn by lot (build-page.py)
 window.__WAYS = @@WAYS@@;
 window.__duelPage = function () {
-  const g = c => (0, eval)(c), $ = i => document.getElementById(i), st = { w: 'G', m: 'swap', near: false };
-  g("H1.ctrl = 'pad'; A1.ctrl = 'bot'; camYaw = isoYawTarget = -Math.PI / 2; P.isoZoom = 7; duelStart({ way: '" + window.__WAYS.G + "', swap: true, only: null, hold: 1 })");
-  const paint = () => { for (const k of ['G', 'H']) $('w' + k).setAttribute('aria-pressed', st.w === k); for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).setAttribute('aria-pressed', st.m === m); $('zoom').setAttribute('aria-pressed', st.near);
-    const d = g('({ team: DUEL.s && DUEL.s.team, phase: DUEL.phase, say: DUEL.say, h: DUEL.pts.home, a: DUEL.pts.away })'); $('say').textContent = (d.phase === 'over' ? d.say + '. ' : d.team === 'home' ? 'You attack. ' : 'You guard. ') + 'You ' + d.h + ', he ' + d.a; };
-  window.duelPaint = paint; const back = () => $('c').focus();
-  for (const k of ['G', 'H']) $('w' + k).onclick = () => { st.w = k; g("DUEL.way = '" + window.__WAYS[k] + "'; duelPlace()"); paint(); back(); };
-  for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).onclick = () => { st.m = m; g('DUEL.only = ' + (m === 'swap' ? 'null' : "'" + m + "'") + '; duelPlace()'); paint(); back(); };
-  $('zoom').onclick = () => { st.near = !st.near; g('P.isoZoom = ' + (st.near ? 4.6 : 7)); paint(); back(); }; $('again').onclick = () => { g('duelPlace()'); paint(); back(); }; paint();
+  // the game's own names (DUEL, P, H1, duelPlace ...) are read as they are: its files are plain scripts, like this one
+  const $ = i => document.getElementById(i), W = window.__WAYS, st = { w: 'G', m: 'swap', near: false };
+  H1.ctrl = 'pad'; A1.ctrl = 'bot'; camYaw = isoYawTarget = -Math.PI / 2; P.isoZoom = 7; duelStart({ way: W.G, swap: true, only: null, hold: 1 });
+  const paint = () => {
+    for (const k of ['G', 'H']) $('w' + k).setAttribute('aria-pressed', st.w === k);
+    for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).setAttribute('aria-pressed', st.m === m);
+    $('zoom').setAttribute('aria-pressed', st.near);
+    $('say').textContent = (DUEL.phase === 'over' ? DUEL.say + '. ' : DUEL.s && DUEL.s.team === 'home' ? 'You attack. ' : 'You guard. ') + 'You ' + DUEL.pts.home + ', he ' + DUEL.pts.away;
+  };
+  const back = () => { paint(); $('c').focus(); }; window.duelPaint = paint;
+  for (const k of ['G', 'H']) $('w' + k).onclick = () => { st.w = k; DUEL.way = W[k]; duelPlace(); back(); };
+  for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).onclick = () => { st.m = m; DUEL.only = m === 'swap' ? null : m; duelPlace(); back(); };
+  $('zoom').onclick = () => { st.near = !st.near; P.isoZoom = st.near ? 4.6 : 7; back(); };
+  $('again').onclick = () => { duelPlace(); back(); };
+  paint();
 };
 </script>
 <script type="importmap">
