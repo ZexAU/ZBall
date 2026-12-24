@@ -1,4 +1,4 @@
-Setup took 1 minute before checking began; the check took 14 minutes.
+Setup took 1 minute before checking began; the check took 13 minutes.
 
 1. Met. A man who guards with a hand up, and jumps, now has his arm on his body all the way: going up, in the air, landing, and back into the stance. Before, the arm stood up to 32 cm over the base of his neck.
 2. Not covered by this build: after a layup the shooter's own arm still comes right off his body as he lands, about 0.1 s, up to 29 cm. It happened after at least 22 of the 24 layups in four bot games, the same before and after. CJ can see it from his everyday camera.
@@ -99,3 +99,22 @@ The 193 left on the floor are 1 to 2.4 cm over, with the trunk leaning; they loo
 
 ## Not checked
 Online play with a guest on screen, `?man=new` (read only: his jump and L2 go through the same drawing, `src/newman/newman.js:234`; not run or looked at), other body sizes with my own code (the build's `tools/hand-up.js`, run once, passes for 1.75, 1.90 and 2.11 m), opening the game again and using the slider, and the rest of `npm run check`.
+
+## Against the Results
+Written after everything above was pushed; nothing above was changed.
+
+**Agree**
+- The shoulder on the ball: their table comes out the same when I run their tool, and my own cases give the same (26 and 30 cm over the neck before, 2 under after, 1.90 m).
+- The play: regression the same with the switch on and off. My five whole games on the two real versions say the same.
+- The hand comes down in about 0.18 s, and its first picture on the way up still jumps (they say 0.7 m, I have 68 cm).
+- The drawn hand was never on the reckoned one, and on the floor it is now a little lower, in the air closer. Their numbers and mine are close (nine in ten under 17 before, 23 after; mine 15.6 and 21.0 for a hand that has been up 0.2 s).
+- On landing with the hand up he does not sink at first: they say the hips rise about 3 cm; that is my finding 7.
+
+**Differ, or missing there**
+- "The shoulder over the neck in 0 of 799 after" is true of their two minutes. In four whole games a guard's shoulder is still 1 to 2.4 cm over the neck in 196 of 5519 pictures of one hand up at a shot. It looks fine; the zero does not hold for longer play.
+- "The trunk moves under 9 cm a picture in every case" is true of their nine staged cases. In whole games it moves more: over 10 cm in a picture for the raised shoulder 253 times near a raise (518 before), the worst when a role changes (finding 5).
+- They do not mention the layup's landing (finding 1), though the code says a hand with the ball is left out.
+- They do not mention the arm that swings up as a pass is let go (finding 2).
+- "No jump of a bot looked at, only counted": I looked at bots landing with the hand up and at the worst ten; they are fine.
+
+**What I missed above:** the trunk bends away from the raised hand, where the Spec says it leans to that side. They say so themselves. It is in the pictures (`pics/person-jump.jpg`, 1052 to 1096), and their reason is right: a bend the other way would lower that shoulder. Whether that is what was wanted is the Mediator's to say.
