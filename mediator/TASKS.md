@@ -241,11 +241,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M178: The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
-Status: Open        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
+Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
 Owner: agent
 Result: -
 Area: src/newman/ (new), src/player.js, src/handling.js, src/dribble.js, src/loop.js, src/sbody.js, src/boot.js, src/tuning.js, src/panel.js, src/bugroots.js, tools/ (its checks), docs/movement-animation.md
-CJ: start | new chat | The man from Trial A5 on your real court, with ball and hoop. You open it with your own game link plus ?man=new; your normal game stays as it is.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ's words
 Why: CJ, 24 Dec 01:19: "even if we have to pause half the game to get this man in in some capacity, we'll do it"; 15:27, on Trial A5: "A5 feels similar, just slightly more grounded, better pacing", beside trial F, of which 14:19: "i still cant get over how good F in the last trial feels". 02:14, on the page that showed him the old man by mistake: "in the game feels nothing like any of our tests from tonight. if you told me it was the old game 1:1 i'd believe you": that must never be true of this one.
