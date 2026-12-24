@@ -1,0 +1,22 @@
+1 lazy new                     games 32  on the ball 1025  passed 54.4 /100  shots 1373 near: mean 1.63 median 1.18 under 1.5 m 73% contest 0.260  pokes 5  pts/game 67.0  | L2+still s 1786 creeping 1.9% longest 0.19 starts/min 29.0 short 1.2
+1 lazy old3                    games 32  on the ball 998   passed 48.3 /100  shots 1370 near: mean 1.79 median 1.19 under 1.5 m 65% contest 0.265  pokes 12  pts/game 67.4  | L2+still s 1692 creeping 4.8% longest 1.48 starts/min 30.2 short 0.6
+1 thumb new                    games 32  on the ball 1009  passed 53.8 /100  shots 1378 near: mean 1.53 median 1.18 under 1.5 m 72% contest 0.307  pokes 6  pts/game 67.0  | L2+still s 631 creeping 0.9% longest 0.24 starts/min 45.9 short 1.0
+1 thumb old3                   games 32  on the ball 971   passed 52.9 /100  shots 1340 near: mean 1.45 median 1.18 under 1.5 m 75% contest 0.316  pokes 7  pts/game 63.8  | L2+still s 672 creeping 3.3% longest 1.25 starts/min 44.7 short 0.6
+
+1 lazy 1.95 new                games 32  on the ball 1025  passed 54.4 /100  shots 1373 near: mean 1.63 median 1.18 under 1.5 m 73% contest 0.260  pokes 5  pts/game 67.0  | L2+still s 1786 creeping 1.9% longest 0.19 starts/min 29.0 short 1.2
+1 lazy 1.95 old3               games 32  on the ball 998   passed 48.3 /100  shots 1370 near: mean 1.79 median 1.19 under 1.5 m 65% contest 0.265  pokes 12  pts/game 67.4  | L2+still s 1692 creeping 4.8% longest 1.48 starts/min 30.2 short 0.6
+1 thumb 1.95 new               games 32  on the ball 1009  passed 53.8 /100  shots 1378 near: mean 1.53 median 1.18 under 1.5 m 72% contest 0.307  pokes 6  pts/game 67.0  | L2+still s 631 creeping 0.9% longest 0.24 starts/min 45.9 short 1.0
+1 thumb 1.95 old3              games 32  on the ball 971   passed 52.9 /100  shots 1340 near: mean 1.45 median 1.18 under 1.5 m 75% contest 0.316  pokes 7  pts/game 63.8  | L2+still s 672 creeping 3.3% longest 1.25 starts/min 44.7 short 0.6
+
+1 blue new                     games 32  on the ball 1035  passed 53.5 /100  shots 1353 near: mean 1.58 median 1.18 under 1.5 m 71% contest 0.253  pokes 8  pts/game 70.7  | L2+still s 1216 creeping 1.8% longest 0.19 starts/min 31.7 short 0.9
+1 blue old3                    games 32  on the ball 1037  passed 48.6 /100  shots 1355 near: mean 1.68 median 1.18 under 1.5 m 68% contest 0.260  pokes 12  pts/game 70.1  | L2+still s 1214 creeping 4.7% longest 1.48 starts/min 33.4 short 0.5
+1 red new                      games 32  on the ball 999   passed 54.8 /100  shots 1398 near: mean 1.58 median 1.18 under 1.5 m 74% contest 0.313  pokes 3  pts/game 63.3  | L2+still s 1201 creeping 1.5% longest 0.24 starts/min 35.1 short 1.4
+1 red old3                     games 32  on the ball 932   passed 52.8 /100  shots 1355 near: mean 1.57 median 1.18 under 1.5 m 72% contest 0.321  pokes 7  pts/game 61.2  | L2+still s 1151 creeping 4.0% longest 1.21 starts/min 35.4 short 0.7
+
+new                            games 64  on the ball 2034  passed 54.1 /100  shots 2751 near: mean 1.58 median 1.18 under 1.5 m 72% contest 0.284  pokes 11  pts/game 67.0  | L2+still s 2417 creeping 1.7% longest 0.24 starts/min 33.4 short 1.2
+old3                           games 64  on the ball 1969  passed 50.6 /100  shots 2710 near: mean 1.63 median 1.18 under 1.5 m 70% contest 0.290  pokes 19  pts/game 65.6  | L2+still s 2365 creeping 4.4% longest 1.48 starts/min 34.4 short 0.6
+
+passed per 100     new minus old3 3.69 +/- 3.29 over 64 pairs
+mean m at shots    new minus old3 -0.05 +/- 0.08 over 64 pairs
+pokes a game       new minus old3 -0.13 +/- 0.15 over 64 pairs
+points against     new minus old3 1.39 +/- 3.38 over 64 pairs
