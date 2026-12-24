@@ -1,0 +1,46 @@
+a6	stands	met ahead	19
+a6	stands	met out	41
+a6	stands	met h	85
+a6	stands	met elbow behind	-3
+a6	stands	met elbow bend	17
+a6	stands	let ahead	22
+a6	stands	let out	33
+a6	stands	let h	87
+a6	stands	hold s	0.32
+a6	stands	elbow behind sh, most	14
+a6	stands	elbow bend most	93
+a6	stands	hand highest	111
+a6	stands	trunk lean	-1
+a6	stands	trunk moves in a bounce	1
+a6	stands	ball shoulder lower by	2
+a6	stands	shoulder moves in a bounce	0
+a6	stands	off hand: elbow bend	27
+a6	stands	off hand moves up-down	1
+a6	stands	off hand moves fore-aft	1
+a6	stands	off hand ahead	17
+a6	stands	off hand out	23
+a6	stands	off hand h	83
+a6	stands	hips h	97
+a6	runs	met ahead	33
+a6	runs	met out	34
+a6	runs	met h	79
+a6	runs	met elbow behind	5
+a6	runs	met elbow bend	27
+a6	runs	let ahead	40
+a6	runs	let out	23
+a6	runs	let h	86
+a6	runs	hold s	0.34
+a6	runs	elbow behind sh, most	15
+a6	runs	elbow bend most	95
+a6	runs	hand highest	111
+a6	runs	trunk lean	16
+a6	runs	trunk moves in a bounce	15
+a6	runs	ball shoulder lower by	1
+a6	runs	shoulder moves in a bounce	12
+a6	runs	off hand: elbow bend	104
+a6	runs	off hand moves up-down	28
+a6	runs	off hand moves fore-aft	26
+a6	runs	off hand ahead	36
+a6	runs	off hand out	18
+a6	runs	off hand h	116
+a6	runs	hips h	99

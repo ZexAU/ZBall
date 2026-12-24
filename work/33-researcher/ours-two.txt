@@ -1,0 +1,46 @@
+two	stands	let ahead	38
+two	stands	let out	32
+two	stands	let h	80
+two	stands	hold s	0.50
+two	stands	elbow behind sh, most	13
+two	stands	elbow bend most	117
+two	stands	hand highest	123
+two	stands	trunk lean	15
+two	stands	trunk moves in a bounce	2
+two	stands	ball shoulder lower by	5
+two	stands	shoulder moves in a bounce	3
+two	stands	off hand: elbow bend	49
+two	stands	off hand moves up-down	2
+two	stands	off hand moves fore-aft	23
+two	stands	off hand ahead	5
+two	stands	off hand out	34
+two	stands	off hand h	83
+two	stands	hips h	92
+two	stands	met ahead	21
+two	stands	met out	44
+two	stands	met h	87
+two	stands	met elbow behind	11
+two	stands	met elbow bend	75
+two	runs	met ahead	34
+two	runs	met out	39
+two	runs	met h	93
+two	runs	met elbow behind	22
+two	runs	met elbow bend	79
+two	runs	let ahead	46
+two	runs	let out	29
+two	runs	let h	76
+two	runs	hold s	0.53
+two	runs	elbow behind sh, most	24
+two	runs	elbow bend most	117
+two	runs	hand highest	123
+two	runs	trunk lean	41
+two	runs	trunk moves in a bounce	14
+two	runs	ball shoulder lower by	-1
+two	runs	shoulder moves in a bounce	12
+two	runs	off hand: elbow bend	57
+two	runs	off hand moves up-down	18
+two	runs	off hand moves fore-aft	47
+two	runs	off hand ahead	31
+two	runs	off hand out	20
+two	runs	off hand h	86
+two	runs	hips h	100

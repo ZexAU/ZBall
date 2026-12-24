@@ -1,0 +1,34 @@
+starts {"letter":"G","x":-0.004605532168560059,"z":0.0007154335831343222,"v":0.016245970115325352,"hand":-1,"state":"hand","yaw":0.7853981633974483,"hh":1.75,"steps":137,"kept":0,"left":0}
+key e            picture changed 15% | yaw 0.79 -> 4.09
+key q            picture changed 15% | yaw 4.31 -> 1.01
+key x            picture changed 64% | hh 1.75 -> 6.00
+key z            picture changed 70% | hh 6.00 -> 0.97
+key v            picture changed 50% | yaw 1.01 -> 0.79, hh 0.85 -> 1.75
+pad right stick right picture changed 15% | yaw 0.79 -> 4.09
+pad right stick left picture changed 15% | yaw 4.31 -> 1.01
+pad right stick down picture changed 65% | hh 1.75 -> 6.00
+pad right stick up picture changed 72% | hh 6.00 -> 0.85
+pad left stick up picture changed 67% | x -0.00 -> -3.98, z 0.00 -> -2.94, v 0.00 -> 4.79
+pad left stick down picture changed 29% | x -5.76 -> -3.23, z -4.86 -> -1.62, v 0.26 -> 4.51
+pad A            picture changed 14% | v 0.20 -> 0.04, hand -1.00 -> 1.00
+pad Y            picture changed 63% | x -1.98 -> -0.00, z -0.30 -> 0.00, hand 1.00 -> -1.00
+pad RB           picture changed 27% | letter G -> J, x 0.01 -> 0.25, z 0.00 -> 0.21
+pad LB           picture changed 17% | letter J -> G
+pad cross right  picture changed 30% | letter G -> J, x 0.22 -> 0.45, z 0.22 -> 0.43
+pad cross left   picture changed 19% | letter J -> G
+pad R3           picture changed 69% | hh 0.75 -> 1.75
+key w            picture changed 36% | x 0.40 -> -3.90, z 0.41 -> -2.90, v 0.00 -> 4.75
+key a            picture changed 61% | x -5.27 -> -9.59, z -4.43 -> -0.41, v 0.24 -> 4.59
+key s            picture changed 77% | x -11.61 -> -8.34, z 1.44 -> 5.55, v 0.41 -> 4.28
+key d            picture changed 33% | x -6.98 -> -2.76, z 6.82 -> 3.33, v 0.10 -> 4.62
+key Space        picture changed 16% | v 0.57 -> 0.02, hand -1.00 -> 1.00
+key 2            picture changed 22% | letter G -> J, z 1.21 -> 0.93, hand 1.00 -> -1.00
+key 3            picture changed 14% | letter J -> V
+key r            picture changed 37% | x -0.71 -> 0.08, z 0.84 -> 0.01
+key 1            picture changed 6% | letter V -> G
+click #men button:nth-child(2) picture changed 21% | letter G -> J, x 0.09 -> 0.31, z -0.02 -> 0.13
+click #men button:nth-child(3) picture changed 13% | letter J -> V
+click #mid       picture changed 19% | x 0.36 -> 0.07
+click #view      picture changed 5% | 
+kept: Your whole visit is kept, 1:53 so far. 29 pieces, biggest 17017 letters, steps 14180 | noState 
+errors: none

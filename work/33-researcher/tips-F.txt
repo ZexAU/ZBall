@@ -1,0 +1,2 @@
+F stands push mid 5.1 90% 6.2 | catch mid 2.6 90% 3.9 n 30
+F runs push mid 6.5 90% 6.6 | catch mid 3.4 90% 3.8 n 34

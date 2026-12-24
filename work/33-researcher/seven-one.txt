@@ -1,7 +1,7 @@
 === one
- stands, 1.3 touches/s | at the catch ball from hips: ahead 37 cm, out to the side 35 , height 78 | elbow behind the shoulder while the hand is on it: mid 10 most 22 , below shoulder least 22 | ball shoulder dip range 5.3 cm | hand biggest step 9.9 cm; arm turns about itself most 5 deg in one step, over 15 deg 0.0 a s
-   off hand moves (5-95%): fore-aft 41.7 up-down 5.2 cm; elbow bent 51 deg
- takes off with the ball: trunk leans most 51 deg at 0.46 s, comes back up 13 deg in the next 0.5 s | ball in the hand farthest BEHIND his hips -30 cm (worst 13 ) | longest time on the hand 0.50 s, worst 0.69
- stick behind him from a stand: goes backward for 0.00 s and 0.00 m (worst 0.04 ), faces that way after 0.86 s (never: 0 )
- on random sticks: the hand changes its speed in one step, as he lets go of the ball: mid 1.30 90% 3.49 cm; any other moment mid 0.45 90% 1.29 cm | ball over 80 cm from his hips 2.2% of the time
- answer: from a stand to 3 m/s 0.57 s; top 4.9 m/s, off the line 2 deg mid 7 95%; in a run to 3 m/s the new way: 90 left 0.43 (worst 0.67) 90 right 0.58 (worst 0.79) 180 1.42 (worst 1.77) ; stops in 0.68
+ stands, 1.4 touches/s | at the catch ball from hips: ahead 23 cm, out to the side 34 , height 70 | elbow behind the shoulder while the hand is on it: mid 11 most 20 , below shoulder least 23 | ball shoulder dip range 9.5 cm | hand biggest step 6.1 cm; arm turns about itself most 5 deg in one step, over 15 deg 0.0 a s
+   off hand moves (5-95%): fore-aft 27.5 up-down 8.1 cm; elbow bent 49 deg
+ takes off with the ball: trunk leans most 52 deg at 0.45 s, comes back up 14 deg in the next 0.5 s | ball in the hand farthest BEHIND his hips -29 cm (worst 6 ) | longest time on the hand 0.50 s, worst 0.69
+ stick behind him from a stand: goes backward for 0.00 s and 0.00 m (worst 0.10 ), faces that way after 0.73 s (never: 0 )
+ on random sticks: the hand changes its speed in one step, as he lets go of the ball: mid 1.27 90% 3.37 cm; any other moment mid 0.46 90% 1.34 cm | ball over 80 cm from his hips 2.7% of the time
+ answer: from a stand to 3 m/s 0.57 s; top 4.3 m/s, off the line 3 deg mid 7 95%; in a run to 3 m/s the new way: 90 left 0.33 (worst 0.56) 90 right 0.53 (worst 0.99) 180 1.47 (worst 1.93) ; stops in 0.73

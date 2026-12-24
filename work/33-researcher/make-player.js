@@ -16,4 +16,6 @@ put("return { make, step, pure, ahead, faces,","return { make, step, pure, ahead
 // no stick: he keeps looking where he looked. The recorded players walk round on the spot as they dribble; that turning is taken out round the foot he stands on
 put("    m.info.turn = turned / dt;","    { if (l > 0.12 || Math.hypot(m.vx, m.vz) > 1.2) m.rest = undefined; else { if (m.rest === undefined) m.rest = m.yaw; m.restK = (m.restK || 0) + clamp(clamp(wrap(m.rest - m.yaw) / 0.2, -S.restTurn, S.restTurn) - (m.restK || 0), -12 * dt, 12 * dt); swing(m, m.restK * dt); } if (m.rest === undefined) m.restK = 0; }\n    m.info.turn = turned / dt;");
 put("    airOff: 0.1,","    restTurn: 2.2, airOff: 0.1,");
+// the way he is asked to go counts for more, so that a straight run is made of runs and not of turns (runs.js: 2.7 to 6.5 m/s before, 4.0 to 5.4 after; player 102 himself swings about 4.2 to 5.2)
+put("wBody: 0.8,","wBody: 1.5,");put("wSpin: 1,","wSpin: 4,");put("wAgain: 2,","wAgain: 1.2,");
 fs.writeFileSync(__dirname+'/player-man.js','// made by make-player.js: change it there, or in search33.js\n'+s);

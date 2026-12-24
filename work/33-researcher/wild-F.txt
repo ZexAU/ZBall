@@ -1,0 +1,1 @@
+F min 3.0 | flights 244 helped 14.3% most 1.43 m | over 1 s without a hand 1 slips 0 | air 0.15 0.32 0.45 0.57 hold 0.22 0.41 0.58 0.74 | joint speed change in a step m/s 99% 3.83 99.9% 7.64 most 37 over 6: 588 | 16 26% 102 21% M2 18% F1 11% M1 10% 06 7% 127 4%

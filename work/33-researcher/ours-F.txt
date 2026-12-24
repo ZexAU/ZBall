@@ -1,0 +1,46 @@
+F	stands	let ahead	31
+F	stands	let out	39
+F	stands	let h	84
+F	stands	hold s	0.42
+F	stands	elbow behind sh, most	27
+F	stands	elbow bend most	102
+F	stands	hand highest	109
+F	stands	met ahead	24
+F	stands	met out	44
+F	stands	met h	76
+F	stands	met elbow behind	14
+F	stands	met elbow bend	37
+F	stands	trunk lean	32
+F	stands	trunk moves in a bounce	13
+F	stands	ball shoulder lower by	2
+F	stands	shoulder moves in a bounce	13
+F	stands	off hand: elbow bend	83
+F	stands	off hand moves up-down	5
+F	stands	off hand moves fore-aft	10
+F	stands	off hand ahead	34
+F	stands	off hand out	25
+F	stands	off hand h	86
+F	stands	hips h	95
+F	runs	met ahead	36
+F	runs	met out	33
+F	runs	met h	87
+F	runs	met elbow behind	0
+F	runs	met elbow bend	28
+F	runs	let ahead	30
+F	runs	let out	32
+F	runs	let h	94
+F	runs	hold s	0.37
+F	runs	elbow behind sh, most	15
+F	runs	elbow bend most	116
+F	runs	hand highest	123
+F	runs	trunk lean	12
+F	runs	trunk moves in a bounce	14
+F	runs	ball shoulder lower by	-1
+F	runs	shoulder moves in a bounce	11
+F	runs	off hand: elbow bend	113
+F	runs	off hand moves up-down	33
+F	runs	off hand moves fore-aft	25
+F	runs	off hand ahead	33
+F	runs	off hand out	16
+F	runs	off hand h	118
+F	runs	hips h	101

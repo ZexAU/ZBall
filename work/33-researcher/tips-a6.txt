@@ -1,0 +1,2 @@
+a6 stands push mid 6.0 90% 6.5 | catch mid 4.9 90% 5.6 n 36
+a6 runs push mid 6.2 90% 7.5 | catch mid 4.8 90% 6.1 n 37

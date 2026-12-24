@@ -1,0 +1,2 @@
+one stands push mid 4.0 90% 4.3 | catch mid 4.1 90% 7.0 n 31
+one runs push mid 6.1 90% 6.1 | catch mid 5.7 90% 5.7 n 32

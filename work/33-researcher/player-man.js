@@ -9,9 +9,9 @@ const Man = (() => {
   const node = typeof module !== 'undefined', PARTS = [node ? require('./pool-players.js') : POOL_PLAYERS], P = PARTS[0], ARMS_ = null, FPS = 60, K = P.keys, NK = K.length, ix = Object.fromEntries(K.map((k, i) => [k, i * 3]));
   const S = {   // every setting in one place
     jog: 4.5, up: 9, down: 8,                 // what the stick asks for: how fast, how hard he speeds up and brakes (m/s, m/s²)
-    look: [0.15, 0.3, 0.5, 0.8], wGo: 1.4, wLook: [10, 8, 5, 2.5], wFace: 1.5, wSpin: 1, wRun: 2, wOut: 0.5, farFit: 4, wFar: 0.6, wAgain: 2, wBusy: 0.5, wLow: 15, busyHip: 0.87, wLiked: 0.5, wStandFace: 0,
+    look: [0.15, 0.3, 0.5, 0.8], wGo: 1.4, wLook: [10, 8, 5, 2.5], wFace: 1.5, wSpin: 4, wRun: 2, wOut: 0.5, farFit: 4, wFar: 0.6, wAgain: 1.2, wBusy: 0.5, wLow: 15, busyHip: 0.87, wLiked: 0.5, wStandFace: 0,
     wDef: 2.5, wCasual: 0.8, wHard: 0.2, wStand: 1.8, wLow2: 2.5, wLong: 5, longT: 0.15, ahead: 0.3, hardFor: 1.4, hardOut: 0.6, turnGentle: 50, easyGo: 0.4, easyAgain: 0.2, wEased: 0.8, wBend: 1.5, wStill: 1.5, easyRot: 1, wayTurn: 3.5, jogLow: 3, wFaceLow: 5,   // the tags' leaning: L2's defence without L2, casual, hard, his stand, L2 held; dearer with time in the wrong part; how long a thrown stick counts as hard; what still is a gentle turn (degrees); L2's pace
-    wFoot: 11, wFootV: 0.16, wBody: 0.8, wHip: 14, wLean: 2.5, wHand: 0.5, wDown: 0.35, wShort: 1.2, wStay: 0.7, wRot: 1.0, wOwn: 1, rotMost: 0.6,
+    wFoot: 11, wFootV: 0.16, wBody: 1.5, wHip: 14, wLean: 2.5, wHand: 0.5, wDown: 0.35, wShort: 1.2, wStay: 0.7, wRot: 1.0, wOwn: 1, rotMost: 0.6,
     wAir: 12,      // a piece of dribbling while he has no ball
     wRest: 2, stayV: 0.1, stayMin: 0.35, stayRate: 0.55, stayEase: 0.35,   // his easy stand: how still it must be (m/s), the shortest that will do (s), how fast he sways in it (of the recorded), how soon that sway turns round (s)
     wOpen: 0,      // M201, way two: running, starting and standing he leans to pieces in which a man carries himself open (tag open); 0: he does not ask (Trial A6)

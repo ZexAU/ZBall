@@ -1,0 +1,2 @@
+two stands push mid 4.4 90% 4.4 | catch mid 2.8 90% 2.8 n 30
+two runs push mid 5.4 90% 5.7 | catch mid 4.0 90% 4.4 n 29

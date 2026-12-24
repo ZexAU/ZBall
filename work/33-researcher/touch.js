@@ -5,7 +5,7 @@
 'use strict';
 const TouchOf = Man => {
   const L = Man.LEN, UA = L.elbowL, FA = L.wristL, HA = L.tipL / 2, B = Man.balls, FPS = B.FPS;
-  const S = { g: 9.81, e: 0.8, r: 0.12, grip: 0.135, rate: [0.72, 1.3], rateHalf: 0.03, half: 0.05, lay: 7, pushT: 0.13, vd: [2.2, 6.5], high: 1.2, pushV: 3.5, metLow: 0.42, near: 0.5, take: 0.3, airLeast: 0.2, side: 3, spin: 1, air: 30, back: 90, reach: 0.97, lean: 0.35, leanHalf: 0.05, handHalf: 0.022, elbow: 14, hold: 0.95 };
+  const S = { g: 9.81, e: 0.8, r: 0.12, grip: 0.135, rate: [0.72, 1.3], paceMost: 5.4, rateHalf: 0.03, half: 0.05, lay: 7, pushT: 0.13, vd: [2.2, 6.5], high: 1.2, pushV: 3.5, metLow: 0.42, near: 0.5, take: 0.3, airLeast: 0.2, side: 3, spin: 1, air: 30, back: 90, reach: 0.97, lean: 0.35, leanHalf: 0.05, handHalf: 0.022, elbow: 14, hold: 0.95 };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
   const spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const u = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(u, v), d = dot(u, v) * (1 - c); return V(v.x * c + x.x * s + u.x * d, v.y * c + x.y * s + u.y * d, v.z * c + x.z * s + u.z * d); };
   const toward = (u, w, most) => { const a = Math.acos(clamp(dot(u, w), -1, 1)); if (a <= most) return w; let x = cross(u, w); if (len(x) < 1e-5) x = V(-u.z, 0, u.x + 1e-3); return unit(spin(u, mul(unit(x), most))); };
@@ -32,7 +32,7 @@ const TouchOf = Man => {
     // what the search is told
     b.T = b.state === 'air' ? Math.max(dt, b.T - dt) : 0; const at = b.state === 'air' ? fly(b, b.T) : b;
     m.ball = side; m.tb = { air: b.state === 'air', side, T: b.T, at, age: b.t, down: b.state === 'hand' && (b.vy < -0.6 || !!b.goal), want: b.want && b.state === 'hand', p: b.P, v: b.Pv };
-    let rate = 1; if (b.state === 'air' && B.ST[f0] === 0) rate = clamp(Math.max(tl0, 0.008) / Math.max(b.T, 0.008), S.rate[0], S.rate[1]); m.rate += (rate - m.rate) * (1 - Math.pow(0.5, dt / S.rateHalf));
+    let rate = 1; if (b.state === 'air' && B.ST[f0] === 0) rate = clamp(Math.max(tl0, 0.008) / Math.max(b.T, 0.008), S.rate[0], Math.max(1, Math.min(S.rate[1], S.paceMost * m.rate / Math.max(2.5, Math.hypot(m.vx, m.vz))))); m.rate += (rate - m.rate) * (1 - Math.pow(0.5, dt / S.rateHalf));
     let J = Man.step(m, st, dt); return step(b, m, J, dt);
   }
   function step(b, m, J, dt) {
