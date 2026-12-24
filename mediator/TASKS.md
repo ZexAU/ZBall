@@ -282,9 +282,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M178: The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
-Status: In progress        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
+Status: Ready for review        Issue: -        Opened: 22 Dec 2026        Branch: main        Size: 120 minutes (95 building, 25 measuring)        For: big, the first piece of him in the real game; behind a switch that is off, so CJ's normal game does not move. Written anew 24 Dec 15:35 on topic 24, its check and Trial A5; the plan of 22 Dec (the old sandbox's feet drawn on every player) is dropped
 Owner: agent
-Result: -
+Result: mostly | The man of Trial A5 plays in Practice at ?man=new, joint for joint, and shoots, lays in, dunks and picks up; as a shot begins his arms are quicker than line 3 allows, because the game's own shot is.
 Area: src/newman/ (new), src/player.js, src/handling.js, src/dribble.js, src/loop.js, src/sbody.js, src/boot.js, src/tuning.js, src/panel.js, src/bugroots.js, tools/ (its checks), docs/movement-animation.md
 CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
@@ -331,7 +331,20 @@ c. Ten minutes of random pad in Practice: errors, a ball or man out of the world
 d. The normal game, 1v1, 2v2 and online, with the switch off.
 Reading rule: lines 1 and 7 exact, line 2 to its centimetre. Stop condition: (2) comes first. If layups or dunks will not go in the time, leave them out (the right stick then always shoots) and say so first in the Results. If the jump shot will not go either, push him with dribbling and picking up only and let CJ steer that: whether he is the man comes before whether he scores.
 Expected in CJ's game: at https://zexau.github.io/ZBall/?man=new he steers the man of Trial A5 on the real court, and can shoot, a touch later than today when the ball is on its way down. No sprint, no pass. His normal link is as it was.
-Results (Agent): -
+Results (Agent): commit 0e2f6f6 on main; live at https://zexau.github.io/ZBall/?man=new. CJ's correction (L2 with the ball is the game's protect) is in.
+  - **Missed, line 3's joints.** Over to the game: a joint faster than 1.5 times its own fastest before and after in 40 of 40 shots (middle 2.5, most 4.4), 19 of 20 gathers for a layup, 6 of 10 for a dunk, 16 of 20 presses of L2; 8 of 20 pick-ups (most 2.0). Back to him: 2 of 90 (most 1.58). What is left is mostly the game's own animation: its shot brings the ball from the hip to over the head at 14 to 19 m/s. Counting the game's own speed too, 7 of 84 changes round a shot are over (most 1.7). For scale: today's man, as his shot begins, has a joint at 104 m/s in the middle case (he is turned to the rim in one step). Slower arms would need a slower shot, which is not mine to change.
+  - **Changed against the Spec, (2): not rounded, but worked out with maths of his own** (`src/newman/maths.js`). With the ball he is chaotic: rounded to a millionth each step he parted from the page after 3 to 4 s, so rounding and line 2 could not both hold. Sines made of + - * / and the root alone are the same in Node and every browser. What the game hands him is still rounded, at the changes of hands.
+  - Line 1: regression same as baseline, browser and Node, switch off; `npm run check` passed once (before the L2 stage; the regression again after it); a plain visit asks for 0 of his files. Baseline not recorded anew: the switch is off.
+  - Line 2: `node tools/newman-check.js same`, 20 sticks of 20 s with hand changes, 5 without the ball, 5 with L2 and no ball: joints 0.000 mm apart, ball 0.001 mm. A5's files at 88ad46a are given the same maths there (and two cubes written out). With Node's own sines they part by a centimetre after 10 to 18 s, as two browsers showing the trial page would.
+  - Line 3, the rest: `... hand`: 40 shots, 20 layups, 10 dunks, 20 pick-ups, 20 times L2: every one goes out and he goes on. The standing foot glides 2.9 cm at most. Press to release, middle and worst: him 0.69 and 0.97 s, today's man 0.48 and 0.87. The dunks are with a springier player (jump 5.6 m/s): the usual one at 4.6 m/s is 2 to 4 cm short at a jog and lays it up. One of the ten was a layup.
+  - Line 4: `... make`, 200 standing shots a spot, let go in the green: 2.5 m 96.5% against 98.5, 5 m 98.5 against 98.0, 7.2 m 93.5 against 95.0; all inside two sigma (3.1, 2.6, 4.7).
+  - Line 5: `node tools/newman-page.js --url https://zexau.github.io/ZBall/` after the push: on, row there and back, no errors.
+  - Line 6, looked at as strips of stills (not kept): start, 180, side to side beside the trial page, a shot off the dribble, a layup, a ball picked up, L2. I saw the same man, no leap, no limb broken. No real pad and no moving picture: how it feels is not judged.
+  - Line 7: `node tools/newman-page.js replay`, 30 s: plays again, 3 of 3 checkpoints the same to the last digit. The largest difference in a row is 0.5 mm, the file's own rounding.
+  - Outside the Area, a line or two each: `src/control.js`, `main.js`, `menu.js`, `menuplay.js`, `camera.js`; `docs/menu-spec.md`, `CLAUDE.md`, `docs/STATE.md`.
+  - Choices to look at: X changes hands with the ball (as on the trial page) and jumps without it, so with Shot mode Split he has only the set shot; O does nothing. R2 with the right stick still asks for a dunk. The visit's player is 1.90 m with a 1.98 m wingspan, as the recordings are, with the player's own ratings. So near, the hoop is often off the picture until he zooms out. Nothing set in the visit is saved.
+  - Not done: a defender or team-mate put on in Practice setup (drawn and in his way, but not tried); a phone; the check's a to d.
+  - Proposal: M200 mends A5's files on `motion-oneshot`; `src/newman/man.js` is that file but for one line at its top, `ball.js` but for that, two cubes and the game-only part.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
