@@ -1,0 +1,4 @@
+near-bot-t1s {"way":"t","duel":{"stand":1,"shield":1,"ease":1},"pull":{"run":0},"rounds":25,"seed":5}
+run-bot-t1s {"way":"t","duel":{"stand":1,"shield":1,"ease":1},"pull":{"run":1.0},"rounds":25,"seed":5}
+near-bot-b1s {"way":"b","duel":{"stand":1,"shield":1,"ease":1},"pull":{"run":0},"rounds":25,"seed":5}
+run-bot-b1s {"way":"b","duel":{"stand":1,"shield":1,"ease":1},"pull":{"run":1.0},"rounds":25,"seed":5}

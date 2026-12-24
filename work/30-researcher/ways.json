@@ -1,1 +1,1 @@
-{"base": {}, "ways": {"J": {"way": "t"}, "K": {"way": "b"}}}
+{"base": {"stand": 0, "shield": 0, "ease": 0}, "ways": {"J": {"way": "t"}, "K": {"way": "b"}, "L": {"way": "t", "stand": 1, "shield": 1, "ease": 1}}}
