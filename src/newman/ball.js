@@ -154,7 +154,7 @@ const BallOf = Man => {
      to where he begins to dribble it, and from there it is his ball as ever. Nothing on the trial page comes here. */
   function pick(b, m, J, o) {   // o: { x, y, z, vx, vy, vz, hand }
     Object.assign(b, { x: o.x, y: o.y, z: o.z, vx: o.vx, vy: o.vy, vz: o.vz, state: 'lift', hand: o.hand, to: o.hand, t: 0, plan: null, m: null, p: palmAt(J, N(o.hand)), pv: V(m.vx, 0, m.vz) });
-    const d = len(sub(b.p, V(b.x, b.y, b.z))) - S.r; b.T1 = clamp(d / 5, 0.03, 0.25); b.T = b.T1 + clamp(0.1 + 0.35 * Math.abs(o.y - 0.85) + 0.25 * Math.hypot(o.x - m.x - 0.32 * Math.sin(m.yaw), o.z - m.z - 0.32 * Math.cos(m.yaw)), 0.12, 0.5);
+    const d = len(sub(b.p, V(b.x, b.y, b.z))) - S.r; b.T1 = clamp(d / 4, 0.03, 0.3); b.T = b.T1 + clamp(0.14 + 0.4 * Math.abs(o.y - 0.85) + 0.25 * Math.hypot(o.x - m.x - 0.32 * Math.sin(m.yaw), o.z - m.z - 0.32 * Math.cos(m.yaw)), 0.14, 0.55);
   }
   function lift(b, m, dt) {
     if (b.t < b.T1) { b.vy -= S.g * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; if (b.y < S.r) { b.y = S.r; b.vy = Math.abs(b.vy) < 0.6 ? 0 : -b.vy * S.e; } return; }
@@ -163,7 +163,7 @@ const BallOf = Man => {
     if (left <= dt * 1.5) { b.state = 'hand'; b.t = 0; b.plan = null; b.look = 0; b.f = V(0, 9, 0); b.uo = null; b.log.push({ t: m.t, k: 'met', hand: b.hand, y: b.y, vy: b.vy, gap: 0, air: 0, n: 0, stray: 0 }); }
   }
   function liftPalm(b, m, sh, dt) {
-    const c = V(b.x, b.y, b.z); if (b.t < b.T1) { const f = fly(b, b.T1 - b.t), q = V(f.x, f.y, f.z), u = unit(sub(V(sh.x, sh.y, sh.z), q)), a = drive(b.p, b.pv, add(q, u, S.r), V(b.vx, 0, b.vz), Math.max(b.T1 - b.t, 0.03), S.handAcc * 2); b.u = u; b.pv = add(b.pv, a, dt); b.p = add(b.p, b.pv, dt); return; }
+    const c = V(b.x, b.y, b.z); if (b.t < b.T1) { const f = fly(b, b.T1 - b.t), q = V(f.x, f.y, f.z), u = unit(sub(V(sh.x, sh.y, sh.z), q)), a = drive(b.p, b.pv, add(q, u, S.r), V(b.vx, 0, b.vz), Math.max(b.T1 - b.t, 0.03), S.handAcc); b.u = u; b.pv = add(b.pv, a, dt); b.p = add(b.p, b.pv, dt); return; }
     b.u = toward(b.u, face(m, m.yaw, b.hand, b.vx - m.vx, b.vz - m.vz), S.turn * dt); track(b, add(c, b.u, S.r), V(b.vx, b.vy, b.vz), dt, S.armAcc);
   }
   // the palm follows its place on the ball, position and speed, no harder than an arm can

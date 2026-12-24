@@ -43,7 +43,7 @@ async function open(browser, root, opts) {
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.route('**/*', serve(root, opts));
   await page.addInitScript(initPage, { freeze: opts.freeze, noTitle: opts.noTitle, gait: GAIT_ARG, apx: process.env.ZBALL_AP || '' });
-  await page.goto('http://game.test/index.html');
+  await page.goto('http://game.test/index.html' + (opts.query || ''));   // opts.query: '?man=new', the visit with the man of Trial A5 (M178)
   try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 60000, polling: 100 }); }
   catch (e) { console.log('Page did not start. Errors:', errors, await page.evaluate(() => window.__log && window.__log.text())); throw e; }
   return { page, errors };

@@ -163,7 +163,7 @@ function frame(now) {
     handMesh.position.set(hp.x, hp.y, hp.z);
     drawFinishArm(pp, player.rotation.y, hp);       // your arm on a dunk or layup (src/finishing.js)
   }
-  if (nmOn()) nmDraw(a); else drawSkeletons(pp, player.rotation.y);
+  if (!nmOn() || P.mateOn || def.on) drawSkeletons(pp, player.rotation.y); if (nmOn()) nmDraw(a);   // M178: he is drawn from his own steps
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);

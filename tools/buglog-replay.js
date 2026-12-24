@@ -20,7 +20,8 @@ async function replay(d, opts = {}) {
   // headless Chromium (the engine the file was recorded in, when it is the same version, replays bit for bit).
   // M132: it also gets the Math of the browser the file was recorded in (tools/winmath.js): CJ plays in Firefox on Windows, whose sin, cos, tan and hypot end in another last digit.
   const math = opts.math === false ? null : mathOf(d.header && d.header.userAgent);
-  let eng; if (opts.engine === 'node') eng = await nodeEngine(); else { try { eng = await chromiumEngine(math); } catch (e) { if (opts.engine === 'chromium') throw e; eng = await nodeEngine(); eng.fellBack = String(e.message).split('\n')[0]; } }   // 'auto' (the default): Chromium if it can start, else the headless sim
+  const man = d.checkpoints.some(c => c.snap && c.snap.roots.NM);   // M178: recorded in a visit with the man of Trial A5: his files are needed
+  let eng; if (opts.engine === 'node') eng = await nodeEngine(); else { try { eng = await chromiumEngine(math, man ? '?man=new' : ''); } catch (e) { if (opts.engine === 'chromium') throw e; eng = await nodeEngine(); eng.fellBack = String(e.message).split('\n')[0]; } }   // 'auto' (the default): Chromium if it can start, else the headless sim
   const run = eng.run;
   const D = bugDecode(d), hz = d.hz, ids = d.schema.ids;
   await run(`globalThis.__fnow = 0; globalThis.__rq = []; globalThis.__rk = 0; globalThis.__rem = {}; globalThis.__bad = 0; globalThis.__pad = null; globalThis.__ng = 0; globalThis.__seen = {};
@@ -151,9 +152,9 @@ async function nodeEngine() {
   return { name: 'node ' + process.version, run: async code => g.run(code), clock: '__nowMs = function () { return __fnow; };', step: 'stepPhysics', poses: false, close: async () => {} };
 }
 // the real game page in headless Chromium, its frame loop stopped (tools/page.js)
-async function chromiumEngine(math) {
+async function chromiumEngine(math, query) {
   const { open, launch, ROOT } = require('./page');
-  const browser = await launch(), { page } = await open(browser, ROOT, { freeze: true, edit: math && math.edit });
+  const browser = await launch(), { page } = await open(browser, ROOT, { freeze: true, edit: math && math.edit, query });
   const ver = browser.version();
   return {
     name: 'Chromium ' + ver,

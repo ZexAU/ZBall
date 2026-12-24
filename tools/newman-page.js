@@ -1,5 +1,6 @@
 // newman-page.js (M178): the visit ?man=new in a real page (Chromium), from this folder or from a web address.
 //   node tools/newman-page.js [--url https://zexau.github.io/ZBall/] [--shots FOLDER]    he is on (read back from the game), a made-up pad: dribble, X, right stick, O; the row changes him and back; errors; and a plain visit asks for no byte of his (line 5)
+//   node tools/newman-page.js replay [--secs 30]    a bug log with him, recorded and played again (line 7)
 'use strict';
 const { launch, ROOT } = require('./page'), fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; }, URL_ = arg('--url', ''), OUT = arg('--shots', '');
@@ -30,5 +31,16 @@ async function main() {
   await pad(page, [0, 0, 0, 0], [14]); await page.waitForTimeout(120); await pad(page, [0, 0, 0, 0]); await page.waitForTimeout(200); const f = await state(page); say('and him again', f.on);
   await page.keyboard.press('Escape'); say(errors.length + ' errors ' + errors.join(' | '), !errors.length); await browser.close(); console.log(ok ? 'The visit works' : 'THE VISIT FAILED'); if (!ok) process.exitCode = 1;
 }
+// a bug log of so many seconds with him, a scripted person at the pad (dribbles, both hands, L2, shots, finishes, jumps, rebounds), recorded in the page and played again with tools/buglog-replay.js (line 7)
+async function replayed(SECS) {
+  const { open: openPage, launch: go } = require('./page'), { replay } = require('./buglog-replay'), browser = await go(), { page, errors } = await openPage(browser, ROOT, { freeze: true, query: '?man=new' });
+  const d = await page.evaluate(secs => (0, eval)(`((secs) => { let now = performance.now(), s = 4711; Object.defineProperty(performance, 'now', { value: () => now, configurable: true }); renderer.render = () => {}; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647; let until = -1, st = null, fresh = false; window.__n = {};
+    input.sample = () => { if (simTime > until) { until = simTime + 0.25 + rnd() * 0.8; fresh = true; const a = rnd() * 2 * Math.PI, b = ballBody.translation(), p = playerBody.translation(), wx = ctl.state === 'free' ? b.x - p.x : Math.sin(a) + (Math.abs(p.x) > 11 ? -p.x : 0), wz = ctl.state === 'free' ? b.z - p.z : Math.cos(a) + (Math.abs(p.z) > 6 ? -p.z : 0), l = Math.hypot(wx, wz) || 1, m = rnd() < 0.15 ? 0 : 0.5 + rnd() / 2, c = Math.cos(camYaw), n = Math.sin(camYaw); st = { x: (wx * c - wz * n) / l * m, y: -(wx * n + wz * c) / l * m, sprint: rnd() < 0.3, protect: rnd() < 0.15, jump: rnd() < 0.25, rs: rnd() < 0.3 ? { x: 0, y: 1, m: 1 } : { x: 0, y: 0, m: 0 } }; }
+      const o = { shoot: false, pass: false, lob: false, bounce: false, reset: false, dribble: false, ...st, jump: st.jump && fresh }; fresh = false; const w = NM.who + (NM.b ? '+ball' : '') + (ctl.pending ? ' ' + (ctl.pending.finish || ctl.pending.kind) : ''); window.__n[w] = (window.__n[w] || 0) + 1; return o; };
+    for (let i = 0; i < secs * 60; i++) { now += 1000 / 60; frame(now); } return JSON.parse(JSON.stringify({ d: bugData(), n: window.__n })); })`)(secs), SECS);
+  await browser.close(); const r = await replay(d.d, { engine: 'chromium' }), E = r.exact; console.log('recorded ' + SECS + ' s, pictures by what he did: ' + JSON.stringify(d.n));
+  console.log('played again: ' + r.ticks + ' steps, largest difference ' + r.maxDev + ' m (the file is rounded to a millimetre), feet ' + r.feet.maxPos + ' m, random draws not in the file ' + r.rndMismatch + ', events ' + r.events.file + ' (' + r.events.missing + ' missing); the whole state at ' + E.checkpoints + ' checkpoints the same to the last digit at ' + E.same + (E.first ? ' first not: ' + JSON.stringify(E.first).slice(0, 600) : '') + '; errors ' + errors.length + ' ' + errors.join('|'));
+  if (!r.ok || r.maxDev > 0.000501 || E.same !== E.checkpoints || r.events.missing || errors.filter(e => !/Failed to load resource/.test(e)).length) { console.log('THE BUG LOG DOES NOT PLAY AGAIN'); process.exitCode = 1; } else console.log('The bug log plays again');
+}
 module.exports = { open, pad, state };
-if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
+if (require.main === module) (process.argv[2] === 'replay' ? replayed(+arg('--secs', 30)) : main()).catch(e => { console.error(e); process.exit(1); });

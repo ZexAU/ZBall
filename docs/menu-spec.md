@@ -327,6 +327,8 @@ menu only), Practice items (Reset ball) move to the Practice pause menu.
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose (**L2 on defence** was a row while CJ tried its four settings, M193; since M195 there is one L2, and the choice is in the tuning panel).
 
+In a visit with `?man=new` (M178) Practice's pause menu has one row more, under Resume: **Man**, Trial A5 or Today's; its description says that R2 is no sprint and holds the motion data's credits. No other visit shows it.
+
 ### 7.11 Online pause (decided by CJ, 14 Dec)
 - **Only the host can pause.** The host's Options press pauses the game **for everyone**. Guests have no pause button.
 - **A paused guest sees the pause screen, not a frozen game.** The guest's screen greys out with "Paused by host" and opens

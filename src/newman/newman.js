@@ -117,12 +117,18 @@ function nmBall(dt) {
 /* ---------------- the body: over to the game and back ---------------- */
 // The game's planted gait begins on his feet: the one that stands stays where it stands, the other goes on from where it is
 function nmSeedGame() {
-  const S = CTX.att.anim = ANIM.player = animNewState(), J = NM.J, kb = animKB(P.plHeight); SKEL_SLEW.you = undefined; NM.G = null; S.pgT = 0; S.pgLastLift = 0; S.pgMove = Math.hypot(pl.vx, pl.vz) > 0.35;
+  const S = CTX.att.anim = ANIM.player = animNewState(), J = NM.J, kb = animKB(P.plHeight), rig = CTX.att.skel; SKEL_SLEW.you = undefined; rig.swv = {}; rig.last = null; nmSeedArms(rig, J); ctl.hsm = ctl.rsm = ctl.recv = null; NM.G = null; S.pgT = 0; S.pgLastLift = 0; S.pgMove = Math.hypot(pl.vx, pl.vz) > 0.35;
   S.pf = [1, -1].map(side => {
     const n = side > 0 ? 'L' : 'R', a = J['ankle' + n], h = J['heel' + n], t = J['toe' + n], up = NM.m.foot[side > 0 ? 0 : 1].down, y = up ? 0 : Math.max(0, a.y - kb.ankleY), yaw = Math.atan2(t.x - h.x, t.z - h.z), pitch = up ? 0 : Math.atan2(t.y - h.y, Math.hypot(t.x - h.x, t.z - h.z));
-    return { side, st: up ? 'plant' : 'swing', x: a.x, z: a.z, y, yaw, pitch, t: 0, dur: 0.2, fx: a.x, fz: a.z, fy: y, fyaw: yaw, fp: pitch, h: 0.03 * P.plHeight, prevP: 0, tdT: -0.2, idle: false, p0: null, down: null };
+    const L = kb.D.ball, x = up ? t.x - Math.sin(yaw) * L : a.x, z = up ? t.z - Math.cos(yaw) * L : a.z;   // the foot he stands on: by the ball of it, which stays where it is if his heel is up
+    return { side, st: up ? 'plant' : 'swing', x, z, y, yaw, pitch, t: 0, dur: 0.2, fx: x, fz: z, fy: y, fyaw: yaw, fp: pitch, h: 0.03 * P.plHeight, prevP: 0, tdT: -0.2, idle: false, p0: null, down: null };
   });
   S.lastPelY = J.pelvis.y; S.pgDrawn = null;
+}
+// and its arms on his: where his palms are and which way his elbows bend (M160's memory of drawn hands, src/skeleton.js skelCarry)
+function nmSeedArms(rig, J) {
+  const t = playerBody.translation(), o = _v(t.x, t.y - PLFEET, t.z), f = { yaw: pl.yaw }, m = rig.arms = { t: simTime - 1 / P.hz, dt: 1 / P.hz, who: 'you', act: 'the new man', L: null, R: null, pL: null, pR: null, goL: true, goR: true, swap: false, fresh: true };
+  for (const n of ['L', 'R']) { const S = J['sh' + n], W = J['wrist' + n], T = J['tip' + n], q = _v((W.x + T.x) / 2, (W.y + T.y) / 2, (W.z + T.z) / 2), ax = vnorm(vsub(q, S)), e = vsub(J['elbow' + n], S), b = vsub(e, vmul(ax, vdot(e, ax))); m[n] = skelToBody(f, vsub(q, o)); if (vlen(b) > 1e-3) m['p' + n] = skelToBody(f, vnorm(b)); }
 }
 // Back in him: the moment of his recordings whose feet, speed and height are nearest to how he is drawn now, his feet where the game's are. From there he plays on by himself
 function nmComeBack() {
@@ -163,48 +169,64 @@ function nmGamePose(dt) {
   return NM.G;
 }
 const nmSpring = (o, y, dt) => { const j = o.v + o.x * y, e = Math.exp(-y * dt); o.x = e * (o.x + j * dt); o.v = e * (o.v - j * y * dt); return o.x; };
-const NM_HALF = { body: 0.07, yaw: 0.09, leg: 0.05 };
+const NM_HALF = { game: { body: 0.07, yaw: 0.09, leg: 0.07, hand: 0.15 }, man: { body: 0.15, yaw: 0.13, leg: 0.06, hand: 0 } };   // s to half of the difference, over to the game and back to him; hand: s until the hands are where the game has them
 const nmRate = h => 2 * 0.69314718 / h;
 // one step of what is drawn: his joints or the game's; after a change of hands the difference fades: the trunk and arms round the hips, the feet over the floor
 function nmPose(dt) {
   const D = sbSkel(P.plHeight, P.plWingspan).D, src = NM.who === 'game' ? nmGamePose(dt) : nmJoints(NM.J, D); if (!src) return;
   NM.at = simTime; if (NM.turned && NM.F) { NM.mix = nmDiff(NM.F, NM.Fp || NM.F, src, dt); } NM.turned = false;
   NM.Fp = NM.F; NM.F = NM.mix ? nmMix(src, NM.mix, dt, D) : src; if (!NM.Fp) NM.Fp = NM.F;
+  if (NM.who === 'man') { const S = ANIM.player; S.feetW = [1, -1].map(s => { const f = NM.F.ank[s]; return { x: f.x, y: Math.max(0, f.y - D.ankle), z: f.z }; }); S.ftOn = NM.m.foot.map(f => +f.down); S.ftSlip = [0, 0]; }   // his feet, for the bug log's columns
 }
 const nmIn = (p, R) => { const x = p.x - R.x, z = p.z - R.z, c = Math.cos(R.yaw), s = Math.sin(R.yaw); return { x: x * c - z * s, y: p.y, z: x * s + z * c }; };
 const nmOut = (p, R) => { const c = Math.cos(R.yaw), s = Math.sin(R.yaw); return new THREE.Vector3(R.x + p.x * c + p.z * s, p.y, R.z - p.x * s + p.z * c); };
 const nmRoot = F => ({ x: F.P0.x, z: F.P0.z, yaw: nmYaw(F) }), nmWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function nmDiff(F, Fp, S, dt) {
-  const A = nmRoot(F), B = nmRoot(Fp), C = nmRoot(S), one = (x, v) => ({ x, v }), M = { t: 0, root: {}, pt: {}, leg: {}, old: {} };
+  const A = nmRoot(F), B = nmRoot(Fp), C = nmRoot(S), one = (x, v) => ({ x, v }), M = { t: 0, h: NM_HALF[NM.who], keep: NM.who === 'game', yaw: C.yaw, was: NM.mix ? Object.fromEntries(Object.entries(NM.mix.was).filter(([k]) => /^(el|knee)d/.test(k))) : {}, pole: NM.mix ? NM.mix.pole : {}, root: {}, pt: {}, leg: {}, old: {} };
   const vx = (A.x - B.x) / dt, vz = (A.z - B.z) / dt; M.root.x = one(A.x + vx * dt - C.x, 0); M.root.z = one(A.z + vz * dt - C.z, 0); M.root.yaw = one(nmWrap(A.yaw - C.yaw), Math.max(-12, Math.min(12, nmWrap(A.yaw - B.yaw) / dt)));
   const loc = (n, f, fp, s) => { const a = nmIn(f, A), b = nmIn(fp, B), c = nmIn(s, C), o = M.pt[n] = {}; for (const k of ['x', 'y', 'z']) { const v = Math.max(-8, Math.min(8, (a[k] - b[k]) / dt)); o[k] = one(a[k] - c[k], v); } };
   loc('P0', F.P0, Fp.P0, S.P0); for (const n of NM_PTS) loc(n, F[n], Fp[n], S[n]);
-  for (const s of [1, -1]) { for (const n of ['hip', ...NM_ARM]) loc(n + s, F[n][s], Fp[n][s], S[n][s]); for (const n of NM_LEG) { const a = F[n][s], c = S[n][s]; M.leg[n + s] = { x: one(a.x - c.x, 0), y: one(a.y - c.y, 0), z: one(a.z - c.z, 0) }; } M.pole = M.pole || {}; }
+  for (const s of [1, -1]) { for (const n of ['hip', 'knee', ...NM_ARM]) loc(n + s, F[n][s], Fp[n][s], S[n][s]); for (const n of NM_LEG) { const a = F[n][s], c = S[n][s]; M.leg[n + s] = { x: one(a.x - c.x, 0), y: one(a.y - c.y, 0), z: one(a.z - c.z, 0) }; } }
   const q = new THREE.Quaternion().setFromAxisAngle(_SUP, -A.yaw); for (const n of NM_DIR) M.old[n] = F[n].clone().applyQuaternion(q); for (const n of NM_QS) M.old[n] = q.clone().multiply(F[n]); for (const s of [1, -1]) M.old['fl' + s] = F.fl[s].clone();
   return M;
 }
+// What the source itself leaps in one step (the game's shot turns him round to the rim in one, an elbow of its flips over) goes into the difference too, over what a quick arm or a turn can do, and fades with it
+const NM_MOST = { yaw: 12, body: 8, arm: 16, hand: 20, leg: 14 };   // rad/s, m/s
+function nmEat(M, n, c, o, most) { const w = M.was[n]; if (w) { const x = c.x - w.x, y = c.y - w.y, z = c.z - w.z, d = Math.hypot(x, y, z); if (d > most) { const k = 1 - most / d; o.x.x -= x * k; o.y.x -= y * k; o.z.x -= z * k; } } M.was[n] = { x: c.x, y: c.y, z: c.z }; }
+// The middle joint of a limb as long as it is, bent toward where the faded one is; which way it bends turns no faster than a limb can
+function nmLimb(M, key, a, e, guess, A, B, R, dt, turn) {
+  const u = nmV(e, a), l = Math.max(1e-3, u.length()); u.divideScalar(l); const p = nmV(guess, a); p.addScaledVector(u, -p.dot(u)); const f = p.length(), w = M.pole[key], c = Math.cos(R.yaw), z = Math.sin(R.yaw);
+  let q = null; if (w) { q = new THREE.Vector3(w.x * c + w.z * z, w.y, -w.x * z + w.z * c).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(w.ux * c + w.uz * z, w.uy, -w.ux * z + w.uz * c), u)); q.addScaledVector(u, -q.dot(u)).normalize(); }   // carried along as the limb swings
+  if (f < 1e-4) { if (q) p.copy(q); else { p.set(z, 0.01, c); p.addScaledVector(u, -p.dot(u)).normalize(); } }
+  else { p.divideScalar(f); if (q) { const ang = Math.atan2(new THREE.Vector3().crossVectors(q, p).dot(u), q.dot(p)), most = turn * dt; if (Math.abs(ang) > most) p.copy(q).applyAxisAngle(u, Math.sign(ang) * most); } }
+  M.pole[key] = { x: p.x * c - p.z * z, y: p.y, z: p.x * z + p.z * c, ux: u.x * c - u.z * z, uy: u.y, uz: u.x * z + u.z * c };
+  if (l >= A + B) return a.clone().addScaledVector(u, l * A / (A + B)); const x = Math.max(-A, Math.min(A, (A * A + l * l - B * B) / (2 * l))); return a.clone().addScaledVector(u, x).addScaledVector(p, Math.sqrt(Math.max(0, A * A - x * x)));
+}
 function nmMix(S, M, dt, D) {
-  M.t += dt; const C = nmRoot(S), yB = nmRate(NM_HALF.body), yL = nmRate(NM_HALF.leg), R = { x: C.x + nmSpring(M.root.x, yB, dt), z: C.z + nmSpring(M.root.z, yB, dt), yaw: C.yaw + nmSpring(M.root.yaw, nmRate(NM_HALF.yaw), dt) }, F = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} };
+  M.t += dt; const C = nmRoot(S), yB = nmRate(M.h.body), yL = nmRate(M.h.leg); { const d = nmWrap(C.yaw - M.yaw), m = NM_MOST.yaw * dt; if (Math.abs(d) > m) M.root.yaw.x = nmWrap(M.root.yaw.x - (d - Math.sign(d) * m)); M.yaw = C.yaw; }
+  const R = { x: C.x + nmSpring(M.root.x, yB, dt), z: C.z + nmSpring(M.root.z, yB, dt), yaw: C.yaw + nmSpring(M.root.yaw, nmRate(M.h.yaw), dt) }, F = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} };
   let most = Math.abs(M.root.yaw.x) + Math.hypot(M.root.x.x, M.root.z.x);
-  const loc = (n, s) => { const c = nmIn(s, C), o = M.pt[n]; for (const k of ['x', 'y', 'z']) { c[k] += nmSpring(o[k], yB, dt); most = Math.max(most, Math.abs(o[k].x)); } return nmOut(c, R); };
+  const loc = (n, s, v = NM_MOST.body) => { const c = nmIn(s, C), o = M.pt[n]; nmEat(M, n, c, o, v * dt); for (const k of ['x', 'y', 'z']) { c[k] += nmSpring(o[k], yB, dt); most = Math.max(most, Math.abs(o[k].x)); } return nmOut(c, R); };
   F.P0 = loc('P0', S.P0); for (const n of NM_PTS) F[n] = loc(n, S[n]);
   const w = (1 + yB * M.t) * Math.exp(-yB * M.t), q = new THREE.Quaternion().setFromAxisAngle(_SUP, R.yaw), d = new THREE.Quaternion().setFromAxisAngle(_SUP, R.yaw - C.yaw);
   for (const n of NM_DIR) F[n] = S[n].clone().applyQuaternion(d).lerp(M.old[n].clone().applyQuaternion(q), w).normalize(); for (const n of NM_QS) F[n] = d.clone().multiply(S[n]).slerp(q.clone().multiply(M.old[n]), w);
   for (const s of [1, -1]) {
-    for (const n of ['hip', ...NM_ARM]) F[n][s] = loc(n + s, S[n][s]); nmSide(F, s, D);
-    for (const n of NM_LEG) { const o = M.leg[n + s], p = S[n][s]; F[n][s] = new THREE.Vector3(p.x + nmSpring(o.x, yL, dt), p.y + nmSpring(o.y, yL, dt), p.z + nmSpring(o.z, yL, dt)); most = Math.max(most, Math.abs(o.x.x), Math.abs(o.z.x)); }
+    F.hip[s] = loc('hip' + s, S.hip[s]); for (const n of ['knee', ...NM_ARM]) F[n][s] = loc(n + s, S[n][s], n === 'sh' ? NM_MOST.body : NM_MOST.arm);
+    if (M.h.hand) { const k = Math.min(1, M.t / M.h.hand), e = k * k * (3 - 2 * k); for (const n of ['wr', 'hd']) { const p = S[n][s], o = M.leg[n + s] || (M.leg[n + s] = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, z: { x: 0, v: 0 } }), y = nmRate(0.04); nmEat(M, 'w' + n + s, p, o, NM_MOST.hand * dt); F[n][s].lerp(new THREE.Vector3(p.x + nmSpring(o.x, y, dt), p.y + nmSpring(o.y, y, dt), p.z + nmSpring(o.z, y, dt)), e); } }   // the hands are at the ball after that long, wherever the trunk still turns
+    for (const n of NM_LEG) { const o = M.leg[n + s], p = S[n][s]; nmEat(M, n + s, p, o, NM_MOST.leg * dt); F[n][s] = new THREE.Vector3(p.x + nmSpring(o.x, yL, dt), p.y + nmSpring(o.y, yL, dt), p.z + nmSpring(o.z, yL, dt)); most = Math.max(most, Math.abs(o.x.x), Math.abs(o.z.x)); }
     F.fl[s] = S.fl[s].clone().lerp(M.old['fl' + s], w); if (F.fl[s].lengthSq() < 1e-4) F.fl[s].copy(S.fl[s]); F.fl[s].normalize();
-    // the knee: a leg as long as it is, bent the way the source bends it
-    const h = F.hip[s], a = F.ank[s], u = nmV(a, h), l = Math.max(1e-3, u.length()); u.divideScalar(l); const A = nmV(S.knee[s], S.hip[s]).length(), B = nmV(S.ank[s], S.knee[s]).length(), pole = nmV(S.knee[s], S.hip[s]).applyQuaternion(d); pole.addScaledVector(u, -pole.dot(u)); if (pole.lengthSq() < 1e-6) { pole.set(Math.sin(R.yaw), 0, Math.cos(R.yaw)); pole.addScaledVector(u, -pole.dot(u)); } pole.normalize();
-    const x = Math.max(-A, Math.min(A, (A * A + l * l - B * B) / (2 * l))); F.knee[s] = l >= A + B ? h.clone().addScaledVector(u, l * A / (A + B)) : h.clone().addScaledVector(u, x).addScaledVector(pole, Math.sqrt(Math.max(0, A * A - x * x)));
+    F.knee[s] = nmLimb(M, 'k' + s, F.hip[s], F.ank[s], F.knee[s], nmV(S.knee[s], S.hip[s]).length(), nmV(S.ank[s], S.knee[s]).length(), R, dt, 12);
+    F.el[s] = nmLimb(M, 'e' + s, F.sh[s], F.wr[s], F.el[s], nmV(S.el[s], S.sh[s]).length(), nmV(S.wr[s], S.el[s]).length(), R, dt, 16);
+    for (const [n, v] of [['el', 13], ['knee', 13]]) { const c = nmIn(F[n][s], R), k = n + 'd' + s, w = M.was[k]; if (w) { const d = Math.hypot(c.x - w.x, c.y - w.y, c.z - w.z), m = v * dt; if (d > m) { const e = m / d; c.x = w.x + (c.x - w.x) * e; c.y = w.y + (c.y - w.y) * e; c.z = w.z + (c.z - w.z) * e; F[n][s] = nmOut(c, R); } } M.was[k] = c; }   // a hand that passes close by its own shoulder would throw the elbow round: it gets there a few steps later
+    nmSide(F, s, D);
   }
-  if (most < 1e-4 && M.t > 0.5) NM.mix = null;
+  if (!M.keep && most < 1e-4 && M.t > 0.5) NM.mix = null;
   return F;
 }
 // a picture: the last two steps mixed, on the game's own body
 function nmDraw(a) {
-  const rig = CTX.att.skel, A = NM.Fp, B = NM.F; if (!A || !B) return; const F = {}, v = (p, q) => p.clone().lerp(q, a);
+  const rig = CTX.att.skel, A = NM.Fp, B = NM.F; skel.mate.g.visible = P.mateOn; skel.def.g.visible = def.on; if (!A || !B) return; const F = {}, v = (p, q) => p.clone().lerp(q, a);
   for (const n in B) { const p = A[n], q = B[n]; F[n] = q.isQuaternion ? p.clone().slerp(q, a) : q.isVector3 ? v(p, q) : { 1: v(p[1], q[1]), [-1]: v(p[-1], q[-1]) }; }
-  for (const n of NM_DIR) F[n].normalize(); for (const n of ['fl', 'side']) for (const s of [1, -1]) F[n][s].normalize();
+  handMesh.visible = false; for (const n of NM_DIR) F[n].normalize(); for (const n of ['fl', 'side']) for (const s of [1, -1]) F[n][s].normalize();
   sbBodyFor(rig, sbSkel(P.plHeight, P.plWingspan)).update(F);
 }
