@@ -25,7 +25,8 @@
     "ball.js",
     "carry.js"
    ],
-   "man": "(() => { const Ball = BallOf(Man), Carry = CarryOf(Man); return { Ball,\n  make: at => { const m = Man.make(at); m.last = Man.step(m, { x: 0, z: 0 }, 1 / 120); m.ballOf = Ball.make(m, m.last); return m; },\n  step: (m, s, dt) => { if (s.away) { if (m.ballOf) { Ball.take(m.ballOf, m); m.ballOf = null; } else m.ballOf = Ball.make(m, m.last, -1, { here: true }); } const b = m.ballOf; if (b) { if (s.swap) Ball.swap(b); if (b.log.length > 40) b.log.length = 0; } m.last = b ? Ball.go(b, m, s, dt) : Man.step(m, s, dt); return Carry.go(m, m.last, dt); },\n  fixed: Man.clips, drop: ['log', 'says'], piece: m => m.c.id + (m.c.mir ? 'm' : '') + ' ' + (m.c.from + m.i / 60).toFixed(1) + (m.ballOf ? ' ball' : '') }; })()"
+   "man": "(() => { const Ball = BallOf(Man), Carry = CarryOf(Man); return { Ball,\n  make: at => { const m = Man.make(at); m.last = Man.step(m, { x: 0, z: 0 }, 1 / 120); m.ballOf = Ball.make(m, m.last); return m; },\n  step: (m, s, dt) => { if (s.away) { if (m.ballOf) { Ball.take(m.ballOf, m); m.ballOf = null; } else m.ballOf = Ball.make(m, m.last, -1, { here: true }); } const b = m.ballOf; if (b) { if (s.swap) Ball.swap(b); if (b.log.length > 40) b.log.length = 0; } m.last = b ? Ball.go(b, m, s, dt) : Man.step(m, s, dt); return Carry.go(m, m.last, dt); },\n  fixed: Man.clips, drop: ['log', 'says'], piece: m => m.c.id + (m.c.mir ? 'm' : '') + ' ' + (m.c.from + m.i / 60).toFixed(1) + (m.ballOf ? ' ball' : '') }; })()",
+   "from": "e9cddcb"
   },
   {
    "name": "Way two",
@@ -36,7 +37,8 @@
     "man.js",
     "ball.js"
    ],
-   "man": "(() => { Man.S.wOpen = 3; const Ball = BallOf(Man); return { Ball,\n  make: at => { const m = Man.make(at); m.last = Man.step(m, { x: 0, z: 0 }, 1 / 120); m.ballOf = Ball.make(m, m.last); return m; },\n  step: (m, s, dt) => { if (s.away) { if (m.ballOf) { Ball.take(m.ballOf, m); m.ballOf = null; } else m.ballOf = Ball.make(m, m.last, -1, { here: true }); } const b = m.ballOf; if (b) { if (s.swap) Ball.swap(b); if (b.log.length > 40) b.log.length = 0; } return m.last = b ? Ball.go(b, m, s, dt) : Man.step(m, s, dt); },\n  fixed: Man.clips, drop: ['log', 'says'], piece: m => m.c.id + (m.c.mir ? 'm' : '') + ' ' + (m.c.from + m.i / 60).toFixed(1) + (m.ballOf ? ' ball' : '') }; })()"
+   "man": "(() => { Man.S.wOpen = 3; const Ball = BallOf(Man); return { Ball,\n  make: at => { const m = Man.make(at); m.last = Man.step(m, { x: 0, z: 0 }, 1 / 120); m.ballOf = Ball.make(m, m.last); return m; },\n  step: (m, s, dt) => { if (s.away) { if (m.ballOf) { Ball.take(m.ballOf, m); m.ballOf = null; } else m.ballOf = Ball.make(m, m.last, -1, { here: true }); } const b = m.ballOf; if (b) { if (s.swap) Ball.swap(b); if (b.log.length > 40) b.log.length = 0; } return m.last = b ? Ball.go(b, m, s, dt) : Man.step(m, s, dt); },\n  fixed: Man.clips, drop: ['log', 'says'], piece: m => m.c.id + (m.c.mir ? 'm' : '') + ' ' + (m.c.from + m.i / 60).toFixed(1) + (m.ballOf ? ' ball' : '') }; })()",
+   "from": "e9cddcb"
   }
  ]
 }
