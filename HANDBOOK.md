@@ -27,6 +27,8 @@ Publish it private to him and, if your tools can, file it at once in his folder 
 
 Before you publish a page made from the game, open it once as claude.ai shows it: with `window.RTCPeerConnection` taken away (an init script in Playwright), press every button on it, and read back that what the page is about is really switched on. (24 Dec: "In the game 1" showed CJ the old man all along.)
 
+**A page he plays on needs a camera he can use, before anything else is on it** (24 Dec: two 1v1 pages in a row could not be judged for want of one). The first view is the game's own isometric one, as he plays every day. He can turn it and zoom it from the pad and with keys, and the page says how. Press each of these for a second on the finished page and compare the pictures before and after: a number that changes while the picture stays the same is a dead button. His pad is an Xbox pad to the browser (no touchpad button), his browser is Firefox on Windows, 2560 wide.
+
 ## This project
 ZBall is a basketball game in the browser (Three.js, Rapier physics, no build step): a realistic feel shown arcade style. Its code is on the branch main of https://github.com/ZexAU/ZBall (`src/`; the headless sim and tools in `sim/` and `tools/`).
 - To run the game's code, take a separate copy of main: `git clone --depth 1 https://github.com/ZexAU/ZBall game`, then `cd game && npm ci` (add `--ignore-scripts` if the browser download is refused). Say in your file which commit of main you studied.
