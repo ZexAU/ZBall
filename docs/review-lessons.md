@@ -168,3 +168,19 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 | A layup begun a hair too far out becomes a jump shot graded 14% | Mediator | The game's own fallback, both men; about 1 in 50 off the dribble at 3.4 m. A small task when the shot is touched next | asked-for |
 
 **M201, CJ on all three men (24 Dec 23:14), after my verdict.** I looked at strips of the stand and the jog and called it a big difference; I never looked at one bounce, one start with the ball or one 180 from a stand. Two of his seven points are plain faults that a script finds in a minute (the hand jumps 8.4 cm in one step at every push; 1.2 s backward out of a stand), and they were in A5 and A6 too, which I passed. From now on, for a man with a ball: `work/33-mediator/seven.js` on `lab` before I say anything holds, and the question "whose body is this?" (`whose-body.js`) whenever the pool or its tags change.
+
+**M204, a hand up (topic 34, read 25 Dec 03:36).** Right in all it says; Done stands. The lesson for the Mediator: CJ's words named one arm ("hand up and you jump"), the same shoulder rule drew every arm, and my Spec left the others out. Ask where else the same line of code shows.
+
+| What the check found | Answer | Where |
+|---|---|---|
+| After a layup the shooter's own arm is off his body as he lands, 0.1 s, up to 29 cm, 22 of 24 layups (before too) | A fault, the one CJ described on another arm | M206 |
+| An arm nobody raised swings up to shoulder height as a pass is let go (new) | A fault of M204 | M206 |
+| A dunker whose role changes in the air drops 53 cm for one picture (before too) | A fault | M206 |
+| A quick tap of the stick drops the hand 100 cm in one picture; the hand's first picture up jumps 68 cm | The tap: a fault. The first picture up: less than half of before, stays unless it comes along | M206 |
+| Drawn hand lower than the reckoned one: floor 13.6 cm (was 12.6), worst tenth 19.7 (was 14.6), air 7.1 (was 11.4) | Accepted: the game reckons as before, and a shoulder on the body is what he asked for | - |
+| Two hands at a loose ball fall 5 to 6 cm further short in 1v1 | Accepted for now: the floating shoulder hid it; the reach itself changes with the new man | - |
+| The upper arm's round end shows as a small edge close up | Accepted: not to be seen from the game's camera | - |
+| He lands straighter while the hand is up | As the Spec asks | - |
+| Not checked: online, `?man=new` | He draws his blocks through the same code; M206 looks at him | M206 |
+
+**Topic 33, with the ball he is a basketball player (read 25 Dec 03:36).** The check outweighs the conclusion on one point: "way two is the one to build on" is not settled; in films without names way two was called "not a player" 4 of 4, way one 4 of 5, Ball trial F 1 of 3, recorded players 0 of 6 (still pictures, small lots). A deep lean that comes up again at a start is what recorded players do, so it is not a fault by itself. CJ steers "With the ball 1" and picks; no task before that.

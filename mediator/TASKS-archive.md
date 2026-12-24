@@ -13310,3 +13310,127 @@ Used by the Mediator (24 Dec 21:21): the page built from `motion-oneshot` 3d6ba2
 Verdict (Mediator): **Done, 24 Dec, with CJ's pick: way one.** 23:04, letters drawn by lot (A way two, B way one, C A6): "B, although none of them are excellent. A and C seem similar, B has a more neutral stance". So the worked-out arms and knees (`carry.js`) go on, and leaning to other recordings (way two, `wOpen`) is put away: he could not tell it from A6. Way one's path, trunk and ball are A6's to the bit (run again by me), so it lies on top of whatever comes. "None of them are excellent" stands: what still looks wrong on B is asked of him; the next round starts from his answer. The one-step flick (27 in 16 minutes) goes with it.
 Outside review (after two misses): -
 CJ's game: -
+
+## M204: With a hand up the shoulder stays on the body
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
+Owner: agent
+Result: done | With a hand up the shoulder stays on the body, on the floor, in the air and as he lands; the body stretches for the hand and the play is the same to the last digit.
+Area: src/skeleton.js, src/sbody.js, src/anim.js, src/tuning.js, tools/ (its check), docs/movement-animation.md
+CJ: -
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, steering One against one 2
+Why: CJ, 24 Dec 20:31: "also during auto hand up and you jump, the hand stays up and the shoulder disconnects from the body completely".
+Known (the Mediator, topic 30's copy of the game, where today's guard is drawn by the game's own code; `lab`, `work/31-mediator/shoulder.js`, 34 jumps with the hand up, a man of 1.90 m):
+- The raised arm's shoulder joint stands 53 cm over the pelvis without a hand up, **78 cm on the floor with it up** and 64 to 69 in the air. The base of the neck is at 65: so the shoulder is 13 cm above it. The other shoulder stays at 53. The arm's own bones keep their length.
+- Why: `skelPose`'s SHRUG (src/skeleton.js, "past the arm bones' length the shoulder rises"): up to `SKEL_SHRUG` 6% of his height (11 cm) **plus `drop`, all that his crouch has lowered the shoulder** (about 13 cm in the stance). The hand is asked to be where it would be if he stood straight (`defArmAt`, `defReach`), he is drawn low, and the shoulder makes up the difference.
+- Not measured on main itself. It is the same code.
+- A real shoulder rises some 5 to 10 cm as an arm goes straight up, and the trunk leans and stretches with it (look a number up; name the source).
+Question it answers: does a man with a hand up look like one body?
+Could never produce: another contest, block or make percentage.
+Passes if: CJ guards with a hand up and jumps, and the arm grows out of his body all the way: up, in the air, down, and as he drops back into the stance.
+Spec:
+(1) The shoulder rises no more than a real one does. What is still missing to the hand's place comes from the body, as in a real man: he stretches (knees and trunk straighten as the hand goes up, and in the jump he is long), the trunk leans to that side.
+(2) If the hand still can't get there, the drawn hand is lower. It never pulls the shoulder off.
+(3) Into it and out of it with no jump: the change over as fast as the hand goes up today.
+(4) What the game reckons with (contest, block, reach: `defArmAt`, `defReach`) does not move. Where the drawn hand is then more than 5 cm from the reckoned one, say how often and how far: that is for the Mediator.
+Not allowed: sliders; taking the hand down in the jump; changing the stance without a hand up.
+Must not change: the play, to the last digit.
+Switch: `shoulderKeep` (Animation), 1; 0 = as today.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Shoulder over pelvis and from the base of the neck, standing in the stance, hand going up, in the air, landing: before, after; both arms; a small, the usual and a long man. Fails before, passes after.
+2. Regression with the switch off equals the baseline; with it on the same too (it only draws). `npm run check` once.
+3. Looked at: strips from in front and the side of a hand up in the stance and a jump, person and bot, today's man and `?man=new` with L2 off the ball if it applies there.
+For the check (the director's, never the Agent's):
+a. Line 1 over a whole 1v1 and 2v2 with bots: every picture with an arm up; the worst ten looked at.
+b. Rebounds, both hands up at a dunk, a shot's follow-through: is any shoulder off there, before and after?
+c. Drawn hand against reckoned hand.
+Reading rule: line 2 exact. Stop condition: if straightening the legs is more than the time allows, do (2) and say so.
+Expected in CJ's game: a guard with a hand up stands taller and his arm belongs to him, in the air too.
+Results (Agent): the commit "M204: Ready for review" on `main`. No question open.
+- **Files:** src/skeleton.js (the work), src/anim.js (the switch), tools/hand-up.js (new), src/bugroots.js (generated), docs, CLAUDE.md. Outside the Area: src/defender.js, one word in `handsDrawn` that tells the drawing that a helper's hand is on its way up. src/sbody.js and src/tuning.js did not need a change (the Animation switches live in src/anim.js).
+- **Line 1**, `node tools/hand-up.js` (`--set shoulderKeep=0` for before; seed 7, the 2v2 seed 3). Exit 1 before, 0 after. The raised arm's shoulder, the most, cm; the other shoulder stays 50 to 58 over the pelvis:
+  | on the ball | over the pelvis, floor / air, before | after | from the base of the neck, before | after |
+  |---|---|---|---|---|
+  | 1.75 m | 79 / 69 | 60 / 60 | +18 / +8 | -2 / -2 |
+  | 1.90 m | 85 / 75 | 64 / 64 | +19 / +9 | -2 / -2 |
+  | 2.11 m | 92 / 83 | 69 / 69 | +21 / +12 | -2 / -2 |
+  | 1.90 m, L2 held | 93 / 86 | 64 / 64 | +28 / +21 | -2 / -2 |
+  Without a hand up: 54 over the pelvis, 11 under the neck (1.90 m), unchanged. Your own man off the ball stands straight already: 65 before, 64 after. Two minutes of 2v2 between bots: the shoulder over the neck in 287 of 801 raised hands before, 0 of 799 after.
+- **Into it and out of it:** on landing the hand dropped 1.6 m in one picture and the trunk 33 cm; now the hand comes down in 0.18 s and the trunk moves under 9 cm a picture in every case (6 for 1.90 m on the ball). The hand's first picture on its way up (hip to ready, about 0.7 m) is as it was: that is the game's own raise.
+- **Line 2:** the regression equals the baseline, browser and headless, with the switch on and with it off; the baseline is not touched. `npm run check` once: passed. Older test that shares the code: `node tools/catch-arms.js --size 2 --seeds 1 --secs 90`, off and on the same counts and the same game.
+- **Line 3, looked at:** strips from in front and the side, before and after (`node tools/hand-up.js sheet DIR`): on the ball, with L2, your own man off the ball. By a script not kept: a bot guard and a helper in 2v2 (after only, hand up on the floor and on the run, no jump in the strip), and `?man=new` going up for a ball with both hands. He has no guard's hand up in his Practice, so L2 off the ball was not looked at.
+- **The drawn hand against the reckoned one (4), for the Mediator:** it was never on it: the arm is too short for that place. 1.90 m, fingertips: 11 cm short before, 13 after on the floor; in the air 9 before, 3 to 8 after. Long man 14 before, 17 after on the floor. So over 5 cm nearly always on the floor. Bots in 2v2, palm: over 5 cm in 383 of 449 before, 393 after (on the ball), half under 13.8 before, 11.2 after; nine in ten under 17 before, 23 after (hands on their way up are in it); helpers 248 of 324 before, 243 of 322 after, half under 10.9 before, 12.8 after.
+- **One departure from the Spec's words:** the trunk bends AWAY from the raised hand ("leans to that side" in the Spec): that is what brings that shoulder up; a lean toward it takes it down.
+- **Tuned by me, no source:** 7.6 cm is the middle of the Spec's 5 to 10. The bone-pin study I found (Ludewig 2009) gives angles, not centimetres, and less than this for a free raise. The bend is 0.15 rad, by eye.
+- **Not done:** 5v5, online and a whole match not looked at; no jump of a bot looked at, only counted. As he touches down with the hand still up his hips rise about 3 cm, then sink.
+Used by the Mediator (24 Dec 23:24, main at 2eb5919): `node tools/hand-up.js` run again: "One body", 0 of 799 raised hands with the shoulder over the neck. The strips of the guard's jump looked at picture by picture, front and side, before and after, with and without L2: before, the arm stands beside the head, off the body; after, it grows out of the shoulder as it goes up, in the air, as he lands and as it comes down, and he straightens for it. Holds. The bend AWAY from the raised hand is right, my Spec had it the wrong way round. The drawn hand short of the reckoned one by 11 to 13 cm on the floor, half the time: accepted, it was so before. Not looked at by me: rebounds, dunks, a bot's jump, 2v2 by eye; that is the check's.
+Verdict (Mediator): **Done**, 25 Dec 2026, 03:36. Used by me 24 Dec 23:2x (guard with a hand up, jumps, L2: one body), and the blind check (`lab`, 34) finds the same over four whole games: a guard's shoulder is at most 2.4 cm over the neck (was 32), in the air and landing too, and the play is equal to the last digit. The trunk bends away from the raised hand: right, my Spec had it the wrong way round. The drawn hand stands lower than the reckoned one as before (floor 13.6 cm in the middle, was 12.6; air 7.1, was 11.4): accepted. What it did not cover (an arm off the body after a layup, an arm that swings up after a pass) is M206; every finding is answered in `docs/review-lessons.md`.
+Outside review (after two misses): -
+CJ's game: -
+
+## M203: Trial A7: he sprints on R2
+Status: Done        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 90 minutes (65 building, 25 measuring)        For: the sprint CJ picked, put into his man; only the sandbox, no build check
+Owner: agent
+Result: done | He sprints on R2 with P's start, legs and ball, an off hand that swings only as far as his step is long, the ball clear of his face, and without R2 he is the man before to the bit.
+Area: tools/motion-oneshot/man-a/, tools/motion-oneshot/trial/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: look | its chat | Trial A7, https://claude.ai/artifact/6CJZEXnaQ9Bi5P1zNPpWGg (private to you). Two men behind letters, cross left and right changes; only one of them sprints. Hold R2 and go: from a stand, with the stick behind him, a bend at full speed, let go; with the ball and without it (B, or O on the pad), Y or triangle puts him back at one end. Tell it in chat: is this his sprint?
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words on The sprint 2
+Why: CJ, 24 Dec 19:42, on three men behind letters (T the first sprint, H the new start and ball, P the same with a sprinter's arms at full speed): "T seems like a better paced run jog, like he's just beaten the man and just needs to coast to the hoop. he's the shoulder drop gotcha though, or maybe even a limp test / H looks like he throws it too far ahead and has to catch up to re-gather the ball i think same run as P / P looks like he handles the ball better". 19:45: "off hand moves way too quick in proportion to the run on all of them oh H and P"; on a coast: "i think coast is too limited and it won't see any specific play (...) likely not even worth having. perhaps add it as a tool we can pivot or transition, but dont plan a separate input for it". 17:25: "you can't bounce a ball comfortable while running like a jog"; "you need to learn forward into it and do bigger dribbles".
+**The man it is built on:** way one of M201 (CJ's pick, 24 Dec 23:04), `motion-oneshot` e9cddcb: A6 with `carry.js`, a layer after him that works out the arms without a ball and the feet and knees of the stand. In the sprint there is one owner of the off hand: either `carry.js` learns the sprint's arm or it stands back for it, never both. "The man before it" on the page and in line 1 is this one.
+
+Known (`lab`: results 29 with its check, `work/29-researcher/`, `work/29-checker/`):
+- P is `N` there: `stride29.js`, `sprint29.js`, `ball29.js`, put on A6 by `make-man29.js` and `make-ball29.js`. T is `L`.
+- **H and P throw the ball alike** (it lands 1.25 m ahead, one bounce each 0.8 s). What differs with the ball is the arm: H's hand goes back to 35 cm behind the shoulder between touches, P's to 20, so H's has further to come back (the Mediator, 8 s each at top speed). That is why H looks late.
+- **The off hand** (the Mediator, on the page's men, with the ball): it is in time with the legs, one swing a stride, but it covers its whole arc in a much shorter step. In the first 1.5 s, at 3.5 m/s and 2.7 strides a second, H's and P's hand swings from 50 cm behind the shoulder to 38 before it at up to 8.2 m/s (95 in 100); T's at 5.0. At top speed H's snaps back at 5.9 m/s and rests in front (forward 34% of the time), P's is even at 4.3 (T 4.6). So it is the start above all, and in H the snap.
+- **T's shoulder was no test:** at speed his ball shoulder drops up to 7 cm under the other and he leans up to 8 degrees to the ball, once a bounce, because he meets it at the waist (0.86 m); H and P 2.5 cm and 2 degrees. Without a ball he is level.
+- From the check, still wrong in P: in the first 2 s the ball comes up beside his face (gap 8 cm in the middle case, at worst 3 cm inside the head); from the stick he is 0.13 s later than T over 5 m; a turn of 45 degrees takes 1.1 s with the ball out in front (T 0.6); on a wild stick about one ball in ten is helped in the air.
+- In topic 27 some starts began to sprint only after more than a second, when he had to turn round first.
+Question it answers: is this his sprint?
+Could never produce: a defender; the sprint on the real court (after CJ has picked this one).
+Passes if: CJ sprints and it looks and handles like P did, the ball no longer in his face, the off hand no quicker than his run; and all else is the man he had.
+Spec:
+(1) P's sprint on R2 held down, with and without the ball: start, top speed, arms, ball, slowing down.
+(2) **The off hand goes with the run.** How far it swings follows the length of the step: small beside the short first steps, full only in the long ones, with no snap back, and it is not the first thing one sees. With the ball it is calmer than without. The lean, the steps and the ball hand stay P's.
+(2b) **No coast, no input for it.** T's stride (without its shoulder drop) may be used as a piece to pass through between sprint and jog, where that looks better than going straight over; otherwise leave it out.
+(3) In the start the ball rises beside him and in front, clear of the head.
+(4) While the ball is out in front he may already bend his run toward the stick, as far as he can still reach the ball; the hard turn waits for it, as now.
+(5) R2 answers from any stance: he turns and goes, and never just jogs on.
+(6) Page "Trial A7": this man and the one before it, behind letters, trial buttons, a full court long; start with the ball.
+Not allowed: sliders; help on a ball a real hand could not reach; a change of the jog.
+Must not change: without R2, the man as he was, to the bit.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Without R2: 0 apart from the man before, 20 plays with and without the ball.
+2. The off hand's speed about the shoulder and its arc, start and top speed, with and without the ball, beside H, P and T, and per metre of step; no picture in which it turns faster than in T's start unless a source says real ones do.
+3. Ball to head in the first 2 s, 20 starts: never under 15 cm. A 45 degree turn with the ball: time, beside P and T.
+4. R2 from 100 stances: from the press to the first sprinting step, middle and worst.
+5. The page as claude.ai serves it, every button, a made-up pad. Strips from the side of a start, a run at top speed, a stop.
+Then `CJ: look | its chat | ...`.
+Reading rule: line 1 exact. Stop condition: (4) goes last; leave it out if the time is up, and say so first.
+Expected in CJ's game: nothing yet; it comes to the real court after the 1v1, in the order he agreed to.
+Results (Agent):
+- **To test:** `motion-oneshot` 3ff27cb (the page's man; a264572 has the pin, strips and `docs/mocap-pipeline.md`, "He sprints on R2"). Page: Trial A7, https://claude.ai/artifact/6CJZEXnaQ9Bi5P1zNPpWGg, private, store on. The page draws which letter is which; I have not opened its store.
+- **Changed:** `man-a/man.js`, `ball.js`, `carry.js`, `page.html`, new `sprint-cycle.js`, `trial-a7.json`, `check-sprint/`; `trial/trial.js` (start at one end; the ball stays as it was at a change of man). No file of the game, so no regression and no `npm run check`.
+- **Line 1:** `node check-sprint/same.js 20`: 20 plays (sticks 0 to 19), 10 with the ball, 400 s: **0 apart**. The judge (R2 pressed once) 6.6 m apart.
+- **Line 2, the off hand** (`hand.js`, palm about the shoulder, m/s, 95 in 100 and most; 6 starts, both hands with the ball; start = first 1.5 s):
+
+| | A7 | P | H | T |
+|---|---|---|---|---|
+| start, ball | 3.5, 4.1 | 9.9, 10.4 | 9.8, 10.3 | 5.5, 7.8 |
+| top, ball | 4.2, 4.3 | 5.2, 5.7 | 6.9, 7.6 | 5.5, 8.2 |
+| start, none | 4.4, 5.1 | 9.8, 10.3 | 9.8, 10.3 | 6.5, 7.8 |
+| top, none | 5.4, 5.5 | 5.3, 5.3 | 7.2, 7.5 | 6.4, 6.6 |
+| cm of swing a metre of step: start, top (ball) | 40, 25 | 120, 31 | 118, 35 | 49, 33 |
+
+  Never faster than T's most in his start (7.8). These are my numbers for the palm; the Mediator's 8.2 and 5.0 were measured another way. `carry.js` alone owns that arm; the ball's arm stays P's.
+- **Line 3, ball to head** (`face.js`, 20 starts, first 2 s): least 26.6 cm, middle 29.6, under 15 in 0 (P: 1.8, 14.2, 16 of 20). At full speed the ball is P's: 0.78 s a bounce, lands 1.26 m ahead (`ball.js`; P 0.79, 1.26). **45 degrees with the ball** (`turn.js`, 40 turns): 0.93 s, worst 1.57 (P 1.19 and 1.57, T 0.63 and 0.97); flights helped 3 of 149 (P 0, T 15).
+- **Line 4, R2 from 100 stances** (`press.js`): middle 0.36 s, worst 1.18 (P 0.36, 2.08). The slow ones come from a jog or a slide the other way, nearly all with the ball. What was wrong: with the stick behind him he took a recorded run backward and stayed in it.
+- **Line 5:** `page.js`, the page without RTCPeerConnection in a sandboxed frame, a made-up Xbox pad, keys, mouse, fingers: all ok; three weird moments played again 0 apart; one begun in mid-sprint too (`again.js`, 0 of 800 steps, ball and none). Strips: `sheets/a7-start.jpg`, `a7-top.jpg`, `a7-stop.jpg` (P beside him).
+- **(2b)** T's stride is left out: nothing in the stills asked for a piece in between.
+- **Still wrong:** about 0.2 s later than T over the first 5 m, as P (1.52 s from the press, T 1.31). 90 and 180 degrees and a stop with the ball take as long as P. The hand on the ball still jumps hard at the push, as P's does; CJ named that fault on the other men the same evening (23:14). On a wild stick (4 runs of 20 s, `wild.js`) 8 of 115 flights are helped, the ball once came within 10 cm of his head, and the hand that has just let the ball go moves up to 22 m/s for a moment at a hand change (P 24).
+- **Counted, not watched:** I looked at stills and page pictures, never at him moving. Not tried: a real pad, claude.ai itself with the page open.
+- **Follow-up, proposed:** the ball hand at the push, in the sprint and out of it, together with topic 33.
+Verdict (Mediator): **Done**, 25 Dec 2026, 03:36, on the numbers and the page; how it feels is CJ's (board, "Play Trial A7"). Run by me: the ball never nearer than 26.6 cm to his head in 20 starts; R2 to the first sprinting step 0.36 s in the middle, 1.18 at worst; the off hand 3.5 m/s at the start (P 9.9); 5 m in 1.52 s. The page built from the branch, without WebRTC, in a sandboxed frame: keys, a made-up pad, mouse and fingers all answer, three weird moments play again 0 apart. Without R2 he is the man before to the bit, **so he has all seven faults CJ named on 24 Dec 23:14** (hand 8.4 cm in one step at the push, 3.8 m backward in a 180 from a stand): topic 33's work, not this one's. P's sprint goes over to whichever man CJ picks there. I looked at strips and pictures of the page, not at a film.
+Outside review (after two misses): -
+CJ's game: -
