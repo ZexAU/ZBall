@@ -1,0 +1,34 @@
+start {"n":3,"way":"t000","on":"J+attack","marks":0,"toast":"","help":142,"view":"iso"}
+RB {"n":4,"way":"b000","on":"K+attack","marks":0,"toast":"Guard K","help":142,"view":"iso"}
+RB {"n":5,"way":"t111","on":"L+attack","marks":0,"toast":"Guard L","help":142,"view":"iso"}
+RB {"n":6,"way":"t000","on":"J+attack","marks":0,"toast":"Guard J","help":142,"view":"iso"}
+LB {"n":7,"way":"t111","on":"L+attack","marks":0,"toast":"Guard L","help":142,"view":"iso"}
+X {"n":8,"way":"t111","on":"L+attack","marks":0,"toast":"Guard L","help":142,"view":"iso"}
+Y {"n":8,"way":"t111","on":"L+attack","marks":1,"toast":"This one, noted","help":142,"view":"iso"}
+B {"n":8,"way":"t111","on":"L+attack","marks":2,"toast":"That was weird, noted. Save the log to send it","help":142,"view":"iso"}
+RS {"n":8,"way":"t111","on":"L+attack","marks":2,"toast":"The lower view","help":142,"view":"near"}
+RS {"n":8,"way":"t111","on":"L+attack","marks":2,"toast":"The game's view","help":142,"view":"iso"}
+key g {"n":9,"way":"t000","on":"J+attack","marks":2,"toast":"Guard J","help":142,"view":"iso"}
+key r {"n":10,"way":"t000","on":"J+attack","marks":2,"toast":"Guard J","help":142,"view":"iso"}
+key 1 {"n":10,"way":"t000","on":"J+attack","marks":3,"toast":"This one, noted","help":142,"view":"iso"}
+key 2 {"n":10,"way":"t000","on":"J+attack","marks":4,"toast":"That was weird, noted. Save the log to send it","help":142,"view":"iso"}
+key v {"n":10,"way":"t000","on":"J+attack","marks":4,"toast":"The lower view","help":142,"view":"near"}
+key v {"n":10,"way":"t000","on":"J+attack","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click mD {"n":11,"way":"t000","on":"J+guard","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click mS {"n":12,"way":"t000","on":"J+take turns","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click mA {"n":13,"way":"t000","on":"J+attack","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click wK {"n":14,"way":"b000","on":"K+attack","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click wL {"n":15,"way":"t111","on":"L+attack","marks":4,"toast":"The game's view","help":142,"view":"iso"}
+click hide {"n":15,"way":"t111","on":"L+attack","marks":4,"toast":"The game's view","help":759,"view":"iso"}
+{"view":"iso","zoom":0,"pictures":629,"rounds":4,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":606,"size kept":true}
+{"view":"iso","zoom":"in","pictures":622,"rounds":4,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":549,"size kept":true}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /home/user/lab/work/30-checker/cam.js:32:124 {
+  log: []
+}
+
+Node.js v22.24.0

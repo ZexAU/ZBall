@@ -1,0 +1,4 @@
+{"view":"near","zoom":0,"pictures":520,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":0,"size kept":true}
+{"view":"near","zoom":"in","pictures":499,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":0,"size kept":true}
+{"view":"near","zoom":"out","pictures":567,"rounds":5,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":0,"size kept":true}
+errors []

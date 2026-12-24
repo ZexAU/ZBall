@@ -18,76 +18,40 @@ off-b-back-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease
 off-t1s-back-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "back", "seed": 301, "secs": 300}
 off-t1-back-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "back", "seed": 301, "secs": 300}
 off-b1s-back-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "back", "seed": 301, "secs": 300}
-off-t-plain-301	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 301, "secs": 300}
-off-b-plain-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 301, "secs": 300}
-off-t1s-plain-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 301, "secs": 300}
-off-t1-plain-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "plain", "seed": 301, "secs": 300}
-off-b1s-plain-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 301, "secs": 300}
-off-t-stop-301	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 301, "secs": 300}
-off-b-stop-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 301, "secs": 300}
-off-t1s-stop-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 301, "secs": 300}
-off-t1-stop-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "stop", "seed": 301, "secs": 300}
-off-b1s-stop-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 301, "secs": 300}
-off-t-hands-301	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 301, "secs": 300}
-off-b-hands-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 301, "secs": 300}
-off-t1s-hands-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 301, "secs": 300}
-off-t1-hands-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "hands", "seed": 301, "secs": 300}
-off-b1s-hands-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 301, "secs": 300}
-off-t-feint-301	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 301, "secs": 300}
-off-b-feint-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 301, "secs": 300}
-off-t1s-feint-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 301, "secs": 300}
-off-t1-feint-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "feint", "seed": 301, "secs": 300}
-off-b1s-feint-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 301, "secs": 300}
-off-t-walk-301	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 301, "secs": 300}
-off-b-walk-301	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 301, "secs": 300}
-off-t1s-walk-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 301, "secs": 300}
-off-t1-walk-301	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "walk", "seed": 301, "secs": 300}
-off-b1s-walk-301	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 301, "secs": 300}
 off-t-runup-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "runup", "seed": 302, "secs": 300}
+off-t-runup-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "runup", "seed": 303, "secs": 300}
 off-b-runup-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "runup", "seed": 302, "secs": 300}
+off-b-runup-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "runup", "seed": 303, "secs": 300}
 off-t1s-runup-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "runup", "seed": 302, "secs": 300}
+off-t1s-runup-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "runup", "seed": 303, "secs": 300}
 off-t1-runup-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "runup", "seed": 302, "secs": 300}
 off-b1s-runup-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "runup", "seed": 302, "secs": 300}
 off-t-chest-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "chest", "seed": 302, "secs": 300}
+off-t-chest-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "chest", "seed": 303, "secs": 300}
 off-b-chest-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "chest", "seed": 302, "secs": 300}
+off-b-chest-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "chest", "seed": 303, "secs": 300}
 off-t1s-chest-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "chest", "seed": 302, "secs": 300}
+off-t1s-chest-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "chest", "seed": 303, "secs": 300}
 off-t1-chest-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "chest", "seed": 302, "secs": 300}
 off-b1s-chest-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "chest", "seed": 302, "secs": 300}
 off-t-zigzag-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "zigzag", "seed": 302, "secs": 300}
+off-t-zigzag-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "zigzag", "seed": 303, "secs": 300}
 off-b-zigzag-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "zigzag", "seed": 302, "secs": 300}
+off-b-zigzag-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "zigzag", "seed": 303, "secs": 300}
 off-t1s-zigzag-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "zigzag", "seed": 302, "secs": 300}
+off-t1s-zigzag-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "zigzag", "seed": 303, "secs": 300}
 off-t1-zigzag-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "zigzag", "seed": 302, "secs": 300}
 off-b1s-zigzag-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "zigzag", "seed": 302, "secs": 300}
 off-t-back-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "back", "seed": 302, "secs": 300}
+off-t-back-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "back", "seed": 303, "secs": 300}
 off-b-back-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "back", "seed": 302, "secs": 300}
+off-b-back-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "back", "seed": 303, "secs": 300}
 off-t1s-back-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "back", "seed": 302, "secs": 300}
+off-t1s-back-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "back", "seed": 303, "secs": 300}
 off-t1-back-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "back", "seed": 302, "secs": 300}
 off-b1s-back-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "back", "seed": 302, "secs": 300}
-off-t-plain-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 302, "secs": 300}
-off-b-plain-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 302, "secs": 300}
-off-t1s-plain-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 302, "secs": 300}
-off-t1-plain-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "plain", "seed": 302, "secs": 300}
-off-b1s-plain-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 302, "secs": 300}
-off-t-stop-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 302, "secs": 300}
-off-b-stop-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 302, "secs": 300}
-off-t1s-stop-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 302, "secs": 300}
-off-t1-stop-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "stop", "seed": 302, "secs": 300}
-off-b1s-stop-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 302, "secs": 300}
-off-t-hands-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 302, "secs": 300}
-off-b-hands-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 302, "secs": 300}
-off-t1s-hands-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 302, "secs": 300}
-off-t1-hands-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "hands", "seed": 302, "secs": 300}
-off-b1s-hands-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 302, "secs": 300}
-off-t-feint-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 302, "secs": 300}
-off-b-feint-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 302, "secs": 300}
-off-t1s-feint-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 302, "secs": 300}
-off-t1-feint-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "feint", "seed": 302, "secs": 300}
-off-b1s-feint-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 302, "secs": 300}
-off-t-walk-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 302, "secs": 300}
-off-b-walk-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 302, "secs": 300}
-off-t1s-walk-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 302, "secs": 300}
-off-t1-walk-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 0, "ease": 0}, "off": "walk", "seed": 302, "secs": 300}
-off-b1s-walk-302	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 302, "secs": 300}
+ease-0-1	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 0}, "off": "plain", "seed": 1, "secs": 120}
+ease-1-1	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 1, "secs": 120}
 def-t-own-311	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "def": "own", "off": "mix", "seed": 311, "secs": 300}
 def-t-l2-311	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "def": "l2", "off": "mix", "seed": 311, "secs": 300}
 def-b-own-311	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "def": "own", "off": "mix", "seed": 311, "secs": 300}
@@ -124,11 +88,39 @@ def-b1s-own-313	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "eas
 def-b1s-l2-313	{"way": "b", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "def": "l2", "off": "mix", "seed": 313, "secs": 300}
 def-t0s-own-313	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 1, "ease": 1}, "def": "own", "off": "mix", "seed": 313, "secs": 300}
 def-t0s-l2-313	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 1, "ease": 1}, "def": "l2", "off": "mix", "seed": 313, "secs": 300}
+off-t-plain-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 302, "secs": 300}
+off-t-plain-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 303, "secs": 300}
+off-b-plain-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 302, "secs": 300}
+off-b-plain-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "plain", "seed": 303, "secs": 300}
+off-t1s-plain-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 302, "secs": 300}
+off-t1s-plain-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 303, "secs": 300}
+off-t-stop-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 302, "secs": 300}
+off-t-stop-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 303, "secs": 300}
+off-b-stop-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 302, "secs": 300}
+off-b-stop-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "stop", "seed": 303, "secs": 300}
+off-t1s-stop-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 302, "secs": 300}
+off-t1s-stop-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "stop", "seed": 303, "secs": 300}
+off-t-hands-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 302, "secs": 300}
+off-t-hands-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 303, "secs": 300}
+off-b-hands-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 302, "secs": 300}
+off-b-hands-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "hands", "seed": 303, "secs": 300}
+off-t1s-hands-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 302, "secs": 300}
+off-t1s-hands-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "hands", "seed": 303, "secs": 300}
+off-t-feint-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 302, "secs": 300}
+off-t-feint-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 303, "secs": 300}
+off-b-feint-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 302, "secs": 300}
+off-b-feint-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "feint", "seed": 303, "secs": 300}
+off-t1s-feint-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 302, "secs": 300}
+off-t1s-feint-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "feint", "seed": 303, "secs": 300}
+off-t-walk-302	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 302, "secs": 300}
+off-t-walk-303	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 303, "secs": 300}
+off-b-walk-302	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 302, "secs": 300}
+off-b-walk-303	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "off": "walk", "seed": 303, "secs": 300}
+off-t1s-walk-302	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 302, "secs": 300}
+off-t1s-walk-303	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "walk", "seed": 303, "secs": 300}
 both-t-321	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "both": true, "off": "mix", "seed": 321, "secs": 300}
 both-t-322	{"way": "t", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "both": true, "off": "mix", "seed": 322, "secs": 300}
 both-t1s-321	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "both": true, "off": "mix", "seed": 321, "secs": 300}
 both-t1s-322	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "both": true, "off": "mix", "seed": 322, "secs": 300}
 both-b-321	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "both": true, "off": "mix", "seed": 321, "secs": 300}
 both-b-322	{"way": "b", "newMan": 1, "duel": {"stand": 0, "shield": 0, "ease": 0}, "both": true, "off": "mix", "seed": 322, "secs": 300}
-ease-0-1	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 0}, "off": "plain", "seed": 1, "secs": 120}
-ease-1-1	{"way": "t", "newMan": 1, "duel": {"stand": 1, "shield": 1, "ease": 1}, "off": "plain", "seed": 1, "secs": 120}

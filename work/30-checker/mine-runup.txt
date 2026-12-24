@@ -1,0 +1,8 @@
+pull t bot run-up: 25 rounds, pulled 18, shot 16; gap at pull 0.75, his speed 3.5, gap at the ask 1.49, at the let-go 1.87 (from 0.70 to 3.57) after 1.11 s, rim 7.5, made 7; rounds with no pull ended: {"taken":7}
+pull b bot run-up: 25 rounds, pulled 19, shot 16; gap at pull 0.90, his speed 3.5, gap at the ask 1.76, at the let-go 1.10 (from 0.66 to 3.42) after 1.33 s, rim 7.2, made 11; rounds with no pull ended: {"taken":6}
+pull t1s bot run-up: 25 rounds, pulled 25, shot 25; gap at pull 1.74, his speed 3.5, gap at the ask 1.64, at the let-go 1.68 (from 1.04 to 2.21) after 1.11 s, rim 7.8, made 15; rounds with no pull ended: {}
+pull t l2 run-up: 25 rounds, pulled 13, shot 9; gap at pull 0.87, his speed 3.5, gap at the ask 0.76, at the let-go 1.94 (from 0.64 to 2.72) after 1.16 s, rim 7.8, made 8; rounds with no pull ended: {"taken":11,"out":1}
+pull t own run-up: 25 rounds, pulled 14, shot 10; gap at pull 1.09, his speed 3.5, gap at the ask 1.76, at the let-go 3.28 (from 0.68 to 4.47) after 1.16 s, rim 6.9, made 6; rounds with no pull ended: {"taken":7,"out":4}
+pull t own run-up: 25 rounds, pulled 16, shot 12; gap at pull 0.95, his speed 3.6, gap at the ask 1.54, at the let-go 3.77 (from 1.49 to 5.22) after 1.29 s, rim 7.6, made 10; rounds with no pull ended: {"taken":9}
+pull t bot run-up: 25 rounds, pulled 18, shot 17; gap at pull 0.80, his speed 3.6, gap at the ask 1.54, at the let-go 1.95 (from 1.09 to 3.19) after 1.12 s, rim 7.3, made 13; rounds with no pull ended: {"taken":7}
+pull t1s bot run-up: 25 rounds, pulled 25, shot 25; gap at pull 1.82, his speed 3.6, gap at the ask 1.66, at the let-go 1.72 (from 1.07 to 2.27) after 1.14 s, rim 8.0, made 14; rounds with no pull ended: {}

@@ -1,0 +1,15 @@
+beaten t
+beaten b
+beaten t1s
+pull t bot 11 0
+pull t bot 11 1
+pull b bot 11 0
+pull b bot 11 1
+pull t1 bot 11 0
+pull t1 bot 11 1
+pull t1s bot 11 0
+pull t1s bot 11 1
+pull t own 11 0
+pull t own 11 1
+pull t l2 11 0
+pull t l2 11 1

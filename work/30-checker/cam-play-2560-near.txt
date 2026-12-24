@@ -1,0 +1,12 @@
+{"view":"near","zoom":0,"pictures":567,"rounds":5,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":9,"size kept":true}
+{"view":"near","zoom":"in","pictures":503,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":0,"size kept":true}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /home/user/lab/work/30-checker/cam.js:32:124 {
+  log: []
+}
+
+Node.js v22.24.0

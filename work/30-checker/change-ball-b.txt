@@ -1,0 +1,50 @@
+   round 0 in front at -1 ball first lost at -1 guard top 7.0
+   round 1 in front at -1 ball first lost at -1 guard top 7.0
+   round 2 in front at -1 ball first lost at -1 guard top 7.0
+   round 3 in front at 255 ball first lost at -1 guard top 7.0
+   round 4 in front at -1 ball first lost at -1 guard top 7.0
+   round 5 in front at -1 ball first lost at -1 guard top 7.0
+   round 0 in front at -1 ball first lost at -1 guard top 7.0
+   round 1 in front at -1 ball first lost at -1 guard top 7.0
+   round 2 in front at -1 ball first lost at -1 guard top 7.0
+   round 3 in front at -1 ball first lost at -1 guard top 7.0
+   round 4 in front at -1 ball first lost at -1 guard top 7.0
+   round 5 in front at -1 ball first lost at -1 guard top 7.0
+   round 0 in front at -1 ball first lost at -1 guard top 7.0
+   round 1 in front at -1 ball first lost at -1 guard top 5.2
+   round 2 in front at -1 ball first lost at -1 guard top 7.0
+   round 3 in front at -1 ball first lost at -1 guard top 4.8
+   round 4 in front at -1 ball first lost at -1 guard top 7.0
+   round 5 in front at -1 ball first lost at -1 guard top 4.8
+   round 0 in front at -1 ball first lost at -1 guard top 7.0
+   round 1 in front at -1 ball first lost at -1 guard top 7.0
+   round 2 in front at -1 ball first lost at -1 guard top 7.0
+   round 3 in front at -1 ball first lost at -1 guard top 7.0
+   round 4 in front at -1 ball first lost at -1 guard top 7.0
+   round 5 in front at -1 ball first lost at -1 guard top 7.0
+   round 0 in front at -1 ball first lost at -1 guard top 7.0
+   round 1 in front at -1 ball first lost at -1 guard top 7.0
+   round 2 in front at -1 ball first lost at -1 guard top 7.0
+   round 3 in front at -1 ball first lost at -1 guard top 7.0
+   round 4 in front at -1 ball first lost at -1 guard top 7.0
+   round 5 in front at -1 ball first lost at -1 guard top 7.0
+   round 0 in front at 258 ball first lost at -1 guard top 4.6
+   round 1 in front at -1 ball first lost at -1 guard top 4.6
+   round 2 in front at -1 ball first lost at -1 guard top 4.6
+   round 3 in front at -1 ball first lost at -1 guard top 4.6
+   round 4 in front at -1 ball first lost at -1 guard top 4.6
+   round 5 in front at -1 ball first lost at -1 guard top 4.6
+way b, joints watched 10
+out of it, run    0: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.3, jump 0.192
+out of it, run   45: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.179
+out of it, run   90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.137
+out of it, run  135: first metre    0.26 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.23 s, least speed that way 0.2, jump 0.091
+out of it, run  -90: first metre    0.25 s, 3 m/s after    0.10 s, 90% of 7.0 m/s after    0.21 s, least speed that way 0.2, jump 0.137
+into it, at him: at the press 4.3 m/s; stance on    0.00 s, chest to him    0.00 s, stands (under 0.5 m/s)    0.52 s; 0.8 s later 1.11 m before him, -0.01 to the side; jump 0.133
+into it, from the side: at the press 6.2 m/s; stance on    0.00 s, chest to him    0.17 s, stands (under 0.5 m/s)    0.68 s; 0.8 s later 1.07 m before him, -0.98 to the side; jump 0.119
+beside him, -0.5 m behind, from the stance: in front again before the rim 1 of 6, after 2.13 s from his start (0.25 s of it seeing)
+beside him, 0 m behind, from the stance: in front again before the rim 0 of 6
+beside him, 0.5 m behind, from the stance: in front again before the rim 0 of 6
+beside him, -0.5 m behind, from standing up: in front again before the rim 0 of 6
+beside him, 0 m behind, from standing up: in front again before the rim 0 of 6
+beside him, 0.5 m behind, from standing up: in front again before the rim 1 of 6, after 2.15 s from his start (0.25 s of it seeing)
