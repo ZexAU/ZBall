@@ -199,5 +199,5 @@ Used by the Mediator: 24 Dec 2026, 06:26 UTC
 ## 29: A sprint that looks like one, not like a faster jog
 | Job | Status | Needs |
 |---|---|---|
-| 29-researcher | Open | - |
+| 29-researcher | Taken | - |
 | 29-checker | Open | 29-researcher |
