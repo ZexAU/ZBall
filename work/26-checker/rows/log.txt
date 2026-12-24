@@ -1,0 +1,2 @@
+{"seed":101,"secs":300,"gap":1.4,"way":"today","newMan":0,"both":true,"off":"mix"} 50 by 6% theirs 8% by25 2% byFirst 6% loose 48% taken 12% made 30% gapshot 1.51 cpu 16
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"back"} 27 by 7% theirs 7% by25 4% byFirst 4% loose 70% taken 15% made 30% gapshot 1.28 cpu 11
