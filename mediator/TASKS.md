@@ -357,6 +357,46 @@ Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
 
+## M204: With a hand up the shoulder stays on the body
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 50 minutes (35 building, 15 measuring)        For: small, how it looks; every man in every mode, the new man too (the game draws his blocks and jumps)
+Owner: agent
+Result: -
+Area: src/skeleton.js, src/sbody.js, src/anim.js, src/tuning.js, tools/ (its check), docs/movement-animation.md
+CJ: start | new chat | When a guard has a hand up and jumps, his shoulder stays on his body instead of floating above it.
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ's words, steering One against one 2
+Why: CJ, 24 Dec 20:31: "also during auto hand up and you jump, the hand stays up and the shoulder disconnects from the body completely".
+Known (the Mediator, topic 30's copy of the game, where today's guard is drawn by the game's own code; `lab`, `work/31-mediator/shoulder.js`, 34 jumps with the hand up, a man of 1.90 m):
+- The raised arm's shoulder joint stands 53 cm over the pelvis without a hand up, **78 cm on the floor with it up** and 64 to 69 in the air. The base of the neck is at 65: so the shoulder is 13 cm above it. The other shoulder stays at 53. The arm's own bones keep their length.
+- Why: `skelPose`'s SHRUG (src/skeleton.js, "past the arm bones' length the shoulder rises"): up to `SKEL_SHRUG` 6% of his height (11 cm) **plus `drop`, all that his crouch has lowered the shoulder** (about 13 cm in the stance). The hand is asked to be where it would be if he stood straight (`defArmAt`, `defReach`), he is drawn low, and the shoulder makes up the difference.
+- Not measured on main itself. It is the same code.
+- A real shoulder rises some 5 to 10 cm as an arm goes straight up, and the trunk leans and stretches with it (look a number up; name the source).
+Question it answers: does a man with a hand up look like one body?
+Could never produce: another contest, block or make percentage.
+Passes if: CJ guards with a hand up and jumps, and the arm grows out of his body all the way: up, in the air, down, and as he drops back into the stance.
+Spec:
+(1) The shoulder rises no more than a real one does. What is still missing to the hand's place comes from the body, as in a real man: he stretches (knees and trunk straighten as the hand goes up, and in the jump he is long), the trunk leans to that side.
+(2) If the hand still can't get there, the drawn hand is lower. It never pulls the shoulder off.
+(3) Into it and out of it with no jump: the change over as fast as the hand goes up today.
+(4) What the game reckons with (contest, block, reach: `defArmAt`, `defReach`) does not move. Where the drawn hand is then more than 5 cm from the reckoned one, say how often and how far: that is for the Mediator.
+Not allowed: sliders; taking the hand down in the jump; changing the stance without a hand up.
+Must not change: the play, to the last digit.
+Switch: `shoulderKeep` (Animation), 1; 0 = as today.
+Pass lines (the Agent's, only what "Passes if" needs):
+1. Shoulder over pelvis and from the base of the neck, standing in the stance, hand going up, in the air, landing: before, after; both arms; a small, the usual and a long man. Fails before, passes after.
+2. Regression with the switch off equals the baseline; with it on the same too (it only draws). `npm run check` once.
+3. Looked at: strips from in front and the side of a hand up in the stance and a jump, person and bot, today's man and `?man=new` with L2 off the ball if it applies there.
+For the check (the director's, never the Agent's):
+a. Line 1 over a whole 1v1 and 2v2 with bots: every picture with an arm up; the worst ten looked at.
+b. Rebounds, both hands up at a dunk, a shot's follow-through: is any shoulder off there, before and after?
+c. Drawn hand against reckoned hand.
+Reading rule: line 2 exact. Stop condition: if straightening the legs is more than the time allows, do (2) and say so.
+Expected in CJ's game: a guard with a hand up stands taller and his arm belongs to him, in the air too.
+Results (Agent): -
+Verdict (Mediator): -
+Outside review (after two misses): -
+CJ's game: -
+
 ## M192: A guard runs out at you, presses L2 in time to stop low in front of you, and guards you from there
 Status: Open        Issue: -        Opened: 23 Dec 2026        Branch: main        Size: 75 minutes (60 building, 15 running)        For: the third try at a guard who arrives (M179, M189), built on topic 09 of `lab` and on CJ's own idea of how; had its fresh look 23 Dec
 Owner: agent
