@@ -44,7 +44,7 @@
     const x = stick.x || 0, z = stick.z || 0, mag = Math.hypot(x, z), v = Math.hypot(m.vx, m.vz), want = !!stick.fast && !stick.low && mag > 0.7, h = mag > 0.35 ? headOf(x, z) : 0, off = mag > 0.35 && v > 0.5 ? Math.abs(wrap(h - headOf(m.vx, m.vz))) : 0, face = Math.abs(wrap(h - m.yaw)); m.fast = want;
     if (m.gen) return sprint2(m, stick, dt, x, z, mag, off);
     m.wantT = want ? (m.wantT || 0) + dt : 0; const set = m.mode === 'set';
-    const ok = want && m.wantT > 0.03 && !m.pend && (m.foot[0].down || m.foot[1].down || v > 1.3) && (set ? m.i >= X9.fromSet && face < X9.turnIn && off < 0.7 && v > 1.2 : v < X9.stand ? face < X9.turnIn && (v < 0.4 || off < 1.2) : off < X9.off && face < 0.9 && m.since > 0.03 && !(m.mode === 'run' && m.mix));
+    const ok = want && !stick.wait9 && m.wantT > 0.03 && !m.pend && (m.foot[0].down || m.foot[1].down || v > 1.3) && (set ? m.i >= X9.fromSet && face < X9.turnIn && off < 0.7 && v > 1.2 : v < X9.stand ? face < X9.turnIn && (v < 0.4 || off < 1.2) : off < X9.off && face < 0.9 && m.since > 0.03 && !(m.mode === 'run' && m.mix));
     if (!ok) return step0(m, stick, dt); start9(m, { want: SP.top, most: SP.brake, top: SP.top }, v < X9.stand ? h : headOf(m.vx, m.vz)); hear(m, x, z, dt); return sprint2(m, stick, dt, x, z, 1, 0); }
 
   const bend9 = (m, u) => { const x = m.stick.lx || 0, z = m.stick.lz || 0, v = Math.hypot(m.vx, m.vz); if (m.gen.last || Math.hypot(x, z) < 0.35 || v < 1) return (m.tr || 0) * u; const e = wrap(headOf(x, z) - headOf(m.vx, m.vz)); return Math.abs(e) > 1.2 ? 0 : Math.sign(e) * Math.min(Math.abs(e), Math.max(Math.abs(m.tr || 0), Math.min(1.1, SP.grip / Math.max(3, v) * 0.55)) * u); };

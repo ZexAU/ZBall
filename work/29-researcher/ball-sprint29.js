@@ -103,7 +103,7 @@ const BallOf = (Man, FB) => {
       let c = 30 * far * far + 3 * far + (b.held ? 0.8 * t : 3 * (t - b.due) ** 2) + 6 * Math.max(0, 0.25 - fw) ** 2 + 3 * Math.max(0, 0.02 - out) ** 2 + 0.05 * Math.max(0, ar - 5) ** 2 + (f.n + b.n > 1 ? 1 : 0) + (b.held ? 0 : 0.08 * Math.max(0, Math.abs(f.vy) - 1) ** 2) + 2 * Math.max(0, 0.95 - f.y) ** 2; if (b.m && Math.abs(b.m.t - t) < 0.02) c -= 0.03; if (c < best.c) best = { c, t, over: far, far, dip: 0, sh, f, u, P, to: b.to }; } return best.c < 1e9 ? best : null; }
   /* ONE STEP: the stick (it may wait for the ball), the man, the ball and the arm */
   function go(b, m, st, dt) {
-    m.ball = b.state === 'hand' ? b.hand : b.to; const s = say(b, m, st, dt); let J = Man.step(m, { x: s.x, z: s.z, low: s === st || s.low === undefined ? st.low : s.low, fast: s.fast === undefined ? st.fast : s.fast }, dt); if (b.o.wait) J = answer(b, m, J, st, dt); return step(b, m, J, dt);
+    m.ball = b.state === 'hand' ? b.hand : b.to; const s = say(b, m, st, dt); let J = Man.step(m, { x: s.x, z: s.z, low: s === st || s.low === undefined ? st.low : s.low, fast: s.fast === undefined ? st.fast : s.fast, wait9: FB && !m.gen && Math.hypot(m.vx, m.vz) > 1.5 && (g => ((b.x - m.x) * Math.cos(g) - (b.z - m.z) * Math.sin(g)) * (b.state === 'air' ? b.to : b.hand) < -0.08)(s.x || s.z ? Math.atan2(s.x, s.z) : Math.atan2(m.vx, m.vz)) }, dt); if (b.o.wait) J = answer(b, m, J, st, dt); return step(b, m, J, dt);
   }
   // THE BALL'S SAY. lean: while it is out of his hand the search knows where it will be. wait: a hard turn waits until it is back, S.waitMost at most
   // how far from him the ball comes to his hand if he goes st's way from now on, as hard as he can (as in wish, man.js)
