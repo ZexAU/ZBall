@@ -216,7 +216,7 @@ Read by the Mediator: 24 Dec 2026, 21:21
 | Job | Status | Needs |
 |---|---|---|
 | 31-researcher | Done | 30-checker |
-| 31-checker | Taken | 31-researcher |
+| 31-checker | Done | 31-researcher |
 
 ## 32: Does M202 do what it promises? The new man's shot answers your own timing, the hoop is in the picture, and he is Trial A6
 Used by the Mediator: 24 Dec 2026, 10:51 UTC
