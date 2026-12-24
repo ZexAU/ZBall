@@ -246,11 +246,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M202: The new man's shot answers your own timing, the hoop is in the picture, and he is Trial A6
-Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 95 minutes (65 building, 30 measuring)        For: mends to the visit `?man=new`; CJ's normal game does not move
+Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: main        Size: 95 minutes (65 building, 30 measuring)        For: mends to the visit `?man=new`; CJ's normal game does not move
 Owner: agent
 Result: -
 Area: src/newman/, src/loop.js, src/bugstate.js, src/bugroots.js, tools/buglog-replay.js, src/handling.js, src/control.js, src/camera.js, src/panel.js, src/help.js, tools/ (newman-check.js, newman-page.js), docs/movement-animation.md, docs/menu-spec.md
-CJ: start | new chat | The new man on your real court: his shot goes green on the timing you already have, you can see the hoop when you shoot, and he gets A6's better dribble arm.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: the check of M178 (topic 28) and CJ's words on Trial A6
 Why: CJ, 24 Dec 17:18, on Trial A6: "with B i can immediately see the dribble arm is fixed". On shooting, the game's rule since long: the meter's green depends on how long he holds, on nothing else.
