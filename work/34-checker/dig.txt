@@ -1,0 +1,179 @@
+== 1v1-11
+shoulder still over the neck after (17 times):
+  pic 8188-8193 (6) p0 att R most 20.9 at 8188, air 0, free  ball hand
+  pic 11057-11061 (5) p1 att R most 20.8 at 11057, air 0, free  ball hand
+  pic 15180-15185 (6) p1 att R most 20.1 at 15180, air 0, free  ball hand
+  pic 1329-1333 (5) p0 att R most 19.7 at 1329, air 0, free  ball hand
+  pic 17990-17995 (6) p1 att R most 9.6 at 17995, air 0, free  ball hand
+  pic 14666-14670 (5) p0 att R most 8.9 at 14670, air 0, free  ball hand
+  pic 4717-4721 (5) p1 att R most 8.8 at 4721, air 0, free  ball hand
+  pic 14689-14690 (2) p1 att L most 7.9 at 14690, air 0, dribble  ball hand
+  pic 4751-4752 (2) p0 att L most 6.6 at 4752, air 0, held  ball hand
+  pic 11097-11098 (2) p1 att L most 4.5 at 11098, air 1, dribble shot ball hand shot pose
+  pic 11097-11100 (4) p1 att R most 4.4 at 11097, air 1, dribble shot shot pose
+  pic 15214-15216 (3) p0 att R most 3.4 at 15215, air 0, held  ball hand
+  pic 11765-11773 (9) p1 att R most 2.4 at 11765, air 1, held dunk
+  pic 10035-10041 (7) p0 dfn R most 2.4 at 10040, air 0, free  hand up
+new leaps (2):
+  pic 5368 p0 dfn shR 15>32 [dfn>dfn held shot air 0>0]
+  pic 11084 p0 dfn palmR 13>70 [dfn>dfn free  air 0>0]
+no arm up for half a second, drawn differently (45 stretches):
+  pic 11745-11769 p0 dfn elbowL 65.4 cm, held , asked [0.8333333333325754,1]
+  pic 5368-5369 p0 dfn shR 20.8 cm, held shot, asked [null,0.9333333333333333]
+  pic 13432-13438 p0 dfn elbowR 20.6 cm, held , asked [1,0.8666666666658784]
+  pic 18999-19002 p1 att elbowR 19.3 cm, free , asked [0.038888888888853515,0.038888888888853515]
+  pic 7241-7245 p1 att elbowL 17.1 cm, dribble , asked [null,1]
+  pic 8151-8153 p1 dfn shR 15.6 cm, held layup, asked [null,1]
+  pic 15142-15144 p0 dfn shR 14.5 cm, held layup, asked [null,1]
+  pic 12720-12731 p0 dfn kneeL 14.5 cm, held , asked [0.9666666666657875,1]
+== 1v1-12
+shoulder still over the neck after (22 times):
+  pic 492-519 (28) p0 att R most 28.6 at 513, air 1, held layup ball hand
+  pic 8292-8300 (9) p1 att R most 23.8 at 8292, air 0, free  ball hand
+  pic 6454-6458 (5) p0 att R most 23.0 at 6454, air 0, free  ball hand
+  pic 15341-15345 (5) p1 att R most 22.7 at 15341, air 0, free  ball hand
+  pic 5801-5805 (5) p0 att R most 21.9 at 5801, air 0, free  ball hand
+  pic 14130-14135 (6) p0 att R most 21.0 at 14130, air 0, free  ball hand
+  pic 8950-8950 (1) p0 att R most 20.9 at 8950, air 0, free  ball hand
+  pic 17487-17491 (5) p0 att R most 19.7 at 17487, air 0, free  ball hand
+  pic 16090-16094 (5) p1 att R most 18.9 at 16091, air 0, free  ball hand
+  pic 12838-12843 (6) p0 att R most 18.5 at 12838, air 0, free  ball hand
+  pic 2664-2668 (5) p0 att R most 16.8 at 2664, air 0, free  ball hand
+  pic 951-956 (6) p1 att R most 7.1 at 956, air 0, free  ball hand
+  pic 16833-16840 (8) p1 att R most 2.0 at 16833, air 1, held dunk
+  pic 10120-10151 (30) p1 dfn R most 2.0 at 10134, air 0, free  hand up
+new leaps (9):
+  pic 976 p0 dfn palmR 16>112 [dfn>dfn free  air 0>0]
+  pic 3081 p0 dfn pelvis 6>14 [dfn>dfn dribble shot air 0>0]
+  pic 3081 p0 dfn shL 5>14 [dfn>dfn dribble shot air 0>0]
+  pic 3081 p0 dfn head 5>14 [dfn>dfn dribble shot air 0>0]
+  pic 8316 p0 att palmR 20>67 [att>att free  air 0>1]
+  pic 8951 p0 att shR 23>31 [att>att free  air 0>0]
+  pic 12208 p0 dfn head 7>17 [dfn>dfn free  air 0>0]
+  pic 14146 p1 dfn head 4>14 [dfn>dfn free  air 0>0]
+  pic 16132 p0 att shL 7>17 [att>att held  air 0>0]
+no arm up for half a second, drawn differently (49 stretches):
+  pic 11825-11835 p1 dfn elbowR 31.6 cm, held , asked [1,0.7666666666659694]
+  pic 12925-12954 p1 dfn shR 25.2 cm, free , asked [0.16666666666666666,0.16666666666666666]
+  pic 6536-6559 p0 att elbowR 21.9 cm, free , asked [0.16666666666666666,0.16666666666666666]
+  pic 12934-12966 p0 att elbowL 20.1 cm, free , asked [0.25,0.25]
+  pic 12801-12803 p1 dfn shR 18.9 cm, held layup, asked [null,1]
+  pic 478-480 p1 dfn shR 18.9 cm, held layup, asked [null,1]
+  pic 5259-5289 p0 att head 18.8 cm, free , asked [0.08333333333333333,0.08333333333333333]
+  pic 17552-17557 p1 att elbowR 18.0 cm, held , asked [1,null]
+== 2v2-11
+shoulder still over the neck after (9 times):
+  pic 1545-1561 (17) p0 att R most 19.0 at 1561, air 1, free  ball hand
+  pic 7428-7434 (7) p1 att L most 10.3 at 7430, air 0, free  ball hand
+  pic 11961-11965 (5) p0 att R most 9.1 at 11965, air 0, free  ball hand
+  pic 10508-10514 (7) p0 dfn R most 2.3 at 10509, air 0, free  hand up
+  pic 13700-13715 (16) p2 dfn R most 1.8 at 13707, air 0, held shot hand up
+  pic 15636-15636 (1) p2 att L most 1.5 at 15636, air 1, held dunk ball hand
+  pic 11974-11977 (4) p3 help R most 1.3 at 11974, air 0, free  hand up
+  pic 12597-12597 (1) p3 att L most 1.2 at 12597, air 1, held dunk ball hand
+  pic 1570-1570 (1) p1 dfn R most 1.1 at 1570, air 0, free  hand up
+new leaps (28):
+  pic 846 p1 help palmR 46>75 [dfn>help held shot air 0>0]
+  pic 1570 p3 help head 9>19 [help>help free  air 1>0]
+  pic 1579 p1 dfn palmR 18>146 [dfn>dfn free  air 0>0]
+  pic 2086 p1 help shL 24>58 [att>help free  air 1>1]
+  pic 2086 p1 help shR 23>56 [att>help free  air 1>1]
+  pic 2086 p1 help palmL 21>57 [att>help free  air 1>1]
+  pic 2086 p1 help palmR 21>54 [att>help free  air 1>1]
+  pic 2087 p1 help shL 27>48 [help>help free  air 1>1]
+  pic 2087 p1 help shR 25>47 [help>help free  air 1>1]
+  pic 7435 p1 help shL 25>45 [att>help held  air 0>0]
+  pic 7435 p1 help palmL 19>41 [att>help held  air 0>0]
+  pic 7436 p0 off palmR 58>67 [off>off held  air 0>0]
+  pic 7436 p1 help shL 24>33 [help>help held  air 0>0]
+  pic 7843 p1 dfn pelvis 6>22 [dfn>dfn free  air 0>0]
+  pic 7843 p1 dfn shR 10>26 [dfn>dfn free  air 0>0]
+  pic 7843 p1 dfn head 9>23 [dfn>dfn free  air 0>0]
+  pic 11243 p1 off palmR 32>42 [off>off held  air 0>0]
+  pic 11245 p1 off palmR 55>104 [off>off dribble  air 0>0]
+  pic 12126 p3 help shL 45>56 [help>help free  air 0>0]
+  pic 12633 p3 help shL 23>58 [att>help free  air 1>1]
+  pic 12633 p3 help shR 22>56 [att>help free  air 1>1]
+  pic 12633 p3 help palmL 21>56 [att>help free  air 1>1]
+  pic 12633 p3 help palmR 21>55 [att>help free  air 1>1]
+  pic 12634 p3 help shL 23>47 [help>help free  air 1>1]
+  pic 12634 p3 help shR 21>47 [help>help free  air 1>1]
+no arm up for half a second, drawn differently (47 stretches):
+  pic 3621-3639 p3 att elbowR 31.9 cm, free , asked [null,1]
+  pic 6866-6868 p1 dfn shR 16.2 cm, dribble shot, asked [null,1]
+  pic 7784-7786 p1 dfn shR 15.8 cm, dribble shot, asked [null,1]
+  pic 3421-3423 p1 help shR 14.6 cm, held shot, asked [null,1]
+  pic 9052-9057 p2 dfn shR 14.0 cm, free , asked [0.16666666666666666,0.16666666666666666]
+  pic 12073-12074 p1 dfn shR 13.2 cm, held shot, asked [null,1]
+  pic 6029-6032 p2 help tipR 12.6 cm, dribble shot, asked [null,1]
+  pic 12087-12089 p3 help shR 11.9 cm, held shot, asked [null,1]
+== 2v2-12
+shoulder still over the neck after (11 times):
+  pic 17444-17449 (6) p0 att R most 22.0 at 17444, air 0, free  ball hand
+  pic 5526-5530 (5) p0 att R most 18.8 at 5526, air 0, free  ball hand
+  pic 973-978 (6) p0 att L most 17.9 at 973, air 0, free  ball hand
+  pic 7314-7315 (2) p2 att L most 3.2 at 7314, air 0, held  ball hand
+  pic 4564-4575 (12) p2 att R most 3.0 at 4565, air 0, free  ball hand
+  pic 3658-3660 (3) p2 dfn R most 2.1 at 3660, air 0, dribble shot hand up
+  pic 9144-9163 (20) p1 dfn R most 2.1 at 9155, air 0, free  hand up
+  pic 14512-14539 (28) p3 dfn R most 2.1 at 14528, air 0, free  hand up
+  pic 3681-3704 (24) p2 dfn R most 1.7 at 3688, air 0, free  hand up
+  pic 16481-16489 (9) p0 dfn R most 1.2 at 16483, air 0, free  hand up
+  pic 17492-17492 (1) p3 att R most 1.0 at 17492, air 0, held  ball hand
+new leaps (16):
+  pic 954 p3 help shL 41>56 [help>help held layup air 0>0]
+  pic 954 p3 help head 13>29 [help>help held layup air 0>0]
+  pic 955 p3 help shL 28>39 [help>help held layup air 0>0]
+  pic 955 p3 help head 8>19 [help>help held layup air 0>0]
+  pic 994 p1 att head 8>16 [dfn>att held  air 0>0]
+  pic 9820 p1 help shL 22>56 [att>help free  air 1>1]
+  pic 9820 p1 help shR 23>58 [att>help free  air 1>1]
+  pic 9820 p1 help palmL 21>55 [att>help free  air 1>1]
+  pic 9820 p1 help palmR 21>57 [att>help free  air 1>1]
+  pic 9821 p1 help shL 22>47 [help>help free  air 1>1]
+  pic 9821 p1 help shR 23>47 [help>help free  air 1>1]
+  pic 13576 p0 dfn palmR 5>41 [dfn>dfn free  air 0>0]
+  pic 15709 p2 help pelvis 28>39 [dfn>help held shot air 0>0]
+  pic 15709 p2 help head 31>39 [dfn>help held shot air 0>0]
+  pic 17461 p3 help shL 42>51 [help>help free  air 0>0]
+  pic 18548 p1 help palmR 0>41 [help>help free  air 0>0]
+no arm up for half a second, drawn differently (49 stretches):
+  pic 12282-12291 p0 off tipR 84.3 cm, held , asked [null,null]
+  pic 11232-11234 p0 dfn palmL 15.9 cm, dribble , asked [1,null]
+  pic 3071-3073 p0 dfn shR 15.4 cm, dribble shot, asked [null,1]
+  pic 17406-17408 p3 help shR 14.7 cm, held layup, asked [null,1]
+  pic 14488-14490 p3 dfn shR 14.0 cm, dribble shot, asked [null,1]
+  pic 4516-4533 p3 dfn kneeR 13.5 cm, held , asked [1,1]
+  pic 10466-10467 p3 dfn shR 13.0 cm, held shot, asked [null,1]
+  pic 15711-15714 p0 dfn head 11.9 cm, held shot, asked [null,1]
+== 5v5-11
+shoulder still over the neck after (11 times):
+  pic 1740-1748 (9) p9 att R most 12.2 at 1748, air 0, free  ball hand
+  pic 5955-5958 (4) p1 att R most 7.2 at 5958, air 0, free  ball hand
+  pic 3891-3902 (12) p5 att L most 3.3 at 3892, air 1, held dunk
+  pic 2935-2956 (22) p1 help R most 2.0 at 2941, air 0, dribble shot hand up
+  pic 2196-2211 (16) p3 help R most 1.9 at 2200, air 0, held shot hand up
+  pic 3893-3899 (7) p5 att R most 1.8 at 3894, air 1, held dunk ball hand
+  pic 2969-2975 (7) p7 dfn R most 1.6 at 2969, air 0, free  hand up
+  pic 5948-5961 (14) p8 spot R most 1.5 at 5955, air 0, free  hand up
+  pic 5082-5082 (1) p8 att L most 1.4 at 5082, air 1, held dunk ball hand
+  pic 2966-2973 (8) p1 help R most 1.3 at 2969, air 0, free  hand up
+  pic 7341-7341 (1) p9 att L most 1.2 at 7341, air 1, held dunk ball hand
+new leaps (8):
+  pic 614 p5 off palmR 20>46 [off>off held  air 1>1]
+  pic 1763 p6 dfn head 5>14 [dfn>dfn free  air 0>0]
+  pic 1780 p3 help palmR 27>44 [help>help held  air 0>0]
+  pic 2244 p1 spot head 5>14 [spot>spot free  air 0>0]
+  pic 2983 p5 spot head 9>17 [spot>spot free  air 0>0]
+  pic 6583 p3 off palmR 23>42 [off>off free  air 0>0]
+  pic 6584 p3 off palmR 23>44 [off>off free  air 0>0]
+  pic 6600 p9 att shR 6>18 [att>att held  air 0>0]
+no arm up for half a second, drawn differently (53 stretches):
+  pic 3916-3925 p4 spot tipR 153.0 cm, free , asked [null,null]
+  pic 3916-3925 p0 spot tipR 134.1 cm, free , asked [null,null]
+  pic 6581-6590 p5 spot tipR 77.5 cm, free , asked [null,null]
+  pic 3875-3881 p4 spot elbowL 48.6 cm, held , asked [0.7000000000005571,1]
+  pic 5079-5132 p3 spot elbowR 42.3 cm, held , asked [1,0.7666666666672768]
+  pic 6545-6559 p7 spot elbowL 37.4 cm, held , asked [1,1]
+  pic 6538-6583 p1 spot elbowL 30.9 cm, held , asked [0.7000000000005571,1]
+  pic 7334-7375 p0 help elbowL 27.7 cm, held , asked [0.7666666666672768,1]

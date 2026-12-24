@@ -1,0 +1,29 @@
+// read.js: what the drawn games of play.js hold, before against after, picture by picture.  node read.js DIR GAME...   (DIR/before-GAME, DIR/build-GAME). cm.
+'use strict';
+const fs = require('fs'), [dir, ...games] = process.argv.slice(2);
+const load = f => { const o = JSON.parse(fs.readFileSync(f + '.json')), b = fs.readFileSync(f + '.f32'); return { ...o, F: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }; };
+const pct = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))].toFixed(1) : '-';
+for (const g of games) {
+  const A = load(`${dir}/before-${g}`), B = load(`${dir}/build-${g}`), JN = B.JN, ix = n => JN.indexOf(n) * 3, at = (F, o, n) => [F[o + ix(n)], F[o + ix(n) + 1], F[o + ix(n) + 2]], D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const nat = {}; { const t = {}; for (const r of B.rows) for (const p of r.slice(4)) for (const n of ['L', 'R']) (t[p[0]] = t[p[0]] || []).push(D(at(A.F, p[11], 'sh' + n), at(A.F, p[11], 'neck'))); for (const i in t) nat[i] = t[i].sort((a, b) => a - b)[t[i].length >> 1]; }
+  const cat = {}, worst = { a: [], b: [] }, quiet = { n: 0, off: 0, max: 0, who: '' }, lastUp = {}, leap = {}, prev = {};
+  B.rows.forEach((r, q) => { const ra = A.rows[q]; r.slice(4).forEach((p, j) => { const pa = ra[4 + j]; let any = false;
+    for (const n of ['L', 'R']) { const s = n === 'L' ? 9 : 10, T = p[s], Ta = pa[s], v = {};
+      for (const [k, F, t] of [['a', A.F, Ta], ['b', B.F, T]]) { const sh = at(F, p[11], 'sh' + n), nk = at(F, p[11], 'neck'), pl = at(F, p[11], 'palm' + n); v[k] = { up: (pl[1] - sh[1]) / (D(pl, sh) || 1) > 0.6, over: (sh[1] - nk[1]) * 100, out: (D(sh, nk) - nat[p[0]]) * 100, gap: t ? D(t, pl) * 100 : null, low: t ? (t[1] - pl[1]) * 100 : null, palm: pl }; }
+      const ask = T && T[3] >= 0.5; if (!v.a.up && !v.b.up) continue; any = true;
+      const other = p[n === 'L' ? 10 : 9], kind = p[6] === n ? 'dunk, his own arm' : p[7] > 0 ? 'jump shot and follow-through' : p[5] === n ? 'hand on the ball' : !ask ? 'no hand asked for (coming down, or the free arm)' : p[8] && n === 'R' ? (p[4] ? 'one hand up at a shot, in the air' : 'one hand up at a shot, on the floor') : /dunk|layup/.test(r[2]) ? 'hands up at a finish' : r[1] === 'free' ? (other && other[3] >= 0.5 ? 'both hands at a loose ball or rebound' : 'one hand, ball loose') : other && other[3] >= .5 ? 'both hands, other' : 'one hand, other';
+      const c = cat[kind] = cat[kind] || { n: 0, a: { over: [], out: [], gap: [], low: [] }, b: { over: [], out: [], gap: [], low: [] } }; c.n++;
+      for (const k of ['a', 'b']) { for (const m of ['over', 'out']) c[k][m].push(v[k][m]); if (ask) { c[k].gap.push(v[k].gap); c[k].low.push(v[k].low); } worst[k].push([v[k].over, v[k].out, q, r[0], p[0], n, kind, v[k].gap]); }
+    }
+    if (any) lastUp[p[0]] = q; let d = 0, w = ''; for (const n of JN) { const e = D(at(A.F, p[11], n), at(B.F, p[11], n)) * 100; if (e > d) { d = e; w = n; } }
+    if (q - (lastUp[p[0]] ?? -99) > 30) { quiet.n++; if (d > 0.1) { quiet.off++; if (d > quiet.max) { quiet.max = d; quiet.who = `${w} p${p[0]} at picture ${q}`; } } }
+    const near = q - (lastUp[p[0]] ?? -99) <= 30, z = prev[p[0]]; if (near && z && z.q === q - 1) for (const [k, F] of [['a', A.F], ['b', B.F]]) for (const n of ['pelvis', 'head', 'shL', 'shR', 'palmL', 'palmR', 'kneeL', 'kneeR', 'ankleL', 'ankleR']) { const o = at(F, p[11], 'pelvis'), root = [0, p[12], 0], zr = [0, z.fy, 0], c0 = at(F, p[11], n), c1 = at(F, z.o, n); /* against where the game moved him */ const m0 = [c0[0] - p[13 + 2] || 0]; const dy = (c0[1] - root[1]) - (c1[1] - zr[1]), po = at(F, z.o, 'pelvis'), e = n === 'pelvis' ? Math.abs(dy) : Math.hypot((c0[0] - o[0]) - (c1[0] - po[0]), dy, (c0[2] - o[2]) - (c1[2] - po[2])); ((leap[n] = leap[n] || { a: [], b: [] })[k]).push(e * 100); }
+    prev[p[0]] = { q, o: p[11], fy: p[12] };
+  }); });
+  console.log(`\n== ${g}: ${B.rows.length} pictures. Each line: before > after. over = shoulder over the base of the neck; out = shoulder further from it than at rest; gap = drawn palm from the asked palm; low = that, in height`);
+  for (const [k, c] of Object.entries(cat).sort((x, y) => y[1].n - x[1].n)) { const f = (m, s) => { for (const a of [c.a[m], c.b[m]]) a.sort((x, y) => x - y); return s(c.a[m]) + ' > ' + s(c.b[m]); }, share = (t) => a => a.filter(x => x > t).length;
+    console.log(`${k}: ${c.n} arms | over: most ${f('over', a => pct(a, 1))}, over 1 cm in ${f('over', share(1))} | out: half ${f('out', a => pct(a, .5))}, most ${f('out', a => pct(a, 1))} | gap: over 5 cm in ${f('gap', share(5))} of ${c.b.gap.length}, half ${f('gap', a => pct(a, .5))}, nine in ten ${f('gap', a => pct(a, .9))}, most ${f('gap', a => pct(a, 1))} | low: half ${f('low', a => pct(a, .5))}, 9/10 ${f('low', a => pct(a, .9))}, most ${f('low', a => pct(a, 1))}`); }
+  for (const k of ['a', 'b']) { worst[k].sort((x, y) => y[0] - x[0]); const seen = [], top = []; for (const w of worst[k]) { if (seen.some(s => s[4] === w[4] && Math.abs(s[2] - w[2]) < 60)) continue; seen.push(w); top.push(w); if (top.length === 10) break; } console.log((k === 'a' ? 'before' : 'after') + ', worst ten (one a raise): ' + top.map(w => `pic ${w[2]} p${w[4]}${w[5]} over ${w[0].toFixed(1)} out ${w[1].toFixed(1)} [${w[6]}]`).join('; ')); }
+  console.log(`men with no arm up for half a second: ${quiet.n} pictures, drawn differently in ${quiet.off}, most ${quiet.max.toFixed(1)} cm (${quiet.who})`);
+  for (const [n, l] of Object.entries(leap)) { l.a.sort((x, y) => x - y); l.b.sort((x, y) => x - y); console.log(`  ${n} moves a picture, arm up or just down: 99 in 100 under ${pct(l.a, .99)} > ${pct(l.b, .99)}, most ${pct(l.a, 1)} > ${pct(l.b, 1)}, over 10 cm in ${l.a.filter(x => x > 10).length} > ${l.b.filter(x => x > 10).length}, over 40 cm in ${l.a.filter(x => x > 40).length} > ${l.b.filter(x => x > 40).length} of ${l.b.length}`); }
+}

@@ -1,0 +1,16 @@
+// dig.js: the cases read.js points at: what a man with the hand on the ball does while his shoulder is over his neck; new leaps; men with no arm up drawn differently.  node dig.js DIR GAME...
+'use strict';
+const fs = require('fs'), [dir, ...games] = process.argv.slice(2);
+const load = f => { const o = JSON.parse(fs.readFileSync(f + '.json')), b = fs.readFileSync(f + '.f32'); return { ...o, F: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }; };
+for (const g of games) { const A = load(`${dir}/before-${g}`), B = load(`${dir}/build-${g}`), JN = B.JN, at = (F, o, n) => { const i = o + JN.indexOf(n) * 3; return [F[i], F[i + 1], F[i + 2]]; }, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  console.log('== ' + g); const ball = [], prev = {}, leaps = [], up = {}, q0 = [];
+  B.rows.forEach((r, q) => r.slice(4).forEach((p, j) => { const o = p[11], i = p[0];
+    for (const n of ['L', 'R']) { const sh = at(B.F, o, 'sh' + n), nk = at(B.F, o, 'neck'), pl = at(B.F, o, 'palm' + n), ov = (sh[1] - nk[1]) * 100, oa = (at(A.F, o, 'sh' + n)[1] - at(A.F, o, 'neck')[1]) * 100; if ((pl[1] - sh[1]) / D(pl, sh) > 0.6 || (() => { const s = at(A.F, o, 'sh' + n), l = at(A.F, o, 'palm' + n); return (l[1] - s[1]) / D(l, s) > 0.6; })()) up[i] = q;
+      if (ov > 1) { const e = ball.find(e => e.p === i && e.n === n && q - e.q1 < 10); if (e) { e.q1 = q; e.c++; if (ov > e.m) { e.m = ov; e.mq = q; } } else ball.push({ p: i, role: p[1], n, q0: q, q1: q, c: 1, m: ov, mq: q, what: r[1] + ' ' + r[2] + (p[5] === n ? ' ball hand' : '') + (p[7] > 0 ? ' shot pose' : '') + (p[8] ? ' hand up' : ''), air: p[4], before: oa }); } }
+    const z = prev[i]; if (z && z.q === q - 1) for (const n of ['pelvis', 'shL', 'shR', 'head', 'palmL', 'palmR']) { const m = F => { const a = at(F, o, n), b = at(F, z.o, n), f1 = p[12], f0 = z.fy; return Math.hypot(a[0] - b[0], a[1] - f1 - b[1] + f0, a[2] - b[2]) * 100; }, a = m(A.F), b = m(B.F); if (b > a + 8 && b > (/palm/.test(n) ? 40 : 14)) leaps.push(`pic ${q} p${i} ${p[1]} ${n} ${a.toFixed(0)}>${b.toFixed(0)} [${z.role}>${p[1]} ${r[1]} ${r[2]} air ${z.air}>${p[4]}]`); }
+    prev[i] = { q, o, fy: p[12], role: p[1], air: p[4] };
+    if (q - (up[i] ?? -99) > 30) { let d = 0, w = ''; for (const n of JN) { const e = D(at(A.F, o, n), at(B.F, o, n)) * 100; if (e > d) { d = e; w = n; } } if (d > .5) { const e = q0.find(e => e.p === i && q - e.q1 < 5); if (e) { e.q1 = q; if (d > e.d) { e.d = d; e.w = w; } } else q0.push({ p: i, role: p[1], q0: q, q1: q, d, w, s: r[1] + ' ' + r[2], up: !!p[8], ask: [p[9] && p[9][3], p[10] && p[10][3]] }); } } }));
+  console.log('shoulder still over the neck after (' + ball.length + ' times):'); for (const e of ball.sort((a, b) => b.m - a.m).slice(0, 14)) console.log(`  pic ${e.q0}-${e.q1} (${e.c}) p${e.p} ${e.role} ${e.n} most ${e.m.toFixed(1)} at ${e.mq}, air ${e.air}, ${e.what}`);
+  console.log('new leaps (' + leaps.length + '):'); leaps.slice(0, 25).forEach(l => console.log('  ' + l));
+  console.log('no arm up for half a second, drawn differently (' + q0.length + ' stretches):'); for (const e of q0.sort((a, b) => b.d - a.d).slice(0, 8)) console.log(`  pic ${e.q0}-${e.q1} p${e.p} ${e.role} ${e.w} ${e.d.toFixed(1)} cm, ${e.s}, asked ${JSON.stringify(e.ask)}`);
+}

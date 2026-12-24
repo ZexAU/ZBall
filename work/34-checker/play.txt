@@ -1,0 +1,10 @@
+before 1v1 seed 11 pictures 21446 over true play eb0b347e0306feb5 log 6bce5d60513b42d3 6388 lines
+before 1v1 seed 12 pictures 19792 over true play 1db576c53fa4418e log 1b844a4b588cae1b 6688 lines
+before 2v2 seed 11 pictures 19017 over true play 04d3fdd8969db60e log 0b89493cdb058556 7977 lines
+before 2v2 seed 12 pictures 19161 over true play 812ba8fb784f84b5 log d5f53fb46710777a 8241 lines
+before 5v5 seed 11 pictures 7927 over true play e72eff0ea9b16956 log 5b6b5c2c8e32a6f4 4702 lines
+build 1v1 seed 11 pictures 21446 over true play eb0b347e0306feb5 log 6bce5d60513b42d3 6388 lines
+build 1v1 seed 12 pictures 19792 over true play 1db576c53fa4418e log 1b844a4b588cae1b 6688 lines
+build 2v2 seed 11 pictures 19017 over true play 04d3fdd8969db60e log 0b89493cdb058556 7977 lines
+build 2v2 seed 12 pictures 19161 over true play 812ba8fb784f84b5 log d5f53fb46710777a 8241 lines
+build 5v5 seed 11 pictures 7927 over true play e72eff0ea9b16956 log 5b6b5c2c8e32a6f4 4702 lines
