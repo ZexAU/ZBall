@@ -178,13 +178,14 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 | 25-checker | Done | - |
 
 ## 26: One against one, both men of the new kind: tried two ways
+Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 26-researcher | Done | - |
 | 26-checker | Done | 26-researcher |
 
 ## 27: A sprint for the new man, from what we have: tried two ways
-Read by the Mediator: 24 Dec, 17:28
+Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 27-researcher | Done | - |
@@ -198,7 +199,14 @@ Used by the Mediator: 24 Dec 2026, 06:26 UTC
 | 28-checker | Done | - |
 
 ## 29: A sprint that looks like one, not like a faster jog
+Read by the Mediator: 24 Dec, 19:15
 | Job | Status | Needs |
 |---|---|---|
 | 29-researcher | Done | - |
 | 29-checker | Done | 29-researcher |
+
+## 30: One against one, second round: a guard that holds, and a camera to see him with
+| Job | Status | Needs |
+|---|---|---|
+| 30-researcher | Open | - |
+| 30-checker | Open | 30-researcher |
