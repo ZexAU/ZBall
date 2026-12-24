@@ -195,11 +195,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M198: Trial pages write down CJ's pick themselves
-Status: Waiting for CJ        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Status: Open        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
 Owner: agent
 Result: mostly | The buttons work and a marked moment comes back exactly; only the real presses on claude.ai are left, because no script may press there.
 Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot; how to use it stands at the top of its file, because M199 has docs/mocap-pipeline.md)
-CJ: look | mediator | On Trial A5: click the touchpad once when something looks off, and say so. The Mediator then reads it: the last thing to prove.
+CJ: start | its chat | One small change: "that was weird" goes on the cross down, because your GlosSI pad has no touchpad.
 Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
 Born from: CJ's words
 Why: CJ, 24 Dec 02:40: "you know i just realised im doing this exact same thing with my tank model. we built "this or that" and i've been going through that, then it writes some results"; 02:41: "you have the data, and you haev the points you're trying to fill in, i just press the button like a good monkey and watch data go up"
@@ -215,6 +215,7 @@ Passes if: CJ plays two men without knowing which is which, presses, and the Med
 Spec:
 (1) One small file a page includes, given a list of men (name, how to make him, how to step him). It draws: the letters, "This one", "That was weird", and one line for words if he wants to. On the pad: left and right on the cross change man, up is "This one", the touchpad click is "That was weird". Small, out of the picture's way, nothing to set.
 (2) Letters are drawn by lot once a page and kept with its data. Nothing on the page tells which is which; the reading tool does.
+(2b) **Sent back 24 Dec 16:17, one small change.** CJ plays through GlosSI: his PlayStation pad reaches the browser as an Xbox pad, without button 17. "touch pad doesn't work it seems, i saw this one light up". So the cross down (button 13) is "That was weird", and L3 + R3 pressed together as well (the game's own way to mark); the touchpad stays for a pad that has it. The label says "cross down". The rule for every later page: nothing may hang on button 17 alone. Publish Trial A5 over itself with it (same id, so what he saved stays), and the test page. Try it with a made-up pad of 17 buttons (0 to 16).
 (3) "This one" saves the letter, the time, how long he had each man and how often he changed. He can change his mind; the last one counts, all are kept.
 (4) "That was weird" saves the man, his state 6 s back and the stick (and buttons) of those 6 s, 120 a second. A short "saved" shows on the page.
 (5) A reading tool: from the saved data, the picks with names, and for each weird moment the strip (`strips.py`) with the recording's name under each picture.
@@ -236,6 +237,7 @@ Results (Agent): commit `715219e` on `motion-oneshot`, new files in `tools/motio
 - **Without a store** (none, and one that refuses): he plays on, "Not saved: copy as text" gives the same lines, `read.js` reads them.
 - **As built, where the Spec left room:** a moment starts 6 to 6.25 s back, or where he took that man, if that is later. The other man comes on where the first one stood, facing the same way, from a stand. The page waits up to 3 s for the store on the first visit, for the lot. A moment is 2 to 9 KB.
 - **Not done:** the game's checks (`npm run check`, the regression), as nothing on `main` changed. A page with a ball was not tried: it has to give `trial.step` all the man's inputs. Nobody has felt the buttons with a pad in hand; I looked at stills only.
+Proved by CJ, 24 Dec 16:17: three "This one" presses with his pad on claude.ai lie in the store of Trial A5 and were read back with `db_list`. They were test presses ("no decisions have been made, only test buttons"): not a pick.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
