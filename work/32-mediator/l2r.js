@@ -1,0 +1,5 @@
+const fs=require('fs'),zlib=require('zlib');const {replay}=require('/home/claude/zball/tools/buglog-replay.js');
+(async()=>{const d=JSON.parse(zlib.gunzipSync(fs.readFileSync(process.argv[2])));
+const probe=`(()=>{const F=NM.F,b=ballBody.translation(),p=playerBody.translation(),t=defBody.translation(),v=q=>[q.x,q.y,q.z];return {t:simTime,who:NM.who,his:!!NM.b,l2:!!frameInput.protect,low:NM.low,sx:frameInput.x,sy:frameInput.y,rs:frameInput.rs?frameInput.rs.m:0,st:ctl.state,ph:ctl.phase,hand:stance.hand,mode:stance.mode,yaw:pl.yaw,myaw:NM.m&&NM.m.yaw,v:Math.hypot(pl.vx,pl.vz),p:v(p),b:v(b),d:def.on?v(t):null,J:F&&F.P0?{P0:v(F.P0),nb:v(F.nb),shL:v(F.sh[1]),shR:v(F.sh[-1]),hdL:v(F.hd[1]),hdR:v(F.hd[-1]),hipL:v(F.hip[1]),hipR:v(F.hip[-1]),tipL:v(F.tip[1]),tipR:v(F.tip[-1])}:null}})()`;
+const r=await replay(d,{engine:'chromium',probeStep:probe,from:+process.argv[4]||0});
+console.log(r.engine,'maxDev',r.maxDev,'first',JSON.stringify(r.first).slice(0,300));fs.writeFileSync(process.argv[3],JSON.stringify(r.stepProbes));console.log(r.stepProbes.length);process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
