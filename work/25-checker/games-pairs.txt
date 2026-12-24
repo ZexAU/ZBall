@@ -1,0 +1,20 @@
+lazy 1v1
+passed per 100     new minus old3 5.23 +/- 2.84 over 68 pairs
+mean m at shots    new minus old3 -0.14 +/- 0.08 over 68 pairs
+pokes a game       new minus old3 -0.03 +/- 0.17 over 68 pairs
+points against     new minus old3 -1.49 +/- 4.23 over 68 pairs
+lazy 2v2
+passed per 100     new minus old3 0.20 +/- 3.95 over 36 pairs
+mean m at shots    new minus old3 -0.00 +/- 0.11 over 36 pairs
+pokes a game       new minus old3 -0.08 +/- 0.24 over 36 pairs
+points against     new minus old3 0.25 +/- 3.48 over 36 pairs
+thumb 1v1
+passed per 100     new minus old3 1.29 +/- 3.10 over 68 pairs
+mean m at shots    new minus old3 0.03 +/- 0.06 over 68 pairs
+pokes a game       new minus old3 -0.06 +/- 0.15 over 68 pairs
+points against     new minus old3 1.22 +/- 3.61 over 68 pairs
+thumb 2v2
+passed per 100     new minus old3 0.93 +/- 4.27 over 36 pairs
+mean m at shots    new minus old3 0.01 +/- 0.09 over 36 pairs
+pokes a game       new minus old3 -0.08 +/- 0.27 over 36 pairs
+points against     new minus old3 4.39 +/- 4.62 over 36 pairs

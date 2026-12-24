@@ -1,0 +1,13 @@
+{"at":2,"off":0.3}       first stop 0.54 s, goes on for 0.77 s, 0.72 m
+{"at":2,"off":0.6}       first stop 0.54 s, goes on for 0.97 s, 0.92 m
+{"at":3,"off":1}         first stop 0.59 s, goes on for 0.79 s, 0.77 m
+{"at":2,"off":1}         first stop 0.54 s, goes on for 1.27 s, 1.23 m
+{"at":3,"off":1.5}       first stop 0.54 s, goes on for 1.16 s, 1.15 m
+{"at":2,"off":1.5}       first stop 0.54 s, goes on for 1.75 s, 1.72 m
+{"at":3,"turn":30}       first stop 0.62 s, goes on for 0.70 s, 0.65 m
+{"at":3,"turn":60}       first stop 0.62 s, goes on for 1.32 s, 1.28 m
+{"at":3,"turn":90}       first stop 0.62 s, stays
+{"at":2.5,"k":0.4}       first stop 0.27 s, goes on for 0.87 s, 0.85 m
+{"at":2.5,"k":0.7}       first stop 0.52 s, stays
+{"at":2}                 first stop 0.45 s, goes on for 0.64 s, 0.62 m
+{"at":1.5}               first stop 0.25 s, goes on for 0.63 s, 0.61 m

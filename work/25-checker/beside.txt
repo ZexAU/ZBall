@@ -1,0 +1,7 @@
+45   old3: 1 deg round, 0.02 m from my place, 1.30 m from him   new: 0 deg round, 0.01 m from my place, 1.30 m from him   
+60   old3: 1 deg round, 0.02 m from my place, 1.30 m from him   new: 0 deg round, 0.01 m from my place, 1.30 m from him   
+75   old3: 1 deg round, 0.02 m from my place, 1.29 m from him   new: 0 deg round, 0.01 m from my place, 1.29 m from him   
+80   old3: 1 deg round, 0.02 m from my place, 1.29 m from him   new: 0 deg round, 0.01 m from my place, 1.29 m from him   
+85   old3: 1 deg round, 0.02 m from my place, 1.29 m from him   new: 0 deg round, 0.01 m from my place, 1.29 m from him   
+90   old3: 1 deg round, 0.02 m from my place, 1.29 m from him   new: 90 deg round, 1.84 m from my place, 1.30 m from him   
+95   old3: 1 deg round, 0.02 m from my place, 1.29 m from him   new: 95 deg round, 1.92 m from my place, 1.30 m from him   
