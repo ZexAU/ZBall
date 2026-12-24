@@ -194,7 +194,7 @@ Read by the Mediator: 24 Dec, 17:28
 Used by the Mediator: 24 Dec 2026, 06:26 UTC
 | Job | Status | Needs |
 |---|---|---|
-| 28-checker | Taken | - |
+| 28-checker | Done | - |
 
 ## 29: A sprint that looks like one, not like a faster jog
 | Job | Status | Needs |
