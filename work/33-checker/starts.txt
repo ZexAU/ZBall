@@ -1,0 +1,13 @@
+players  n 8 (10/50/90%) at 1 m/s 17/29/40 | most 42/56/62 at 0.03/0.47/1.02 s | gone half a second later 8/15/21
+  102_01 31 -> 52 at 0.33, back 15
+  102_18 29 -> 49 at 0.68, back 21
+  102_20 26 -> 59 at 0.47, back 18
+  102_21 33 -> 60 at 0.40, back 21
+  102_30 17 -> 62 at 0.40, back 8
+  102_32 25 -> 49 at 1.02, back 15
+  102_33 23 -> 56 at 0.93, back 12 (piece ends)
+  bp013-run2_3 40 -> 42 at 0.03, back 11
+F        n 16 (10/50/90%) at 1 m/s 41/42/46 | most 45/53/58 at 0.05/0.38/0.77 s | gone half a second later 9/27/38
+a6       n 16 (10/50/90%) at 1 m/s 23/25/26 | most 42/43/45 at 0.33/0.42/0.85 s | gone half a second later 8/10/15
+one      n 16 (10/50/90%) at 1 m/s 24/33/36 | most 42/51/52 at 0.22/0.28/0.90 s | gone half a second later 9/14/21
+two      n 16 (10/50/90%) at 1 m/s 15/15/16 | most 40/44/52 at 0.73/0.98/1.05 s | gone half a second later 2/4/11

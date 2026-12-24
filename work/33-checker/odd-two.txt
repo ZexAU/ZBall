@@ -1,0 +1,2 @@
+two: flights 746; on the hand 50/90/99%/most 0.52/0.57/0.70/0.98 s; over 0.8 s 1; in the air most 0.28 s, over 0.8 s 0; floor threw it up faster than 0.8 allows 0; flights with a sideways pull in the air over 5 m/s2 163 (21.8%); the floor turns it sideways by over 0.3 m/s in 12.9% of bounces, most 1.00 m/s
+

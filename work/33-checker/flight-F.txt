@@ -1,0 +1,7 @@
+=== F
+hand: change of the step, cm, 50/90%, at steps round the release (0 = the step he lets go in):
+ -3: 0.86/3.72  -2: 1.05/4.75  -1: 1.15/4.30  0: 2.55/16.92  1: 1.63/11.88  2: 0.52/1.97  3: 0.46/1.62  4: 0.39/0.98
+largest of steps -1..+2: 3.69 / 17.44 / most 28.70
+flights 233, seconds 50/max 0.31/0.61; no floor 0, two or more floors 0
+pulled sideways >2 / >10 / >30 cm: 40 (17.2%) / 20 (8.6%) / 9 (3.9%), most 192.3 cm
+fall in the air, m/s2, 5/50/95%: -9.8 / -9.8 / -9.8

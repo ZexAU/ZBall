@@ -1,0 +1,7 @@
+one: flights 801; on the hand 50/90/99%/most 0.48/0.70/1.12/1.41 s; over 0.8 s 43; in the air most 1.10 s, over 0.8 s 6; floor threw it up faster than 0.8 allows 1; flights with a sideways pull in the air over 5 m/s2 215 (26.8%); the floor turns it sideways by over 0.3 m/s in 16.4% of bounces, most 1.00 m/s
+  seed 1 at 12.42 s: 1.10 s in the air, 1.0 m from him, sideways pull up to 22 m/s2
+  seed 3 at 3.73 s: 0.93 s in the air, 0.9 m from him, sideways pull up to 90 m/s2
+  seed 11 at 11.28 s: 0.93 s in the air, 1.1 m from him, sideways pull up to 59 m/s2
+  seed 12 at 10.72 s: 1.00 s in the air, 0.6 m from him, sideways pull up to 10 m/s2
+  seed 25 at 13.78 s: 0.95 s in the air, 0.7 m from him, sideways pull up to 90 m/s2
+  seed 29 at 13.34 s: 0.97 s in the air, 1.1 m from him, sideways pull up to 23 m/s2
