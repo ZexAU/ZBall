@@ -1,0 +1,15 @@
+{"view":"iso","zoom":0,"pictures":520,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":487,"size kept":true}
+{"view":"iso","zoom":"in","pictures":499,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":442,"size kept":true}
+{"view":"iso","zoom":"out","pictures":536,"rounds":5,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":521,"size kept":true}
+{"view":"near","zoom":0,"pictures":567,"rounds":5,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":66,"size kept":true}
+{"view":"near","zoom":"in","pictures":548,"rounds":5,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":21,"size kept":true}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /home/user/lab/work/30-checker/cam.js:27:97 {
+  log: []
+}
+
+Node.js v22.24.0

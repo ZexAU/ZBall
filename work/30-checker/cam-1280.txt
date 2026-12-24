@@ -1,0 +1,51 @@
+first picture: iso size 12.50 yaw -135 blue 92px
+game view pad up, one tap  no press 8%  pressed 38.8%  after 44.2%   iso size 10.30 yaw -135 blue 111px
+game view pad up, held 1 s no press 5.4%  pressed 55.8%  after 55.9%   iso size 6.50 yaw -135 blue 176px
+game view pad down, one tap no press 0.6%  pressed 21.9%  after 26.5%   iso size 7.89 yaw -135 blue 145px
+game view pad down, held 1 s no press 0.3%  pressed 71.7%  after 72.6%   iso size 25.75 yaw -135 blue 45px
+game view pad left, one tap no press 1.2%  pressed 59.6%  after 62.7%   iso size 25.75 yaw -225 blue 45px
+game view pad left, held 1 s no press 3.8%  pressed 59.1%  after 59.1%   iso size 25.75 yaw -315 blue 45px
+game view pad right, one tap no press 0.7%  pressed 52.4%  after 59%   iso size 25.75 yaw -225 blue 45px
+game view pad right, held 1 s no press 3.7%  pressed 62.8%  after 62.8%   iso size 25.75 yaw -135 blue 45px
+game view key ArrowUp      no press 0.9%  pressed 36.2%  after 39.7%   iso size 21.22 yaw -135 blue 54px
+game view key ArrowDown    no press 1%  pressed 36.4%  after 39.7%   iso size 25.75 yaw -135 blue 45px
+game view key ArrowLeft    no press 0.8%  pressed 59.6%  after 62.7%   iso size 25.75 yaw -225 blue 45px
+game view key ArrowRight   no press 3.6%  pressed 55.4%  after 62.8%   iso size 25.75 yaw -135 blue 45px
+game view press right stick no press 6.9%  pressed 73.1%  after 73.1%   near size 10.50 yaw -130 blue 202px
+lower view pad up, one tap no press 2.8%  pressed 43%  after 46.8%   near size 8.65 yaw -130 blue 238px
+lower view pad up, held 1 s no press 2.5%  pressed 60.8%  after 61%   near size 6.00 yaw -130 blue 326px
+lower view pad down, one tap no press 4.3%  pressed 37.2%  after 41.5%   near size 7.28 yaw -130 blue 280px
+lower view pad down, held 1 s no press 3.6%  pressed 69.2%  after 69.3%   near size 23.77 yaw -130 blue 98px
+lower view pad left, one tap no press 1.6%  pressed 33.1%  after 33%   near size 23.77 yaw -139 blue 98px
+lower view pad left, held 1 s no press 1.5%  pressed 56.4%  after 55.7%   near size 23.77 yaw -214 blue 91px
+lower view pad right, one tap no press 1.1%  pressed 32.4%  after 32.1%   near size 23.77 yaw -206 blue 92px
+lower view pad right, held 1 s no press 1.1%  pressed 52.9%  after 52.9%   near size 23.77 yaw -130 blue 102px
+lower view key ArrowUp     no press 1.8%  pressed 36%  after 40.4%   near size 19.59 yaw -130 blue 122px
+lower view key ArrowDown   no press 2.2%  pressed 37.5%  after 40.4%   near size 23.77 yaw -130 blue 102px
+lower view key ArrowLeft   no press 1.4%  pressed 34.1%  after 34.2%   near size 23.77 yaw -139 blue 102px
+lower view key ArrowRight  no press 1.5%  pressed 33.9%  after 34.2%   near size 23.77 yaw -130 blue 102px
+lower view press right stick no press 1.3%  pressed 54.8%  after 54.8%   iso size 25.75 yaw -135 blue 45px
+stick up, he goes on the picture (right, up): -9 63 -135
+  turn right               no press 38.1%  pressed 59.3%  after 67.8%   iso size 25.75 yaw -45 blue 45px
+stick up, he goes on the picture (right, up): 11 69 -45
+  turn right               no press 38.4%  pressed 61.9%  after 65%   iso size 25.75 yaw 45 blue 45px
+stick up, he goes on the picture (right, up): 5 53 45
+  turn right               no press 31.2%  pressed 55.2%  after 58.1%   iso size 25.75 yaw 135 blue 45px
+stick up, he goes on the picture (right, up): -8 58 135
+  turn right               no press 29%  pressed 62.7%  after 68.5%   iso size 25.75 yaw 225 blue 45px
+{"view":"iso","zoom":0,"pictures":503,"rounds":6,"a man under a bar":0,"worst px":0,"out at the side":0,"camera moving":480,"size kept":true}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.screenshot: Timeout 30000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+
+    at Object.shot (/home/user/lab/work/30-checker/page.js:17:50)
+    at /home/user/lab/work/30-checker/cam.js:25:1089 {
+  log: [ '  - taking page screenshot' ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
