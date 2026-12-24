@@ -1,7 +1,7 @@
 // newman.js (M178, P.newMan, ?man=new): THE MAN OF TRIAL A6 (M202; A5 before) ON THE REAL COURT. Loaded only in a visit with ?man=new (src/boot.js), with his own files beside this one:
 //   man.js (body), arms.js, pool.js, pool-ball.js: tools/motion-oneshot/man-a on the branch motion-oneshot, commit 9fa8dbd, to the letter but for whose sines they use (maths.js); ball.js: the same, plus pick, onWay, lift and liftPalm (a ball that is not in his hand yet).
 // HE LEADS: whenever the floor is his (nmLead, first thing in stepPlayer) he is stepped whole with the stick as it is, and the game's body, ball, ctl and pl are set from him. The game's own animation has the body for a jump
-// shot, a layup, a dunk, a jump for the ball and L2 with the ball (its own protect), nothing else (nmGameWants). The ball is his while NM.b is; asked for a shot, he gives it to the game's own code from where it is, with the speed it has (nmBall).
+// shot, a layup, a dunk and a jump for the ball, nothing else (nmGameWants). The ball is his while NM.b is; asked for a shot, he gives it to the game's own code from where it is, with the speed it has (nmBall).
 // GAME STATE is all in NM (declared in src/player.js, captured by the bug log), stepped with the physics and worked out with maths of its own (maths.js), so Node, every browser and a replay agree whatever the screen's speed. That holds for what is
 // drawn too: his joints, the game's pose while it has the body, and the fading between the two (nmPose) run once a step; a picture only mixes the last two steps (nmDraw).
 'use strict';
@@ -10,29 +10,44 @@ Object.freeze(Man); Object.freeze(nmBallOf); Object.freeze(POOL_DATA); Object.fr
 bugConstOf = v => v.f0 === undefined || v.mir === undefined ? undefined : Man.clips.find(c => c.id === v.id && c.mir === v.mir && c.f0 === v.f0);   // a bug log's save points at the recordings themselves (M202)
 const NM_CREDITS = 'Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)';
 const NM_ZOOM = 4.1;   // m of court top to bottom: at the game's camera angle he is as tall on the screen as on the trial page (4.6 m seen from 24 degrees)
-/* THE VISIT'S CAMERA (M202): he and the rim of his half both in the picture, as near as that allows; far from the hoop as near as NM_ZOOM. P.isoZoom at any other value was set by hand, and then it is the camera of every visit.
-   come: so many m from the rim it comes into the picture, go: so many and it is let go again (apart, so that no dribble about one spot swings the camera); ease: s to half of the way over; edge: m kept free round the two; up: how high the ball is over the floor at the top of his shot. left: pixels of the picture the open controls panel covers on the left: he and the rim are beside it, never behind it */
-const NM_CAM = Object.freeze({ come: 11, go: 11.9, ease: 0.35, edge: 0.5, up: 3.4, rim: 3.05 }), nmAim = { hh: 0, up: false, left: 0, look: 0, x: 0, y: 0, z: 0, p: null, w: [] };   // w: for each rim, whether it is asked for (on) and how far over to it the picture is (x, 0 to 1)
-// goal: where the camera would look; moved to where it looks. Returns half the metres top to bottom, or null: leave it all as it is
+/* THE VISIT'S CAMERA (M202, M205): he and the rim of his half both in the picture, as near as that allows; far from the hoop as near as NM_ZOOM. P.isoZoom at any other value was set by hand, and then it is the camera of every visit.
+   come: so many m from the rim it comes into the picture, or run: so many m where he will be lead s from now as he runs at it, so that it is in before he pulls up; go: so many and it is let go again; ease: s to half of the way over; edge: m kept free round the two;
+   up: how high the ball is over the floor at the top of his shot; play: so much (m, half of top to bottom) may be more in the picture than is needed before it goes nearer again, and only after that has lasted stay s, nearer m/s: small runs to and fro do not turn the zoom;
+   leap: m/s: what the aim moves more than that in one picture (a shot begins, the ball is at the top, he brakes) it goes over smoothly, half of it in fade s; lag: s the picture is behind him, and look: as much ahead of him it looks; zoom: s the zoom is behind
+   left: pixels of the picture the open controls panel covers on the left: he and the rim are beside it, never behind it */
+const NM_CAM = Object.freeze({ come: 11, run: 10.5, lead: 0.8, go: 13, ease: 0.2, edge: 0.5, up: 3.4, rim: 3.05, play: 0.4, stay: 2, nearer: 2.5, leap: 6, fade: 0.22, lag: 0.143, zoom: 0.25 });
+const nmAim = { p: null, up: false, left: 0, look: 0, a: null, o: null, c: null, w: [] };   // a: the aim of the last picture (hh: half of the metres top to bottom), o: what is left of its leaps, c: the picture itself; each with its speed. w: for each rim, whether it is asked for (on), how far over to it the picture is (x, 0 to 1), and the zoom it has (z)
+const nmFour = f => ({ x: f('x'), y: f('y'), z: f('z'), hh: f('hh') });
+// goal: moved to where the camera looks. Returns half the metres top to bottom, or null: leave it all as it is
 function nmFrame(p, goal, dt) {
   if (P.isoZoom !== NM_ZOOM || camMode !== 'iso' || watch.on || five()) { nmAim.p = null; return null; }
   // while a shot goes up the aim is kept: from the shot's beginning until the ball comes down
-  const A = nmAim, pd = ctl.pending, lr = ctl.lastRelease, flies = !pd && ctl.state === 'free' && !!lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 3 && !ballState.bounces, up = pd ? pd.kind === 'shot' && !pd.finish : flies && ballBody.linvel().y > 0;
-  if (up && A.p && A.up) { goal.set(A.x, A.y, A.z); return A.hh; }
-  A.up = up; const q = up ? 0.8 : 0.14, vx = pl.vx * q, vz = pl.vz * q, lx = up ? 0 : vx, lz = up ? 0 : vz;   // as the shot begins: room for where he drifts to; else a step ahead of him, by what the picture lags behind
-  const put = !A.p || Math.hypot(A.p.x - p.x, A.p.z - p.z) > 2, gx = goal.x, gy = goal.y, gz = goal.z; A.p = { x: p.x, z: p.z }; let hh = NM_ZOOM / 2;   // put: he was put somewhere else, the picture is there at once
-  if (--A.look < 0) { A.look = 20; const r = $('help').getBoundingClientRect(); A.left = r.height > innerHeight * 0.3 && r.left < innerWidth * 0.1 && r.right < innerWidth * 0.6 ? r.right : 0; }
-  // across and up the picture, from him: his feet, his hands at a shot, the rim's two sides and its net
-  const c = Math.cos(camYaw), s = Math.sin(camYaw), t = THREE.MathUtils.degToRad(P.isoPitch), ct = Math.cos(t), st = Math.sin(t), across = (x, z) => x * c - z * s, high = (x, y, z) => y * ct - (x * s + z * c) * st;
-  HOOPS.forEach((H, i) => {
-    const o = A.w[i] || (A.w[i] = { on: false, x: 0, v: 0 }); o.on = o.on && flies || goalFor(p.x) === H && Math.hypot(H.x - p.x, H.z - p.z) < (o.on ? NM_CAM.go : NM_CAM.come);   // and the hoop stays until the shot is there
-    if (put) { o.x = +o.on; o.v = 0; } else { o.x -= o.on; nmSpring(o, nmRate(NM_CAM.ease), dt); o.x += +o.on; } const w = o.x; if (w < 1e-3) return;
-    const a = across(H.x - p.x, H.z - p.z), b = high(H.x - p.x, NM_CAM.rim, H.z - p.z), e = NM_CAM.edge, ax = across(vx, vz), az = high(vx, 0, vz), bx = across(lx, lz), bz = high(lx, 0, lz);
-    const x0 = Math.min(Math.min(ax, bx) - 0.3, a - 0.25) - e, x1 = Math.max(Math.max(ax, bx) + 0.3, a + 0.25) + e, y0 = Math.min(az, bz, b - 0.45) - e, y1 = Math.max(Math.max(az, bz) + NM_CAM.up * ct, b + 0.25) + e;
-    const need = Math.max(NM_ZOOM / 2, (y1 - y0) / 2, (x1 - x0) / 2 * innerHeight / (innerWidth - A.left)), X = (x0 + x1) / 2 - A.left * need / innerHeight, Y = (y0 + y1) / 2;
-    goal.x += (p.x + X * c - Y * s * st - gx) * w; goal.y += (Y * ct - gy) * w; goal.z += (p.z - X * s - Y * c * st - gz) * w; hh += (need - NM_ZOOM / 2) * w;
-  });
-  Object.assign(A, { hh, x: goal.x, y: goal.y, z: goal.z }); return hh;
+  const A = nmAim, C = NM_CAM, pd = ctl.pending, lr = ctl.lastRelease, flies = !pd && ctl.state === 'free' && !!lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 3 && !ballState.bounces, up = pd ? pd.kind === 'shot' && !pd.finish : flies && ballBody.linvel().y > 0;
+  const put = !A.p || Math.hypot(A.p.x - p.x, A.p.z - p.z) > Math.max(2, 10 * dt), keep = up && A.up && !put, first = up && !A.up; A.p = { x: p.x, z: p.z }; A.up = up;   // put: he was put somewhere else, the picture is there at once
+  let to = keep ? A.a : null;
+  if (!to) {
+    const q = up ? 0.8 : C.lag, vx = pl.vx * q, vz = pl.vz * q, lx = up ? 0 : vx, lz = up ? 0 : vz, gx = goal.x, gy = goal.y, gz = goal.z; to = { x: gx, y: gy, z: gz, hh: NM_ZOOM / 2 };   // as the shot begins: room for where he drifts to; else a step ahead of him, by what the picture lags behind
+    if (--A.look < 0) { A.look = 20; const r = $('help').getBoundingClientRect(); A.left = r.height > innerHeight * 0.3 && r.left < innerWidth * 0.1 && r.right < innerWidth * 0.6 ? r.right : 0; }
+    // across and up the picture, from him: his feet, his hands at a shot, the rim's two sides and its net
+    const c = Math.cos(camYaw), s = Math.sin(camYaw), t = THREE.MathUtils.degToRad(P.isoPitch), ct = Math.cos(t), st = Math.sin(t), across = (x, z) => x * c - z * s, high = (x, y, z) => y * ct - (x * s + z * c) * st;
+    HOOPS.forEach((H, i) => {
+      const o = A.w[i] || (A.w[i] = { on: false, x: 0, v: 0, z: 0, n: 0 }), d = Math.hypot(H.x - p.x, H.z - p.z), soon = Math.hypot(H.x - p.x - pl.vx * C.lead, H.z - p.z - pl.vz * C.lead);
+      o.on = o.on && flies || goalFor(p.x) === H && (o.on ? d < C.go : d < C.come || soon < C.run);   // and the hoop stays until the shot is there
+      if (put || first) { o.x = +o.on; o.v = 0; } else { o.x -= o.on; nmSpring(o, nmRate(C.ease), dt); o.x += +o.on; } const w = o.x; if (w < 1e-3) { o.z = o.n = 0; return; }
+      const a = across(H.x - p.x, H.z - p.z), b = high(H.x - p.x, C.rim, H.z - p.z), e = C.edge, ax = across(vx, vz), az = high(vx, 0, vz), bx = across(lx, lz), bz = high(lx, 0, lz);
+      const x0 = Math.min(Math.min(ax, bx) - 0.3, a - 0.25) - e, x1 = Math.max(Math.max(ax, bx) + 0.3, a + 0.25) + e, y0 = Math.min(az, bz, b - 0.45) - e, y1 = Math.max(Math.max(az, bz) + C.up * ct, b + 0.25) + e;
+      const need = Math.max(NM_ZOOM / 2, (y1 - y0) / 2, (x1 - x0) / 2 * innerHeight / (innerWidth - A.left)); o.n = need + C.play < o.z ? (o.n || 0) + dt : 0; o.z = put || !o.z || need > o.z ? need : o.n > C.stay ? Math.max(need + C.play, o.z - C.nearer * dt) : o.z;
+      const X = (x0 + x1) / 2 - A.left * o.z / innerHeight, Y = (y0 + y1) / 2;
+      to.x += (p.x + X * c - Y * s * st - gx) * w; to.y += (Y * ct - gy) * w; to.z += (p.z - X * s - Y * c * st - gz) * w; to.hh += (o.z - NM_ZOOM / 2) * w;
+    });
+  }
+  if (put || !A.c) { A.o = nmFour(() => ({ x: 0, v: 0 })); A.c = nmFour(k => ({ x: to[k], v: 0 })); }
+  else {
+    const dx = to.x - A.a.x, dy = to.y - A.a.y, dz = to.z - A.a.z, d = Math.hypot(dx, dy, dz), k = d > C.leap * dt ? 1 - C.leap * dt / d : 0, dh = to.hh - A.a.hh, h = Math.abs(dh) > C.leap / 2 * dt ? 1 - C.leap / 2 * dt / Math.abs(dh) : 0;
+    A.o.x.x -= dx * k; A.o.y.x -= dy * k; A.o.z.x -= dz * k; A.o.hh.x -= dh * h;
+    for (const n of ['x', 'y', 'z', 'hh']) { const g = to[n] + nmSpring(A.o[n], nmRate(C.fade), dt), c = A.c[n]; c.x -= g; nmSpring(c, 2 / (n === 'hh' ? C.zoom : C.lag), dt); c.x += g; }
+  }
+  A.a = to; goal.set(A.c.x.x, A.c.y.x, A.c.z.x); return A.c.hh.x;
 }
 const NM_SIZE = { h: 1.9, w: 1.98 };
 
@@ -62,7 +77,7 @@ function nmStart() {   // the visit: Practice, he alone, nobody else on the floo
 }
 /* THE CONTROLS PANEL (index.html #help) says what the buttons do with him (M202); with today's man it is today's again */
 const NM_HELP = Object.freeze({
-  'On ball': [['Left stick', 'Run and dribble (tilt less to walk)'], ['Cross', 'The ball to the other hand'], ['Right stick', 'Hold, release in the green to shoot. At the rim: layup, with R2 a dunk'], ['L2 (hold)', 'Protect the ball'], ['R2', 'No sprint yet: only asks for the dunk'], ['Square, L1, R1, Circle', 'Nothing yet']],
+  'On ball': [['Left stick', 'Run and dribble (tilt less to walk)'], ['Cross', 'The ball to the other hand'], ['Right stick', 'Hold, release in the green to shoot. At the rim: layup, with R2 a dunk'], ['L2 (hold)', 'Dribble low, slower, his side or back to a defender'], ['R2', 'No sprint yet: only asks for the dunk'], ['Square, L1, R1, Circle', 'Nothing yet']],
   'Off ball': [['Left stick', 'Run, walk into a loose ball'], ['Cross', 'Jump'], ['L2 (hold)', 'Get down low'], ['Right stick', 'Held as you get the ball: shoot'], ['Square, L1, R1, R2, Circle', 'Nothing yet']],
   'Admin keys': { 'F / G': ['F', 'Shoot'], 'Z / X (hold)': ['Z / X (hold)', 'Ask for a dunk / protect'] }
 });
@@ -77,8 +92,8 @@ function nmHelp() {
 }
 // the pause menu of the visit (src/menu.js): who he is, and whose movements these are
 const nmRows = () => [{ label: 'Man', get: () => P.newMan > 0, opts: [[true, 'Trial A6'], [false, 'Today\'s']], set: v => { nmSet(v); menuSync(); },
-  desc: () => (P.newMan > 0 ? 'The man of Trial A6. ✕ changes hands. L2 with the ball shields it as today, without it he gets down. R2 is no sprint: it only asks for a dunk, with the right stick. ' : 'Today\'s man, under the same stick. ') + NM_CREDITS + '.' }];
-// His input (applyControl, src/control.js): Square and the lobs do nothing, X changes hands with the ball and jumps without it, L2 is his own without the ball and the game's protect with it, R2 only asks for a dunk with the right stick
+  desc: () => (P.newMan > 0 ? 'The man of Trial A6. ✕ changes hands. L2 with the ball is his own low dribble, without it he gets down. R2 is no sprint: it only asks for a dunk, with the right stick. ' : 'Today\'s man, under the same stick. ') + NM_CREDITS + '.' }];
+// His input (applyControl, src/control.js): Square and the lobs do nothing, X changes hands with the ball and jumps without it, L2 is his own, with the ball (nmLow) and without it, R2 only asks for a dunk with the right stick
 function nmInput(inp) {
   const has = !!NM.b; NM.low = !!inp.protect; if (inp.jump && has) NM.swap = true;
   // M202: asked at the tilt itself, not flickWindow later: with the ball in his hand he takes it up there and then and does not push it down once more first. Where flickWindow may still make a finish of it, it waits as ever (nmUnsure)
@@ -174,7 +189,7 @@ function nmTake() {
   const bf = ctl.buffer; ctl.buffer = null; if (ctl.state !== 'dribble') setState('dribble', 'his own dribble'); ctl.took = ctl.saved = false; nmMirror();
   if (bf && simTime - bf.t <= P.inputBuffer && (bf.kind === 'shoot' || bf.kind === 'stickShot' && stickShot.held)) NM.ask = { kind: bf.kind, t: simTime, tilt: simTime, start: simTime, m: null, next: null };   // caught and shot: the meter starts on the catch, as with today's man
 }
-// L2 with the ball: the game's own dribble goes on with it as it is, in the hand or on its way
+// the game has the body while the ball is his (a jump asked for the moment he got it): its own dribble goes on with it as it is, in the hand or on its way
 function nmGive() {
   const b = NM.b, air = b.state === 'air'; nmMirror(); nmBallSet(); nmBallOf.take(b, NM.m); NM.b = null; NM.ask = null; ctl.t = 0; ctl.saved = !air; ballBody.setGravityScale(air ? 1 : 0, true);
 }
@@ -183,8 +198,9 @@ const nmKeeps = () => !!NM.b && ctl.state === 'dribble' && !ctl.hit;
 function nmLost() { if (NM.b && !nmKeeps()) { nmBallOf.take(NM.b, NM.m); NM.b = null; NM.ask = null; } }
 // in his hand, and not on its way down out of it: he can take it up from here
 const nmHas = () => { const b = NM.b; return b.state === 'lift' ? b.t >= b.T1 : b.state === 'hand' && !(b.vy < -0.5); };
-/* ASKED FOR A SHOT (M202). NM.ask: { kind, t: when the shot was asked for, start: when the stick was tilted, m: the meter where it was let go, next: its grade }. The meter counts from the tilt, wherever the ball is, and the grade is
-   given where the stick is let go (or the meter is full), as with today's man. What waits for the ball is only the shot: he brings it up as soon as his hand has it, and it leaves when the arm is up and the stick let go. */
+/* ASKED FOR A SHOT (M202, M205). NM.ask: { kind, t: when the shot was asked for, tilt: when the stick was tilted, start: when its meter began (null: not yet), m: the meter where it was let go, next: its grade }.
+   He takes the ball up as soon as his hand has it, at the tilt itself if it is there. The bar begins NM_BEAT after the tilt, or when he has the ball if that is later, and he leaves the floor with it; until then he is on the floor and gathers.
+   Off a catch it begins on the catch (nmTake). The grade is given where the stick is let go, or the meter is full; before the bar is there it is a shot let go far too early (0). */
 const nmMeterAt = a => (simTime - a.start) / Math.max(0.05, shooterRelease(pl).fill);
 const nmMeter = () => { const a = NM.ask; return a && a.kind === 'stickShot' && a.start !== null && a.m === null && !finishFor() ? nmMeterAt(a) : null; };   // what the meter shows while he waits for the ball (updateMeter, src/shooting.js)
 function nmGrade(a, how) { gradeMeter(a.m, how, a.start ?? simTime); a.next = nextShot; nextShot = null; }

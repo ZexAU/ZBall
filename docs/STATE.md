@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 - **M204 waits for its review:** with a hand up the shoulder stays on the body and he stretches for it (`shoulderKeep`); drawing only. Results in the task.
+- **M205 waits for its review:** the new man (`?man=new`): his bar comes 0.2 s after the tilt, L2 with the ball is his own low dribble, the camera has no jerks. Results in the task.
 - **M203 waits for its review:** the new man sprints on R2, on the page Trial A7 and the branch `motion-oneshot` only; nothing in the game. Results in the task.
 
 **Proposals for the Mediator** (not tasks):

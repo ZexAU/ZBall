@@ -2,7 +2,9 @@
 //   node tools/newman-check.js same [--secs 20] [--n 20]   the same sticks through A6's own files (branch motion-oneshot, commit 9fa8dbd) and through the game: how far any joint and the ball are apart (line 2)
 //   node tools/newman-check.js hand [--show]               shots off the dribble, layups, dunks, balls picked up: does each go out, does he go on after it; the feet, the joints and the wait at each change of hands (line 3)
 //   node tools/newman-check.js make                        200 shots from three spots, him and today's man (line 4)
-//   node tools/newman-check.js green [--button] [--why]     M202: the same hold of the stick, him and today's man: green at the same holds; how long from the tilt to the ball leaving
+//   node tools/newman-check.js green [--button] [--why]     M202: the same hold of the stick, him and today's man: green at the same holds; how long from the tilt to the ball leaving. M205: his hold is counted from when his bar appears
+//   node tools/newman-check.js bar [--n 50]                 M205: from the tilt to his first movement, the bar, the hop and the ball leaving, let go in the green
+//   node tools/newman-check.js l2 [--n 20]                  M205: L2 with the ball: which way he faces, how fast, how low; a defender beside him; L2 just after the tilt and the shot out of it, with X
 //   node tools/newman-check.js knock     M202: a ball knocked out of his dribble keeps the knock
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { createContext, bootFiles, ROOT } = require('../sim/context');
@@ -106,6 +108,7 @@ async function hand() {
       for (const c of C) { all.push(c); if (show && (c.glide > 0.05 || c.ratio > 1.5)) console.log('   ', kind, i, 'at', (c.i / 120).toFixed(2), 'to', c.to, c.pend || '', 'glide', (c.glide * 100).toFixed(1), c.which, ...['own', 'game'].flatMap(n => ['|', n, c[n].q.toFixed(2), c[n].k, c[n].v.toFixed(1), 'm/s, before and after', c[n].ref.toFixed(1) + ', the game\'s', c[n].g.toFixed(1)])); }
       if (show && (!good || !goes)) console.log('   ', kind, i, 'DID NOT', good ? 'go on' : 'go out', JSON.stringify({ who: last.who, st: last.st, pend: last.pend, g: last.g, ball: last.ball, ask: o.ask }), show && process.argv.includes('--log') ? q.log : ''); i++;
     }
+    if (!all.length) { bad += S.length - went + S.length - on; console.log(kind.padEnd(6), S.length + ':', 'went out', went + ', he goes on', on, '| the body never changes hands'); continue; }
     const gl = all.map(c => c.glide), ra = all.map(c => c.ratio), rg = all.map(c => c.game.q), gb = gl.filter(v => v > 0.05).length, rb = ra.filter(v => v > 1.5).length; bad += S.length - went + S.length - on + gb + rb;
     console.log(kind.padEnd(6), S.length + ':', 'went out', went + ', he goes on', on, '|', all.length, 'changes of hands: standing foot glides, middle', ((mid(gl) || 0) * 100).toFixed(1), 'most', (Math.max(...gl) * 100).toFixed(1), 'cm (' + gb + ' over 5) | fastest joint beside before and after, middle', mid(ra).toFixed(2), 'most', Math.max(...ra).toFixed(2), '(' + rb + ' over 1.5); the game\'s own shot counted too', mid(rg).toFixed(2), Math.max(...rg).toFixed(2), '(' + rg.filter(v => v > 1.5).length + ') |', JSON.stringify(kinds));
     { const p = all.filter(c => c.gap).map(c => c.gap); if (p.length) console.log('       the nearer palm to the ball\'s middle while he shoots, farthest: middle', (mid(p) * 100).toFixed(0), 'most', (Math.max(...p) * 100).toFixed(0), 'cm'); const by = {}; for (const c of all) (by[c.to] = by[c.to] || []).push(c); for (const k in by) console.log('       to', k + ':', by[k].length, 'own', mid(by[k].map(c => c.ratio)).toFixed(2), 'most', Math.max(...by[k].map(c => c.ratio)).toFixed(2), 'over 1.5:', by[k].filter(c => c.ratio > 1.5).length, JSON.stringify(by[k].filter(c => c.ratio > 1.5).reduce((o, c) => (o[c.own.k.replace(/-?1$/, '')] = (o[c.own.k.replace(/-?1$/, '')] || 0) + 1, o), {}))); }
@@ -122,17 +125,18 @@ async function make() {
 }
 // M202: THE SAME HOLD OF THE STICK, him and today's man, asked at random moments of the dribble (going on, half of them standing): is it green at the same holds, wherever the ball is as the stick is tilted; and from the tilt to the ball leaving his hand.
 // Every shot that leaves more than 1.0 s after the tilt is written out (--why: the ball, every fourth step). --button: the shoot key, which has no meter
+const BAR = 'nmMeter() !== null || !!(ctl.pending && ctl.pending.held && ctl.pending.meter !== undefined)';
 async function green() {
   const g = await visit({ seed: 9, log: true }), N = +arg('--n', 50), key = process.argv.includes('--button'), H = key ? [0] : arg('--holds', '0.42,0.46,0.5,0.54,0.58').split(',').map(Number), late = [], t2 = { him: [], today: [] }; let bad = 0;
   for (const hold of H) { const got = {}; for (const who of ['today', 'him']) { const r = rng(7700 + +arg('--seed', 0)), A = { hand: [], air: [] };
     for (let i = 0; i < N; i++) {
       g.run(`ctl.pending = null; pl.finGather = null; Object.assign(stickShot, newStickShot()); setState('free', 'test'); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); P.newMan = 1; nmReset({ x: 3, z: 0, yaw: 1, ball: true }); ${who === 'today' ? 'nmSet(false);' : ''} window.__log.add('TEST', 'SCENE');`);
-      const a = r() * 6.2832, T = 0.9 + r(), stand = r() < 0.5; let at = '', out = null, fin = false; const tr = [];
+      const a = r() * 6.2832, T = 0.9 + r(), stand = r() < 0.5; let at = '', out = null, fin = false, bar = who === 'today' ? T : null; const tr = [];
       for (let s = 0; s < 420; s++) { const t = s / 120, on = t >= T, go = stand ? t < 0.4 : t < T + 0.2, first = on && !at;
         if (first) at = g.run(who === 'today' ? 'ctl.phase === "hand" ? "hand" : "air"' : 'NM.b && nmHas() ? "hand" : NM.b && NM.b.state === "hand" ? "going down" : "air"');
-        step(g, { x: go ? Math.sin(a) : 0, y: go ? Math.cos(a) : 0, ...(on && t < T + hold ? { rs: { x: 0, y: 1, m: 1 } } : {}), ...(key && first ? { shoot: true } : {}) });
-        if (!on) continue; if (who === 'him' && !(s % 4)) tr.push(g.run('NM.b ? NM.b.state + " " + NM.b.y.toFixed(2) + " m " + NM.b.vy.toFixed(1) + " floor " + NM.b.n : ctl.state + (ctl.pending ? " " + (ctl.pending.finish || ctl.pending.kind) : "")')); fin = fin || g.run('!!(pl.finGather || ctl.pending && ctl.pending.finish)');
-        if (out === null && g.run('ctl.state') === 'free') out = t - T; if (out !== null && t > T + hold + 0.1) break; }
+        step(g, { x: go ? Math.sin(a) : 0, y: go ? Math.cos(a) : 0, ...(on && (bar === null || t < bar + hold - 1e-9) ? { rs: { x: 0, y: 1, m: 1 } } : {}), ...(key && first ? { shoot: true } : {}) });
+        if (on && bar === null && g.run(BAR)) bar = t; if (!on) continue; if (who === 'him' && !(s % 4)) tr.push(g.run('NM.b ? NM.b.state + " " + NM.b.y.toFixed(2) + " m " + NM.b.vy.toFixed(1) + " floor " + NM.b.n : ctl.state + (ctl.pending ? " " + (ctl.pending.finish || ctl.pending.kind) : "")')); fin = fin || g.run('!!(pl.finGather || ctl.pending && ctl.pending.finish)');
+        if (out === null && g.run('ctl.state') === 'free') out = t - T; if (out !== null && t > (bar || T) + hold + 0.1) break; }
       if (fin) continue; const L = JSON.parse(g.run('JSON.stringify((L => L.slice(L.map(l => / SCENE$/.test(l)).lastIndexOf(true)).filter(l => /Meter (released|held)/.test(l)))(window.__log.lines()))')), m = L.length === 1 && L[0].match(/at (\d+)%.*%: (GREEN|EARLY|LATE)/);
       A[at === 'hand' ? 'hand' : 'air'].push({ m: m ? +m[1] : NaN, g: m ? m[2] : 'NONE' }); t2[who].push(out === null ? 99 : out); if (who === 'him' && (out === null || out > 1)) late.push([hold, i, at, out, tr]);
     }
@@ -150,5 +154,35 @@ async function knock() {
     const lo = Math.min(...a.map(q => q[0])), l2 = Math.min(...a.map(q => q[1])), free = a.filter(q => q[2] === 'free').length; if (lo < 4.5 || free < 20) bad++; console.log((today ? 'today\'s man' : 'him').padEnd(12), 'knocked at 4.85 m/s 20 times: least at the end of the step', lo.toFixed(2), 'm/s, 0.1 s on', l2.toFixed(2), 'm/s, loose', free, 'of 20'); }
   console.log(bad ? 'THE KNOCK IS LOST' : 'The knock is kept'); if (bad) process.exitCode = 1;
 }
+// M205. The same scene run twice, with the shot and without: the first moment a joint is 2 cm elsewhere is his answer. Then the bar, the hop, the ball leaving; let go 0.48 s into the bar
+const three = a => 'middle ' + mid(a).toFixed(3) + ' most ' + Math.max(...a).toFixed(3);
+const place = (g, x) => g.run(`ctl.pending = null; pl.finGather = null; pl.shotLand = null; pl.recoverT = 0; Object.assign(stickShot, newStickShot()); setState('free', 'test'); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); P.newMan = 1; nmReset({ x: ${x}, z: 0, yaw: 1, ball: true }); window.__log.add('TEST', 'SCENE');`);
+const grades = g => JSON.parse(g.run('JSON.stringify((L => L.slice(L.map(l => / SCENE$/.test(l)).lastIndexOf(true)).filter(l => /Meter (released|held)/.test(l)))(window.__log.lines()))')).map(l => l.match(/: (GREEN|EARLY|LATE)/)[1]);
+const tally = a => JSON.stringify(a.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {}));
+async function bar() {
+  const g = await visit({ seed: 9, log: true }), r = rng(7700), A = [], G = [];
+  for (let i = 0; i < +arg('--n', 50); i++) {
+    const a = r() * 6.2832, T = 0.9 + r(), stand = r() < 0.5, one = ask => { place(g, 3); const o = { J: [] }; let b = null;
+      for (let s = 0; s < 420; s++) { const t = s / 120, on = t >= T, go = stand ? t < 0.4 : t < T + 0.2; step(g, { x: go ? Math.sin(a) : 0, y: go ? Math.cos(a) : 0, ...(ask && on && (b === null || t < b + 0.48 - 1e-9) ? { rs: { x: 0, y: 1, m: 1 } } : {}) }); if (!on) continue; o.J.push(grab(g).J); if (!ask) { if (t > T + 0.6) break; continue; }
+        if (g.run('!!(pl.finGather || ctl.pending && ctl.pending.finish)')) return null; if (b === null && g.run(BAR)) { b = t; o.bar = t - T; } if (o.hop === undefined && !g.run('pl.grounded')) o.hop = t - T; if (g.run('ctl.state') === 'free') { o.out = t - T; break; } } return o; };
+    const w = one(false), q = one(true); if (!q) continue; q.first = w.J.findIndex((j, k) => q.J[k] && Object.keys(j).some(n => dist(j[n], q.J[k][n]) > 0.02)) / 120; A.push(q); G.push(grades(g).join('+') || 'none'); }
+  for (const [k, n] of [['first', 'his first movement'], ['bar', 'the bar'], ['hop', 'he leaves the floor'], ['out', 'the ball leaves']]) console.log(n.padEnd(20), three(A.map(q => q[k]))); const late = A.map(q => q.bar - 0.2).filter(v => v > 0.012).sort((x, y) => x - y);
+  console.log(A.length, 'shots, the bar later than 0.2 s in', late.length, 'by', late.map(v => v.toFixed(2)).join(' '), '|', tally(G)); if (A.some(q => !q.out) || G.some(k => k !== 'GREEN')) process.exitCode = 1;
+}
+async function l2() {
+  const g = await visit({ seed: 3, log: true }), N = +arg('--n', 20), off = (a, b) => Math.abs((a - b + 9 * Math.PI) % (2 * Math.PI) - Math.PI) * 57.3, see = () => JSON.parse(g.run('JSON.stringify((F => ({ v: Math.hypot(pl.vx, pl.vz), y: pl.yaw, way: Math.atan2(pl.vx, pl.vz), toes: Math.hypot(F.tip[1].x - F.tip[-1].x, F.tip[1].z - F.tip[-1].z), hip: F.P0.y, b: ballBody.translation().y, st: ctl.state, hand: stance.hand, p: playerBody.translation() }))(NM.F))'));
+  g.run('var __d = null; protectFrom = () => __d;'); let bad = 0;
+  for (const [name, dt] of [['a new way every 0.4 s', 0.4], ['every 0.8 s', 0.8], ['one way for 3 s', 9]]) { const F = [], T = [], H = [], V = [], B = [], S = [[], [], [], []]; let lost = 0;
+    for (let i = 0; i < N; i++) { const r = rng(3137 * (i + 1)); let a = r() * 6.2832; const b = []; place(g, 0); for (let s = 0; s < 180; s++) step(g, { x: Math.sin(a), y: Math.cos(a) });
+      for (let s = 0; s < 360; s++) { if (s && s % Math.round(dt * 120) === 0) a = r() * 6.2832; const p = g.run('playerBody.translation()'); if (Math.abs(p.x) > 10 || Math.abs(p.z) > 5) a = Math.atan2(-p.x, p.z); step(g, { x: Math.sin(a), y: Math.cos(a), protect: true }); const o = see(); b.push(o.b); lost += o.st !== 'dribble'; [0, 17, 35, 59].forEach((k, j) => { if (s === k) S[j].push(o.v); }); if (s < 60) continue; V.push(o.v); T.push(o.toes); H.push(o.hip); if (o.v > 0.8) F.push(off(o.y, o.way)); if (b[s - 1] > b[s - 2] && b[s - 1] >= o.b) B.push(b[s - 1]); } }
+    bad += lost; console.log(name.padEnd(22), 'faces off his way, degrees: middle', mid(F).toFixed(0), '90 in 100', pct(F, 0.9).toFixed(0), '| m/s at the press, 0.15, 0.3, 0.5 s on:', S.map(v => mid(v).toFixed(1)).join(' ') + ', then most', Math.max(...V).toFixed(2), '| toes at most', (Math.max(...T) * 100).toFixed(0), 'cm | hips', mid(H).toFixed(2), 'the top of the ball\'s way', mid(B).toFixed(2), 'm | without the ball', lost); }
+  { const t = [], A = []; for (let i = 0; i < 30; i++) { const r = rng(3137 * (i + 1)), a = r() * 6.2832, b = r() * 6.2832; g.run('__d = null'); place(g, 0); for (let s = 0; s < 140; s++) step(g, { x: Math.sin(a), y: Math.cos(a) }); let k = null; for (let s = 0; s < 300; s++) { g.run(`__d = (p => ({ x: p.x + Math.sin(${b}), z: p.z + Math.cos(${b}) }))(playerBody.translation())`); step(g, { x: Math.sin(a), y: Math.cos(a), protect: true }); const d = off(see().y, b); if (k === null && d > 90) k = s / 120; if (s > 60) A.push(d); } t.push(k === null ? 9 : k); } g.run('__d = null');
+    console.log('a man 1 m beside him'.padEnd(22), 'turned more than 90 degrees from him after', three(t), 's; then', pct(A, 0.1).toFixed(0), mid(A).toFixed(0), pct(A, 0.9).toFixed(0), 'degrees (10, 50, 90 in 100)'); }
+  for (const d of [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, null]) { const r = rng(991), G = []; let went = 0, x = 0;
+    for (let i = 0; i < 60; i++) { const a = r() * 6.2832, T = 1 + r(); let b = null, out = false, fin = false, h = null; place(g, 2); for (let s = 0; s < 480 && !out; s++) { const t = s / 120, on = t >= T, go = t < T + 0.1; step(g, { x: go ? Math.sin(a) : 0, y: go ? Math.cos(a) : 0, protect: d === null ? t > T - 0.9 : t >= T + d, jump: d === null && Math.abs(t - T + 0.7) < 0.004, ...(on && (b === null || t < b + 0.48 - 1e-9) ? { rs: { x: 0, y: 1, m: 1 } } : {}) });
+        if (d === null && t < T) { const o = see(); if (h === null && t > T - 0.71) h = o.hand; if (t > T - 0.02 && o.hand !== h) x++, h = o.hand; } if (!on) continue; if (b === null && g.run(BAR)) b = t; fin = fin || g.run('!!(pl.finGather || ctl.pending && ctl.pending.finish)'); out = g.run('ctl.state') === 'free'; } went += out; G.push(fin ? 'finish' : grades(g).join('+') || 'none'); }
+    bad += 60 - went; console.log((d === null ? 'L2 held, X, then a shot' : 'L2 ' + d + ' s after the tilt').padEnd(26), went, 'of 60 shots went', tally(G), d === null ? '; the ball in the other hand after X ' + x + ' of 60' : ''); }
+  if (bad) process.exitCode = 1;
+}
 module.exports = { scenes, scene, visit, step, rng, REST };
-if (require.main === module) { const f = { same, hand, make, green, knock }[process.argv[2]]; if (!f) { console.log('same | hand | make | green | knock'); process.exit(1); } f().catch(e => { console.error(e); process.exit(1); }); }
+if (require.main === module) { const f = { same, hand, make, green, knock, bar, l2 }[process.argv[2]]; if (!f) { console.log('same | hand | make | green | knock | bar | l2'); process.exit(1); } f().catch(e => { console.error(e); process.exit(1); }); }

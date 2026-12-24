@@ -27,7 +27,7 @@ const camZoomNow = () => camShown.hh > 0 ? camShown.hh * 2 : P.isoZoom;   // wha
 function updateCamera(dt, playerPos, ballPos) {
   const goal = playerPos.clone().lerp(ballPos, P.ballBias); goal.y = NM !== null ? 0.8 : 0;   // M178: so near, the picture is centred on the man and not on the floor under him, as on the trial page
   const near = NM !== null ? nmFrame(playerPos, goal, dt) : null;     // M202: he and the hoop, as near as that allows (src/newman/newman.js); null: zoomed by hand, or not his court
-  camTarget.lerp(goal, 1 - Math.exp(-P.camSmooth * dt)); camShown.hh = !near ? 0 : camShown.hh ? camShown.hh + (near - camShown.hh) * (1 - Math.exp(-5 * dt)) : near;
+  if (near) camTarget.copy(goal); else camTarget.lerp(goal, 1 - Math.exp(-P.camSmooth * dt)); camShown.hh = near || 0;   // M205: his camera speeds up and slows down by itself (nmFrame)
   if (camMode === 'iso') {
     let d = isoYawTarget - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     camYaw += d * (1 - Math.exp(-10 * dt));

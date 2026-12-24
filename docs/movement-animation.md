@@ -2163,7 +2163,7 @@ The game asks for a raised hand where a man standing straight would have it (`de
 - Not touched: the hand on the ball, a jump shot, a dunk's own shoulder, a hand that goes out or down (a poke, a low ball).
 `node tools/hand-up.js` measures it (three bodies, on the ball, with L2, off the ball, two minutes of 2v2), `node tools/hand-up.js sheet DIR` draws it.
 
-## The man of Trial A6 on the real court, M178 and M202 (24 Dec 2026; Trial A5 until M202)
+## The man of Trial A6 on the real court, M178, M202 and M205 (24 Dec 2026; Trial A5 until M202)
 
 `?man=new` in the address (switch `newMan`, never saved, off everywhere else) opens Practice with him alone. His files (`src/newman/`, 4.7 MB) are asked for only then.
 
@@ -2172,13 +2172,18 @@ The game asks for a raised hand where a man standing straight would have it (`de
 - **Maths of his own** (`maths.js`). With the ball he is as sensitive as weather: a difference in the 16th digit grows tenfold about every 0.7 s, and after 10 to 18 s he picks another step. Browsers and Node differ in just that digit, and
   rounding him each step (the first plan) parted him from the trial page after 3 s. Sines worked out from + - * / and the square root are the same everywhere, so he is.
 - **The ball.** `NM.b` is his ball. Asked for a shot he gives it to the game's code as soon as it is in his hand and not on its way down (`nmHas`). A ball that is knocked away, or comes off another man, is not his from that step on (`nmLost`, `nmKeeps`). A ball won by the game's own rules is his from where it is.
-- **The shot's timing (M202).** The meter counts from the tilt of the stick, wherever the ball is, and the grade is given where the stick is let go, as with today's man (`NM.ask`, `nmAskStep`, `nmShoot`). Only the shot waits for the ball: he brings it
-  up as soon as his hand has it, and it leaves when the arm is up (at least `shotReleaseTime`, 0.40 s after he has it; `pd.up`). With the ball in his hand he takes it up at the tilt itself (`atOnce`), not `flickWindow` later: in that tenth of a second
-  he used to push it down once more, which was why some shots came a whole bounce late. Where the window can still make a finish of it, it waits as before (`nmUnsure`). `node tools/newman-check.js green`.
-- **The camera of the visit (M202, `nmFrame`, `NM_CAM`).** Within 11 m of the rim he, his jump, and the rim are all in the picture, as near as that allows and beside the open controls panel; farther out as near as ever (`NM_ZOOM`). The aim is kept from the
-  beginning of a shot until the ball comes down. Any zoom by hand (wheel, tuning panel) wins from then on. `node tools/newman-page.js view`.
+- **The shot's timing (M202, M205).** With the ball in his hand he takes it up at the tilt itself (`atOnce`; where the flick window can still make a finish of it, it waits as before, `nmUnsure`); with the ball on its way his hips go down until he has it. **The bar appears and
+  begins 0.2 s after the tilt (`NM_BEAT`), or when he has the ball if that is later**, and the grade is how long the stick is held from there; let go before it is there: 0%, far too early. What is left of the beat he spends on the floor (`ctl.pending.beat`, `shotBeat` in
+  `src/shooting.js`): the ball goes up, the legs load, what he keeps of his run carries him, and he hops as the bar begins (`shotHop`), so a ball let go in the green leaves at the top. The shoot button the same. A shot off a catch and a finish at the rim have no beat.
+  `node tools/newman-check.js bar`, `green`.
+- **L2 with the ball is his own (M205, `nmLow`, `NM_LOW`).** `low` to `man.js`, which left alone looks the way he looked as it began and slides; so the way to look (`m.face`) is the stick's, and what makes the search lean ever more to sideways defence (`m.wrong`) is kept at 0. His hips
+  go down to about 0.79 m and he meets the ball lower (`m.dip`, `m.under`). No faster than `protectSpeed` (`nmPace`); from a run he comes down to that by his own steps, about 0.5 s. With a defender on him (`protectFrom`) he turns side or back to that one with the ball on the far side, turned
+  round his standing foot as well, since a recording that turns can be a second away. `stance.mode` is `protect` and a body pushes him as it does today's man. `node tools/newman-check.js l2`.
+- **The camera of the visit (M202, M205, `nmFrame`, `NM_CAM`).** Within 11 m of the rim, or sooner if he runs at it, he, his jump and the rim are all in the picture, beside the open controls panel; farther out as near as ever (`NM_ZOOM`). The aim is kept from the beginning of a shot
+  until the ball comes down. The picture has a speed of its own and never starts or stops at once; what the aim leaps fades; it is put there at once only when he was put somewhere else. It goes wider when it must, and nearer again only after 2 s in which that much was not needed. Any
+  zoom by hand (wheel, tuning panel) wins from then on. `node tools/newman-page.js view`.
 - **Bug logs (M202).** A save points at his recordings; they are found again and never written into (`bugConstOf`, `src/bugstate.js`), and `NM` is built anew. A log plays again only with the files of the man it was made with: one of Trial A5 needs a checkout from before M202 (with that mend).
-- **The body goes to the game** for a jump shot, a layup, a dunk, a jump for the ball and L2 with the ball, which is the game's own protect (`nmGameWants`; CJ, 24 Dec 16:29). The planted gait starts on his feet (`nmSeedGame`) and the arms on his hands (`nmSeedArms`). Back in him he begins in the
+- **The body goes to the game** for a jump shot, a layup, a dunk and a jump for the ball (`nmGameWants`; L2 with the ball was the game's own protect until M205). The planted gait starts on his feet (`nmSeedGame`) and the arms on his hands (`nmSeedArms`). Back in him he begins in the
   recorded moment whose feet, speed and height are nearest, his feet where the game's are (`nmComeBack`).
 - **What is drawn** is worked out once a physics step (`nmPose`), the game's pose too, so a screen's speed decides nothing; a picture mixes the last two steps (`nmDraw`). At a change of hands the difference fades (`nmMix`), and so does what
   the game's pose leaps by itself in one step (it turns a shooter to the rim in one). `node tools/newman-check.js hand` counts feet and joints at every change.
