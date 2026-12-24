@@ -1,0 +1,1 @@
+G=/home/user/g31; { for sd in 1 2; do for w in near sloppy cut; do for v in 0 0.5 1; do echo "h$v $sd {\"run\":$v} $w 420"; done; done; for r in 0 1; do echo "k$r $sd {\"run\":0,\"reach\":$r} jump 420"; done; done; for v in 0 0.5 1; do echo "h$v 1 {\"run\":$v} sloppy 420 mix"; done; } | grep "$1" | xargs -P 4 -d '\n' -I{} sh -c 'timeout 400 node run4.js '$G' $1' _ {}

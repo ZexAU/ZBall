@@ -1,0 +1,1 @@
+O='"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1'; { for pl in on away up side; do echo "L 1 {} $pl bot 20"; echo "O 1 {$O} $pl bot 20"; done; for gd in hold lean read; do for pl in on away side; do echo "O 2 {$O} $pl $gd 14"; echo "L 2 {} $pl $gd 14"; done; done; } | xargs -P 4 -d '\n' -I{} sh -c 'timeout 300 node back2.js /home/user/g31 $1' _ {}

@@ -1,0 +1,1 @@
+O='"square":1,"chest":1,"reach":1'; for sd in 1 2; do for h in turn back; do for p in "L|{}" "M|{$O}" "T|{$O,\"trust\":1}" "O|{$O,\"trust\":1,\"mem\":1}"; do echo "$sd $h $p"; done; done; done | xargs -P 4 -d '\n' -I{} sh -c 'set -- $1; j=${3#*|}; node five.js /home/user/g31 $1 "$j" 520 $2 ${3%%|*}' _ {}
