@@ -1,0 +1,7 @@
+K 6 | v 5.70 | bounces/s 1.59 | ahead of hips m 0.43 | flights 35 helped 0 | ball to a leg's middle line, least 8.4 cm, pictures inside 0 | trunk most 28
+K 7 | v 6.65 | bounces/s 1.59 | ahead of hips m 0.54 | flights 35 helped 0 | ball to a leg's middle line, least 13.5 cm, pictures inside 0 | trunk most 20
+K 8 | v 7.60 | bounces/s 1.64 | ahead of hips m 0.58 | flights 36 helped 0 | ball to a leg's middle line, least 11.3 cm, pictures inside 0 | trunk most 32
+L 6 | v 5.70 | bounces/s 1.55 | ahead of hips m 0.44 | flights 36 helped 0 | ball to a leg's middle line, least 6.0 cm, pictures inside 0 | trunk most 28
+L 7 | v 6.65 | bounces/s 1.59 | ahead of hips m 0.54 | flights 35 helped 0 | ball to a leg's middle line, least 12.9 cm, pictures inside 0 | trunk most 21
+L 8 | v 7.60 | bounces/s 1.64 | ahead of hips m 0.57 | flights 36 helped 0 | ball to a leg's middle line, least 9.0 cm, pictures inside 0 | trunk most 29
+M jog | v 4.22 | bounces/s 1.59 | ahead of hips m 0.36 | flights 36 helped 0 | ball to a leg's middle line, least 5.0 cm, pictures inside 0 | trunk most 35

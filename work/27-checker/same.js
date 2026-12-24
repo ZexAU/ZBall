@@ -1,0 +1,4 @@
+// Is M on the page A5? His joints against A5's own files, my own sticks. A5=<checkout of 13f2531>
+const A = require(process.env.A5 + '/tools/motion-oneshot/man-a/man.js'), { get, DT } = require('./man.js'), B = get('M').Man; let seed = 77, most = 0, n = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (let c = 0; c < 8; c++) { const a = A.make({}), b = B.make({}); let s = { x: 0, z: 0 }, t = 0; for (let k = 0; k < 1200; k++) { if (k >= t) { const g = rnd() * 6.283, z = rnd() < .2 ? 0 : 1; s = { x: Math.sin(g) * z, z: Math.cos(g) * z, low: rnd() < .1 }; t = k + 50 + rnd() * 200; } const J = A.step(a, s, DT), K = B.step(b, { ...s, fast: true }, DT); n++; for (const q in J) if (J[q] && J[q].x !== undefined) most = Math.max(most, Math.hypot(J[q].x - K[q].x, J[q].y - K[q].y, J[q].z - K[q].z)); } }
+console.log('M against A5:', n, 'pictures, farthest joint apart', most, 'm');

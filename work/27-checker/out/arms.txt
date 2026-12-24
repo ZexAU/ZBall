@@ -1,0 +1,5 @@
+K 7 | trunk lean, most in first 0.6 s 42, in the first second of the sprint: most 41 mean 20 | steady: wrist at its highest is 33 cm below the shoulder, upper arm -11 forward 65 back
+L 7 | trunk lean, most in first 0.6 s 42, in the first second of the sprint: most 41 mean 20 | steady: wrist at its highest is 35 cm below the shoulder, upper arm 8 forward 65 back
+K 8 | trunk lean, most in first 0.6 s 42, in the first second of the sprint: most 41 mean 22 | steady: wrist at its highest is 33 cm below the shoulder, upper arm -12 forward 66 back
+L 8 | trunk lean, most in first 0.6 s 42, in the first second of the sprint: most 41 mean 22 | steady: wrist at its highest is 35 cm below the shoulder, upper arm 7 forward 66 back
+M jog | trunk lean, most in first 0.6 s 42, in the first second of the sprint: most - mean - | steady: wrist at its highest is 13 cm below the shoulder, upper arm 3 forward 55 back

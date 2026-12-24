@@ -1,0 +1,8 @@
+// Out of a steady sprint: stop, turns; each from 12 moments of the stride. MAN TOP
+const { start, DT } = require('./man.js'), n = process.argv[2], top = +process.argv[3], q = (a, p) => a.slice().sort((x, y) => x - y)[Math.round(p * (a.length - 1))], f = a => a.length ? `${q(a, 0).toFixed(1)} ${q(a, .5).toFixed(1)} ${q(a, 1).toFixed(1)}` : 'never';
+for (const deg of ['stop', 45, 90, 135, 180]) { const slow = [], again = [], dist = [], t95 = [], dec = [];
+  for (let c = 0; c < 12; c++) { const r = start(n, top, false), { man } = r, i = { x: 0, z: 1, low: false, fast: true }; for (let k = 0; k < 540 + c * 7; k++) r.step(i); const v0 = Math.hypot(man.vx, man.vz), z0 = man.z, x0 = man.x;
+    if (deg === 'stop') { i.x = i.z = 0; i.fast = false; } else { i.x = Math.sin(deg / 57.2958); i.z = Math.cos(deg / 57.2958); }
+    let mn = 99, ta = 0, out = false, t9 = 0; for (let k = 1; k < 120 * 5; k++) { r.step(i); const v = Math.hypot(man.vx, man.vz), along = man.vx * i.x + man.vz * i.z; if (k < 360) mn = Math.min(mn, v); if (deg === 'stop') { if (v < 0.5) { again.push(k * DT); dist.push(Math.hypot(man.x - x0, man.z - z0)); dec.push(v0 / (k * DT)); break; } } else { if (!ta && along > 0 && Math.acos(Math.min(1, along / Math.max(v, .01))) < 0.17 && v > 1) ta = k * DT; if (ta && !t9 && along > 0.95 * v0) t9 = k * DT; } }
+    if (deg !== 'stop') { slow.push(mn); if (ta) again.push(ta); if (t9) t95.push(t9); } }
+  console.log(deg === 'stop' ? `${n} ${top} stop: under 0.5 m/s after s ${f(again)}, m ${f(dist)}, braking m/s2 ${f(dec)}` : `${n} ${top} turn ${deg}: slowest ${f(slow)} | on the new way after s ${f(again)} | 95% of the old speed again after s ${f(t95)} (${t95.length} of 12)`); }
