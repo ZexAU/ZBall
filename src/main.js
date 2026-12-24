@@ -15,6 +15,7 @@ $('loading').remove();
 if (typeof location !== 'undefined' && !window.__noTitle) {
   const joinCode = new URLSearchParams(location.search).get('join');
   if (joinCode && netEls) { netPanelOpen(true); netEls.inp.value = joinCode; log('MENU', 'Invite link: joining room ' + joinCode); netJoin(joinCode); }
+  else if (window.__manVisit) nmStart();   // M178: ?man=new opens Practice with the man of Trial A5 (src/newman/newman.js)
   else gameMenu.showTitle(true);
 }
 canvas.focus();

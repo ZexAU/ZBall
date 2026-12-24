@@ -23,7 +23,7 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 function updateCamera(dt, playerPos, ballPos) {
-  const goal = playerPos.clone().lerp(ballPos, P.ballBias); goal.y = 0;
+  const goal = playerPos.clone().lerp(ballPos, P.ballBias); goal.y = NM !== null ? 0.8 : 0;   // M178: so near, the picture is centred on the man and not on the floor under him, as on the trial page
   camTarget.lerp(goal, 1 - Math.exp(-P.camSmooth * dt));
   if (camMode === 'iso') {
     let d = isoYawTarget - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));

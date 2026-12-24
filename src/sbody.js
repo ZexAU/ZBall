@@ -79,10 +79,9 @@ function sbJointsFrom(G, k) {
   return J;
 }
 
-// Draws one figure with the new body. rig: the figure's skeleton rig (src/skeleton.js), which owns the body; pose: skelPose's result.
-function sbDraw(rig, pose) {
-  const k = pose.k, D = k.D;
-  if (!D) return false;
+// The skinned body this figure wears, made the first time and when its size changes.
+function sbBodyFor(rig, k) {
+  const D = k.D;
   const key = D.H.toFixed(3) + '/' + (k.W || 0).toFixed(3);
   if (!rig.sb || rig.sb.key !== key) {
     if (rig.sb) { rig.g.remove(rig.sb.body.mesh); rig.sb.body.dispose(); }
@@ -92,7 +91,14 @@ function sbDraw(rig, pose) {
     rig.sb = { key, body };
   }
   sbShow(rig, true);
-  rig.sb.body.update(sbJointsFrom(pose.J, k));
+  return rig.sb.body;
+}
+// Draws one figure with the new body. rig: the figure's skeleton rig (src/skeleton.js), which owns the body; pose: skelPose's result.
+function sbDraw(rig, pose) {
+  const k = pose.k, D = k.D;
+  if (!D) return false;
+  if (NM !== null && NM.cap) { if (CTX.att.skel === rig) NM.G = sbJointsFrom(pose.J, k); return true; }   // M178: the game's pose of this step, kept and not drawn (src/newman/newman.js)
+  sbBodyFor(rig, k).update(sbJointsFrom(pose.J, k));
   return true;
 }
 // The stick figure or the new body, never both.

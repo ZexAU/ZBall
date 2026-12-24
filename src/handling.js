@@ -269,6 +269,7 @@ function stepShotPass(dt) {
   return true;
 }
 function stepBallControl(dt) {
+  if (nmOn() && nmBall(dt)) return;                     // M178: the ball is his
   simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt);
   let inp = handleInput; handleInput = {};
   const p = playerBody.translation();

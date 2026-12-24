@@ -1,0 +1,210 @@
+// newman.js (M178, P.newMan, ?man=new): THE MAN OF TRIAL A5 ON THE REAL COURT. Loaded only in a visit with ?man=new (src/boot.js), with his own files beside this one:
+//   man.js (body), arms.js, pool.js, pool-ball.js: tools/motion-oneshot/man-a on the branch motion-oneshot, commit 88ad46a, to the letter but for whose sines they use (maths.js); ball.js: the same, plus pick, lift and liftPalm (a ball that is not in his hand yet).
+// HE LEADS: whenever the floor is his (nmLead, first thing in stepPlayer) A5 is stepped whole with the stick as it is, and the game's body, ball, ctl and pl are set from him. The game's own animation has the body for a jump
+// shot, a layup, a dunk and a jump for the ball, nothing else (nmGameWants). The ball is his while NM.b is; asked for a shot, he gives it to the game's own code from where it is, with the speed it has (nmBall).
+// GAME STATE is all in NM (declared in src/player.js, captured by the bug log), stepped with the physics and worked out with maths of its own (maths.js), so Node, every browser and a replay agree whatever the screen's speed. That holds for what is
+// drawn too: his joints, the game's pose while it has the body, and the fading between the two (nmPose) run once a step; a picture only mixes the last two steps (nmDraw).
+'use strict';
+const nmBallOf = BallOf(Man);
+Object.freeze(Man); Object.freeze(nmBallOf); Object.freeze(POOL_DATA); Object.freeze(POOL_BALL); Object.freeze(POOL_ARMS);   // constants, not state (src/bugstate.js)
+const NM_CREDITS = 'Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)';
+const NM_ZOOM = 4.1;   // m of court top to bottom: at the game's camera angle he is as tall on the screen as on the trial page (4.6 m seen from 24 degrees)
+const NM_SIZE = { h: 1.9, w: 1.98 };
+
+function nmNew() { return { who: 'man', m: null, b: null, J: null, F: null, Fp: null, G: null, cap: false, mix: null, turned: false, ask: null, swap: false, low: false, asked: 0, at: simTime }; }
+// He stands at (x, z), facing yaw, the ball in his right hand if it is his (as the trial page begins)
+function nmReset(o = {}) {
+  const t = playerBody.translation(), x = o.x ?? t.x, z = o.z ?? t.z, yaw = o.yaw ?? pl.yaw, ball = o.ball ?? (ctl.state === 'dribble' || ctl.state === 'held');
+  NM = nmNew(); const m = NM.m = Man.make({ x, z, yaw }); NM.J = Man.step(m, { x: 0, z: 0 }, 1 / 120);
+  playerBody.setTranslation({ x, y: PLFEET, z }, true); playerBody.setNextKinematicTranslation({ x, y: PLFEET, z });
+  Object.assign(pl, newPl(), { yaw, grounded: true, coyote: P.coyoteTime });
+  ctl.pending = null; ctl.move = null; ctl.recv = null;
+  if (ball) { NM.b = nmBallOf.make(m, NM.J); if (ctl.state !== 'dribble') setState('dribble', 'the new man has the ball'); nmMirror(); nmBallSet(); }
+  nmPose(1 / P.hz); snapPrev(); NM.Fp = NM.F;
+}
+// the row in the pause menu: him, or today's man, where he stands and with the ball if he has it
+function nmSet(on) {
+  if (on === P.newMan > 0) return; P.newMan = on ? 1 : 0;
+  if (on) nmReset(); else { const p = playerBody.translation(); NM.b = null; ctl.phase = 'hand'; ctl.t = 0; pl.grounded = true; CTX.att.anim = ANIM.player = animNewState(); placeHand(p); }
+  log('MAN', on ? 'The new man' : 'Today\'s man');
+}
+function placeHand() { if (ctl.state === 'dribble') { ballBody.setGravityScale(1, true); stance.hand = stance.hand || 1; } }
+function nmStart() {   // the visit: Practice, he alone, nobody else on the floor (src/main.js)
+  P.newMan = 1; P.isoZoom = NM_ZOOM; AP.animGait = 'planted'; AP.animOn = true; P.moveModel = 'real';
+  P.mateOn = false; P.defOn = false; practiceStart();
+  P.plHeight = NM_SIZE.h; P.plWingspan = NM_SIZE.w; applyPlayerSize();   // his recordings are on a body of 1.90 m: the visit's player is that tall, with his own ratings
+  NM = nmNew(); nmReset({ ball: true });
+}
+// the pause menu of the visit (src/menu.js): who he is, and whose movements these are
+const nmRows = () => [{ label: 'Man', get: () => P.newMan > 0, opts: [[true, 'Trial A5'], [false, 'Today\'s']], set: v => { nmSet(v); menuSync(); },
+  desc: () => (P.newMan > 0 ? 'The man of Trial A5. ✕ changes hands, L2 gets him down. R2 is no sprint: it only asks for a dunk, with the right stick. ' : 'Today\'s man, under the same stick. ') + NM_CREDITS + '.' }];
+// His input (applyControl, src/control.js): Square and the lobs do nothing, X changes hands with the ball and jumps without it, L2 is his own, R2 only asks for a dunk with the right stick
+function nmInput(inp) {
+  const has = !!NM.b; NM.low = !!inp.protect; if (inp.jump && has) NM.swap = true;
+  return { ...inp, protect: false, pass: false, lob: false, bounce: false, dribble: false, jump: inp.jump && !has };
+}
+
+// Where a step to (x, z) really takes him: no nearer to a wall than today's man stands, and round another man if one is on the floor. (The floor is not asked: touching it, the game's controller now and then
+// hands back a step cut short by a millimetre, and he would no longer be the man of the trial page.)
+function nmStop(p, x, z) {
+  const lx = WALL_X - PR - 0.02, lz = WALL_Z - PR - 0.02, o = { x: Math.max(-lx, Math.min(lx, x)), z: Math.max(-lz, Math.min(lz, z)) };
+  if (players.some(q => q !== CTX.att && playerOn(q) && !(q === CTX.dfn && !def.on) && (t => Math.hypot(t.x - p.x, t.z - p.z) < 1.5)(q.body.translation()))) {
+    const want = { x: o.x - p.x, y: 0, z: o.z - p.z }; cc.computeColliderMovement(playerCol, want, undefined, groups(G_PLAYER, G_WORLD | G_PLAYER)); const c = cc.computedMovement();
+    if (Math.hypot(c.x - want.x, c.z - want.z) > 2e-3) { o.x = p.x + c.x; o.z = p.z + c.z; }
+  }
+  return o;
+}
+
+/* ---------------- who has the body ---------------- */
+const nmGameWants = () => !!(ctl.pending || pl.finGather || !pl.grounded || pl.dunkGrip || pl.facingLock || pl.jumpBuf > 0);
+// a step of the body, first thing in stepPlayer. true: he had it
+function nmLead(dt) {
+  if (simTime - NM.at > 3 / P.hz) nmReset();            // he was off the floor (the main menu, a game with rules): he begins where the player stands
+  if (nmGameWants()) { if (NM.who === 'man') { NM.who = 'game'; NM.turned = true; nmSeedGame(); } return false; }
+  if (NM.who === 'game') { nmComeBack(); NM.who = 'man'; NM.turned = true; }
+  if (!NM.b && (ctl.state === 'held' || ctl.state === 'dribble')) nmTake();
+  const m = NM.m, b = NM.b, p = playerBody.translation(), fx = -NmMath.sin(camYaw), fz = -NmMath.cos(camYaw), rx = -fz, rz = fx;
+  let sx = rx * frameInput.x + fx * frameInput.y, sz = rz * frameInput.x + fz * frameInput.y;
+  // a wall right in front of him: that part of the stick is not heard, so he comes to a stand there and does not run on the spot
+  const wx = WALL_X - PR - 0.1, wz = WALL_Z - PR - 0.1; if (Math.abs(p.x) > wx && sx * p.x > 0) sx = 0; if (Math.abs(p.z) > wz && sz * p.z > 0) sz = 0;
+  const st = { x: sx, z: sz, low: NM.low };
+  if (NM.swap) { NM.swap = false; if (b) nmBallOf.swap(b); }
+  const J = NM.J = b ? nmBallOf.go(b, m, st, dt) : Man.step(m, st, dt);
+  // the game's body goes where he goes; what stops it stops him
+  const go = nmStop(p, m.x, m.z), ex = go.x - m.x, ez = go.z - m.z, off = Math.hypot(ex, ez);
+  if (off > 0) {
+    m.x += ex; m.z += ez; for (const k in J) { const q = J[k]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } }
+    const nx = ex / off, nz = ez / off, into = m.vx * nx + m.vz * nz; if (into < 0) { m.vx -= nx * into; m.vz -= nz * into; } const bi = m.bx * nx + m.bz * nz; if (bi < 0) { m.bx -= nx * bi; m.bz -= nz * bi; }
+  }
+  if (b) for (const [k, v, w] of [['x', 'vx', WALL_X], ['z', 'vz', WALL_Z]]) { const l = w - P.ballRadius; if (Math.abs(b[k]) > l) { b[k] = Math.sign(b[k]) * l; if (b[v] * b[k] > 0) b[v] = 0; } }   // nor does the ball go through a wall
+  if (b && b.log.length > 40) b.log.length = 0; if (m.log.length > 40) m.log.length = 0; if (m.says && m.says.length > 40) m.says.length = 0;
+  playerBody.setNextKinematicTranslation({ x: go.x, y: PLFEET, z: go.z });
+  Object.assign(pl, { vx: m.vx, vy: 0, vz: m.vz, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), grounded: true, coyote: P.coyoteTime, jumpBuf: 0, rp: null, plantT: 0, recoverT: 0, landT: 0, mvPh: 'man', cap: P.jogSpeed, dirMult: 1, reboundJump: false, gathered: false, capJump: false, jumpHeld: false });
+  pl.stompCd = Math.max(0, pl.stompCd - dt); if (stance.mode !== 'jog') { stance.mode = 'jog'; stance.since = simTime; }
+  if (b) nmMirror();
+  return true;
+}
+// To a millionth. What the game's own code hands to him (its sines are the browser's own) is rounded as it comes in, at the changes of hands; between them he is worked out with src/newman/maths.js, the same everywhere
+const nmR = v => Math.round(v * 1e6) / 1e6;
+
+/* ---------------- the ball ---------------- */
+// what everybody reads: ctl and the hand it is in (A5: +1 left; the game: +1 right)
+function nmMirror() { const b = NM.b, air = b.state === 'air'; if (ctl.phase !== (air ? 'flight' : 'hand')) { ctl.phase = air ? 'flight' : 'hand'; ctl.t = 0; if (air) { ctl.pushes++; ctl.lastPush = simTime; } } ctl.bounced = air && b.n > 0; stance.hand = -(air ? b.to : b.hand); }
+function nmBallSet() { const b = NM.b; ballBody.setTranslation({ x: b.x, y: b.y, z: b.z }, true); ballBody.setLinvel({ x: b.vx, y: b.vy, z: b.vz }, true); ballBody.setAngvel({ x: b.sp.x, y: b.sp.y, z: b.sp.z }, true); ballBody.setRotation({ x: b.turn[0], y: b.turn[1], z: b.turn[2], w: b.turn[3] }, true); }
+// a ball that came into his hands by the game's rules (walked into, caught, brought down): his from where it is, with the speed it has
+function nmTake() {
+  const q = ballBody.translation(), v = ballBody.linvel(), m = NM.m, J = NM.J, side = (q.x - m.x) * NmMath.cos(m.yaw) - (q.z - m.z) * NmMath.sin(m.yaw), h = side > 0.05 ? 1 : side < -0.05 ? -1 : -stance.hand || -1, r = ballBody.rotation();
+  const b = NM.b = nmBallOf.make(m, J, h); nmBallOf.pick(b, m, J, { x: nmR(q.x), y: nmR(q.y), z: nmR(q.z), vx: nmR(v.x), vy: nmR(v.y), vz: nmR(v.z), hand: h }); b.turn = [r.x, r.y, r.z, r.w];
+  const bf = ctl.buffer; ctl.buffer = null; if (ctl.state !== 'dribble') setState('dribble', 'his own dribble'); ctl.took = ctl.saved = false; nmMirror();
+  if (bf && simTime - bf.t <= P.inputBuffer && (bf.kind === 'shoot' || bf.kind === 'stickShot' && stickShot.held)) NM.ask = { kind: bf.kind, t: simTime };
+}
+// in his hand, and not on its way down out of it: he can take it up from here
+const nmHas = () => { const b = NM.b; return b.state === 'lift' ? b.t >= b.T1 : b.state === 'hand' && !(b.vy < -0.5); };
+// in place of stepBallControl while the ball is his. true: it was
+function nmBall(dt) {
+  if (NM.b && ctl.state !== 'dribble') { nmBallOf.take(NM.b, NM.m); NM.b = null; }   // placed, or knocked away
+  if (!NM.b) { NM.ask = null; return false; }
+  simTime += dt; ctl.t += dt; ctl.cooldown = Math.max(0, ctl.cooldown - dt); const inp = handleInput; handleInput = {};
+  if (inp.stickShot) NM.ask = { kind: 'stickShot', t: simTime }; else if (inp.shoot) NM.ask = { kind: 'shoot', t: simTime };
+  if (!NM.ask || !nmHas()) return true;
+  const a = NM.ask; NM.ask = null; nmBallSet(); nmBallOf.take(NM.b, NM.m); NM.b = null; ctl.phase = 'hand'; stickShot.t0 = null; NM.asked = simTime - a.t;
+  if (simTime - a.t > 0.02) log('MAN', 'Asked for a shot with the ball out of his hand: he had it ' + ((simTime - a.t) * 1000).toFixed(0) + ' ms later');
+  if (a.kind === 'shoot') { requestShot(); return true; }
+  const fin = finishFor(); if (fin) { setState('held', 'gathered for a ' + fin); requestFinish(fin); } else requestShot(null, true);   // the meter runs from here, where he sees it begin
+  return true;
+}
+
+/* ---------------- the body: over to the game and back ---------------- */
+// The game's planted gait begins on his feet: the one that stands stays where it stands, the other goes on from where it is
+function nmSeedGame() {
+  const S = CTX.att.anim = ANIM.player = animNewState(), J = NM.J, kb = animKB(P.plHeight); SKEL_SLEW.you = undefined; NM.G = null; S.pgT = 0; S.pgLastLift = 0; S.pgMove = Math.hypot(pl.vx, pl.vz) > 0.35;
+  S.pf = [1, -1].map(side => {
+    const n = side > 0 ? 'L' : 'R', a = J['ankle' + n], h = J['heel' + n], t = J['toe' + n], up = NM.m.foot[side > 0 ? 0 : 1].down, y = up ? 0 : Math.max(0, a.y - kb.ankleY), yaw = Math.atan2(t.x - h.x, t.z - h.z), pitch = up ? 0 : Math.atan2(t.y - h.y, Math.hypot(t.x - h.x, t.z - h.z));
+    return { side, st: up ? 'plant' : 'swing', x: a.x, z: a.z, y, yaw, pitch, t: 0, dur: 0.2, fx: a.x, fz: a.z, fy: y, fyaw: yaw, fp: pitch, h: 0.03 * P.plHeight, prevP: 0, tdT: -0.2, idle: false, p0: null, down: null };
+  });
+  S.lastPelY = J.pelvis.y; S.pgDrawn = null;
+}
+// Back in him: the moment of his recordings whose feet, speed and height are nearest to how he is drawn now, his feet where the game's are. From there he plays on by himself
+function nmComeBack() {
+  const q0 = playerBody.translation(), t = { x: nmR(q0.x), z: nmR(q0.z) }, F = NM.F, yaw = nmR(nmYaw(F)), vx = nmR(pl.vx), vz = nmR(pl.vz), I = Man.inside, m = NM.m = Man.make({ x: t.x, z: t.z, yaw }), c = NmMath.cos(yaw), s = NmMath.sin(yaw), loc = (x, z) => [x * c - z * s, x * s + z * c];
+  m.vx = vx; m.vz = vz;
+  const r3 = p => ({ x: nmR(p.x), y: nmR(p.y), z: nmR(p.z) }), L = r3(F.ball[1]), R = r3(F.ball[-1]), hip = nmR(F.P0.y), l = loc(L.x - t.x, L.z - t.z), r = loc(R.x - t.x, R.z - t.z), v = loc(vx, vz), Q = [l[0], L.y, l[1], r[0], R.y, r[1]]; let best = 1e9, bc = null, bi = 0;
+  for (const k of Man.clips) { if (k.id === 'M1_C17x') continue; for (let i = 1; i < k.n - 15; i++) { const e = (k.f0 + i) * I.NF; let q = 0, d; for (let j = 0; j < 6; j++) { d = I.F[e + j] - Q[j]; q += 11 * d * d; } if (q > best) continue; d = I.F[e + 12] - v[0]; q += 0.8 * d * d; d = I.F[e + 13] - v[1]; q += 0.8 * d * d; d = I.F[e + 14] - hip; q += 14 * d * d; if (q < best) { best = q; bc = k; bi = i; } } }
+  m.c = bc; m.i = bi; m.searched = 9; const f = bc.f0 + bi, dn = I.DOWN[f];
+  m.foot.forEach((o, j) => { const q = j ? R : L, w = I.F, e = f * I.NF + j * 3, x = m.x + w[e] * c + w[e + 2] * s, z = m.z - w[e] * s + w[e + 2] * c; Object.assign(o, { x: q.x, y: Math.max(0.0285, q.y), z: q.z, ox: q.x - x, oy: 0, oz: q.z - z, vx: 0, vy: 0, vz: 0, down: q.y < 0.06, free: 0 }); });
+  NM.J = Man.step(m, { x: 0, z: 0 }, 1e-6);
+}
+
+/* ---------------- what is drawn, once a step ---------------- */
+const NM_PTS = ['sb', 'mid', 'nb', 'nt', 'head'], NM_ARM = ['sh', 'el', 'wr', 'hd'], NM_LEG = ['ank', 'heel', 'ball', 'toeA', 'tip'], NM_DIR = ['PL', 'PU', 'CL', 'CU'], NM_QS = ['cq', 'qL', 'hq'];
+const nmYaw = F => Math.atan2(-F.PL.z, F.PL.x);
+const nmV = (a, b) => new THREE.Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
+// his joints as the joint object the game's body is hung on (src/sbody.js, src/charrig.js)
+function nmJoints(G, D) {
+  const J = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} }, X = q => new THREE.Vector3(1, 0, 0).applyQuaternion(q), Y = q => new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  J.P0 = _SV(G.pelvis); const trunk = nmV(G.neck, G.pelvis), pq = sbFrame(nmV(G.hipL, G.hipR), nmV(G.spine, G.pelvis).normalize().multiplyScalar(0.5).add(trunk.normalize().multiplyScalar(0.5))), cq = sbFrame(nmV(G.shL, G.shR), nmV(G.neck, G.mid));
+  J.PL = X(pq); J.PU = Y(pq); J.cq = cq; J.CL = X(cq); J.CU = Y(cq); const CF = new THREE.Vector3(0, 0, 1).applyQuaternion(cq); J.qL = pq.clone().slerp(cq, 0.5);
+  J.sb = J.P0.clone().addScaledVector(J.PU, D.spineB);
+  J.mid = _SV(G.shL).add(_SV(G.shR)).multiplyScalar(0.5).addScaledVector(J.CU, -D.shY).addScaledVector(CF, 0.01 * D.H); J.nb = J.mid.clone().addScaledVector(J.CU, D.thor);
+  const hf = nmV(G.nose, G.head), hu = nmV(G.head, G.neck).normalize(); J.hq = sbFrame(new THREE.Vector3().crossVectors(hu, hf), hu);
+  J.nt = J.nb.clone().add(new THREE.Vector3(0, D.neck, 0).applyQuaternion(J.hq)); J.head = J.nt.clone().add(new THREE.Vector3(0, D.headCY, D.headCZ).applyQuaternion(J.hq));
+  for (const s of [1, -1]) {
+    const n = s > 0 ? 'L' : 'R'; J.hip[s] = _SV(G['hip' + n]); J.knee[s] = _SV(G['knee' + n]); J.ank[s] = _SV(G['ankle' + n]); J.heel[s] = _SV(G['heel' + n]); J.ball[s] = _SV(G['toe' + n]); J.toeA[s] = J.ball[s].clone(); J.toeA[s].y -= 0.004 * D.H; J.tip[s] = _SV(G['tiptoe' + n]);
+    J.fl[s] = new THREE.Vector3().crossVectors(_SUP, nmV(G['toe' + n], G['heel' + n]).setY(0)).normalize();
+    J.sh[s] = _SV(G['sh' + n]); J.el[s] = _SV(G['elbow' + n]); J.wr[s] = _SV(G['wrist' + n]); J.hd[s] = _SV(G['tip' + n]); nmSide(J, s, D);
+  }
+  return J;
+}
+function nmSide(J, s, D) { const d = new THREE.Vector3().crossVectors(nmV(J.el[s], J.sh[s]), nmV(J.wr[s], J.el[s])).negate(); J.side[s] = d.lengthSq() > 1e-6 * D.H * D.H ? d.normalize() : J.CL.clone(); }
+// The game's pose for this step, while it has the body: the same drawing as ever, kept instead of drawn (src/sbody.js sbDraw)
+function nmGamePose(dt) {
+  readCur(); NM.cap = true;
+  try { const { bp, pp } = renderState(1, dt); let hp = playerHandPos(pp, player.rotation.y, bp); if (!ctl.pending) hp = reachHandMarker('you', hp); handMesh.position.set(hp.x, hp.y, hp.z); drawFinishArm(pp, player.rotation.y, hp); drawSkeletons(pp, player.rotation.y); } finally { NM.cap = false; }
+  return NM.G;
+}
+const nmSpring = (o, y, dt) => { const j = o.v + o.x * y, e = Math.exp(-y * dt); o.x = e * (o.x + j * dt); o.v = e * (o.v - j * y * dt); return o.x; };
+const NM_HALF = { body: 0.07, yaw: 0.09, leg: 0.05 };
+const nmRate = h => 2 * 0.69314718 / h;
+// one step of what is drawn: his joints or the game's; after a change of hands the difference fades: the trunk and arms round the hips, the feet over the floor
+function nmPose(dt) {
+  const D = sbSkel(P.plHeight, P.plWingspan).D, src = NM.who === 'game' ? nmGamePose(dt) : nmJoints(NM.J, D); if (!src) return;
+  NM.at = simTime; if (NM.turned && NM.F) { NM.mix = nmDiff(NM.F, NM.Fp || NM.F, src, dt); } NM.turned = false;
+  NM.Fp = NM.F; NM.F = NM.mix ? nmMix(src, NM.mix, dt, D) : src; if (!NM.Fp) NM.Fp = NM.F;
+}
+const nmIn = (p, R) => { const x = p.x - R.x, z = p.z - R.z, c = Math.cos(R.yaw), s = Math.sin(R.yaw); return { x: x * c - z * s, y: p.y, z: x * s + z * c }; };
+const nmOut = (p, R) => { const c = Math.cos(R.yaw), s = Math.sin(R.yaw); return new THREE.Vector3(R.x + p.x * c + p.z * s, p.y, R.z - p.x * s + p.z * c); };
+const nmRoot = F => ({ x: F.P0.x, z: F.P0.z, yaw: nmYaw(F) }), nmWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+function nmDiff(F, Fp, S, dt) {
+  const A = nmRoot(F), B = nmRoot(Fp), C = nmRoot(S), one = (x, v) => ({ x, v }), M = { t: 0, root: {}, pt: {}, leg: {}, old: {} };
+  const vx = (A.x - B.x) / dt, vz = (A.z - B.z) / dt; M.root.x = one(A.x + vx * dt - C.x, 0); M.root.z = one(A.z + vz * dt - C.z, 0); M.root.yaw = one(nmWrap(A.yaw - C.yaw), Math.max(-12, Math.min(12, nmWrap(A.yaw - B.yaw) / dt)));
+  const loc = (n, f, fp, s) => { const a = nmIn(f, A), b = nmIn(fp, B), c = nmIn(s, C), o = M.pt[n] = {}; for (const k of ['x', 'y', 'z']) { const v = Math.max(-8, Math.min(8, (a[k] - b[k]) / dt)); o[k] = one(a[k] - c[k], v); } };
+  loc('P0', F.P0, Fp.P0, S.P0); for (const n of NM_PTS) loc(n, F[n], Fp[n], S[n]);
+  for (const s of [1, -1]) { for (const n of ['hip', ...NM_ARM]) loc(n + s, F[n][s], Fp[n][s], S[n][s]); for (const n of NM_LEG) { const a = F[n][s], c = S[n][s]; M.leg[n + s] = { x: one(a.x - c.x, 0), y: one(a.y - c.y, 0), z: one(a.z - c.z, 0) }; } M.pole = M.pole || {}; }
+  const q = new THREE.Quaternion().setFromAxisAngle(_SUP, -A.yaw); for (const n of NM_DIR) M.old[n] = F[n].clone().applyQuaternion(q); for (const n of NM_QS) M.old[n] = q.clone().multiply(F[n]); for (const s of [1, -1]) M.old['fl' + s] = F.fl[s].clone();
+  return M;
+}
+function nmMix(S, M, dt, D) {
+  M.t += dt; const C = nmRoot(S), yB = nmRate(NM_HALF.body), yL = nmRate(NM_HALF.leg), R = { x: C.x + nmSpring(M.root.x, yB, dt), z: C.z + nmSpring(M.root.z, yB, dt), yaw: C.yaw + nmSpring(M.root.yaw, nmRate(NM_HALF.yaw), dt) }, F = { hip: {}, knee: {}, ank: {}, heel: {}, ball: {}, toeA: {}, tip: {}, fl: {}, sh: {}, el: {}, wr: {}, hd: {}, side: {} };
+  let most = Math.abs(M.root.yaw.x) + Math.hypot(M.root.x.x, M.root.z.x);
+  const loc = (n, s) => { const c = nmIn(s, C), o = M.pt[n]; for (const k of ['x', 'y', 'z']) { c[k] += nmSpring(o[k], yB, dt); most = Math.max(most, Math.abs(o[k].x)); } return nmOut(c, R); };
+  F.P0 = loc('P0', S.P0); for (const n of NM_PTS) F[n] = loc(n, S[n]);
+  const w = (1 + yB * M.t) * Math.exp(-yB * M.t), q = new THREE.Quaternion().setFromAxisAngle(_SUP, R.yaw), d = new THREE.Quaternion().setFromAxisAngle(_SUP, R.yaw - C.yaw);
+  for (const n of NM_DIR) F[n] = S[n].clone().applyQuaternion(d).lerp(M.old[n].clone().applyQuaternion(q), w).normalize(); for (const n of NM_QS) F[n] = d.clone().multiply(S[n]).slerp(q.clone().multiply(M.old[n]), w);
+  for (const s of [1, -1]) {
+    for (const n of ['hip', ...NM_ARM]) F[n][s] = loc(n + s, S[n][s]); nmSide(F, s, D);
+    for (const n of NM_LEG) { const o = M.leg[n + s], p = S[n][s]; F[n][s] = new THREE.Vector3(p.x + nmSpring(o.x, yL, dt), p.y + nmSpring(o.y, yL, dt), p.z + nmSpring(o.z, yL, dt)); most = Math.max(most, Math.abs(o.x.x), Math.abs(o.z.x)); }
+    F.fl[s] = S.fl[s].clone().lerp(M.old['fl' + s], w); if (F.fl[s].lengthSq() < 1e-4) F.fl[s].copy(S.fl[s]); F.fl[s].normalize();
+    // the knee: a leg as long as it is, bent the way the source bends it
+    const h = F.hip[s], a = F.ank[s], u = nmV(a, h), l = Math.max(1e-3, u.length()); u.divideScalar(l); const A = nmV(S.knee[s], S.hip[s]).length(), B = nmV(S.ank[s], S.knee[s]).length(), pole = nmV(S.knee[s], S.hip[s]).applyQuaternion(d); pole.addScaledVector(u, -pole.dot(u)); if (pole.lengthSq() < 1e-6) { pole.set(Math.sin(R.yaw), 0, Math.cos(R.yaw)); pole.addScaledVector(u, -pole.dot(u)); } pole.normalize();
+    const x = Math.max(-A, Math.min(A, (A * A + l * l - B * B) / (2 * l))); F.knee[s] = l >= A + B ? h.clone().addScaledVector(u, l * A / (A + B)) : h.clone().addScaledVector(u, x).addScaledVector(pole, Math.sqrt(Math.max(0, A * A - x * x)));
+  }
+  if (most < 1e-4 && M.t > 0.5) NM.mix = null;
+  return F;
+}
+// a picture: the last two steps mixed, on the game's own body
+function nmDraw(a) {
+  const rig = CTX.att.skel, A = NM.Fp, B = NM.F; if (!A || !B) return; const F = {}, v = (p, q) => p.clone().lerp(q, a);
+  for (const n in B) { const p = A[n], q = B[n]; F[n] = q.isQuaternion ? p.clone().slerp(q, a) : q.isVector3 ? v(p, q) : { 1: v(p[1], q[1]), [-1]: v(p[-1], q[-1]) }; }
+  for (const n of NM_DIR) F[n].normalize(); for (const n of ['fl', 'side']) for (const s of [1, -1]) F[n][s].normalize();
+  sbBodyFor(rig, sbSkel(P.plHeight, P.plWingspan)).update(F);
+}

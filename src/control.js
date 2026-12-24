@@ -8,6 +8,7 @@
 let lastPassTap = -1e9;
 // inp: the controller's input for this step. now: a clock in ms for the double-tap (the game's own time; the wall clock with inputPerStep 0).
 function applyControl(inp, now) {
+  if (nmOn()) inp = nmInput(inp);                       // M178 (src/newman/newman.js)
   frameInput = inp;
   if (inp.jump) pl.jumpBuf = 0.12;
   if (inp.shoot) handleInput.shoot = true;

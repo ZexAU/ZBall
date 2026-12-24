@@ -14,7 +14,11 @@ export const FILES = [
   'ui', 'camera', 'mouse', 'panel', 'anim', 'swishdata', 'fx', 'menurules', 'menu', 'menuplay', 'gallery', 'net', 'lobby', 'control', 'dircam', 'loop', 'players', 'help', 'offdef', 'five', 'offball', 'fatigue', 'stats', 'statsdash', 'live', 'animview', 'bugroots', 'bugstate', 'bugsummary', 'buglog', 'main'
 ];
 
-Object.assign(window, { THREE, RAPIER, GUI });
+// THE MAN OF TRIAL A5 (M178): only in a visit with ?man=new. His files are asked for then and at no other time; they come before main.js, which starts that visit in Practice.
+export const MAN_FILES = ['newman/maths', 'newman/pool', 'newman/pool-ball', 'newman/arms', 'newman/man', 'newman/ball', 'newman/newman'];
+const MAN = new URLSearchParams(location.search).get('man') === 'new';
+
+Object.assign(window, { THREE, RAPIER, GUI, __manVisit: MAN });
 const log = window.__log.add;
 const t0init = performance.now();
 await RAPIER.init();
@@ -23,7 +27,7 @@ log('SYS', 'Physics engine ready in ' + Math.round(performance.now() - t0init) +
 // All files download in parallel; async = false keeps them running in list order.
 const base = new URL('./', import.meta.url);
 base.search = new URL(import.meta.url).search;
-for (const name of FILES) {
+for (const name of MAN ? [...FILES.slice(0, -1), ...MAN_FILES, 'main'] : FILES) {
   const s = document.createElement('script');
   s.src = new URL(name + '.js', base).href + base.search; // carries the deploy's ?v= so every file comes from one build
   s.async = false;

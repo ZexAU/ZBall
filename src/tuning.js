@@ -54,6 +54,7 @@ const DEFAULTS = {
   plantTime: 0.08,      // s the feet are down braking before going the new way
   // REALISTIC MOVEMENT (T36, src/movereal.js, docs/research/movement-realism.md). 'real': braking, curves and plants within what a
   // body can do; 'arcade': the movement above as it always was (none of the real* values apply). Values are for a 75-quickness body.
+  newMan: 0,            // M178: 1 = the man of Trial A5 leads the body and the ball (src/newman/newman.js). Only a visit with ?man=new can turn it on: his files are not loaded otherwise, and it is never saved
   moveModel: 'real',
   realDecel: 6.0,       // m/s² the hardest a body brakes (maximal stops average -4.4 and reach -6 late in the stop, peaks -8.5; Harper 2022)
   realGrip: 10.0,       // m/s² the sideways push in a curve (court shoes grip about 1 g): faster means a wider curve
@@ -629,7 +630,8 @@ try {
     for (const k of ['pickupRange', 'passSpeed', 'passRange', 'passArc', 'isoZoom', 'passLift']) delete saved[k]; // defaults changed since
   }
   if (!(saved.since >= 195)) delete saved.defHelp;   // M195: L2 on defence was a row of the pause menu; its last pick there does not outlive the row
+  delete saved.newMan;
   for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
 } catch (e) {}
 // V: your build even while the other team has the ball (src/players.js ctxSaveView)
-const save = () => { try { const d = { since: 195 }, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
+const save = () => { if (window.__manVisit) return; try { const d = { since: 195 }, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };

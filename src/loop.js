@@ -14,6 +14,7 @@ function stepPhysics(dt) {
   stepMouse();
   ballAirForces(dt);
   world.step();
+  if (nmOn() && NM.b) nmBallSet();   // M178: the ball in his dribble is where he has it
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag && !(looseOn() && !LOOSE.own)) ballPlayerContact(); // the hand owns the ball while handling it
   dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)
@@ -26,6 +27,7 @@ function stepPhysics(dt) {
   stepRules(dt);
   stepLooseHands(dt);            // M158: a dribble knocked loose: whose hand is at it first (src/dribble.js)
   stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
+  if (nmOn()) nmPose(dt);        // M178: what is drawn of him, once a step (src/newman/newman.js)
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
@@ -98,7 +100,7 @@ function renderState(a, animDt) {
   drawHelp(a);
   fiveDraw(a);                   // 5v5's six extra seats (src/five.js)
   fatDraw();                     // M77: the stamina bars (src/fatigue.js)
-  updateAnim(animDt);                                       // locomotion poses for the skeleton (visual only, src/anim.js)
+  if (!nmOn() || NM.cap) updateAnim(animDt);                                       // locomotion poses for the skeleton (visual only, src/anim.js)
   return { bp, pp };
 }
 
@@ -161,7 +163,7 @@ function frame(now) {
     handMesh.position.set(hp.x, hp.y, hp.z);
     drawFinishArm(pp, player.rotation.y, hp);       // your arm on a dunk or layup (src/finishing.js)
   }
-  drawSkeletons(pp, player.rotation.y);
+  if (nmOn()) nmDraw(a); else drawSkeletons(pp, player.rotation.y);
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);

@@ -8,7 +8,7 @@
 const STORE_MENU = 'zball.menuSetup', STORE_MINE = 'zball.myPlayer';
 // remembered between sessions (menu-spec section 9): the last mode, size, court, whether you were seated, and your own build
 try { const m = JSON.parse(localStorage.getItem(STORE_MENU) || 'null'); if (m) { Object.assign(setup, { format: m.format === '2v2' ? '2v2' : '1v1', court: m.court === 'full' ? 'full' : 'half', speed: [1, 2, 4].includes(m.watchSpeed) ? m.watchSpeed : 1 }); setup.seated = !!m.seated; setup.last = m.last || null; } } catch (e) {}
-const menuRemember = () => { try { localStorage.setItem(STORE_MENU, JSON.stringify({ format: setup.format, court: setup.court, watchSpeed: setup.speed, seated: !!setup.seated, last: setup.last || null })); } catch (e) {} };
+const menuRemember = () => { if (window.__manVisit) return; try { localStorage.setItem(STORE_MENU, JSON.stringify({ format: setup.format, court: setup.court, watchSpeed: setup.speed, seated: !!setup.seated, last: setup.last || null })); } catch (e) {} };
 let myBuild = null; try { myBuild = JSON.parse(localStorage.getItem(STORE_MINE) || 'null'); } catch (e) {}
 const buildSnap = () => { const o = {}; for (const n of PLAYER_KEYS) o[n] = P[n]; return o; };
 

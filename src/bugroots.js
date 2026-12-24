@@ -18,7 +18,7 @@ const BUG_ROOTS = [
   ['HOOP_ARM', 'const', 1], ['HOOP_PLATE', 'const', 1], ['BOARD', 'const', 1], ['RIM', 'const'], ['ballMesh', 'const'], ['ballBlob', 'const'],
   ['ballBody', 'const'], ['ballCol', 'let'], ['ballState', 'const'], ['PR', 'const', 1], ['PH', 'const', 1], ['player', 'let'], ['body', 'let'],
   ['nose', 'let'], ['ring', 'let'], ['pointer', 'let'], ['handMesh', 'let'], ['velArrow', 'const'], ['spinArrow', 'const'], ['playerBody', 'let'],
-  ['playerCol', 'let'], ['PL_REF', 'const', 1], ['plPH', 'let'], ['PLFEET', 'let'], ['cc', 'let'], ['pl', 'let'], ['ANCHORS', 'const', 1],
+  ['playerCol', 'let'], ['PL_REF', 'const', 1], ['plPH', 'let'], ['PLFEET', 'let'], ['cc', 'let'], ['pl', 'let'], ['NM', 'let'], ['ANCHORS', 'const', 1],
   ['FEET', 'const', 1], ['ctl', 'let'], ['SOURCE_NAMES', 'const', 1], ['loose', 'let'], ['PASS_SOURCES', 'const', 1], ['PALM_OUT', 'const', 1],
   ['PALM_UP', 'const', 1], ['RECV_LEAD', 'const', 1], ['CATCH_BELOW', 'const', 1], ['handleInput', 'let', 1], ['stickShot', 'let'],
   ['SHOT_PASS_IN', 'const', 1], ['stance', 'let'], ['STANCES', 'const', 1], ['CROSS_CATCH_SIDE', 'const', 1], ['MOVES', 'const', 1],
