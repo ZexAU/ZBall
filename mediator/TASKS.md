@@ -195,9 +195,9 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M198: Trial pages write down CJ's pick themselves
-Status: In progress        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
+Status: Ready for review        Issue: -        Opened: 24 Dec 2026        Branch: motion-oneshot        Size: 40 minutes (30 building, 10 trying)        For: a tool, only for trial pages; nothing on `main`, no build check. Can run beside other tasks: new files
 Owner: agent
-Result: mostly | The buttons work and a marked moment comes back exactly; only the real presses on claude.ai are left, because no script may press there.
+Result: done | "That was weird" is on the cross down now, and on L3 and R3 together; both pages have it, and what CJ saved is still there.
 Area: tools/motion-oneshot/trial/ (new, on the branch motion-oneshot; how to use it stands at the top of its file, because M199 has docs/mocap-pipeline.md)
 CJ: -
 Roadmap: none, because it is how every next step of the new man gets judged; CJ's yes: "if you think it's worth it. i like what we've done here with varying trials", 24 Dec 02:41
@@ -237,6 +237,11 @@ Results (Agent): commit `715219e` on `motion-oneshot`, new files in `tools/motio
 - **Without a store** (none, and one that refuses): he plays on, "Not saved: copy as text" gives the same lines, `read.js` reads them.
 - **As built, where the Spec left room:** a moment starts 6 to 6.25 s back, or where he took that man, if that is later. The other man comes on where the first one stood, facing the same way, from a stand. The page waits up to 3 s for the store on the first visit, for the lot. A moment is 2 to 9 KB.
 - **Not done:** the game's checks (`npm run check`, the regression), as nothing on `main` changed. A page with a ball was not tried: it has to give `trial.step` all the man's inputs. Nobody has felt the buttons with a pad in hand; I looked at stills only.
+**(2b), 24 Dec 16:48:** commit `13f2531` on `motion-oneshot`: `trial/trial.js` (the buttons, the label, the rule at its top), `trial/check.js` (now a pad of 17 buttons, once one of 18).
+- **Both pages updated over themselves, same ids:** Trial A5 (version `1798093039-004c`; three places in the text changed, nothing else, so the man is the same) and "This or that" (`1798093041-bb13`; it also has M199's mend of the marked moment). Read after it: his marks and presses on A5 are still in the store.
+- **Made-up pad, buttons 0 to 16, stand-in store, no `RTCPeerConnection`.** A5 before: the cross down marks nothing. After: cross down 1 mark, L3 alone 0, R3 alone 0, both together 1, cross up 1 pick, 0 errors, read back by `read.js`. On the test page the same; and the touchpad still marks on a pad of 18.
+- `check.js` again: nine moments, two men, 13,338 to 19,791 joints: 0 apart from the screen.
+- **Not done:** his real pad through GlosSI, and a press on claude.ai itself: a script may not press there. Of the pages I saw stills only.
 Proved by CJ, 24 Dec 16:17: three "This one" presses with his pad on claude.ai lie in the store of Trial A5 and were read back with `db_list`. They were test presses ("no decisions have been made, only test buttons"): not a pick.
 Verdict (Mediator): -
 Outside review (after two misses): -
