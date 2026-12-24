@@ -184,6 +184,7 @@ Used by the Mediator: 23 Dec 2026, 16:22 UTC
 | 26-checker | Open | 26-researcher |
 
 ## 27: A sprint for the new man, from what we have: tried two ways
+Read by the Mediator: 24 Dec, 17:28
 | Job | Status | Needs |
 |---|---|---|
 | 27-researcher | Done | - |
@@ -194,3 +195,9 @@ Used by the Mediator: 24 Dec 2026, 06:26 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 28-checker | Taken | - |
+
+## 29: A sprint that looks like one, not like a faster jog
+| Job | Status | Needs |
+|---|---|---|
+| 29-researcher | Open | - |
+| 29-checker | Open | 29-researcher |
