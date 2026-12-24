@@ -188,7 +188,7 @@ Read by the Mediator: 24 Dec, 17:28
 | Job | Status | Needs |
 |---|---|---|
 | 27-researcher | Done | - |
-| 27-checker | Taken | 27-researcher |
+| 27-checker | Done | 27-researcher |
 
 ## 28: Does M178 do what it promises? The man of Trial A5, whole, on the real court: Practice, you alone, with the ball and the hoop
 Read by the Mediator: 24 Dec, 17:28
