@@ -231,3 +231,9 @@ Used by the Mediator: 24 Dec 2026, 10:51 UTC
 |---|---|---|
 | 33-researcher | Taken | - |
 | 33-checker | Open | 33-researcher |
+
+## 34: Does M204 do what it promises? With a hand up the shoulder stays on the body
+Used by the Mediator: 24 Dec 2026, 12:54 UTC
+| Job | Status | Needs |
+|---|---|---|
+| 34-checker | Open | - |
