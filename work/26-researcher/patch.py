@@ -22,12 +22,15 @@ sub('newman/man.js', ("m.low = !!stick.low; m.face = m.yaw; m.wrong = 0; m.stick
   ("const jog = m.low ? S.jogLow : S.jog,", "const jog = m.low ? m.pace || S.jogLow : S.jog,"),
   ("st = { x: x0, z: z0, low }, mag", "st = { x: x0, z: z0, low, face: stick.face, pace: stick.pace, turn: stick.turn }, mag"),
   ("    m.info.turn = turned / dt;", "    if (m.low && m.faceTurn) { const e = wrap(m.face - m.yaw), t = clamp(e / 0.2, -m.faceTurn, m.faceTurn) * dt * clamp((Math.abs(e) - 0.12) / 0.2, 0, 1); if (t) { const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c2 = Math.cos(t), s2 = Math.sin(t), qx = m.x - o.x, qz = m.z - o.z; m.x = o.x + qx * c2 + qz * s2; m.z = o.z - qx * s2 + qz * c2; m.yaw += t; turned += t; } }   // topic 26: his chest to his man, round the foot he stands on\n    m.info.turn = turned / dt;"))
+sub('handling.js', ("  setState('free', 'knocked loose: ' + reason);", "  if (duelOn() && dribbleOff && dribbleOff.by) duelSay('poked');\n  setState('free', 'knocked loose: ' + reason);"))
 sub('newman/ball.js', ("if (M_ && (S.spin || S.air) && (b.n || b.loose))", "if (M_ && !b.touched && (S.spin || S.air) && (b.n || b.loose))"))
 sub('defender.js', ("  contactWant('def', def.wantX, def.wantZ); { const c = contactVel(", "  if (!(duelOn() && duelLead(dt, t, seen))) {   // topic 26\n  contactWant('def', def.wantX, def.wantZ); { const c = contactVel("),
   ("  if (P.pokeHand > 0) pokeSee();   // M155", "  }\n  if (P.pokeHand > 0) pokeSee();   // M155"))
 sub('players.js', ("  applyControl(att.ctrl === 'pad' ? pad :", "  if (duelOn()) { if (DUEL.phase !== 'live') def.input = { ...BOT_NEUTRAL }; return applyControl(duelInputs(pad), now); }\n  applyControl(att.ctrl === 'pad' ? pad :"))
 sub('dribble.js', ("&& (rules.on || p.team === roles.pl));", "&& (rules.on || duelOn() || p.team === roles.pl));"),
   ("  LOOSE.on = false; m.wr = m.wl = 0; ", "  if (duelOn() && p !== CTX.att) { LOOSE.on = false; return duelGot(p); }\n  LOOSE.on = false; m.wr = m.wl = 0; "))
+sub('main.js', ("else if (window.__manVisit) nmStart();", "else if (window.__manVisit) { nmStart(); if (window.__duelPage) window.__duelPage(); }"))
+sub('camera.js', ("const goal = playerPos.clone().lerp(ballPos, P.ballBias);", "const goal = playerPos.clone().lerp(ballPos, P.ballBias); if (duelOn()) { const t = defBody.translation(); goal.set((playerPos.x + t.x) / 2, 0, (playerPos.z + t.z) / 2); }"))
 # a plain visit does not load his files: the two questions need an answer there
 p = G / 'src/core.js'; s = p.read_text()
 if '__duel0' not in s: p.write_text(s + "\nvar duelOn = () => false; /* __duel0, topic 26: src/newman/duel.js gives the real one */\n")

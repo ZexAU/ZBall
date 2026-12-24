@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One against one 1</title>
+<meta name="claude:search" content="A basketball trial page: one against one on half a court, 3D, seen from above. You attack or guard against one simple bot with a gamepad or keyboard, and switch between two versions of the guard, G and H.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+#hud,#help{display:none!important}
+#duel{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:rgba(10,20,22,.86);z-index:5;font:600 17px/1.2 "Barlow Condensed",system-ui,sans-serif}
+#duel b{font-size:21px;font-weight:700}#duel span.g{display:flex;gap:4px;align-items:center}
+#duel button{font:inherit;color:#f3efe6;background:#24393c;border:0;border-radius:5px;padding:0 14px;min-height:44px;cursor:pointer}
+#duel button[aria-pressed=true]{background:#ff7a2f;color:#17110c}#duel button:focus-visible{outline:3px solid #ffd23f}
+#say{margin-left:auto;font-size:19px}
+#keys{position:fixed;left:0;right:0;bottom:0;padding:8px 14px;background:rgba(10,20,22,.8);font:500 16px/1.35 "Barlow Condensed",system-ui,sans-serif;z-index:4}
+</style>
+</head>
+<body>
+<div id="loading"><div>Loading the court and his movements…<small id="lmsg">About 6 MB on first load</small></div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="duel"><b>One against one 1</b>
+<span class="g">Guard <button id="wG" type="button">G</button><button id="wH" type="button">H</button></span>
+<span class="g">You <button id="mA" type="button">attack</button><button id="mD" type="button">guard</button><button id="mS" type="button">take turns</button></span>
+<button id="zoom" type="button">Closer</button><button id="again" type="button">New round</button><span id="say" aria-live="polite"></span></div>
+<div id="keys">You are blue. <b>Attack:</b> left stick, A changes hands, right stick up and let go in the green shoots (near the rim a layup). <b>Guard:</b> left stick, hold LT to stay low with your chest to him, A jumps. Your hand goes for the ball by itself. Keys: arrows or WASD, Space, F shoots. Movement: mocap.cs.cmu.edu; Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0).</div>
+@@REST@@
+<script>
+// G and H: which way is which was drawn by lot (build-page.py)
+window.__WAYS = @@WAYS@@;
+window.__duelPage = function () {
+  const g = c => (0, eval)(c), $ = i => document.getElementById(i), st = { w: 'G', m: 'swap', near: false };
+  g("H1.ctrl = 'pad'; A1.ctrl = 'bot'; camYaw = isoYawTarget = -Math.PI / 2; P.isoZoom = 7; duelStart({ way: '" + window.__WAYS.G + "', swap: true, only: null, hold: 1 })");
+  const paint = () => { for (const k of ['G', 'H']) $('w' + k).setAttribute('aria-pressed', st.w === k); for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).setAttribute('aria-pressed', st.m === m); $('zoom').setAttribute('aria-pressed', st.near);
+    const d = g('({ team: DUEL.s && DUEL.s.team, phase: DUEL.phase, say: DUEL.say, h: DUEL.pts.home, a: DUEL.pts.away })'); $('say').textContent = (d.phase === 'over' ? d.say + '. ' : d.team === 'home' ? 'You attack. ' : 'You guard. ') + 'You ' + d.h + ', he ' + d.a; };
+  window.duelPaint = paint; const back = () => $('c').focus();
+  for (const k of ['G', 'H']) $('w' + k).onclick = () => { st.w = k; g("DUEL.way = '" + window.__WAYS[k] + "'; duelPlace()"); paint(); back(); };
+  for (const [i, m] of [['mA', 'home'], ['mD', 'away'], ['mS', 'swap']]) $(i).onclick = () => { st.m = m; g('DUEL.only = ' + (m === 'swap' ? 'null' : "'" + m + "'") + '; duelPlace()'); paint(); back(); };
+  $('zoom').onclick = () => { st.near = !st.near; g('P.isoZoom = ' + (st.near ? 4.6 : 7)); paint(); back(); }; $('again').onclick = () => { g('duelPlace()'); paint(); back(); }; paint();
+};
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs",
+  "lil-gui":"https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+}}
+</script>
+<script type="module" src="src/boot.js"></script>
+</body>
+</html>
