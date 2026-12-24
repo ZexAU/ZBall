@@ -1,0 +1,289 @@
+// made by make-two.js: change it there
+// man.js: a man steered by a stick out of the pool of recordings (pool.js). Works in the page and in node.
+//   const m = Man.make(); Man.step(m, { x, z, low }, dt) -> J, his joints in the world. low: L2 is held.   m.info: what this picture is made of (for the numbers)
+// Many times a second the pool is searched for the moment that fits best how his body and feet move now, and where the stick wants him next.
+// What each part of a recording is (casual, hard, defence, stand ...) stands in clips.js. It leans the search and shuts nothing out: a part that does not fit what he is doing is dearer, and dearer still the longer he is in such parts.
+// His body goes where the recording's body goes. What is ours: the choice, the fading out of the difference at a change, a slow turn towards the stick, and feet held to the floor.
+'use strict';
+const Man = (() => {
+  const node = typeof module !== 'undefined', PARTS = node ? [require(process.env.MANA+'/pool.js'), require(process.env.MANA+'/pool-ball.js')] : [POOL_DATA, POOL_BALL], P = { keys: PARTS[0].keys, clips: PARTS[0].clips.concat(PARTS[1].clips) }, ARMS_ = node ? (() => { try { return require(process.env.MANA+'/arms.js'); } catch (e) { return null; } })() : POOL_ARMS, FPS = 60, K = P.keys, NK = K.length, ix = Object.fromEntries(K.map((k, i) => [k, i * 3]));
+  const S = {   // every setting in one place
+    jog: 4.5, up: 9, down: 8,                 // what the stick asks for: how fast, how hard he speeds up and brakes (m/s, m/s²)
+    look: [0.15, 0.3, 0.5, 0.8], wGo: 1.4, wLook: [10, 8, 5, 2.5], wFace: 1.5, wBack: 10, wTurnNow: 2.5, wSpin: 1, wRun: 2, wOut: 0.5, farFit: 4, wFar: 0.6, wAgain: 2, wBusy: 0.5, wLow: 15, busyHip: 0.87, wLiked: 0.5, wStandFace: 0,
+    wDef: 2.5, wCasual: 0.8, wHard: 0.2, wStand: 1.8, wLow2: 2.5, wLong: 5, longT: 0.15, ahead: 0.3, hardFor: 1.4, hardOut: 0.6, turnGentle: 50, easyGo: 0.4, easyAgain: 0.2, wEased: 0.8, wBend: 1.5, wStill: 1.5, easyRot: 1, wayTurn: 3.5, jogLow: 3, wFaceLow: 5,   // the tags' leaning: L2's defence without L2, casual, hard, his stand, L2 held; dearer with time in the wrong part; how long a thrown stick counts as hard; what still is a gentle turn (degrees); L2's pace
+    wFoot: 11, wFootV: 0.16, wBody: 0.8, wHip: 14, wLean: 2.5, wHand: 0.5, wDown: 0.35, wShort: 1.2, wStay: 0.7, wRot: 1.0, wOwn: 1, rotMost: 0.6,
+    wAir: 12,      // a piece of dribbling while he has no ball
+    wRest: 2, stayV: 0.1, stayMin: 0.35, stayRate: 0.55, stayEase: 0.35,   // his easy stand: how still it must be (m/s), the shortest that will do (s), how fast he sways in it (of the recorded), how soon that sway turns round (s)
+    wOpen: 0,      // M201, way two: running, starting and standing he leans to pieces in which a man carries himself open (tag open); 0: he does not ask (Trial A6)
+    wContact: 3,   // a part that only makes sense against somebody, while nobody is near him
+    every: 0.12, hold: 0.18, halfLeg: 0.05, halfTop: 0.09, halfBody: 0.07, bodyMost: 6, turn: 2.6, footLeave: 0.25, over: 4, overMost: 0.6, knee: 8
+  };
+  const OWN = /^(102_|[MF]\d_|06_|bp)/;   // counted as the player's own: his recordings, ACCAD's turns, stops and side pushes (Trial A2), and the pieces with a ball
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  /* THE POOL */
+  const bytesOf = d => node ? Uint8Array.from(Buffer.from(d, 'base64')) : Uint8Array.from(atob(d), c => c.charCodeAt(0)), raw = (() => { const a = PARTS.map(p => bytesOf(p.d)), o = new Uint8Array(a[0].length + a[1].length); o.set(a[0]); o.set(a[1], a[0].length); return o; })(), src = new Int16Array(raw.buffer);
+  const N1 = P.clips.reduce((a, c) => a + c.n, 0), N = 2 * N1, clips = [];
+  // what a picture is stored as, in the frame of his own hips' floor point and facing: lengths of bones are put back when he is drawn
+  const DIR = [['pelvis', 'spine'], ['spine', 'mid'], ['mid', 'neck'], ['mid', 'chest'], ['shR', 'shL'], ['hipR', 'hipL'], ['neck', 'head'], ['head', 'nose']];
+  for (const s of ['L', 'R']) DIR.push(['sh' + s, 'elbow' + s], ['elbow' + s, 'wrist' + s], ['wrist' + s, 'tip' + s], ['hip' + s, 'knee' + s], ['toe' + s, 'ankle' + s], ['toe' + s, 'heel' + s], ['toe' + s, 'tiptoe' + s]);
+  const ND = DIR.length, NV = 1 + ND * 3, at = Object.fromEntries(DIR.map(([a, b], i) => [b === 'shL' ? 'shW' : b === 'hipL' ? 'hipW' : b, 1 + i * 3]));
+  const LEN = new Float32Array(ND), V = new Float32Array(N * NV), ROOT = new Float32Array(N * 3), TOE = new Float32Array(N * 6), DOWN = new Uint8Array(N), CLIP = new Uint16Array(N);
+  const smooth = (v, w) => v.map((_, i) => { let s = 0, n = 0; for (let j = -w; j <= w; j++) { const k = i + j < 0 || i + j >= v.length ? clamp(i, 0, v.length - 1) : i + j; s += v[k]; n++; } return s / n; });
+  { let f0 = 0, o0 = 0; for (const c of P.clips) for (const mir of [0, 1]) {
+      const p = new Float32Array(NK * 3), n = c.n, yaw = [], cd = { id: c.id, from: c.from, mir, f0, n, p102: OWN.test(c.id) }, sg = mir ? -1 : 1; clips.push(cd); let last = 0;
+      const get = i => { for (let k = 0; k < NK; k++) { let nm = K[k]; if (mir) nm = nm.endsWith('L') ? nm.slice(0, -1) + 'R' : nm.endsWith('R') ? nm.slice(0, -1) + 'L' : nm; const q = (o0 + i * NK) * 3 + ix[nm]; p[k * 3] = sg * src[q] / 1e3; p[k * 3 + 1] = src[q + 1] / 1e3; p[k * 3 + 2] = src[q + 2] / 1e3; } };
+      const way = (a, b) => Math.atan2(-(p[ix[a] + 2] - p[ix[b] + 2]), p[ix[a]] - p[ix[b]]);
+      for (let i = 0; i < n; i++) { get(i); const h = way('hipL', 'hipR'), s = way('shL', 'shR'); let y = h + wrap(s - h) / 2; if (i) y = last + wrap(y - last); yaw.push(last = y); }
+      const ys = smooth(smooth(yaw, 6), 6);
+      for (let i = 0; i < n; i++) { get(i); const f = f0 + i, y = ys[i], cs = Math.cos(y), sn = Math.sin(y), px = p[ix.pelvis], pz = p[ix.pelvis + 2]; ROOT[f * 3] = px; ROOT[f * 3 + 1] = pz; ROOT[f * 3 + 2] = y; V[f * NV] = p[ix.pelvis + 1]; CLIP[f] = clips.length - 1;
+        DIR.forEach(([a, b], d) => { const A = ix[a], B = ix[b], x = p[B] - p[A], yy = p[B + 1] - p[A + 1], z = p[B + 2] - p[A + 2], q = f * NV + 1 + d * 3; V[q] = x * cs - z * sn; V[q + 1] = yy; V[q + 2] = x * sn + z * cs; if (!LEN[d]) LEN[d] = Math.hypot(x, yy, z); });
+        ['toeL', 'toeR'].forEach((t, s) => { const x = p[ix[t]] - px, z = p[ix[t] + 2] - pz, q = f * 6 + s * 3; TOE[q] = x * cs - z * sn; TOE[q + 1] = p[ix[t] + 1]; TOE[q + 2] = x * sn + z * cs; });
+        const d = +c.c[i]; DOWN[f] = mir ? (d >> 1) | ((d & 1) << 1) : d; }
+      f0 += n; if (mir) o0 += n * NK; } }
+  /* WHAT IS COMPARED. For a picture f: feet against hips (6), how the feet move over the floor (6), how the body moves (2), hips' height and its speed (2), trunk (2), hands (6), then where the body goes and faces later */
+  const NP = 24, NL = S.look.length, NF = NP + NL * 4, F = new Float32Array(N * NF), LEFT = new Float32Array(N), OK = new Uint8Array(N), SLOW = new Uint8Array(N);
+  const rootAt = (c, i, o) => {   // past a recording's end he goes on as he went
+    if (i <= c.n - 1) { const a = Math.floor(i), f = c.f0 + a, u = i - a, g = Math.min(f + 1, c.f0 + c.n - 1); for (let k = 0; k < 3; k++) o[k] = ROOT[f * 3 + k] * (1 - u) + ROOT[g * 3 + k] * u; return o; }
+    const e = c.f0 + c.n - 1, w = Math.min(9, c.n - 1), k = (i - c.n + 1) / w; o[0] = ROOT[e * 3] + (ROOT[e * 3] - ROOT[(e - w) * 3]) * k; o[1] = ROOT[e * 3 + 1] + (ROOT[e * 3 + 1] - ROOT[(e - w) * 3 + 1]) * k; o[2] = ROOT[e * 3 + 2]; return o; };
+  for (const c of clips) for (let i = 0; i < c.n; i++) {
+    const f = c.f0 + i, q = f * NF, a = c.f0 + Math.max(0, i - 2), b = c.f0 + Math.min(c.n - 1, i + 2), h = (b - a) / FPS, y = ROOT[f * 3 + 2], cs = Math.cos(y), sn = Math.sin(y), loc = (x, z) => [x * cs - z * sn, x * sn + z * cs], toeW = (g, s) => { const yy = ROOT[g * 3 + 2], c1 = Math.cos(yy), s1 = Math.sin(yy), x = TOE[g * 6 + s * 3], z = TOE[g * 6 + s * 3 + 2]; return [ROOT[g * 3] + x * c1 + z * s1, TOE[g * 6 + s * 3 + 1], ROOT[g * 3 + 1] - x * s1 + z * c1]; };
+    for (let k = 0; k < 6; k++) F[q + k] = TOE[f * 6 + k];
+    for (const s of [0, 1]) { const u = toeW(a, s), v = toeW(b, s), d = loc((v[0] - u[0]) / h, (v[2] - u[2]) / h); F[q + 6 + s * 3] = d[0]; F[q + 7 + s * 3] = (v[1] - u[1]) / h; F[q + 8 + s * 3] = d[1]; }
+    const a5 = c.f0 + Math.max(0, i - 4), b5 = c.f0 + Math.min(c.n - 1, i + 4), h5 = (b5 - a5) / FPS, bv = loc((ROOT[b5 * 3] - ROOT[a5 * 3]) / h5, (ROOT[b5 * 3 + 1] - ROOT[a5 * 3 + 1]) / h5); F[q + 12] = bv[0]; F[q + 13] = bv[1]; SLOW[f] = Math.hypot(bv[0], bv[1]) < 0.5 ? 1 : 0;
+    F[q + 14] = V[f * NV]; F[q + 15] = (V[b * NV] - V[a * NV]) / h; for (const [k, o] of [[16, 0], [17, 2]]) F[q + k] = V[f * NV + at.neck + o];
+    ['L', 'R'].forEach((s, j) => { for (let k = 0; k < 3; k++) F[q + 18 + j * 3 + k] = V[f * NV + at['elbow' + s] + k] + V[f * NV + at['wrist' + s] + k]; });
+    const r = [0, 0, 0]; S.look.forEach((t, j) => { rootAt(c, i + t * FPS, r); const d = loc(r[0] - ROOT[f * 3], r[1] - ROOT[f * 3 + 1]), w = r[2] - y; F[q + NP + j * 4] = d[0]; F[q + NP + j * 4 + 1] = d[1]; F[q + NP + j * 4 + 2] = Math.sin(w); F[q + NP + j * 4 + 3] = Math.cos(w); });
+    LEFT[f] = (c.n - 1 - i) / FPS; OK[f] = LEFT[f] > 0.2 && i > 0 ? 1 : 0;
+  }
+  // the tags of every moment, and of the next S.ahead seconds: a part that is about to end is a bridge, one that is about to begin is not free
+  const TAG = {}, NEXT = {}; for (const k of ['casual', 'hard', 'run', 'cut', 'defence', 'walk', 'stand', 'stop', 'contact', 'dribble', 'open']) { const a = TAG[k] = new Float32Array(N), b = NEXT[k] = new Float32Array(N); clips.forEach((c, ci) => { const parts = P.clips[ci >> 1].tags; for (let i = 0; i < c.n; i++) { const t = c.from + i / FPS, p = parts.find(p => t < p[1]) || parts[parts.length - 1]; a[c.f0 + i] = p[2][k] || 0; } const w = Math.round(S.ahead * FPS); for (let i = 0; i < c.n; i++) { let s = 0, n = 0; for (let j = i; j <= i + w && j < c.n; j++) { s += a[c.f0 + j]; n++; } b[c.f0 + i] = s / n; } }); }
+  const EASY = new Float32Array(N), HALT = new Float32Array(N); for (let f = 0; f < N; f++) { EASY[f] = NEXT.stand[f]; HALT[f] = Math.max(NEXT.stand[f], NEXT.stop[f] * (0.5 + 0.5 * NEXT.casual[f]), 0.6 * NEXT.walk[f]); }
+  const bytes = raw.byteLength + V.byteLength + ROOT.byteLength + TOE.byteLength + F.byteLength + LEFT.byteLength + 3 * N;
+
+  const WALK = clips.map(c => { let v = 0; for (let i = 0; i < c.n; i++) v = Math.max(v, Math.hypot(F[(c.f0 + i) * NF + 12], F[(c.f0 + i) * NF + 13])); return v < 2.6 && !c.p102 ? 1 : 0; });   // walks
+
+  // (EASED: the easy ones of Trial B that CJ missed here, 24 Dec)
+  // running on: a man who already goes the stick's way at a run is looked for among the runs, not in a lunge that happens to be as fast. And the pieces CJ called good or great come first when two fit alike
+  const RUNS = /^(16_(35|36|45|46)|09_|143_01|127_0[78]|102_10)/, RUN = clips.map(c => RUNS.test(c.id) ? 1 : 0), EASED = clips.map(c => /^(09_|16_(08|35|36|41|43|48|5[124])|102_(01|02|29))/.test(c.id) ? 1 : 0), LIKED = clips.map(c => /^102_(13|14|16|17|18|19|30|32|03|04|33|28)/.test(c.id) ? 1 : 0);
+
+  // where each piece leads: how well the best moment still to come in it joins on to a run (0 is a perfect join). So he does not start on what ends in a corner
+  const OUT = new Float32Array(N); { const runs = [], W = [], join = new Float32Array(N).fill(9); for (let k = 0; k < NP; k++) W.push(k < 6 ? S.wFoot * 1.2 : k < 12 ? S.wFootV * 0.25 : k < 14 ? S.wBody : k === 14 ? S.wHip : k === 15 ? 0.2 : k < 18 ? S.wLean : S.wHand);
+    for (const c of clips) if (RUNS.test(c.id)) for (let i = 1; i < c.n - 20; i += 2) runs.push((c.f0 + i) * NF);
+    for (const c of clips) { for (let i = 0; i < c.n; i += 3) { const e = (c.f0 + i) * NF; let b = 9; for (const q of runs) { let v = 0; for (let k = 12; v < b && k < 15; k++) { const d = F[e + k] - F[q + k]; v += W[k] * d * d; } for (let k = 0; v < b && k < NP; k++) if (k < 12 || k > 14) { const d = F[e + k] - F[q + k]; v += W[k] * d * d; } if (v < b) b = v; } join[c.f0 + i] = b; }
+      let b = 9; for (let i = c.n - 1; i >= 0; i--) { const h = Math.min(i + 12, c.n - 1); b = Math.min(b, join[c.f0 + h]); OUT[c.f0 + i] = b; } } }
+
+  // the recording of the 180: played by a rule (step), never found by the search. Its marks, in its own pictures: the leg starts to reach, it lands, he is halted on it, it leaves the floor
+  clips.forEach(c => { if (c.id === 'F1_C17') for (let i = 0; i < 4; i++) OK[c.f0 + i] = 0; });   // its first pictures jump 2 cm: it is not begun there (M201)
+  const M180 = { from: 51, land: 73, halt: 90, lift: 104 }, SET180 = clips.map(c => c.id === 'M1_C17x' ? 1 : 0);
+
+  /* THE MAN */
+  function make(o = {}) {
+    const c = clips.find(c => c.id === '127_04' && !c.mir), m = Object.assign({ x: 0, z: 0, yaw: 0 }, o); Object.assign(m, { c, i: 5, t: 0, since: 9, searched: 0, vx: 0, vz: 0, bx: 0, bz: 0, off: new Float32Array(NV), ov: new Float32Array(NV), foot: [{}, {}], stick: { x: 0, z: 0, t: 9 }, info: {}, log: [] });
+    m.foot.forEach((f, s) => { const w = mapToe(m, m.c.f0 + 5, s); Object.assign(f, { x: w[0], y: w[1], z: w[2], ox: 0, oz: 0, oy: 0, vx: 0, vz: 0, vy: 0, down: true, free: 0 }); }); return m;
+  }
+  const mapToe = (m, f, s) => { const c1 = Math.cos(m.yaw), s1 = Math.sin(m.yaw), x = TOE[f * 6 + s * 3], z = TOE[f * 6 + s * 3 + 2]; return [m.x + x * c1 + z * s1, TOE[f * 6 + s * 3 + 1], m.z - x * s1 + z * c1]; };
+  const lerpAt = (A, w, i, k) => { const a = Math.floor(i), u = i - a; return A[a * w + k] * (1 - u) + A[Math.min(a + 1, N - 1) * w + k] * u; };
+  // the same through four pictures: no kink at every picture of the recording
+  const cubic = (A, w, c, i, k) => { const a = Math.floor(i), u = i - a; if (u < 1e-6) return A[a * w + k]; const lo = c.f0, hi = c.f0 + c.n - 1, p0 = A[Math.max(lo, a - 1) * w + k], p1 = A[a * w + k], p2 = A[Math.min(hi, a + 1) * w + k], p3 = A[Math.min(hi, a + 2) * w + k]; return p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0))); };
+  // where the stick wants him: straight from how he goes now to the way asked, as hard as a man can
+  function wish(m, st) {
+    const out = [], h = 1 / 60; let vx = m.vx, vz = m.vz, x = 0, z = 0, t = 0, j = 0; const jog = m.low ? S.jogLow : S.jog, tx = st.x * jog, tz = st.z * jog, a = Math.hypot(tx, tz) > 0.1 ? S.up : S.down;
+    for (const T of S.look) { while (t < T - 1e-6) { const dx = tx - vx, dz = tz - vz, d = Math.hypot(dx, dz), k = d > a * h ? a * h / d : 1; vx += dx * k; vz += dz * k; x += vx * h; z += vz * h; t += h; } out.push([x, z]); }
+    return out;
+  }
+  const Q = new Float32Array(NF);
+  function search(m, st, go) {
+    const f = m.c.f0 + Math.floor(m.i), q = f * NF, cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), loc = (x, z) => [x * cs - z * sn, x * sn + z * cs];
+    for (let k = 0; k < NP; k++) Q[k] = F[q + k];
+    // the feet and body as they are drawn, not as the recording under them has them
+    m.foot.forEach((o, s) => { const d = loc(o.x - m.x, o.z - m.z); Q[s * 3] = d[0]; Q[s * 3 + 1] = o.y; Q[s * 3 + 2] = d[1]; }); { const d = loc(m.vx, m.vz); Q[12] = d[0]; Q[13] = d[1]; } Q[14] = m.py || Q[14];
+    const w = wish(m, st).map(p => loc(p[0], p[1])), mag = Math.hypot(st.x, st.z), low = m.low, fw = low ? S.wFaceLow : mag > 0.1 ? S.wFace * Math.max(clamp((m.stick.t - 0.25) / 0.5, 0, 1), S.wTurnNow * clamp((2.2 - Math.hypot(m.vx, m.vz)) / 1, 0, 1)) : 0, wy = low ? wrap(m.face - m.yaw) : mag > 0.1 ? wrap(Math.atan2(st.x, st.z) - m.yaw) : 0, ws = Math.sin(wy), wc = Math.cos(wy), stand = mag < 0.1, d0 = DOWN[f], hard = m.hard || 0, easy = 1 - hard, long = S.wLong * Math.pow((m.wrong || 0) / S.longT, 2), own = low ? 0 : S.wOwn * hard * clamp(1 - (m.stick.t - 0.6) / 0.6, 0, 1), sp = Math.hypot(m.vx, m.vz), busy = low ? 0 : clamp((m.stick.busy || 0) * Math.pow(0.5, (m.t - (m.stick.last || -9)) / 0.8) - 1, 0, 1), wOut = low ? 0 : S.wOut * (1 - busy), on = !low && mag > 0.7 && sp > 3.2 && (m.vx * st.x + m.vz * st.z) / sp / mag > 0.9 ? S.wRun : 0;
+    // what a part costs or saves by its tags. L2: the stance; standing: an easy stand; the stick held or turned gently: casual; thrown: hard. His defence without L2 costs from the first, and more with every moment he has been in it
+    const bend = mag > 0.35 && sp > 1 ? S.wBend * easy * clamp((Math.abs(wrap(Math.atan2(st.x, st.z) - Math.atan2(m.vx, m.vz))) - 0.25) / 0.5, 0, 1) : 0;   // turning gently: a recorded turn rather than a straight jog that is turned
+    const lean = low ? g => (S.wLow2 + long) * (1 - NEXT.defence[g]) : stand ? (sp > 1 ? g => (S.wDef + long) * NEXT.defence[g] + S.wStand * 0.5 * (1 - HALT[g]) : g => (S.wDef + long) * NEXT.defence[g] + S.wStand * (1 - EASY[g])) : g => (S.wDef + long) * NEXT.defence[g] + S.wCasual * easy * (1 - NEXT.casual[g]) + bend * Math.max(0, 1 - NEXT.cut[g] / 0.4) + S.wHard * hard * (1 - NEXT.hard[g]);
+    const wC = m.near ? 0 : S.wContact, wA = m.ball ? 0 : S.wAir, wO = low ? 0 : S.wOpen * (1 - busy), tags = g => lean(g) + wC * NEXT.contact[g] + wA * NEXT.dribble[g] + (wO ? wO * (1 - NEXT.open[g]) * (stand ? 1 : 1 - NEXT.cut[g]) : 0);
+    const wRot = S.wRot * (1 + S.easyRot * (stand || low ? 0 : easy)), pace = S.wGo * (stand || low ? 1 : 1 - S.easyGo * easy);   // casual: he need not keep the pace to the inch
+    const a = S.wFoot, b = S.wFootV, stay = m.c.f0 + m.i; let best = 1e9, bf = -1, bp = 0, br = 0;
+    for (let g = 0; g < N; g++) {
+      if (!OK[g] || (SET180[CLIP[g]] && (CLIP[g] !== CLIP[f] || Math.abs(g - stay) > 1))) continue; const e = g * NF; let c = 0, d;
+      d = F[e + 12] - Q[12]; c += S.wBody * d * d; d = F[e + 13] - Q[13]; c += S.wBody * d * d; if (c > best) continue;
+      for (let k = 0; k < 6; k++) { d = F[e + k] - Q[k]; c += (d0 >> (k > 2 ? 1 : 0) & 1 ? 1.6 : 0.8) * a * d * d; } if (c > best) continue;
+      for (let k = 6; k < 12; k++) { d = F[e + k] - Q[k]; c += b * d * d * 0.25; } d = F[e + 14] - Q[14]; c += S.wHip * d * d; d = F[e + 15] - Q[15]; c += 0.2 * d * d; for (let k = 16; k < 18; k++) { d = F[e + k] - Q[k]; c += S.wLean * d * d; } for (let k = 18; k < 24; k++) { d = F[e + k] - Q[k]; c += S.wHand * d * d; }
+      const dd = DOWN[g] ^ d0; c += S.wDown * ((dd & 1) + (dd >> 1)); if (LEFT[g] < 0.6) c += S.wShort * (0.6 - LEFT[g]); if (stand && sp < 0.5) { if (LEFT[g] < 1.2) c += S.wStill * (1.2 - LEFT[g]); if (!low && !REST[g]) c += S.wRest; } if (!clips[CLIP[g]].p102 && !stand) c += own; c += tags(g); if (m.seen && !stand) { const u = m.t - m.seen[CLIP[g] >> 1]; if (u < 2.5) c += S.wAgain * (RUN[CLIP[g]] ? easy * S.easyAgain : 1) * (1 - busy) * (1 - u / 2.5); } if (mag > 0.7) c += wOut * OUT[g]; if (busy) { const y = F[e + 14] - S.busyHip; c += busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy) + (y > 0 ? S.wLow * y : 0)); } if (on) c += RUN[CLIP[g]] ? -own : on * (1 - easy * NEXT.run[g] * NEXT.casual[g]); else if (LIKED[CLIP[g]] && !low) c -= S.wLiked * hard; if (EASED[CLIP[g]] && !low && !stand) c -= S.wEased * easy; if (WALK[CLIP[g]] && mag > 0.7) c += own * 2 + 0.3;
+      const same = g >= stay - 1 && g <= stay + 1 && CLIP[g] === CLIP[f]; if (same) c = (LEFT[g] < 0.6 && !(stand && REST[g] && sp < 0.5) ? S.wShort * (0.6 - LEFT[g]) : 0) - S.wStay + (stand && !low && sp < 0.5 && !REST[g] ? S.wRest : 0) + tags(g) + (mag > 0.7 ? wOut * OUT[g] + (busy ? busy * ((clips[CLIP[g]].p102 ? 0 : S.wBusy) + S.wLow * Math.max(0, F[e + 14] - S.busyHip)) : 0) : 0) + (on && !RUN[CLIP[g]] ? on * 0.5 * (1 - easy * NEXT.run[g] * NEXT.casual[g]) : 0); const pc = c; if (c > S.farFit) c += S.wFar * (c - S.farFit); if (c > best) continue;
+      // turned a little, the recording may go the right way: the best such turn, and what it costs
+      let sd = 0, cd = 0; for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1]; cd += S.wLook[j] * (x * w[j][0] + z * w[j][1]); sd += S.wLook[j] * (z * w[j][0] - x * w[j][1]); }
+      const rot = stand ? 0 : clamp(Math.atan2(sd, cd), -S.rotMost, S.rotMost), rc = Math.cos(rot), rs = Math.sin(rot); c += wRot * rot * rot;
+      for (let j = 0; j < NL; j++) { const x = F[e + NP + j * 4], z = F[e + NP + j * 4 + 1], X = x * rc + z * rs - w[j][0], Z = z * rc - x * rs - w[j][1]; c += pace * S.wLook[j] * (X * X + Z * Z); }
+      // he turns the short way: facing outside of what lies between now and the stick's way costs
+      if (!stand && !low) for (let j = 2; j < NL; j++) { const a = Math.atan2(F[e + NP + j * 4 + 2], F[e + NP + j * 4 + 3]) + rot, o = wy >= 0 ? Math.max(0, -a - 0.45, a - wy - 0.45) : Math.max(0, a - 0.45, wy - a - 0.45); c += S.wSpin * o * o; }
+      if (!stand && !low) c += S.wBack * BW[g];
+      if (fw) { const j = NL - 1, fw2 = fw * (1 - busy), sa = F[e + NP + j * 4 + 2], ca = F[e + NP + j * 4 + 3], s2 = sa * rc + ca * rs, c2 = ca * rc - sa * rs; c += fw2 * (1 - (s2 * ws + c2 * wc)) * 2; }
+      if (c < best) { best = c; bf = g; bp = pc; br = rot; }
+    }
+    m.info.cost = best; m.info.poseCost = bp; m.rot = br; m.info.searched = true; if (bf < 0 || (bf >= stay - 1 && bf <= stay + 1 && CLIP[bf] === CLIP[f])) return false; m.info.lookCost = best - bp; change(m, bf); return true;
+  }
+  function change(m, g) {
+    const f = m.c.f0 + m.i, a0 = Math.max(m.c.f0, f - 1), A = new Float32Array(NV), c = clips[CLIP[g]], b = Math.min(g + 1, c.f0 + c.n - 1);
+    for (let k = 0; k < NV; k++) { const now = lerpAt(V, NV, f, k) + m.off[k], v = (lerpAt(V, NV, f, k) - lerpAt(V, NV, a0, k)) * FPS / Math.max(1e-6, f - a0) + m.ov[k], v1 = (V[b * NV + k] - V[g * NV + k]) * FPS; m.off[k] = now - V[g * NV + k]; m.ov[k] = clamp(v - v1, -9, 9); }
+    m.from = { id: m.c.id, mir: m.c.mir, t: m.c.from + m.i / FPS }; m.c = c; m.i = g - c.f0; m.since = 0; m.changed = true;
+    m.log.push({ t: m.t, from: m.from, to: { id: c.id, mir: c.mir, t: c.from + m.i / FPS }, pose: m.info.poseCost, look: m.info.lookCost });
+    // his speed over the floor: what is left between the two recordings fades
+    const q = g * NF, cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), x = F[q + 12], z = F[q + 13]; m.bx = m.vx - (x * cs + z * sn); m.bz = m.vz - (-x * sn + z * cs);
+    m.mix = null; armChange(m, g, f, a0); const most = m.mode === 'set' ? T.footV : 6;
+    m.foot.forEach((o, s) => { const w = mapToe(m, g, s); o.ox = o.x - w[0]; o.oz = o.z - w[2]; o.oy = o.y - w[1]; if (!o.down) { const e = q + 6 + s * 3, fx = F[e] * cs + F[e + 2] * sn, fz = -F[e] * sn + F[e + 2] * cs; o.vx = clamp((o.wx || 0) - fx, -most, most); o.vz = clamp((o.wz || 0) - fz, -most, most); o.vy = clamp((o.wy || 0) - F[e + 1], -4, 4); } else o.vx = o.vz = o.vy = 0; });
+  }
+  const spring = (x, v, half, dt) => { const y = 2 * 0.69314718 / half, j = v + x * y, e = Math.exp(-y * dt); return [e * (x + j * dt), e * (v - j * y * dt)]; };   // Holden's critically damped decay (MIT)
+  // casual or hard, out of the stick alone. Thrown over, thrown back, or off from standing at full push: hard, at once, for as long as such a push lasts. Held, turned gently or pushed part of the way: casual
+  function mood(m, st, dt) {
+    const mag = Math.hypot(st.x, st.z), sp = Math.hypot(m.vx, m.vz); m.hardT = (m.hardT === undefined ? 9 : m.hardT) + dt;
+    if (mag > 0.35) { const a = Math.atan2(st.x, st.z), d = m.way === undefined ? 0 : wrap(a - m.way); if (m.way === undefined ? mag > 0.85 : Math.abs(d) > S.turnGentle / 57.3) { if (mag > 0.6 || m.hardT < 0.2) { m.hardT = 0; m.way = a; } else m.way = a; } else m.way = m.way === undefined ? a : m.way + clamp(d, -S.wayTurn * dt, S.wayTurn * dt); }
+    else if (sp < 0.8) m.way = undefined;
+    m.hard = clamp(1 - (m.hardT - S.hardFor) / S.hardOut, 0, 1) * (mag > 0.35 ? clamp((mag - 0.5) / 0.35, 0, 1) : 1);
+    const f = m.c.f0 + Math.floor(m.i), w = m.low ? 1 - TAG.defence[f] : TAG.defence[f]; m.wrong = w > 0.3 ? (m.wrong || 0) + dt * w : Math.max(0, (m.wrong || 0) - 0.5 * dt); m.info.hard = m.hard; m.info.defence = TAG.defence[f];
+  }
+  // HIS EASY STAND. Once he rests in one he stays in it: the still stretch of the recording he is in is played forth and back, slowly, and nothing is searched for until the stick (or L2) says something. Before, he began the same half second over and over
+  const still = f => TAG.stand[f] >= 0.7 && DOWN[f] === 3 && Math.hypot(F[f * NF + 12], F[f * NF + 13]) < S.stayV;
+  const REST = new Uint8Array(N); clips.forEach(c => { for (let a = c.f0, e = c.f0 + c.n - 3; a <= e; a++) if (still(a)) { let b = a; while (b < e && still(b + 1)) b++; if (b - a >= S.stayMin * FPS) for (let f = Math.max(c.f0, a - 24); f <= b; f++) REST[f] = 1; a = b; } });   // from here he comes to such a stretch within 0.4 s
+  function stay(m, l, now) {
+    if (l > 0 || now || m.low || m.lock || m.must || (m.mix && m.mode !== 'run')) { m.stay = null; return; } if (m.stay) return; const f = m.c.f0 + Math.floor(m.i); if (m.stick.due || m.mix || m.since < S.hold || Math.hypot(m.vx, m.vz) > 0.2 || !still(f)) return;
+    let a = f, b = f; while (a > m.c.f0 && still(a - 1)) a--; while (b < m.c.f0 + m.c.n - 3 && still(b + 1)) b++; if (b - a < S.stayMin * FPS) return; m.stay = { a: a - m.c.f0, b: b - m.c.f0, v: 1, to: S.stayRate };
+  }
+  function sway(m, dt) { const o = m.stay, h = S.stayRate / S.stayEase, room = (o.to > 0 ? o.b - m.i : m.i - o.a) / FPS; if (room < o.v * o.v / 2 / h && o.v * o.to > 0) o.to = -o.to; o.v += clamp(o.to - o.v, -h * dt, h * dt); return clamp(m.i + o.v * dt * FPS, o.a, o.b); }
+  function live(m, stick, dt) {   // he lives on by dt, the 180 not counted (that is in step, further down)
+    let sx = stick.x || 0, sz = stick.z || 0; if (!!stick.low !== !!m.low) { m.low = !!stick.low; m.face = m.yaw; m.wrong = 0; m.stick.due = true; } const l = Math.hypot(sx, sz); if (l > 1) { sx /= l; sz /= l; } if (l < 0.12) sx = sz = 0; const st = { x: sx, z: sz };
+    m.t += dt; m.since += dt; m.searched += dt; m.stick.t += dt; m.info = { rate: 1 }; (m.seen = m.seen || new Float64Array(clips.length / 2).fill(-9))[CLIP[m.c.f0] >> 1] = m.t;   // no piece is played over and over
+    m.changed = false;
+    if (!m.ball && m.dip) m.dip = Math.max(0, m.dip - 1.2 * dt);
+    const ref = m.stick, dv = Math.hypot(sx - ref.x, sz - ref.z); let now = false; if (dv > 0.35) { if (ref.t > 0.12) ref.t = 0; ref.x = sx; ref.z = sz; now = true; if (!ref.last || m.t - ref.last > 0.12) { ref.busy = Math.min(3, (ref.busy || 0) * Math.pow(0.5, (m.t - (ref.last || -9)) / 0.8) + 1); } ref.last = m.t; } ref.move = Math.hypot(sx - (ref.lx || 0), sz - (ref.lz || 0)) > 1e-4; if (ref.move) { let ex = sx + (sx - (ref.lx || 0)) / dt * 0.08, ez = sz + (sz - (ref.lz || 0)) / dt * 0.08; const e = Math.hypot(ex, ez); if (l > 0.2 && ex * sx + ez * sz <= 0) ex = ez = 0; else if (e > 1) { ex /= e; ez /= e; } st.x = ex; st.z = ez; } ref.lx = sx; ref.lz = sz; if (now) ref.due = true; mood(m, st, dt); if (!now && dv > 0.02) { ref.x += (sx - ref.x) * 0.1; ref.z += (sz - ref.z) * 0.1; }
+    const end = m.i >= m.c.n - 1 - 0.07 * FPS, rest = l < 0.12 && Math.hypot(m.vx, m.vz) < 0.25; const settled = ref.due && !ref.move && !now; if (settled) ref.due = false;
+    stay(m, l, now);
+    if (!m.lock && !m.stay) if (end || m.must || (now && m.searched > 0.03) || settled || (m.searched >= S.every && m.since >= S.hold && !(rest && m.since < 1.5 && m.stick.t > 1.5 && (m.low ? NEXT.defence : NEXT.stand)[m.c.f0 + Math.floor(m.i)] > 0.7))) { m.must = false; search(m, st); m.searched = 0; }
+    // on by dt in the recording: his body goes as the recorded one goes
+    const f0 = m.c.f0 + m.i; m.i = m.stay ? sway(m, dt) : Math.min(m.c.n - 1.001, m.i + dt * FPS); const f1 = m.c.f0 + m.i, y0 = lerpAt(ROOT, 3, f0, 2), dy = lerpAt(ROOT, 3, f1, 2) - y0, gx = lerpAt(ROOT, 3, f1, 0) - lerpAt(ROOT, 3, f0, 0), gz = lerpAt(ROOT, 3, f1, 1) - lerpAt(ROOT, 3, f0, 1);
+    let r = m.yaw - y0, rc = Math.cos(r), rs = Math.sin(r), dx = gx * rc + gz * rs, dz = gz * rc - gx * rs; { const g = Math.hypot(m.bx, m.bz), k = g < 1e-4 ? 0 : Math.max(Math.pow(0.5, dt / S.halfBody), 1 - S.bodyMost * dt / g); m.bx *= k; m.bz *= k; } dx += m.bx * dt; dz += m.bz * dt;
+    // the body is drawn to where the recording has it over the foot he stands on
+    { let ox = 0, oz = 0, n = 0; for (const o of m.foot) if (o.down && !o.keep) { ox += o.ox; oz += o.oz; n++; } if (n) { const g = Math.hypot(ox, oz) / n, k = Math.min(S.over * g, S.overMost) / (g || 1) / n; ox *= k; oz *= k; } const e = 1 - Math.pow(0.5, dt / 0.05); m.dx = (m.dx || 0) + (ox - (m.dx || 0)) * e; m.dz = (m.dz || 0) + (oz - (m.dz || 0)) * e; dx += m.dx * dt; dz += m.dz * dt; }
+    m.x += dx; m.z += dz; m.yaw += dy; const pv = Math.pow(0.5, dt / 0.03); m.vx = m.vx * pv + dx / dt * (1 - pv); m.vz = m.vz * pv + dz / dt * (1 - pv);
+    // turned towards the stick round the foot he stands on
+    let turned = 0; if (l > 0.12 && !m.still) { const e = Math.floor(f1) * NF + NP + 2 * 4, x = F[e], z = F[e + 1], c1 = Math.cos(m.yaw), s1 = Math.sin(m.yaw), ax = x * c1 + z * s1, az = -x * s1 + z * c1; if (Math.hypot(ax, az) > 0.5) { const w = wish(m, st)[2]; if (Math.hypot(w[0], w[1]) > 0.4) { const er = wrap(Math.atan2(w[0], w[1]) - Math.atan2(ax, az)); if (Math.abs(er) < 1.3) { turned = clamp(er / 0.25, -S.turn, S.turn) * dt; const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c2 = Math.cos(turned), s2 = Math.sin(turned), qx = m.x - o.x, qz = m.z - o.z; m.x = o.x + qx * c2 + qz * s2; m.z = o.z - qx * s2 + qz * c2; m.yaw += turned; const vx = m.vx; m.vx = vx * c2 + m.vz * s2; m.vz = -vx * s2 + m.vz * c2; } } } }
+    m.info.turn = turned / dt;
+    // the difference between the two recordings fades
+    let left = 0; if (m.mix) mixOff(m, f1, dt); else for (let k = 0; k < NV; k++) { const [x, v] = spring(m.off[k], m.ov[k], k === 0 || k >= 1 + 11 * 3 && ((k - 1) / 3 - 8) % 7 >= 3 ? S.halfLeg : S.halfTop, dt); m.off[k] = x; m.ov[k] = v; } 
+    armOff(m, f1, dt); for (let d = 0; d < ND; d++) left += Math.hypot(m.off[1 + d * 3], m.off[2 + d * 3], m.off[3 + d * 3]); m.info.blend = left / ND;
+    return m.J = draw(m, f1, dt);
+  }
+  /* DRAWN: the recorded picture plus what has not faded yet, bones at their own length, feet on the floor */
+  // for the numbers only: the recording's own picture at this moment, put where he stands, nothing of ours in it
+  function pure(m) { const k = Object.assign({}, m, { off: new Float32Array(NV), info: {}, dropped: 0, foot: m.foot.map((o, s) => { const w = mapToe(m, m.c.f0 + Math.floor(m.i), s); return Object.assign({}, o, { x: w[0], y: w[1], z: w[2], ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, down: false, own: false, free: 1, pole: null }); }) }); return draw(k, m.c.f0 + m.i, 1e-6); }
+  const X = new Float32Array(NV), v3 = (x, y, z) => ({ x, y, z });
+  function draw(m, f, dt) {
+    for (let k = 0; k < NV; k++) X[k] = cubic(V, NV, m.c, f, k) + m.off[k]; const cs = Math.cos(m.yaw), sn = Math.sin(m.yaw);
+    const dir = (n, L) => { const q = at[n], d = (q - 1) / 3, x = X[q], y = X[q + 1], z = X[q + 2], l = (L || LEN[d]) / (Math.hypot(x, y, z) || 1e-6); return v3((x * cs + z * sn) * l, y * l, (-x * sn + z * cs) * l); }, add = (a, b, k = 1) => v3(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k);
+    const J = { feet: {}, falls: [] }, fr = Math.floor(f), dn = DOWN[fr]; let py = X[0] - (m.dip || 0);   // m.dip: he bends his knees for a low ball (ball.js), m
+    // feet first: held where they stand, or on the way back to where the recording has them
+    const feet = [0, 1].map(s => { const o = m.foot[s], n = s ? 'R' : 'L', w = [0, 1, 2].map(k => cubic(TOE, 6, m.c, f, s * 3 + k)), rx = m.x + w[0] * cs + w[2] * sn, rz = m.z - w[0] * sn + w[2] * cs, ry = w[1], rec = dn >> s & 1, px = o.x, pz = o.z, pyy = o.y;
+      o.free = Math.max(0, o.free - dt); const far = Math.hypot(o.x - rx, o.z - rz), hipd = Math.hypot(o.x - m.x, o.z - m.z);
+      const leave = () => { const e = fr * NF + 6 + s * 3; o.down = false; o.ox = o.x - rx; o.oz = o.z - rz; o.oy = o.y - ry; o.vx = clamp(-(F[e] * cs + F[e + 2] * sn), -7, 7); o.vz = clamp(-(-F[e] * sn + F[e + 2] * cs), -7, 7); o.vy = clamp(-F[e + 1], -4, 4); };   // it stood still: it starts from that
+      if (o.keep) keepFoot(m, o, s, dt); if (o.down && o.keep) { /* he stands on it */ }
+      else if (o.down && !rec) { leave(); o.own = false; }
+      else if (o.down && (far > S.footLeave)) { leave(); o.own = true; o.free = 0.1; m.info.own = true; }
+      if (o.down) { o.up = 0; o.oy *= Math.pow(0.5, dt / 0.03); o.y = ry + o.oy; o.ox = o.x - rx; o.oz = o.z - rz; }
+      else { [o.ox, o.vx] = spring(o.ox, o.vx, 0.05, dt); [o.oz, o.vz] = spring(o.oz, o.vz, 0.05, dt); [o.oy, o.vy] = spring(o.oy, o.vy, 0.05, dt); const g = Math.hypot(o.ox, o.oz); o.x = rx + o.ox; o.z = rz + o.oz; { const w = o.own || rec ? Math.min(0.09, 0.35 * g) : 0; o.up = (o.up || 0) + clamp(w - (o.up || 0), -1.2 * dt, 1.2 * dt); } o.y = Math.max(ry + o.oy, 0.0285) + o.up; o.wx = (o.x - px) / dt; o.wz = (o.z - pz) / dt; o.wy = (o.y - pyy) / dt;
+        if (rec && g < 0.05 && o.up < 0.02 && !o.free) { o.down = true; o.own = false; o.oy = o.y - ry; J.falls.push({ s: s ? -1 : 1, x: o.x, z: o.z, yaw: 0 }); } }
+      m.info['far' + n] = Math.hypot(o.x - rx, o.z - rz); return o; });
+    const hipHalf = LEN[(at.hipW - 1) / 3] / 2, hd = dir('hipW', hipHalf), D = LEN, len = n => D[(at[n] - 1) / 3];
+    const foot = [0, 1].map(s => { const n = s ? 'R' : 'L', o = feet[s], toe = v3(o.x, o.y, o.z), ank = add(toe, dir('ankle' + n)), heel = add(toe, dir('heel' + n)); const low = Math.min(heel.y, toe.y) - 0.02; if (low < 0) { const up = -low; if (heel.y < toe.y) { heel.y += up; ank.y += up * 0.75; } else for (const p of [toe, ank, heel]) p.y += up; } return { toe, ank, heel }; });
+    heelUp(m, foot, hd, py);
+    // a leg is as long as it is: the hips come down to it
+    const thigh = len('kneeL'), shin = SHIN, most = (thigh + shin) * 0.9985; let drop = 0;
+    for (const s of [0, 1]) { const g = s ? -1 : 1, hx = m.x + hd.x * g, hz = m.z + hd.z * g, a = foot[s].ank, h2 = most * most - (a.x - hx) ** 2 - (a.z - hz) ** 2, top = h2 > 0 ? a.y + Math.sqrt(h2) : a.y; drop = Math.max(drop, py + hd.y * g - top); }
+    m.dropped = m.dropped || 0; const want = clamp(drop, 0, 0.16); m.dropped = want > m.dropped ? Math.min(want, m.dropped + 2.5 * dt) : Math.max(want, m.dropped - 0.8 * dt); py -= m.dropped; m.info.drop = m.dropped; m.py = py;
+    const pel = J.pelvis = v3(m.x, py, m.z); J.hipL = add(pel, hd); J.hipR = add(pel, hd, -1); J.spine = add(pel, dir('spine')); J.mid = add(J.spine, dir('mid')); J.neck = add(J.mid, dir('neck')); J.chest = add(J.mid, dir('chest')); const sd = dir('shW', LEN[(at.shW - 1) / 3] / 2); J.shL = add(J.chest, sd); J.shR = add(J.chest, sd, -1); J.head = add(J.neck, dir('head')); J.nose = add(J.head, dir('nose')); J.headR = 0.107;
+    [0, 1].forEach(s => { const n = s ? 'R' : 'L', hip = J['hip' + n], ft = foot[s]; let a = ft.ank, d = v3(a.x - hip.x, a.y - hip.y, a.z - hip.z), l = Math.hypot(d.x, d.y, d.z);
+      const soft = 0.02; if (l > most - soft) { const to = most - soft * Math.exp(-(l - most + soft) / soft), k = (l - to) / l, b = v3(d.x * k, d.y * k, d.z * k); m.info.cut = Math.max(m.info.cut || 0, l - most); for (const p of ['toe', 'ank', 'heel']) ft[p] = add(ft[p], b, -1); a = ft.ank; d = v3(a.x - hip.x, a.y - hip.y, a.z - hip.z); l = to; }   // the last bit of a leg's stretch comes slowly, so the knee does not snap
+      if (l > most) { const k = (l - most) / l, b = v3(d.x * k, d.y * k, d.z * k); m.info.cut = Math.max(m.info.cut || 0, l - most); for (const p of ['toe', 'ank', 'heel']) ft[p] = add(ft[p], b, -1); a = ft.ank; d = v3(a.x - hip.x, a.y - hip.y, a.z - hip.z); l = most; }
+      const u = v3(d.x / l, d.y / l, d.z / l), kd = dir('knee' + n, 1), dt0 = kd.x * u.x + kd.y * u.y + kd.z * u.z; let p = v3(kd.x - u.x * dt0, kd.y - u.y * dt0, kd.z - u.z * dt0), pl = Math.hypot(p.x, p.y, p.z); const fw = v3(sn, 0, cs); if (pl < 0.12) { const k = (0.12 - pl) / 0.12, q = fw.x * u.x + fw.z * u.z; p = v3(p.x + (fw.x - u.x * q) * k * 0.12, p.y - u.y * q * k * 0.12, p.z + (fw.z - u.z * q) * k * 0.12); pl = Math.hypot(p.x, p.y, p.z); }
+      p = v3(p.x / pl, p.y / pl, p.z / pl); pl = 1;   // which way the knee points turns no faster than a leg can
+      { const o = m.foot[s], a = o.pole; if (a) { let w = v3(a.x * cs + a.z * sn, a.y, -a.x * sn + a.z * cs), k = w.x * u.x + w.y * u.y + w.z * u.z; w = v3(w.x - u.x * k, w.y - u.y * k, w.z - u.z * k); const wl = Math.hypot(w.x, w.y, w.z); if (wl > 0.05) { w = v3(w.x / wl, w.y / wl, w.z / wl); const ang = Math.atan2((w.y * p.z - w.z * p.y) * u.x + (w.z * p.x - w.x * p.z) * u.y + (w.x * p.y - w.y * p.x) * u.z, w.x * p.x + w.y * p.y + w.z * p.z), t = clamp(ang, -S.knee * dt, S.knee * dt), c1 = Math.cos(t), s1 = Math.sin(t); p = v3(w.x * c1 + (u.y * w.z - u.z * w.y) * s1, w.y * c1 + (u.z * w.x - u.x * w.z) * s1, w.z * c1 + (u.x * w.y - u.y * w.x) * s1); } } o.pole = v3(p.x * cs - p.z * sn, p.y, p.x * sn + p.z * cs); }
+      const c = clamp((thigh * thigh + l * l - shin * shin) / (2 * thigh * l), -1, 1), sq = Math.sqrt(1 - c * c); J['knee' + n] = v3(hip.x + u.x * thigh * c + p.x / pl * thigh * sq, hip.y + u.y * thigh * c + p.y / pl * thigh * sq, hip.z + u.z * thigh * c + p.z / pl * thigh * sq);
+      J['ankle' + n] = a; J['heel' + n] = ft.heel; J['toe' + n] = ft.toe; const tt = add(ft.toe, dir('tiptoe' + n)); tt.y = Math.max(tt.y, 0.02); J['tiptoe' + n] = tt; const yaw = Math.atan2(ft.toe.x - ft.heel.x, ft.toe.z - ft.heel.z); J.feet[s ? -1 : 1] = { st: m.foot[s].down ? 'plant' : 'swing', yaw }; for (const q of J.falls) if ((q.s > 0) === !s) q.yaw = yaw;
+      const el = J['elbow' + n] = add(J['sh' + n], dir('elbow' + n)), wr = J['wrist' + n] = add(el, dir('wrist' + n)); J['tip' + n] = add(wr, dir('tip' + n)); });
+    return J;
+  }
+  /* THE ARMS AT A CHANGE. What is left between two pieces is a turn of each arm bone that only gets smaller: a hand never leaps over to the other side on its way */
+  const ARM = []; for (const s of [0, 1]) for (let k = 0; k < 3; k++) ARM.push(8 + s * 7 + k);
+  const turnTo = (a, b) => { const la = Math.hypot(...a) || 1e-6, lb = Math.hypot(...b) || 1e-6, n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]].map(x => x / la / lb), s = Math.hypot(...n), an = Math.atan2(s, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / la / lb); if (s < 1e-5) return an < 1 ? [0, 0, 0] : [0, an, 0]; return n.map(x => x / s * an); };
+  const turnBy = (a, r) => { const t = Math.hypot(...r); if (t < 1e-7) return a.slice(); const n = r.map(x => x / t), c = Math.cos(t), s = Math.sin(t), d = (n[0] * a[0] + n[1] * a[1] + n[2] * a[2]) * (1 - c); return [a[0] * c + (n[1] * a[2] - n[2] * a[1]) * s + n[0] * d, a[1] * c + (n[2] * a[0] - n[0] * a[2]) * s + n[1] * d, a[2] * c + (n[0] * a[1] - n[1] * a[0]) * s + n[2] * d]; };
+    // A DRIBBLING ARM WITHOUT ITS BALL. Where a recording shows one (clips-ball.js, ARMS) there is a free arm beside it (arms.js, made by mend-arms.js): MW how much of it, MD which way its three bones point. An arm that has the ball now (m.ball: 1 left, -1 right) keeps the recorded one, because ball.js puts the hand on the ball
+  const MW = new Float32Array(N * 2), MD = new Float32Array(ARMS_ ? N * 18 : 0);
+  if (ARMS_) { const d = new Int8Array(bytesOf(ARMS_.d).buffer); for (const e of ARMS_.parts) clips.forEach((c, ci) => { if (ci >> 1 !== e.c) return; const s = c.mir ? 1 - e.s : e.s, sg = c.mir ? -1 : 1; for (let i = 0; i < e.n; i++) { const f = c.f0 + e.i + i, q = f * 18 + s * 9; for (let b = 0; b < 3; b++) { MD[q + b * 3] = sg * d[e.o + i * 9 + b * 3] / 127; MD[q + b * 3 + 1] = d[e.o + i * 9 + b * 3 + 1] / 127; MD[q + b * 3 + 2] = d[e.o + i * 9 + b * 3 + 2] / 127; } const u = Math.min(1, e.i > 0 ? (i + 1) / 7 : 1, e.i + e.n < c.n ? (e.n - i) / 7 : 1); MW[f * 2 + s] = u * u * (3 - 2 * u); } }); }
+  // arm bone j (0 to 2 his left, 3 to 5 his right) at picture f, as it is meant to be drawn
+  function armRec(f, j, raw) { const s = j < 3 ? 0 : 1, q = 1 + ARM[j] * 3, a = [0, 1, 2].map(k => lerpAt(V, NV, f, q + k)); if (raw || !ARMS_) return a; const w = lerpAt(MW, 2, f, s); if (w < 1e-3) return a; const f0 = Math.floor(f), g = MW[f0 * 2 + s] > 0 ? (MW[Math.min(N - 1, f0 + 1) * 2 + s] > 0 ? f : f0) : f0 + 1, k0 = s * 9 + (j % 3) * 3, b = [0, 1, 2].map(k => lerpAt(MD, 18, g, k0 + k)), l = Math.hypot(...a) / (Math.hypot(...b) || 1), r = turnTo(a, b); return w > 0.999 ? b.map(x => x * l) : turnBy(a, r.map(x => x * w)); }
+  const ballArm = (m, j) => !!m.ball && (m.ball > 0) === (j < 3);
+  function armChange(m, g, f, a0) { const b = Math.min(g + 1, m.c.f0 + m.c.n - 1); m.arm = ARM.map((bn, j) => { const q = 1 + bn * 3, rec = F0 => armRec(F0, j, m.armRaw && m.armRaw[j]), now = [0, 1, 2].map(k => V[g * NV + q + k] + m.off[q + k]), w = turnTo(m.drew ? m.drew[j] : now, now).map(x => x * 120), w1 = turnTo(rec(g), rec(b)).map(x => x * FPS); return { r: turnTo(rec(g), now), v: w.map((x, k) => clamp(x - w1[k], -9, 9)) }; }); }
+  function armOff(m, f1, dt) { if (!m.arm) m.arm = ARM.map(() => ({ r: [0, 0, 0], v: [0, 0, 0] })); const was = m.armRaw || (m.armRaw = ARM.map((_, j) => ballArm(m, j))); m.drew = ARM.map((bn, j) => { const q = 1 + bn * 3, o = m.arm[j], raw = ballArm(m, j); if (raw !== was[j]) { was[j] = raw; if (m.drew) { o.r = turnTo(armRec(f1, j, raw), m.drew[j]); const w = m.armV && m.armV[j]; if (w) { o.v = turnTo(w[0], w[1]).map(x => clamp(x / dt, -12, 12)); m.armV[j] = null; } } } for (let k = 0; k < 3; k++) { const [x, v] = spring(o.r[k], o.v[k], S.halfTop, dt); o.r[k] = x; o.v[k] = v; } const a = [0, 1, 2].map(k => lerpAt(V, NV, f1, q + k)), r = turnBy(armRec(f1, j, raw), o.r); for (let k = 0; k < 3; k++) { m.off[q + k] = r[k] - a[k]; m.ov[q + k] = 0; } return r; }); }
+
+  /* THE 180 (M196). Thrown right back at a run, he plays on to the step that fits best, kicks that leg down, stops on it and drives back out: one recording (ACCAD Male1 C17), started by this rule.
+     He must look the way he runs (T.face, rad; M200): the recording comes to it running forward. Begun from a step backward he was spun half round his foot and his speed was set against the recording's the wrong way round, 6 m/s too much.
+     Until 28% of it he can call it off, then he is in it to the halt (74%); there the stick is heard again. T: slowest run it starts from, how far back the stick is, how far off his way he may look, the last moment to call it off (s before the foot lands), how long he may wait for the right step and what that costs, how long at most until the ball is back in his hand (ball, s; ball.js says when, m.ballIn), the turn into the recording (s), the mix on the way out and up to a stand (s), how long and how far the foot is held, when the search takes over after it lifts (pictures) */
+  const T = { min: 2.8, back: 2.4, face: 1.5, reach: 0.12, wait: 24, waitCost: 20, far: 16, turn: 0.3, mix: 0.25, rest: 0.4, keep: 0.45, rise: 0.95, on: 16, footV: 12, ball: 0.24 };
+  const BW = new Float32Array(N); clips.forEach(c => { for (let i = 0; i < c.n; i++) { let w = 0, n = 0; for (let j = i; j < i + 30 && j < c.n; j++) { w += clamp((-F[(c.f0 + j) * NF + 13] - 0.4) / 0.6, 0, 1); n++; } BW[c.f0 + i] = w / n; } });
+  const faces = m => Math.abs(wrap(Math.atan2(m.vx, m.vz) - m.yaw)) < T.face;
+  const headOf = (x, z) => Math.atan2(x, z), feat = g => F.subarray(g * NF, g * NF + NF), say = (m, e, x) => (m.says = m.says || []).push(Object.assign({ t: m.t, e }, x));
+  const SETS = clips.filter((c, i) => SET180[i]).map(c => { const a = c.f0 + M180.land - 13, b = a + 6; return { c, s: c.mir, way: headOf(ROOT[b * 3] - ROOT[a * 3], ROOT[b * 3 + 1] - ROOT[a * 3 + 1]) }; });   // the foot that is kicked down (0 his left), and the way he came
+  const apart = (a, b) => { let c = 0, d; for (let k = 0; k < 12; k++) { d = a[k] - b[k]; c += (k < 6 ? S.wFoot : S.wFootV * 0.25) * d * d; } d = a[14] - b[14]; c += S.wHip * d * d; for (let k = 16; k < 24; k++) { d = a[k] - b[k]; c += (k < 18 ? S.wLean : S.wHand) * d * d; } return c; };
+  // when, over which foot, and how far in: the recording's last step before the leg goes out counts too
+  function bestIn(m, least = 0) { let b = null; const f = m.c.f0 + Math.floor(m.i), most = Math.max(0, Math.min(m.ball ? Math.round(T.ball * FPS) : T.wait, m.c.n - 2 - Math.floor(m.i))); for (let k = Math.min(least, most); k <= most; k++) for (const p of SETS) for (let j = -T.far; j <= 4; j++) { const c = apart(feat(f + k), feat(p.c.f0 + M180.from + j)) + T.waitCost * (k + Math.max(0, -j)) / 60; if (!b || c < b.c) b = { c, k, p, j }; } return b; }
+  function enter(m, b) { const g = b.p.c.f0 + M180.from + b.j, h = headOf(m.vx, m.vz), y = h - (b.p.way - ROOT[g * 3 + 2]); m.yawLeft = wrap(y - m.yaw); m.yawT = 0; m.mode = 'set'; m.info.poseCost = apart(feat(m.c.f0 + Math.floor(m.i)), feat(g)); m.info.lookCost = 0; change(m, g); m.p = b.p; m.way0 = h; m.lock = m.still = true; say(m, 'in', { foot: b.p.s ? 'R' : 'L' }); }
+  const loose = m => { m.mode = 'run'; m.lock = m.still = false; m.p = null; m.yawLeft = 0; m.searched = 0; };
+  function swing(m, t) { const o = m.foot[0].down ? m.foot[0] : m.foot[1].down ? m.foot[1] : m, c = Math.cos(t), s = Math.sin(t), x = m.x - o.x, z = m.z - o.z; m.x = o.x + x * c + z * s; m.z = o.z - x * s + z * c; m.yaw += t; }   // turned round the foot he stands on
+  // let out at the halt: the search picks what comes next, the old and the new are mixed for a quarter of a second (0.4 s when he comes up to stand), and the foot he stands on stays where it is
+  function out(m, st) { const off = Float32Array.from(m.off), old = m.c, i = m.i, s = m.p.s, o = m.foot[s]; const go = Math.hypot(st.x, st.z) > 0.1; say(m, 'out', { go }); m.mix = null; search(m, st); loose(m); if (m.c !== old || Math.abs(m.i - i) > 1.5) { if (o.down) { o.keep = 1e-6; o.other = !m.foot[1 - s].down; } m.mix = { t: 0, c: old, i, off, T: go ? T.mix : T.rest }; } m.since = 0; }
+  function mixOff(m, f1, dt) { const d = m.mix; d.t += dt; const w = Math.min(1, d.t / d.T), g = d.c.f0 + Math.min(d.c.n - 1.001, d.i + d.t * FPS), z = Math.pow(0.5, d.t / 0.05); for (let k = 0; k < NV; k++) { m.off[k] = (1 - w) * (lerpAt(V, NV, g, k) + d.off[k] * z - lerpAt(V, NV, f1, k)); m.ov[k] = 0; } if (w >= 1) m.mix = null; }
+  // that foot leaves the floor once the other one has landed, or the leg is out of length with its heel up
+  function keepFoot(m, o, s, dt) { o.keep += dt; const p = m.foot[1 - s]; if (!p.down) o.other = true; if ((o.other && p.down) || o.keep > T.keep || Math.hypot(o.x - m.x, o.z - m.z) > T.rise) { o.keep = 0; o.other = false; } }
+  function heelUp(m, foot, hd, py) { for (const s of [0, 1]) { const o = m.foot[s]; if (!o.keep && !(o.heel > 0.001)) continue; const g = s ? -1 : 1, hx = m.x + hd.x * g, hz = m.z + hd.z * g, hy = py + hd.y * g, ft = foot[s], L = (LEN[(at['knee' + (s ? 'R' : 'L')] - 1) / 3] + SHIN) * 0.985, d = a => Math.hypot(a.x - hx, a.y - hy, a.z - hz), ex = ft.toe.x - ft.heel.x, ez = ft.toe.z - ft.heel.z, e = Math.hypot(ex, ez) || 1e-6, turn = (p, t) => { const x = p.x - ft.toe.x, y = p.y - ft.toe.y, z = p.z - ft.toe.z, f = (x * ex + z * ez) / e, c = Math.cos(t), si = Math.sin(t), f2 = f * c + y * si; return v3(p.x + (f2 - f) * ex / e, ft.toe.y + y * c - f * si, p.z + (f2 - f) * ez / e); }; let t = 0; if (o.keep) while (t < 0.9 && d(turn(ft.ank, t)) > L) t += 0.02; o.heel = (o.heel || 0) + clamp(t - (o.heel || 0), -0.08, 0.08); if (o.heel > 0.001) { const a = turn(ft.ank, o.heel), b = turn(ft.heel, o.heel); ft.ank = a; ft.heel = b; } } }
+  // a stick on its way through the middle is not heard until it is clear where it goes: past the middle (thrown back), off the line (aside), or resting (let go)
+  function hear(m, x, z, dt) {
+    const h = m.h || (m.h = { x, z, lx: x, lz: z, t: 0 }), v = Math.hypot(x - h.lx, z - h.lz) / dt; h.lx = x; h.lz = z; const l = Math.hypot(h.x, h.z);
+    if (h.go) { const a = x * h.go.x + z * h.go.z; h.go.t += dt; if (a > 0.6 || a < h.go.a - 0.02 || h.go.t > 0.08) { h.go = null; h.x = x; h.z = z; h.t = h.rest = 0; return { x, z }; } h.go.a = a; return { x: h.go.x, z: h.go.z }; }   // on its way back: taken as fully over, unless it turns round again
+    if (l < 0.7) { h.x = x; h.z = z; h.t = h.rest = 0; return { x, z }; }
+    const ux = h.x / l, uz = h.z / l, al = x * ux + z * uz, sd = Math.abs(x * uz - z * ux); if (al > 0.85 * l && sd < 0.3) { h.t = h.rest = 0; if (v < 1) { h.x = x; h.z = z; } return { x, z }; }
+    h.t += dt; if (Math.hypot(x, z) < 0.3 && v < 4) h.rest = (h.rest || 0) + dt; if (al < -0.3 || (al < -0.1 && v > 12 && sd < 0.25) || sd > 0.35 || h.rest > 0.015 || h.t > 0.12) { h.x = x; h.z = z; h.t = h.rest = 0; const g = Math.hypot(x, z); if (al < -0.1 && v > 4) { h.go = { x: x / g, z: z / g, a: g, t: 0 }; return { x: h.go.x, z: h.go.z }; } return { x, z }; }
+    return { x: h.x, z: h.z }; }
+  function step(m, stick, dt) {
+    const x0 = stick.x || 0, z0 = stick.z || 0, low = !!stick.low, h0 = hear(m, x0, z0, dt), v = Math.hypot(m.vx, m.vz), h = headOf(m.vx, m.vz);
+    const st = { x: x0, z: z0, low }, mag = Math.hypot(h0.x, h0.z), go = mag > 0.35, th = go ? headOf(h0.x, h0.z) : 0; if (!m.mode) m.mode = 'run';
+    // the stick is heard at once, as ever. Only what he was in as it left is kept: if it turns out thrown back, 0.06 s later, he goes on from there and not from the stop he has begun
+    const over = m.h.t > 0; if (over && !m.was) m.was = { c: m.c, i: m.i, t: m.t };
+    if (m.mode === 'run') {
+      if (m.pend && (!go || low || Math.abs(wrap(th - m.pend.h)) < 1.2)) { m.pend = null; m.lock = m.still = false; m.must = true; }
+      if (!m.pend && !m.mix && !low && mag > 0.6 && v > T.min && faces(m) && Math.abs(wrap(th - h)) > T.back) { const w = m.was; if (w && (w.c !== m.c || Math.abs(w.i + (m.t - w.t) * FPS - m.i) > 1)) { const i = Math.round(w.i + (m.t - w.t) * FPS); if (i < w.c.n - 2) { m.info.poseCost = apart(feat(m.c.f0 + Math.floor(m.i)), feat(w.c.f0 + i)); m.info.lookCost = 0; change(m, w.c.f0 + i); } } const b = bestIn(m, m.ball ? Math.round(clamp(m.ballIn || 0, 0, T.ball) * FPS) : 0); m.pend = { h, left: b.k / 60, b, x: Math.sin(h), z: Math.cos(h) }; m.lock = m.still = true; say(m, 'ask'); }
+      if (m.pend) { if (m.pend.left <= 1e-6 && !(m.h.go && Math.hypot(x0, z0) < 0.45)) { const b = m.pend.b; m.pend = null; enter(m, b); } else { m.pend.left -= dt; return live(m, { x: m.pend.x, z: m.pend.z, low }, dt); } } }   // a stick let go can spring a little past the middle: no 180 before it is well over
+    if (m.mode === 'set') { const back = go && !low && Math.abs(wrap(th - m.way0)) > T.back - 0.2;
+      if (!back && m.i < M180.land - T.reach * FPS) { say(m, 'early'); search(m, go ? h0 : { x: 0, z: 0 }); loose(m); m.since = 0; }
+      else if (m.i >= M180.halt) { if (!back) out(m, go ? h0 : { x: 0, z: 0 }); else { m.still = false; if (m.i >= M180.lift + T.on) { say(m, 'join'); loose(m); } } } }
+    if (m.yawLeft) { const E = u => u * u * (3 - 2 * u), a = m.yawT, b = m.yawT = Math.min(1, a + dt / T.turn); swing(m, m.yawLeft * (E(b) - E(a))); if (b >= 1) m.yawLeft = 0; }   // from the way he looked to the way the recording looks
+    if (!over) m.was = null;
+    return live(m, st, dt);
+  }
+
+  /* AHEAD, for the ball: his shoulders, knees, ankles, toes and hips t seconds on, if what he plays now plays on (an ordered 180 counts, also one he still waits for). Local: left, up, ahead of the hips' floor point. As in Ball trials C to F */
+  const AK = ['shL', 'shR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'tiptoeL', 'tiptoeR', 'hipL', 'hipR'], NA = AK.length * 3, AH = new Float32Array(N * NA);
+  for (let f = 0; f < N; f++) { const q = f * NV, d = (n, k = 1) => { const a = at[n], l = LEN[(a - 1) / 3] / (Math.hypot(V[q + a], V[q + a + 1], V[q + a + 2]) || 1) * k; return [V[q + a] * l, V[q + a + 1] * l, V[q + a + 2] * l]; }, sum = (...a) => a.reduce((u, v) => [u[0] + v[0], u[1] + v[1], u[2] + v[2]]), neg = v => v.map(x => -x), o = f * NA, put = (i, v) => { AH[o + i * 3] = v[0]; AH[o + i * 3 + 1] = v[1]; AH[o + i * 3 + 2] = v[2]; };
+    const pel = [0, V[q], 0], hw = d('hipW', 0.5), chest = sum(pel, d('spine'), d('mid'), d('chest')), sw = d('shW', 0.5);
+    ['L', 'R'].forEach((s, j) => { const toe = [TOE[f * 6 + j * 3], TOE[f * 6 + j * 3 + 1], TOE[f * 6 + j * 3 + 2]], hip = sum(pel, j ? neg(hw) : hw); put(j, sum(chest, j ? neg(sw) : sw)); put(2 + j, sum(hip, d('knee' + s))); put(4 + j, sum(toe, d('ankle' + s))); put(6 + j, sum(toe, d('tiptoe' + s))); put(8 + j, hip); }); }
+  const r0 = [0, 0, 0], r1 = [0, 0, 0], ease = u => u * u * (3 - 2 * u);
+  function ahead(m, t) {
+    let c = m.c, i = m.i, x0 = m.x, z0 = m.z, r, left = m.yawLeft || 0, yt = m.yawT || 0, bx = m.bx, bz = m.bz, u = t; if (m.stay) u = 0;
+    const go = (s) => { rootAt(c, i, r0); rootAt(c, i + s * FPS, r1); const e = left * (1 - ease(yt)), e1 = left * (1 - ease(Math.min(1, yt + s / T.turn))), w = r + e - (e + e1) / 2, cs = Math.cos(w), sn = Math.sin(w), dx = r1[0] - r0[0], dz = r1[1] - r0[1], k = S.halfBody / 0.693 * (1 - Math.pow(0.5, s / S.halfBody)); return { x: x0 + dx * cs + dz * sn + bx * k, z: z0 + dz * cs - dx * sn + bz * k, yaw: r1[2] + r + e - e1 }; };
+    rootAt(c, i, r0); r = m.yaw - r0[2]; let P0, past;
+    if (m.pend && t > m.pend.left) { const b = m.pend.b, a = go(Math.max(0, m.pend.left)); u = t - Math.max(0, m.pend.left); c = b.p.c; i = M180.from + b.j; x0 = a.x; z0 = a.z; { const q = (c.f0 + i) * NF, cs = Math.cos(a.yaw), sn = Math.sin(a.yaw); bx = m.vx - (F[q + 12] * cs + F[q + 13] * sn); bz = m.vz - (-F[q + 12] * sn + F[q + 13] * cs); } yt = 0; rootAt(c, i, r0); r = a.yaw - r0[2]; left = wrap(m.pend.h - b.p.way - r); }
+    P0 = go(u); past = i + u * FPS > c.n - 1; const x = P0.x, z = P0.z, yaw = P0.yaw, a = Math.cos(yaw), b = Math.sin(yaw), f = c.f0 + Math.min(c.n - 1, Math.round(i + u * FPS));
+    return { x, z, yaw, down: DOWN[f], past, p(n) { const o = f * NA + AK.indexOf(n) * 3, s = AH[o], w = AH[o + 2]; return { x: x + s * a + w * b, y: AH[o + 1], z: z - s * b + w * a }; } };
+  }
+  const SHIN = (() => { const p = k => [src[ix[k]] / 1e3, src[ix[k] + 1] / 1e3, src[ix[k] + 2] / 1e3], a = p('kneeL'), b = p('ankleL'); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); })();
+  return { make, step, pure, ahead, faces, LEN: Object.fromEntries(DIR.map(([a, b], i) => [b, LEN[i]])), inside: { V, F, ROOT, DOWN, at, NV, NF, NP, ND, armRec, MW, clipOf: P.clips }, S, T, TAG, clips, N, bytes, keys: K, seconds: N1 / FPS };
+})();
+if (typeof module !== 'undefined') module.exports = Man;

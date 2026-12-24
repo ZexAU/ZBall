@@ -1,0 +1,11 @@
+// build-bounce.js : bounce.js, one bounce of a player (from the catch to the next catch in the same hand) as the middle of many: standing (CMU 06), walking (06), running (102).
+// 30 pictures in the hand, 17 in the air. Upper body only: spine, mid, neck, chest, shoulders, head, nose, both arms, seen from the hips, ball in the LEFT hand; and where the ball lies on the palm
+const M=require('./player-man.js'),{V,NV,at,F,NF}=M.inside,B=M.balls,fs=require('fs');const NA=['spine','mid','neck','chest','shW','head','nose','elbowL','wristL','tipL','elbowR','wristR','tipR'],H=30,A=17,N=H+A;
+const G={stand:c=>/^06_1[012]/.test(c),walk:c=>/^06_0[2345]/.test(c),run:c=>/^102/.test(c)},R={stand:[0,.45],walk:[1,2.2],run:[3.4,9]},out={H,A,names:NA,kinds:[]};
+for(const kind in G){const sum=Array.from({length:N},()=>new Float64Array(NA.length*3+4));let n=0,use=[];
+ for(const c of M.clips)for(let k=1;k<c.ev.length;k++){const a=c.ev[k-1],b=c.ev[k];if(!G[kind](c.id)||a[2]<0||b[2]<0||a[3]!==1||b[1]!==1||b[3]!==1)continue;const f=c.f0+b[0],vx=F[f*NF+12],vz=F[f*NF+13],v=Math.hypot(vx,vz);if(v<R[kind][0]||v>R[kind][1]||kind!=='stand'&&vz<.8*v||b[2]>c.n-2)continue;n++;use.push(c.id+(c.mir?' mirrored':'')+' '+((c.from||0)+a[2]/60).toFixed(1));
+  for(let i=0;i<N;i++){const p=i<H?a[2]+(b[0]-a[2])*i/H:b[0]+(b[2]-b[0])*(i-H)/A,q=Math.floor(p),u=p-q,f=(c.f0+q),s=sum[i];NA.forEach((nm,j)=>{const o=at[nm];const w=[0,1,2].map(d=>V[f*NV+o+d]*(1-u)+V[(f+1)*NV+o+d]*u),l=Math.hypot(...w);for(let d=0;d<3;d++)s[j*3+d]+=w[d]/l;});const g=Math.round(c.f0+p);for(let d=0;d<3;d++)s[NA.length*3+d]+=B.LAY[g*3+d];s[NA.length*3+3]+=V[f*NV];}}
+ // the end is the beginning: what is left between them is spread over the bounce
+ const first=sum[0],P=sum.map(s=>Array.from(s,x=>x/n));/* smooth round the ring */const S=P.map((_,i)=>P[i].map((_,k)=>{let v=0,w=0;for(let d=-2;d<=2;d++){const g=[.4,.25,.05][Math.abs(d)];v+=P[(i+d+N)%N][k]*g;w+=g;}return v/w;}));
+ out.kinds.push({kind,n,hip:+(P.reduce((a,p)=>a+p[NA.length*3+3],0)/N).toFixed(3),d:S.map(p=>p.map(x=>+x.toFixed(4)))});console.log(kind,n,'bounces, hips',out.kinds.at(-1).hip,use.join(', '));}
+fs.writeFileSync('bounce.js','/* built by build-bounce.js from CMU 06 and 102 (mocap.cs.cmu.edu) */\nconst BOUNCE='+JSON.stringify(out)+';\nif(typeof module!=="undefined")module.exports=BOUNCE;\n');
