@@ -1,0 +1,8 @@
+held 0.42 s | today's: green 0, early 50, late 0 of 50, meter 71 to 72%, middle 72% (green 74-86) | him: green 0, early 50, late 0 of 50, meter 14 to 53%, middle 35% (green 74-86)
+held 0.46 s | today's: green 50, early 0, late 0 of 50, meter 78 to 79%, middle 78% (green 74-86) | him: green 0, early 50, late 0 of 50, meter 14 to 60%, middle 42% (green 74-86)
+held 0.5 s | today's: green 50, early 0, late 0 of 50, meter 85 to 85%, middle 85% (green 74-86) | him: green 0, early 50, late 0 of 50, meter 14 to 65%, middle 47% (green 74-86)
+held 0.54 s | today's: green 0, early 0, late 49 of 49, meter 90 to 92%, middle 92% (green 74-86) | him: green 5, early 45, late 0 of 50, meter 14 to 74%, middle 54% (green 74-86)
+held 0.58 s | today's: green 0, early 0, late 50 of 50, meter 97 to 99%, middle 99% (green 74-86) | him: green 18, early 32, late 0 of 50, meter 17 to 81%, middle 63% (green 74-86)
+held 0.62 s | today's: green 0, early 1, late 0 of 1, meter 58 to 58%, middle 58% (green 74-86) | him: green 15, early 28, late 7 of 50, meter 24 to 88%, middle 68% (green 74-86)
+held 0.66 s | today's: green 0, early 1, late 0 of 1, meter 65 to 65%, middle 65% (green 74-86) | him: green 9, early 23, late 18 of 50, meter 29 to 94%, middle 75% (green 74-86)
+held 0.7 s | today's: green 0, early 1, late 0 of 1, meter 72 to 72%, middle 72% (green 74-86) | him: green 7, early 23, late 20 of 50, meter 36 to 99%, middle 81% (green 74-86)

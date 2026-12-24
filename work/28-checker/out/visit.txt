@@ -1,0 +1,8 @@
+the visit    {"newMan":1,"zoom":4.1,"h":1.9,"ws":1.98,"mate":false,"def":false,"NM":false,"gait":"planted"}
+pause menu: Practice | PAUSED | Resume | Man | ‹ | Trial A5 | › | Reset ball | Practice setup | › | My ratings | › | Stats | › | Settings | › | Export bug log | Quit to main menu | › | Back to the game.
+a game with rules out of the same visit: his man on false {"newMan":1,"zoom":4.1,"h":1.9,"ws":1.98,"mate":false,"def":true,"NM":false,"gait":"planted"} errors []
+normal link before {"newMan":0,"zoom":13,"h":1.98,"ws":2.06,"mate":false,"def":true,"NM":true,"gait":"planted"} 
+normal link after  {"newMan":0,"zoom":13,"h":1.98,"ws":2.06,"mate":false,"def":true,"NM":true,"gait":"planted"} 
+stored before {"courtPhysics.hudHidden":"1"} 
+stored after  {"courtPhysics.hudHidden":"1"} 
+errors [] his files asked 0

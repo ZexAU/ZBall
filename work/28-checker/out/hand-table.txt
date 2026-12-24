@@ -1,0 +1,82 @@
+
+catch: 200 scenes, errors 0, not a number 0
+  what the game made of it {"-":200}
+  got the ball 200, middle 0.7 s, worst 5.08
+  at the end his body again 200, on the floor 200; end states {"man/dribble/his":200}; leap away from any change cm: middle 9.2 most 66.9
+  to ball in: 152 | standing foot glides cm middle 0 most 0.6, over 5: 0 | fastest joint beside before and after: middle 1.65 most 4.23, over 1.5: 93 {"hd":23,"el":20,"tip":16,"knee":14,"heel":5,"wr":5,"sh":2,"ank":2,"ball":4,"nb":1,"head":1} | its speed m/s middle 9.8 most 19 | leap in one step cm middle 4.5 90% 7.1 most 9.7 (el-1, seed 4 scene 40 at 0.683), over 10: 0
+
+dunk: 200 scenes, errors 0, not a number 0
+  what the game made of it {"gather+dunk":156,"gather+layup":44}
+  asked 200, left his hand 200; press to release s: middle 1.12 90% 1.32 worst 1.51; ball to nearer palm while held by the game cm: middle 17.9 90% 22.3 most 26.8
+  at the end his body again 200, on the floor 200; end states {"man/dribble/his":136,"man/free":64}; leap away from any change cm: middle 8.2 most 41.7
+  to game: 200 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 1.81 most 3.04, over 1.5: 181 {"knee":74,"tip":17,"ank":58,"hd":18,"ball":7,"heel":5,"el":1,"wr":1} | its speed m/s middle 15 most 20 | leap in one step cm middle 12 90% 17.2 most 22.1 (hd1, seed 2 scene 10 at 1.317), over 10: 170
+  to man: 200 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 1.01 most 2.13, over 1.5: 4 {"tip":2,"heel":1,"el":1} | its speed m/s middle 13.6 most 17.6 | leap in one step cm middle 11.9 90% 12.4 most 13.1 (hd1, seed 1 scene 1 at 2.467), over 10: 154
+  to ball in: 133 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 0.96 most 2.11, over 1.5: 12 {"ball":2,"hd":4,"wr":1,"el":3,"tip":2} | its speed m/s middle 7.5 most 15.9 | leap in one step cm middle 3.1 90% 5.5 most 12.7 (hd1, seed 4 scene 46 at 2.733), over 10: 1
+
+dunk-asis: 60 scenes, errors 0, not a number 0
+  what the game made of it {"gather+layup":60}
+  asked 60, left his hand 60; press to release s: middle 0.87 90% 1.01 worst 1.13; ball to nearer palm while held by the game cm: middle 18.2 90% 24.3 most 29.4
+  at the end his body again 60, on the floor 60; end states {"man/dribble/his":36,"man/free":24}; leap away from any change cm: middle 8.3 most 64.7
+  to game: 60 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 1.82 most 3.17, over 1.5: 59 {"ank":13,"knee":29,"wr":4,"el":1,"heel":2,"tip":5,"sh":3,"ball":2} | its speed m/s middle 15.5 most 20.3 | leap in one step cm middle 12.8 90% 19.6 most 23.6 (knee1, seed 9 scene 41 at 1.333), over 10: 54
+  to man: 60 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 1.05 most 1.72, over 1.5: 3 {"tip":1,"el":1,"heel":1} | its speed m/s middle 13.5 most 17.9 | leap in one step cm middle 10.7 90% 12.4 most 12.4 (hd1, seed 9 scene 0 at 1.858), over 10: 38
+  to ball in: 36 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 0.95 most 1.9, over 1.5: 5 {"heel":1,"el":1,"hd":1,"tip":2} | its speed m/s middle 6.7 most 14 | leap in one step cm middle 2.7 90% 4.9 most 9.5 (hd-1, seed 9 scene 14 at 2.883), over 10: 0
+
+dunk-today: 40 scenes, errors 0, not a number 0
+  what the game made of it {"gather+layup":40}
+  asked 40, left his hand 40; press to release s: middle 0.78 90% 0.88 worst 0.94; ball to nearer palm while held by the game cm: middle 52.4 90% 76.6 most 76.8
+  at the end his body again 40, on the floor 40; end states {"man/dribble/his":24,"man/free":16}; leap away from any change cm: middle 63.5 most 171
+  to game: 40 | standing foot glides cm middle 0 most 0.6, over 5: 0 | fastest joint beside before and after: middle 1.67 most 2.49, over 1.5: 29 {"tip":1,"knee":19,"wr":5,"ank":3,"sh":1} | its speed m/s middle 14.9 most 33.2 | leap in one step cm middle 12.8 90% 14.5 most 14.9 (hd-1, seed 9 scene 29 at 1.2), over 10: 40
+  to man: 40 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 7.11 most 8.48, over 1.5: 40 {"wr":31,"el":8,"hd":1} | its speed m/s middle 67.9 most 77 | leap in one step cm middle 14.6 90% 14.7 most 14.8 (el1, seed 9 scene 15 at 1.908), over 10: 40
+  to ball in: 24 | standing foot glides cm middle 0 most 8.2, over 5: 1 | fastest joint beside before and after: middle 2.04 most 3.91, over 1.5: 14 {"heel":3,"hd":2,"el":5,"knee":1,"ank":2,"tip":1} | its speed m/s middle 13.7 most 48.5 | leap in one step cm middle 10.7 90% 19 most 20 (tip1, seed 9 scene 14 at 2.8), over 10: 20
+
+jump: 200 scenes, errors 0, not a number 0
+  what the game made of it {"-":200}
+  got the ball 200, middle 1 s, worst 1.84
+  at the end his body again 200, on the floor 200; end states {"man/dribble/his":200}; leap away from any change cm: middle 8.6 most 64.8
+  to man: 200 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 1.49 most 1.98, over 1.5: 99 {"heel":69,"tip":12,"ank":15,"el":3} | its speed m/s middle 11.3 most 14 | leap in one step cm middle 7.5 90% 13 most 13.1 (hd-1, seed 2 scene 13 at 1), over 10: 79
+  to ball in: 79 | standing foot glides cm middle 0 most 0.9, over 5: 0 | fastest joint beside before and after: middle 1.4 most 2.86, over 1.5: 32 {"tip":11,"el":14,"heel":7} | its speed m/s middle 10.8 most 16.7 | leap in one step cm middle 4 90% 6.1 most 9.5 (tip-1, seed 3 scene 1 at 1.008), over 10: 0
+
+layup: 200 scenes, errors 0, not a number 0
+  what the game made of it {"gather+layup":196,"shot":4}
+  asked 200, left his hand 200; press to release s: middle 0.83 90% 0.99 worst 1.17; ball to nearer palm while held by the game cm: middle 18.9 90% 25.9 most 35.7
+  at the end his body again 200, on the floor 200; end states {"man/free":89,"man/dribble/his":111}; leap away from any change cm: middle 7.8 most 65.1
+  to game: 200 | standing foot glides cm middle 0 most 0.3, over 5: 0 | fastest joint beside before and after: middle 1.78 most 3.16, over 1.5: 189 {"knee":61,"ank":73,"heel":9,"tip":13,"wr":17,"el":7,"head":1,"hd":2,"ball":6} | its speed m/s middle 15 most 21.8 | leap in one step cm middle 12.7 90% 18.6 most 23.6 (knee1, seed 3 scene 11 at 1.333), over 10: 182
+  to man: 200 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 1.04 most 2.99, over 1.5: 10 {"tip":2,"el":4,"ank":2,"ball":1,"heel":1} | its speed m/s middle 13.2 most 18 | leap in one step cm middle 12.1 90% 12.4 most 12.5 (hd-1, seed 1 scene 22 at 2.592), over 10: 159
+  to ball in: 111 | standing foot glides cm middle 0 most 0.6, over 5: 0 | fastest joint beside before and after: middle 1.03 most 3.52, over 1.5: 20 {"hd":7,"knee":3,"el":3,"heel":1,"tip":5,"ball":1} | its speed m/s middle 7.2 most 16 | leap in one step cm middle 3.4 90% 5.3 most 9.7 (el-1, seed 3 scene 6 at 2.767), over 10: 0
+
+layup-today: 40 scenes, errors 0, not a number 0
+  what the game made of it {"gather+layup":40}
+  asked 40, left his hand 40; press to release s: middle 0.82 90% 1.04 worst 1.14; ball to nearer palm while held by the game cm: middle 28.4 90% 70 most 77.9
+  at the end his body again 40, on the floor 40; end states {"man/dribble/his":24,"man/free":16}; leap away from any change cm: middle 56 most 204.6
+  to game: 40 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 1.54 most 2.84, over 1.5: 24 {"knee":9,"heel":1,"hip":1,"ank":3,"wr":7,"tip":3} | its speed m/s middle 12.8 most 29.3 | leap in one step cm middle 12.6 90% 17.3 most 25.3 (ank-1, seed 1 scene 3 at 1.308), over 10: 40
+  to man: 40 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 5.12 most 8.46, over 1.5: 39 {"wr":34,"hd":1,"el":2,"head":2} | its speed m/s middle 63.8 most 77.9 | leap in one step cm middle 12.2 90% 16.1 most 18.1 (el1, seed 1 scene 3 at 1.917), over 10: 40
+  to ball in: 24 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 2.2 most 4.93, over 1.5: 16 {"el":7,"hd":2,"ank":4,"knee":1,"heel":2} | its speed m/s middle 15.6 most 52.1 | leap in one step cm middle 10.3 90% 19.4 most 83.9 (tip1, seed 1 scene 31 at 5.608), over 10: 16
+
+pick: 200 scenes, errors 0, not a number 0
+  what the game made of it {"-":200}
+  got the ball 200, middle 0.93 s, worst 2.27
+  at the end his body again 200, on the floor 200; end states {"man/dribble/his":200}; leap away from any change cm: middle 8.7 most 73
+  to ball in: 177 | standing foot glides cm middle 0 most 0.6, over 5: 0 | fastest joint beside before and after: middle 1.51 most 6.27, over 1.5: 90 {"knee":10,"ball":1,"el":35,"hd":16,"tip":13,"nb":2,"wr":10,"head":1,"ank":1,"sh":1} | its speed m/s middle 10.1 most 43.2 | leap in one step cm middle 4.5 90% 7.1 most 12.3 (el1, seed 2 scene 26 at 0.842), over 10: 3
+
+shield: 200 scenes, errors 0, not a number 0
+  what the game made of it {"-":200}
+  shielded 200, ball lost 0
+  at the end his body again 200, on the floor 200; end states {"man/dribble/his":200}; leap away from any change cm: middle 8.3 most 26.5
+  to game: 194 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 2.51 most 8.64, over 1.5: 185 {"ball":7,"wr":59,"tip":10,"hd":39,"knee":32,"ank":6,"el":30,"sh":2} | its speed m/s middle 12.5 most 17.2 | leap in one step cm middle 9.1 90% 13.9 most 21 (knee1, seed 1 scene 10 at 1.267), over 10: 80
+  to man: 200 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 1.23 most 5.4, over 1.5: 48 {"hd":5,"tip":2,"el":21,"knee":15,"hip":3,"head":1,"ball":1} | its speed m/s middle 7 most 16.3 | leap in one step cm middle 3.5 90% 7.3 most 11.8 (heel-1, seed 2 scene 21 at 1.717), over 10: 3
+
+shot: 200 scenes, errors 0, not a number 0
+  what the game made of it {"shot":190,"gather+layup":8,"gather":2}
+  asked 200, left his hand 198; press to release s: middle 0.57 90% 0.75 worst 1.57; ball to nearer palm while held by the game cm: middle 22.3 90% 28.7 most 38.3
+  at the end his body again 200, on the floor 200; end states {"man/free":182,"man/dribble/his":18}; leap away from any change cm: middle 7.4 most 36.3
+  to game: 200 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 3.04 most 5.41, over 1.5: 200 {"el":51,"hd":77,"ank":2,"wr":40,"knee":18,"tip":4,"head":6,"ball":1,"sh":1} | its speed m/s middle 16.9 most 25.7 | leap in one step cm middle 11.4 90% 14.7 most 19.9 (hd-1, seed 3 scene 30 at 1.292), over 10: 148
+  to man: 200 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 1.15 most 2.46, over 1.5: 21 {"el":20,"heel":1} | its speed m/s middle 8.5 most 17.3 | leap in one step cm middle 4.7 90% 11.8 most 12.2 (hd-1, seed 1 scene 36 at 3.058), over 10: 60
+  to ball in: 16 | standing foot glides cm middle 0 most 0.5, over 5: 0 | fastest joint beside before and after: middle 1.31 most 2.2, over 1.5: 6 {"el":1,"tip":1,"knee":1,"hd":2,"heel":1} | its speed m/s middle 9.8 most 13.6 | leap in one step cm middle 3.1 90% 5 most 5.7 (wr-1, seed 4 scene 32 at 4.942), over 10: 0
+
+shot-today: 40 scenes, errors 0, not a number 0
+  what the game made of it {"shot":37,"gather+layup":2,"gather":1}
+  asked 40, left his hand 39; press to release s: middle 0.58 90% 0.6 worst 1.13; ball to nearer palm while held by the game cm: middle 54.8 90% 74.2 most 77.5
+  at the end his body again 40, on the floor 40; end states {"man/free":37,"man/dribble/his":3}; leap away from any change cm: middle 81.8 most 152.6
+  to game: 40 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 9.94 most 27.53, over 1.5: 39 {"wr":12,"tip":6,"heel":4,"hd":11,"el":1,"ank":1,"knee":2,"sh":2} | its speed m/s middle 69 most 123.9 | leap in one step cm middle 81.9 90% 113.8 most 119.1 (hd-1, seed 1 scene 16 at 1.767), over 10: 39
+  to man: 40 | standing foot glides cm middle 0 most 0.1, over 5: 0 | fastest joint beside before and after: middle 0.38 most 7, over 1.5: 6 {"P0":4,"hd":1,"knee":1} | its speed m/s middle 13.2 most 94.5 | leap in one step cm middle 12.2 90% 15.2 most 20.1 (knee1, seed 1 scene 31 at 1.433), over 10: 24
+  to ball in: 13 | standing foot glides cm middle 0 most 0, over 5: 0 | fastest joint beside before and after: middle 2.73 most 18.32, over 1.5: 9 {"wr":1,"P0":1,"knee":2,"hd":3,"el":1,"head":1} | its speed m/s middle 20.7 most 122.3 | leap in one step cm middle 14.8 90% 83.1 most 89.2 (hd1, seed 1 scene 38 at 1.858), over 10: 13

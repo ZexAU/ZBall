@@ -1,0 +1,18 @@
+pad.js --seed 1
+pad.js --seed 2 --row
+hand.js --kind shield --n 50 --seed 2
+hand.js --kind jump --n 50 --seed 2
+hand.js --kind shot --n 50 --seed 3
+hand.js --kind layup --n 50 --seed 3
+hand.js --kind dunk --n 50 --seed 3
+hand.js --kind pick --n 50 --seed 3
+hand.js --kind catch --n 50 --seed 3
+hand.js --kind shield --n 50 --seed 3
+hand.js --kind jump --n 50 --seed 3
+hand.js --kind shot --n 50 --seed 4
+hand.js --kind layup --n 50 --seed 4
+hand.js --kind dunk --n 50 --seed 4
+hand.js --kind pick --n 50 --seed 4
+hand.js --kind catch --n 50 --seed 4
+hand.js --kind shield --n 50 --seed 4
+hand.js --kind jump --n 50 --seed 4

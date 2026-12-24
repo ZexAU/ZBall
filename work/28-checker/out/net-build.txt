@@ -1,0 +1,33 @@
+Room QYLV8 roles host linked, guest linked
+0. Guest settings locked: menu open false, tuning panel shown false (host panel shown false)
+0e. Online pause: guest menu opened, countdown on both screens, game resumed
+0c. Friend double Square, R, T, K, H, V: host ran no admin tool
+0b. Chat: box opened true; host got "Friend: wm hi"; guest shows "You: wm hi"
+1. Teammate moved 6.93 m; guest view off by 0.001 m
+2. After the pass: host says guest has it (held), friend's screen says guest
+3. Friend dribbled the player body 3.98 m (dribble)
+3b. Double Square: the friend's pad recalls 0 time(s), the host's own pad 1
+4. Friend passed back (stick KeyA): host on the ball again true
+5. Friend shot: ball released true
+6. Friend running 4.50 m/s, tab unfocused 0.00, focused again 1.44, input stopped arriving 0.00
+7. Friend got 4 presentation cues: swish, cheer, flash, bounce
+8. Friend held 484 ms on their clock (aim 480 ms, 150 ms lag each way). Host: Meter released (friend's own hold time) at 81% (0.49 s), green 76-84%: GREEN, green 68% wi
+9. Versus: red is remote, teammate on false, rules dead, home ball; friend's screen says versus
+   Friend moved red on defence 5.33 m
+   Red ball: friend on the ball true (their screen: red att), dribbled 4.59 m (dribble), friend's view off by 0.204 m
+   Friend shot as red: true
+   Back to teammates: red is bot, teammate on true
+    Sizes with you on the ball (you, red 1, teammate, red 2): host 1.68 1.62 1.62 1.62 feet -0.00; friend's screen 1.68 1.62 1.62 1.62 feet -0.00
+FAIL: the host draws the wrong sizes with you on the ball: 1.68 1.62 1.62 1.62 feet -0.00, expected 2.21 1.98 1.98 1.98
+10. 2v2 teammates: teammate remote, red bot and bot (2v2 on the friend's screen true)
+    Friend moved off the ball 3.89 m, friend's view off by 0.103 m
+    Friend on the ball: host binds home2 away2 home1 away1, friend's screen home2 away2 home1 away1; dribbled 3.35 m (dribble), view off by 0.231 m
+    Sizes with you off the ball (you, red 1, teammate, red 2): host 1.68 1.62 1.62 1.62 feet -0.00; friend's screen 1.68 1.62 1.62 1.62 feet -0.00
+FAIL: the host draws the wrong sizes with you off the ball: 1.68 1.62 1.62 1.62 feet -0.00, expected 2.21 1.98 1.98 1.98
+    Sizes with you helping on defence (you, red 1, teammate, red 2): host 1.68 1.62 1.62 1.62 feet -0.00; friend's screen 1.68 1.62 1.62 1.62 feet -0.00
+FAIL: the host draws the wrong sizes with you helping on defence: 1.68 1.62 1.62 1.62 feet -0.00, expected 2.21 1.98 1.98 1.98
+    Sizes with you guarding the ball (you, red 1, teammate, red 2): host 1.68 1.62 1.62 1.62 feet -0.00; friend's screen 1.68 1.62 1.62 1.62 feet -0.00
+FAIL: the host draws the wrong sizes with you guarding the ball: 1.68 1.62 1.62 1.62 feet -0.00, expected 2.21 1.98 1.98 1.98
+    2v2 versus: teammate bot, red remote, orange bot, 2v2 true; friend moved red 9.52 m
+    Back to 1v1 teammates: teammate ai, red bot, 2v2 false
+Online test failed

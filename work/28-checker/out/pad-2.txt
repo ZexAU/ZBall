@@ -1,0 +1,15 @@
+seed 2, 10 min, with the row: errors 0, resets 6, baskets 37
+  pictures: {"s man shot":242,"s game shot":2247,"s game":23581,"s man":7283,"s man ball":2265,"s man gather":38,"s game gather":195,"s game layup":149,"rows":7,"BALL JUMPS over 75 cm in a picture":12,"HIPS JUMP over 30 cm in a picture":3,"THE GAME HAS HIS BODY OVER 4 s":90,"BALL LOOSE OVER 12 s":2}
+  BALL JUMPS over 75 cm in a picture at 44.37 s: 1.56 dribble>free speed 4.4 man
+  HIPS JUMP over 30 cm in a picture at 71.13 s: 9.42 game
+  BALL JUMPS over 75 cm in a picture at 71.13 s: 1.60 held>dribble speed 4.4 game
+  THE GAME HAS HIS BODY OVER 4 s at 94.25 s: {"key":"game","mode":"jog","g":false,"st":"free"}
+  THE GAME HAS HIS BODY OVER 4 s at 98.27 s: {"key":"game","mode":"sprint","g":true,"st":"free"}
+  THE GAME HAS HIS BODY OVER 4 s at 102.28 s: {"key":"game","mode":"jog","g":true,"st":"held"}
+  THE GAME HAS HIS BODY OVER 4 s at 106.30 s: {"key":"game","mode":"jog","g":true,"st":"dribble"}
+  BALL JUMPS over 75 cm in a picture at 112.50 s: 1.40 held>free speed 1.0 game
+  BALL JUMPS over 75 cm in a picture at 128.87 s: 1.07 held>free speed 6.1 game
+  HIPS JUMP over 30 cm in a picture at 190.55 s: 25.24 game
+  HIPS JUMP over 30 cm in a picture at 344.53 s: 7.30 man
+  BALL LOOSE OVER 12 s at 407.82 s: ball 6.14,0.12,-9.35 man 4.46,2.05,-9.18 speed 0.00
+  BALL LOOSE OVER 12 s at 421.63 s: ball -1.08,0.12,8.36 man 2.45,0.97,7.92 speed 0.11

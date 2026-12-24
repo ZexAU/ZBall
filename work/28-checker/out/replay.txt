@@ -1,0 +1,3 @@
+recorded 30 s, pictures by what he did: {"man+ball":673,"game shot":182,"game":448,"man":494,"man shot":3}
+played again: 3608 steps, largest difference 0.0004999771118168184 m (the file is rounded to a millimetre), feet 0.000499947187857952 m, random draws not in the file 0, events 40 (0 missing); the whole state at 3 checkpoints the same to the last digit at 3; errors 1 Failed to load resource: net::ERR_FAILED
+The bug log plays again

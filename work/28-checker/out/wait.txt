@@ -1,0 +1,6 @@
+stick held 0.45 s          went out 25 of 25 | press to the shot beginning, s: middle 0.12 worst 0.53 | to release: middle 0.45 worst 0.93
+stick tapped 0.05 s        went out 25 of 25 | press to the shot beginning, s: middle 0.06 worst 0.41 | to release: middle 0.14 worst 1.14
+O pressed once             went out 25 of 25 | press to the shot beginning, s: middle 0.01 worst 0.35 | to release: middle 0.40 worst 0.75
+stick held with L2 down    went out 25 of 25 | press to the shot beginning, s: middle 0.11 worst 0.12 | to release: middle 0.45 worst 0.46
+stick 0.1 s after X        went out 25 of 25 | press to the shot beginning, s: middle 0.22 worst 0.62 | to release: middle 0.46 worst 1.53
+the row there and back at 60 random moments (half while a shot is asked for): errors 0 ends {"man/dribble/true/true":44,"man/free/false/true":16}

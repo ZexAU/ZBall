@@ -1,0 +1,54 @@
+425.90 ["man","dribble",null,[-11.64,1.84,-0.17],1.1,[-12.57,0.97,-0.24]]
+426.00 ["man","dribble",null,[-11.53,1.81,-0.17],1.3,[-12.42,0.97,-0.48]]
+426.10 ["game","free",null,[-12.4,2.81,-0.41],29.7,[-12.25,1.32,-0.59]]
+426.20 ["game","free",null,[-12.77,5.55,-0.96],26.9,[-12.07,1.64,-0.65]]
+426.30 ["game","free",null,[-13.1,8.03,-1.45],24.4,[-11.91,1.87,-0.68]]
+426.40 ["game","free",null,[-13.41,10.28,-1.9],22.1,[-11.76,2,-0.71]]
+426.50 ["game","free",null,[-13.68,12.32,-2.31],20.1,[-11.61,2.03,-0.74]]
+426.60 ["game","free",null,[-13.94,14.18,-2.68],18.3,[-11.47,1.92,-0.75]]
+426.70 ["game","free",null,[-14.17,15.87,-3.03],16.6,[-11.33,1.66,-0.77]]
+426.80 ["game","free",null,[-14.39,17.39,-3.35],15,[-11.19,1.24,-0.78]]
+426.90 ["man","free",null,[-14.59,18.78,-3.65],13.6,[-11.07,0.97,-0.79]]
+427.00 ["game","free",null,[-14.78,20.02,-3.93],12.3,[-11,1.05,-0.81]]
+427.10 ["game","free",null,[-14.96,21.13,-4.2],11,[-11,1.44,-0.88]]
+427.20 ["game","free",null,[-15.13,22.13,-4.45],9.8,[-11.09,1.75,-1.01]]
+427.30 ["game","free",null,[-15.29,23,-4.68],8.7,[-11.27,1.95,-1.21]]
+427.40 ["game","free",null,[-15.45,23.76,-4.91],7.6,[-11.56,2.05,-1.46]]
+427.50 ["game","free",null,[-15.59,24.41,-5.13],6.5,[-11.9,2.05,-1.75]]
+427.60 ["game","free",null,[-15.74,24.96,-5.34],5.6,[-12.24,1.91,-2.04]]
+427.70 ["game","free",null,[-15.87,25.41,-5.54],4.6,[-12.59,1.61,-2.33]]
+  425.73s HANDLE free -> held (hands secured a rebound 1.63 m high, 200 ms after reaching)
+  425.73s HANDLE held -> dribble (his own dribble)
+  425.80s SNAP   ball pos -11.76,1.75,-0.18 vel 1.08,1.36,0.06 spin 0rpm slip 1.08 air | player pos -12.80,0.97,0.14 vel 1.81,0.00,-3.03 grounded stance jog hand R face 161 speed cap x1.00 input -0.97,0.24 | 60 fps / 120 Hz cam iso | ctl dribble | mate 0.00,-8.90
+  426.03s MAN    Asked for a shot with the ball out of his hand: he had it 133 ms later
+  426.03s PLAYER Shot gather: 2.68 -> 2.68 m/s
+  426.03s PLAYER Jump shot hop
+  426.03s PLAYER Drift capped (shot): 2.68 -> 2.16 m/s (away 1.20, side 1.80)
+  426.12s SHOT   Stick mode: Jump shot, released 386 ms before the top of the jump, 0.08 s after take-off
+  426.12s SHOT   Meter released at 14% (0.08 s), green 74-86%: EARLY, 361 ms early, green 100% wide (close rating 75)
+  426.12s SHOT   Chance (close from 0.5 m): open green 95%, two from 0.5 m +2.89, meter early (100% of the way to worst) -5.50 = 58% | roll 0.59: MISS, aim picked from the 0.75 m 85° map
+  426.12s HANDLE dribble -> free (shot)
+  426.12s SHOT   Released 0.17 m from take-off spot, 0.31 m off the floor, drift 1.93 m/s
+  426.12s SHOT   Shot from 0.4 m, aim -0.43 m long, +0.06 m side
+  426.12s SHOT   Shot from 2.56 m high: 30.00 m/s at 76.4°, 19 rad/s backspin, player 1.93 m/s (inherited 0.00), aim 0.1 m ahead
+  426.12s SHOT   At 0.1 m out the ball was 3.04 m high, coming up at 76° (rim height 3.05 m)
+  426.80s SNAP   ball pos -14.36,17.15,-3.30 vel -2.13,14.81,-3.15 spin 175rpm slip 6.00 air | player pos -11.22,1.32,-0.78 vel 1.35,-4.64,-0.12 airborne stance jog hand R face -2 speed cap x1.00 input -0.13,0.99 | 60 fps / 120 Hz cam iso | ctl free | mate 0.00,-8.90
+  426.86s PLAYER Landed
+  426.86s PLAYER Jump shot landing: recovering 403 ms (98% of a full jump, drift 1.34 m/s), speed back from 25%
+  427.00s MOVE   home1: braking from 0.72 m/s at 6.0 m/s² (stops in about 120 ms, 0.04 m)
+  427.00s PLAYER Jump at 0.67 m/s
+  427.22s INPUT  Buffered stickShot (no ball yet)
+  427.80s SNAP   ball pos -15.99,25.70,-5.71 vel -1.34,3.13,-1.98 spin 167rpm slip 4.48 air | player pos -12.87,1.24,-2.58 vel -3.43,-5.03,-2.91 airborne stance jog hand R face 230 speed cap x1.00 input -0.08,1.00 | 60 fps / 120 Hz cam iso | ctl free | mate 0.00,-8.90
+seed 1, 7.13 min: errors 0, resets 7, baskets 22
+  pictures: {"s man ball":4759,"s man":10765,"s game":8482,"s game shot":1540,"s man shot":26,"BALL JUMPS over 75 cm in a picture":11,"s game gather":53,"s game layup":42,"BALL LOOSE OVER 12 s":3,"s man gather":1,"BALL OUT":69}
+  BALL JUMPS over 75 cm in a picture at 14.68 s: 1.50 dribble>free speed 7.8 game
+  BALL JUMPS over 75 cm in a picture at 99.83 s: 1.85 dribble>free speed 10.0 game
+  BALL JUMPS over 75 cm in a picture at 140.87 s: 1.64 dribble>free speed 4.0 game
+  BALL JUMPS over 75 cm in a picture at 159.27 s: 1.13 dribble>free speed 5.9 game
+  BALL LOOSE OVER 12 s at 222.88 s: ball -4.10,0.12,-4.72 man -0.06,2.02,-6.02 speed 0.00
+  BALL LOOSE OVER 12 s at 297.60 s: ball 5.62,0.12,-8.99 man 2.13,1.98,-5.78 speed 0.29
+  BALL LOOSE OVER 12 s at 372.73 s: ball -9.97,0.12,8.42 man -8.31,0.97,8.78 speed 0.00
+  BALL OUT at 426.65 s: -14.06,15.04,-2.86 free game
+  BALL OUT at 426.67 s: -14.10,15.32,-2.92 free game
+  BALL OUT at 426.68 s: -14.13,15.60,-2.97 free game
+  BALL OUT at 426.70 s: -14.17,15.87,-3.03 free game

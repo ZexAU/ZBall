@@ -1,0 +1,13 @@
+seed 1, 10 min: errors 0, resets 10, baskets 39
+  pictures: {"s man ball":7062,"s man":14293,"s game":11990,"s game shot":2460,"s man shot":39,"BALL JUMPS over 75 cm in a picture":16,"s game gather":70,"s game layup":84,"BALL LOOSE OVER 12 s":3,"s man gather":2,"BALL OUT":116}
+  BALL JUMPS over 75 cm in a picture at 14.68 s: 1.50 dribble>free speed 7.8 game
+  BALL JUMPS over 75 cm in a picture at 99.83 s: 1.85 dribble>free speed 10.0 game
+  BALL JUMPS over 75 cm in a picture at 140.87 s: 1.64 dribble>free speed 4.0 game
+  BALL JUMPS over 75 cm in a picture at 159.27 s: 1.13 dribble>free speed 5.9 game
+  BALL LOOSE OVER 12 s at 222.88 s: ball -4.10,0.12,-4.72 man -0.06,2.02,-6.02 speed 0.00
+  BALL LOOSE OVER 12 s at 297.60 s: ball 5.62,0.12,-8.99 man 2.13,1.98,-5.78 speed 0.29
+  BALL LOOSE OVER 12 s at 372.73 s: ball -9.97,0.12,8.42 man -8.31,0.97,8.78 speed 0.00
+  BALL OUT at 426.65 s: -14.06,15.04,-2.86 free game
+  BALL OUT at 426.67 s: -14.10,15.32,-2.92 free game
+  BALL OUT at 426.68 s: -14.13,15.60,-2.97 free game
+  BALL OUT at 426.70 s: -14.17,15.87,-3.03 free game

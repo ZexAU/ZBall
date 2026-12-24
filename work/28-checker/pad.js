@@ -5,7 +5,8 @@ const { visit, rng, PAD, arg, dist } = require('./lib');
 (async () => {
   const seed = +arg('--seed', 1), MINS = +arg('--mins', 10), RP = +arg('--reset', 0.01), g = await visit(seed), r = rng(5150 + seed), FPS = 60; let clock = 1e6; g.ctx.__c = () => clock;
   g.run(`renderer.render = () => {}; Object.defineProperty(performance, 'now', { value: () => __c(), configurable: true }); if (gameMenu.close) gameMenu.close(); last = __c(); acc = 0; input.sample = () => __p;`);
-  const n = {}, bad = [], stuck = []; let P = { ...PAD }, until = 0, lastMan = 0, lastMove = 0, freeSince = 0, pos = [0, 0], errs = 0, on = true, prev = null, leaps = [], best = 0, resets = 0, noBall = 0;
+  if (process.argv.includes('--today')) g.run('nmSet(false)');
+  const n = {}, bad = [], stuck = []; let P = { ...PAD }, until = 0, lastMan = 0, lastMove = 0, freeSince = 0, pos = [0, 0], errs = 0, on = !process.argv.includes('--today'), prev = null, leaps = [], best = 0, resets = 0, noBall = 0;
   const say = (k, t, o) => { n[k] = (n[k] || 0) + 1; if (n[k] <= 4) bad.push(`${k} at ${t.toFixed(2)} s: ${o}`); };
   for (let f = 0; f < MINS * 60 * FPS; f++) {
     const t = f / FPS; let tap = {};
