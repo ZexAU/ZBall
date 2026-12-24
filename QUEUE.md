@@ -237,3 +237,9 @@ Used by the Mediator: 24 Dec 2026, 12:54 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 34-checker | Done | - |
+
+## 35: Does M205 do what it promises? The new man's shot bar comes a beat after the shot begins, L2 is his own low dribble, and the camera stays calm
+Used by the Mediator: 24 Dec 2026, 17:06 UTC
+| Job | Status | Needs |
+|---|---|---|
+| 35-checker | Open | - |
