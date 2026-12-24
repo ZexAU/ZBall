@@ -1,0 +1,231 @@
+back old straight bot: 8 rounds | back turned 67% (farther than 2.5 m from the rim 84%) | touching 31% | gap 0.94 | to rim 0,2,4,6 s 7.7 4.3 1.3 0.1 | by him 8 | ball lost 0 (at - s)
+pback old straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 32% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.2 | by him 8 | ball lost 0 (at - s)
+back most straight bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 79% | gap 0.65 | to rim 0,2,4,6 s 7.7 6.3 6.1 5.9 | by him 0 | ball lost 0 (at - s)
+back all straight bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 81% | gap 0.65 | to rim 0,2,4,6 s 7.7 6.8 6.6 6.4 | by him 0 | ball lost 0 (at - s)
+back old wide bot: 8 rounds | back turned 59% (farther than 2.5 m from the rim 83%) | touching 27% | gap 1.22 | to rim 0,2,4,6 s 7.6 4.9 2.2 1.2 | by him 0 | ball lost 0 (at - s)
+back most wide bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 81% | gap 0.66 | to rim 0,2,4,6 s 7.6 6.1 6.0 5.5 | by him 0 | ball lost 0 (at - s)
+back all wide bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 84% | gap 0.66 | to rim 0,2,4,6 s 7.6 6.3 6.1 5.6 | by him 0 | ball lost 0 (at - s)
+pback old straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 81% | gap 0.64 | to rim 0,2,4,6 s 7.6 4.5 1.1 0.5 | by him 8 | ball lost 0 (at - s)
+back old weave bot: 8 rounds | back turned 71% (farther than 2.5 m from the rim 88%) | touching 23% | gap 1.29 | to rim 0,2,4,6 s 7.8 5.4 2.9 1.3 | by him 0 | ball lost 0 (at - s)
+back most weave bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 74% | gap 0.66 | to rim 0,2,4,6 s 7.8 6.3 4.9 3.7 | by him 0 | ball lost 0 (at - s)
+back all weave bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 78% | gap 0.66 | to rim 0,2,4,6 s 7.8 6.7 5.5 4.2 | by him 1 | ball lost 0 (at - s)
+pback old straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 72% | gap 0.65 | to rim 0,2,4,6 s 7.8 6.0 2.4 0.4 | by him 8 | ball lost 0 (at - s)
+pback old straight runs: 8 rounds | back turned 56% (farther than 2.5 m from the rim 75%) | touching 34% | gap 0.98 | to rim 0,2,4,6 s 7.3 4.2 1.0 0.7 | by him 7 | ball lost 0 (at - s)
+back old taps bot: 8 rounds | back turned 61% (farther than 2.5 m from the rim 62%) | touching 41% | gap 0.71 | to rim 0,2,4,6 s 7.3 3.1 1.0 0.3 | by him 6 | ball lost 2 (at 5.9 s)
+back most taps bot: 8 rounds | back turned 1% (farther than 2.5 m from the rim 1%) | touching 44% | gap 0.66 | to rim 0,2,4,6 s 7.3 4.9 3.6 2.0 | by him 1 | ball lost 0 (at - s)
+back all taps bot: 8 rounds | back turned 1% (farther than 2.5 m from the rim 1%) | touching 46% | gap 0.66 | to rim 0,2,4,6 s 7.3 5.6 4.0 2.0 | by him 1 | ball lost 0 (at - s)
+back most slowwalk bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 1% | gap 1.23 | to rim 0,2,4,6 s 7.9 4.2 - - | by him 0 | ball lost 8 (at 2.9 s)
+back old slowwalk bot: 8 rounds | back turned 68% (farther than 2.5 m from the rim 85%) | touching 20% | gap 1.03 | to rim 0,2,4,6 s 7.9 4.2 1.7 - | by him 0 | ball lost 8 (at 4.5 s)
+pback all straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 31% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.5 | by him 0 | ball lost 0 (at - s)
+back all slowwalk bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 1% | gap 1.22 | to rim 0,2,4,6 s 7.9 4.2 - - | by him 0 | ball lost 8 (at 2.9 s)
+start old away 0.2: 8 | apart 1.30 man went 0.49 guard gave 1.15 nearest 0.91 0.45 s after 1.85 widest 2.88 back turned 51% | by him 0 lost 0
+pback most straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 31% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.5 | by him 0 | ball lost 0 (at - s)
+start tr away 0.2: 8 | apart 1.30 man went 0.49 guard gave 0.56 nearest 0.87 0.45 s after 1.47 widest 2.06 back turned 0% | by him 0 lost 0
+pback all straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 81% | gap 0.65 | to rim 0,2,4,6 s 7.6 5.9 5.8 5.1 | by him 0 | ball lost 0 (at - s)
+start old away 0.4: 8 | apart 1.30 man went 1.29 guard gave 1.81 nearest 0.80 0.45 s after 1.63 widest 2.53 back turned 51% | by him 0 lost 0
+start tr away 0.4: 8 | apart 1.30 man went 1.25 guard gave 1.68 nearest 0.64 0.45 s after 1.14 widest 2.68 back turned 0% | by him 0 lost 0
+pback all straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 67% | gap 0.65 | to rim 0,2,4,6 s 7.8 6.4 5.0 2.2 | by him 8 | ball lost 0 (at - s)
+start old let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.81 nearest 0.95 0.45 s after 1.69 widest 1.73 back turned 36% | by him 0 lost 0
+pback most straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 75% | gap 0.65 | to rim 0,2,4,6 s 7.6 5.4 3.6 0.7 | by him 7 | ball lost 0 (at - s)
+start tr let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.45 nearest 0.93 0.45 s after 1.34 widest 1.37 back turned 0% | by him 0 lost 0
+start old let 0.4: 8 | apart 1.30 man went 1.33 guard gave 1.76 nearest 0.80 0.45 s after 1.55 widest 1.75 back turned 50% | by him 0 lost 0
+start tr let 0.4: 8 | apart 1.30 man went 1.31 guard gave 1.71 nearest 0.64 0.45 s after 1.28 widest 1.73 back turned 0% | by him 0 lost 0
+pback most straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 69% | gap 0.66 | to rim 0,2,4,6 s 7.8 6.6 4.1 1.0 | by him 8 | ball lost 0 (at - s)
+pback all straight runs: 8 rounds | back turned 59% (farther than 2.5 m from the rim 73%) | touching 33% | gap 0.90 | to rim 0,2,4,6 s 7.3 4.2 1.4 0.7 | by him 5 | ball lost 0 (at - s)
+start old go2 0.2: 8 | apart 1.30 man went 7.30 guard gave 6.34 nearest 0.64 0.45 s after 1.50 widest 1.50 back turned 80% | by him 0 lost 0
+start tr go2 0.2: 8 | apart 1.30 man went 6.14 guard gave 5.51 nearest 0.69 0.45 s after 1.19 widest 1.20 back turned 36% | by him 0 lost 4
+start all away 0.2: 8 | apart 1.30 man went 0.49 guard gave 0.56 nearest 0.87 0.45 s after 1.47 widest 1.96 back turned 0% | by him 0 lost 0
+pback most straight runs: 8 rounds | back turned 54% (farther than 2.5 m from the rim 74%) | touching 32% | gap 1.03 | to rim 0,2,4,6 s 7.3 4.2 0.9 0.8 | by him 4 | ball lost 0 (at - s)
+start old go2 0.4: 8 | apart 1.33 man went 6.91 guard gave 5.87 nearest 0.64 0.45 s after 1.49 widest 1.51 back turned 82% | by him 0 lost 0
+start tr go2 0.4: 8 | apart 1.30 man went 5.95 guard gave 5.28 nearest 0.64 0.45 s after 1.12 widest 1.35 back turned 32% | by him 0 lost 2
+start all away 0.4: 8 | apart 1.30 man went 1.25 guard gave 1.68 nearest 0.64 0.45 s after 1.14 widest 2.68 back turned 0% | by him 0 lost 0
+start old back-go 0.3: 8 | apart 1.30 man went 4.79 guard gave 4.00 nearest 0.63 0.45 s after 1.93 widest 2.47 back turned 55% | by him 0 lost 3
+start sq away 0.2: 8 | apart 1.30 man went 0.49 guard gave 1.14 nearest 0.93 0.45 s after 1.86 widest 2.82 back turned 0% | by him 0 lost 0
+start all let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.43 nearest 0.93 0.45 s after 1.34 widest 1.34 back turned 0% | by him 0 lost 0
+start tr back-go 0.3: 8 | apart 1.30 man went 5.43 guard gave 4.78 nearest 0.64 0.45 s after 1.52 widest 2.00 back turned 35% | by him 0 lost 1
+start old drive: 8 | apart 1.30 man went 7.57 guard gave 6.46 nearest 0.64 0.45 s after - widest 1.30 back turned 77% | by him 0 lost 0
+start sq away 0.4: 8 | apart 1.30 man went 1.29 guard gave 1.80 nearest 0.82 0.45 s after 1.64 widest 2.48 back turned 0% | by him 0 lost 0
+start all let 0.4: 8 | apart 1.30 man went 1.31 guard gave 1.70 nearest 0.64 0.45 s after 1.28 widest 1.72 back turned 0% | by him 0 lost 0
+start tr drive: 8 | apart 1.30 man went 5.77 guard gave 5.07 nearest 0.64 0.45 s after - widest 1.30 back turned 54% | by him 0 lost 0
+start sq let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.82 nearest 0.97 0.45 s after 1.69 widest 1.73 back turned 0% | by him 0 lost 0
+start all go2 0.2: 8 | apart 1.30 man went 6.79 guard gave 6.24 nearest 0.64 0.45 s after 1.19 widest 1.20 back turned 39% | by him 0 lost 3
+start sq let 0.4: 8 | apart 1.30 man went 1.33 guard gave 1.75 nearest 0.82 0.45 s after 1.56 widest 1.74 back turned 0% | by him 0 lost 0
+back old straight bot: 8 rounds | back turned 69% (farther than 2.5 m from the rim 84%) | touching 31% | gap 0.93 | to rim 0,2,4,6 s 7.7 4.2 1.3 0.1 | by him 8 | ball lost 0 (at - s)
+start all go2 0.4: 8 | apart 1.30 man went 5.90 guard gave 5.20 nearest 0.64 0.45 s after 1.12 widest 1.30 back turned 32% | by him 0 lost 2
+back most straight bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 79% | gap 0.65 | to rim 0,2,4,6 s 7.7 6.5 6.0 5.9 | by him 0 | ball lost 0 (at - s)
+start sq go2 0.2: 8 | apart 1.30 man went 7.61 guard gave 6.69 nearest 0.64 0.45 s after 1.51 widest 1.51 back turned 48% | by him 0 lost 0
+back old wide bot: 8 rounds | back turned 59% (farther than 2.5 m from the rim 83%) | touching 28% | gap 1.19 | to rim 0,2,4,6 s 7.7 5.0 2.3 1.2 | by him 0 | ball lost 0 (at - s)
+start all back-go 0.3: 8 | apart 1.30 man went 1.47 guard gave 1.01 nearest 0.63 0.45 s after 1.52 widest 2.00 back turned 11% | by him 0 lost 5
+start sq go2 0.4: 8 | apart 1.32 man went 6.56 guard gave 5.58 nearest 0.64 0.45 s after 1.50 widest 1.51 back turned 35% | by him 0 lost 1
+back old weave bot: 8 rounds | back turned 67% (farther than 2.5 m from the rim 85%) | touching 28% | gap 1.23 | to rim 0,2,4,6 s 7.4 4.9 2.4 1.1 | by him 0 | ball lost 0 (at - s)
+back most wide bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 81% | gap 0.66 | to rim 0,2,4,6 s 7.7 6.3 5.8 5.3 | by him 0 | ball lost 0 (at - s)
+start all drive: 8 | apart 1.30 man went 5.77 guard gave 5.07 nearest 0.64 0.45 s after - widest 1.30 back turned 55% | by him 0 lost 0
+start sq back-go 0.3: 8 | apart 1.30 man went 4.97 guard gave 4.13 nearest 0.62 0.45 s after 1.94 widest 2.46 back turned 19% | by him 0 lost 5
+start sq drive: 8 | apart 1.30 man went 6.80 guard gave 5.38 nearest 0.64 0.45 s after - widest 1.30 back turned 54% | by him 0 lost 0
+back most weave bot: 8 rounds | back turned 1% (farther than 2.5 m from the rim 1%) | touching 78% | gap 0.66 | to rim 0,2,4,6 s 7.4 6.2 5.1 4.4 | by him 0 | ball lost 0 (at - s)
+back old taps bot: 8 rounds | back turned 59% (farther than 2.5 m from the rim 63%) | touching 42% | gap 0.69 | to rim 0,2,4,6 s 7.7 3.6 1.0 0.1 | by him 6 | ball lost 1 (at 5.9 s)
+back all straight bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 80% | gap 0.65 | to rim 0,2,4,6 s 7.7 6.8 6.6 6.4 | by him 0 | ball lost 0 (at - s)
+back old slowwalk bot: 8 rounds | back turned 69% (farther than 2.5 m from the rim 84%) | touching 17% | gap 1.22 | to rim 0,2,4,6 s 7.5 3.8 1.3 0.9 | by him 0 | ball lost 7 (at 3.1 s)
+pback old straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 32% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.2 | by him 8 | ball lost 0 (at - s)
+back all wide bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 84% | gap 0.66 | to rim 0,2,4,6 s 7.7 6.3 6.1 5.9 | by him 0 | ball lost 0 (at - s)
+back most taps bot: 8 rounds | back turned 1% (farther than 2.5 m from the rim 1%) | touching 39% | gap 0.66 | to rim 0,2,4,6 s 7.7 5.3 3.1 1.8 | by him 0 | ball lost 0 (at - s)
+back most slowwalk bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 5% | gap 1.22 | to rim 0,2,4,6 s 7.5 3.8 1.4 - | by him 0 | ball lost 8 (at 2.9 s)
+pback old straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 82% | gap 0.64 | to rim 0,2,4,6 s 7.7 4.6 1.2 0.6 | by him 8 | ball lost 0 (at - s)
+back all weave bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 79% | gap 0.66 | to rim 0,2,4,6 s 7.4 6.3 5.3 4.6 | by him 0 | ball lost 0 (at - s)
+pback all straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 32% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.4 | by him 0 | ball lost 0 (at - s)
+pback old straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 72% | gap 0.65 | to rim 0,2,4,6 s 7.4 5.9 2.7 0.2 | by him 8 | ball lost 0 (at - s)
+pback all straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 77% | gap 0.65 | to rim 0,2,4,6 s 7.7 6.2 5.7 5.6 | by him 1 | ball lost 0 (at - s)
+pback most straight place: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 32% | gap 1.19 | to rim 0,2,4,6 s 7.7 4.2 0.8 0.5 | by him 0 | ball lost 0 (at - s)
+back all taps bot: 8 rounds | back turned 1% (farther than 2.5 m from the rim 1%) | touching 51% | gap 0.66 | to rim 0,2,4,6 s 7.7 6.2 4.5 3.2 | by him 0 | ball lost 0 (at - s)
+pback old straight runs: 8 rounds | back turned 62% (farther than 2.5 m from the rim 76%) | touching 29% | gap 1.14 | to rim 0,2,4,6 s 7.7 4.4 1.3 0.2 | by him 6 | ball lost 1 (at 3.9 s)
+pback all straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 69% | gap 0.66 | to rim 0,2,4,6 s 7.4 6.4 4.7 1.9 | by him 8 | ball lost 0 (at - s)
+back all slowwalk bot: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 9% | gap 1.19 | to rim 0,2,4,6 s 7.5 3.8 1.4 1.2 | by him 0 | ball lost 7 (at 2.9 s)
+pback most straight still: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 75% | gap 0.65 | to rim 0,2,4,6 s 7.7 5.4 3.1 0.6 | by him 8 | ball lost 0 (at - s)
+pback all straight runs: 8 rounds | back turned 59% (farther than 2.5 m from the rim 76%) | touching 36% | gap 0.92 | to rim 0,2,4,6 s 7.7 4.4 1.2 0.8 | by him 5 | ball lost 0 (at - s)
+start old away 0.2: 8 | apart 1.30 man went 0.49 guard gave 1.15 nearest 0.91 0.45 s after 1.85 widest 2.88 back turned 51% | by him 0 lost 0
+start tr away 0.2: 8 | apart 1.30 man went 0.49 guard gave 0.56 nearest 0.87 0.45 s after 1.47 widest 2.06 back turned 0% | by him 0 lost 0
+pback most straight leans: 8 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 73% | gap 0.66 | to rim 0,2,4,6 s 7.4 6.4 5.3 2.2 | by him 8 | ball lost 0 (at - s)
+start old away 0.4: 8 | apart 1.30 man went 1.29 guard gave 1.81 nearest 0.80 0.45 s after 1.63 widest 2.53 back turned 51% | by him 0 lost 0
+start all away 0.2: 8 | apart 1.30 man went 0.49 guard gave 0.56 nearest 0.87 0.45 s after 1.47 widest 1.96 back turned 0% | by him 0 lost 0
+start tr away 0.4: 8 | apart 1.30 man went 1.25 guard gave 1.54 nearest 0.64 0.45 s after 1.12 widest 2.68 back turned 0% | by him 0 lost 0
+start old let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.81 nearest 0.95 0.45 s after 1.69 widest 1.73 back turned 36% | by him 0 lost 0
+pback most straight runs: 8 rounds | back turned 59% (farther than 2.5 m from the rim 72%) | touching 34% | gap 0.99 | to rim 0,2,4,6 s 7.7 4.4 1.2 0.3 | by him 5 | ball lost 0 (at - s)
+start tr let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.45 nearest 0.93 0.45 s after 1.34 widest 1.37 back turned 0% | by him 0 lost 0
+start old let 0.4: 8 | apart 1.30 man went 1.33 guard gave 1.76 nearest 0.80 0.45 s after 1.55 widest 1.75 back turned 50% | by him 0 lost 0
+start all away 0.4: 8 | apart 1.30 man went 1.25 guard gave 1.65 nearest 0.64 0.45 s after 1.12 widest 2.68 back turned 0% | by him 0 lost 0
+start tr let 0.4: 8 | apart 1.30 man went 1.31 guard gave 1.68 nearest 0.64 0.45 s after 1.27 widest 1.72 back turned 0% | by him 0 lost 0
+start all let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.43 nearest 0.93 0.45 s after 1.34 widest 1.34 back turned 0% | by him 0 lost 0
+start sq away 0.2: 8 | apart 1.30 man went 0.49 guard gave 1.14 nearest 0.93 0.45 s after 1.86 widest 2.82 back turned 0% | by him 0 lost 0
+start old go2 0.2: 8 | apart 1.30 man went 6.81 guard gave 5.90 nearest 0.64 0.45 s after 1.50 widest 1.50 back turned 79% | by him 0 lost 0
+start tr go2 0.2: 8 | apart 1.30 man went 5.99 guard gave 5.24 nearest 0.69 0.45 s after 1.19 widest 1.20 back turned 35% | by him 0 lost 4
+start all let 0.4: 8 | apart 1.30 man went 1.31 guard gave 1.60 nearest 0.64 0.45 s after 1.26 widest 1.67 back turned 0% | by him 0 lost 0
+start sq away 0.4: 8 | apart 1.30 man went 1.29 guard gave 1.80 nearest 0.82 0.45 s after 1.64 widest 2.48 back turned 0% | by him 0 lost 0
+start old go2 0.4: 8 | apart 1.30 man went 7.02 guard gave 5.97 nearest 0.64 0.45 s after 1.49 widest 1.51 back turned 81% | by him 0 lost 2
+start sq let 0.2: 8 | apart 1.30 man went 0.40 guard gave 0.82 nearest 0.97 0.45 s after 1.70 widest 1.73 back turned 0% | by him 0 lost 0
+start tr go2 0.4: 8 | apart 1.30 man went 5.99 guard gave 5.32 nearest 0.64 0.45 s after 1.02 widest 1.24 back turned 28% | by him 0 lost 3
+start all go2 0.2: 8 | apart 1.30 man went 7.79 guard gave 6.41 nearest 0.64 0.45 s after 1.18 widest 1.20 back turned 43% | by him 0 lost 2
+start old back-go 0.3: 8 | apart 1.30 man went 2.57 guard gave 2.01 nearest 0.63 0.45 s after 1.93 widest 2.47 back turned 54% | by him 0 lost 5
+start sq let 0.4: 8 | apart 1.30 man went 1.33 guard gave 1.75 nearest 0.82 0.45 s after 1.56 widest 1.74 back turned 0% | by him 0 lost 0
+start tr back-go 0.3: 8 | apart 1.30 man went 5.23 guard gave 4.79 nearest 0.64 0.45 s after 1.52 widest 2.00 back turned 29% | by him 0 lost 1
+start all go2 0.4: 8 | apart 1.30 man went 5.70 guard gave 5.01 nearest 0.64 0.45 s after 1.02 widest 1.24 back turned 28% | by him 0 lost 4
+start old drive: 8 | apart 1.30 man went 7.02 guard gave 5.97 nearest 0.64 0.45 s after - widest 1.30 back turned 80% | by him 0 lost 0
+start sq go2 0.2: 8 | apart 1.30 man went 6.94 guard gave 5.89 nearest 0.64 0.45 s after 1.51 widest 1.51 back turned 46% | by him 0 lost 0
+start tr drive: 8 | apart 1.30 man went 5.92 guard gave 5.18 nearest 0.64 0.45 s after - widest 1.30 back turned 54% | by him 0 lost 0
+start all back-go 0.3: 8 | apart 1.30 man went 5.20 guard gave 4.74 nearest 0.64 0.45 s after 1.52 widest 2.00 back turned 20% | by him 0 lost 3
+start sq go2 0.4: 8 | apart 1.30 man went 6.87 guard gave 5.82 nearest 0.64 0.45 s after 1.50 widest 1.51 back turned 37% | by him 0 lost 0
+start all drive: 8 | apart 1.30 man went 6.31 guard gave 5.16 nearest 0.64 0.45 s after - widest 1.30 back turned 49% | by him 0 lost 1
+back sq straight bot: 6 rounds | back turned 1% (farther than 2.5 m from the rim 0%) | touching 33% | gap 0.87 | to rim 0,2,4,6 s 7.7 4.2 1.4 0.1 | by him 6 | ball lost 0 (at - s)
+start sq back-go 0.3: 8 | apart 1.30 man went 4.60 guard gave 3.06 nearest 0.61 0.45 s after 1.94 widest 2.46 back turned 18% | by him 0 lost 4
+back sq wide bot: 6 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 24% | gap 1.22 | to rim 0,2,4,6 s 7.6 4.9 2.2 1.3 | by him 0 | ball lost 0 (at - s)
+start sq drive: 8 | apart 1.30 man went 6.75 guard gave 5.56 nearest 0.64 0.45 s after - widest 1.30 back turned 56% | by him 0 lost 1
+back sq weave bot: 6 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 21% | gap 1.28 | to rim 0,2,4,6 s 7.6 5.1 2.7 1.5 | by him 0 | ball lost 0 (at - s)
+back sq taps bot: 6 rounds | back turned 8% (farther than 2.5 m from the rim 18%) | touching 44% | gap 0.68 | to rim 0,2,4,6 s 7.8 3.6 1.7 1.2 | by him 0 | ball lost 1 (at 5.0 s)
+back sq slowwalk bot: 6 rounds | back turned 0% (farther than 2.5 m from the rim 0%) | touching 1% | gap 1.22 | to rim 0,2,4,6 s 7.3 3.6 - - | by him 0 | ball lost 6 (at 2.9 s)
+1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 39 by 10% theirs 10% by25 3% byFirst 8% loose 36% taken 13% made 46% gapshot 1.49 cpu 48
+hield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 41 by 34% theirs 34% by25 22% byFirst 34% loose 22% taken 15% made 49% gapshot 1.04 cpu 49
+1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 39 by 44% theirs 44% by25 33% byFirst 44% loose 8% taken 5% made 44% gapshot 0.95 cpu 47
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 40 by 48% theirs 48% by25 38% byFirst 38% loose 55% taken 5% made 53% gapshot 1.07 cpu 51
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 40 by 33% theirs 33% by25 15% byFirst 30% loose 18% taken 5% made 55% gapshot 1.03 cpu 52
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 52 by 58% theirs 58% by25 58% byFirst 58% loose 42% taken 42% made 12% gapshot 1.39 cpu 47
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 51 by 61% theirs 61% by25 61% byFirst 61% loose 39% taken 39% made 18% gapshot 1.40 cpu 44
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 46 by 61% theirs 61% by25 57% byFirst 61% loose 48% taken 28% made 30% gapshot 0.98 cpu 48
+hield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 43 by 79% theirs 79% by25 65% byFirst 79% loose 21% taken 12% made 42% gapshot 1.22 cpu 47
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 43 by 77% theirs 77% by25 56% byFirst 67% loose 26% taken 12% made 56% gapshot 2.06 cpu 51
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 39 by 46% theirs 46% by25 36% byFirst 44% loose 28% taken 18% made 31% gapshot 0.94 cpu 51
+ase":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 38 by 45% theirs 45% by25 32% byFirst 42% loose 18% taken 5% made 45% gapshot 0.85 cpu 50
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 38 by 66% theirs 66% by25 45% byFirst 58% loose 29% taken 13% made 34% gapshot 1.24 cpu 53
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 42 by 64% theirs 64% by25 57% byFirst 57% loose 55% taken 24% made 29% gapshot 0.65 cpu 49
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 42 by 48% theirs 48% by25 48% byFirst 48% loose 48% taken 17% made 36% gapshot 0.68 cpu 51
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 50 by 54% theirs 54% by25 54% byFirst 42% loose 58% taken 42% made 24% gapshot 1.14 cpu 47
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 46 by 70% theirs 70% by25 70% byFirst 57% loose 43% taken 30% made 41% gapshot 2.11 cpu 46
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 40 by 80% theirs 80% by25 75% byFirst 78% loose 30% taken 13% made 38% gapshot 1.38 cpu 47
+fake old across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 27%, gap 1.70, from 6.7 m, in 73%; gap by try 1.64 1.69 1.76 1.82 1.70
+fake most across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 7%, gap 1.25, from 6.6 m, in 47%; gap by try 1.24 1.38 1.33 1.25 1.35
+fake all across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 0%, gap 0.91, from 7.0 m, in 43%; gap by try 1.12 0.92 0.93 0.87 0.72
+fake nomem across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 0%, gap 0.94, from 6.7 m, in 40%; gap by try 1.15 0.93 0.96 1.07 0.83
+fake old back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 100%, gap 2.47, from 7.7 m, in 93%; gap by try 2.47 2.53 2.69 2.49 2.33
+fake most back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 80%, gap 2.40, from 7.6 m, in 93%; gap by try 2.81 1.81 2.69 2.67 2.40
+fake nomem back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 70%, gap 2.21, from 7.8 m, in 83%; gap by try 2.40 2.11 2.30 1.77 2.23
+fake all back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 10%, gap 1.43, from 7.7 m, in 63%; gap by try 1.78 1.52 1.35 1.31 1.31
+fake old across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 27%, gap 1.68, from 6.8 m, in 70%; gap by try 1.65 1.65 1.67 1.79 1.77
+fake most across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 0%, gap 1.23, from 6.6 m, in 43%; gap by try 1.01 1.09 1.41 0.90 1.71
+fake nomem across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 0%, gap 1.05, from 6.7 m, in 53%; gap by try 1.21 0.99 0.99 1.06 0.98
+fake all across: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 0%, gap 0.94, from 6.9 m, in 43%; gap by try 1.28 0.72 0.91 1.09 0.94
+fake most back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 80%, gap 2.60, from 7.6 m, in 73%; gap by try 2.79 2.17 2.59 2.59 2.87
+fake old back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 100%, gap 2.54, from 7.8 m, in 87%; gap by try 2.47 2.51 2.55 2.59 2.70
+fake nomem back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 53%, gap 2.08, from 7.7 m, in 60%; gap by try 1.68 1.31 2.19 2.40 2.19
+fake all back: 30 rounds, shots 30, no shot 0; free (over 1.8 m) 10%, gap 1.29, from 7.8 m, in 30%; gap by try 1.60 1.33 1.35 1.30 1.25
+chase old put 0.1 behind 0.75 aside, of 5: -0.2 s: 0 (in 1, at the jump 0.75 m, behind -0.11) | 0 s: 0 (in 2, at the jump 0.78 m, behind 0.08) | 0.1 s: 0 (in 0, at the jump 0.86 m, behind 0.02) | 0.2 s: 0 (in 2, at the jump 0.94 m, behind 0.13) | 0.3 s: 0 (in 2, at the jump 0.99 m, behind 0.37)
+chase most put 0.1 behind 0.75 aside, of 5: -0.2 s: 0 (in 1, at the jump 0.77 m, behind 0.04) | 0 s: 2 (in 1, at the jump 0.69 m, behind -0.20) | 0.1 s: 1 (in 0, at the jump 0.63 m, behind -0.06) | 0.2 s: 0 (in 1, at the jump 0.67 m, behind 0.05) | 0.3 s: 1 (in 1, at the jump 0.67 m, behind -0.20)
+chase old put 0.1 behind 0.75 aside, of 5: -0.2 s: 0 (in 2, at the jump 0.75 m, behind -0.11) | 0 s: 0 (in 1, at the jump 0.78 m, behind 0.08) | 0.1 s: 0 (in 0, at the jump 0.86 m, behind 0.02) | 0.2 s: 0 (in 0, at the jump 0.94 m, behind 0.13) | 0.3 s: 0 (in 1, at the jump 0.99 m, behind 0.37)
+chase most put 0.1 behind 0.75 aside, of 5: -0.2 s: 0 (in 1, at the jump 0.77 m, behind 0.04) | 0 s: 2 (in 0, at the jump 0.68 m, behind -0.20) | 0.1 s: 1 (in 1, at the jump 0.63 m, behind -0.12) | 0.2 s: 0 (in 2, at the jump 0.63 m, behind 0.05) | 0.3 s: 2 (in 0, at the jump 0.69 m, behind -0.21)
+chase old put 0.7 behind 0.3 aside, of 5: -0.2 s: 0 (in 3, at the jump 1.42 m, behind 1.37) | 0 s: 0 (in 4, at the jump 0.65 m, behind 0.56) | 0.1 s: 0 (in 3, at the jump 0.67 m, behind 0.58) | 0.2 s: 0 (in 4, at the jump 0.93 m, behind 0.78) | 0.3 s: 0 (in 4, at the jump 1.03 m, behind 0.95)
+chase most put 0.7 behind 0.3 aside, of 5: -0.2 s: 0 (in 0, at the jump 0.67 m, behind 0.62) | 0 s: 4 (in 1, at the jump 0.70 m, behind -0.12) | 0.1 s: 2 (in 4, at the jump 0.65 m, behind -0.07) | 0.2 s: 1 (in 4, at the jump 0.77 m, behind 0.51) | 0.3 s: 0 (in 5, at the jump 0.89 m, behind 0.79)
+chase old put 0.7 behind 0.3 aside, of 5: -0.2 s: 0 (in 4, at the jump 1.42 m, behind 1.37) | 0 s: 0 (in 4, at the jump 0.65 m, behind 0.58) | 0.1 s: 0 (in 2, at the jump 0.78 m, behind 0.67) | 0.2 s: 0 (in 4, at the jump 0.94 m, behind 0.81) | 0.3 s: 0 (in 4, at the jump 0.94 m, behind 0.82)
+chase old put 1 behind 0 aside, of 5: -0.2 s: 0 (in 2, at the jump 0.90 m, behind 0.90) | 0 s: 0 (in 5, at the jump 0.84 m, behind 0.84) | 0.1 s: 0 (in 4, at the jump 0.65 m, behind 0.65) | 0.2 s: 0 (in 5, at the jump 0.76 m, behind 0.76) | 0.3 s: 0 (in 4, at the jump 0.96 m, behind 0.96)
+chase most put 0.7 behind 0.3 aside, of 5: -0.2 s: 0 (in 0, at the jump 0.67 m, behind 0.62) | 0 s: 5 (in 0, at the jump 0.71 m, behind -0.13) | 0.1 s: 3 (in 2, at the jump 0.65 m, behind -0.07) | 0.2 s: 2 (in 3, at the jump 0.77 m, behind 0.51) | 0.3 s: 0 (in 2, at the jump 0.89 m, behind 0.79)
+chase most put 1 behind 0 aside, of 5: -0.2 s: 0 (in 3, at the jump 0.90 m, behind 0.90) | 0 s: 5 (in 1, at the jump 0.64 m, behind 0.64) | 0.1 s: 0 (in 4, at the jump 0.82 m, behind 0.81) | 0.2 s: 0 (in 5, at the jump 1.04 m, behind 1.03) | 0.3 s: 0 (in 4, at the jump 1.27 m, behind 1.27)
+chase old put 1 behind 0 aside, of 5: -0.2 s: 0 (in 4, at the jump 0.90 m, behind 0.90) | 0 s: 0 (in 4, at the jump 0.84 m, behind 0.84) | 0.1 s: 0 (in 3, at the jump 0.65 m, behind 0.65) | 0.2 s: 0 (in 3, at the jump 0.76 m, behind 0.76) | 0.3 s: 0 (in 4, at the jump 0.96 m, behind 0.96)
+chase old put 1.4 behind 0 aside, of 5: -0.2 s: 0 (in 1, at the jump 1.30 m, behind 1.30) | 0 s: 0 (in 4, at the jump 1.24 m, behind 1.24) | 0.1 s: 0 (in 3, at the jump 1.05 m, behind 1.05) | 0.2 s: 0 (in 4, at the jump 0.93 m, behind 0.93) | 0.3 s: 0 (in 2, at the jump 0.86 m, behind 0.86)
+chase most put 1 behind 0 aside, of 5: -0.2 s: 0 (in 5, at the jump 0.90 m, behind 0.90) | 0 s: 5 (in 1, at the jump 0.64 m, behind 0.64) | 0.1 s: 0 (in 3, at the jump 0.82 m, behind 0.81) | 0.2 s: 0 (in 5, at the jump 1.04 m, behind 1.03) | 0.3 s: 0 (in 5, at the jump 1.27 m, behind 1.27)
+chase most put 1.4 behind 0 aside, of 5: -0.2 s: 0 (in 1, at the jump 1.30 m, behind 1.30) | 0 s: 0 (in 4, at the jump 1.24 m, behind 1.24) | 0.1 s: 0 (in 3, at the jump 1.05 m, behind 1.05) | 0.2 s: 2 (in 2, at the jump 0.94 m, behind 0.94) | 0.3 s: 4 (in 1, at the jump 0.88 m, behind 0.87)
+chase old put 1.4 behind 0 aside, of 5: -0.2 s: 0 (in 3, at the jump 1.30 m, behind 1.30) | 0 s: 0 (in 3, at the jump 1.24 m, behind 1.24) | 0.1 s: 0 (in 3, at the jump 1.05 m, behind 1.05) | 0.2 s: 0 (in 4, at the jump 0.93 m, behind 0.93) | 0.3 s: 0 (in 4, at the jump 0.86 m, behind 0.86)
+chase old put 2 behind 0 aside, of 5: -0.2 s: 0 (in 4, at the jump 1.90 m, behind 1.90) | 0 s: 0 (in 5, at the jump 1.84 m, behind 1.84) | 0.1 s: 0 (in 5, at the jump 1.65 m, behind 1.65) | 0.2 s: 0 (in 1, at the jump 1.53 m, behind 1.53) | 0.3 s: 0 (in 4, at the jump 1.46 m, behind 1.46)
+chase most put 1.4 behind 0 aside, of 5: -0.2 s: 0 (in 4, at the jump 1.30 m, behind 1.30) | 0 s: 0 (in 4, at the jump 1.24 m, behind 1.24) | 0.1 s: 0 (in 2, at the jump 1.05 m, behind 1.05) | 0.2 s: 4 (in 3, at the jump 0.94 m, behind 0.94) | 0.3 s: 5 (in 1, at the jump 0.88 m, behind 0.87)
+chase most put 2 behind 0 aside, of 5: -0.2 s: 0 (in 2, at the jump 1.90 m, behind 1.90) | 0 s: 0 (in 2, at the jump 1.84 m, behind 1.84) | 0.1 s: 0 (in 4, at the jump 1.65 m, behind 1.65) | 0.2 s: 0 (in 4, at the jump 1.54 m, behind 1.54) | 0.3 s: 0 (in 3, at the jump 1.48 m, behind 1.48)
+chase old put 2 behind 0 aside, of 5: -0.2 s: 0 (in 3, at the jump 1.90 m, behind 1.90) | 0 s: 0 (in 5, at the jump 1.84 m, behind 1.84) | 0.1 s: 0 (in 3, at the jump 1.65 m, behind 1.65) | 0.2 s: 0 (in 2, at the jump 1.53 m, behind 1.53) | 0.3 s: 0 (in 4, at the jump 1.46 m, behind 1.46)
+chase old put -1.2 behind 0 aside, of 5: -0.2 s: 0 (in 1, at the jump 3.69 m, behind -2.82) | 0 s: 0 (in 3, at the jump 3.47 m, behind 1.25) | 0.1 s: 0 (in 5, at the jump 3.48 m, behind 1.67) | 0.2 s: 0 (in 3, at the jump 3.38 m, behind 1.94) | 0.3 s: 0 (in 4, at the jump 3.19 m, behind 2.13)
+chase most put 2 behind 0 aside, of 5: -0.2 s: 0 (in 4, at the jump 1.90 m, behind 1.90) | 0 s: 0 (in 4, at the jump 1.84 m, behind 1.84) | 0.1 s: 0 (in 4, at the jump 1.65 m, behind 1.65) | 0.2 s: 0 (in 4, at the jump 1.54 m, behind 1.54) | 0.3 s: 0 (in 5, at the jump 1.48 m, behind 1.48)
+chase most put -1.2 behind 0 aside, of 5: -0.2 s: 0 (in 3, at the jump 3.69 m, behind -2.81) | 0 s: 0 (in 5, at the jump 3.47 m, behind 1.25) | 0.1 s: 0 (in 3, at the jump 3.48 m, behind 1.67) | 0.2 s: 0 (in 3, at the jump 3.38 m, behind 1.94) | 0.3 s: 0 (in 4, at the jump 3.19 m, behind 2.13)
+chase old put -1.2 behind 0 aside, of 5: -0.2 s: 0 (in 4, at the jump 3.69 m, behind -2.81) | 0 s: 0 (in 4, at the jump 3.47 m, behind 1.25) | 0.1 s: 0 (in 5, at the jump 3.48 m, behind 1.67) | 0.2 s: 0 (in 4, at the jump 3.38 m, behind 1.94) | 0.3 s: 0 (in 3, at the jump 3.19 m, behind 2.13)
+chase most put -1.2 behind 0 aside, of 5: -0.2 s: 0 (in 3, at the jump 3.69 m, behind -2.81) | 0 s: 0 (in 5, at the jump 3.47 m, behind 1.25) | 0.1 s: 0 (in 5, at the jump 3.48 m, behind 1.67) | 0.2 s: 0 (in 5, at the jump 3.38 m, behind 1.94) | 0.3 s: 0 (in 3, at the jump 3.19 m, behind 2.13)
+se":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 41 by 68% theirs 71% by25 61% byFirst 63% loose 37% taken 10% made 44% gapshot 2.00 cpu 47
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 43 by 67% theirs 67% by25 56% byFirst 67% loose 33% taken 16% made 40% gapshot 1.90 cpu 46
+:1,"shield":1,"ease":1,"square":0,"chest":0,"trust":0,"mem":0,"run":0,"reach":0}} 48 by 10% theirs 10% by25 0% byFirst 8% loose 23% taken 8% made 15% gapshot 0.65 cpu 56
+":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":0,"mem":0,"run":1,"reach":1}} 46 by 0% theirs 0% by25 0% byFirst 0% loose 22% taken 13% made 15% gapshot 0.64 cpu 55
+1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 38 by 18% theirs 18% by25 5% byFirst 13% loose 34% taken 5% made 76% gapshot 1.60 cpu 43
+hield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 40 by 43% theirs 43% by25 15% byFirst 40% loose 25% taken 10% made 43% gapshot 1.11 cpu 44
+1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 40 by 40% theirs 40% by25 30% byFirst 38% loose 5% taken 0% made 60% gapshot 1.00 cpu 43
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 41 by 61% theirs 61% by25 59% byFirst 56% loose 32% taken 5% made 54% gapshot 0.65 cpu 42
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 54 by 54% theirs 54% by25 54% byFirst 54% loose 46% taken 46% made 19% gapshot 1.39 cpu 40
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 40 by 33% theirs 33% by25 23% byFirst 30% loose 25% taken 18% made 45% gapshot 0.82 cpu 47
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 56 by 46% theirs 46% by25 46% byFirst 46% loose 54% taken 54% made 14% gapshot 1.42 cpu 40
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 44 by 77% theirs 77% by25 68% byFirst 70% loose 16% taken 5% made 36% gapshot 0.89 cpu 43
+shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 42 by 79% theirs 79% by25 64% byFirst 79% loose 21% taken 7% made 55% gapshot 2.02 cpu 44
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 43 by 74% theirs 74% by25 60% byFirst 72% loose 14% taken 5% made 49% gapshot 1.96 cpu 43
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 39 by 46% theirs 46% by25 26% byFirst 46% loose 23% taken 15% made 41% gapshot 0.77 cpu 45
+ase":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 39 by 54% theirs 54% by25 31% byFirst 49% loose 21% taken 8% made 44% gapshot 1.22 cpu 46
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 44 by 41% theirs 41% by25 36% byFirst 41% loose 50% taken 30% made 32% gapshot 0.70 cpu 44
+"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 38 by 42% theirs 42% by25 29% byFirst 42% loose 24% taken 8% made 50% gapshot 1.12 cpu 45
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 39 by 56% theirs 56% by25 41% byFirst 49% loose 44% taken 13% made 46% gapshot 0.79 cpu 45
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 45 by 69% theirs 69% by25 67% byFirst 60% loose 42% taken 31% made 42% gapshot 1.25 cpu 44
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 48 by 56% theirs 56% by25 56% byFirst 50% loose 50% taken 42% made 29% gapshot 2.03 cpu 42
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 42 by 83% theirs 83% by25 74% byFirst 76% loose 29% taken 14% made 45% gapshot 0.97 cpu 45
+ase":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 40 by 75% theirs 75% by25 70% byFirst 70% loose 15% taken 0% made 50% gapshot 1.95 cpu 44
+"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 41 by 88% theirs 88% by25 76% byFirst 80% loose 22% taken 5% made 41% gapshot 1.72 cpu 42
+":1,"shield":1,"ease":1,"square":0,"chest":0,"trust":0,"mem":0,"run":0,"reach":0}} 49 by 8% theirs 8% by25 2% byFirst 6% loose 20% taken 14% made 27% gapshot 0.65 cpu 52
+":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":0,"mem":0,"run":1,"reach":1}} 49 by 8% theirs 8% by25 0% byFirst 6% loose 35% taken 10% made 18% gapshot 0.65 cpu 53
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 39 by 23% theirs 23% by25 3% byFirst 13% loose 44% taken 18% made 51% gapshot 1.51 cpu 44
+":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 47 by 0% theirs 2% by25 0% byFirst 0% loose 60% taken 30% made 28% gapshot 0.66 cpu 54
+hield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 40 by 35% theirs 35% by25 15% byFirst 33% loose 25% taken 10% made 68% gapshot 0.96 cpu 42
+1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 40 by 53% theirs 53% by25 40% byFirst 53% loose 0% taken 0% made 78% gapshot 0.96 cpu 43
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 39 by 46% theirs 46% by25 36% byFirst 38% loose 38% taken 8% made 46% gapshot 0.81 cpu 43
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 39 by 44% theirs 44% by25 31% byFirst 41% loose 23% taken 13% made 54% gapshot 0.97 cpu 42
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 60 by 37% theirs 37% by25 37% byFirst 37% loose 63% taken 63% made 15% gapshot 1.40 cpu 37
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 60 by 35% theirs 35% by25 35% byFirst 35% loose 65% taken 65% made 12% gapshot 1.38 cpu 40
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1}} 42 by 69% theirs 69% by25 64% byFirst 64% loose 29% taken 2% made 45% gapshot 1.50 cpu 42
+hield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1}} 43 by 84% theirs 84% by25 67% byFirst 81% loose 21% taken 14% made 37% gapshot 1.46 cpu 43
+"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 43 by 58% theirs 58% by25 47% byFirst 53% loose 19% taken 12% made 51% gapshot 1.90 cpu 40
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 37 by 43% theirs 43% by25 30% byFirst 35% loose 38% taken 22% made 41% gapshot 0.97 cpu 44
+se":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 39 by 51% theirs 51% by25 41% byFirst 49% loose 26% taken 10% made 51% gapshot 1.26 cpu 43
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 40 by 50% theirs 50% by25 38% byFirst 45% loose 35% taken 18% made 38% gapshot 1.17 cpu 42
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 42 by 55% theirs 55% by25 50% byFirst 55% loose 45% taken 24% made 29% gapshot 0.94 cpu 42
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 40 by 53% theirs 53% by25 38% byFirst 45% loose 48% taken 20% made 40% gapshot 0.97 cpu 42
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 48 by 60% theirs 60% by25 60% byFirst 56% loose 44% taken 38% made 27% gapshot 1.23 cpu 41
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 47 by 64% theirs 64% by25 64% byFirst 51% loose 49% taken 34% made 36% gapshot 1.73 cpu 43
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0,"reach":1},"off":"mix"} 44 by 66% theirs 66% by25 55% byFirst 64% loose 41% taken 18% made 27% gapshot 1.96 cpu 44
+ase":1,"square":1,"chest":1,"trust":1,"mem":1,"run":0.5,"reach":1},"off":"mix"} 41 by 80% theirs 80% by25 61% byFirst 78% loose 17% taken 7% made 54% gapshot 2.12 cpu 43
+ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1},"off":"mix"} 40 by 73% theirs 73% by25 58% byFirst 70% loose 28% taken 10% made 35% gapshot 1.98 cpu 44
+":1,"shield":1,"ease":1,"square":0,"chest":0,"trust":0,"mem":0,"run":0,"reach":0}} 49 by 4% theirs 4% by25 0% byFirst 4% loose 20% taken 12% made 24% gapshot 0.64 cpu 52
+,"shield":1,"ease":1,"square":1,"chest":1,"trust":0,"mem":0,"run":1,"reach":1}} 48 by 13% theirs 13% by25 2% byFirst 10% loose 27% taken 13% made 27% gapshot 0.65 cpu 52
+":1,"shield":1,"ease":1,"square":1,"chest":1,"trust":1,"mem":1,"run":1,"reach":1}} 45 by 7% theirs 7% by25 0% byFirst 4% loose 49% taken 11% made 20% gapshot 0.65 cpu 52
