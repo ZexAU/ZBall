@@ -1,0 +1,1 @@
+a 32 loose 25 why {"poked":24,"loose off his body":1} ball was {"hand":24,"air":1} goes to {"back":16,"taken":9} | speed 4.83 (1.42-6.49) | ends after s 0.23 (0.21-0.27) | lag attacker 0.18 (0.18-0.18) guard 0.18 (0.18-0.18) | leap cm at loss 4.03 (1.19-5.30) at pick up 4.10 (3.74-4.61)
