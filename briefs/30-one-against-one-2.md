@@ -1,6 +1,10 @@
 # 30: One against one, second round: a guard that holds, and a camera to see him with
 
-CJ, 24 Dec 2026, steering topic 26's page: 19:12 "trying the 1v1, camera is locked so it's hard to see much"; 19:13 "in the 1v1 you can sprint forward, pull back and the defender keeps his momenrum and you create space. but it wont let me download the log in this one". He has not yet said G or H; if he picks before this starts, the Mediator writes it here.
+CJ, 24 Dec 2026, steering topic 26's page: 19:12 "trying the 1v1, camera is locked so it's hard to see much"; 19:13 "in the 1v1 you can sprint forward, pull back and the defender keeps his momenrum and you create space. but it wont let me download the log in this one". 
+
+**Added 24 Dec, 20:00, after this topic was taken.** CJ, 19:57, on H (way (a)): "H feels like it's trying to be grounded but it basically just doesn't function from first impression. you get stuck and have no assistance recovering". So way (a) is out for now, and two things of his come with it:
+- **Grounded is right, stuck is not.** What he saw H trying to be, feet under him and low, is what a guard should look like; the way (b) or today's guard may take from it only what costs no answer to the stick.
+- **Recovering is a question of its own (5):** he is wrong-footed, bumped or beaten by a step, L2 held or not. How long until his body goes where the stick says, and until he is between his man and the rim again or has clearly lost it? What helps a person there (he turns his hips and runs, then squares up, without letting go of L2), with no speed he does not have? Measure it for today's guard and way (b), and show it on the page.
 
 Known (results 26 with its check):
 - Way (b), his own running and near his man the game's slide, holds better than way (a), who goes down nearly on all fours and is too slow backwards for want of recordings.
