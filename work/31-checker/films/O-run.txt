@@ -1,0 +1,14 @@
+O-run stand1 square1 chest1 trust1 mem1 run1 reach1 rtc undefined
+  live | dribble | 7.41 | 1.21 | turned 1 |  |  | You attack. You 0, he 0
+  live | dribble | 6.92 | 0.68 | turned 13 |  |  | You attack. You 0, he 0
+  live | dribble | 6.52 | 0.62 | turned 28 |  | ball off his body | You attack. You 0, he 0
+  live | free | 6.29 | 0.66 | turned 89 |  | loose off his body | You attack. You 0, he 0
+  live | free | 6.13 | 0.68 | turned 108 |  | loose off his body | You attack. You 0, he 0
+  live | dribble | 6.09 | 0.77 | turned 119 |  | loose off his body | You attack. You 0, he 0
+  live | dribble | 5.92 | 0.64 | turned 15 |  | loose off his body | You attack. You 0, he 0
+  live | dribble | 5.81 | 0.81 | turned 6 |  | loose off his body | You attack. You 0, he 0
+  live | dribble | 5.51 | 0.82 | turned 21 |  | loose off his body | You attack. You 0, he 0
+  live | dribble | 5.06 | 0.67 | turned 41 |  | loose off his body | You attack. You 0, he 0
+  live | free | 4.76 | 0.65 | turned 85 |  | loose off his body | You attack. You 0, he 0
+  over | held | 4.73 | 0.87 | turned 138 |  | taken | Taken away. You 0, he 0
+errors []

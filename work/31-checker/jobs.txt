@@ -1,0 +1,90 @@
+node mine31.js /home/user/g31 back old 901 8
+node mine31.js /home/user/g31 back most 901 8
+node mine31.js /home/user/g31 back all 901 8
+node mine31.js /home/user/g31 pback old 901 8
+node mine31.js /home/user/g31 pback all 901 8
+node mine31.js /home/user/g31 pback most 901 8
+node mine31.js /home/user/g31 start old 901 8
+node mine31.js /home/user/g31 start tr 901 8
+node mine31.js /home/user/g31 start all 901 8
+node mine31.js /home/user/g31 start sq 901 8
+node mine31.js /home/user/g31 back old 902 8
+node mine31.js /home/user/g31 back most 902 8
+node mine31.js /home/user/g31 back all 902 8
+node mine31.js /home/user/g31 pback old 902 8
+node mine31.js /home/user/g31 pback all 902 8
+node mine31.js /home/user/g31 pback most 902 8
+node mine31.js /home/user/g31 start old 902 8
+node mine31.js /home/user/g31 start tr 902 8
+node mine31.js /home/user/g31 start all 902 8
+node mine31.js /home/user/g31 start sq 902 8
+node mine31.js /home/user/g31 back sq 901 6
+node run.js /home/user/g31 rows/q4-bot-no-0-911.json "$(cat rows/q4-bot-no-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-0.5-911.json "$(cat rows/q4-bot-no-0.5-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-1-911.json "$(cat rows/q4-bot-no-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-0-911.json "$(cat rows/q4-bot-late-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-1-911.json "$(cat rows/q4-bot-late-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-0-911.json "$(cat rows/q4-bot-chases-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-1-911.json "$(cat rows/q4-bot-chases-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0-911.json "$(cat rows/q4-bot-lazy-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0.5-911.json "$(cat rows/q4-bot-lazy-0.5-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-1-911.json "$(cat rows/q4-bot-lazy-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0-911.json "$(cat rows/q4-mix-no-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0.5-911.json "$(cat rows/q4-mix-no-0.5-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-1-911.json "$(cat rows/q4-mix-no-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-0-911.json "$(cat rows/q4-mix-late-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-1-911.json "$(cat rows/q4-mix-late-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-0-911.json "$(cat rows/q4-mix-chases-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-1-911.json "$(cat rows/q4-mix-chases-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0-911.json "$(cat rows/q4-mix-lazy-0-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0.5-911.json "$(cat rows/q4-mix-lazy-0.5-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-1-911.json "$(cat rows/q4-mix-lazy-1-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-old-911.json "$(cat rows/off-old-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-most-911.json "$(cat rows/off-most-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-all-911.json "$(cat rows/off-all-911.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-0-912.json "$(cat rows/q4-bot-no-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-0.5-912.json "$(cat rows/q4-bot-no-0.5-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-1-912.json "$(cat rows/q4-bot-no-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-0-912.json "$(cat rows/q4-bot-late-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-1-912.json "$(cat rows/q4-bot-late-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-0-912.json "$(cat rows/q4-bot-chases-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-1-912.json "$(cat rows/q4-bot-chases-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0-912.json "$(cat rows/q4-bot-lazy-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0.5-912.json "$(cat rows/q4-bot-lazy-0.5-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-1-912.json "$(cat rows/q4-bot-lazy-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0-912.json "$(cat rows/q4-mix-no-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0.5-912.json "$(cat rows/q4-mix-no-0.5-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-1-912.json "$(cat rows/q4-mix-no-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-0-912.json "$(cat rows/q4-mix-late-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-1-912.json "$(cat rows/q4-mix-late-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-0-912.json "$(cat rows/q4-mix-chases-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-1-912.json "$(cat rows/q4-mix-chases-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0-912.json "$(cat rows/q4-mix-lazy-0-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0.5-912.json "$(cat rows/q4-mix-lazy-0.5-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-1-912.json "$(cat rows/q4-mix-lazy-1-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-old-912.json "$(cat rows/off-old-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-most-912.json "$(cat rows/off-most-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-all-912.json "$(cat rows/off-all-912.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-0-913.json "$(cat rows/q4-bot-no-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-0.5-913.json "$(cat rows/q4-bot-no-0.5-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-no-1-913.json "$(cat rows/q4-bot-no-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-0-913.json "$(cat rows/q4-bot-late-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-late-1-913.json "$(cat rows/q4-bot-late-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-0-913.json "$(cat rows/q4-bot-chases-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-chases-1-913.json "$(cat rows/q4-bot-chases-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0-913.json "$(cat rows/q4-bot-lazy-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-0.5-913.json "$(cat rows/q4-bot-lazy-0.5-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-bot-lazy-1-913.json "$(cat rows/q4-bot-lazy-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0-913.json "$(cat rows/q4-mix-no-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-0.5-913.json "$(cat rows/q4-mix-no-0.5-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-no-1-913.json "$(cat rows/q4-mix-no-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-0-913.json "$(cat rows/q4-mix-late-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-late-1-913.json "$(cat rows/q4-mix-late-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-0-913.json "$(cat rows/q4-mix-chases-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-chases-1-913.json "$(cat rows/q4-mix-chases-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0-913.json "$(cat rows/q4-mix-lazy-0-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-0.5-913.json "$(cat rows/q4-mix-lazy-0.5-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/q4-mix-lazy-1-913.json "$(cat rows/q4-mix-lazy-1-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-old-913.json "$(cat rows/off-old-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-most-913.json "$(cat rows/off-most-913.cfg)" | tail -c 170
+node run.js /home/user/g31 rows/off-all-913.json "$(cat rows/off-all-913.cfg)" | tail -c 170

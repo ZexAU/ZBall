@@ -1,0 +1,12 @@
+node mine31b.js /home/user/g31 fake old 921 6
+node mine31b.js /home/user/g31 fake most 921 6
+node mine31b.js /home/user/g31 fake nomem 921 6
+node mine31b.js /home/user/g31 fake all 921 6
+node mine31b.js /home/user/g31 fake old 922 6
+node mine31b.js /home/user/g31 fake most 922 6
+node mine31b.js /home/user/g31 fake nomem 922 6
+node mine31b.js /home/user/g31 fake all 922 6
+node mine31b.js /home/user/g31 chase old 921 5
+node mine31b.js /home/user/g31 chase most 921 5
+node mine31b.js /home/user/g31 chase old 922 5
+node mine31b.js /home/user/g31 chase most 922 5

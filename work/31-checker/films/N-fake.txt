@@ -1,0 +1,16 @@
+N-fake stand1 square0 chest0 trust0 mem0 run0 reach0 rtc undefined
+  live | dribble | 7.37 | 1.17 | turned 2 |  |  | You attack. You 0, he 0
+  live | dribble | 6.93 | 0.7 | turned 106 |  |  | You attack. You 0, he 0
+  live | dribble | 6.93 | 1.4 | turned 160 |  |  | You attack. You 0, he 0
+  live | dribble | 6.95 | 1.86 | turned 125 |  |  | You attack. You 0, he 0
+  live | dribble | 7.01 | 1.98 | turned 81 |  |  | You attack. You 0, he 0
+  live | dribble | 7.07 | 1.83 | turned 59 |  |  | You attack. You 0, he 0
+  live | free | 7.14 | 1.7 | turned 53 |  |  | You attack. You 0, he 0
+  live | free | 7.21 | 1.59 | turned 46 |  |  | You attack. You 0, he 0
+  live | free | 7.27 | 1.48 | turned 12 |  |  | You attack. You 0, he 0
+  live | free | 7.31 | 1.3 | turned 59 |  |  | You attack. You 0, he 0
+  live | free | 7.32 | 1.26 | turned 0 |  |  | You attack. You 0, he 0
+  live | free | 7.32 | 1.27 | turned 9 |  |  | You attack. You 0, he 0
+  live | free | 7.33 | 1.27 | turned 0 |  |  | You attack. You 0, he 0
+  over | free | 7.32 | 1.27 | turned 0 |  |  | It is in. You 1, he 0
+errors []

@@ -1,0 +1,23 @@
+M-chase stand1 square1 chest1 trust0 mem0 run1 reach1 rtc undefined
+  live | dribble | 7.38 | 1.12 | turned 1 |  |  | You guard. You 0, he 0
+  live | dribble | 7.04 | 0.68 | turned 73 |  |  | You guard. You 0, he 0
+  live | dribble | 6.89 | 0.84 | turned 146 |  |  | You guard. You 0, he 0
+  live | dribble | 6.49 | 1.06 | turned 139 |  |  | You guard. You 0, he 0
+  live | dribble | 6 | 1.04 | turned 109 |  |  | You guard. You 0, he 0
+  live | dribble | 5.27 | 0.83 | turned 140 |  |  | You guard. You 0, he 0
+  live | dribble | 4.7 | 0.91 | turned 174 |  |  | You guard. You 0, he 0
+  live | dribble | 4.26 | 1.68 | turned 160 |  | hands | You guard. You 0, he 0
+  live | dribble | 3.89 | 2.2 | turned 127 |  | hands | You guard. You 0, he 0
+  live | dribble | 3.55 | 2.24 | turned 126 |  | hands | You guard. You 0, he 0
+  live | dribble | 2.96 | 2.22 | turned 146 |  | hands | You guard. You 0, he 0
+  live | dribble | 2.29 | 2.25 | turned 163 |  | hands | You guard. You 0, he 0
+  live | held | 1.67 | 2.02 | turned 64 |  | hands | You guard. You 0, he 0
+  live | held | 1.12 | 1.36 | turned 19 |  | hands | You guard. You 0, he 0
+  live | held | 0.92 | 0.64 | turned 87 |  | hands | You guard. You 0, he 0
+  live | free | 0.8 | 0.64 | turned 78 |  | hands | You guard. You 0, he 0
+  live | free | 0.66 | 0.64 | turned 67 |  | hands | You guard. You 0, he 0
+  live | free | 0.51 | 0.7 | turned 56 |  | hands | You guard. You 0, he 0
+  live | free | 0.1 | 0.67 | turned 111 |  | hands | You guard. You 0, he 0
+  live | dribble | 0.18 | 0.65 | turned 86 |  | by him: hands | You guard. You 0, he 0
+  over | dribble | 0.28 | 0.65 | turned 17 |  | by him: hands | Missed. You 0, he 0
+errors []

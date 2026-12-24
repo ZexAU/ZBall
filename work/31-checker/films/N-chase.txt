@@ -1,0 +1,23 @@
+N-chase stand1 square0 chest0 trust0 mem0 run0 reach0 rtc undefined
+  live | dribble | 7.38 | 1.12 | turned 1 |  |  | You guard. You 0, he 0
+  live | dribble | 7.04 | 0.68 | turned 74 |  |  | You guard. You 0, he 0
+  live | dribble | 6.9 | 0.83 | turned 144 |  |  | You guard. You 0, he 0
+  live | dribble | 6.51 | 1.01 | turned 138 |  |  | You guard. You 0, he 0
+  live | dribble | 6.04 | 1.24 | turned 134 |  |  | You guard. You 0, he 0
+  live | dribble | 5.33 | 1.47 | turned 148 |  |  | You guard. You 0, he 0
+  live | dribble | 4.7 | 1.55 | turned 161 |  |  | You guard. You 0, he 0
+  live | dribble | 4.2 | 1.41 | turned 165 |  | hands | You guard. You 0, he 0
+  live | dribble | 3.82 | 1.15 | turned 178 |  | hands | You guard. You 0, he 0
+  live | dribble | 3.46 | 0.81 | turned 82 |  | hands | You guard. You 0, he 0
+  live | free | 2.88 | 0.69 | turned 108 |  | loose off his body | You guard. You 0, he 0
+  live | free | 2.5 | 1.26 | turned 154 |  | loose off his body | You guard. You 0, he 0
+  live | dribble | 2.28 | 2.18 | turned 159 |  | loose off his body | You guard. You 0, he 0
+  live | held | 1.92 | 2.87 | turned 168 |  | loose off his body | You guard. You 0, he 0
+  live | held | 1.57 | 3.37 | turned 172 |  | loose off his body | You guard. You 0, he 0
+  live | held | 1.26 | 3.72 | turned 174 |  | loose off his body | You guard. You 0, he 0
+  live | held | 1.07 | 3.86 | turned 176 |  | loose off his body | You guard. You 0, he 0
+  live | free | 0.89 | 3.49 | turned 177 |  | loose off his body | You guard. You 0, he 0
+  live | free | 0.7 | 3.11 | turned 178 |  | loose off his body | You guard. You 0, he 0
+  live | free | 0.45 | 2.68 | turned 180 |  | loose off his body | You guard. You 0, he 0
+  over | free | 0.23 | 2.35 | turned 92 |  | loose off his body | It is in. You 0, he 1
+errors []

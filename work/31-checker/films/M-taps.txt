@@ -1,0 +1,26 @@
+M-taps stand1 square1 chest1 trust0 mem0 run1 reach1 rtc undefined
+  live | dribble | 7.32 | 1.11 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 6.96 | 0.66 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 6.85 | 0.65 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 6.63 | 0.67 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 6.42 | 0.63 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 6.15 | 0.68 | turned 9 |  |  | You attack. You 0, he 0
+  live | dribble | 5.82 | 0.66 | turned 3 |  |  | You attack. You 0, he 0
+  live | dribble | 5.65 | 0.65 | turned 24 |  |  | You attack. You 0, he 0
+  live | dribble | 5.47 | 0.66 | turned 23 |  |  | You attack. You 0, he 0
+  live | dribble | 5.42 | 0.7 | turned 10 |  |  | You attack. You 0, he 0
+  live | dribble | 5.14 | 0.77 | turned 2 |  |  | You attack. You 0, he 0
+  live | dribble | 4.79 | 0.78 | turned 3 |  |  | You attack. You 0, he 0
+  live | dribble | 4.6 | 0.64 | turned 9 |  |  | You attack. You 0, he 0
+  live | dribble | 4.46 | 0.66 | turned 7 |  |  | You attack. You 0, he 0
+  live | dribble | 4.29 | 0.67 | turned 4 |  |  | You attack. You 0, he 0
+  live | dribble | 3.91 | 0.77 | turned 0 |  |  | You attack. You 0, he 0
+  live | dribble | 3.56 | 0.96 | turned 1 |  |  | You attack. You 0, he 0
+  live | dribble | 3.2 | 0.7 | turned 6 |  |  | You attack. You 0, he 0
+  live | dribble | 3.13 | 0.64 | turned 6 |  |  | You attack. You 0, he 0
+  live | dribble | 3 | 0.62 | turned 5 |  |  | You attack. You 0, he 0
+  live | dribble | 2.7 | 0.63 | turned 22 |  |  | You attack. You 0, he 0
+  live | dribble | 2.5 | 0.77 | turned 19 |  |  | You attack. You 0, he 0
+  live | dribble | 2.16 | 0.65 | turned 4 |  |  | You attack. You 0, he 0
+  live | dribble | 2.09 | 0.65 | turned 2 |  |  | You attack. You 0, he 0
+errors []

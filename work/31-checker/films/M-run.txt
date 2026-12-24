@@ -1,0 +1,20 @@
+M-run stand1 square1 chest1 trust0 mem0 run1 reach1 rtc undefined
+  live | dribble | 7.41 | 1.21 | turned 1 |  |  | You attack. You 0, he 0
+  live | dribble | 6.92 | 0.7 | turned 15 |  |  | You attack. You 0, he 0
+  live | dribble | 6.41 | 0.89 | turned 29 |  |  | You attack. You 0, he 0
+  live | dribble | 5.86 | 0.99 | turned 65 |  |  | You attack. You 0, he 0
+  live | dribble | 5.25 | 0.94 | turned 120 |  |  | You attack. You 0, he 0
+  live | dribble | 4.52 | 0.92 | turned 141 |  |  | You attack. You 0, he 0
+  live | dribble | 3.72 | 0.88 | turned 164 |  |  | You attack. You 0, he 0
+  live | dribble | 2.83 | 0.71 | turned 178 |  |  | You attack. You 0, he 0
+  live | dribble | 2.18 | 0.66 | turned 160 |  |  | You attack. You 0, he 0
+  live | dribble | 1.61 | 0.67 | turned 101 |  |  | You attack. You 0, he 0
+  live | held | 1.07 | 0.68 | turned 28 |  |  | You attack. You 0, he 0
+  live | held | 0.76 | 0.68 | turned 2 |  |  | You attack. You 0, he 0
+  live | held | 0.6 | 0.68 | turned 8 |  |  | You attack. You 0, he 0
+  live | free | 0.46 | 0.68 | turned 13 |  |  | You attack. You 0, he 0
+  live | free | 0.29 | 0.65 | turned 18 |  |  | You attack. You 0, he 0
+  live | free | 0.13 | 0.7 | turned 6 |  |  | You attack. You 0, he 0
+  live | dribble | 0.1 | 0.65 | turned 2 |  | by him: plain | You attack. You 0, he 0
+  over | dribble | 0.11 | 0.64 | turned 7 |  | by him: plain | Missed. You 0, he 0
+errors []
