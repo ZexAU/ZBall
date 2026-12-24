@@ -98,3 +98,45 @@ off-today-chest-302	{"way":"today","newMan":0,"seed":302,"secs":180,"off":"chest
 off-a-zigzag-302	{"way":"a","newMan":1,"seed":302,"secs":180,"off":"zigzag"}
 off-b-zigzag-302	{"way":"b","newMan":1,"seed":302,"secs":180,"off":"zigzag"}
 off-today-zigzag-302	{"way":"today","newMan":0,"seed":302,"secs":180,"off":"zigzag"}
+def-newtoday-l2-201	{"way":"today","newMan":1,"seed":201,"secs":240,"def":"l2"}
+def-newtoday-no-201	{"way":"today","newMan":1,"seed":201,"secs":240,"def":"no"}
+def-newtoday-l2-202	{"way":"today","newMan":1,"seed":202,"secs":240,"def":"l2"}
+def-newtoday-no-202	{"way":"today","newMan":1,"seed":202,"secs":240,"def":"no"}
+def-a19-l2-201	{"way":"a","newMan":1,"seed":201,"secs":240,"def":"l2","gap":1.9}
+def-a19-l2-202	{"way":"a","newMan":1,"seed":202,"secs":240,"def":"l2","gap":1.9}
+soon-a-stop-401	{"way":"a","newMan":1,"seed":401,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-stop-401	{"way":"b","newMan":1,"seed":401,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-stop-401	{"way":"today","newMan":0,"seed":401,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-hands-401	{"way":"a","newMan":1,"seed":401,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-hands-401	{"way":"b","newMan":1,"seed":401,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-hands-401	{"way":"today","newMan":0,"seed":401,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-back-401	{"way":"a","newMan":1,"seed":401,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-back-401	{"way":"b","newMan":1,"seed":401,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-back-401	{"way":"today","newMan":0,"seed":401,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-feint-401	{"way":"a","newMan":1,"seed":401,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-feint-401	{"way":"b","newMan":1,"seed":401,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-feint-401	{"way":"today","newMan":0,"seed":401,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-arc-401	{"way":"a","newMan":1,"seed":401,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-arc-401	{"way":"b","newMan":1,"seed":401,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-arc-401	{"way":"today","newMan":0,"seed":401,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-stop-402	{"way":"a","newMan":1,"seed":402,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-stop-402	{"way":"b","newMan":1,"seed":402,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-stop-402	{"way":"today","newMan":0,"seed":402,"secs":180,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-hands-402	{"way":"a","newMan":1,"seed":402,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-hands-402	{"way":"b","newMan":1,"seed":402,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-hands-402	{"way":"today","newMan":0,"seed":402,"secs":180,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-back-402	{"way":"a","newMan":1,"seed":402,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-back-402	{"way":"b","newMan":1,"seed":402,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-back-402	{"way":"today","newMan":0,"seed":402,"secs":180,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-feint-402	{"way":"a","newMan":1,"seed":402,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-feint-402	{"way":"b","newMan":1,"seed":402,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-feint-402	{"way":"today","newMan":0,"seed":402,"secs":180,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-a-arc-402	{"way":"a","newMan":1,"seed":402,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-b-arc-402	{"way":"b","newMan":1,"seed":402,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+soon-today-arc-402	{"way":"today","newMan":0,"seed":402,"secs":180,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-a-411	{"way":"a","newMan":1,"both":true,"off":"mix","seed":411,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-b-411	{"way":"b","newMan":1,"both":true,"off":"mix","seed":411,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-newtoday-411	{"way":"today","newMan":1,"both":true,"off":"mix","seed":411,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-a-412	{"way":"a","newMan":1,"both":true,"off":"mix","seed":412,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-b-412	{"way":"b","newMan":1,"both":true,"off":"mix","seed":412,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}
+q4soon-newtoday-412	{"way":"today","newMan":1,"both":true,"off":"mix","seed":412,"secs":300,"pre":"CK.wait = 0.3; CK.arc = 1.5;"}

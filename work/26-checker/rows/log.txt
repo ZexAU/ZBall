@@ -1,2 +1,124 @@
 {"seed":101,"secs":300,"gap":1.4,"way":"today","newMan":0,"both":true,"off":"mix"} 50 by 6% theirs 8% by25 2% byFirst 6% loose 48% taken 12% made 30% gapshot 1.51 cpu 16
 {"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"back"} 27 by 7% theirs 7% by25 4% byFirst 4% loose 70% taken 15% made 30% gapshot 1.28 cpu 11
+{"seed":101,"secs":300,"gap":1.4,"way":"today","newMan":1,"both":true,"off":"mix"} 58 by 16% theirs 16% by25 2% byFirst 16% loose 34% taken 34% made 22% gapshot 1.68 cpu 45
+{"seed":102,"secs":300,"gap":1.4,"way":"a","newMan":1,"both":true,"off":"mix"} 60 by 32% theirs 32% by25 13% byFirst 23% loose 57% taken 33% made 13% gapshot 0.68 cpu 56
+{"seed":101,"secs":300,"gap":1.4,"way":"a","newMan":1,"both":true,"off":"mix"} 56 by 46% theirs 46% by25 18% byFirst 38% loose 36% taken 27% made 18% gapshot 0.71 cpu 61
+{"seed":102,"secs":300,"gap":1.4,"way":"today","newMan":0,"both":true,"off":"mix"} 50 by 0% theirs 0% by25 0% byFirst 0% loose 56% taken 8% made 46% gapshot 1.55 cpu 14
+{"seed":101,"secs":300,"gap":1.4,"way":"b","newMan":1,"both":true,"off":"mix"} 55 by 15% theirs 15% by25 5% byFirst 15% loose 36% taken 7% made 31% gapshot 1.71 cpu 79
+{"seed":102,"secs":300,"gap":1.4,"way":"today","newMan":1,"both":true,"off":"mix"} 64 by 11% theirs 11% by25 2% byFirst 11% loose 55% taken 53% made 22% gapshot 1.61 cpu 42
+{"seed":103,"secs":300,"gap":1.4,"way":"today","newMan":0,"both":true,"off":"mix"} 47 by 6% theirs 6% by25 4% byFirst 4% loose 43% taken 9% made 32% gapshot 1.51 cpu 12
+{"seed":102,"secs":300,"gap":1.4,"way":"b","newMan":1,"both":true,"off":"mix"} 55 by 16% theirs 16% by25 5% byFirst 15% loose 45% taken 16% made 27% gapshot 1.61 cpu 75
+{"seed":103,"secs":300,"gap":1.4,"way":"a","newMan":1,"both":true,"off":"mix"} 58 by 40% theirs 41% by25 7% byFirst 38% loose 34% taken 26% made 9% gapshot 0.69 cpu 55
+{"seed":103,"secs":300,"gap":1.4,"way":"b","newMan":1,"both":true,"off":"mix"} 56 by 34% theirs 34% by25 4% byFirst 32% loose 38% taken 9% made 21% gapshot 1.65 cpu 69
+{"seed":103,"secs":300,"gap":1.4,"way":"today","newMan":1,"both":true,"off":"mix"} 57 by 32% theirs 32% by25 4% byFirst 32% loose 32% taken 30% made 16% gapshot 1.74 cpu 40
+{"seed":104,"secs":300,"gap":1.4,"way":"today","newMan":0,"both":true,"off":"mix"} 49 by 2% theirs 4% by25 0% byFirst 2% loose 49% taken 16% made 27% gapshot 1.58 cpu 12
+{"seed":104,"secs":300,"gap":1.4,"way":"a","newMan":1,"both":true,"off":"mix"} 57 by 39% theirs 39% by25 12% byFirst 28% loose 46% taken 28% made 14% gapshot 0.69 cpu 52
+{"seed":104,"secs":300,"gap":1.4,"way":"today","newMan":1,"both":true,"off":"mix"} 62 by 21% theirs 21% by25 2% byFirst 21% loose 52% taken 47% made 15% gapshot 1.63 cpu 43
+{"seed":104,"secs":300,"gap":1.4,"way":"b","newMan":1,"both":true,"off":"mix"} 59 by 27% theirs 27% by25 3% byFirst 25% loose 42% taken 12% made 17% gapshot 1.67 cpu 72
+{"seed":201,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"l2"} 42 by 62% theirs 62% by25 52% byFirst 45% loose 55% taken 7% made 29% gapshot 1.50 cpu 46
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"l2"} 47 by 68% theirs 68% by25 60% byFirst 9% loose 70% taken 13% made 57% gapshot 0.93 cpu 10
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"no"} 45 by 60% theirs 60% by25 60% byFirst 16% loose 51% taken 7% made 29% gapshot 0.76 cpu 8
+{"seed":201,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"l2"} 41 by 17% theirs 17% by25 2% byFirst 15% loose 2% taken 0% made 59% gapshot 0.68 cpu 60
+{"seed":201,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"no"} 51 by 20% theirs 20% by25 20% byFirst 20% loose 73% taken 53% made 16% gapshot 0.75 cpu 41
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"own"} 46 by 39% theirs 39% by25 39% byFirst 0% loose 54% taken 15% made 30% gapshot 0.82 cpu 8
+{"seed":201,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"own"} 42 by 43% theirs 43% by25 43% byFirst 43% loose 57% taken 5% made 26% gapshot 0.86 cpu 40
+{"seed":201,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"no"} 42 by 21% theirs 21% by25 10% byFirst 19% loose 38% taken 24% made 43% gapshot 1.68 cpu 56
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"still"} 47 by 100% theirs 100% by25 100% byFirst 100% loose 0% taken 0% made 43% gapshot 0.87 cpu 7
+{"seed":201,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"still"} 43 by 100% theirs 100% by25 100% byFirst 42% loose 58% taken 0% made 65% gapshot 1.67 cpu 36
+{"seed":201,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"own"} 42 by 7% theirs 7% by25 0% byFirst 7% loose 12% taken 7% made 74% gapshot 1.46 cpu 57
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"l2"} 49 by 63% theirs 63% by25 49% byFirst 27% loose 57% taken 16% made 39% gapshot 0.84 cpu 8
+{"seed":201,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"still"} 44 by 100% theirs 100% by25 100% byFirst 48% loose 52% taken 0% made 30% gapshot 2.12 cpu 49
+{"seed":202,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"l2"} 43 by 63% theirs 63% by25 63% byFirst 56% loose 44% taken 7% made 47% gapshot 1.71 cpu 42
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"no"} 45 by 51% theirs 51% by25 51% byFirst 11% loose 44% taken 4% made 60% gapshot 0.82 cpu 7
+{"seed":202,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"no"} 50 by 28% theirs 28% by25 24% byFirst 26% loose 66% taken 56% made 12% gapshot 0.75 cpu 39
+{"seed":202,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"l2"} 42 by 14% theirs 14% by25 0% byFirst 14% loose 5% taken 5% made 50% gapshot 0.73 cpu 57
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"own"} 46 by 41% theirs 41% by25 37% byFirst 0% loose 57% taken 13% made 50% gapshot 0.91 cpu 8
+{"seed":202,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"own"} 45 by 56% theirs 56% by25 53% byFirst 53% loose 47% taken 16% made 47% gapshot 0.85 cpu 37
+{"seed":202,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"no"} 40 by 35% theirs 35% by25 18% byFirst 35% loose 28% taken 20% made 40% gapshot 2.12 cpu 52
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":0,"def":"still"} 47 by 100% theirs 100% by25 100% byFirst 100% loose 0% taken 0% made 60% gapshot 0.88 cpu 7
+{"seed":202,"secs":240,"gap":1.4,"way":"a","newMan":1,"def":"still"} 43 by 100% theirs 100% by25 100% byFirst 53% loose 47% taken 0% made 63% gapshot 2.28 cpu 36
+{"seed":202,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"own"} 41 by 20% theirs 20% by25 2% byFirst 20% loose 7% taken 2% made 51% gapshot 1.44 cpu 53
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"plain"} 40 by 23% theirs 23% by25 0% byFirst 23% loose 65% taken 50% made 10% gapshot 0.65 cpu 29
+{"seed":202,"secs":240,"gap":1.4,"way":"b","newMan":1,"def":"still"} 44 by 100% theirs 100% by25 100% byFirst 48% loose 52% taken 0% made 41% gapshot 2.14 cpu 44
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"plain"} 32 by 3% theirs 13% by25 0% byFirst 3% loose 50% taken 16% made 34% gapshot 1.62 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"stop"} 34 by 0% theirs 3% by25 0% byFirst 0% loose 62% taken 24% made 44% gapshot 1.66 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"plain"} 36 by 19% theirs 19% by25 0% byFirst 19% loose 64% taken 17% made 17% gapshot 1.54 cpu 36
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"stop"} 40 by 23% theirs 23% by25 0% byFirst 23% loose 65% taken 50% made 10% gapshot 0.65 cpu 29
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"hands"} 40 by 23% theirs 23% by25 0% byFirst 23% loose 65% taken 50% made 10% gapshot 0.65 cpu 31
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"stop"} 34 by 12% theirs 12% by25 3% byFirst 12% loose 56% taken 18% made 26% gapshot 1.67 cpu 41
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"back"} 40 by 23% theirs 23% by25 0% byFirst 23% loose 65% taken 50% made 10% gapshot 0.65 cpu 34
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"hands"} 36 by 19% theirs 19% by25 3% byFirst 19% loose 64% taken 22% made 11% gapshot 1.69 cpu 38
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"arc"} 31 by 0% theirs 0% by25 0% byFirst 0% loose 0% taken 0% made 3% gapshot 1.49 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"arc"} 35 by 6% theirs 6% by25 0% byFirst 6% loose 0% taken 0% made 3% gapshot 1.62 cpu 30
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"back"} 34 by 24% theirs 24% by25 0% byFirst 24% loose 65% taken 24% made 9% gapshot 1.77 cpu 40
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"feint"} 29 by 3% theirs 3% by25 3% byFirst 0% loose 55% taken 7% made 38% gapshot 1.51 cpu 8
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"feint"} 40 by 23% theirs 23% by25 0% byFirst 23% loose 65% taken 50% made 10% gapshot 0.65 cpu 32
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"arc"} 37 by 0% theirs 0% by25 0% byFirst 0% loose 0% taken 0% made 0% gapshot 1.32 cpu 46
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"feint"} 36 by 17% theirs 17% by25 0% byFirst 17% loose 61% taken 17% made 17% gapshot 1.71 cpu 41
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"walk"} 33 by 0% theirs 0% by25 0% byFirst 0% loose 58% taken 18% made 42% gapshot 1.65 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"walk"} 34 by 53% theirs 53% by25 9% byFirst 53% loose 3% taken 3% made 29% gapshot 0.65 cpu 33
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"runup"} 22 by 23% theirs 23% by25 23% byFirst 18% loose 32% taken 14% made 32% gapshot 1.66 cpu 6
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"runup"} 24 by 63% theirs 63% by25 58% byFirst 50% loose 50% taken 17% made 42% gapshot 1.45 cpu 28
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"walk"} 34 by 32% theirs 32% by25 0% byFirst 32% loose 0% taken 0% made 59% gapshot 1.72 cpu 39
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"chest"} 35 by 0% theirs 0% by25 0% byFirst 0% loose 6% taken 3% made 34% gapshot 1.75 cpu 6
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"runup"} 24 by 50% theirs 50% by25 42% byFirst 38% loose 38% taken 21% made 42% gapshot 1.84 cpu 38
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"chest"} 36 by 25% theirs 25% by25 14% byFirst 22% loose 44% taken 0% made 31% gapshot 0.73 cpu 28
+{"seed":301,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"zigzag"} 31 by 0% theirs 3% by25 0% byFirst 0% loose 65% taken 23% made 35% gapshot 1.54 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"zigzag"} 35 by 34% theirs 34% by25 3% byFirst 23% loose 40% taken 3% made 29% gapshot 0.86 cpu 29
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"chest"} 35 by 46% theirs 46% by25 0% byFirst 46% loose 0% taken 0% made 60% gapshot 1.76 cpu 41
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"plain"} 32 by 0% theirs 0% by25 0% byFirst 0% loose 59% taken 13% made 44% gapshot 1.60 cpu 7
+{"seed":301,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"zigzag"} 36 by 11% theirs 11% by25 0% byFirst 11% loose 81% taken 25% made 6% gapshot 1.63 cpu 35
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"plain"} 38 by 34% theirs 34% by25 3% byFirst 34% loose 53% taken 39% made 8% gapshot 0.68 cpu 30
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"stop"} 34 by 3% theirs 3% by25 3% byFirst 0% loose 53% taken 21% made 38% gapshot 1.67 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"plain"} 35 by 17% theirs 17% by25 3% byFirst 17% loose 46% taken 14% made 17% gapshot 1.64 cpu 42
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"stop"} 38 by 34% theirs 34% by25 3% byFirst 34% loose 53% taken 39% made 8% gapshot 0.68 cpu 31
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"hands"} 30 by 3% theirs 7% by25 3% byFirst 0% loose 57% taken 3% made 53% gapshot 1.62 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"stop"} 35 by 20% theirs 20% by25 0% byFirst 20% loose 54% taken 17% made 20% gapshot 1.67 cpu 40
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"hands"} 38 by 34% theirs 34% by25 3% byFirst 34% loose 53% taken 39% made 8% gapshot 0.68 cpu 30
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"back"} 27 by 22% theirs 22% by25 15% byFirst 0% loose 67% taken 22% made 41% gapshot 1.58 cpu 8
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"back"} 38 by 34% theirs 34% by25 3% byFirst 34% loose 53% taken 39% made 8% gapshot 0.68 cpu 30
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"hands"} 34 by 21% theirs 21% by25 6% byFirst 21% loose 47% taken 15% made 21% gapshot 1.72 cpu 39
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"arc"} 30 by 0% theirs 0% by25 0% byFirst 0% loose 0% taken 0% made 10% gapshot 1.50 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"back"} 34 by 24% theirs 24% by25 3% byFirst 21% loose 53% taken 15% made 21% gapshot 1.64 cpu 38
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"arc"} 36 by 3% theirs 3% by25 0% byFirst 3% loose 0% taken 0% made 0% gapshot 1.63 cpu 28
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"feint"} 32 by 13% theirs 13% by25 0% byFirst 0% loose 53% taken 19% made 41% gapshot 1.56 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"feint"} 38 by 34% theirs 34% by25 3% byFirst 34% loose 53% taken 39% made 8% gapshot 0.68 cpu 28
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"arc"} 38 by 0% theirs 0% by25 0% byFirst 0% loose 0% taken 0% made 0% gapshot 1.28 cpu 44
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"feint"} 35 by 20% theirs 20% by25 0% byFirst 20% loose 49% taken 9% made 31% gapshot 1.80 cpu 36
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"walk"} 34 by 62% theirs 62% by25 3% byFirst 62% loose 6% taken 6% made 18% gapshot 0.67 cpu 30
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"walk"} 31 by 6% theirs 6% by25 0% byFirst 0% loose 58% taken 10% made 39% gapshot 1.54 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"runup"} 23 by 22% theirs 22% by25 13% byFirst 22% loose 30% taken 13% made 52% gapshot 1.57 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"walk"} 33 by 30% theirs 30% by25 3% byFirst 30% loose 0% taken 0% made 48% gapshot 1.76 cpu 37
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"runup"} 24 by 54% theirs 54% by25 54% byFirst 42% loose 54% taken 21% made 33% gapshot 1.85 cpu 29
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"chest"} 35 by 6% theirs 9% by25 3% byFirst 6% loose 3% taken 3% made 40% gapshot 1.77 cpu 6
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"chest"} 36 by 31% theirs 31% by25 6% byFirst 31% loose 47% taken 0% made 19% gapshot 0.73 cpu 28
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"runup"} 24 by 54% theirs 54% by25 38% byFirst 42% loose 38% taken 21% made 33% gapshot 1.77 cpu 40
+{"seed":302,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"zigzag"} 29 by 3% theirs 3% by25 0% byFirst 0% loose 55% taken 10% made 41% gapshot 1.63 cpu 7
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"chest"} 34 by 44% theirs 44% by25 0% byFirst 44% loose 0% taken 0% made 53% gapshot 1.73 cpu 43
+{"seed":302,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"zigzag"} 34 by 44% theirs 44% by25 6% byFirst 32% loose 32% taken 3% made 24% gapshot 0.85 cpu 35
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"zigzag"} 35 by 17% theirs 17% by25 3% byFirst 17% loose 66% taken 14% made 17% gapshot 1.63 cpu 44
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":1,"def":"no"} 40 by 28% theirs 28% by25 18% byFirst 25% loose 38% taken 23% made 28% gapshot 1.16 cpu 33
+{"seed":201,"secs":240,"gap":1.4,"way":"today","newMan":1,"def":"l2"} 42 by 0% theirs 0% by25 0% byFirst 0% loose 2% taken 2% made 64% gapshot 0.69 cpu 34
+{"seed":302,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"zigzag"} 35 by 17% theirs 17% by25 3% byFirst 17% loose 66% taken 14% made 17% gapshot 1.63 cpu 46
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":1,"def":"no"} 39 by 23% theirs 23% by25 21% byFirst 23% loose 28% taken 18% made 49% gapshot 1.63 cpu 34
+{"seed":202,"secs":240,"gap":1.4,"way":"today","newMan":1,"def":"l2"} 42 by 7% theirs 7% by25 0% byFirst 7% loose 0% taken 0% made 52% gapshot 0.72 cpu 37
+{"seed":201,"secs":240,"gap":1.9,"way":"a","newMan":1,"def":"l2"} 40 by 35% theirs 35% by25 28% byFirst 20% loose 80% taken 5% made 30% gapshot 1.19 cpu 43
+{"seed":202,"secs":240,"gap":1.9,"way":"a","newMan":1,"def":"l2"} 40 by 40% theirs 40% by25 40% byFirst 28% loose 73% taken 5% made 35% gapshot 1.02 cpu 40
+{"seed":401,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 28 by 4% theirs 7% by25 4% byFirst 0% loose 50% taken 7% made 50% gapshot 1.47 cpu 8
+{"seed":401,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 32 by 50% theirs 50% by25 6% byFirst 50% loose 3% taken 3% made 34% gapshot 1.27 cpu 34
+{"seed":401,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 31 by 39% theirs 39% by25 10% byFirst 29% loose 35% taken 16% made 42% gapshot 1.46 cpu 35
+{"seed":401,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 30 by 0% theirs 3% by25 0% byFirst 0% loose 57% taken 10% made 23% gapshot 1.34 cpu 7
+{"seed":401,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 28 by 32% theirs 32% by25 4% byFirst 29% loose 21% taken 0% made 43% gapshot 1.60 cpu 47
+{"seed":401,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 34 by 26% theirs 26% by25 3% byFirst 21% loose 35% taken 21% made 47% gapshot 1.64 cpu 43
+{"seed":401,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 26 by 19% theirs 19% by25 8% byFirst 0% loose 62% taken 31% made 27% gapshot 1.32 cpu 7
+{"seed":401,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 29 by 17% theirs 17% by25 0% byFirst 17% loose 34% taken 34% made 31% gapshot 1.41 cpu 33
+{"seed":401,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 29 by 14% theirs 17% by25 3% byFirst 7% loose 52% taken 10% made 38% gapshot 1.42 cpu 6
+{"seed":401,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 30 by 47% theirs 47% by25 3% byFirst 40% loose 30% taken 0% made 47% gapshot 1.46 cpu 33
+{"seed":401,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"back","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 28 by 11% theirs 11% by25 4% byFirst 4% loose 39% taken 29% made 39% gapshot 1.82 cpu 43
+{"seed":401,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 30 by 3% theirs 7% by25 0% byFirst 3% loose 0% taken 0% made 33% gapshot 1.53 cpu 7
+{"seed":401,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"feint","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 25 by 56% theirs 56% by25 20% byFirst 44% loose 28% taken 4% made 40% gapshot 1.65 cpu 46
+{"seed":401,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 38 by 5% theirs 5% by25 3% byFirst 3% loose 87% taken 29% made 5% gapshot 0.74 cpu 27
+{"seed":402,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 30 by 0% theirs 0% by25 0% byFirst 0% loose 67% taken 20% made 37% gapshot 1.38 cpu 7
+{"seed":401,"secs":180,"gap":1.4,"way":"b","newMan":1,"off":"arc","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 36 by 8% theirs 8% by25 0% byFirst 8% loose 53% taken 0% made 0% gapshot 1.51 cpu 39
+{"seed":402,"secs":180,"gap":1.4,"way":"a","newMan":1,"off":"stop","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 32 by 38% theirs 38% by25 9% byFirst 31% loose 38% taken 31% made 25% gapshot 1.50 cpu 33
+{"seed":402,"secs":180,"gap":1.4,"way":"today","newMan":0,"off":"hands","pre":"CK.wait = 0.3; CK.arc = 1.5;"} 31 by 0% theirs 0% by25 0% byFirst 0% loose 55% taken 16% made 32% gapshot 1.08 cpu 7

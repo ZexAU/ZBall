@@ -1,6 +1,6 @@
 // sticks.js (26-checker): my own sticks, both sides, as plain script text that runs in the game's scope (in Node by run.js, in the page by page.js). Written before the researcher's person.js was opened.
 // CK.off(style): attacks. CK.def(style): guards. Both see the other man CK.lag s late, and work only the pad's fields.
-var CK = { lag: 0.25, h: [], S: null, D: null, n: -1 };
+var CK = { lag: 0.25, wait: 1.2, arc: 2.2, h: [], S: null, D: null, n: -1 };
 CK.see = function () {   // the two men and the ball as they were CK.lag ago; the speed from two sights 0.1 s apart
   const p = playerBody.translation(), t = defBody.translation(), b = ballBody.translation(); if (CK.n !== DUEL.n) { CK.n = DUEL.n; CK.h = []; CK.S = null; CK.D = null; }
   CK.h.push({ t: simTime, a: [p.x, p.z], g: [t.x, t.z], b: [b.x, b.z] }); while (CK.h.length > 2 && CK.h[1].t <= simTime - CK.lag - 0.1) CK.h.shift();
@@ -14,14 +14,14 @@ CK.off = function (style) {
   if (S.shot) { const pd = ctl.pending; if (!S.up && (!pd || !pd.held || shotMeterValue(pd) < shooterRelease(pl).at - 0.01) && now - S.shot < 1.5) o.rs = { x: 0, y: 1, m: 1 }; else S.up = true; if (!pd) Object.assign(o, botStick(dx, dz, 1)); if (S.up && ctl.state === 'dribble' && now - S.shot > 2) { S.shot = 0; S.up = false; } return o; }
   if (ctl.state === 'free') return now - LOOSE.t0 > CK.lag ? Object.assign(o, botStick(s.b[0] + s.vb[0] * 0.3 - p.x, s.b[1] + s.vb[1] * 0.3 - p.z, 1)) : o;
   if (d < 2.3 || left < 3) { S.shot = now; return o; }             // a driver: he shoots near the rim, or when the time is nearly up
-  const front = al > 0.1 && Math.abs(la) < 0.9; let wide = S.style === 'arc' ? 2.2 : 1.0, k = 1;
+  const front = al > 0.1 && Math.abs(la) < 0.9; let wide = S.style === 'arc' ? CK.arc : 1.0, k = 1;
   const to = (x, z, m = 1) => Object.assign(o, botStick(x - p.x, z - p.z, m)), past = () => al > 0.1 && Math.abs(la) < wide + 0.1 ? to(s.g[0] + uz * S.side * wide + ux * 0.2, s.g[1] - ux * S.side * wide + uz * 0.2, k) : to(H.x, H.z, k);
   if (S.style === 'chest') return to(H.x, H.z);
   if (S.ph === 'out') { if (now - S.at < 1.0 && d < 9.5) return Object.assign(o, botStick(-1, p.z > 0 ? -0.3 : 0.3, 1)); /* straight up the court, off the side line */ S.ph = 'go'; S.at = now; }
   if (S.style === 'walk' && !S.done) { if (R > 1.7 && now - S.t0 < 2.5) k = 0.45; else { S.done = true; S.side = la > 0 ? -1 : 1; } }
   if (S.style === 'zigzag' && now - S.at > 0.55) { S.at = now; S.side = -S.side; }
-  if (S.ph === 'go' && front && R < 1.9 && now - S.st > 1.2) {
-    S.st = now;
+  if (S.ph === 'go' && front && R < 1.9 && now - S.st > (S.tried ? 1.2 : CK.wait)) {
+    S.st = now; S.tried = true;
     if (S.style === 'stop') { S.ph = 'stop'; S.at = now; if (Math.random() < 0.5) S.side = -S.side; }
     if (S.style === 'back') { S.ph = 'back'; S.at = now; S.side = -S.side; }
     if (S.style === 'hands') { S.side = -S.side; if (nmOn()) o.jump = true; else requestMove('cross', 'my stick'); }
