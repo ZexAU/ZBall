@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Movement from recordings by mocap.cs.cmu.edu and by the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0, https://accad.osu.edu/research/motion-lab/system-data), and from BallPlay-M, SkillMimic (Apache 2.0), put on another body and cut -->
 <title>/*TITLE*/</title>
-<meta name="claude:search" content="/*TITLE*/: a stick-drawn basketball player dribbling a ball on a wooden court, seen from above at an angle. Change hands with Space, take the ball away with B. Steer him with the keys W A S D, a gamepad's left stick or a finger; hold C or L2 and he gets down to defend.">
+<meta name="claude:search" content="/*TITLE*/: a basketball player dribbling a ball on a wooden court, seen from above at an angle. Change hands with Space, take the ball away with B. Steer him with the keys W A S D, a gamepad's left stick or a finger; hold C or L2 and he gets down to defend.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -34,6 +34,7 @@ small{position:fixed;left:12px;right:12px;bottom:8px;font-size:13px;color:#3a2a1
 <small>Movement: mocap.cs.cmu.edu, and the Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay-M, SkillMimic (Apache 2.0)</small>
 <div id="err" role="alert" hidden></div>
 <script>/*TRIAL*/</script>
+<script>/*BODY*/</script>
 <script>const men = /*MEN*/;</script>
 <script type="module">
 const $ = i => document.getElementById(i), fail = t => { $('err').hidden = false; $('err').textContent = t; };
@@ -58,7 +59,9 @@ for (const s of ['L', 'R']) BONES.push(['sh' + s, 'elbow' + s], ['elbow' + s, 'w
 const JOINTS = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'mid', 'neck'], FEET = ['heelL', 'toeL', 'tiptoeL', 'heelR', 'toeR', 'tiptoeR'], FOOT = /heel|toe/;
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 10), BALL = new THREE.SphereGeometry(1, 18, 12), UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), mat = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), blue = mat('#2f5bd3'), white = mat('#fbf7ef'), dark = mat('#1b3688');
 const add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; scene.add(o); return o; }, bones = BONES.map(([, b]) => add(CYL, FOOT.test(b) ? white : blue)), joints = JOINTS.map(() => add(BALL, white)), feet = FEET.map(() => add(BALL, white)), head = add(BALL, dark), nose = add(BALL, white);
+const body = FullBody && FullBody(THREE, { H, color: '#5b8cf0' }); if (body) { scene.add(body.mesh); for (const o of [...bones, ...joints, ...feet, head, nose]) o.visible = false; }   // the game's full body in his place
 function drawMan(J) {
+  if (body) return body.update(J);
   BONES.forEach(([a, b], i) => { const A = J[a], C = J[b], m = bones[i], w = (FOOT.test(b) ? 0.013 : 0.018) * H; dir.set(C.x - A.x, C.y - A.y, C.z - A.z); const L = dir.length() || 1e-6; m.position.set((A.x + C.x) / 2, (A.y + C.y) / 2, (A.z + C.z) / 2); m.scale.set(w, L, w); m.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / L)); });
   JOINTS.forEach((n, i) => { joints[i].position.copy(J[n]); joints[i].scale.setScalar(0.026 * H); }); FEET.forEach((n, i) => { feet[i].position.copy(J[n]); feet[i].scale.setScalar(0.014 * H); });
   head.position.copy(J.head); head.scale.setScalar(J.headR); nose.position.copy(J.nose); nose.scale.setScalar(J.headR * 0.35);
