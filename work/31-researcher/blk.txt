@@ -1,0 +1,6 @@
+k0-jump all shots 116 of 151 rounds; reached 42 36% made 32 gap 0.8237355020614817 passed (0.25 s) 101
+k0-jump man nearer the rim at the shot shots 104 of 151 rounds; reached 37 35% made 29 gap 0.8416190027688304 passed (0.25 s) 101
+k0-jump guard in front shots 12 of 151 rounds; reached 5 41% made 3 gap 0.7414245717903764 passed (0.25 s) 101
+k1-jump all shots 118 of 152 rounds; reached 65 55% made 24 gap 0.8137144398871974 passed (0.25 s) 105
+k1-jump man nearer the rim at the shot shots 107 of 152 rounds; reached 64 59% made 20 gap 0.8189474878288966 passed (0.25 s) 105
+k1-jump guard in front shots 11 of 152 rounds; reached 1 9% made 4 gap 0.7477283698923995 passed (0.25 s) 105

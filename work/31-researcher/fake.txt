@@ -1,0 +1,8 @@
+L       push held         man went 5.61 guard gave 4.96 | gap before 1.30 least 0.64 0.45 s after the push 0.66 most 1.30 | back turned 83% by him 0/5
+L       0.2 s, pull back  man went 0.36 guard gave 0.74 | gap before 1.30 least 0.67 0.45 s after the push 2.01 most 2.38 | back turned 77% by him 0/5
+L       0.4 s, pull back  man went 1.33 guard gave 1.76 | gap before 1.30 least 0.80 0.45 s after the push 1.55 most 2.05 | back turned 71% by him 0/5
+L       0.8 s, pull back  man went 4.28 guard gave 4.71 | gap before 1.30 least 0.76 0.45 s after the push 1.15 most 1.73 | back turned 79% by him 0/5
+t10     push held         man went 5.00 guard gave 4.39 | gap before 1.30 least 0.64 0.45 s after the push 0.66 most 1.30 | back turned 34% by him 0/5
+t10     0.2 s, pull back  man went 0.36 guard gave 0.40 | gap before 1.30 least 0.95 0.45 s after the push 1.69 most 1.90 | back turned 0% by him 0/5
+t10     0.4 s, pull back  man went 1.18 guard gave 1.49 | gap before 1.30 least 0.64 0.45 s after the push 1.29 most 1.79 | back turned 0% by him 0/5
+t10     0.8 s, pull back  man went 3.61 guard gave 3.86 | gap before 1.30 least 0.64 0.45 s after the push 0.99 most 1.56 | back turned 35% by him 0/5

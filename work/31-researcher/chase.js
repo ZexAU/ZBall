@@ -1,7 +1,7 @@
 // node chase.js GAME reach(0|1) press[,press..] : staged. The man runs at the rim and lays it up; a person's stick guards: he is put `back` metres behind him and `side` to the side and runs with him till he is 3.8 m from the rim, then he runs for him by himself
 // and presses jump `press` s after the shot began (below 0: that long before, guessed from the man's distance at 4.5 m/s). N starts a cell. b blocked by a hand, B blocked by the straight arm, m made, x missed, other: lost before the shot. After a block: g the ball comes down nearer the guard, s nearer the shooter, o out
 const {duel}=require('../26-researcher/lib.js'),G=process.argv[2],reach=+process.argv[3],PR=(process.argv[4]||'0.1').split(',').map(Number),N=+(process.argv[5]||6),L={stand:1,shield:1,ease:1,square:1,chest:1,trust:1};
-const SP=[[0,.7],[.3,.65],[.6,.4],[.8,0],[1.1,0],[1.5,0],[2,0],[-1.2,0]];
+const SP=process.env.SP?JSON.parse(process.env.SP):[[0,.7],[.3,.65],[.6,.4],[.8,0],[1.1,0],[1.5,0],[2,0],[-1.2,0]];
 (async()=>{const g=await duel(G,{seed:7,ctrl:'pad',duel:{way:'t',...L,reach,only:'away',hold:.3}});
 g.run(`duelBot=()=>{const p=playerBody.translation(),H=duelRim(),d=Math.hypot(H.x-p.x,H.z-p.z),o={...BOT_NEUTRAL,...botStick(H.x-p.x,H.z-p.z,1)};if(ctl.state!=='dribble'&&!ctl.pending)return BOT_NEUTRAL;if(d<2.4||ctl.pending)o.rs={x:0,y:1,m:1};return o;};
 var TRY=(back,side,press,sd)=>{DUEL.spot=sd;duelPlace();const h=HOOPS[0];let free=false,j=false,Rs=null,Ps=null,by=null,bt=0,wh='';for(let k=0;k<900;k++){const p=playerBody.translation(),t=defBody.translation(),H=duelRim(),d=Math.hypot(H.x-p.x,H.z-p.z)||1,ux=(H.x-p.x)/d,uz=(H.z-p.z)/d,pd=ctl.pending&&ctl.pending.kind==='shot'?simTime-ctl.pending.start:-1,R=Math.hypot(p.x-t.x,p.z-t.z);
