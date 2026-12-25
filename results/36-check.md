@@ -75,3 +75,19 @@ So where 102's hand is far back as his knee comes up, ours is in front: arm and 
 
 ## Not checked
 The published page, Firefox, a real pad, the two sources on what handlers do with their eyes, and the films as moving pictures.
+
+## Against the conclusion
+(Written after the part above was pushed.)
+
+| answer | does the data support it |
+|---|---|
+| V no longer watches the ball; he looks where he goes | **Yes.** Films, my numbers and the code agree |
+| Everything else is V | **Yes**, 0 apart. Just after a catch the arm with the ball is off by up to 3.3 cm for 0.03 s |
+| "The free arm swings when he runs"; "close to player 102's: as wide, elbow as bent" | **Only in width and bend.** In time it is not 102's: the hand is in front when the knee of its own side is, and lies in the thigh for part of each stride. The conclusion does not mention this |
+| The least trusted part is the standing arm | **Not supported as the order.** Standing it is clean and I found it the most at ease in the films; by the numbers the running arm is the weaker one. Changing hands standing it does look put on |
+| Every face is drawn about 9 too low | **Yes** (17 in BallPlay's men by the data, which I did not rebuild) |
+| ... and probably 10 to 20 more; tip all faces up by some 20 | **Open.** The six men run from 5 to 22 and nobody knows where their eyes were. It is marked as an estimate, and a trial would settle it. Nine is proved, 20 is not |
+| V's folded arm is the stiff arm CJ means | A fair guess: 113 degrees and nearly still. Only CJ can say |
+| The arm sometimes jerks when a hand change starts, V's own harder at its worst | **Yes**: 25 against 42 m/s |
+| Don't mend the dipping shoulder | The 1.3 of 12 cm came out again with the researcher's script. That it is the slinkiness is a reading, as is the whole cost table: nothing was tried, and it says so |
+| Next: if CJ takes Z, mend only the 180 | **I would put the running arm's timing first**: it is part of this mend, not one of V's old faults |
