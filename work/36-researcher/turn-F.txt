@@ -1,0 +1,4 @@
+F     run   90 head 0.31 (90% 0.41) chest 0.34 (90% 0.56) hips 0.34 (90% 0.43) | head first 19 of 24 | head against chest at most 48
+F     run   180 head 0.39 (90% 0.44) chest 0.63 (90% 0.70) hips 0.52 (90% 0.66) | head first 24 of 24 | head against chest at most 94
+F     stand 90 head 0.11 (90% 0.61) chest 0.28 (90% 0.52) hips 0.21 (90% 0.26) | head first 18 of 24 | head against chest at most 61
+F     stand 180 head 0.09 (90% 0.24) chest 0.09 (90% 1.18) hips 0.09 (90% 1.17) | head first 15 of 24 | head against chest at most 66
