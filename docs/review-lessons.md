@@ -188,3 +188,19 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 **With the ball 1, CJ (25 Dec 11:26).** He took the man we already had (F) over both new ones, and saw in a minute what no measure of ours looked at: the head. Player 06 looks 37 to 53 degrees down whenever he has the ball, and the brief of topic 33 made him the measure of "a player". Lessons for the Mediator: a recording shows what one man did, not what is good; ask of each recorded man whether he plays well before copying him. And where he says "I can't get over how good F feels", start from F.
 
 **M203, CJ on Trial A7 (25 Dec 11:28), after my Done.** The toes point almost flat backward for some 40% of each sprint stride. The research had named the trailing shin twice (27, 29) and I carried it into no task; my own review looked at strips of the start and never followed one foot through one stride. For any run from now on: `work/37-mediator/legs.js` on `lab`, and one whole stride looked at from the side, large. And a weak point that a conclusion names itself goes into the next Spec, or beside it with the reason why not.
+
+**M205, bar, L2 and camera (topic 35, read 25 Dec 13:13).** Lesson for the Mediator: "always the same" stood in "Passes if" and "or when he has the ball, if that is later" in the Spec, and nobody could keep both. Read the Spec's exceptions against "Passes if" before a task goes out.
+
+| What the check found | Answer | Where |
+|---|---|---|
+| The bar is late in 37 of 100, up to 0.39 s | Right, and my Spec's fault | M208 |
+| Standing in L2 the ball got away once in 180 shots | A fault | M208 |
+| The zoom still turns 28 to 41 times a minute when he runs to and fro 9.5 m out and farther | Accepted: smooth, far from the rim, and not how he plays there | CJ's eye |
+| A hand leaps in 2 of 40 L2 holds with a defender | A fault | M208 |
+| He turns from a defender later than the game's protect (0.59 against 0.38 s) | Accepted for now: his own steps; look again in one against one | M207 |
+| L2 held and a jump without the ball: another pose in the air | Accepted: it is the game's defensive stance | - |
+| `newman-check.js bar` cannot see a late first movement | A fault of the tool | M208 |
+| He is smaller in the picture (6.4 m against 4.6 at 1280 x 800, 4.9 against 4.4 on his screen) | Accepted: the price of the calm, small on his screen | CJ's eye |
+| His feet turn up to 12 cm on the floor in the beat | Accepted: a turn on the ball of the foot | - |
+
+**Topics 36 and 37 (read 25 Dec 13:13).** Both checks outweigh their conclusions on these points: the loose arm is as wide as a player's but 0.13 s late, so it goes with its own knee and through the thigh, which the conclusion does not say; every face is drawn 9 degrees too low for certain, "about 20" is a guess; a line of published knee angles was read the wrong way round (`37-data.md`; the conclusion has it right); real sprinters' toes point back too, 28% of the time against 35 to 38: what looks wrong is the straight ankle and the low shin, not the direction alone.

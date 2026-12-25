@@ -4,6 +4,9 @@ Moved out of `mediator/TASKS.md` on 23 Dec 2026, word for word, to keep that fil
 
 ## Asked for, not yet a task (Mediator)
 
+- **Every man's face is drawn some 9 degrees too low** (topic 36, both chats): the neck sits so on our skeleton; touches everybody in the game. A trial by itself: 0, 9 and 20 behind letters.
+- **The hanging foot in his plain run too** (topic 37): toes past straight down 32 to 37% of the time, in A7 and in V. Turning only the ankle mends it, with a centimetre of lift. Goes in with V's next round.
+- **As a layup lands his hips drop 29 cm in one picture** (M206's Agent, seen by the Mediator too): a landing that sinks at a body's speed. Today's man only; the new man will need landings of his own.
 - **After M207, one against one (the check of topic 31; not CJ's words):** (a) L2 let go for 0.3 s in every second still walks the guard back to 2 m: let the chest last a moment longer than L2; (b) the running help pulls a person who is already right off his place: only for one who is late; (c) a guard who remembers fakes (O of One against one 3: 80 free of 100 down to 10) may be what a clever bot has and a Rookie has not: basketball IQ. Ask CJ before (c).
 - **A layup that turns into a jump shot** (found using M202, 24 Dec): begun a hair out of reach (3.41 m), the stick already let go, it is graded as let go at 14%, always early. Seen with the new man, the fallback is the game's ("No layup either", src/finishing.js). Grade it by what he can still do, or do not begin the layup.
 - **For the 1v1 on the real court (check of topic 24):** when the ball changes hands, the man who lost it stayed drawn where he lost it, 3 to 4 m from his body in the middle case. In that copy, not in M178, where he is alone. Look for it when the second man of his kind comes to main.
