@@ -248,9 +248,9 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M206: An arm stays on the body after a layup and after a pass too
-Status: In progress Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 45 minutes (30 building, 15 measuring)        For: small, how it looks; what the long check of M204 found beside it
+Status: Ready for review        Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 45 minutes (30 building, 15 measuring)        For: small, how it looks; what the long check of M204 found beside it
 Owner: agent
-Result: -
+Result: mostly | A layup's arm, a hand let go after a pass, a tapped hand and the dunker's drop are mended; a block by the man of ?man=new could not be looked at, because he cannot raise a hand or guard there yet, only his jump was.
 Area: src/skeleton.js, src/anim.js, src/tuning.js (only if a slider's text changes), tools/hand-up.js, docs/movement-animation.md
 CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
@@ -281,7 +281,30 @@ For the check (the director's, never the Agent's):
 a. Line 1 over other seeds and one 5v5. b. Any arm that now comes down too early: a dunk, a catch, a rebound.
 Reading rule: line 3 exact. Stop condition: (4) more than 15 minutes: write down what you know and leave it out.
 Expected in CJ's game: he lands from a layup with his arm coming down with him.
-Results (Agent): -
+Results (Agent): Commit to test: f2b850e on `main`. Before = ff5100a. Files: src/skeleton.js, tools/hand-up.js, docs/movement-animation.md, and outside the Area src/help.js (2 lines, the dunker), CLAUDE.md and docs/STATE.md (a line each). No slider, no new pose.
+What was wrong, and what is done:
+- (1) Layup: the hand with the ball's marker was left out also after the ball had gone. From the release on its shoulder gives no more than a real one, so the hand sinks with him. He does not stretch for it as a guard does. When the follow-through is over it comes down in 0.18 s, as any raised hand.
+- (2) Pass: the checker's reading was right. `skelLower` began from where the hand had been ASKED to be, a place over the shoulder it had not reached. It now begins from where it was drawn, and leaves alone a hand that M160's carry is already taking to its rest in a straight line.
+- (3) Tap: a hand being raised comes down from where it is, however far it got; k of the way up takes k of the time.
+- (4) Dunker: it is in the drawing. In 2v2 the man who becomes the help defender was drawn before the animation of that seat was his: one picture with no pose, or the last helper's. Mended for 5v5 in M90, now for 2v2 too (this is also the proposal "2v2 draws the help defender in a deep squat" in STATE.md; I left that line for you). Not only dunkers: every such change of role.
+Numbers. The checker's games again (1v1 and 2v2, seeds 11 and 12, 5 minutes; 5v5 seed 11, 2 minutes), before > after:
+| | before | after |
+|---|---|---|
+| Layup landings with the shoulder over the neck (`land.js`, four games; its line is 1 cm, not 3) | 27 | 0 |
+| A hand nothing asks for that rises over the shoulder, and did not with the switch off (my own count, five games) | 11 | 2 |
+| Pictures in which a role change throws the hips over 25 cm (five games) | 230 | 0 |
+| The tap: most the hand moves in a picture (`person.js`) | 100 cm | 54 cm (its first picture going up, as M204 left it) |
+- The 2 left are not this fault: 1v1-12 picture 4769 is a man holding the ball who sinks 6 cm under a still hand; 2v2-12 picture 12908 is a dunker who lost the ball on the way up, and his arms go up with the switch off as well.
+- **`swing.js` itself does not go to 0.** It counts a hand drawn over 20 cm from the switch-off drawing. Before 0, 0, 0, 1, 4; after 0, 0, 46, 41, 3. In 2v2 all of them are the help seat, where the switch-off drawing is the wrong one (the mended role change). The 3 in 5v5 are hands that were up 23 to 32 cm over the shoulder at a dunk and come down evenly, where they used to be gone in one picture. The pass at 12282 is not among them any more.
+- A guard's hand up: all eleven other cases of `person.js` print the same numbers as before.
+- The play: five whole games, play and log the same as the checker's own print. Switch off: every joint of 2v2 seed 12 the same as before, byte for byte.
+- Regression: switch off, headless, the same as the baseline; on, browser and headless, the same. `npm run check` once: passed. The baseline is not recorded again (nothing in it changed).
+- The test: `node tools/hand-up.js` has four new lines (layup, role change, tap, pass). On ff5100a all four say NO, now ok.
+Looked at, still pictures from the game's own camera, before beside after: a layup from the release until he stands (1v1-11, 8172 to 8201), the chest pass (2v2-12, 12276 to 12289), the tap, the dunker (2v2-11, 2084 to 2087). In all four the arm is on the body and goes nowhere of its own.
+Not done, or only counted:
+- **The block by the man of `?man=new`:** alone in Practice he has nobody to guard, and the right stick does not raise a hand there. I looked at his jump for the ball instead: his arms stay on him.
+- The 5v5 hands and the 230 role changes are counted, not looked at (one looked at). Nothing was watched moving. `npm run sheet` was not run.
+Still wrong, older than this: as a layup lands, his hips drop some 29 cm in one picture (1v1-11, 8187 to 8188), and since the arm now hangs on him the hand goes down 27 cm with it. Proposed follow-up: a landing that sinks at a body's speed.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
