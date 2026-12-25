@@ -7,10 +7,12 @@
 const Up36 = Man => {
   const S = {
     rims: [[12.425, 3.05, 0], [-12.425, 3.05, 0]], rimSide: 1.1, eye: 0.06, down: 0.07, downRun: 0.09, half: 1.2, w: 15, most: 7, acc: 110, wPitch: 11, neck: 0.95, roll: 0.2, ballDown: 0.62, ballLook: 0.3,
-    wArm: [10.5, 12, 14], follow: 0.75, pull: [0.5, 0.35], pullMost: 14,
-    stand: { fl: -10, out: 15, el: 54, in: -4 }, ready: { fl: 4, out: 9, el: 72, in: -24 }, run: { fl: -15, out: 7, el: 56, in: -9 }, swing: 88, give: [1.7, 1.5], tip: [0.9, 0.7], swingEl: 0.55, elLeast: 18, elMost: 98, over: 0.3, thigh: 0.17
+    wArm: [10.5, 12, 14], follow: 0.75, pull: [0.9, 0.6], pullMost: 18,
+    stand: { fl: -9, out: 15, el: 44, in: 0 }, ready: { fl: 4, out: 9, el: 72, in: -24 }, run: { fl: -15, out: 7, el: 56, in: -9 }, swing: 88, give: [2, 0.5], wide: [6, 28], tip: [1.1, 0.8], swingEl: 0.55, elLeast: 18, elMost: 98, over: 0.3, thigh: 0.2
   };
   const R = Math.PI / 180, clamp = (v, a, b) => v < a ? a : v > b ? b : v, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnY = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return V(v.x * c + v.z * s, v.y, v.z * c - v.x * s); };
+  const cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x), spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const q = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(q, v), d = dot(q, v) * (1 - c); return V(v.x * c + x.x * s + q.x * d, v.y * c + x.y * s + q.y * d, v.z * c + x.z * s + q.z * d); },
+    arc = (a, b) => { const x = cross(a, b), l = len(x); return l < 1e-6 ? V(0, 0, 0) : mul(x, Math.atan2(l, dot(a, b)) / l); };   // the turn that brings a to b
   const yawOf = J => Math.atan2(-(J.shL.z - J.shR.z), J.shL.x - J.shR.x), PARTS = [['sh', 'elbow'], ['elbow', 'wrist'], ['wrist', 'tip']], dirs = (J, n) => PARTS.map(([a, b]) => unit(sub(J[b + n], J[a + n])));
   const make = (m, J) => { const y = yawOf(J), arm = n => ({ role: '', d: dirs(J, n), v: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)], off: null, sh: J['sh' + n], sv: V(0, 0, 0), sa: V(0, 0, 0) }), g = unit(sub(J.nose, J.head)); return { cy: y, y: Math.atan2(g.x, g.z), vy: 0, p: Math.asin(-g.y), vp: 0, side: 0, ball: 0, L: arm('L'), R: arm('R'), go: 0, rdy: 0 }; };
 
@@ -22,7 +24,7 @@ const Up36 = Man => {
     else { let best = null, bd = S.rimSide + (u.rim === undefined ? 0 : 0.25); S.rims.forEach((q, i) => { const a = Math.atan2(q[0] - J.head.x, q[2] - J.head.z), d = Math.abs(wrap(a - m.yaw)) + (u.rim === i ? 0 : 0.25); if (d < bd) { bd = d; best = [i, a, Math.atan2(q[1] - J.head.y, Math.hypot(q[0] - J.head.x, q[2] - J.head.z))]; } }); u.rim = best ? best[0] : undefined; ty = best ? best[1] : m.yaw; tp = S.down - (best ? 0.4 * Math.min(best[2], 0.3) : 0); }
     if (l > 0.25) u.rim = undefined;
     // the ball only when it nearly got away
-    if (b.state === 'air' && (b.loose || b.n > 1 || b.t > 0.75 || b.m && b.m.far > 0.3)) u.ball = S.ballLook; else u.ball = Math.max(0, u.ball - dt);
+    if (b.state === 'air' && (b.loose || b.n > 1 || b.t > 0.75 || b.m && b.m.far > 0.55) && m.t - (u.looked === undefined ? -9 : u.looked) > (u.ball > 0 ? -1 : 1)) { if (!(u.ball > 0)) u.since = m.t; u.ball = m.t - u.since < 0.5 ? S.ballLook : u.ball - dt; if (u.ball <= 0) u.looked = m.t; } else if (u.ball > 0) { u.ball -= dt; if (u.ball <= 0) { u.ball = 0; u.looked = m.t; } }
     if (u.ball > 0) { const d = sub(V(b.x, b.y, b.z), J.head); ty = Math.atan2(d.x, d.z); tp = Math.min(S.ballDown, Math.atan2(-d.y, Math.hypot(d.x, d.z)) * 0.7); I.ball = true; }
     // against the chest: the short way round, or, when it is nearly behind him, the way his body is about to turn
     let rt = wrap(ty - cy); if (Math.abs(rt) > 2.2) { const a = wrap(Man.ahead(m, 0.4).yaw - m.yaw); if (Math.abs(a) > 0.12) u.side = Math.sign(a); else if (!u.side) u.side = Math.sign(rt); rt = Math.abs(rt) * u.side; } else u.side = 0;
@@ -41,17 +43,20 @@ const Up36 = Man => {
   function arms(u, m, J, K, dt, dyaw) {
     const b = m.ballOf, ballArm = (b.state === 'hand' ? b.hand : b.to) > 0 ? 'L' : 'R', sp = Math.hypot(m.vx, m.vz), y = yawOf(J), F = V(Math.sin(y), 0, Math.cos(y)), run = smooth((sp - 0.5) / 2), trunk = sub(J.neck, J.pelvis), lean = Math.atan2(dot(trunk, F), trunk.y) / R;
     { const k = 1 - Math.pow(0.5, dt / 0.5); u.slow = u.slow === undefined ? lean : u.slow + (lean - u.slow) * k; } const dev = clamp(lean - u.slow, -14, 14);
+    u.spin = (u.spin || 0) + (Math.abs(dyaw) / dt - (u.spin || 0)) * (1 - Math.pow(0.5, dt / 0.06));
     u.rdy += ((b.want ? 1 : 0) - u.rdy) * (1 - Math.pow(0.5, dt / 0.07));
     for (const n of ['L', 'R']) { const A = u[n], sg = n === 'L' ? 1 : -1, o = n === 'L' ? 'R' : 'L', mine = dirs(J, n), was = A.d, sh = J['sh' + n];
       // how the shoulder is thrown about
       { const v = mul(sub(sh, A.sh), 1 / dt), k = 1 - Math.pow(0.5, dt / 0.03), a = mul(sub(v, A.sv), 1 / dt); A.sh = sh; A.sv = v; A.sa = add(A.sa, sub(a, A.sa), A.first ? k : 0); A.first = true; }
       const role = n === ballArm ? 'ball' : 'off';
-      if (role !== A.role) { if (A.role && role === 'ball') { const T = b.state === 'air' && b.m ? clamp(b.m.t * 0.85, 0.06, S.over) : b.state === 'air' ? S.over : 0.06; A.off = { t: 0, T, o: A.d.map((d, i) => sub(d, mine[i])), v: A.v.map((v, i) => sub(v, mul(sub(mine[i], (A.m || mine)[i]), 1 / dt))) }; } else if (A.role) A.off = null; A.role = role; }
-      if (role === 'ball') { let d = mine; if (A.off) { const q = A.off; q.t += dt; if (b.state === 'air' && b.m && q.T - q.t > b.m.t) q.T = Math.max(q.t + b.m.t, q.t + dt); if (q.t >= q.T || b.state === 'hand' && b.t > 0.02 && q.t > 0.06) A.off = null; else { const T = q.T, x = q.t / T, h0 = 1 - 10 * x ** 3 + 15 * x ** 4 - 6 * x ** 5, h1 = (x - 6 * x ** 3 + 8 * x ** 4 - 3 * x ** 5) * T; d = mine.map((w, i) => unit(add(add(w, q.o[i], h0), q.v[i], h1))); u.info.blend = h0; } }
+      const left = b.state === 'air' ? b.m ? Math.max(b.m.t * 0.85, dt) : S.over : 0.06;
+      if (role !== A.role) { if (A.role && role === 'ball') { const T = clamp(left, 0.06, S.over); A.off = { x: 0, r: 1 / T, T, o: A.d.map((d, i) => arc(mine[i], d)), v: A.v.map((v, i) => cross(A.d[i], sub(v, mul(sub(mine[i], (A.m || mine)[i]), 1 / dt)))) }; } else if (A.role) A.off = null; A.role = role; }
+      if (role === 'ball') { let d = mine;   // from where it is, with the speed it has, over to V's arm, in the time the ball leaves
+        if (A.off) { const q = A.off, want = (1 - q.x) / clamp(left, 0.03, S.over); q.r += clamp(want - q.r, -300 * dt, 300 * dt); q.x += q.r * dt; if (q.x >= 1) A.off = null; else { const x = q.x, h0 = 1 - 10 * x ** 3 + 15 * x ** 4 - 6 * x ** 5, h1 = (x - 6 * x ** 3 + 8 * x ** 4 - 3 * x ** 5) * q.T; d = mine.map((w, i) => spin(w, add(mul(q.o[i], h0), q.v[i], h1))); u.info.blend = h0; } }
         A.v = d.map((w, i) => mul(sub(w, was[i]), 1 / dt)); A.d = d; A.m = mine; if (!A.off) continue; }
       else { const X = V(F.z * sg, 0, -F.x * sg), foot = dot(sub(J['ankle' + n], J['ankle' + o]), F) / 2, sw = -S.swing * foot * clamp(sp / 1.2, 0, 1), fl = S.run.fl - 0.9 * lean + sw;
         let P = mixP(Object.assign({}, S.stand, { fl: S.stand.fl - S.give[0] * dev, el: S.stand.el + S.give[1] * dev }), Object.assign({}, S.run, { fl, el: clamp(S.run.el + S.swingEl * sw, S.elLeast, S.elMost) }), run); P = mixP(P, S.ready, u.rdy * 0.85);
-        { const tip = clamp(-Math.asin(clamp(dot(unit(trunk), X), -1, 1)) / R, -25, 25); P.out += S.tip[0] * tip; P.in += S.tip[1] * tip; }   // tips he over to the ball, the free arm goes out against it
+        { const tip = clamp((Math.asin(clamp(dot(unit(sub(J['sh' + n], J['sh' + o])), V(0, 1, 0)), -1, 1)) - 0.4 * Math.asin(clamp(dot(unit(trunk), X), -1, 1))) / R, -15, 38); P.out += S.tip[0] * tip + Math.min(S.wide[1], S.wide[0] * Math.max(0, u.spin - 1.5)); P.in += S.tip[1] * tip; }   // tips he over to the ball, the free arm goes out against it, and in a quick turn too
         { const a = pose(F, X, P), p = add(add(add(sh, a[0], len(sub(J['elbow' + n], sh))), a[1], len(sub(J['wrist' + n], J['elbow' + n]))), a[2], 0.09), d = seg(p, J['hip' + n], J['knee' + n]), miss = S.thigh - len(d); if (miss > 0) { P.out += 70 * miss; P.in += 90 * miss; } }
         const T = pose(F, X, P); { const d = sub(V(b.x, b.y, b.z), J['wrist' + n]); T[2] = unit(add(T[2], unit(d), 0.22)); }
         const L = [0.33, 0.27, 0.2]; let push = mul(A.sa, -1); { const q = len(push); if (q > S.pullMost) push = mul(push, S.pullMost / q); }
