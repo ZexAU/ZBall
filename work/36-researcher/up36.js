@@ -6,7 +6,7 @@
 'use strict';
 const Up36 = Man => {
   const S = {
-    rims: [[12.425, 3.05, 0], [-12.425, 3.05, 0]], rimSide: 1.1, eye: 0.06, down: 0.07, downRun: 0.09, half: 1.2, w: 15, most: 7, acc: 110, wPitch: 11, neck: 0.95, roll: 0.2, ballDown: 0.62, ballLook: 0.3,
+    rims: [[12.425, 3.05, 0], [-12.425, 3.05, 0]], rimSide: 1.1, eye: 0.06, down: 0.07, downRun: 0.09, half: 1.2, w: 18, most: 9.5, acc: 170, wPitch: 11, neck: 0.95, roll: 0.2, ballDown: 0.62, ballLook: 0.3,
     wArm: [10.5, 12, 14], follow: 0.75, pull: [0.9, 0.6], pullMost: 18,
     stand: { fl: -9, out: 15, el: 44, in: 0 }, ready: { fl: 4, out: 9, el: 72, in: -24 }, run: { fl: -15, out: 7, el: 56, in: -9 }, swing: 88, give: [2, 0.5], wide: [6, 28], tip: [1.1, 0.8], swingEl: 0.55, elLeast: 18, elMost: 98, over: 0.3, thigh: 0.2
   };
@@ -27,7 +27,7 @@ const Up36 = Man => {
     if (b.state === 'air' && (b.loose || b.n > 1 || b.t > 0.75 || b.m && b.m.far > 0.55) && m.t - (u.looked === undefined ? -9 : u.looked) > (u.ball > 0 ? -1 : 1)) { if (!(u.ball > 0)) u.since = m.t; u.ball = m.t - u.since < 0.5 ? S.ballLook : u.ball - dt; if (u.ball <= 0) u.looked = m.t; } else if (u.ball > 0) { u.ball -= dt; if (u.ball <= 0) { u.ball = 0; u.looked = m.t; } }
     if (u.ball > 0) { const d = sub(V(b.x, b.y, b.z), J.head); ty = Math.atan2(d.x, d.z); tp = Math.min(S.ballDown, Math.atan2(-d.y, Math.hypot(d.x, d.z)) * 0.7); I.ball = true; }
     // against the chest: the short way round, or, when it is nearly behind him, the way his body is about to turn
-    let rt = wrap(ty - cy); if (Math.abs(rt) > 2.2) { const a = wrap(Man.ahead(m, 0.4).yaw - m.yaw); if (Math.abs(a) > 0.12) u.side = Math.sign(a); else if (!u.side) u.side = Math.sign(rt); rt = Math.abs(rt) * u.side; } else u.side = 0;
+    let rt = wrap(ty - cy); if (Math.abs(rt) > 2.2) { const a = wrap(Man.ahead(m, 0.4).yaw - m.yaw); if (Math.abs(a) > (u.side ? 0.45 : 0.12)) u.side = Math.sign(a); else if (!u.side) u.side = Math.sign(rt); rt = Math.abs(rt) * u.side; } else u.side = 0;
     rt = clamp(rt, -S.half, S.half); const hr = wrap(u.y - cy);
     let a = S.w * S.w * (rt - hr) - 2 * S.w * (u.vy - 0.7 * dc / dt); a = clamp(a, -S.acc, S.acc); u.vy = clamp(u.vy + a * dt, -S.most, S.most); u.y += u.vy * dt; { const e = wrap(u.y - cy), x = Math.abs(e) - 1.4; if (x > 0) u.y -= Math.sign(e) * x; }
     { const w = S.wPitch; u.vp += (w * w * (tp - u.p) - 2 * w * u.vp) * dt; u.p += u.vp * dt; }

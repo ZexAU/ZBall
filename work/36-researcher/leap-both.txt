@@ -1,0 +1,4 @@
+both 180 s | head turns, deg/s, 50/90/99/99.9/most: 62 / 293 / 543 / 551 / 593 | its change, deg/s2: 802 / 3404 / 9703 / 11265 / 24479
+  hands and elbows, change of speed in one step, m/s: 0.34 / 1.77 / 5.15 / 9.08 / 21.42   V: 0.42 / 1.86 / 5.47 / 12.88 / 37.13
+  bones off 0.000 mm | everything but head and arms off V 0.000000 mm | arm on the ball off V's 1.45 cm | looks over 25 down 3.3% | off wrist in his thigh 2.1% | off elbow bent the wrong way 0.7%
+  worst 21.4 V 11.4 L 5 10.383 air 0.000 | 18.4 V 5.1 R 8 15.692 air 0.008 | 17.9 V 4.3 R 1 19.692 air 0.100 | 17.3 V 11.5 L 8 16.675 air 0.150 | 16.1 V 8.3 R 5 7.983 air 0.008 | 14.0 V 8.7 L 5 4.533 air 0.100 | 13.8 V 6.4 L 1 18.175 air 0.008 | 13.6 V 6.3 L 6 12.783 air 0.000
