@@ -133,7 +133,9 @@ function bugRestore(snap) {
     return t;
   };
   // consts first (their object is the one the code holds), then the lets, which may have been swapped to another object
-  for (const pass of ['const', 'let']) for (const [name, kind, fixed] of BUG_ROOTS) {
+  // M207: the players before everything else. Whoever poked or went for a loose ball last is noted there too (POKE.me, LOOSE.me): in a page where nobody had yet, he was met there first and made anew, a man without a body
+  const first = ['H1', 'A1', 'H2', 'A2'], order = [...BUG_ROOTS.filter(r => first.includes(r[0])), ...BUG_ROOTS.filter(r => !first.includes(r[0]))];
+  for (const pass of ['const', 'let']) for (const [name, kind, fixed] of order) {
     if (fixed || kind !== pass || !(name in snap.roots)) continue;
     let live; try { live = bugGet(name); } catch (e) { continue; }
     const v = dec(snap.roots[name], BUG_FRESH.has(name) ? undefined : live, kind === 'const');
