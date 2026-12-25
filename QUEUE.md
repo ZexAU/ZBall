@@ -257,3 +257,9 @@ Used by the Mediator: 24 Dec 2026, 17:06 UTC
 |---|---|---|
 | 37-researcher | Done | - |
 | 37-checker | Done | 37-researcher |
+
+## 38: Does M206 do what it promises? An arm stays on the body after a layup and after a pass too
+Used by the Mediator: 25 Dec 2026, 02:43 UTC
+| Job | Status | Needs |
+|---|---|---|
+| 38-checker | Open | - |
