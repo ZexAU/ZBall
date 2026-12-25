@@ -245,3 +245,9 @@ Used by the Mediator: 24 Dec 2026, 17:06 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 35-checker | Taken | - |
+
+## 36: V with his head up and a loose off arm
+| Job | Status | Needs |
+|---|---|---|
+| 36-researcher | Open | - |
+| 36-checker | Open | 36-researcher |

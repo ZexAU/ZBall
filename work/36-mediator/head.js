@@ -1,0 +1,11 @@
+const L='/home/claude/lab/work/33-researcher/';process.env.GAME='/home/claude/a5';const D=57.3;
+const q=(a,p)=>{a=a.filter(Number.isFinite).sort((x,y)=>x-y);return a.length?a[Math.floor(p*(a.length-1))]:NaN;},r=v=>Number.isFinite(v)?v.toFixed(0):'-';
+const s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],n=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);},d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+// gaze: nose - head; pitch down +; angle to the ball; angle to the palm of the dribble hand. neck: head-neck lean from upright
+function m(J,ball,o){const g=n(s(J.nose,J.head)),L0=s(J.shL,J.shR),f=n([-L0[2],0,L0[0]]);o.down.push(-Math.asin(g[1])*D);if(ball)o.ball.push(Math.acos(Math.max(-1,Math.min(1,d(g,n(s(ball,J.head))))))*D);const h=s(J.head,J.neck);o.neck.push(Math.atan2(d(h,f),h[1])*D);const t=s(J.neck,J.pelvis);o.trunk.push(Math.atan2(d(t,f),t[1])*D);}
+const O=()=>({down:[],ball:[],neck:[],trunk:[],sp:[]}),pr=(k,o)=>console.log(k.padEnd(34),'looks down',r(q(o.down,.5)),`(${r(q(o.down,.1))} to ${r(q(o.down,.9))})`,'| off the ball',r(q(o.ball,.5)),`(${r(q(o.ball,.1))} to ${r(q(o.ball,.9))})`,'| neck fwd',r(q(o.neck,.5)),'trunk',r(q(o.trunk,.5)),'n',o.down.length);
+const P=require(L+'pool19.js');const G={};
+for(const c of P.clips){const w=c.id.startsWith('102')?'102':c.id.startsWith('06')?'06':c.id.slice(0,2);for(let i=6;i<c.n-6;i+=2){const a=c.J(i-6,'pelvis'),b=c.J(i+6,'pelvis'),v=Math.hypot(a[0]-b[0],a[2]-b[2])/.2,k=(c.ev?'with ball ':'no ball ')+w+(v<.7?' stand':v<2.5?' walk':' run');const J={};for(const x of['nose','head','neck','shL','shR','pelvis','tipL','tipR'])J[x]=c.J(i,x);const e=c.ev&&c.ev.filter(e=>e[0]<=i/60).pop(),h=e?(e[4]!==undefined&&e[3]!==null&&i/60>=e[3]?e[4]:e[1]):0;m(J,c.ev?J[h?'tipR':'tipL']:null,G[k]=G[k]||O());}}
+for(const k of Object.keys(G).sort())pr('REC '+k,G[k]);
+const A=J=>{const o={};for(const k of['nose','head','neck','shL','shR','pelvis'])o[k]=[J[k].x,J[k].y,J[k].z];return o;};
+for(const nm of['F','one','two','a6'])for(const [t,pl] of [['stand',()=>[0,0]],['walk',()=>[0,.45]],['run',()=>[0,1]]]){const M=require(L+'men33.js')(nm),x=M.make({x:0,z:0,yaw:0}),o=O();let c=[0,0];for(let i=0;i<120*24;i++){const p=pl();for(const k of[0,1])c[k]+=Math.max(-.084,Math.min(.084,p[k]-c[k]));const J=M.step(x,{x:c[0],z:c[1]},1/120);if(i>480&&i%4===0){const b=x.ballOf;m(A(J),[b.x,b.y,b.z],o);}}pr('MAN '+nm+' '+t,o);}
