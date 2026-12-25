@@ -1,3 +1,5 @@
+**Not a job: it became task M209 on main, which CJ steers in its own chat.** (26 Dec 2026, 03:03)
+
 # 39: Ball trial F, and he can stand
 
 CJ, 26 Dec 2026, 02:58, word for word: "if i wanted to show a friend my progress, i couldn't use any of the newer things. i'd use the stick figure from ball trial F" / "but that still has the shaky legs, the shoulder drop, no sprint"

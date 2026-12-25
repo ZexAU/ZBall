@@ -1,3 +1,5 @@
+**On hold: the sprint gets its turn after the parts before it are locked, one at a time.** (26 Dec 2026, 03:03)
+
 # 41: Ball trial F, and he can sprint
 
 CJ, 26 Dec 2026, on "The sprint 3" (E is Trial A7 as he was, G way one, J way two), 02:56, word for word: "for the run G and J are better. but the start of the sprint is again catastrophic. everything is glitchy and snappy, his ball arm wants to move like his off arm, it just keeps snapping back cause it has to bounce the ball. his left arm stays stiff and bent, barely moving a few CM forward and back each time."

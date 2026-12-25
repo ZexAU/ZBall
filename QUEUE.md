@@ -266,15 +266,3 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 38-checker | Open | - |
-
-## 39: Ball trial F, and he can stand
-| Job | Status | Needs |
-|---|---|---|
-| 39-researcher | Open | - |
-| 39-checker | Open | 39-researcher |
-
-## 41: Ball trial F, and he can sprint
-| Job | Status | Needs |
-|---|---|---|
-| 41-researcher | Open | 39-checker |
-| 41-checker | Open | 41-researcher |
