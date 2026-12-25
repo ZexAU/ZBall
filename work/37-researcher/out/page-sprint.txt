@@ -1,0 +1,4 @@
+sprint J ball from x -13.1 to 9.0 top speed 6.7 written stride on in 14 looks, ball there true
+sprint J free from x -13.1 to 9.0 top speed 7.0 written stride on in 12 looks, ball there false
+kept: Your whole visit is kept, 0:46 so far. 15 pieces, biggest 187030 letters, steps 5598 | noState 
+errors: none
