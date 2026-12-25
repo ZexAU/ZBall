@@ -1,0 +1,9 @@
+F stand free hand within 8 cm of a thigh line: wrist 0.0% palm 0.0% fingertip 0.0% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 30/33/37 
+F walk free hand within 8 cm of a thigh line: wrist 0.0% palm 0.0% fingertip 0.1% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 25/31/38  | hand with the foot of its own side -0.37
+F run free hand within 8 cm of a thigh line: wrist 0.0% palm 0.0% fingertip 0.0% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 20/22/23  | hand with the foot of its own side -0.38
+F wild free hand within 8 cm of a thigh line: wrist 1.4% palm 1.1% fingertip 1.1% | elbow the wrong way 0.5% | neck off the trunk line 50/90/99: 22/40/64 
+both stand free hand within 8 cm of a thigh line: wrist 0.0% palm 0.0% fingertip 0.0% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 31/44/54 
+both walk free hand within 8 cm of a thigh line: wrist 0.3% palm 1.0% fingertip 1.9% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 24/42/54  | hand with the foot of its own side -0.47
+both run free hand within 8 cm of a thigh line: wrist 1.9% palm 7.9% fingertip 11.1% | elbow the wrong way 0.0% | neck off the trunk line 50/90/99: 7/17/20  | hand with the foot of its own side -0.31
+both wild free hand within 8 cm of a thigh line: wrist 2.5% palm 3.3% fingertip 2.9% | elbow the wrong way 0.9% | neck off the trunk line 50/90/99: 31/51/54 
+180 from a stand, own moments, metres backward by the hips: 4 0.1 0.1 0 0 0 0 0 0 0 3.9 3.9 3.9 0.1 0 0 0 0 0 0 0 0 0 3.9 | over 0.5: 5

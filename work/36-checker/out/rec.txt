@@ -1,0 +1,9 @@
+102 walk elbow 58 moves 58 | to-fro 98 | up-down 43 | n 15
+102 run elbow 54 moves 47 | to-fro 91 | up-down 38 | n 23
+NOSE 16 19 (15..28) n 174 clips 19 | neck leans 29 | neck-head-nose 80.5 81.7
+NOSE 102 22 (3..31) n 38 clips 5 | neck leans 33 | neck-head-nose 80.3 81.6
+NOSE 104 18 (13..23) n 27 clips 2 | neck leans 27 | neck-head-nose 80.4 81.5
+NOSE 127 21 (15..28) n 224 clips 17 | neck leans 30 | neck-head-nose 80.6 81.7
+NOSE 143 16 (8..20) n 65 clips 4 | neck leans 25 | neck-head-nose 80.6 81.6
+NOSE 09 5 (4..7) n 53 clips 3 | neck leans 15 | neck-head-nose 80.5 81.5
+middle of the men 18 men 6

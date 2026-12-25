@@ -1,0 +1,8 @@
+F run 90 head 0.30 chest 0.38 hips 0.38 head before chest 21/24 
+F run 180 head 0.40 chest 0.62 hips 0.53 head before chest 24/24 
+F stand 90 head 0.09 chest 0.42 hips 0.21 head before chest 24/24 
+F stand 180 head 0.07 chest 0.10 hips 0.09 head before chest 18/24 chest never turned 45: 0; pelvis z after 2 s -6.9 -6.9 -6.9 -6.9 -7.5 -6.7 -6.7 -6.7 -6.8 -6.9 -7.7 -7.7 -7.7 -7.7 -6.9 -6.9 -6.9 -6.9 -6.9 -6.9 -7.7 -7.7 -6.7 -6.7
+both run 90 head 0.14 chest 0.38 hips 0.38 head before chest 24/24 
+both run 180 head 0.23 chest 0.62 hips 0.53 head before chest 24/24 
+both stand 90 head 0.13 chest 0.42 hips 0.21 head before chest 24/24 
+both stand 180 head 0.12 chest 0.10 hips 0.09 head before chest 7/24 chest never turned 45: 0; pelvis z after 2 s -6.9 -6.9 -6.9 -6.9 -7.5 -6.7 -6.7 -6.7 -6.8 -6.9 -7.7 -7.7 -7.7 -7.7 -6.9 -6.9 -6.9 -6.9 -6.9 -6.9 -7.7 -7.7 -6.7 -6.7

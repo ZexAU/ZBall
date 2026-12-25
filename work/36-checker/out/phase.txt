@@ -1,0 +1,3 @@
+F own knee forward: hand 24 | own knee back: hand 29 n 29 29
+both own knee forward: hand 20 | own knee back: hand 3 n 29 29
+102 own knee forward: hand -48 | own knee back: hand 11 n 13 15

@@ -1,0 +1,37 @@
+DIFF mm head {"other":0,"neck":0,"shoulders":0,"head":196.220174,"nose":322.367116,"free arm":0,"ball arm":0,"ball":0}
+DIFF mm both {"other":0,"neck":0,"shoulders":0,"head":196.220174,"nose":322.367116,"free arm":1311.036071,"ball arm":1239.46889,"ball":0}
+DIFF mm arm {"other":0,"neck":0,"shoulders":0,"head":0,"nose":0,"free arm":1311.036071,"ball arm":1239.46889,"ball":0}
+HEAD F     stand  nose down 17 (12..25) face down 26 (21..34) | face off ball 55, within 30: 0.0% | nose>25 down 15.6% | turn/s nose 99 213 99.9 242 max 246; face 99 211 max 246 | yaw off chest 99 55 max 55
+HEAD F     walk   nose down 29 (23..46) face down 40 (31..55) | face off ball 52, within 30: 0.0% | nose>25 down 79.7% | turn/s nose 99 187 99.9 239 max 264; face 99 196 max 238 | yaw off chest 99 35 max 37
+HEAD F     run    nose down 16 (14..18) face down 25 (24..27) | face off ball 61, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 117 99.9 117 max 117; face 99 114 max 114 | yaw off chest 99 10 max 10
+HEAD F     wild   nose down 19 (6..49) face down 27 (14..56) | face off ball 65, within 30: 1.9% | nose>25 down 34.9% | turn/s nose 99 547 99.9 795 max 1072; face 99 559 max 1084 | yaw off chest 99 74 max 123
+HEAD head  stand  nose down 4 (4..4) face down 4 (4..4) | face off ball 90, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 77 99.9 116 max 141; face 99 77 max 141 | yaw off chest 99 11 max 12
+HEAD head  walk   nose down 5 (5..5) face down 5 (5..5) | face off ball 82, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 116 99.9 126 max 146; face 99 116 max 146 | yaw off chest 99 22 max 25
+HEAD head  run    nose down 5 (5..5) face down 5 (5..5) | face off ball 76, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 74 99.9 75 max 75; face 99 74 max 75 | yaw off chest 99 9 max 9
+HEAD head  wild   nose down 5 (4..10) face down 5 (4..10) | face off ball 86, within 30: 0.3% | nose>25 down 3.6% | turn/s nose 99 543 99.9 571 max 747; face 99 543 max 747 | yaw off chest 99 70 max 76
+HEAD both  stand  nose down 4 (4..4) face down 4 (4..4) | face off ball 90, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 77 99.9 116 max 141; face 99 77 max 141 | yaw off chest 99 11 max 12
+HEAD both  walk   nose down 5 (5..5) face down 5 (5..5) | face off ball 82, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 116 99.9 126 max 146; face 99 116 max 146 | yaw off chest 99 22 max 25
+HEAD both  run    nose down 5 (5..5) face down 5 (5..5) | face off ball 76, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 74 99.9 75 max 75; face 99 74 max 75 | yaw off chest 99 9 max 9
+HEAD both  wild   nose down 5 (4..10) face down 5 (4..10) | face off ball 86, within 30: 0.3% | nose>25 down 3.6% | turn/s nose 99 543 99.9 571 max 747; face 99 543 max 747 | yaw off chest 99 70 max 76
+HEAD arm   stand  nose down 17 (12..25) face down 26 (21..34) | face off ball 55, within 30: 0.0% | nose>25 down 15.6% | turn/s nose 99 213 99.9 242 max 246; face 99 211 max 246 | yaw off chest 99 55 max 55
+HEAD arm   walk   nose down 29 (23..46) face down 40 (31..55) | face off ball 52, within 30: 0.0% | nose>25 down 79.7% | turn/s nose 99 187 99.9 239 max 264; face 99 196 max 238 | yaw off chest 99 35 max 37
+HEAD arm   run    nose down 16 (14..18) face down 25 (24..27) | face off ball 61, within 30: 0.0% | nose>25 down 0.0% | turn/s nose 99 117 99.9 117 max 117; face 99 114 max 114 | yaw off chest 99 10 max 10
+HEAD arm   wild   nose down 19 (6..49) face down 27 (14..56) | face off ball 65, within 30: 1.9% | nose>25 down 34.9% | turn/s nose 99 547 99.9 795 max 1072; face 99 559 max 1084 | yaw off chest 99 74 max 123
+ARM F     stand  free elbow 83 moves 5 | to-fro 20 | up-down 5 | n 20
+ARM F     stand  ball elbow 40 moves 84 | to-fro 27 | up-down 44 | n 20
+ARM F     walk   free elbow 43 moves 33 | to-fro 47 | up-down 22 | n 20
+ARM F     walk   ball elbow 50 moves 92 | to-fro 35 | up-down 50 | n 20
+ARM F     run    free elbow 113 moves 27 | to-fro 11 | up-down 28 | n 20
+ARM F     run    ball elbow 25 moves 96 | to-fro 12 | up-down 50 | n 20
+ARM both  stand  free elbow 46 moves 16 | to-fro 9 | up-down 11 | n 20
+ARM both  stand  ball elbow 40 moves 84 | to-fro 27 | up-down 44 | n 20
+ARM both  walk   free elbow 54 moves 28 | to-fro 78 | up-down 28 | n 20
+ARM both  walk   ball elbow 50 moves 92 | to-fro 35 | up-down 50 | n 20
+ARM both  run    free elbow 56 moves 27 | to-fro 81 | up-down 27 | n 20
+ARM both  run    ball elbow 25 moves 96 | to-fro 12 | up-down 50 | n 20
+LEAP F arms 99 5.6 99.9 10.6 max 41.5 | head 99 1.8 99.9 2.9 max 5.3 | nose 99 1.9 99.9 3.0 max 5.6
+LEAP head arms 99 5.6 99.9 10.6 max 41.5 | head 99 1.8 99.9 2.7 max 4.6 | nose 99 1.8 99.9 2.8 max 4.8
+LEAP both arms 99 5.3 99.9 9.2 max 25.2 | head 99 1.8 99.9 2.7 max 4.6 | nose 99 1.8 99.9 2.8 max 4.8
+  over 13 and 3 more than V: 14 wild5 22.96 tipR 25.2 4.2; wild1 12.90 tipL 18.5 6.7; wild1 20.73 tipR 17.8 6.5; wild1 12.90 wristL 16.8 7.4; wild5 22.98 wristR 15.9 6.1; wild5 22.98 tipR 14.7 8.7; wild3 26.39 tipL 14.4 6.2; wild1 12.91 tipL 14.2 7.6; wild4 11.00 tipL 14.1 6.9; wild4 24.51 elbowL 14.0 9.2
+LEAP arm arms 99 5.3 99.9 9.2 max 25.2 | head 99 1.8 99.9 2.9 max 5.3 | nose 99 1.9 99.9 3.0 max 5.6
+  over 13 and 3 more than V: 14 wild5 22.96 tipR 25.2 4.2; wild1 12.90 tipL 18.5 6.7; wild1 20.73 tipR 17.8 6.5; wild1 12.90 wristL 16.8 7.4; wild5 22.98 wristR 15.9 6.1; wild5 22.98 tipR 14.7 8.7; wild3 26.39 tipL 14.4 6.2; wild1 12.91 tipL 14.2 7.6; wild4 11.00 tipL 14.1 6.9; wild4 24.51 elbowL 14.0 9.2
