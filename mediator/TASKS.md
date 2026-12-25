@@ -204,11 +204,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M207: One against one with the new man on the real court
-Status: Open        Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 110 minutes (80 building, 30 measuring)        For: the second step of the agreed order; carrying over what CJ has played on a trial page, unchanged; had its fresh look 25 Dec; his normal game does not move
+Status: In progress        Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 110 minutes (80 building, 30 measuring)        For: the second step of the agreed order; carrying over what CJ has played on a trial page, unchanged; had its fresh look 25 Dec; his normal game does not move
 Owner: agent
 Result: -
 Area: src/newman/ (a file of its own for the 1v1), src/boot.js, src/bot.js, src/defender.js, src/contact.js, src/camera.js, src/menu.js or src/menurules.js as the entry needs, src/bugroots.js, src/buglog.js, tools/ (newman-check.js, newman-page.js), docs/movement-animation.md, docs/menu-spec.md, docs/STATE.md (switch register)
-CJ: start | new chat | Your one against one with guard M goes onto the real court: a game to a score, both sides, in the ?man=new visit.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ on One against one 3
 Why: CJ, 25 Dec 11:31: "one on one, M and O feel great. M better, but i can't tell enough of a difference to rule strongly". Before, 24 Dec 01:19: "even if we have to pause half the game to get this man in in some capacity, we'll do it"; the order he agreed to (16:52): him alone, then 1v1 with both men of his kind.
