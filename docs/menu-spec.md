@@ -327,7 +327,7 @@ menu only), Practice items (Reset ball) move to the Practice pause menu.
 Pause-menu rule (M4): anything that changes team size, slots or rules needs a restart, so it lives behind **Game setup**
 with **Apply and restart**, never as a live toggle. Only Practice has live gameplay toggles because it has nothing to lose (**L2 on defence** was a row while CJ tried its four settings, M193; since M195 there is one L2, and the choice is in the tuning panel).
 
-In a visit with `?man=new` (M178) Practice's pause menu has one row more, under Resume: **Man**, Trial A6 or Today's (M202; A5 before); its description says that R2 is no sprint and holds the motion data's credits. No other visit shows it. The controls panel in the corner says what the buttons do with the man who is on (M202, `nmHelp`): Cross the other hand, Square, L1, R1 and Circle nothing yet, R2 only for a dunk.
+In a visit with `?man=new` (M178) Practice's pause menu has one row more, under Resume: **Man**, Trial A6 or Today's (M202; A5 before); its description says that R2 is no sprint and holds the motion data's credits. No other visit shows it. The controls panel in the corner says what the buttons do with the man who is on (M202, `nmHelp`): Cross the other hand, Square, L1, R1 and Circle nothing yet, R2 only for a dunk. Above it stands **1 against 1** (M207), which begins a half-court game to 11 against a bot; Play has the same row over Practice. In that game the pause menu has **Man** and **Practice alone** under Resume, and no Game setup.
 
 ### 7.11 Online pause (decided by CJ, 14 Dec)
 - **Only the host can pause.** The host's Options press pauses the game **for everyone**. Guests have no pause button.
