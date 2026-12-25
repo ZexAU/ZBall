@@ -1,0 +1,8 @@
+180 from a stand, metres backward: 0.0 hand 102_20 up | 0.0 hand 102_20 down | 0.0 air 102_20 down | 3.8 air 102_20 down | 3.9 air 102_20 up | 0.0 air 102_20 up | 0.0 air 102_20 up | 0.0 air 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 down | 3.8 hand 102_20 down | 3.9 air 102_20 down | 0.0 air 102_20 down | 0.0 air 102_20 up | 0.0 air 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 up | 0.0 hand 102_20 down | 3.8 hand 102_20 down | 3.8 air 102_20 down | 0.0 air 102_20 down 
+ over 0.5 m: 6 of 24
+standing 30 s: fingertip in one step, cm: at the push most 10.3 99% 7.2 | else most 5.9 | wrist most 6.0
+ball shoulder up and down over 30 s 33.8 cm; within a bounce (0.92 s) middle 12.0 ( 10.2 to 17.3 )
+arm with the ball, stand: elbow bent in the hand 24 / 74 / 102 | nearly straight (under 20) 6% of the time in the hand, longest 0.09 s
+arm with the ball, walk: elbow bent in the hand 34 / 80 / 118 | nearly straight (under 20) 5% of the time in the hand, longest 0.09 s
+arm with the ball, run: elbow bent in the hand 39 / 97 / 112 | nearly straight (under 20) 2% of the time in the hand, longest 0.01 s
+shoulder within a bounce, cm: recording alone 1.3 , as drawn (with the bend to the ball) 12.0

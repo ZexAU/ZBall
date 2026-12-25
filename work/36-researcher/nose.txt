@@ -1,0 +1,31 @@
+06 ball run              nose 57 / 56 / 57 | face as drawn 65 / 65 / 65 | angle neck-head-nose 81 / 81 / 82 n 4
+06 ball stand            nose 37 / 27 / 58 | face as drawn 45 / 36 / 66 | angle neck-head-nose 81 / 81 / 82 n 945
+06 ball walk             nose 53 / 38 / 66 | face as drawn 62 / 47 / 75 | angle neck-head-nose 81 / 81 / 82 n 1958
+09 run                   nose 5 / 4 / 8 | face as drawn 14 / 13 / 17 | angle neck-head-nose 81 / 81 / 82 n 80
+102 ball run             nose 25 / 16 / 34 | face as drawn 34 / 25 / 42 | angle neck-head-nose 81 / 81 / 82 n 649
+102 ball stand           nose 21 / -5 / 31 | face as drawn 29 / 3 / 39 | angle neck-head-nose 81 / 81 / 82 n 58
+102 ball walk            nose 22 / 9 / 35 | face as drawn 30 / 17 / 43 | angle neck-head-nose 81 / 81 / 82 n 181
+102 run                  nose 23 / 13 / 30 | face as drawn 32 / 22 / 38 | angle neck-head-nose 81 / 81 / 82 n 204
+102 stand                nose 18 / 10 / 29 | face as drawn 27 / 19 / 37 | angle neck-head-nose 81 / 81 / 82 n 156
+102 walk                 nose 22 / 12 / 30 | face as drawn 30 / 21 / 38 | angle neck-head-nose 81 / 81 / 82 n 271
+104 run                  nose 19 / 13 / 25 | face as drawn 28 / 22 / 34 | angle neck-head-nose 81 / 81 / 81 n 77
+104 stand                nose 28 / 20 / 32 | face as drawn 37 / 29 / 41 | angle neck-head-nose 81 / 81 / 82 n 41
+104 walk                 nose 33 / 25 / 37 | face as drawn 42 / 34 / 46 | angle neck-head-nose 81 / 81 / 82 n 28
+127 run                  nose 22 / 15 / 30 | face as drawn 31 / 23 / 39 | angle neck-head-nose 81 / 81 / 82 n 519
+127 stand                nose 19 / 8 / 32 | face as drawn 27 / 16 / 41 | angle neck-head-nose 81 / 81 / 82 n 240
+127 walk                 nose 23 / 5 / 34 | face as drawn 32 / 14 / 42 | angle neck-head-nose 81 / 81 / 82 n 159
+143 run                  nose 18 / 9 / 23 | face as drawn 27 / 18 / 32 | angle neck-head-nose 81 / 81 / 82 n 172
+143 stand                nose 22 / 16 / 31 | face as drawn 31 / 24 / 39 | angle neck-head-nose 81 / 81 / 81 n 120
+143 walk                 nose 25 / 20 / 30 | face as drawn 34 / 29 / 39 | angle neck-head-nose 81 / 81 / 82 n 103
+16 run                   nose 22 / 16 / 32 | face as drawn 31 / 24 / 41 | angle neck-head-nose 81 / 81 / 82 n 597
+16 stand                 nose 27 / 20 / 34 | face as drawn 36 / 29 / 43 | angle neck-head-nose 81 / 81 / 82 n 89
+16 walk                  nose 28 / 23 / 34 | face as drawn 37 / 31 / 42 | angle neck-head-nose 81 / 81 / 82 n 777
+LOOKS AHEAD 09           nose 5 / 4 / 8 | face as drawn 14 / 13 / 17 | angle neck-head-nose 81 / 81 / 82 n 80
+LOOKS AHEAD 102          nose 22 / 4 / 30 | face as drawn 31 / 12 / 40 | angle neck-head-nose 81 / 81 / 82 n 55
+LOOKS AHEAD 104          nose 18 / 13 / 23 | face as drawn 26 / 22 / 32 | angle neck-head-nose 81 / 81 / 81 n 42
+LOOKS AHEAD 127          nose 21 / 15 / 28 | face as drawn 30 / 23 / 37 | angle neck-head-nose 81 / 81 / 82 n 332
+LOOKS AHEAD 143          nose 16 / 8 / 20 | face as drawn 25 / 18 / 29 | angle neck-head-nose 81 / 81 / 82 n 98
+LOOKS AHEAD 16           nose 18 / 15 / 28 | face as drawn 27 / 23 / 37 | angle neck-head-nose 81 / 81 / 82 n 255
+bp ball run              nose 18 / 13 / 36 | face as drawn 35 / 30 / 53 | angle neck-head-nose 72 / 72 / 73 n 93
+bp ball stand            nose 51 / 31 / 73 | face as drawn 69 / 49 / 83 | angle neck-head-nose 72 / 72 / 73 n 246
+bp ball walk             nose 25 / 19 / 34 | face as drawn 42 / 37 / 52 | angle neck-head-nose 72 / 72 / 73 n 285
