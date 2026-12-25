@@ -1,0 +1,3 @@
+// trace37.js MAN BALL FROM TO JOINT.. : speed of a leg's joints along and up, picture by picture
+const { men, film, d, O } = require('./men37.js'), [, , n, ball, a, b, ...K] = process.argv, R = film(men[n], t => t < .6 ? O : d(0), +b + .1, { ball: +ball });
+for (let i = Math.round(a * 120); i <= b * 120; i++) console.log((i / 120).toFixed(3), R[i].v.toFixed(2), R[i].foot.map(Number).join(''), K.map(k => { const p = R[i - 1].J[k], c = R[i].J[k]; return `${k} z ${((c.z - R[i].z)).toFixed(3)} y ${c.y.toFixed(3)} vz ${((c.z - p.z) * 120).toFixed(1)} vy ${((c.y - p.y) * 120).toFixed(1)}`; }).join(' | '));
