@@ -1,0 +1,18 @@
+B        R2  none 7.0 m/s | steps/s 3.29, floor 0.102 s | thigh 56/26 | knee 110 | shin back 95 | foot past down 42%, past -120 35%, most 172 | ankle open 145 (sole 184) | ankle up 56, behind the hip 64 cm | lands ahead 19, leaves behind 49
+    th      -18  -23  -16   -2   22   45   55   50   38   31   22
+    kn       29   34   63   92  108  105   85   48   17   19   38
+    an      115  169  178  164  158  144   92   91   97   93   75
+    foot    -72 -136 -166 -167 -154 -114  -31    1   15    9    0
+B        R2  ball 6.7 m/s | steps/s 3.20, floor 0.101 s | thigh 54/32 | knee 110 | shin back 95 | foot past down 42%, past -120 36%, most 183 | ankle open 146 (sole 214) | ankle up 56, behind the hip 67 cm | lands ahead 17, leaves behind 51
+one      R2  none 7.0 m/s | steps/s 3.59, floor 0.105 s | thigh 64/37 | knee 131 | shin back 110 | foot past down 32%, past -120 0%, most 119 | ankle open 126 (sole 147) | ankle up 67, behind the hip 68 cm | lands ahead 19, leaves behind 50
+    th      -19  -35  -19   -1   27   52   63   59   43   30   22
+    kn       27   19   72  107  129  126  101   60   26   24   38
+    an      119  141  115   99   92   89   88   88   87   86   75
+    foot    -76 -105 -116 -117 -103  -73  -36    1   20   11    0
+one      R2  ball 6.7 m/s | steps/s 3.48, floor 0.096 s | thigh 62/37 | knee 129 | shin back 108 | foot past down 33%, past -120 0%, most 119 | ankle open 127 (sole 149) | ankle up 66, behind the hip 68 cm | lands ahead 15, leaves behind 50
+two      R2  none 7.0 m/s | steps/s 3.59, floor 0.105 s | thigh 66/38 | knee 136 | shin back 117 | foot past down 40%, past -120 23%, most 146 | ankle open 127 (sole 150) | ankle up 70, behind the hip 70 cm | lands ahead 19, leaves behind 50
+    th      -19  -36  -25   -9   13   39   58   64   51   30   22
+    kn       27   16   60   97  124  132  119   90   52   25   38
+    an      119  144  132  123  114  106   99   96   91   88   75
+    foot    -76 -106 -126 -139 -135 -109  -70  -31   -3    7    0
+two      R2  ball 6.7 m/s | steps/s 3.48, floor 0.096 s | thigh 64/38 | knee 134 | shin back 115 | foot past down 40%, past -120 23%, most 143 | ankle open 128 (sole 151) | ankle up 69, behind the hip 70 cm | lands ahead 15, leaves behind 50

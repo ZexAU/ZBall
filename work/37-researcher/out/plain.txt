@@ -1,0 +1,33 @@
+A7 run   run none 4.2 m/s | steps/s 2.78, floor 0.162 s | thigh 44/33 | knee 111 | shin back 95 | foot past down 36%, past -120 25%, most 150 | ankle open 147 (sole 160) | ankle up 54, behind the hip 65 cm | lands ahead 31, leaves behind 38
+    th      -20  -29  -29  -18   -3   20   34   41   37   29   28
+    kn       18   15   30   61   90  107   98   73   40   20   32
+    an       88  135  151  149  143  135  112   91   95   98   88
+    foot    -36  -90 -119 -138 -146 -132  -86  -34   -8    1   -2
+A7 run mended run none 4.2 m/s | steps/s 2.78, floor 0.162 s | thigh 44/33 | knee 111 | shin back 95 | foot past down 27%, past -120 0%, most 118 | ankle open 134 (sole 143) | ankle up 54, behind the hip 65 cm | lands ahead 31, leaves behind 38
+    th      -20  -29  -29  -18   -3   20   34   41   37   29   28
+    kn       18   15   30   61   90  107   98   73   40   20   32
+    an       88  130  121  117  112  105   98   91   93   97   88
+    foot    -36  -85  -90 -106 -115 -101  -71  -34   -6    3   -2
+    leap of the foot, most, m/s: as he is 5.7 mended 5.0 | lowest point mended 1.57 cm
+A7 run   run ball 4.2 m/s | steps/s 2.78, floor 0.162 s | thigh 44/33 | knee 111 | shin back 95 | foot past down 36%, past -120 25%, most 150 | ankle open 147 (sole 160) | ankle up 54, behind the hip 65 cm | lands ahead 31, leaves behind 38
+    th      -20  -29  -29  -18   -3   20   34   41   37   29   28
+    kn       18   15   30   61   90  107   98   73   40   20   32
+    an       88  135  151  149  143  135  112   91   95   98   88
+    foot    -36  -90 -119 -138 -146 -132  -86  -34   -8    1   -2
+A7 run mended run ball 4.2 m/s | steps/s 2.78, floor 0.162 s | thigh 44/33 | knee 111 | shin back 95 | foot past down 27%, past -120 0%, most 118 | ankle open 134 (sole 143) | ankle up 54, behind the hip 65 cm | lands ahead 31, leaves behind 38
+    th      -20  -29  -29  -18   -3   20   34   41   37   29   28
+    kn       18   15   30   61   90  107   98   73   40   20   32
+    an       88  130  121  117  112  105   98   91   93   97   88
+    foot    -36  -85  -90 -106 -115 -101  -71  -34   -6    3   -2
+    leap of the foot, most, m/s: as he is 5.7 mended 5.0 | lowest point mended 1.57 cm
+F run    run ball 4.5 m/s | steps/s 2.93, floor 0.169 s | thigh 38/35 | knee 106 | shin back 97 | foot past down 31%, past -120 24%, most 153 | ankle open 145 (sole 155) | ankle up 55, behind the hip 67 cm | lands ahead 36, leaves behind 42
+    th      -23  -33  -30  -17   -1   19   32   38   35   29   30
+    kn       16   16   35   69   96  106   96   72   38   19   34
+    an       95  119  148  154  144  136   92   88   92   96   89
+    foot    -43  -78 -123 -151 -151 -133  -66  -32   -5    4   -2
+F run mended run ball 4.5 m/s | steps/s 2.93, floor 0.169 s | thigh 38/35 | knee 106 | shin back 97 | foot past down 26%, past -120 0%, most 119 | ankle open 123 (sole 124) | ankle up 55, behind the hip 67 cm | lands ahead 36, leaves behind 42
+    th      -23  -33  -30  -17   -1   19   32   38   35   29   30
+    kn       16   16   35   69   96  106   96   72   38   19   34
+    an       95  119  121  117  112  105   92   88   92   95   89
+    foot    -43  -78  -96 -114 -119 -102  -66  -32   -5    5   -2
+    leap of the foot, most, m/s: as he is 5.7 mended 5.0 | lowest point mended 0.92 cm
