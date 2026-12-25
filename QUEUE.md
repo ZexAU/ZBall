@@ -241,18 +241,21 @@ Used by the Mediator: 24 Dec 2026, 12:54 UTC
 | 34-checker | Done | - |
 
 ## 35: Does M205 do what it promises? The new man's shot bar comes a beat after the shot begins, L2 is his own low dribble, and the camera stays calm
+Read by the Mediator: 25 Dec 2026, 13:13
 Used by the Mediator: 24 Dec 2026, 17:06 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 35-checker | Done | - |
 
 ## 36: V with his head up and a loose off arm
+Read by the Mediator: 25 Dec 2026, 13:13
 | Job | Status | Needs |
 |---|---|---|
 | 36-researcher | Done | - |
 | 36-checker | Done | 36-researcher |
 
 ## 37: A sprinter's legs, not a distance runner's
+Read by the Mediator: 25 Dec 2026, 13:13
 | Job | Status | Needs |
 |---|---|---|
 | 37-researcher | Done | - |
