@@ -1,0 +1,8 @@
+sprint                             9 people  167 strides | 8.66 m/s 4.45 steps/s | thigh 71/30 knee 146 | foot past down 43%, past 120 29%, most 156 | leg 0.78 m, heel to toe 0.20, lean 0
+two slowest (S04, S12)             2 people   33 strides | 7.80 m/s 4.18 steps/s | thigh 72/30 knee 151 | foot past down 44%, past 120 30%, most 158 | leg 0.74 m, heel to toe 0.19, lean 2
+distance                           6 people  740 strides | 3.89 m/s 2.96 steps/s | thigh 43/26 knee 116 | foot past down 27%, past 120 6%, most 119 | leg 0.80 m, heel to toe 0.19, lean -5
+speeding up 3.5 to 4.6             6 people   37 strides | 4.25 m/s 4.10 steps/s | thigh 59/38 knee 113 | foot past down 28%, past 120 1%, most 115 | leg 0.76 m, heel to toe 0.19, lean 47
+speeding up 4.6 to 5.6             8 people   95 strides | 5.11 m/s 4.30 steps/s | thigh 60/39 knee 119 | foot past down 31%, past 120 8%, most 122 | leg 0.77 m, heel to toe 0.19, lean 45
+speeding up 5.6 to 6.4             8 people   88 strides | 6.07 m/s 4.49 steps/s | thigh 63/37 knee 128 | foot past down 34%, past 120 16%, most 132 | leg 0.77 m, heel to toe 0.19, lean 38
+speeding up 6.4 to 7               6 people   54 strides | 6.72 m/s 4.48 steps/s | thigh 65/39 knee 133 | foot past down 36%, past 120 21%, most 140 | leg 0.78 m, heel to toe 0.19, lean 34
+speeding up 7 to 9                 4 people   23 strides | 7.22 m/s 4.68 steps/s | thigh 65/37 knee 137 | foot past down 38%, past 120 25%, most 145 | leg 0.79 m, heel to toe 0.19, lean 36
