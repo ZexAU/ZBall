@@ -1,0 +1,5 @@
+before alone seed 1 5 min: errors 0, not a number 0, time in L2 0 s
+  shots asked 39 | waits for the ball, s min 0.00 | 5% 0.00 | mid 0.11 | 95% 0.11 | max 0.16 | over 0.5 s 0 | swallowed 2 114.3 132.5
+  the ball leaves him by over 1.2 m while it is still his: 0 times, in L2 0 | 
+  ball lost out of the dribble 0 
+  a joint over 25 m/s 3 27 hd-1 128.87 game ; 25 hd-1 128.89 game ; 25 hd-1 128.88 game 

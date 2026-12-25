@@ -1,0 +1,1 @@
+build seed 2 no: farthest the ball is from him, m: min 0.39 | 5% 0.46 | mid 0.62 | 95% 0.85 | max 0.95 | over 1.2 m in 0 of 100 | 

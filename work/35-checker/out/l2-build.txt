@@ -1,0 +1,26 @@
+version build
+run, then L2 with the stick ahead          speed mid 1.89 most 2.00 m/s | off his way mid 6 90% 10° | hips mid 81 cm | ball top 73 cm | toes most 99 cm | standing foot slides 90% 0.5 most 0.5 cm | joint most 8.1 tip-1@3.10 | without ball 0
+                                           speed 0, .15, .3, .5 s, 1 s after: 4.21 3.31 2.41 2.00 2.00 | faces the new way (30°) after 0.00 s
+run, then L2 with the stick a quarter turn speed mid 2.00 most 2.00 m/s | off his way mid 6 90% 11° | hips mid 81 cm | ball top 84 cm | toes most 110 cm | standing foot slides 90% 0.7 most 0.7 cm | joint most 15.5 tip-1@3.39 | without ball 0
+                                           speed 0, .15, .3, .5 s, 1 s after: 4.25 3.30 2.33 1.58 1.97 | faces the new way (30°) after 0.46 s
+run, then L2 with the stick back           speed mid 2.00 most 2.00 m/s | off his way mid 7 90% 48° | hips mid 81 cm | ball top 70 cm | toes most 99 cm | standing foot slides 90% 0.5 most 0.5 cm | joint most 10.0 hd-1@3.47 | without ball 0
+                                           speed 0, .15, .3, .5 s, 1 s after: 4.24 3.29 2.20 1.26 1.68 | faces the new way (30°) after 1.41 s
+run, then L2 with no stick                 speed mid 0.06 most 0.36 m/s | off his way mid NaN 90% NaN° | hips mid 79 cm | ball top 75 cm | toes most 37 cm | standing foot slides 90% 0.0 most 0.0 cm | joint most 7.0 hd-1@3.03 | without ball 0
+                                           speed 0, .15, .3, .5, 1 s after: 4.21 3.26 2.04 0.56 0.19 | drifts in the last 2 s, cm 9.1
+stand, L2 held, no stick                   speed mid 0.07 most 0.25 m/s | off his way mid NaN 90% NaN° | hips mid 80 cm | ball top 67 cm | toes most 36 cm | standing foot slides 90% 0.0 most 0.0 cm | joint most 8.0 hd-1@3.98 | without ball 0
+L2 held, stick goes round, 3 s a turn      speed mid 1.91 most 2.08 m/s | off his way mid 5 90% 8° | hips mid 80 cm | ball top 74 cm | toes most 115 cm | standing foot slides 90% 0.7 most 0.7 cm | joint most 16.1 tip1@3.94 | without ball 0
+L2 held, stick a little (0.4)              speed mid 1.08 most 1.56 m/s | off his way mid 12 90% 31° | hips mid 80 cm | ball top 67 cm | toes most 93 cm | standing foot slides 90% 0.0 most 0.0 cm | joint most 9.4 el-1@2.07 | without ball 0
+L2 on and off, 0.4 s each, running         speed mid 2.32 most 4.45 m/s | off his way mid 4 90% 20° | hips mid 86 cm | ball top 86 cm | toes most 126 cm | standing foot slides 90% 0.9 most 1.1 cm | joint most 12.3 hd-1@1.77 | without ball 0
+a tap of L2, 0.1 s, at a run               speed before 4.59 least after 3.97 | back to 90% after 0.18 s | joint most 13.0 tip-1@1.57
+L2 let go, he runs out of it               low at 2.00 then 0.3, 0.6, 1 s on 3.52 3.95 4.20 m/s | joint most 13.2 heel1@2.64
+X in L2, 40 times                          the other hand after, s min 0.01 | 5% 0.03 | mid 0.28 | 95% 0.62 | max 0.63 | not at all 0
+L2 0.5 s before the tilt, 60 shots         went 59 {"GREEN":58,"finish":1,"0 grades":1} ball leaves after, s min 0.68 | 5% 0.68 | mid 0.68 | 95% 1.06 | max 1.21
+L2 0.02 s before the tilt, 60 shots        went 60 {"GREEN":57,"finish":3} ball leaves after, s min 0.60 | 5% 0.68 | mid 0.68 | 95% 0.93 | max 1.67
+L2 0 s after the tilt, 60 shots            went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.13 | max 1.79
+L2 0.02 s after the tilt, 60 shots         went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.12 | max 1.51
+L2 0.05 s after the tilt, 60 shots         went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.12 | max 1.38
+L2 0.1 s after the tilt, 60 shots          went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.10 | max 1.40
+L2 0.15 s after the tilt, 60 shots         went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.11 | max 1.37
+L2 0.2 s after the tilt, 60 shots          went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.11 | max 1.32
+L2 0.3 s after the tilt, 60 shots          went 60 {"GREEN":56,"finish":4} ball leaves after, s min 0.61 | 5% 0.68 | mid 0.68 | 95% 1.11 | max 1.28
+right stick let go after 0.02 s, 40 times  {"0% EARLY":40} ball leaves after, s min 0.59 | 5% 0.59 | mid 0.60 | 95% 0.78 | max 0.78 never 0

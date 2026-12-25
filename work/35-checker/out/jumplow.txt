@@ -1,0 +1,8 @@
+before  standing, no L2  : up 109.8 cm, over the floor 0 cm in 0.83 s, his body back 0.83 s after X, hips lowest 68 cm, stance jog
+before  standing, L2 held: up 109.8 cm, over the floor 0 cm in 0.83 s, his body back 0.83 s after X, hips lowest 65 cm, stance jog
+before  running, no L2  : up 109.8 cm, over the floor 378 cm in 0.83 s, his body back 0.83 s after X, hips lowest 73 cm, stance jog
+before  running, L2 held: up 109.8 cm, over the floor 372 cm in 0.83 s, his body back 0.83 s after X, hips lowest 73 cm, stance jog
+build   standing, no L2  : up 109.8 cm, over the floor 0 cm in 0.83 s, his body back 0.83 s after X, hips lowest 68 cm, stance jog
+build   standing, L2 held: up 109.8 cm, over the floor 0 cm in 0.83 s, his body back 0.83 s after X, hips lowest 65 cm, stance defend
+build   running, no L2  : up 109.8 cm, over the floor 378 cm in 0.83 s, his body back 0.83 s after X, hips lowest 73 cm, stance jog
+build   running, L2 held: up 109.8 cm, over the floor 372 cm in 0.83 s, his body back 0.83 s after X, hips lowest 73 cm, stance defend

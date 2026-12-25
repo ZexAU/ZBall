@@ -1,0 +1,1 @@
+build seed 2 l2: farthest the ball is from him, m: min 0.40 | 5% 0.50 | mid 0.75 | 95% 0.98 | max 1.25 | over 1.2 m in 1 of 100 | 69:stops 1.25 m, 0.2 s

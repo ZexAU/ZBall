@@ -1,0 +1,5 @@
+before defender seed 2 5 min: errors 0, not a number 0, time in L2 0 s
+  shots asked 40 | waits for the ball, s min 0.00 | 5% 0.10 | mid 0.11 | 95% 0.18 | max 0.21 | over 0.5 s 0 | swallowed 0 
+  the ball leaves him by over 1.2 m while it is still his: 0 times, in L2 0 | 
+  ball lost out of the dribble 0 
+  a joint over 25 m/s 3 28 hd-1 20.85 game ; 26 hd-1 20.86 game ; 25 hd1 15.35 game 

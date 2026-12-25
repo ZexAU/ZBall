@@ -1,0 +1,13 @@
+version build let go 0.48 s after the bar appears
+
+== standing: 200 jump shots (0 became finishes, left out)
+first movement (2 cm)          min 0.017 | 5% 0.017 | mid 0.042 | 95% 0.075 | max 0.167 
+plain movement (5 cm)          min 0.017 | 5% 0.025 | mid 0.058 | 95% 0.083 | max 0.217 
+he has the ball, takes it up   min 0.008 | 5% 0.008 | mid 0.083 | 95% 0.425 | max 0.508 
+the bar                        min 0.192 | 5% 0.192 | mid 0.199 | 95% 0.430 | max 0.514 
+feet leave the floor           min 0.192 | 5% 0.192 | mid 0.199 | 95% 0.421 | max 0.506 
+the ball leaves                min 0.675 | 5% 0.676 | mid 0.682 | 95% 0.913 | max 0.998 
+bar at 0.20 s (within a hundredth): 124 | later: 76 by min 0.015 | 5% 0.021 | mid 0.146 | 95% 0.279 | max 0.314 | over 0.1 s late 52 | earlier: 0
+ball in his hand at the tilt: 78 | grades {"GREEN":200} | meter % min 81 | 5% 81 | mid 81 | 95% 82 | max 82 | rise speed as it leaves, m/s min -0.32 | 5% -0.32 | mid -0.19 | 95% -0.19 | max -0.19
+longest stand still in the beat, s min 0.000 | 5% 0.000 | mid 0.000 | 95% 0.000 | max 0.000 | over 0.05 s: 0 | fastest joint m/s min 15.6 | 5% 16.6 | mid 20.5 | 95% 20.7 | max 21.9
+worst joint: shot 38 hd1@0.40 | latest bar: shot 139 0.5143855371667692

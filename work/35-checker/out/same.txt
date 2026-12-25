@@ -1,0 +1,3 @@
+him, no L2, no shot          20 sticks of 10 s, 24000 steps: farthest a joint is apart 0 m, the ball 0 | the same to the last digit
+him, no ball, L2 and jumps   20 sticks of 10 s, 24000 steps: farthest a joint is apart 3.069414242963097 m, the ball 1.8270518451257365 | first apart stick 0 at 0.10 s
+today's man, all buttons     20 sticks of 10 s, 24000 steps: farthest a joint is apart 0 m, the ball 0 | the same to the last digit

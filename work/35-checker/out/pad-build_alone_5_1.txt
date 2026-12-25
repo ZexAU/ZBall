@@ -1,0 +1,7 @@
+build alone seed 1 5 min: errors 0, not a number 0, time in L2 78 s
+  in L2 (0.6 s after the press on): speed min 0.00 | 5% 0.13 | mid 1.52 | 95% 2.00 | max 2.07 | over 2.1 m/s 0.0% | hips min 0.60 | 5% 0.69 | mid 0.79 | 95% 0.86 | max 0.93
+  toes apart m min 0.03 | 5% 0.16 | mid 0.59 | 95% 1.00 | max 1.31 | faces off his way ° min 0 | 5% 1 | mid 8 | 95% 45 | max 126
+  shots asked 41 | waits for the ball, s min 0.00 | 5% 0.00 | mid 0.08 | 95% 0.33 | max 0.43 | over 0.5 s 0 | swallowed 0 
+  the ball leaves him by over 1.2 m while it is still his: 1 times, in L2 1 | 1.41 m for 0.3 s at 273.4
+  ball lost out of the dribble 0 
+  a joint over 25 m/s 0 

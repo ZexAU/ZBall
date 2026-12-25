@@ -1,0 +1,6 @@
+build 2560 x 1300, 60 pictures a second, 5 minutes, errors 1 Failed to load resource: net::ERR_FAILED
+  camera speed change from picture to picture, m/s: mid 0.06 99% 0.40 99.9% 0.63 most 0.78 | over 1.5: 0 | zoom speed change, m/s top to bottom: mid 0.00 99% 0.21 99.9% 0.37 most 0.44
+  fastest middle 16.6 m/s, fastest zoom 5.0 m/s | 4.9 to 10.0 m top to bottom | zoom turns (over 0.5 m) 4.6 a minute
+  he on the screen, speed change from picture to picture, screen heights/s: mid 0.02 99% 0.18 99.9% 0.83 most 0.93
+  shots 42 | rim in the picture at the tilt: under 6 m 33 of 33 , 6 to 8 4 of 4 , 8 to 9 5 of 5 | he partly out of the picture 1 of 18000 | bar partly out of the picture 0 of 2905
+  jerks over 1.5 m/s: 

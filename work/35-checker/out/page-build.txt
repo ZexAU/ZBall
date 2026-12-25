@@ -1,0 +1,13 @@
+ok   a plain visit: 0 of his files asked for, switch 0, 0 errors 
+ok   ?man=new: he is on, Practice, {"on":true,"who":"man","his":true,"ctl":"dribble","pend":null,"hand":1,"x":-3,"y":0.97,"z":2,"v":0,"ball":[-3.29,0.53,2.15],"t":0.92,"menu":false}
+ok   the controls panel:  ControlsHide On ball Left stickRun and dribble (tilt less to walk)CrossThe ball to the other handRight stickHold, release in the green to shoot. At the rim: layup, with R2 a dunkL2 (hold)Dribble low, slower, his side or back to a defenderR2No sprint yet: only asks for the dunkSquare, L1, R1, CircleNothing yet Off ball Left stic
+ok   left stick: he runs, {"on":true,"who":"man","his":true,"ctl":"dribble","pend":null,"hand":1,"x":-4.04,"y":0.97,"z":1.43,"v":3.22,"ball":[-4.4,0.18,1.34],"t":1.67,"menu":false}
+ok   X: the other hand, 1 > -1
+ok   right stick: a shot, then {"on":true,"who":"game","his":false,"ctl":"free","pend":null,"hand":-1,"x":-5.11,"y":2.03,"z":0.54,"v":0.04,"ball":[-5.73,3.74,0.42],"t":3.17,"menu":false}
+ok   O: nothing breaks, he has his body again, {"on":true,"who":"man","his":false,"ctl":"free","pend":null,"hand":-1,"x":-5.08,"y":0.97,"z":0.52,"v":0.01,"ball":[-11.14,4.26,0.38],"t":4.25,"menu":false}
+ok   the pause menu has the row
+ok   the credits stand there
+ok   the row: today's man, and his buttons in the panel
+ok   and him again
+ok   0 errors 
+The visit works

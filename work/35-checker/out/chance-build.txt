@@ -1,0 +1,14 @@
+build standing hold 0.42 {"EARLY":16} | chance shown: mid 63%, mean 58.3% | he moves from the tilt to the release, m: mid 0.04 most 0.30
+build standing hold 0.44 {"GREEN":6,"EARLY":10} | chance shown: mid 75%, mean 74.7% | he moves from the tilt to the release, m: mid 0.04 most 0.31
+build standing hold 0.46 {"GREEN":16} | chance shown: mid 95%, mean 93.4% | he moves from the tilt to the release, m: mid 0.04 most 0.32
+build standing hold 0.48 {"GREEN":60} | chance shown: mid 94%, mean 90.6% | he moves from the tilt to the release, m: mid 0.04 most 0.33
+build standing hold 0.50 {"GREEN":16} | chance shown: mid 95%, mean 93.4% | he moves from the tilt to the release, m: mid 0.04 most 0.34
+build standing hold 0.52 {"LATE":16} | chance shown: mid 64%, mean 59.7% | he moves from the tilt to the release, m: mid 0.04 most 0.35
+build standing hold 0.54 {"LATE":16} | chance shown: mid 57%, mean 52.8% | he moves from the tilt to the release, m: mid 0.04 most 0.36
+build jogging  hold 0.42 {"EARLY":14} | chance shown: mid 26%, mean 37.1% | he moves from the tilt to the release, m: mid 1.62 most 2.68
+build jogging  hold 0.44 {"EARLY":10,"GREEN":4} | chance shown: mid 53%, mean 50.0% | he moves from the tilt to the release, m: mid 1.65 most 2.71
+build jogging  hold 0.46 {"GREEN":14} | chance shown: mid 82%, mean 72.9% | he moves from the tilt to the release, m: mid 1.69 most 2.76
+build jogging  hold 0.48 {"GREEN":55} | chance shown: mid 69%, mean 59.1% | he moves from the tilt to the release, m: mid 1.50 most 3.00
+build jogging  hold 0.50 {"GREEN":14} | chance shown: mid 82%, mean 72.9% | he moves from the tilt to the release, m: mid 1.75 most 2.83
+build jogging  hold 0.52 {"LATE":14} | chance shown: mid 30%, mean 38.4% | he moves from the tilt to the release, m: mid 1.80 most 2.88
+build jogging  hold 0.54 {"LATE":14} | chance shown: mid 24%, mean 34.0% | he moves from the tilt to the release, m: mid 1.84 most 2.91

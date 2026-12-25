@@ -1,0 +1,8 @@
+version before
+right stick let go after 0.02 s, 40 times  {"15% EARLY":26,"14% EARLY":14} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+right stick let go after 0.05 s, 40 times  {"15% EARLY":26,"14% EARLY":14} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+right stick let go after 0.1 s, 40 times   {"18% EARLY":40} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+right stick let go after 0.15 s, 40 times  {"26% EARLY":40} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+right stick let go after 0.19 s, 40 times  {"33% EARLY":30,"32% EARLY":10} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+right stick let go after 0.25 s, 40 times  {"43% EARLY":40} ball leaves after, s min 0.40 | 5% 0.40 | mid 0.55 | 95% 0.79 | max 0.79 never 0
+the shoot key, 40 times                    feet leave min 0.00 | 5% 0.00 | mid 0.10 | 95% 0.36 | max 0.39 | ball leaves min 0.40 | 5% 0.40 | mid 0.50 | 95% 0.76 | max 0.79 never 0

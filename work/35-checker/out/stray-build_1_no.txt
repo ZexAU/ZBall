@@ -1,0 +1,1 @@
+build seed 1 no: farthest the ball is from him, m: min 0.40 | 5% 0.43 | mid 0.61 | 95% 0.83 | max 1.32 | over 1.2 m in 1 of 100 | 66:turns 1.32 m, 0.1 s

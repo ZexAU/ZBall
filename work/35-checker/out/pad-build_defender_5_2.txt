@@ -1,0 +1,8 @@
+build defender seed 2 5 min: errors 0, not a number 0, time in L2 47 s
+  in L2 (0.6 s after the press on): speed min 0.00 | 5% 0.15 | mid 1.38 | 95% 2.00 | max 2.26 | over 2.1 m/s 0.6% | hips min 0.54 | 5% 0.65 | mid 0.77 | 95% 0.86 | max 0.92
+  toes apart m min 0.08 | 5% 0.25 | mid 0.76 | 95% 1.26 | max 1.76 | faces off his way ° min NaN | 5% NaN | mid NaN | 95% NaN | max NaN
+  defender under 2 m: 45 s; turned from him ° min 99 | 5% 122 | mid 154 | 95% 174 | max 180 | faces him (under 75°) 0.0% | ball nearer to him than the body 2.1%
+  shots asked 40 | waits for the ball, s min 0.00 | 5% 0.00 | mid 0.11 | 95% 0.53 | max 0.55 | over 0.5 s 2 | swallowed 0 
+  the ball leaves him by over 1.2 m while it is still his: 1 times, in L2 0 | 1.20 m for 0.4 s at 129.8
+  ball lost out of the dribble 1 2.4
+  a joint over 25 m/s 21 29 hd-1 259.80 game shot; 29 hd-1 59.70 game ; 27 hd1 32.70 game ; 27 hd1 32.71 game ; 26 hd-1 195.78 game 

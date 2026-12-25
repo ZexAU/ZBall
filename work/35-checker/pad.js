@@ -1,0 +1,27 @@
+// pad.js: random pad with much L2 for so many minutes. node pad.js build|before alone|defender [minutes] [seed] [nol2]
+'use strict';
+const { game, rng, q, row, dist, wrap, count } = require('./common'), D = 57.29578;
+(async () => { const [, , which, who, mins = '5', seed = '1', nol2] = process.argv, G = await game(which), r = rng(+seed * 911), UP = G.UP; G.place(0, 0, 1); if (who === 'defender') G.run('defSetOn(true, true)');
+  let until = -1, pad = {}, l2until = -1, l2 = false, shotAt = 4, held = null, xAt = 1, prev = null, stuckAt = 0, dirNow = 0, lastWay = null; const N = +mins * 60 * 120;
+  const M = { l2steps: 0, off: [], speed: [], toes: [], away: [], over: 0, asks: 0, waits: [], never: 0, swallowed: [], lost: [], far: [], jumps: [], nan: 0, face: [], faceT: [], shield: 0, hip: [], held: 0, still: 0, still0: 0 }; let far = 0, ask = null, l2on = null, errs = 0, turnAt = null, sinceL2 = 0;
+  for (let s = 0; s < N; s++) { const t = s / 120, p = prev || G.see();
+    if (t >= until) { until = t + 0.25 + 1.1 * r(); const u = r(), g = r() * 6.2832; let x = Math.sin(g), z = Math.cos(g); if (Math.abs(p.x) > 9) x = -Math.sign(p.x) * Math.abs(x); if (Math.abs(p.z) > 4.5) z = -Math.sign(p.z) * Math.abs(z); const m = u < 0.18 ? 0 : u < 0.33 ? 0.5 : 1; pad = { x: x * m, y: -z * m }; dirNow = t; }
+    if (t >= l2until) { l2 = !l2; l2until = t + (l2 ? 0.6 + 3 * r() : 0.2 + 0.8 * r()); }
+    const have = p.st === 'dribble' || p.st === 'held'; let P = { ...pad }; if (!have && p.st === 'free') { const dx = p.b[0] - p.x, dz = p.b[2] - p.z, l = Math.hypot(dx, dz) || 1; P = { x: dx / l, y: -dz / l }; }
+    if (l2 && !nol2) P.protect = true; if (have && t >= xAt) { P.jump = true; xAt = t + 0.7 + 2 * r(); }
+    if (have && t >= shotAt && !held) { held = { from: t, bar: null, until: 9 }; ask = { t, bar: null }; M.asks++; } if (held) { if (held.bar === null && p.bar !== null) held.bar = t; if (held.bar !== null && t > held.bar + 0.48 || t > held.from + 3 || p.pend && p.pend !== 'shot' && t > held.from + 0.5) { held = null; shotAt = t + 4 + 5 * r(); } else P.rs = UP; }
+    let e; try { G.step(P); e = G.see(); } catch (x) { errs++; if (errs < 4) console.log('ERROR at', t.toFixed(2), x.message); G.place(0, 0, 1); prev = null; continue; }
+    if ([e.x, e.z, ...e.b, e.J.P0[0]].some(v => !Number.isFinite(v))) { M.nan++; G.place(0, 0, 1); prev = null; continue; }
+    if (ask) { if (e.pend) { M.waits.push(t - ask.t); ask = null; } else if (e.st === 'free') { M.lost.push('asked ' + (t - ask.t).toFixed(2)); ask = null; } else if (!held) { M.never++; M.swallowed.push(t.toFixed(1)); ask = null; } }
+    const a = Math.hypot(e.b[0] - e.x, e.b[2] - e.z); if (e.his) { if (a > 1.2 && !far) { far = { t, a, l2: e.mode === 'protect' }; } else if (far) { far.a = Math.max(far.a, a); if (a < 1) { far.s = t - far.t; M.far.push(far); far = 0; } } } else far = 0;
+    if (prev && prev.st === 'dribble' && prev.his && e.st === 'free') M.lost.push(t.toFixed(1) + (P.protect ? ' in L2' : ''));
+    if (prev) { let m = 0, n = ''; for (const j in e.J) { const v = dist(e.J[j], prev.J[j]) * 120; if (v > m) { m = v; n = j; } } if (m > 25) M.jumps.push([m, n, t.toFixed(2), e.who, e.pend]); }
+    if (e.his && P.protect) { sinceL2++; if (sinceL2 > 72) { const v = Math.hypot(e.vx, e.vz); M.l2steps++; M.speed.push(v); M.toes.push(Math.hypot(e.J.tip1[0] - e.J['tip-1'][0], e.J.tip1[2] - e.J['tip-1'][2])); M.hip.push(e.J.P0[1]); M.away.push(a); const ds = who === 'defender' ? JSON.parse(G.run('JSON.stringify(protectFrom())')) : null; if (ds) { const b = Math.abs(wrap(e.yaw - Math.atan2(ds.x - e.x, ds.z - e.z))) * D, dd = Math.hypot(ds.x - e.x, ds.z - e.z); if (dd < 2) { M.shield++; M.face.push(b); if (b < 75) M.still++; const c = Math.hypot(e.b[0] - ds.x, e.b[2] - ds.z) - dd; if (c < 0) M.still0++; } } else if (v > 0.8) M.off.push(Math.abs(wrap(e.yaw - Math.atan2(e.vx, e.vz))) * D); } } else sinceL2 = 0;
+    prev = e; }
+  const f = M.far; console.log(`${which} ${who} seed ${seed} ${nol2 ? 'WITHOUT L2 ' : ''}${mins} min: errors ${errs}, not a number ${M.nan}, time in L2 ${(M.l2steps / 120).toFixed(0)} s`);
+  if (M.l2steps) { console.log('  in L2 (0.6 s after the press on): speed', row(M.speed, 2), '| over 2.1 m/s', (100 * M.speed.filter(v => v > 2.1).length / M.l2steps).toFixed(1) + '%', '| hips', row(M.hip, 2)); console.log('  toes apart m', row(M.toes, 2), '| faces off his way °', row(M.off, 0)); }
+  if (M.shield) console.log('  defender under 2 m:', (M.shield / 120).toFixed(0), 's; turned from him °', row(M.face, 0), '| faces him (under 75°)', (100 * M.still / M.shield).toFixed(1) + '% | ball nearer to him than the body', (100 * M.still0 / M.shield).toFixed(1) + '%');
+  console.log('  shots asked', M.asks, '| waits for the ball, s', row(M.waits, 2), '| over 0.5 s', M.waits.filter(v => v > 0.5).length, '| swallowed', M.never, M.swallowed.join(' '));
+  console.log('  the ball leaves him by over 1.2 m while it is still his:', f.length, 'times, in L2', f.filter(x => x.l2).length, '|', f.sort((x, y) => y.a - x.a).slice(0, 8).map(x => `${x.a.toFixed(2)} m for ${x.s.toFixed(1)} s at ${x.t.toFixed(1)}`).join(', '));
+  console.log('  ball lost out of the dribble', M.lost.length, M.lost.slice(0, 12).join(', ')); console.log('  a joint over 25 m/s', M.jumps.length, M.jumps.sort((x, y) => y[0] - x[0]).slice(0, 5).map(x => x[0].toFixed(0) + ' ' + x.slice(1).join(' ')).join('; '));
+})();

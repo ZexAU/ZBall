@@ -1,0 +1,7 @@
+// chance.js: the chance the game shows, and the edges of the green, by the hold from the bar's start. node chance.js build|before
+'use strict';
+const { game, rng, q, count } = require('./common');
+(async () => { const which = process.argv[2], G = await game(which);
+  for (const run of [0, 1]) { for (const h of [0.42, 0.44, 0.46, 0.48, 0.5, 0.52, 0.54]) { const r = rng(33), g = [], p = [], dr = []; const N = h === 0.48 ? 60 : 16;
+    for (let i = 0; i < N; i++) { const a = r() * 6.28, T = 1 + r(); let bar = null, x0 = null; G.run(`Math.random = __rng; __rng.reseed(${i})`); G.place(5, -1, 1); for (let s = 0; s < 420; s++) { const t = s / 120, on = t >= T; G.step({ ...((run ? t < T + 0.1 : t < 0.3) ? { x: Math.sin(a), y: Math.cos(a) } : {}), ...(on && (bar === null || t < bar + h - 1e-9) ? { rs: G.UP } : {}) }); if (!on) continue; const e = G.see(); x0 = x0 || e; if (e.pend && e.pend !== 'shot') break; if (bar === null && e.bar !== null) bar = t; if (e.st === 'free') { const L = G.log().filter(l => /Meter (released|held)/.test(l)); g.push(L.length === 1 ? L[0].match(/: (GREEN|EARLY|LATE)/)[1] : 'none'); p.push(G.run('shotCall && shotCall.p')); dr.push(Math.hypot(e.x - x0.x, e.z - x0.z)); break; } } }
+    console.log(which, run ? 'jogging ' : 'standing', 'hold', h.toFixed(2), count(g), '| chance shown: mid', (100 * q(p, .5)).toFixed(0) + '%, mean', (100 * p.reduce((x, y) => x + y, 0) / p.length).toFixed(1) + '%', '| he moves from the tilt to the release, m: mid', q(dr, .5).toFixed(2), 'most', q(dr, 1).toFixed(2)); } } })();
