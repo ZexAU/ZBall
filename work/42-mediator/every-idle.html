@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every idle</title>
+<meta name="claude:search" content="Every idle: fifteen stick-figure basketball players standing still on a wooden court, eleven of them dribbling beside the reference man F, three without a ball. Pick a letter to see that man next to F, turn and zoom the camera, or slow it down.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#13262a;color:#f3efe6;font:600 17px/1.3 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:fixed;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:rgba(10,20,22,.84);border-radius:6px}
+h1{margin:0 10px 0 0;font-size:26px;line-height:1.1}
+button{min-width:44px;height:44px;padding:0 12px;border:2px solid #f3efe6;border-radius:6px;background:transparent;color:#f3efe6;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+button[aria-pressed=true]{background:#f3efe6;color:#13262a}
+button:focus-visible{outline:3px solid #e2672c;outline-offset:2px}
+#men{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.t{color:#b9c7c4;margin:0 4px}
+#help{position:fixed;left:12px;bottom:12px;max-width:min(860px,calc(100% - 24px));margin:0;padding:8px 14px;background:rgba(10,20,22,.84);border-radius:6px}
+#help small{display:block;font-weight:400;font-size:13px;color:#b9c7c4}
+#err{position:fixed;left:16px;right:16px;top:40%;padding:16px;background:#7a2217;border-radius:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A basketball court with stick-figure players standing on it"></canvas>
+<header><h1>Every idle</h1><div id="men"></div><button id="slow" aria-pressed="false">Half speed</button></header>
+<p id="help"><span id="say">Loading the men…</span><small>Click a letter or a man, or press the key. Drag or right stick: turn the camera. Wheel or L2 / R2: zoom. D-pad left / right: next man. 0 or B: all of them. Motion: CMU Graphics Lab Motion Capture Database; Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); BallPlay; changed.</small></p>
+<div id="err" hidden></div>
+<script type="module">
+const $ = i => document.getElementById(i), fail = t => { $('err').hidden = false; $('err').textContent = t; };
+let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch (e) { fail('The 3D library did not load. Check the connection and reload the page.'); throw e; }
+let D; try { D = await (await fetch('idles.json')).json(); } catch (e) { fail('The men did not load. Reload the page.'); throw e; }
+const JN = ['shL','shR','elbowL','elbowR','wristL','wristR','tipL','tipR','hipL','hipR','kneeL','kneeR','ankleL','ankleR','pelvis','spine','mid','neck','heelL','toeL','tiptoeL','heelR','toeR','tiptoeR','head','nose'], AT = Object.fromEntries(JN.map((n, i) => [n, i]));
+const H = 1.9, HEAD = 0.107, FPS = 60, YAW = Math.PI / 4;
+const BONES = [['hipL','hipR'],['pelvis','spine'],['spine','mid'],['mid','neck'],['shL','shR'],['neck','head']];
+for (const s of ['L','R']) BONES.push(['sh'+s,'elbow'+s],['elbow'+s,'wrist'+s],['wrist'+s,'tip'+s],['hip'+s,'knee'+s],['knee'+s,'ankle'+s],['ankle'+s,'heel'+s],['heel'+s,'toe'+s],['toe'+s,'tiptoe'+s],['ankle'+s,'toe'+s]);
+const JOINTS = ['shL','shR','elbowL','elbowR','wristL','wristR','hipL','hipR','kneeL','kneeR','ankleL','ankleR','pelvis','mid','neck'], FEET = ['heelL','toeL','tiptoeL','heelR','toeR','tiptoeR'], FOOT = /heel|toe/;
+
+const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#13262a'); scene.add(new THREE.HemisphereLight('#fff3df', '#6a5a48', 1.8));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 }); sun.shadow.normalBias = 0.02; sun.position.set(-5, 16, 8); scene.add(sun, sun.target);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#d9a46a', roughness: 0.6 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor); const grid = new THREE.GridHelper(60, 60, '#b98650', '#c4935c'); grid.position.y = 0.002; scene.add(grid);
+const CYL = new THREE.CylinderGeometry(1, 1, 1, 10), SPH = new THREE.SphereGeometry(1, 18, 12), UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), mat = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), blue = mat('#2f5bd3'), white = mat('#fbf7ef'), dark = mat('#1b3688'), orange = mat('#e2672c', 0.75);
+
+function label(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = text[0] === 'F' ? '#e2672c' : '#13262a'; g.beginPath(); g.roundRect(48, 14, 160, 100, 18); g.fill(); g.fillStyle = '#fff'; g.font = '700 78px "Arial Narrow",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 67); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(0.8, 0.4, 1); return s; }
+const men = D.map(d => {
+  const raw = atob(d.q), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); const q = new Int16Array(u.buffer), g = new THREE.Group(), add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); return o; };
+  const M = { l: d.l, n: d.n, q, w: (JN.length + (d.ball ? 1 : 0)) * 3, g, bones: BONES.map(([, b]) => add(CYL, FOOT.test(b) ? white : blue)), joints: JOINTS.map(() => add(SPH, white)), feet: FEET.map(() => add(SPH, white)), head: add(SPH, dark), nose: add(SPH, white), ball: d.ball ? add(SPH, orange) : null, tag: label(d.l), J: JN.map(() => new THREE.Vector3()) };
+  if (M.ball) M.ball.scale.setScalar(0.12); g.add(M.tag); M.tag.position.set(0, 2.25, 0); scene.add(g); return M; });
+const by = Object.fromEntries(men.map(m => [m.l, m]));
+function draw(M, t) {
+  const f = Math.min(M.n - 1.001, t * FPS), a = Math.floor(f), k = f - a, A = a * M.w, B = A + M.w, at = (i, v) => v.set((M.q[A + i] * (1 - k) + M.q[B + i] * k) / 1000, (M.q[A + i + 1] * (1 - k) + M.q[B + i + 1] * k) / 1000, (M.q[A + i + 2] * (1 - k) + M.q[B + i + 2] * k) / 1000), J = M.J;
+  J.forEach((v, i) => at(i * 3, v));
+  BONES.forEach(([x, y], i) => { const p = J[AT[x]], r = J[AT[y]], m = M.bones[i], w = (FOOT.test(y) ? 0.013 : 0.018) * H; dir.subVectors(r, p); const L = dir.length() || 1e-6; m.position.addVectors(p, r).multiplyScalar(0.5); m.scale.set(w, L, w); m.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / L)); });
+  JOINTS.forEach((n, i) => { M.joints[i].position.copy(J[AT[n]]); M.joints[i].scale.setScalar(0.026 * H); }); FEET.forEach((n, i) => { M.feet[i].position.copy(J[AT[n]]); M.feet[i].scale.setScalar(0.014 * H); });
+  M.head.position.copy(J[AT.head]); M.head.scale.setScalar(HEAD); M.nose.position.copy(J[AT.nose]); M.nose.scale.setScalar(HEAD * 0.35); if (M.ball) at(JN.length * 3, M.ball.position);
+}
+
+/* who is shown: every man in three rows, or one letter beside F */
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200), view = { yaw: YAW, tilt: 35.26 * Math.PI / 180, zoom: 1 }, right = [Math.cos(YAW), -Math.sin(YAW)], back = [-Math.sin(YAW), -Math.cos(YAW)]; let pick = '', time = 0, speed = 1, half = 3.4, aimY = 0.95;
+const put = (M, x, z) => { M.g.visible = true; M.g.position.set(right[0] * x + back[0] * z, 0, right[1] * x + back[1] * z); };
+function show(l) {
+  pick = l && l !== 'F' && by[l] ? l : ''; for (const m of men) m.g.visible = false;
+  if (pick) { put(by.F, -0.95, 0); put(by[pick], 0.95, 0); half = 1.55; aimY = 1.0; }
+  else { men.forEach((m, i) => put(m, (i % 5 - 2) * 2.05, (1 - Math.floor(i / 5)) * -4.1)); half = 4.75; aimY = 0.75; }
+  time = 0; view.zoom = 1; for (const b of $('men').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.v || '') === pick));
+  $('say').textContent = pick ? 'F on the left, ' + pick + ' on the right.' + (by[pick].ball ? '' : ' ' + pick + ' has no ball.') : 'F is the orange one. Does any letter stand better than F?';
+}
+{ const mk = (t, v) => { const b = document.createElement('button'); b.textContent = t; b.dataset.v = v; b.onclick = () => { show(v); b.blur(); }; $('men').append(b); }, say = t => { const s = document.createElement('span'); s.className = 't'; s.textContent = t; $('men').append(s); }; mk('All', ''); for (const m of men) if (m.l !== 'F' && m.ball) mk(m.l, m.l); say('no ball:'); for (const m of men) if (!m.ball) mk(m.l, m.l); }
+$('slow').onclick = () => { speed = speed === 1 ? 0.5 : 1; $('slow').setAttribute('aria-pressed', String(speed !== 1)); $('slow').blur(); };
+const order = ['', ...men.filter(m => m.l !== 'F').map(m => m.l)], step = d => show(order[(order.indexOf(pick) + d + order.length) % order.length]);
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toUpperCase(); if (k === '0' || k === 'F' || k === 'ESCAPE') show(''); else if (by[k]) show(k); else if (e.code === 'ArrowRight') step(1); else if (e.code === 'ArrowLeft') step(-1); else if (e.code === 'Space' && e.target === document.body) { $('slow').click(); e.preventDefault(); } });
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); canvas.dataset.x = e.clientX; canvas.dataset.y = e.clientY; moved = 0; }; let moved = 0; const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+canvas.onpointermove = e => { if (!canvas.hasPointerCapture(e.pointerId)) return; moved += Math.abs(e.movementX) + Math.abs(e.movementY); view.yaw -= (e.clientX - canvas.dataset.x) * 0.008; view.tilt = lim(view.tilt + (e.clientY - canvas.dataset.y) * 0.006, 0.02, 1.5); canvas.dataset.x = e.clientX; canvas.dataset.y = e.clientY; };
+canvas.onpointerup = e => { if (moved > 6 || pick) return; let best = null, near = 90; for (const m of men) { const v = new THREE.Vector3(m.g.position.x, 0.95, m.g.position.z).project(cam), d = Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY); if (d < near) { near = d; best = m; } } if (best) show(best.l); };
+canvas.addEventListener('wheel', e => { view.zoom = lim(view.zoom * Math.exp(-e.deltaY * 0.001), 0.5, 5); e.preventDefault(); }, { passive: false });
+let was = {}; function pad(dt) { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) { const b = i => !!(g.buttons[i] && g.buttons[i].pressed), once = (i, f) => { if (b(i) && !was[i]) f(); was[i] = b(i); }, ax = i => Math.abs(g.axes[i] || 0) > 0.18 ? g.axes[i] : 0; once(15, () => step(1)); once(14, () => step(-1)); once(1, () => show('')); once(3, () => $('slow').click()); view.yaw -= ax(2) * 2.4 * dt; view.tilt = lim(view.tilt + ax(3) * 1.4 * dt, 0.02, 1.5); const z = (g.buttons[7] ? g.buttons[7].value : 0) - (g.buttons[6] ? g.buttons[6].value : 0); view.zoom = lim(view.zoom * Math.exp(z * 1.4 * dt), 0.5, 5); return; } }
+let last = performance.now(); show('');
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; pad(dt); time = (time + dt * speed) % (men[0].n / FPS - 0.02); for (const m of men) if (m.g.visible) draw(m, time);
+  const w = innerWidth, h = innerHeight, asp = w / h, hh = Math.max(half, (pick ? 2.0 : 5.7) / asp) / view.zoom; if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh }); cam.position.set(Math.sin(view.yaw) * Math.cos(view.tilt) * 50, aimY + Math.sin(view.tilt) * 50, Math.cos(view.yaw) * Math.cos(view.tilt) * 50); cam.lookAt(0, aimY, 0); cam.updateProjectionMatrix(); renderer.render(scene, cam); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
