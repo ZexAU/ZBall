@@ -2,7 +2,7 @@
 
 1. V no longer watches the ball: he looks where he is going, and standing he looks at the basket. The free arm swings when he runs and goes out when he dips to the ball.
 2. Everything else is V, to the last digit: the slinky trunk, the ball, the legs and how he answers.
-3. The weakest part is the free arm when he stands. It hangs better, but against his shoulder it moves even less than before.
+3. The part I trust least is the free arm when he stands. It hangs open and answers his dips, but swings to and fro less than V's did.
 4. V's flow when standing is almost all made by the way he bends his trunk to reach the ball. So don't mend his dipping shoulder.
 5. Try it: "With the ball 2" in Play now, https://claude.ai/artifact/Vc3or8uCBBSjioWaNb9d5w . Just play, it writes everything down.
 
@@ -31,7 +31,7 @@
 
 ## What I would do next
 1. If CJ takes Z: mend the 180 from a stand, and nothing else in V for now.
-2. If the standing arm looks dead to him, that is one number to turn up (how much the arm answers the trunk).
+2. If the standing arm looks dead to him, there is a setting for how much the arm answers the trunk (`give` and `tip` in `up36.js`).
 3. Whatever he picks, the lower face of all men should be looked at.
 
 ## How sure

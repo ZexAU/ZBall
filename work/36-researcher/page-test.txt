@@ -1,40 +1,40 @@
 starts {"letter":"K","x":0.08452331191279185,"z":-0.025457794360289138,"v":0.06079718088700907,"hand":-1,"state":"air","yaw":0.7853981633974483,"hh":1.75,"steps":112,"kept":0,"left":0}
-key e            picture changed 21% | yaw 0.79 -> 3.87
-key q            picture changed 19% | yaw 4.09 -> 1.01
-key x            picture changed 65% | hh 1.75 -> 6.00
-key z            picture changed 69% | hh 6.00 -> 1.11
-key v            picture changed 44% | hh 0.97 -> 1.75
-pad right stick right picture changed 20% | yaw 0.79 -> 3.87
-pad right stick left picture changed 17% | yaw 4.09 -> 1.01
+key e            picture changed 39% | yaw 0.79 -> 3.65
+key q            picture changed 19% | yaw 3.87 -> 0.79
+key x            picture changed 63% | hh 1.75 -> 6.00
+key z            picture changed 68% | hh 6.00 -> 1.11
+key v            picture changed 43% | yaw 0.57 -> 0.79, hh 0.97 -> 1.75
+pad right stick right picture changed 39% | yaw 0.79 -> 3.65
+pad right stick left picture changed 19% | yaw 3.87 -> 1.01
 pad right stick down picture changed 65% | hh 1.75 -> 6.00
-pad right stick up picture changed 72% | hh 6.00 -> 0.97
-pad left stick up picture changed 69% | x 0.08 -> -3.02, z 0.03 -> -2.61, v 0.07 -> 2.77
-pad left stick down picture changed 31% | x -4.14 -> -0.35, z -3.87 -> -0.50, v 0.23 -> 4.29
-pad A            picture changed 13% | hand -1.00 -> 1.00
-pad Y            picture changed 59% | x 0.97 -> 0.08, z 1.01 -> -0.03, hand 1.00 -> -1.00
-pad RB           picture changed 17% | letter K -> N
-pad LB           picture changed 16% | letter N -> K
+pad right stick up picture changed 70% | hh 6.00 -> 1.11
+pad left stick up picture changed 63% | x 0.09 -> -2.71, z 0.06 -> -2.31, v 0.20 -> 3.70
+pad left stick down picture changed 37% | x -3.40 -> -0.23, z -3.03 -> -0.38, v 0.48 -> 4.83
+pad A            picture changed 17% | hand -1.00 -> 1.00
+pad Y            picture changed 59% | x 1.16 -> 0.08, z 0.81 -> -0.03, hand 1.00 -> -1.00
+pad RB           picture changed 18% | letter K -> N
+pad LB           picture changed 17% | letter N -> K
 pad cross right  picture changed 16% | letter K -> N
-pad cross left   picture changed 16% | letter N -> K
-pad R3           picture changed 52% | v 0.04 -> 0.20, hh 0.85 -> 1.75
-key w            picture changed 35% | x 0.40 -> -3.15, z -0.07 -> -3.25, v 0.12 -> 3.63
-key a            picture changed 45% | x -4.25 -> -8.14, z -4.25 -> -1.07, v 0.08 -> 3.98
-key s            picture changed 60% | x -9.52 -> -5.83, z 0.22 -> 4.00, v 0.19 -> 4.57
-key d            picture changed 32% | x -4.61 -> -1.13, z 5.39 -> 1.67, v 0.20 -> 4.63
-key Space        picture changed 18% | v 0.50 -> 0.07, hand -1.00 -> 1.00
-key 2            picture changed 9% | letter K -> N, hand 1.00 -> -1.00
-key 3            picture changed 10% | letter N -> Z
-key r            picture changed 10% | 
+pad cross left   picture changed 17% | letter N -> K
+pad R3           picture changed 45% | hh 0.97 -> 1.75
+key w            picture changed 37% | x 0.40 -> -2.72, z -0.14 -> -2.77, v 0.10 -> 2.77
+key a            picture changed 32% | x -3.94 -> -7.61, z -4.01 -> -1.19, v 0.04 -> 4.57
+key s            picture changed 57% | x -9.76 -> -7.03, z 0.82 -> 3.81, v 0.65 -> 4.25
+key d            picture changed 30% | x -4.89 -> -1.09, z 5.77 -> 2.66, v 0.33 -> 4.52
+key Space        picture changed 10% | hand -1.00 -> 1.00
+key 2            picture changed 13% | letter K -> N, hand 1.00 -> -1.00
+key 3            picture changed 9% | letter N -> Z
+key r            picture changed 37% | x -0.12 -> 0.08, z 1.16 -> -0.03
 key 1            picture changed 8% | letter Z -> K
-click #men button:nth-child(2) picture changed 12% | letter K -> N
+click #men button:nth-child(2) picture changed 9% | letter K -> N
 click #men button:nth-child(3) picture changed 11% | letter N -> Z
-click #mid       picture changed 12% | x 0.33 -> 0.08
+click #mid       picture changed 14% | x 0.33 -> 0.08
 click #view      picture changed 5% | 
 reads back, standing {"letter":"K","noseDown":"23","offElbow":"83"}
-reads back, running {"letter":"K","noseDown":"12","offElbow":"49"}
+reads back, running {"letter":"K","noseDown":"13","offElbow":"76"}
 reads back, standing {"letter":"N","noseDown":"1","offElbow":"83"}
-reads back, running {"letter":"N","noseDown":"5","offElbow":"88"}
-reads back, standing {"letter":"Z","noseDown":"1","offElbow":"45"}
-reads back, running {"letter":"Z","noseDown":"5","offElbow":"53"}
-kept: Your whole visit is kept, 2:33 so far. 38 pieces, biggest 26517 letters, steps 18915 | noState 
+reads back, running {"letter":"N","noseDown":"5","offElbow":"84"}
+reads back, standing {"letter":"Z","noseDown":"1","offElbow":"48"}
+reads back, running {"letter":"Z","noseDown":"5","offElbow":"54"}
+kept: Your whole visit is kept, 2:25 so far. 39 pieces, biggest 27531 letters, steps 17978 | noState 
 errors: none

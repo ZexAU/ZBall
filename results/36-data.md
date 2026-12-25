@@ -52,11 +52,11 @@ Steady stick, 20 s each, the Mediator's sums. Head up alone has the arm of V.
 | running: elbow bent / moves, degrees | 113 / 27 | 56 / 27 | 53 / 48 |
 | ... hand to and fro / up and down, cm | 11 / 28 | 81 / 27 | 86 / 41 |
 | walking: elbow bent / moves | 43 / 33 | 54 / 27 | 56 / 58 |
-| ... hand to and fro / up and down | 47 / 22 | 78 / 25 | 98 / 43 |
-| standing: elbow bent / moves | 82 / 5 | 45 / 3 | (06: 51 / 20) |
-| ... hand to and fro / up and down | 20 / 5 | **13 / 3** | (06: 29 / 5) |
+| ... hand to and fro / up and down | 47 / 22 | 78 / 28 | 98 / 43 |
+| standing: elbow bent / moves | 82 / 5 | 46 / 16 | (06: 51 / 20) |
+| ... hand to and fro / up and down | 20 / 5 | **9 / 11** | (06: 29 / 5) |
 
-- **Standing, the free hand moves less against the shoulder than V's did.** What moves more is the arm going out as he tips over to the ball; the table does not show that, the film `stand.mp4` does.
+- **Standing, the free hand goes to and fro against the shoulder less than V's did**, and up and down more. It also goes out as he tips over to the ball; the table does not show that, the film `stand.mp4` does.
 - **One pull decides the arm:** each part is a weight on a spring, hung from the shoulder. It is pulled to one place, made from the feet (against the leg of its own side) and the trunk's lean while he goes, the shoulder line's tilt, a quick turn, and the ball when a hand change is asked for. Shoulder jolts push it as well.
 - How the arm goes against the legs and how far it is bent comes from 102's runs (`arm102.txt`): upper arm 45 behind the plumb line with the trunk 39 forward, elbow 56.
 
@@ -65,12 +65,12 @@ Steady stick, 20 s each, the Mediator's sums. Head up alone has the arm of V.
 | | V | head up, loose arm |
 |---|---|---|
 | anything but head and arms off V, ball too | - | 0.000000 mm |
-| arm with the ball off V's, at most | - | 1.45 cm (just after a catch) |
+| arm with the ball off V's, at most | - | 1.46 cm (just after a catch) |
 | nose more than 25 below level, of the time | 25.0% | 3.3% |
 | head turns, degrees a second, 50 / 99 / 99.9% / most | 71 / 593 / 939 / 1,159 | 62 / 543 / 551 / 593 |
-| hands and elbows, change of speed in one step, m/s, 99 / 99.9% / most | 5.5 / 12.9 / 37 | 5.2 / 9.1 / 21 |
-| free wrist within 8 cm of his thigh's middle line, of the time | 2.1% | 2.1% |
-| free elbow bent the wrong way, of the time | 0.1% | **0.7%** |
+| hands and elbows, change of speed in one step, m/s, 99 / 99.9% / most | 5.5 / 12.9 / 37 | 5.2 / 9.0 / 21 |
+| free wrist within 8 cm of his thigh's middle line, of the time | 2.1% | 2.2% |
+| free elbow bent the wrong way, of the time | 0.1% | **0.8%** |
 
 - **It still leaps at times:** the largest, 21 m/s in one step where V has 11, is at the moment a hand change leaves the hand, when the arm goes over to V's. At least eight steps in the 180 s are over 13 m/s where V has 4 to 12.
 
@@ -101,7 +101,7 @@ In the front strips standing, V holds the ball far out to the side on a long arm
 - `films/`: stand, walk, run, about (a 180 in a run), stand-about, hands (changes standing), run-hands. Side above, front below, 30 a second, the three at the same step, names on them.
 - `films-mixed/`: the same without names, order by lot for each film. **`key.json` there is the key.**
 - Page test (`page-test.txt`): sandboxed frame, no `RTCPeerConnection`, made-up pad: every key, button and pad control changed the picture, no errors. Nose and free elbow were read back from the running page for each letter and fit the man meant; those numbers are at the end of `page-test.txt`, and they give the letters away.
-- The visit is kept in pieces of 5 s, each with the man's whole state; the biggest has 26,517 letters. Played again in node: 0.00 cm off at the end of every piece (`replay.txt`).
+- The visit is kept in pieces of 5 s, each with the man's whole state; the biggest has 27,531 letters. Played again in node: 0.00 cm off at the end of every piece (`replay.txt`).
 
 ## Not checked
 Firefox, a real pad, claude.ai itself and whether its store really keeps the visit (declared and set to CJ only); a man in front of him (there is none on the page); the free hand's palm, which our joints don't hold (only which way the fingers point); 102's touches, taken over from topic 19.
