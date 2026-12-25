@@ -137,7 +137,7 @@ function nmLead(dt) {
   const J = NM.J = b ? D0 ? omGo(b, m, st, dt) : nmBallOf.go(b, m, st, dt) : Man.step(m, st, dt);
   // the game's body goes where he goes; what stops it stops him
   if (b && NM.low) nmPace(m, J, p, dt); else NM.pace = null;
-  if (D0) omTouch('you', m, J, x0, z0, dt);
+  if (D0) { if (lows) omTurn(m, J, x0, z0, st.x * Man.S.jogLow, st.z * Man.S.jogLow, dt); else OM.turn = false; omTouch('you', m, J, x0, z0, dt); OM.go = { x: (m.x - x0) / dt, z: (m.z - z0) / dt }; }
   const go = D0 ? nmWall(m.x, m.z) : nmStop(p, m.x, m.z), ex = go.x - m.x, ez = go.z - m.z, off = Math.hypot(ex, ez);
   if (off > 0) {
     m.x += ex; m.z += ez; for (const k in J) { const q = J[k]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } }
@@ -174,10 +174,10 @@ function nmLow(m, b, st, dt) {
 function nmShield(m, b, d) {
   const dx = d.x - m.x, dz = d.z - m.z, to = NmMath.atan2(dx, dz), off = P.protectAngle * Math.PI / 180, h = b.state === 'air' ? b.to : b.hand, near = y => (NmMath.cos(y) * dx - NmMath.sin(y) * dz) * h; return near(to + off) < near(to - off) ? to + off : to - off;
 }
-// Low with the ball: what a recorded step is over protectSpeed is taken off it (from a run he comes down to it by his own steps, NM_LOW.brake at the least), and another body pushes him as it pushes today's man in L2 (src/contact.js)
+// Low with the ball: what a recorded step is over protectSpeed is taken off it (from a run he comes down to it by his own steps, NM_LOW.brake at the least), and another body pushes him as it pushes today's man in L2 (src/contact.js; in his one against one omTouch does that, src/newman/one.js: he is told how fast he really goes)
 function nmPace(m, J, p, dt) {
   NM.pace = Math.max(P.protectSpeed, (NM.pace === null ? NmMath.hypot(m.vx, m.vz) : NM.pace) - NM_LOW.brake * dt);
-  const dx = m.x - p.x, dz = m.z - p.z, v = NmMath.hypot(dx, dz) / dt, k = v > NM.pace ? NM.pace / v : 1, c = contactVel('you', dx * k / dt, dz * k / dt), ex = c.vx * dt - dx, ez = c.vz * dt - dz; if (NmMath.hypot(ex, ez) < 1e-9) return;
+  const dx = m.x - p.x, dz = m.z - p.z, v = NmMath.hypot(dx, dz) / dt, k = v > NM.pace ? NM.pace / v : 1, vx = dx * k / dt, vz = dz * k / dt, c = omOn() ? { vx, vz } : contactVel('you', vx, vz), ex = c.vx * dt - dx, ez = c.vz * dt - dz; if (NmMath.hypot(ex, ez) < 1e-9) return;
   m.x += ex; m.z += ez; for (const n in J) { const q = J[n]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } } const w = NmMath.hypot(m.vx, m.vz); if (w > NM.pace) { m.vx *= NM.pace / w; m.vz *= NM.pace / w; }
 }
 // To a millionth. What the game's own code hands to him (its sines are the browser's own) is rounded as it comes in, at the changes of hands; between them he is worked out with src/newman/maths.js, the same everywhere

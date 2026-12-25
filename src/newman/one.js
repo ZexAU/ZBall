@@ -17,9 +17,9 @@ const omRows = () => [...nmRows(), { label: 'Practice alone', val: () => '›', 
 const OM_SET = ['fatigueOn', 'oppIQ', 'oppProfile', 'oppBot'];   // what this game sets and puts back
 // before a game from the menus begins (setupStart, src/menu.js): this one, or any other
 function omGame(on) {
-  if (OM !== null) { const o = OM; OM = null; Object.assign(P, o.was); oppBotApply(); defSetOn(o.def, true); }
+  if (OM !== null) { const o = OM; OM = null; Object.assign(P, o.was); oppBotApply(); A1.botDefends = o.bd; defSetOn(o.def, true); }
   if (on) {
-    OM = { was: Object.fromEntries(OM_SET.map(k => [k, P[k]])), def: P.defOn, G: omGuard(), h: [], back: 0, ch: null, sv: null, sh: 0, B: null };
+    OM = { was: Object.fromEntries(OM_SET.map(k => [k, P[k]])), def: P.defOn, bd: A1.botDefends, G: omGuard(), h: [], back: 0, ch: null, sv: null, sh: 0, go: null, turn: false, B: null };
     // as on the page: nobody tires (the new man has no sprint that would cost him anything), and the bot is the game's own, untuned
     Object.assign(P, { newMan: 1, fatigueOn: 0, oppIQ: DEFAULTS.oppIQ, oppProfile: DEFAULTS.oppProfile, oppBot: true }); for (const k in SLOT_CFG) delete SLOT_CFG[k]; oppBotApply(); A1.ctrl = 'bot'; H1.ctrl = 'pad'; A1.botDefends = true;
   }
@@ -34,13 +34,13 @@ function omKits() {
   Object.assign(P, CTX.att.kit.off, CTX.dfn.kit.def); applyPlayerSize();
 }
 const omWon = () => rules.phase !== 'over' && Math.max(rules.box.home.pts, rules.box.away.pts) >= OM_TO;
-const omFresh = () => Object.assign(OM, { h: [], back: 0, ch: null, sv: null, sh: 0, B: null });
+const omFresh = () => Object.assign(OM, { h: [], back: 0, ch: null, sv: null, sh: 0, go: null, turn: false, B: null });
 // a restart has put both in their places (rulesPlaceYou, src/rules.js): both begin anew there
 function omPlaced() { if (!omOn()) return; omFresh(); OM.G = omGuard(); nmReset({ ball: true }); omPose(1 / P.hz); NM.Fp = NM.F; OM.G.Fp = OM.G.F; }
 // the ball has changed hands (ctxBind, src/players.js): each keeps his own body. The one who had it is the game's from here, from the pose he is drawn in; the other is the new man again in his next step (nmLead)
 function omSwap() {
   const a = NM, b = OM.G; omFresh(); if (a.b) { nmBallOf.take(a.b, a.m); a.b = null; } a.ask = null; a.swap = a.low = false; a.pace = null; b.ask = null; b.swap = b.low = false; b.pace = null; NM = b; OM.G = a;
-  if (a.who === 'man') { a.who = 'game'; a.turned = true; if (a.J) asGuard(nmSeedGame); }
+  if (a.who === 'man') { a.who = 'game'; if (a.J) asGuard(nmSeedGame); } a.turned = b.turned = true;   // the game draws a man with the ball and his guard in two ways: from one to the other each fades from how he is drawn
   const p = playerBody.translation(); if (nmAim.p) nmAim.p = { x: p.x, z: p.z };   // the picture goes over to him, it does not jump
 }
 // the same code for the other man: the names newman.js works with point at the guard for the length of f
@@ -53,6 +53,14 @@ function asGuard(f) {
 function omTell(who, sx, sz, pace) {
   for (const k in contact.pairs) { const c = contact.pairs[k]; if (!c.on || (c.a !== who && c.b !== who)) continue; const al = sx * c.nx + sz * c.nz, v = c.v / pace, n = c.a === who ? Math.min(al, v) : Math.max(al, v); sx += (n - al) * c.nx; sz += (n - al) * c.nz; }
   return { x: sx, z: sz };
+}
+// THE FAKE BY HAND: L2 OUT OF A RUN, THE STICK THROWN BACK. His low dribble (M205) is his own, but its recordings only slide: thrown back he went on into the guard for 0.4 s, and the fake that worked on the page, where L2 was today's,
+// freed nothing (with or without the bar's beat). So from the moment he goes against the stick until he goes its way at protectSpeed he stops and turns as fast as today's man does in L2 (protectAccel); what his recordings lack of that is added
+// to his body, his feet stay where they stand. Never while a body touches him, so backing in is not helped. wx, wz: the way the stick wants him, m/s (omTell)
+function omTurn(m, J, x0, z0, wx, wz, dt) {
+  const w = Math.hypot(wx, wz); if (w < 0.2) { OM.turn = false; return; } for (const k in contact.pairs) if (contact.pairs[k].on) { OM.turn = false; return; }
+  const ux = wx / w, uz = wz / w, v = ((m.x - x0) * ux + (m.z - z0) * uz) / dt, was = OM.go ? OM.go.x * ux + OM.go.z * uz : v; if (was < -0.5) OM.turn = true; else if (was > 0.95 * w) OM.turn = false; if (!OM.turn) return;
+  const d = Math.min(w, was + P.protectAccel * dt) - v; if (!(d > 0)) return; const ex = ux * d * dt, ez = uz * d * dt, f = Math.max(0, v + d - m.vx * ux - m.vz * uz); m.x += ex; m.z += ez; m.vx += ux * f; m.vz += uz * f; for (const k in J) { const q = J[k]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } }
 }
 function omTouch(who, m, J, x0, z0, dt) {
   const o = defBody.translation(); let x = m.x, z = m.z, vx = (x - x0) / dt, vz = (z - z0) / dt, hit = false;

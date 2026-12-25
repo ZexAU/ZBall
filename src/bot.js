@@ -1494,7 +1494,7 @@ class Bot {
   // botStealCooldown before the next try, and a try that gets nothing leaves it slowed for botStealRecover (position lost).
   // Returns the point to go to, or null.
   reachIn(t, p) {
-    const st = this.rec, on = P.botSteal > 0 && rules.on && ctl.state === 'dribble' && !ctl.pending && !pl.finGather && def.grounded && def.pokeCd <= 0;
+    const st = this.rec, on = P.botSteal > 0 && rules.on && !omOn() && ctl.state === 'dribble' && !ctl.pending && !pl.finGather && def.grounded && def.pokeCd <= 0;
     if (st.on && (!on || simTime >= st.on.until)) {
       const hit = def.pokeCd > P.defPokeCooldown - 0.5;   // it poked while going for it: no reach lost
       log('BOT', this.name + ': reach for the ball ' + (hit ? 'landed a poke' : 'got nothing, slowed ' + P.botStealRecover.toFixed(2) + ' s'));

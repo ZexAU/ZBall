@@ -5,6 +5,7 @@
 //   node tools/newman-check.js green [--button] [--why]     M202: the same hold of the stick, him and today's man: green at the same holds; how long from the tilt to the ball leaving. M205: his hold is counted from when his bar appears
 //   node tools/newman-check.js bar [--n 50]                 M205: from the tilt to his first movement, the bar, the hop and the ball leaving, let go in the green
 //   node tools/newman-check.js l2 [--n 20]                  M205: L2 with the ball: which way he faces, how fast, how low; a defender beside him; L2 just after the tilt and the shot out of it, with X
+//   node tools/newman-check.js one [--n 10] [--seed 1]    M207: whole games of his one against one, made-up people on both sides: do they end, does anybody stand stuck; at each change of the ball how far a drawn body is from its man and how far a joint goes in one picture
 //   node tools/newman-check.js knock     M202: a ball knocked out of his dribble keeps the knock
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { createContext, bootFiles, ROOT } = require('../sim/context');
@@ -154,6 +155,27 @@ async function knock() {
     const lo = Math.min(...a.map(q => q[0])), l2 = Math.min(...a.map(q => q[1])), free = a.filter(q => q[2] === 'free').length; if (lo < 4.5 || free < 20) bad++; console.log((today ? 'today\'s man' : 'him').padEnd(12), 'knocked at 4.85 m/s 20 times: least at the end of the step', lo.toFixed(2), 'm/s, 0.1 s on', l2.toFixed(2), 'm/s, loose', free, 'of 20'); }
   console.log(bad ? 'THE KNOCK IS LOST' : 'The knock is kept'); if (bad) process.exitCode = 1;
 }
+// M207. A made-up person as blue on the pad: with the ball he does as the page's bot does (omBot), without it he runs after a loose ball, guards on L2 or running, and jumps at two shots in three. Red is the game's own
+async function one() {
+  const N = +arg('--n', 10), S0 = +arg('--seed', 1), all = [], T = []; let bad = 0;
+  for (let i = 0; i < N; i++) {
+    const g = await visit({ seed: S0 + i, log: true }); g.run(`omStart(); var __R = { ch: [], still: 0, stuck: 0, top: 0, q: null, base: [] }, __K = { t: 0, l2: true, jump: false, pd: null };
+      var __person = () => { const p = CTX.att === H1 ? playerBody.translation() : defBody.translation(), b = ballBody.translation(); if (CTX.att === H1) { const o = omBot(); if (o) return o; return { ...BOT_NEUTRAL, ...(rules.phase === 'live' ? botStick(b.x - p.x, b.z - p.z, 1) : {}) }; }
+        if (ctl.state === 'free' && !(track && track.kind === 'shot' && !track.rim)) return { ...BOT_NEUTRAL, ...botStick(b.x - p.x, b.z - p.z, 1) }; if (simTime > __K.t) { __K.t = simTime + 1 + 2 * Math.random(); __K.l2 = Math.random() < 0.6; } const a = playerBody.translation(), H = HOOPS[0], d = Math.hypot(H.x - a.x, H.z - a.z) || 1, r = Math.min(1.3, d * 0.6), x = a.x + (H.x - a.x) / d * r - p.x, z = a.z + (H.z - a.z) / d * r - p.z, l = Math.hypot(x, z);
+        const pd = ctl.pending; let jump = false; if (pd && pd !== __K.pd) { __K.pd = pd; __K.jump = Math.random() < 0.66 ? simTime + 0.1 + 0.2 * Math.random() : 0; } if (__K.jump && simTime > __K.jump) { __K.jump = 0; jump = true; } return { ...BOT_NEUTRAL, protect: __K.l2, jump, ...(l > 0.2 ? botStick(x, z, Math.min(1, l)) : {}) }; };
+      var __J = F => { const o = []; for (const n of ['P0', 'nb', 'head']) o.push(F[n].x, F[n].y, F[n].z); for (const n of ['knee', 'ank', 'tip', 'el', 'wr', 'hd']) for (const s of [1, -1]) o.push(F[n][s].x, F[n][s].y, F[n][s].z); return o; };
+      var __pl = omPlaced, __put = -9; omPlaced = () => { __put = simTime; __pl(); };
+      var __go = n => { const R = __R; for (let i = 0; i < n && rules.phase !== 'over'; i++) { const a = CTX.att; controlFrame(__person(), simTime * 1000); stepOnce(1 / P.hz); if (CTX.att !== a && simTime - __put > 0.02) R.ch.push({ t: simTime, off: 0, most: 0, at: '' });
+        const p = playerBody.translation(), t = defBody.translation(), q = { [CTX.att.id]: [__J(NM.F), p], [CTX.dfn.id]: [__J(OM.G.F), t] }, c = R.ch[R.ch.length - 1], on = c && simTime - c.t < 0.6; if (simTime - __put < 0.02) R.q = null;
+        if (R.q && i % 2 === 0) { for (const id in q) { const [J, b] = q[id], K = R.q[id][0], off = Math.hypot(J[0] - b.x, J[2] - b.z); let m = 0, at = ''; for (let k = 0; k < J.length; k += 3) { const d = Math.hypot(J[k] - K[k], J[k + 1] - K[k + 1], J[k + 2] - K[k + 2]); if (d > m) { m = d; at = (id === CTX.att.id ? 'ball ' : 'guard ') + k / 3; } } if (on) { c.off = Math.max(c.off, off); if (m > c.most) { c.most = m; c.at = at + ' ' + (simTime - c.t).toFixed(2) + ' s after'; } } else R.base.push(m); } }
+        if (i % 2 === 0) R.q = q; const v = Math.hypot(pl.vx, pl.vz); if (rules.phase === 'live' && ctl.state !== 'free' && v < 0.15) { R.still += 1 / P.hz; R.stuck = Math.max(R.stuck, R.still); } else R.still = 0; } };`);
+    let err = ''; try { for (let k = 0; k < 90 && g.run('rules.phase') !== 'over'; k++) g.run('__go(1200)'); } catch (e) { err = String(e.stack).split('\n').slice(0, 3).join(' '); }
+    const o = JSON.parse(g.run('JSON.stringify({ ph: rules.phase, t: simTime, h: rules.box.home, a: rules.box.away, R: { ch: __R.ch, stuck: __R.stuck, base: __R.base.sort((x, y) => x - y).filter((v, i, a) => i === Math.floor(a.length * 0.999) || i === a.length - 1) } })')), lines = g.run("window.__log.lines().filter(l => / ERROR /.test(l)).length"), c = b => b.poss + ' times the ball, ' + b.fgm + ' of ' + b.fga + ', lost ' + b.tov + ' (steals ' + b.tovSteal + ', out ' + b.tovOut + ', clock ' + b.tovClock + ', other ' + b.tovViol + ')';
+    if (o.ph !== 'over' || err || lines || o.R.stuck > 5) bad++; all.push(...o.R.ch); T.push(o.t); console.log('game ' + (S0 + i) + ': ' + (o.ph === 'over' ? 'over' : 'NOT OVER') + ' after ' + o.t.toFixed(0) + ' s, ' + o.h.pts + ' : ' + o.a.pts + ' | blue ' + c(o.h) + ' | red ' + c(o.a) + ' | longest still with the ball ' + o.R.stuck.toFixed(1) + ' s | errors ' + (err || lines) + ' | a joint in one picture outside the changes: 999 in 1000 under ' + (o.R.base[0] * 100).toFixed(0) + ' cm, most ' + (o.R.base[o.R.base.length - 1] * 100).toFixed(0));
+  }
+  const off = all.map(c => c.off), j = all.map(c => c.most); if (all.length) console.log(all.length + ' changes of the ball in play: a drawn body from its man, middle ' + (mid(off) * 100).toFixed(0) + ' most ' + (Math.max(...off) * 100).toFixed(0) + ' cm; a joint in one picture (1/60 s), middle ' + (mid(j) * 100).toFixed(0) + ' most ' + (Math.max(...j) * 100).toFixed(0) + ' cm: ' + all.slice().sort((x, y) => y.most - x.most).slice(0, 4).map(c => (c.most * 100).toFixed(0) + ' ' + c.at).join(', '));
+  console.log(bad ? bad + ' GAMES WENT WRONG' : 'All games end'); if (bad) process.exitCode = 1;
+}
 // M205. The same scene run twice, with the shot and without: the first moment a joint is 2 cm elsewhere is his answer. Then the bar, the hop, the ball leaving; let go 0.48 s into the bar
 const three = a => 'middle ' + mid(a).toFixed(3) + ' most ' + Math.max(...a).toFixed(3);
 const place = (g, x) => g.run(`ctl.pending = null; pl.finGather = null; pl.shotLand = null; pl.recoverT = 0; Object.assign(stickShot, newStickShot()); setState('free', 'test'); ballBody.setLinvel({ x: 0, y: 0, z: 0 }, true); P.newMan = 1; nmReset({ x: ${x}, z: 0, yaw: 1, ball: true }); window.__log.add('TEST', 'SCENE');`);
@@ -185,4 +207,4 @@ async function l2() {
   if (bad) process.exitCode = 1;
 }
 module.exports = { scenes, scene, visit, step, rng, REST };
-if (require.main === module) { const f = { same, hand, make, green, knock, bar, l2 }[process.argv[2]]; if (!f) { console.log('same | hand | make | green | knock | bar | l2'); process.exit(1); } f().catch(e => { console.error(e); process.exit(1); }); }
+if (require.main === module) { const f = { same, hand, make, green, knock, bar, l2, one }[process.argv[2]]; if (!f) { console.log('same | hand | make | green | knock | bar | l2 | one'); process.exit(1); } f().catch(e => { console.error(e); process.exit(1); }); }
