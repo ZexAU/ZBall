@@ -244,7 +244,7 @@ Used by the Mediator: 24 Dec 2026, 12:54 UTC
 Used by the Mediator: 24 Dec 2026, 17:06 UTC
 | Job | Status | Needs |
 |---|---|---|
-| 35-checker | Taken | - |
+| 35-checker | Done | - |
 
 ## 36: V with his head up and a loose off arm
 | Job | Status | Needs |
