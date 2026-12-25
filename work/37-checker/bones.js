@@ -1,0 +1,6 @@
+// bones.js : where a bone of the leg is longest or shortest against itself, by man. t120, t60 and tap as in feet.js
+const { run, sub, len, DT } = require('./ruler.js'), go = (g, fast = true) => ({ x: Math.sin(g / 57.29578), z: Math.cos(g / 57.29578), fast });
+for (const n of ['B', 'one', 'two']) for (const [w, mk] of [['t120', o => t => t < .5 ? {} : go(t < 3 + o ? 0 : -120)], ['t60', o => t => t < .5 ? {} : go(t < 3 + o ? 0 : 60)]]) { const top = {}; let over = 0, tot = 0; for (const o of [0, .05, .1, .15, .2, .25]) { const R = run(n, mk(o), 5.5), L0 = {}; for (const s of 'LR') for (const [a, b] of [['hip', 'knee'], ['knee', 'ankle'], ['ankle', 'heel'], ['ankle', 'toe']]) { const k = a + '-' + b; R.forEach((r, i) => { const l = len(sub(r.P[a + s], r.P[b + s])); L0[k + s] = L0[k + s] || l; const e = l - L0[k + s]; tot++; if (Math.abs(e) > .02) over++; if (!top[k] || Math.abs(e) > Math.abs(top[k][0])) top[k] = [e, s, +(i * DT).toFixed(2), r.gen, r.piece, o]; }); } }
+  console.log(n, w, `over 2 cm: ${over} of ${tot} |`, Object.entries(top).map(([k, v]) => `${k} ${(v[0] * 100).toFixed(1)} cm (${v[1]} ${v[2]} s, sprint ${v[3]}, ${v[4]}, off ${v[5]})`).join('; ')); }
+// length of his leg
+const P = run('B', () => ({}), .1)[0].P; console.log('leg', (len(sub(P.hipL, P.kneeL)) + len(sub(P.kneeL, P.ankleL))).toFixed(3), 'm');

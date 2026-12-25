@@ -1,0 +1,12 @@
+one against B, no R2: 54000 steps, greatest difference 0 m
+two against B, no R2: 54000 steps, greatest difference 0 m
+stop at 2.8: B stands at 16.48 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17 | one stands at 16.36 m, hips 96 cm (1.5 s after: 99), lean 7, piece 143_02
+stop at 2.9: B stands at 17.02 m, hips 96 cm (1.5 s after: 97), lean 8, piece 143_02 | one stands at 17.24 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17
+stop at 3: B stands at 17.95 m, hips 99 cm (1.5 s after: 93), lean -4, piece F1_C2 | one stands at 17.89 m, hips 96 cm (1.5 s after: 95), lean 6, piece 143_02
+stop at 3.1: B stands at 18.58 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17 | one stands at 18.31 m, hips 96 cm (1.5 s after: 97), lean 6, piece 143_02
+stop at 3.2: B stands at 19.12 m, hips 96 cm (1.5 s after: 97), lean 5, piece 143_02 | one stands at 19.36 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17
+stop at 2.8: B stands at 16.48 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17 | two stands at 16.43 m, hips 98 cm (1.5 s after: 100), lean 3, piece 127_17
+stop at 2.9: B stands at 17.02 m, hips 96 cm (1.5 s after: 97), lean 8, piece 143_02 | two stands at 17.46 m, hips 96 cm (1.5 s after: 95), lean 6, piece 143_02
+stop at 3: B stands at 17.95 m, hips 99 cm (1.5 s after: 93), lean -4, piece F1_C2 | two stands at 17.77 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17
+stop at 3.1: B stands at 18.58 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17 | two stands at 18.43 m, hips 96 cm (1.5 s after: 99), lean 5, piece 143_02
+stop at 3.2: B stands at 19.12 m, hips 96 cm (1.5 s after: 97), lean 5, piece 143_02 | two stands at 19.36 m, hips 98 cm (1.5 s after: 99), lean 2, piece 127_17

@@ -1,0 +1,18 @@
+B: 7.00 m/s, 3.29 steps/s, floor 0.114 s, thigh 56/31, knee 109, foot past down 43%, past 120 36%, foot most 184, ankle most 145, ankle up 56 cm
+   thigh   -19  -21  -14   -2   20   45   55   50   38   31   24
+   knee     27   32   61   89  107  104   85   48   17   19   37
+   ankle   116  141  137  130  134  129  101  102  109  107   89
+   foot     81  142  170  169  155  112   31   -1  -15  -10   -1
+one: 7.00 m/s, 3.58 steps/s, floor 0.105 s, thigh 64/37, knee 131, foot past down 34%, past 120 5%, foot most 134, ankle most 141, ankle up 67 cm
+   thigh   -20  -35  -18    1   28   55   64   57   41   28   21
+   knee     26   21   73  110  128  123   98   53   24   24   40
+   ankle   117  123   98   84   78   82   98  100   99   98   84
+   foot     83  111  118  117  103   67   32   -5  -21   -9    0
+two: 7.00 m/s, 3.58 steps/s, floor 0.105 s, thigh 66/38, knee 136, foot past down 42%, past 120 27%, foot most 147, ankle most 141, ankle up 72 cm
+   thigh   -20  -37  -25   -7   13   42   59   63   48   28   21
+   knee     26   16   60  100  123  130  116   84   47   24   40
+   ankle   117  127  111  103   99   98  109  107  103   99   84
+   foot     83  113  129  140  135  104   66   26    0   -7    0
+B +ball: 6.65 m/s, 3.19 steps/s, floor 0.128 s, thigh 54/32, knee 109, foot past down 43%, past 120 37%, foot most 184, ankle most 147, ankle up 56 cm
+one +ball: 6.65 m/s, 3.48 steps/s, floor 0.107 s, thigh 62/37, knee 129, foot past down 34%, past 120 3%, foot most 131, ankle most 140, ankle up 66 cm
+two +ball: 6.65 m/s, 3.48 steps/s, floor 0.107 s, thigh 64/38, knee 134, foot past down 42%, past 120 24%, foot most 144, ankle most 140, ankle up 70 cm

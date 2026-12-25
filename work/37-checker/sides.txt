@@ -1,0 +1,6 @@
+B L thigh 56/26 knee 109 | heel-tip: most 172 past90 42% past120 35% | heel-ball: most 172 past90 42% past120 35% | ball-tip: most 173 past90 42% past120 35%
+B R thigh 56/31 knee 109 | heel-tip: most 184 past90 43% past120 38% | heel-ball: most 184 past90 43% past120 37% | ball-tip: most 184 past90 43% past120 38%
+one L thigh 64/37 knee 131 | heel-tip: most 122 past90 34% past120 2% | heel-ball: most 122 past90 34% past120 2% | ball-tip: most 122 past90 34% past120 2%
+one R thigh 64/37 knee 131 | heel-tip: most 134 past90 34% past120 7% | heel-ball: most 134 past90 34% past120 7% | ball-tip: most 151 past90 34% past120 8%
+two L thigh 66/38 knee 136 | heel-tip: most 146 past90 42% past120 25% | heel-ball: most 146 past90 43% past120 25% | ball-tip: most 146 past90 42% past120 25%
+two R thigh 66/38 knee 136 | heel-tip: most 147 past90 43% past120 29% | heel-ball: most 147 past90 43% past120 28% | ball-tip: most 151 past90 42% past120 29%

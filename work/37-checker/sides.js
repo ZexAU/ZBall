@@ -1,0 +1,5 @@
+// sides.js : left and right leg apart, and the foot by three lines (heel to toe tip, heel to ball of the foot, ball to toe tip). node sides.js
+const { run, leg, sub, mean } = require('./ruler.js'), D = 57.29578;
+for (const name of ['B', 'one', 'two']) { const R = run(name, t => t < 0.6 ? {} : { z: 1, fast: true }, 14).slice(480); for (const s of ['L', 'R']) { const L = R.map(r => leg(r.P, s, [0, 0, 1]));
+  const w = (a, b) => { const v = R.map(r => { const u = sub(r.P[b + s], r.P[a + s]); let g = Math.atan2(-u[1], u[2]) * D; if (g < -90) g += 360; return g; }); return `most ${Math.max(...v).toFixed(0)} past90 ${(mean(v.map(x => +(x > 90))) * 100).toFixed(0)}% past120 ${(mean(v.map(x => +(x > 120))) * 100).toFixed(0)}%`; };
+  console.log(name, s, `thigh ${Math.max(...L.map(l => l.thigh)).toFixed(0)}/${(-Math.min(...L.map(l => l.thigh))).toFixed(0)} knee ${Math.max(...L.map(l => l.knee)).toFixed(0)} | heel-tip: ${w('heel', 'tiptoe')} | heel-ball: ${w('heel', 'toe')} | ball-tip: ${w('toe', 'tiptoe')}`); } }
