@@ -1,0 +1,17 @@
+// leap36.js MAN [SEEDS] : wild stick and hand changes, 20 s each: how fast head and off arm go, whether they leap (change of speed in one step, and pictures 1/60 s apart), the hand on the ball, the bones, the rest against V
+const D=180/Math.PI,nm=process.argv[2],N=+process.argv[3]||9,q=(a,p)=>{a=a.sort((x,y)=>x-y);return a[Math.floor(p*(a.length-1))];},s=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}),l=a=>Math.hypot(a.x,a.y,a.z),d=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z,M=require('./men36.js')(nm),B=require('./men36.js')('F');
+const G=[],T=[],TV=[],E=[],EV=[],gap=[],rel=[];let bone=0,rest=0,ballT=0,n=0,inn=0,on=0,over=0,armB=0,back=0,at=[];
+for(let k=0;k<N;k++){let r=4001+k*77;const R=()=>(r=r*48271%2147483647)/2147483647;for(let i=0;i<5;i++)R();let w=[0,0],nn=.5,nx=1;const m=M.make({x:0,z:0,yaw:0}),b=B.make({x:0,z:0,yaw:0}),c=[0,0];let p=null,pp=null,v0=null,tv={},pv=null;
+ for(let i=0;i<2400;i++){const t=i/120;let sw=false;if(t>=nn){const a=R()*6.283,g=R()<.25?.4:1;w=R()<.15?[0,0]:[g*Math.cos(a),g*Math.sin(a)];nn=t+.4+R()*1.6;}if(t>=nx){sw=true;nx=t+(k%3===2?.3+R()*.5:.8+R()*1.6);}for(const j of[0,1])c[j]+=Math.max(-.084,Math.min(.084,w[j]-c[j]));const S={x:c[0],z:c[1],swap:sw};
+ const J=M.step(m,{...S},1/120),V=B.step(b,{...S},1/120),o=m.ballOf;n++;
+ for(const x in V)if(V[x]&&V[x].x!==undefined&&!/head|nose|elbow|wrist|tip[LR]/.test(x))rest=Math.max(rest,l(s(V[x],J[x])));rest=Math.max(rest,Math.hypot(b.ballOf.x-o.x,b.ballOf.y-o.y,b.ballOf.z-o.z));
+ for(const h of'LR')for(const [x,y] of[['sh','elbow'],['elbow','wrist'],['wrist','tip']])bone=Math.max(bone,Math.abs(l(s(J[x+h],J[y+h]))-l(s(V[x+h],V[y+h]))));
+ if(o.state==='hand'){const h=o.hand>0?'L':'R';for(const x of['elbow','wrist','tip'])armB=Math.max(armB,l(s(J[x+h],V[x+h])));}
+ const g=s(J.nose,J.head),L=l(g),u={x:g.x/L,y:g.y/L,z:g.z/L};if(-Math.asin(u.y)*D>25)ballT++;
+ const K={};for(const h of'LR')K[h]=J['tip'+h],K['e'+h]=J['elbow'+h];const KV={L:V.tipL,R:V.tipR,eL:V.elbowL,eR:V.elbowR};
+ for(const h of'LR'){const P=J['wrist'+h],a=J['hip'+h],e=J['knee'+h],z=s(e,a),f=Math.max(0,Math.min(1,d(s(P,a),z)/d(z,z))),dd=l(s(P,{x:a.x+z.x*f,y:a.y+z.y*f,z:a.z+z.z*f}));const bh=(o.state==='hand'?o.hand:o.to)>0?'L':'R';if(h!==bh){on++;if(dd<.08)inn++;const up=s(J['elbow'+h],J['sh'+h]),fo=s(J['wrist'+h],J['elbow'+h]),X=s(J.shL,J.shR),q0=Math.hypot(X.x,X.z),F={x:-X.z/q0,y:0,z:X.x/q0};const cr=(-d(up,F)*fo.y+up.y*d(fo,F))/l(up)/l(fo);if(-cr*1<-.25)back++;}}
+ if(p){const f={g:Math.acos(Math.min(1,d(u,p.u)))*D*120};G.push(f.g);const vl={},vv={};for(const x in K){vl[x]=s(K[x],p.K[x]);vv[x]=s(KV[x],p.KV[x]);if(p.vl){const a=l(s(vl[x],p.vl[x]))*120,a1=l(s(vv[x],p.vv[x]))*120;T.push(a);TV.push(a1);if(a>4)at.push([a.toFixed(1),x,k,t.toFixed(3),o.state]);}}
+  const lag=p.ug;if(lag!==undefined)E.push(Math.abs(f.g-lag)*120);p={u,K,KV,vl,vv,ug:f.g};}else p={u,K,KV};}}
+const F=(a,z=1)=>[.5,.9,.99,.999,1].map(x=>q(a,x).toFixed(z)).join(' / ');
+console.log(nm,`${N*20} s | head turns, deg/s, 50/90/99/99.9/most: ${F(G,0)} | its change, deg/s2: ${F(E,0)}\n  hands and elbows, change of speed in one step, m/s: ${F(T,2)}   V: ${F(TV,2)}\n  bones off ${(bone*1e3).toFixed(3)} mm | everything but head and arms off V ${(rest*1e3).toFixed(6)} mm | arm on the ball off V's ${(armB*1e2).toFixed(2)} cm | looks over 25 down ${(100*ballT/n).toFixed(1)}% | off wrist in his thigh ${(100*inn/on).toFixed(1)}% | off elbow bent the wrong way ${(100*back/on).toFixed(1)}%`);
+console.log('  worst',at.sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x.join(' ')).join(' | '));

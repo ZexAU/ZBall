@@ -1,0 +1,8 @@
+// nose.js : how far down the skeleton's nose and the drawn face point in the recordings, and how the two hang together
+//   nose: below level of head -> nose. face: below level of the face as the game draws it (fullbody.js hangs the head at right angles to neck -> head, the nose only says which side)
+const G=process.env.GAME||'/home/user/game',P=require('../33-researcher/pool19.js'),D=180/Math.PI,q=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(p*(a.length-1))];},S=(a,b)=>a.map((v,i)=>v-b[i]),n=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);},d=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const T={};const add=(k,...v)=>{(T[k]=T[k]||[]).push(v);};
+const each=(id,ev,n0,get)=>{for(let i=9;i<n0-9;i+=2){const a=get(i-9,'pelvis'),b=get(i+9,'pelvis'),c=get(i,'pelvis'),v=Math.hypot(a[0]-b[0],a[2]-b[2])/.3,u=n([b[0]-a[0],0,b[2]-a[2]]),u1=n([c[0]-a[0],0,c[2]-a[2]]),u2=n([b[0]-c[0],0,b[2]-c[2]]);
+ const h=get(i,'head'),k=get(i,'neck'),N=n(S(get(i,'nose'),h)),U=n(S(h,k)),r=d(N,U),f=n(N.map((x,j)=>x-r*U[j]));const nose=-Math.asin(N[1])*D,face=-Math.asin(f[1])*D,an=Math.acos(d(N,U))*D;const who=id.split('_')[0].replace(/^bp.*/,'bp'),st=d(u1,u2)>.995;add(who+(ev?' ball':'')+(v<.7?' stand':v<2.5?' walk':' run'),nose,face,an);if(!ev&&v>3&&st&&d(n([N[0],0,N[2]]),u)>.94)add('LOOKS AHEAD '+who,nose,face,an);}};
+for(const c of P.clips)each(c.id,!!c.ev,c.n,c.J.bind(c));
+for(const k of Object.keys(T).sort()){const a=T[k];console.log(k.padEnd(24),['nose','face as drawn','angle neck-head-nose'].map((t,i)=>t+' '+[.5,.1,.9].map(p=>q(a.map(v=>v[i]),p).toFixed(0)).join(' / ')).join(' | '),'n',a.length);}
