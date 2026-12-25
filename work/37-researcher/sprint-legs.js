@@ -1,5 +1,5 @@
 // sprint-legs.js: what a sprinter's leg does between leaving the floor and landing. A thing of its own: it knows angles and nothing of the man.
-//   LEGS.air({ way, u, v, e, n, own }) -> { th, kn, so } in radians: the leg as the curves have it.  LEGS.sole(the same, from, to): the sole, bent to meet the sole on the floor at both ends
+//   LEGS.air({ way, u, v, e, n, own }) -> { th, kn, so } in radians: the leg as the curves have it.  LEGS.sole(u, u -> the same, from, to): the sole, bent to meet the sole on the floor at both ends
 //   way  1: his own stride (own(u) -> { th, kn }), its toes pulled up at once, its heel folded up to the seat, its knee higher.  2: the whole leg out of the curves below
 //   u    0 as the foot leaves the floor, 1 as it lands.  v m/s.  e 0 to 1: how much he drives (first steps 1, full speed 0).  n: which stride of which leg, a whole number
 //   th   thigh before the vertical, kn bend of the knee, so the sole: 0 level, -90 toes straight down.  Ankle = 90 - so + (th - kn): 90 as he stands, more = pointed
@@ -29,11 +29,13 @@ const LEGS = (() => {
   // what is left of a difference at an end, s from 0 (the end itself) to 1 (gone): value and slope
   const fade = (d, v, w, s) => s >= 1 ? 0 : d * (1 + 2 * s) * (1 - s) ** 2 + v * w * s * (1 - s) ** 2;
   function air(c) { const [th, kn, an] = curve(c, cl(c.u, 0, 1)); return { th: th * D, kn: Math.max(0.06, kn * D), so: (90 - an + th - kn) * D }; }
+  // a foot that leaves the floor while its thigh is still in front (his first step from a stand) does not go back first: he comes into the curve where the thigh is. th: the thigh as it leaves -> how far on in the curve he begins
+  function enter(c, th) { const at = u => curve(c, u)[0], a = at(0), over = cl((th / D - a - 12) / 10, 0, 1); if (!over) return 0; let u = 0.12; while (u < 0.6 && at(u) < th / D - 8) u += 0.01; return u * over * over * (3 - 2 * over); }
   // the sole, bent to meet the sole on the floor at both ends: from, to = [angle, slope over u]
-  function sole(c, from, to) { const u = c.u, d = 0.01, S = x => air({ ...c, u: x }).so, a = S(0), b = S(1); return S(u) + (u < LEAVE ? fade(from[0] - a, from[1] - (S(d) - a) / d, LEAVE, u / LEAVE) : 0) + (u > 1 - LAND ? fade(to[0] - b, -(to[1] - (b - S(1 - d)) / d), LAND, (1 - u) / LAND) : 0); }
+  function sole(u, c, from, to) { const d = 0.01, S = x => air(c(x)).so, a = S(0), b = S(1); return S(u) + (u < LEAVE ? fade(from[0] - a, from[1] - (S(d) - a) / d, LEAVE, u / LEAVE) : 0) + (u > 1 - LAND ? fade(to[0] - b, -(to[1] - (b - S(1 - d)) / d), LAND, (1 - u) / LAND) : 0); }
   // steps a second: 3.6 at 7 m/s for a man of 1.90 m, not 3.3
   const steps = v => 1 + 0.09 * cl((v - 3.5) / 2.5, 0, 1);
   const flick = 6;   // how fast the sole still turns under as the foot leaves the floor, radians a stride
-  return { air, sole, fade, OFF, ON, GRIP, steps, flick, C };
+  return { air, sole, enter, fade, OFF, ON, GRIP, steps, flick, C };
 })();
 if (typeof module !== 'undefined' && module) module.exports = LEGS;
