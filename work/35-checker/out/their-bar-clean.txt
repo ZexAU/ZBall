@@ -1,0 +1,5 @@
+his first movement   middle 0.042 most 0.250
+the bar              middle 0.199 most 0.427
+he leaves the floor  middle 0.199 most 0.419
+the ball leaves      middle 0.682 most 0.911
+49 shots, the bar later than 0.2 s in 17 by 0.03 0.03 0.04 0.05 0.05 0.07 0.12 0.13 0.15 0.15 0.16 0.17 0.17 0.18 0.20 0.21 0.23 | {"GREEN":49}

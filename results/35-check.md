@@ -85,3 +85,20 @@ The version before: bar at 0.00 to 0.02 s (out of L2 about 0.11), ball leaves in
 
 ## Not checked
 CJ's own log of the four L2 holds (it lies in the mediator folder, which I may not read; I used holds of my own); `npm run check` in full; a shot straight off a catch; Firefox; how it feels on a real pad. The random pad was one run a case.
+
+## Against the Results
+Read after everything above was pushed. Nothing above is changed.
+
+**They agree with me on:** the bar (0.20 s in 32 of 49, later in 17 by up to 0.23 s; with 770 shots I find the same share later, and up to 0.39 s); the ball leaving at 0.68 s in the middle; all green 0.48 s into the bar; every shot with L2 just after the press; X; the speed coming down; the hips; the camera without jerks and the rim before the pull-up; the zoom still turning far from the rim, which they say themselves; nothing changed without L2 and without a shot; today's man.
+
+**Where not, and why:**
+- **"First movement at once, most 0.03 s" is a fault of their tool.** `newman-check.js bar` compares a run with the shot against a run without it, but its `place` leaves a leftover of the last shot on the player (`pl.facingLock`), so the two runs differ from the start and the answer is always about 0. With that leftover cleared, their own 49 shots give 0.04 s in the middle and 0.25 at worst (`out/their-bar.txt` as it is, `out/their-bar-clean.txt` cleared). My 0.04 s stands. It is still quick, and far better than before, but the worst is not 0.03.
+- **"Never without the ball" in L2:** true for whose ball it is, not for where it is. Their tool counts the state "dribble", and that stays while the ball is 1.8 m from him (finding 2).
+- **Turned from a defender:** they say 0.03 s in the middle, 0.45 at worst, with a point 1 m away in place of a man. With the real defender I find 0.59 and 1.04. They count from 90 degrees and with a point that moves along with him, I from 80 degrees with a man who guards him; the same leftover may also play a part, which I did not test.
+- **The hand that leaps with a defender on (finding 4)** is not in their list. They say they did not watch the real defender.
+
+**What they name and I had missed:**
+- **He is smaller in the picture.** I had only looked at the widest view. Measured now (`out/cam-middle-*`): the middle of the play shows 6.4 m top to bottom at 1280 x 800 against 4.6 before, and 4.9 against 4.4 at 2560 x 1300. So at the small size this moved by more than a quarter; the reason is the calmer zoom, which stays wide for 3 s before it goes nearer.
+- **His feet turn to the rim on the floor during the beat** when he stands turned away, up to 12 cm (10 of 40 shots). I did not measure it.
+
+My verdict stays: partly met, for the bar that is not always the same.
