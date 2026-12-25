@@ -248,11 +248,11 @@ Outside review (after two misses): -
 CJ's game: -
 
 ## M206: An arm stays on the body after a layup and after a pass too
-Status: Open        Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 45 minutes (30 building, 15 measuring)        For: small, how it looks; what the long check of M204 found beside it
+Status: In progress Issue: -        Opened: 25 Dec 2026        Branch: main        Size: 45 minutes (30 building, 15 measuring)        For: small, how it looks; what the long check of M204 found beside it
 Owner: agent
 Result: -
 Area: src/skeleton.js, src/anim.js, src/tuning.js (only if a slider's text changes), tools/hand-up.js, docs/movement-animation.md
-CJ: start | new chat | Arms that come off his body after a layup, or swing up after a pass; small, and beside the new man's work.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: the check of M204 (`lab`, `results/34-check.md`, findings 1, 2, 5; its scripts are in `work/34-checker/`)
 Why: CJ, 24 Dec 20:31: "the hand stays up and the shoulder disconnects from the body completely". M204 mended it for a hand up; the same rule draws the other arms.
