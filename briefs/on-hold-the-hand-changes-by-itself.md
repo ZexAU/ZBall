@@ -1,4 +1,6 @@
-# 40: The hand changes by itself, out of what he does
+# On hold until CJ has the man of topic 41: The hand changes by itself, out of what he does
+
+**The man will be that one (Ball trial F who can stand and sprint), not A7 as written below.**
 
 CJ, 26 Dec 2026, 02:52, word for word: "i also think we need to get rid of the A to swap, and make the context moves change hand better. i think this will be the start of locking in proper arm movement."
 

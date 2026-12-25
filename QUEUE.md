@@ -267,14 +267,14 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 |---|---|---|
 | 38-checker | Open | - |
 
-## 39: The repaired man, with V's flow
+## 39: Ball trial F, and he can stand
 | Job | Status | Needs |
 |---|---|---|
 | 39-researcher | Open | - |
 | 39-checker | Open | 39-researcher |
 
-## 40: The hand changes by itself, out of what he does
+## 41: Ball trial F, and he can sprint
 | Job | Status | Needs |
 |---|---|---|
-| 40-researcher | Open | - |
-| 40-checker | Open | 40-researcher |
+| 41-researcher | Open | 39-checker |
+| 41-checker | Open | 41-researcher |
