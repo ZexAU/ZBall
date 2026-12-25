@@ -9,5 +9,6 @@ return o => ({ fixed: Man.clips, make: a => { const m = Man.make(a); m.last = Ma
 W('full.js','const MEN = {};\n'+full());
 const scene=cut("const canvas = $('c')","/* the drawn man").replace(/WX = 16, WZ = 9.5/,'WX = 18, WZ = 11.5'),ball=cut('const ballMesh','/* the stick:').replace('men[0].Ball.S.r','0.12');
 let s=R(W33+'page33.html');s=must(s,'With the ball 1','With the ball 2');s=must(s,'/*LETTERS*/',letters.join(', '));s=must(s,'/*NAMES*/',()=>JSON.stringify(letters));s=must(s,'/*PACK*/',()=>plain(T+'trial/trial.js'));s=must(s,'/*SCRIPTS*/',files.map(f=>`<script src="${f}"></script>`).join('\n'));s=must(s,'/*SCENE*/',()=>scene+'const PITCH = '+PITCH+';');s=must(s,'/*BUILD*/',COMMIT||'test');s=must(s,'/*BALLMESH*/',()=>ball);
+s=must(s,'if (piece.no % 4 === 0) try','try');   // the whole state in every piece: node and the browser differ in the last bit of a sine, and V's ball grows that to centimetres in 15 s
 s=must(s,'window.ballPage = { now: () => ({','window.ballPage = { joints: () => J, ball: at, now: () => ({').replace(/^\/\* .*\*\/$/gm,'');
 W('index.html',s);for(const f of fs.readdirSync(OUT))console.log(f,(fs.statSync(path.join(OUT,f)).size/1e6).toFixed(2),'MB');
