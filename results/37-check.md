@@ -95,3 +95,26 @@ Trial A7: foot past straight down 37% left, 35% right; most 150 and 152. F: 32 a
 
 ## Not checked
 The page itself (not opened, not built again); the mended plain run; the sources not named above; two men in contact.
+
+## Against the conclusion
+Opened only after everything above was pushed. The key: E is B, G is way one, J is way two.
+
+| what it says | does the data support it? |
+|---|---|
+| B folds his knee like a distance runner and keeps his toes stretched long after the foot has left the floor | **Yes.** His 110 is even a little under the recorded distance runners' 116. |
+| Both new men fold the leg more, lift the knee higher, take quicker steps | **Yes**, at speed. Not in the first five steps, where the steps are as before; it says so further down. |
+| Both look like sprinters | **Partly.** An opinion on stills, and it says so. By my eye J does in the legs; G reads as a ball player running flat out, with a stiff foot. Neither look has CJ's word yet. |
+| Real sprinters' toes point backwards "about as long as B's" | **Yes past straight down** (41 to 43% for both). Less so past 120: 28 to 29% against B's 35 to 38%. |
+| Way two is nearer to real people in every joint | **Yes.** Mean distance over the tenths table to the people at 7.14 m/s, one against two: thigh about 11 and 6 degrees, knee 17 and 8, ankle 12 and 6. Those people are sprinters from a start, not players. |
+| Way one's toes come up more than any real man's; every stride the same | **Yes** (ankle about 90 in mid-air, people 105 to 118). |
+| Way two's toes go back 146 at most | **Yes**, left 146, right 147. |
+| "Less behind" was not reached | **Yes**, and honestly said. B's thigh goes 31 back on the right, not 26, so the change there is smaller than it says (37 against 26). |
+| A player's other knee is less folded than a sprinter's as a foot lands | **Yes, and this is right where the data file is wrong** (section 4): the data file's words "62 to 68 folded" against "49 to 53" say the opposite. The data line should be mended. |
+| Way one and two "sit on the players' side" | **For how far the thigh swings, yes. Not for the moment the other foot lands:** there the free thigh is 26 and 11 degrees ahead, players have it 7 to 11 behind. Way two is like a track man there, way one further ahead than either. |
+| The first five steps already match fast basketball players | **Yes, after a correction:** about 4.1 a second without the foot put back, against 4.16. The 4.47 is too high. |
+| The ball needs a little more help | **Yes by its own figures** (not repeated). The cause is a guess, and it says so. |
+| The plain run has the same hanging foot, and turning the ankle mends it | **The first half yes. The second** rests on the researcher's pictures; I did not rebuild it. |
+| Small dips into the floor come from the recorded turns | **Yes:** none while the sprint is on. |
+| If one must be picked, way two | **Supported** by the numbers and by my eye. From the game's own camera the two are hard to tell apart, so CJ's look there may not settle it. |
+
+Left out of the conclusion: way one leaps more than B in a full turn round at speed; the heel that comes off its ankle in sharp turns (all three); the jogger's top half that all three share, which may still say "jog" to CJ whatever the legs do (a guess).
