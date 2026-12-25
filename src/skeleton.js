@@ -69,11 +69,12 @@ function ik2(S, T, a, b, pole) {
    the whole difference, up to 28 cm above the base of the neck. Now it rises as far as a real one (SKEL_UP.shrug), and the rest comes from the body, only as much as the hand needs (u, 0 to 1: skelStretch): the legs
    straighten as far as the feet allow, the trunk comes upright and bends so that the raised arm's side is the high one. What is still missing, the hand stays short of. u moves as fast as a hand goes up (armRaiseTime),
    both ways, and a raised hand that is let go comes down in the same time, round the front (it dropped to the hip in one picture). The hand on the ball, a jump shot and a dunk's own shoulder are not touched. Drawing only.
+   M206: a layup's hand too, once the ball has left it (hands.gone): its shoulder no higher than a real one, so the hand sinks with him as he lands. He does not stretch for it: nothing is up there any more.
    shrug: 0.04 x height, 7.6 cm at 1.90 m: the middle of 5 to 10 cm for an arm reaching straight up [est.]. (Ludewig 2009, bone pins, PMC2657311: in a free raise the collarbone comes up 6 degrees and the shoulder blade turns 39: less than this; the rest is the shrug of a man who reaches.)
    leg: how straight a leg gets. pitch: the trunk's lean forward that is left, rad. bend: sideways, rad. */
 const SKEL_UP = { shrug: 0.04, leg: 0.985, pitch: 0.03, bend: 0.15 };
 const skelUp01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const skelUpHand = (f, A, n) => AP.shoulderKeep > 0 && n !== f.hands.mark && !f.shAt && !(A.shoW > 0);   // may this hand be a raised one: not the ball's, no shot, no dunk
+const skelUpHand = (f, A, n) => AP.shoulderKeep > 0 && (n !== f.hands.mark || !!f.hands.gone) && !f.shAt && !(A.shoW > 0);   // may this hand be a raised one: not the ball's (M206: but the one a layup has left, hands.gone), no shot, no dunk
 // the most the shoulder gives toward a target T: as ever for a hand that goes out or down (a crouch or a lean is made up too), a real shoulder's rise for one that goes up (hands.up: the contest arm, from the first picture on its way)
 function skelShrugMost(f, k, S, T, keep) {
   const old = SKEL_SHRUG * f.H + Math.max(0, f.feetY + k.shY - S.y); if (!keep) return old;
@@ -83,7 +84,7 @@ function skelShrugMost(f, k, S, T, keep) {
 function skelStretch(f, A, k, pel, pitch, roll, at, ankles) {
   const M = f.carry || f.swv; if (!(AP.shoulderKeep > 0) || !M) return null;
   const bones = k.upper + k.fore + k.hand * 0.5, L = (k.thigh + k.shin) * SKEL_UP.leg, y0 = pel.y, w = { L: 0, R: 0 }, S0 = at(pel, pitch, roll);
-  for (const n of ['L', 'R']) { const t = f.hands[n]; if (!t || !skelUpHand(f, A, n)) continue; const d = vsub(t, S0[n]); w[n] = skelUp01(0, 0.6, d.y / (vlen(d) || 1)) * (t.w == null ? 1 : Math.max(0, Math.min(1, t.w))); }
+  for (const n of ['L', 'R']) { const t = f.hands[n]; if (!t || n === f.hands.mark || !skelUpHand(f, A, n)) continue; const d = vsub(t, S0[n]); w[n] = skelUp01(0, 0.6, d.y / (vlen(d) || 1)) * (t.w == null ? 1 : Math.max(0, Math.min(1, t.w))); }
   const up = Math.max(w.L, w.R), K = M.keep && simTime - M.keep.t >= 0 && simTime - M.keep.t <= 0.1 ? M.keep : (M.keep = { t: simTime, u: 0, side: 0, y: null });
   const dt = simTime - K.t; K.t = simTime; if (up <= 0 && K.u <= 0) { K.y = null; K.side = 0; return null; }
   const top = Math.max(y0, Math.min(...ankles.map(a => a.y + Math.sqrt(Math.max(0, L * L - (a.x - pel.x) ** 2 - (a.z - pel.z) ** 2)))));   // as high as the hips go with both feet where they are
@@ -172,7 +173,7 @@ function skelPose(f) {
       if (last && sl.on) { const d = vsub(T, last), dl = vlen(d); if (dl > lim && dl > 1e-9) T = vadd(last, vmul(d, lim / dl)); }
       sl[n] = { x: T.x, y: T.y, z: T.z };
     }
-    const upHand = skelUpHand(f, A, n); if (upHand) T = skelLower(f, k, n, T, S, t, tFwd);   // M204
+    const S0 = S, upHand = skelUpHand(f, A, n); if (upHand) T = skelLower(f, k, n, T, S, t, tFwd);   // M204
     if (f.carry) { T = skelCarry(f, n, T, S, k, upHand); if (f.hands.slew) f.hands.slew[n] = { x: T.x, y: T.y, z: T.z }; }   // M160
     // SHRUG: past the arm bones' length the shoulder rises and reaches toward the target, up to SKEL_SHRUG x height plus
     // whatever a lean or a crouch took off the game's shoulder, so any target the game allows is touched. Past that the
@@ -180,6 +181,7 @@ function skelPose(f) {
     { const bones = k.upper + k.fore + k.hand * 0.5, d = vsub(T, S), dl = vlen(d), short = dl - bones;
       const most = skelShrugMost(f, k, S, T, upHand);   // M204: a raised hand's shoulder no further than a real one's
       if (short > 0 && dl > 1e-6) S = vadd(S, vmul(d, Math.min(short, most) / dl)); }
+    if (f.carry || f.swv) skelLowerOf(f.carry || f.swv, n).S = S0;   // M206
     const dflt = vadd(vadd(vmul(tRight, s * 0.7), _v(0, -0.4, 0)), vmul(tFwd, -0.6));   // elbows point back, out and down
     let pole = A['pole' + n] ? dirW(-A['pole' + n].x, A['pole' + n].y, A['pole' + n].z) : dflt;   // a shot's arm points its elbow at the basket
     // A pole that lies along the arm (a guide arm hanging with its elbow pointed down) says nothing about which way the elbow bends, and the
@@ -222,6 +224,7 @@ function skelPose(f) {
       J['elbow' + n] = arm.mid; J['wrist' + n] = arm.end; J['palm' + n] = vadd(arm.end, vmul(hd, k.hand * 0.5)); J['tip' + n] = vadd(arm.end, vmul(hd, k.hand));
     }
   }
+  skelLowerKeep(f, J);
   if (f.carry) skelKeep(f, J);
   return { J, k };
 }
@@ -250,15 +253,27 @@ function skelTake(m, hands, p, yaw, want) {
 }
 const skelToBody = (f, v) => { const s = Math.sin(f.yaw), c = Math.cos(f.yaw); return _v(v.x * c - v.z * s, v.y, v.x * s + v.z * c); }, skelToWorld = (f, v) => { const s = Math.sin(f.yaw), c = Math.cos(f.yaw); return _v(v.x * c + v.z * s, v.y, v.z * c - v.x * s); };
 // M204: a raised hand that is let go (nothing asks for it any more) comes down to where it rests in armRaiseTime, round the front as it went up, instead of being there in the next picture.
+// M206: it starts from where it was DRAWN (o.at, from its shoulder), not from where it had been asked to be. Raised is a hand that is being raised (hands.up), however far it got, or one drawn over its shoulder that skelCarry is not
+// already taking somewhere. Any other (a pass, a catch, a dribble) is not brought down round the front: it goes straight to its rest from where it was drawn (skelCarry). One let go on its way up, k of the way there, comes down in k of the time.
 function skelLower(f, k, n, T, S, t, fwd) {
   const M = f.carry || f.swv; if (!M) return T;
-  const D = M.lower || (M.lower = {}), o = D[n] || (D[n] = { t: -9, up: null, t0: null }), d = vsub(T, S), dl = vlen(d) || 1;
-  if (simTime < o.t || simTime - o.t > 0.1) { o.up = null; o.t0 = null; } const was = o.t; o.t = simTime;
-  if (t) { o.t0 = null; o.up = d.y / dl > 0.3 ? skelToBody(f, d) : null; return T; }
-  if (o.t0 === null) { if (!o.up) return T; o.t0 = was; }
-  const x = (simTime - o.t0) / Math.max(0.02, P.armRaiseTime); if (x >= 1) { o.up = null; o.t0 = null; return T; }
-  const a = skelToWorld(f, o.up), al = vlen(a) || 1, bones = k.upper + k.fore + k.hand * 0.5, e = skelUp01(0, 1, x), dir = vnorm(vadd(vlerp(vmul(a, 1 / al), vmul(d, 1 / dl), e), vmul(fwd, 0.8 * Math.sin(Math.PI * e))));
+  const o = skelLowerOf(M, n), d = vsub(T, S), dl = vlen(d) || 1;
+  if (simTime < o.t || simTime - o.t > 0.1) { o.at = null; o.t0 = null; o.up0 = null; } const was = o.t; o.t = simTime;
+  if (t) { o.t0 = null; o.keep = true; if (!f.hands.up) o.up0 = null; else if (o.up0 === null) o.up0 = simTime; return T; }
+  if (o.t0 === null) {
+    const a = o.at; o.at = null; if (!a || !(o.up0 !== null || a.y > 0 && !M['go' + n])) { o.up0 = null; return T; }
+    o.from = a; o.t0 = was; o.dur = Math.max(0.02, P.armRaiseTime) * (o.up0 === null ? 1 : moveAt(ARM_RAISE, 'k', Math.min(1, (simTime - o.up0) / Math.max(0.02, P.armRaiseTime)))); o.up0 = null;
+  }
+  const x = (simTime - o.t0) / Math.max(1e-3, o.dur); if (x >= 1) { o.t0 = null; return T; }
+  const a = skelToWorld(f, o.from), al = vlen(a) || 1, bones = k.upper + k.fore + k.hand * 0.5, e = skelUp01(0, 1, x), u = vmul(a, 1 / al), v = vmul(d, 1 / dl);
+  const dir = vnorm(vadd(vlerp(u, v, e), vmul(fwd, 0.8 * skelUp01(0, 0.5, -vdot(u, v)) * Math.sin(Math.PI * e))));   // round the front only as far as the way down would otherwise go through him
   return vadd(S, vmul(dir, Math.min(al, bones + SKEL_UP.shrug * f.H * (1 - e)) * (1 - e) + dl * e));
+}
+const skelLowerOf = (M, n) => { const D = M.lower || (M.lower = {}); return D[n] || (D[n] = { t: -9, at: null, from: null, t0: null, up0: null, dur: 0, keep: false, S: null }); };
+// Where a hand that something asks for was drawn, from its shoulder at rest (o.S), in his body's frame: from there it comes down.
+function skelLowerKeep(f, J) {
+  const M = f.carry || f.swv; if (!M || !M.lower) return;
+  for (const n of ['L', 'R']) { const o = M.lower[n]; if (!o) continue; if (o.keep) o.at = skelToBody(f, vsub(J['palm' + n], o.S)); else if (o.t !== simTime) { o.at = null; o.t0 = null; o.up0 = null; } o.keep = false; }
 }
 function skelCarry(f, n, T, S, k, keep) {
   const m = f.carry; if (m.fresh && f.swv) { f.swv[n] = m['p' + n] ? skelToWorld(f, m['p' + n]) : null; f.swv['h' + n] = null; }   // the elbow too bends on from how it was drawn
@@ -473,6 +488,7 @@ function drawSkeletons(pp, pyaw) {
     if (out) { hands.L = out.L; hands.R = out.R; }   // M169
     if (ctl.state === 'held' || ctl.state === 'dribble') { if (!ctl.pending && !ctl.recv && (ctl.state === 'held' || ctl.phase === 'hand')) skelTake(carry, hands, pp, pyaw, handMesh.position); else if (carry) carry.take = false; }
     skelHandSwap(r, hands, inFlight, carry && (n => carry[n] && vadd(_v(pp.x, feetY, pp.z), skelToWorld({ yaw: pyaw }, carry[n]))));
+    hands.gone = ctl.state === 'free' && !ctl.pending && !!(ctl.lastRelease && ctl.lastRelease.finish) && !pl.dunkGrip;   // M206: the ball of his layup is out of that hand
     if (carry && hands.mark !== carry.mark) { carry.goL = carry.goR = true; carry.mark = hands.mark; }   // the ball went over to his other hand (the shooting hand, in a shot off the catch)
     handMesh.visible = !!busy && !(typeof sbOn === 'function' && sbOn());   // the new body has its own hands
     skelGait(r, pp.x, pp.z, H);

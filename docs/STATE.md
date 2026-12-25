@@ -11,6 +11,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 - **M205: used by the Mediator, its check is on `lab` (35):** the new man (`?man=new`): his bar comes 0.2 s after the tilt, L2 with the ball is his own low dribble, the camera has no jerks. Results in the task.
+- **M206: ready for review:** a layup's arm stays on his body as he lands, a hand let go after a pass does not swing up, a tapped hand comes down from where it is, the dunker no longer drops for a picture. Drawing only. Results in the task.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).
@@ -32,7 +33,7 @@ the switches /test/ had on became main's defaults (status "default"); a "testing
 | `gatherSteps` (Animation > Gather takes two steps) | 0, 1 | 1 (M68) | testing (M68); planted gait, drawing only; 0 = the running stride runs on through a layup's or dunk's gather |
 | `finStride` (Dunks and layups > Two long strides), with `finStrideLen` 1 and `finStrideFit` 0.15 | 0, 1 | 1 (M147) | testing (M147); every mode, bots and people; 0 = the gather lasts `finGatherRun` at a sprint whatever the body, and a dunk leaves from the far edge of its window |
 | `directorCam` (Camera > Director's camera while watching bots) | 0, 1 | 1 (M110) | testing (M110); watching bots only; 0 = the game's own camera, mouse and keys while watching |
-| `shoulderKeep` (Animation > Hand up: shoulder stays on) | 0, 1 | 1 (M204) | testing (M204, Done 25 Dec; the rest is M206); every mode, drawing only; 0 = the shoulder makes up all that the stance took off, clear of the body, and a hand let go is down in one picture |
+| `shoulderKeep` (Animation > Hand up: shoulder stays on) | 0, 1 | 1 (M204) | testing (M204, Done 25 Dec; M206: a layup's arm, a hand let go, the dunker's drop); every mode, drawing only; 0 = the shoulder makes up all that the stance took off, clear of the body, and a hand let go is down in one picture |
 | `swingClear` (Animation > Swinging foot clears the floor) | 0, 1 | 1 (M109) | testing (M109); planted gait, drawing only; 0 = a swinging foot hangs from the hips as they are and drags when they are low |
 | `shotBody` (Animation > Jump shot fits the body) | 0, 1 | 1 (M157) | default (M157 Done 20 Dec); planted gait, drawing only; 0 = the jump shot's pose is worked out with the stick figure's lengths: the arm locks straight after the release |
 | `inputPerStep` (World > Same game on every screen) | 0, 1 | 1 (M124) | testing (M124); games you play, the one behind the menu and the online host; 0 = everybody is asked once a drawn picture, and a fast screen loses presses and bots' passes |

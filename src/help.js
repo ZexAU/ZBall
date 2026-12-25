@@ -428,8 +428,8 @@ function drawHelp(a) {
   m.defBodyMesh.scale.set(1, sc, 1); m.defBodyMesh.position.y = H / 2; m.defNose.position.set(0, H * 0.737, PR); headCapFit(m.defGroup, H / 2, sc);
   m.defRing.position.set(x, 0.006, z);
   if (p.skel.g.visible) {
-    const hands = jumpHands(p, x, h.jy, z, yaw, H, W);   // M127
-    skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: fiveFreeOn() ? 0 : 0.25, gait: p.skel.gait, hands, anim: fiveFreeOn() ? fiveAnimPose(p) : animPose('help'), carry: skelCarryOn(p.skel, 'help', '') }));   // M90: his own pose, carried over from the role he just left (ANIM.help is set after the drawing: for one frame it was empty or the last helper's)
+    const hands = jumpHands(p, x, h.jy, z, yaw, H, W), own = fiveFreeOn() || AP.shoulderKeep > 0;   // M127
+    skelDraw(p.skel, skelPose({ x, feetY: h.jy, z, yaw, H, W, vx: h.vx, vz: h.vz, air: h.jy > 0, crouch: own ? 0 : 0.25, gait: p.skel.gait, hands, anim: own ? fiveAnimPose(p) : animPose('help'), carry: skelCarryOn(p.skel, 'help', '') }));   // M90: his own pose, carried over from the role he just left (ANIM.help is set after the drawing: for one frame it was empty or the last helper's). M206: in 2v2 too: a dunker whose man got the rebound was drawn a quarter of his height lower for that picture
     skelGait(p.skel, x, z, H);
   }
 }

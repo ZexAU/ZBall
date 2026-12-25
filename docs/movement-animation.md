@@ -2161,6 +2161,10 @@ The game asks for a raised hand where a man standing straight would have it (`de
 - **The drawn hand** is short of the game's place by what is still missing. Contest, block and reach read `defArmAt`, never the drawing.
 - In and out in `armRaiseTime` (0.18 s), the hips no faster than `animPelvisRate`; a hand let go comes down round the front in that time (`skelLower`).
 - Not touched: the hand on the ball, a jump shot, a dunk's own shoulder, a hand that goes out or down (a poke, a low ball).
+- **The other arms (M206).** A layup's hand, once the ball has left it (`hands.gone`): the shoulder gives no more than a real one, so the hand sinks with him as he lands; he does not stretch for it. It comes down like any raised hand when the follow-through is over.
+- **Letting go (M206).** `skelLower` starts from where the hand was drawn, not from where it had been asked to be. It takes a hand that was being raised (`hands.up`), however far it got (k of the way up comes down in k of the time), and one drawn
+  over its shoulder that `skelCarry` is not already taking somewhere. A pass, a catch and a dribble are `skelCarry`'s: straight from where the hand is to its rest. The way round the front is only for a hand whose way down would go through him.
+- **The dunker's drop (M206).** In 2v2 the man who becomes the help defender is drawn before `ANIM.help` is his (src/help.js): for one picture he had no pose, or the last helper's, and stood a quarter of his height lower. He is drawn with his own pose, as in 5v5 since M90.
 `node tools/hand-up.js` measures it (three bodies, on the ball, with L2, off the ball, two minutes of 2v2), `node tools/hand-up.js sheet DIR` draws it.
 
 ## The man of Trial A6 on the real court, M178, M202 and M205 (24 Dec 2026; Trial A5 until M202)
