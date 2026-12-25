@@ -4,6 +4,6 @@ F     run    nose down 16 (14 to 18) face as drawn 25 (24 to 27) off the ball 70
 head  stand  nose down 4 (4 to 4) face as drawn 4 (4 to 4) off the ball 90 | off arm: elbow 82 moves 5, hand to and fro 20 (stands 13 ahead), up and down 5
 head  walk   nose down 5 (5 to 5) face as drawn 5 (5 to 5) off the ball 82 | off arm: elbow 43 moves 33, hand to and fro 47 (stands 9 ahead), up and down 22
 head  run    nose down 5 (5 to 5) face as drawn 5 (5 to 5) off the ball 76 | off arm: elbow 113 moves 27, hand to and fro 11 (stands 29 ahead), up and down 28
-both  stand  nose down 4 (4 to 4) face as drawn 4 (4 to 4) off the ball 90 | off arm: elbow 45 moves 3, hand to and fro 13 (stands 27 ahead), up and down 3
-both  walk   nose down 5 (5 to 5) face as drawn 5 (5 to 5) off the ball 82 | off arm: elbow 54 moves 27, hand to and fro 78 (stands 11 ahead), up and down 25
+both  stand  nose down 4 (4 to 4) face as drawn 4 (4 to 4) off the ball 90 | off arm: elbow 46 moves 16, hand to and fro 9 (stands 25 ahead), up and down 11
+both  walk   nose down 5 (5 to 5) face as drawn 5 (5 to 5) off the ball 82 | off arm: elbow 54 moves 27, hand to and fro 78 (stands 11 ahead), up and down 28
 both  run    nose down 5 (5 to 5) face as drawn 5 (5 to 5) off the ball 76 | off arm: elbow 56 moves 27, hand to and fro 81 (stands 13 ahead), up and down 27
