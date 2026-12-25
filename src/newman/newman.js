@@ -21,6 +21,7 @@ const nmFour = f => ({ x: f('x'), y: f('y'), z: f('z'), hh: f('hh') });
 // goal: moved to where the camera looks. Returns half the metres top to bottom, or null: leave it all as it is
 function nmFrame(p, goal, dt) {
   if (P.isoZoom !== NM_ZOOM || camMode !== 'iso' || watch.on || five()) { nmAim.p = null; return null; }
+  const two = omOn(), D = two ? defBody.translation() : null;   // M207: one against one: the rim they play at and both men, always
   // while a shot goes up the aim is kept: from the shot's beginning until the ball comes down
   const A = nmAim, C = NM_CAM, pd = ctl.pending, lr = ctl.lastRelease, flies = !pd && ctl.state === 'free' && !!lr && lr.kind === 'shot' && !lr.finish && simTime - lr.t < 3 && !ballState.bounces, up = pd ? pd.kind === 'shot' && !pd.finish : flies && ballBody.linvel().y > 0;
   const put = !A.p || Math.hypot(A.p.x - p.x, A.p.z - p.z) > Math.max(2, 10 * dt), keep = up && A.up && !put, first = up && !A.up; A.p = { x: p.x, z: p.z }; A.up = up;   // put: he was put somewhere else, the picture is there at once
@@ -30,13 +31,14 @@ function nmFrame(p, goal, dt) {
     if (--A.look < 0) { A.look = 20; const r = $('help').getBoundingClientRect(); A.left = r.height > innerHeight * 0.3 && r.left < innerWidth * 0.1 && r.right < innerWidth * 0.6 ? r.right : 0; }
     // across and up the picture, from him: his feet, his hands at a shot, the rim's two sides and its net
     const c = Math.cos(camYaw), s = Math.sin(camYaw), t = THREE.MathUtils.degToRad(P.isoPitch), ct = Math.cos(t), st = Math.sin(t), across = (x, z) => x * c - z * s, high = (x, y, z) => y * ct - (x * s + z * c) * st;
-    { const x = p.x + pl.vx * C.lead; if (put || up || !A.side || goalFor(x) !== A.side && Math.abs(x) > C.half) A.side = goalFor(put || up ? p.x : x); }
+    { const x = p.x + pl.vx * C.lead; if (put || up || !A.side || two || goalFor(x) !== A.side && Math.abs(x) > C.half) A.side = goalFor(put || up ? p.x : x); }
     HOOPS.forEach((H, i) => {
       const o = A.w[i] || (A.w[i] = { on: false, x: 0, v: 0, z: 0, n: 0 }), d = Math.hypot(H.x - p.x, H.z - p.z), soon = Math.hypot(H.x - p.x - pl.vx * C.lead, H.z - p.z - pl.vz * C.lead);
-      o.on = o.on && flies || A.side === H && (o.on ? d < C.go : d < C.come || soon < C.run);   // and the hoop stays until the shot is there
+      o.on = o.on && flies || A.side === H && (two || (o.on ? d < C.go : d < C.come || soon < C.run));   // and the hoop stays until the shot is there
       if (put || first) { o.x = +o.on; o.v = 0; } else { o.x -= o.on; nmSpring(o, nmRate(C.ease), dt); o.x += +o.on; } const w = o.x; if (w < 1e-3) { o.z = o.n = 0; return; }
       const a = across(H.x - p.x, H.z - p.z), b = high(H.x - p.x, C.rim, H.z - p.z), e = C.edge, ax = across(vx, vz), az = high(vx, 0, vz), bx = across(lx, lz), bz = high(lx, 0, lz);
-      const x0 = Math.min(Math.min(ax, bx) - 0.3, a - 0.25) - e, x1 = Math.max(Math.max(ax, bx) + 0.3, a + 0.25) + e, y0 = Math.min(az, bz, b - 0.45) - e, y1 = Math.max(Math.max(az, bz) + C.up * ct, b + 0.25) + e;
+      let x0 = Math.min(Math.min(ax, bx) - 0.3, a - 0.25) - e, x1 = Math.max(Math.max(ax, bx) + 0.3, a + 0.25) + e, y0 = Math.min(az, bz, b - 0.45) - e, y1 = Math.max(Math.max(az, bz) + C.up * ct, b + 0.25) + e;
+      if (two) { const gx = across(D.x - p.x, D.z - p.z), gz = high(D.x - p.x, 0, D.z - p.z); x0 = Math.min(x0, gx - 0.3 - e); x1 = Math.max(x1, gx + 0.3 + e); y0 = Math.min(y0, gz - e); y1 = Math.max(y1, gz + 2.1 * ct + e); }
       const need = Math.max(NM_ZOOM / 2, (y1 - y0) / 2, (x1 - x0) / 2 * innerHeight / (innerWidth - A.left)); o.n = need + C.play < o.z ? (o.n || 0) + dt : 0; o.z = put || !o.z || need > o.z ? need : o.n > C.stay ? Math.max(need + C.play, o.z - C.nearer * dt) : o.z;
       const X = (x0 + x1) / 2 - A.left * o.z / innerHeight, Y = (y0 + y1) / 2;
       to.x += (p.x + X * c - Y * s * st - gx) * w; to.y += (Y * ct - gy) * w; to.z += (p.z - X * s - Y * c * st - gz) * w; to.hh += (o.z - NM_ZOOM / 2) * w;
@@ -66,7 +68,7 @@ function nmReset(o = {}) {
 // the row in the pause menu: him, or today's man, where he stands and with the ball if he has it
 function nmSet(on) {
   if (on === P.newMan > 0) return; P.newMan = on ? 1 : 0;
-  if (on) nmReset(); else { const p = playerBody.translation(); NM.b = null; ctl.phase = 'hand'; ctl.t = 0; pl.grounded = true; CTX.att.anim = ANIM.player = animNewState(); placeHand(p); }
+  if (on) { if (OM !== null) OM.G = omGuard(); nmReset(); } else { const p = playerBody.translation(); NM.b = null; ctl.phase = 'hand'; ctl.t = 0; pl.grounded = true; CTX.att.anim = ANIM.player = animNewState(); placeHand(p); }
   nmHelp(); log('MAN', on ? 'The new man' : 'Today\'s man');
 }
 function placeHand() { if (ctl.state === 'dribble') { ballBody.setGravityScale(1, true); stance.hand = stance.hand || 1; } }
@@ -80,13 +82,14 @@ function nmStart() {   // the visit: Practice, he alone, nobody else on the floo
 const NM_HELP = Object.freeze({
   'On ball': [['Left stick', 'Run and dribble (tilt less to walk)'], ['Cross', 'The ball to the other hand'], ['Right stick', 'Hold, release in the green to shoot. At the rim: layup, with R2 a dunk'], ['L2 (hold)', 'Dribble low, slower, his side or back to a defender'], ['R2', 'No sprint yet: only asks for the dunk'], ['Square, L1, R1, Circle', 'Nothing yet']],
   'Off ball': [['Left stick', 'Run, walk into a loose ball'], ['Cross', 'Jump'], ['L2 (hold)', 'Get down low'], ['Right stick', 'Held as you get the ball: shoot'], ['Square, L1, R1, R2, Circle', 'Nothing yet']],
+  'Guarding': [['Left stick', 'Move (R2 sprints)'], ['L2 (hold)', 'Get down and stay in front of him'], ['Cross', 'Jump at the shot. From beside or behind the hand goes for the ball']],   // M207: only in his one against one
   'Admin keys': { 'F / G': ['F', 'Shoot'], 'Z / X (hold)': ['Z / X (hold)', 'Ask for a dunk / protect'] }
 });
 let nmHelpWas = null;
 function nmHelp() {
   const box = document.querySelector && document.querySelector('#help .cols'); if (!box || !box.querySelectorAll) return; if (nmHelpWas === null) nmHelpWas = box.innerHTML; else box.innerHTML = nmHelpWas; if (!(P.newMan > 0)) return;
   for (const h of box.querySelectorAll('h2')) {
-    const dl = h.nextElementSibling, w = NM_HELP[h.textContent]; if (/^Defending/.test(h.textContent)) { h.remove(); dl.remove(); }
+    const def = /^Defending/.test(h.textContent), dl = h.nextElementSibling, w = NM_HELP[def ? 'Guarding' : h.textContent]; if (def && OM === null) { h.remove(); dl.remove(); }
     else if (Array.isArray(w)) dl.innerHTML = w.map(([a, b]) => '<dt>' + a + '</dt><dd>' + b + '</dd>').join('');
     else if (w) for (const dt of dl.querySelectorAll('dt')) { const x = w[dt.textContent]; if (x) { dt.textContent = x[0]; dt.nextElementSibling.textContent = x[1]; } }
   }
@@ -128,12 +131,14 @@ function nmLead(dt) {
   let sx = rx * frameInput.x + fx * frameInput.y, sz = rz * frameInput.x + fz * frameInput.y;
   // a wall right in front of him: that part of the stick is not heard, so he comes to a stand there and does not run on the spot
   const wx = WALL_X - PR - 0.1, wz = WALL_Z - PR - 0.1; if (Math.abs(p.x) > wx && sx * p.x > 0) sx = 0; if (Math.abs(p.z) > wz && sz * p.z > 0) sz = 0;
-  const st = { x: sx, z: sz, low: NM.low }; if (b) nmLow(m, b, st, dt);
+  const D0 = omOn(), x0 = m.x, z0 = m.z, st = { x: sx, z: sz, low: NM.low }, lows = b && NM.low; if (D0 && !lows) { contactWant('you', sx * Man.S.jog, sz * Man.S.jog); Object.assign(st, omTell('you', sx, sz, Man.S.jog)); }
+  if (b) nmLow(m, b, st, dt); if (D0 && lows) Object.assign(st, omTell('you', st.x, st.z, Man.S.jogLow));
   if (NM.swap) { NM.swap = false; if (b) nmBallOf.swap(b); }
-  const J = NM.J = b ? nmBallOf.go(b, m, st, dt) : Man.step(m, st, dt);
+  const J = NM.J = b ? D0 ? omGo(b, m, st, dt) : nmBallOf.go(b, m, st, dt) : Man.step(m, st, dt);
   // the game's body goes where he goes; what stops it stops him
   if (b && NM.low) nmPace(m, J, p, dt); else NM.pace = null;
-  const go = nmStop(p, m.x, m.z), ex = go.x - m.x, ez = go.z - m.z, off = Math.hypot(ex, ez);
+  if (D0) omTouch('you', m, J, x0, z0, dt);
+  const go = D0 ? nmWall(m.x, m.z) : nmStop(p, m.x, m.z), ex = go.x - m.x, ez = go.z - m.z, off = Math.hypot(ex, ez);
   if (off > 0) {
     m.x += ex; m.z += ez; for (const k in J) { const q = J[k]; if (q && q.x !== undefined) { q.x += ex; q.z += ez; } }
     const nx = ex / off, nz = ez / off, into = m.vx * nx + m.vz * nz; if (into < 0) { m.vx -= nx * into; m.vz -= nz * into; } const bi = m.bx * nx + m.bz * nz; if (bi < 0) { m.bx -= nx * bi; m.bz -= nz * bi; }
@@ -279,7 +284,8 @@ function nmJoints(G, D) {
 }
 function nmSide(J, s, D) { const d = new THREE.Vector3().crossVectors(nmV(J.el[s], J.sh[s]), nmV(J.wr[s], J.el[s])).negate(); J.side[s] = d.lengthSq() > 1e-6 * D.H * D.H ? d.normalize() : J.CL.clone(); }
 // The game's pose for this step, while it has the body: the same drawing as ever, kept instead of drawn (src/sbody.js sbDraw)
-function nmGamePose(dt) {
+const nmGamePose = dt => omOn() ? NM.G : nmCapture(dt);   // M207: with two men one capture has both (omPose)
+function nmCapture(dt) {
   readCur(); NM.cap = true;
   try { const { bp, pp } = renderState(1, dt); let hp = playerHandPos(pp, player.rotation.y, bp); if (!ctl.pending) hp = reachHandMarker('you', hp); handMesh.position.set(hp.x, hp.y, hp.z); drawFinishArm(pp, player.rotation.y, hp); drawSkeletons(pp, player.rotation.y); } finally { NM.cap = false; }
   return NM.G;

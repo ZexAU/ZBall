@@ -243,6 +243,7 @@ function defHandler() {
 // doesn't go straight by (a defender gives ground to a driver instead of standing on the spot).
 function defGuardPoint(h, closing = 0) {
   const H = goalFor(h.x), dx = H.x - h.x, dz = H.z - h.z, d = Math.hypot(dx, dz) || 1;
+  if (omOn()) return omStand({ x: h.x + dx / d * closing * P.defReaction, z: h.z + dz / d * closing * P.defReaction }, closing);   // M207
   const gd = Math.min(P.defGuard + P.defSag * Math.max(0, closing) / 4, Math.max(DEF_GAP, d - 0.3));
   return { x: h.x + dx / d * gd, z: h.z + dz / d * gd };
 }
@@ -357,7 +358,7 @@ function stepDefender(dt) {
     if (def.grounded) {
       const pp = playerBody.translation(), dx = pp.x - t.x, dz = pp.z - t.z, d = Math.hypot(dx, dz) || 1;
       const L = blockLaunch(shooting ? simTime - def.shotSeenT : null), gvx = def.vx, gvz = def.vz;
-      def.vy = L.vy; def.riseG = L.g; def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; def.grounded = false; def.jumped = true;
+      def.vy = L.vy; def.riseG = L.g; if (omOn() && omChase(true)) omFly(gvx, gvz); else { def.vx = dx / d * P.defLunge; def.vz = dz / d * P.defLunge; } def.grounded = false; def.jumped = true;
       if (!shooting && ctl.state === 'free' && !(track && track.kind === 'shot' && !track.rim && !track.board)) {   // a jump for a loose ball or a rebound (not a block at a shot on its way): toward the ball (src/reach.js), never lunging at the shooter
         const g0 = { ...reachBody('def'), vx: gvx, vz: gvz, vy: 0 }, sw = def.input ? defStickWorld(def.input) : null;
         const A = reboundAssist('def', g0, L.vy, sw, P.defRebound);
@@ -373,7 +374,7 @@ function stepDefender(dt) {
     // a controller: the stick is where to go, 3 m out at full tilt (so a full push opens the hips like a long chase)
     let sw = def.input ? defStickWorld(def.input) : null;
     const raw = sw, own = sw ? defStanceStick(sw, t, seen) : null, helps = !!sw && defHelps(t, seen);   // M193: his own stick, and whether L2 helps him stop just now
-    if (sw) sw = defStayAssist(own, t, seen);
+    if (sw) sw = defStayAssist(own, t, seen); if (sw && omOn()) sw = omBend(sw, t, seen);   // M207
     const frame = !!sw && (!!def.stanceOn || helps && !!def.lockOn);   // L2 on the ball: the stick was read in the stance frame around the handler (below)
     // a shot up: seal the nearest opponent off the glass; a post-up: chest to their back (src/contact.js)
     const box = sw ? null : boxOutSpot(t), post = sw || box ? null : postSpot(seen);
@@ -384,6 +385,7 @@ function stepDefender(dt) {
     // is back within defSquareDist. A sharp reversal at speed costs a plant, like yours.
     const a = Math.atan2(dx, dz) - def.yaw, sq = def.stance !== 'open';
     if (frame) { if (!sq) { def.stance = 'square'; log('DEFEND', 'L2 stance: squared up to the handler'); } }   // in the stance the hips never open: it slides and backpedals
+    else if (omOn() && omSquare(t, seen)) def.stance = 'square';   // M207
     else if (sq && d > P.defOpenDist && angDeg(a) > 60) { def.stance = 'open'; log('DEFEND', 'Hips open: ' + d.toFixed(2) + ' m from the guard spot, ' + angDeg(a).toFixed(0) + '° off its facing, turning to run'); }
     else if (!sq && d < P.defSquareDist) { def.stance = 'square'; log('DEFEND', 'Squared up again ' + d.toFixed(2) + ' m from the guard spot'); }
     const cap = P.ownSpeed > 0 ? ownTop(CTX.dfn) * (def.stance === 'open' ? 1 : stanceMult(a, defSlideShare(), P.defBack))   // M43 (ownSpeed): own top speed upright; crouched, a slide's or backpedal's share of it, forward included
@@ -413,7 +415,8 @@ function stepDefender(dt) {
     if (moveReal()) { def.rp = null; def.plantT = 0; def.mvPh = 'air'; }   // a plant ends when the feet leave the floor
     def.vy -= (def.vy > 0 && def.riseG ? def.riseG : P.gravity * (def.vy < 0 ? P.fallMultiplier : 1)) * dt;
     const pp = playerBody.translation(), nx = t.x + def.vx * dt - pp.x, nz = t.z + def.vz * dt - pp.z;
-    if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
+    if (omOn() && OM.ch) { const l = Math.hypot(nx, nz) || 1, on = (def.vx - pl.vx) * nx / l + (def.vz - pl.vz) * nz / l; if (l < DEF_GAP && on < 0) { def.vx -= on * nx / l; def.vz -= on * nz / l; } }   // M207: he keeps his run, his man's body stops it
+    else if (Math.hypot(nx, nz) < DEF_GAP) { def.vx = 0; def.vz = 0; }           // the lunge stops short of the shooter
     def.wantX = def.vx; def.wantZ = def.vz;
   }
   contactWant('def', def.wantX, def.wantZ); { const c = contactVel('def', def.vx, def.vz); def.vx = c.vx; def.vz = c.vz; }
@@ -891,6 +894,7 @@ function defShotReleased(from, v) {
   def.releaseT = simTime; def.blockDone = false; def.sinceRel = 0; def.blockStep = -1;
   const pp = playerBody.translation(), t0 = defBody.translation();
   const b = defBlockModel({ from, v, shooter: { x: pp.x, z: pp.z }, def: { x: t0.x, z: t0.z, feetY: t0.y - FEET, vx: def.vx, vy: def.vy, vz: def.vz, grounded: def.grounded, jumpIn: def.jumpAt >= 0 ? def.jumpAt - simTime : -1, riseG: def.riseG, yaw: def.yaw } });
+  if (omOn() && omChase(false)) b.step = -1;   // M207: his reaching hand decides (omReach)
   def.blockStep = b.step;
   const d = Math.hypot(from.x - t0.x, from.z - t0.z);
   log('DEFEND', 'Block check: ball leaves ' + from.y.toFixed(2) + ' m high, ' + d.toFixed(2) + ' m from the defender, who is ' + (def.grounded ? (def.jumpAt >= 0 ? 'jumping in ' + ((def.jumpAt - simTime) * 1000).toFixed(0) + ' ms' : 'staying down') : 'in the air') + '; fingertips peak ' + b.peak.toFixed(2) + ' m. ' +

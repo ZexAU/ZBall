@@ -237,6 +237,7 @@ const playHubRows = () => [
     { label: '1v1', val: () => 'You vs a bot  ›', focus: setup.format === '1v1', custom: sideScreen('quick'), pre: () => { setup.format = '1v1'; }, name: '1v1', head: 'Play  ›  1v1' },
     { label: '2v2', val: () => 'You, a teammate and two bots  ›', focus: setup.format === '2v2', custom: sideScreen('quick'), pre: () => { setup.format = '2v2'; }, name: '2v2', head: 'Play  ›  2v2' },
   ] },
+  ...(NM ? [omRow()] : []),   // M207: only in the visit ?man=new
   { label: 'Practice', action: practiceStart },
 ];
 

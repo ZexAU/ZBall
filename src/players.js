@@ -288,6 +288,7 @@ function ctxBind(att, dfn) {
   ANIM = { player: att.anim, mate: CTX.off.anim, def: dfn.anim };
   Object.assign(P, att.kit.off, dfn.kit.def);
   if (typeof applyPlayerSize === 'function') applyPlayerSize();
+  if (OM !== null) omSwap();   // M207
 }
 // reaches.you / .def / .mate, kept on the players
 function ctxReaches(att, dfn) {

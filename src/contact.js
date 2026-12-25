@@ -153,7 +153,7 @@ function stepContact(dt) {
     if (!touch) { if (c.on) contactEnd(c, A, B, 'apart'); continue; }
     const nx = dx / d, nz = dz / d; c.nx = nx; c.nz = nz;
     if (B.extra && A.own) A = { ...A, ...A.own };                // M92: the teammate against a fourth body, with his own weight and strength
-    const wa = contact.wish[A.who] || { x: A.vx, z: A.vz }, wb = contact.wish[B.who] || { x: B.vx, z: B.vz };
+    const wa0 = contact.wish[A.who] || { x: A.vx, z: A.vz }, wa = omOn() ? omPush(A, wa0, c) : wa0, wb = contact.wish[B.who] || { x: B.vx, z: B.vz };
     const wA = wa.x * nx + wa.z * nz + contactLean(A, B), wB = wb.x * nx + wb.z * nz - contactLean(B, A);   // + is along n (A toward B)
     if (all && A.team === B.team) {                              // M92: a team-mate after the ball is let through
       if (wA > 0.3 && contactYields(B)) contactGiveWay(B, A, wa); else if (wB < -0.3 && contactYields(A)) contactGiveWay(A, B, wb);
@@ -170,6 +170,7 @@ function stepContact(dt) {
     const fA = Math.max(-FA, Math.min(FA, A.m * (wA - c.v) / P.pushTau)), fB = Math.max(-FB, Math.min(FB, B.m * (wB - c.v) / P.pushTau));
     if (fA / A.m < fB / B.m - 1e-6) { contactEnd(c, A, B, 'one stepped off'); continue; }   // A would fall behind B: they separate
     c.v += (fA + fB) / (A.m + B.m) * dt; c.fA = fA; c.fB = fB; c.wA = wA; c.wB = wB;
+    if (omOn()) omNoShove(A, B, c);
     c.gave += c.v * dt;
     if (!A.extra && !B.extra) contactPushFoul(c, A, B, dt);      // M92: a fourth body's shoves are not called (fouls are off; src/fouls.js knows three bodies)
   }
@@ -262,7 +263,7 @@ function postUpBy() {
   if (!(ctl.state === 'held' || ctl.state === 'dribble') || stance.mode !== 'protect' || !def.on) return null;
   const p = playerBody.translation(), t = defBody.translation(), H = rules.on ? attacks(roles.pl) : goalFor(p.x);
   const near = Math.hypot(t.x - p.x, t.z - p.z) < (def.posting ? 1.4 : 1.0);
-  return near && Math.hypot(H.x - p.x, H.z - p.z) < P.postRange ? 'you' : null;
+  return near && (omOn() || Math.hypot(H.x - p.x, H.z - p.z) < P.postRange) ? 'you' : null;
 }
 // MEETING THE BODY: going for a seal, the defender comes into the opponent at no more than sealSpeed once within
 // 1.2 m (it meets them and holds; running into them would be its foul). Velocity in, velocity out.

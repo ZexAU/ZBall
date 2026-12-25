@@ -14,10 +14,10 @@ function stepPhysics(dt) {
   stepMouse();
   ballAirForces(dt);
   world.step();
-  if (nmOn() && nmKeeps()) nmBallSet();   // M178: the ball in his dribble is where he has it, while he still has it (M202)
+  if (nmOn() && nmKeeps()) nmBallSet(); if (omOn()) omBall();   // M178: the ball in his dribble is where he has it, while he still has it (M202)
   stepHoop(dt);
   if (ctl.state === 'free' && ctl.cooldown <= 0 && !mouse.drag && !(looseOn() && !LOOSE.own)) ballPlayerContact(); // the hand owns the ball while handling it
-  dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)
+  if (!omOn()) dribbleMeets();                // M153: a dribbled ball against the defenders' bodies (src/dribble.js)
   defBallContact();
   mateBallContact();
   helpBallContact();
@@ -27,7 +27,7 @@ function stepPhysics(dt) {
   stepRules(dt);
   stepLooseHands(dt);            // M158: a dribble knocked loose: whose hand is at it first (src/dribble.js)
   stepFatigue(dt);               // M77: every player's stamina bar and maximum (src/fatigue.js); nothing with fatigueOn 0
-  if (nmOn()) nmPose(dt);        // M178: what is drawn of him, once a step (src/newman/newman.js)
+  if (omOn()) { omStep(dt); omPose(dt); } else if (nmOn()) nmPose(dt);        // M178: what is drawn of him, once a step (src/newman/newman.js)
   bugTick();                     // the bug log's row for this step (src/buglog.js); reads the game, never changes it
 }
 
@@ -163,7 +163,7 @@ function frame(now) {
     handMesh.position.set(hp.x, hp.y, hp.z);
     drawFinishArm(pp, player.rotation.y, hp);       // your arm on a dunk or layup (src/finishing.js)
   }
-  if (!nmOn() || P.mateOn || def.on) drawSkeletons(pp, player.rotation.y); if (nmOn()) nmDraw(a);   // M178: he is drawn from his own steps
+  if (!nmOn() || !omOn() && (P.mateOn || def.on)) drawSkeletons(pp, player.rotation.y); if (nmOn()) omOn() ? omDraw(a) : nmDraw(a);   // M178: he is drawn from his own steps
   pointer.position.set(pp.x + Math.sin(player.rotation.y) * 0.64, 0.006, pp.z + Math.cos(player.rotation.y) * 0.64);
   pointer.rotation.z = player.rotation.y + Math.PI / 2;
   const r = P.ballRadius, hgt = Math.max(0, bp.y - r);

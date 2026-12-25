@@ -60,7 +60,10 @@ let pl = newPl();
 
 // M178 (P.newMan, ?man=new): the man of Trial A6 and all that is his (src/newman/newman.js, loaded only then). null in every other visit
 let NM = null;
-const nmOn = () => NM !== null && P.newMan > 0 && P.rulesMode === 'off' && !watch.on && net.role === 'off';   // in Practice; the bots' game behind the main menu, a game with rules and an online room are today's men
+// M207: his one against one (src/newman/one.js): null but in that game
+let OM = null;
+const omOn = () => OM !== null && nmOn();
+const nmOn = () => NM !== null && P.newMan > 0 && (P.rulesMode === 'off' || OM !== null) && !watch.on && net.role === 'off';   // in Practice; the bots' game behind the main menu, a game with rules and an online room are today's men
 
 function stepPlayer(dt) {
   if (nmOn() && nmLead(dt)) return;                     // M178: the floor is his

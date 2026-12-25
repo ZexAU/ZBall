@@ -260,6 +260,7 @@ const myPlayerRows = () => [menuRow('Player build'), menuRow('Overall'), ...cate
 // apply the flow's picks to the engine, then play. The slots say who is in the game; the engine's switches (the teammate,
 // the defender, team size, watching) follow from them.
 function setupStart() {
+  if (NM !== null) { omGame(!!setup.one); setup.one = false; }   // M207: his one against one, or the end of it (src/newman/one.js)
   setupFix(); slotCfgFill();
   const t = setup.type, s = setup.slots;
   if (watch.on && t !== 'watch') watchSet(false);
@@ -335,8 +336,8 @@ const pauseResumeRow = () => pauseDesc(Object.assign({}, menuRow('Resume')), 'Ba
 const pauseExitRow = (label, ask, yes, action) => pauseDesc(confirmRow(label, ask, yes, action), 'Leaves this game. You are asked first.');
 const pauseQuitRow = () => pauseExitRow('Quit to main menu', 'Leave this game?', 'Yes, leave', () => gameMenu.toTitle());
 const PAUSE_ROWS = {
-  quick: () => [pauseResumeRow(), pauseDesc(Object.assign({}, menuRow('New game'), { label: 'Restart game' }), 'Restart the score and clocks with the same setup.'), pauseDesc(setupRow('Game setup', 'quick'), 'Change the sides, the bots and the rules. The game restarts when you apply.'), menuRow('Live stats'), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
-  practice: () => [pauseResumeRow(), ...(NM ? nmRows() : []), menuRow('Reset ball'), practiceSetup(), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
+  quick: () => [pauseResumeRow(), ...(OM ? omRows() : []), pauseDesc(Object.assign({}, menuRow('New game'), { label: 'Restart game' }), 'Restart the score and clocks with the same setup.'), ...(OM ? [] : [pauseDesc(setupRow('Game setup', 'quick'), 'Change the sides, the bots and the rules. The game restarts when you apply.')]), menuRow('Live stats'), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
+  practice: () => [pauseResumeRow(), ...(NM ? [omRow(), ...nmRows()] : []), menuRow('Reset ball'), practiceSetup(), pauseRatingsRow(), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
   watch: () => [pauseResumeRow(), menuRow('Watch speed'), menuRow('Decisions'), pauseDesc(setupRow('Watch setup', 'watch'), 'Change the sides, the bots and the rules. The game restarts when you apply.'), menuRow('Live stats'), pauseStatsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseQuitRow()],
   host: () => [pauseResumeRow(), menuRow('Live stats'), pauseRatingsRow(), pauseSettingsRow(), menuRow('Export bug log'), pauseExitRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.close(); gameMenu.toTitle(); })],
   guest: () => [pauseSettingsRow(), menuRow('Export bug log'), pauseExitRow('Leave game', 'Leave this game?', 'Yes, leave', () => { netLeave(); gameMenu.guestPause(false); gameMenu.toTitle(); })],   // opens only when the host pauses (spec 7.11)
@@ -576,7 +577,7 @@ const gameMenu = (() => {
     },
     back,
     toggle: () => { if (!title) setOpen(!open); },
-    toTitle: () => showTitle(),
+    toTitle: () => { if (OM !== null) omGame(false); showTitle(); },
     guestPause: v => setOpen(v, true),
     get backdrop() { return bdActive(); },
     get paused() { return open && !bdActive(); },

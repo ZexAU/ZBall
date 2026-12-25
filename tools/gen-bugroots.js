@@ -45,7 +45,7 @@ async function build() {
   const canon = snap => { const res = {}; for (const [n] of out) { const seen = new Map(); const w = e => { if (e === null || typeof e !== 'object') return e; if (e.r === undefined) return e; if (seen.has(e.r)) return '@' + seen.get(e.r); seen.set(e.r, seen.size); const d = snap.objs[e.r]; return { k: d.k, c: d.c, v: d.k === 'o' ? Object.fromEntries(Object.entries(d.v).map(([a, b]) => [a, w(b)])) : d.k === 'm' ? d.v.map(([a, b]) => [w(a), w(b)]) : Array.isArray(d.v) ? d.v.map(w) : d.v }; }; res[n] = JSON.stringify(w(snap.roots[n])); } return res; };
   const before = canon(sim.run('bugCapture()')), changed = new Set();   // a vanilla boot: anything the setup or the game moves is state
   sim.run('teamSizeSet(2); watchSet(true, true);');
-  for (const n of ['P', 'STATS', 'ANIM', 'NM']) changed.add(n);   // NM: the man of Trial A5, only in a visit with ?man=new (M178); ANIM: the poses only move where they are drawn (a browser), but the feet columns need them
+  for (const n of ['P', 'STATS', 'ANIM', 'NM', 'OM']) changed.add(n);   // NM: the man of Trial A5, only in a visit with ?man=new (M178); ANIM: the poses only move where they are drawn (a browser), but the feet columns need them
   for (let k = 0; k < 32; k++) {                   // looked at every 7.5 s of it: what comes and goes (a hand reaching: reaches) must not hang on one moment
     sim.run('for (let i = 0; i < 900; i++) { controlFrame(BOT_NEUTRAL, simTime * 1000); stepPhysics(1 / P.hz); }');
     const now = canon(sim.run('bugCapture()')); for (const n in now) if (now[n] !== before[n]) changed.add(n);

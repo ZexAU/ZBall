@@ -349,7 +349,8 @@ class Bot {
   /* ---------------- OFFENCE: drives the ball handler's body (pl) ---------------- */
   // With fouls on, the ball handler doesn't run into the defender either (a charge): within botFoulRoom it takes the
   // part of its stick that points into the defender's body out, and slides by instead.
-  offence() { newsStep(); const o = botTired(this, this.offenceFouls(), CTX.att); this.meter('off', o); return o; }
+  offence() { newsStep(); if (omOn()) { const o = omBot(); if (o) { this.meter('off', o); return o; } }   // M207: with the new man's ball, the bot of the trial page (src/newman/one.js)
+    const o = botTired(this, this.offenceFouls(), CTX.att); this.meter('off', o); return o; }
   offenceFouls() {
     const o = this.offenceMove();
     if (!foulsOn() || !(o.x || o.y)) return o;
@@ -1530,7 +1531,7 @@ class Bot {
     const H = goalFor(seen.x), hx = H.x - seen.x, hz = H.z - seen.z, hd = Math.hypot(hx, hz) || 1;
     const closing = Math.max(0, (seen.vx * hx + seen.vz * hz) / hd), lead = { x: seen.x + seen.vx * this.react, z: seen.z + seen.vz * this.react };
     // a shot up: box out the nearest opponent; a post-up: chest to their back (src/contact.js). Both mean contact.
-    const box = boxOutSpot(t), post = box ? null : postSpot(lead), seal = box || post;
+    const box = boxOutSpot(t), post = box || omOn() ? null : postSpot(lead), seal = box || post;
     let g = seal ? null : rulesDefChase(this), u = { x: 0, z: 0 }; const chasing = !!g;   // u: how his place moves (M189)
     if (g) g = botInBounds(g.x, g.z);   // a loose ball: only up to the lines
     if (seal) g = box ? defAvoid(t, box, box.side > -0.2 ? box.who : null) : post;
@@ -1541,6 +1542,7 @@ class Bot {
       const stops = seen.held ?? inHands;   // the ball in his hands, as he saw it; what he saw before he had this job tells nothing of that, but he has the job because that man has the ball
       const turn = Math.min(1, Math.max(gd, DEF_GAP) / hd), toRim = (seen.vx * hx + seen.vz * hz) / hd;   // his place is on the man's line to the rim: along it it goes as he does, across it less, the nearer the rim
       if (!stops) u = { x: seen.vx - turn * (seen.vx - toRim * hx / hd), z: seen.vz - turn * (seen.vz - toRim * hz / hd) };
+      if (omOn()) { const q = omStand(lead, toRim); g = q; if (!stops) { const a = (1 - q.k) * toRim / hd; u.x -= a * hx; u.z -= a * hz; } }   // M207
     }
     // M43 (ownSpeed): RUN BACK, scored beside guarding (src/help.js runBackScore): the ball ahead of it on the way to its rim, it stands
     // up and runs for the paint (no stance, so its hips open and it runs at its own top speed); level with the ball it guards again

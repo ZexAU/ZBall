@@ -49,7 +49,7 @@ const BUG_SKIP = { s: 1 };
 // M202: a constant the state points at (the new man's recordings, src/newman/newman.js): given what was saved of it, the constant itself, or undefined. It is told apart by which one it is, so a copy is not enough,
 // and it must never be written into: before, a save put back over another moment wrote one recording's name and place over another's. BUG_FRESH: roots nothing else holds a piece of; they are built anew and not in place
 let bugConstOf = null;
-const BUG_FRESH = new Set(['NM']);
+const BUG_FRESH = new Set(['NM', 'OM']);
 function bugNumEnc(v) { return Number.isFinite(v) && !Object.is(v, -0) ? v : { n: Number.isNaN(v) ? 'NaN' : v === Infinity ? 'Inf' : v === -Infinity ? '-Inf' : '-0' }; }
 function bugNumDec(e) { return e.n === 'NaN' ? NaN : e.n === 'Inf' ? Infinity : e.n === '-Inf' ? -Infinity : -0; }
 

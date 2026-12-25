@@ -139,7 +139,7 @@ function rulesStart() {
   if (roles.pl !== 'home') rolesSwap('home');
   if (five()) fiveStart();   // M90: the first four on the ball, and whether the other six may have it this game (src/five.js)
   ownBack(rules.on);
-  if (rules.on) { rolesInit(); slotCfgApply(); }
+  if (rules.on) { rolesInit(); slotCfgApply(); if (omOn()) omKits(); }
   if (typeof ownColAll === 'function') ownColAll();   // M13: players who start the game in a role they keep get their own collider too (nothing with ownCapsule off)
   rules.box = { home: blankBox(), away: blankBox() }; statsNewGame();
   rules.events = []; rules.restart = null; rules.afterMake = null; rules.inbound = null; rules.pf = {}; rules.ft = null; rules.foulShot = null; rules.horn = false; rules.gameHorn = false; rules.reb = false; rules.lastTouch = null; rules.holder = null;
@@ -480,6 +480,7 @@ function rulesPlaceYou(at, H, kind, keep) {
   }
   if (def.on) defSetOn(true, true);
   newsPlaced();   // M183 (placeSee, src/bot.js): what the bots saw before this is another floor
+  if (OM !== null) omPlaced();   // M207
   if (typeof snapPrev === 'function') snapPrev();
 }
 
@@ -564,6 +565,7 @@ function stepRules(dt) {
   if (!rules.on) return;
   rules.hudT += dt; if (rules.hudT >= 0.1) { rules.hudT = 0; rulesHud(); }
   if (rules.phase === 'over') return;
+  if (omOn()) { rules.game = P.gameMinutes * 60; if (omWon()) return rulesFinal(); }   // M207: to a score, no game clock
   if (rules.phase === 'ft') return stepFreeThrows();
   if (rules.phase === 'dead') {
     if (rules.defHas) {                              // the defender holds the ball until play restarts
@@ -775,7 +777,7 @@ function rulesFinal() {
   const h = rules.box.home, a = rules.box.away;
   rulesSay('Final: ' + scoreText() + '. You: ' + h.fgm + '/' + h.fga + ' shooting, ' + h.tpm + '/' + h.tpa + ' from three, ' + h.oreb + ' offensive rebounds, ' + h.tov + ' turnovers in ' + h.poss + ' possessions (' + (h.pts / Math.max(1, h.poss)).toFixed(2) + ' points each), ' + h.ftm + '/' + h.fta + ' free throws. Fouls: you ' + h.pf + ', defender ' + a.pf + '.', 'Final ' + h.pts + ' : ' + a.pts);
   rulesHud(true);
-  statsGameOver();   // the browser keeps the game for the Stats screen (src/stats.js)
+  if (OM === null) statsGameOver();   // the browser keeps the game for the Stats screen (src/stats.js)
 }
 
 // The scoreboard at the top of the screen.
@@ -788,5 +790,5 @@ function rulesHud(force) {
     '<i class="fl">fouls ' + rules.box.home.pf + '-' + rules.box.away.pf + (P.bonusFouls > 0 && rules.box[other(rules.poss)].pf >= P.bonusFouls ? ' · bonus' : '') + '</i>' +
     (rules.phase === 'live' && ctl.state === 'held' && (ctl.dead || rules.closeT > 0) ? '<i class="dd">' + (ctl.dead ? 'dead ball' : 'held') + (rules.closeT > 0 ? ' ' + Math.ceil(Math.max(0, P.closeGuard - rules.closeT)) : '') + '</i>' : '') +
     (rules.phase === 'ft' && rules.ft ? '<i class="ft">FT ' + Math.min(rules.ft.total, rules.ft.total - rules.ft.left + 1) + '/' + rules.ft.total + '</i>' : '') +
-    (rules.phase === 'over' ? '<i>Final</i>' : '<i>' + clockText(rules.game) + '</i>' + (P.shotClock > 0 ? '<i class="sc' + (sc <= 5 ? ' low' : '') + '">' + (rules.shotRunning ? sc : '·') + '</i>' : ''));
+    (rules.phase === 'over' ? '<i>Final</i>' : '<i>' + (omOn() ? 'first to ' + OM_TO : clockText(rules.game)) + '</i>' + (P.shotClock > 0 ? '<i class="sc' + (sc <= 5 ? ' low' : '') + '">' + (rules.shotRunning ? sc : '·') + '</i>' : ''));
 }

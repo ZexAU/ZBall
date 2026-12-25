@@ -97,6 +97,7 @@ function sbBodyFor(rig, k) {
 function sbDraw(rig, pose) {
   const k = pose.k, D = k.D;
   if (!D) return false;
+  if (OM !== null && NM.cap && CTX.dfn.skel === rig) { OM.G.G = sbJointsFrom(pose.J, k); return true; }   // M207: and his guard's
   if (NM !== null && (NM.cap || nmOn()) && CTX.att.skel === rig) { if (NM.cap) NM.G = sbJointsFrom(pose.J, k); return true; }   // M178: the game's pose of this step, kept and not drawn (src/newman/newman.js)
   sbBodyFor(rig, k).update(sbJointsFrom(pose.J, k));
   return true;

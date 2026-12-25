@@ -15,7 +15,7 @@ export const FILES = [
 ];
 
 // THE MAN OF TRIAL A6 (M178, M202): only in a visit with ?man=new. His files are asked for then and at no other time; they come before main.js, which starts that visit in Practice.
-export const MAN_FILES = ['newman/maths', 'newman/pool', 'newman/pool-ball', 'newman/arms', 'newman/man', 'newman/ball', 'newman/newman'];
+export const MAN_FILES = ['newman/maths', 'newman/pool', 'newman/pool-ball', 'newman/arms', 'newman/man', 'newman/ball', 'newman/newman', 'newman/one'];
 const MAN = new URLSearchParams(location.search).get('man') === 'new';
 
 Object.assign(window, { THREE, RAPIER, GUI, __manVisit: MAN });
