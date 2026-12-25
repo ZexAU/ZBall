@@ -266,3 +266,9 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 38-checker | Open | - |
+
+## 39: Z's free arm in time with his legs, and a 180 that does not walk backward
+| Job | Status | Needs |
+|---|---|---|
+| 39-researcher | Open | - |
+| 39-checker | Open | 39-researcher |
