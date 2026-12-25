@@ -267,8 +267,14 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 |---|---|---|
 | 38-checker | Open | - |
 
-## 39: Z's free arm in time with his legs, and a 180 that does not walk backward
+## 39: The repaired man, with V's flow
 | Job | Status | Needs |
 |---|---|---|
 | 39-researcher | Open | - |
 | 39-checker | Open | 39-researcher |
+
+## 40: The hand changes by itself, out of what he does
+| Job | Status | Needs |
+|---|---|---|
+| 40-researcher | Open | - |
+| 40-checker | Open | 40-researcher |
