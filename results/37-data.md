@@ -3,7 +3,7 @@
 1. The new page is "The sprint 3" (private, in ZBall > Play now): https://claude.ai/artifact/JzCgV9GPoTfZXVFwYvidJP . Three men, letters E, G and J; he starts at one end of the court.
 2. Yes, there is a free recording of real sprinters with their feet in it (7.7 to 9.7 m/s). But its licence forbids use in anything that is sold, so it was only used to measure, and nothing of it is in the page.
 3. The tables below have every joint of the leg for real sprinters, real distance runners and our three men, measured the same way.
-4. Without R2 the new men are the old one exactly. With R2 no foot slides more than before, none goes into the floor, and the legs leap less often than before.
+4. Without R2 the new men are the old one exactly. With R2 no foot slides more than before, the new legs never put a foot into the floor, and they leap less often than before (small dips in sharp turns come from the recorded turns; the old man has them too).
 5. The page was tried in a browser set up like claude.ai's, not on claude.ai itself, and nobody has judged it yet. Films: `work/37-researcher/films/`.
 
 No interpretation here. Which man is behind which letter is in `37-conclusion.md`, so a checker can watch first.
