@@ -251,3 +251,9 @@ Used by the Mediator: 24 Dec 2026, 17:06 UTC
 |---|---|---|
 | 36-researcher | Open | - |
 | 36-checker | Open | 36-researcher |
+
+## 37: A sprinter's legs, not a distance runner's
+| Job | Status | Needs |
+|---|---|---|
+| 37-researcher | Open | - |
+| 37-checker | Open | 37-researcher |
