@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M210: Ball trial F comes to a stop, until CJ says it is right
-Status: In progress        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Waiting for CJ        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Open "F, part 2: the stop" (same page as the idle). Run, turn, walk, and let go; then the same holding L2 as you let go. Button "Before" is the old stop. Then write down everything that is still wrong with the way he stops.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: M209, what was left of CJ's points 1 and 2 (27 Dec 02:07)
 Why: CJ, 26 Dec 03:02: "lock down the fundamentals ... i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -236,7 +236,17 @@ Pass lines (the Agent's), at the first version and at the lock:
 3. The page as claude.ai serves it, with a made-up pad, L2 too.
 Reading rule: his eye outweighs line 1. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
 Expected in CJ's game: nothing yet. When the fundamentals are locked, this man takes the place of the one in `?man=new`.
-Results (Agent): -
+Results (Agent):
+**First version, 27 Dec, 02:51** (17 minutes). To test: branch `motion-oneshot`, `c63f820`, `man-f/stand.js` ("THE STOP"), a few lines in `hand.js`; how it works in that branch's `docs/mocap-pipeline.md`, last section. Page, same address: https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd (private), "F, part 2: the stop", buttons New stop and Before.
+- **What it is:** let go, he plans the whole stop at once (how far, how long, two to four steps, the last two the stand's own feet) and no longer asks F's recordings, some of which lunge. **The braking steps are made by me, not recorded.** Casual under 2.7 m/s, quick with L2 (Shift or C on the keys), in between from faster.
+- **What I saw** (`man-f/strips/stops.jpg`: all 24, every 0.1 s from the page's camera; about two thirds of them from the side too, 8 with L2; never at full speed): he brakes in two to four steps, trunk comes into the stand once, no lunge of its own, ball beside him. Not good yet: from an upright run he is quite straight in the middle of the stop and only then leans into the stand. Stops 7, 13 and 21 begin with the arm out and the ball far ahead, because the turn before left it there; he brings it in within 0.3 to 0.6 s. In stop 15 F changes hands just as the stick is let go.
+- **Line 1** (`node stops.js`, before, then new; middle and worst of 24): hips under the stand 7 and 23, now 3 and 23 cm; fingers under the ball 0.03 and 0.38, now 0.00 and 0.10 s; ball from his hips 71 and 104, now 65 and 97 cm; planted foot slides 0.5 cm at most (0.5); hand 10.8 m/s at most (11.3); at rest after 0.66 s (0.63), with L2 0.51; nine tenths in the stand after 0.57 s (0.67), with L2 0.45.
+  **Missed:** hips in 1 of 24 (stop 13: already 17 cm low in the turn, 6 more in the tenth of a second while the stick comes back, before my stop begins); free arm in 1 of 24 (stop 15, half a centimetre, the same tenth). Both are F's last steps while the stick comes back. With L2 also fingers under the ball 0.12 s in stop 3, and that one is my stop's own.
+- **Line 2:** `same.js` 0 and 0. `lock.js` could not stay as it was: it began at the moment of letting go, so any other stop fails it. Now the old man is held to the locked minute (0.00), and the new man, from the moment he stands, to the old man (0.00 cm for a minute; mean pose 0.07 cm from the locked one). It still catches a broken knee and a quicker bounce.
+- **Line 3:** `page-test.js`, sandboxed frame, made-up pad: casual, full and L2 stops, hand change, both buttons, no errors. Not tried on claude.ai itself.
+- **Not met: "never answers a new push later than now, also in the middle of a stop".** He answers in the same step, but pushed back the other way he may still carry more speed. 96 pushes in the middle of a stop, time to 1 m/s the new way: the same on average (0.005 s sooner), over 0.05 s sooner in 13, over 0.05 s later in 10, at worst 0.61 against 0.28 s. Out of the stand as before.
+- **Also counted, not in the lines:** the ball goes through a leg for a moment in 6 of 24, at most 6 cm deep (stop 14). The man before: in 4, at most 7.
+**His list** (word for word, off only when he says so): waits for him.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
