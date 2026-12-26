@@ -266,3 +266,9 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 38-checker | Open | - |
+
+## 43: A guard over the whole man, and the proof that it can be trusted
+| Job | Status | Needs |
+|---|---|---|
+| 43-researcher | Open | - |
+| 43-checker | Open | 43-researcher |
