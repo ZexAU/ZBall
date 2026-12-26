@@ -6,8 +6,8 @@
 'use strict';
 const StandOf = (F, ballS = () => null) => {
   const { V, NV, at, TOE, clips, S: FS } = F, C = {
-    piece: '102_20', frames: [52, 76], rest: 0.75,           // which pictures the stand is the mean of; under what speed (m/s) he comes into it
-    half: 0.25, halfRoot: 0.2, legHalf: 0.18, armHalf: 0.3,   // how soon he is in it (s, to half way): legs, hips, trunk, the free arm last
+    piece: '102_20', frames: [52, 76], rest: 1.2, restLow: 3.2, sink: 0.03,           // which pictures the stand is the mean of; under what speed (m/s) he comes into it; under which already if he would crouch so far (m) below it
+    half: 0.2, halfRoot: 0.18, legHalf: 0.18, armHalf: 0.25,   // how soon he is in it (s, to half way): legs, hips, trunk, the free arm last
     stepT: 0.32, stepFar: 0.3, lift: 0.045, apart: 0.2, near: 0.025, turnMost: 0.5,   // a step: s, s more a metre, how high, how long after the first the second goes, what is left as it is
     low: 0.015, kneeOut: 0.045, faceDown: 0.05, headUp: 0.5,     // lower than the recording, knees out over the toes, his look, his neck
     ball: [0.27, 0.48],                                       // where it is, out from his hips and ahead of them: as in I (F alone: 0.32, 0.22)
@@ -67,7 +67,7 @@ const StandOf = (F, ballS = () => null) => {
     const ref = m.stick, b = m.ballOf; m.t += dt; m.since += dt; m.searched += dt; ref.t += dt; m.info = { rate: 1, stand: true, blend: 0, turn: 0 }; m.changed = false; (m.seen = m.seen || new Float64Array(clips.length / 2).fill(-9))[F.CLIP[m.c.f0] >> 1] = m.t;
     if (Math.hypot(ref.x, ref.z) > 0.35) { ref.t = 0; ref.last = m.t; } ref.x = ref.z = ref.lx = ref.lz = 0; ref.due = ref.move = false;
     const h = b ? (b.state === 'hand' ? b.hand : b.to) : m.st ? m.st.h : -1; if (!m.st || m.st.h !== h) enter(m, h);
-    const T = m.st, B = BASE[T.h]; T.t += dt; if (b) { if (!T.next || b.state === 'hand' && T.was === 'air') T.next = bounce(T); T.was = b.state; b.still = T.next; clearOf(m, T, b, dt); }
+    const T = m.st, B = BASE[T.h]; T.t += dt; if (b) { if (!T.next || b.state === 'hand' && T.was === 'air') T.next = bounce(T); T.was = b.state; T.next.in = Math.hypot(T.root[0], T.root[1]) < 0.03 && Math.abs(T.root[2]) < 0.04; b.still = T.next; clearOf(m, T, b, dt); }
     // the push: how low his hand is against how low it is on the average. The body hears it a little later
     if (b && b.p) { T.mean += (b.p.y - T.mean) * (1 - Math.pow(0.5, dt / 0.8)); const want = clamp(0.5 + (T.mean - b.p.y) / 0.36, 0, 1.1), y = 2 * 0.693 / C.hearHalf, a = y * y * (want - T.g) - 2 * y * T.gv; T.gv += a * dt; T.g += T.gv * dt; }
     const r = picture(T.h, T.t, T.g, T.X); if (T.open > 1e-4) { const o = T.h > 0 ? 'R' : 'L'; turn(T.X, 'elbow' + o, 0, 0, -T.h * T.open * 0.45); turn(T.X, 'wrist' + o, 0, -T.h * T.open, 0); turn(T.X, 'tip' + o, 0, -T.h * T.open, 0); }
@@ -79,10 +79,13 @@ const StandOf = (F, ballS = () => null) => {
   }
   // the hand's own numbers for a man at rest are the stand's while he stands, F's again in the step he leaves
   let fOwn = null; const place = m => { const B = ballS(); if (!B) return; fOwn = fOwn || { out: B.out[0], ahead: B.ahead[0], met: B.met[0], up: B.up[0], hold: B.hold[0], round: B.round, turn: B.turn, over: B.over };
-    const n = m && m.st && m.st.next, v = m && !m.st ? { ...fOwn, met: C.met, up: C.up, hold: C.hold, over: 0.1 } : m ? { out: C.ball[0], ahead: C.ball[1], met: n ? n.met : C.met, up: C.up, hold: n ? n.hold : C.hold, round: C.round, turn: C.handTurn, over: C.over } : fOwn; for (const k in v) if (Array.isArray(B[k])) B[k][0] = v[k]; else B[k] = v[k]; };
-  function step(m, st, dt) {
+    const n = m && m.st && m.st.next, v = m && !m.st ? { ...fOwn, met: C.met, up: C.up, hold: C.hold, over: 0.1 } : m ? { out: C.ball[0], ahead: C.ball[1], met: n ? n.met : C.met, up: C.up, hold: n ? n.hold : C.hold, round: n && n.in ? C.round : fOwn.round, turn: n && n.in ? C.handTurn : fOwn.turn, over: C.over } : fOwn; for (const k in v) if (Array.isArray(B[k])) B[k][0] = v[k]; else B[k] = v[k]; };
+  // his braking recordings crouch, some 20 cm deeper than he will stand, some not at all, and come up again: that was the shoulder that dropped in some stops. He is on his way to the stand, so where he would go lower than it he goes into it
+  const sinks = (m, dt) => { const v = m.pyWas === undefined ? 0 : (m.py - m.pyWas) / dt; return m.rests > C.calm && Math.hypot(m.vx, m.vz) < C.restLow && m.py + Math.min(0, v) * 0.1 < BASE[1].v[0] - C.sink; };
+  function step(m, st, dt) { const J = step_(m, st, dt); m.pyWas = m.pyNow; m.pyNow = m.py; return J; }
+  function step_(m, st, dt) {
     const l = Math.hypot(st.x || 0, st.z || 0);
-    if (l < 0.12 && (m.st || Math.hypot(m.vx, m.vz) < C.rest)) { const J = stand(m, dt); place(m); return J; }
+    if (l < 0.12 && (m.st || Math.hypot(m.vx, m.vz) < C.rest || sinks(m, dt))) { const J = stand(m, dt); place(m); return J; }
     m.rests = l < 0.12 ? (m.rests || 0) + dt : 0; const calm = m.rests > C.calm; place(calm ? m : null); if (m.ballOf) { m.ballOf.still = null; m.ballOf.calm = calm; }
     if (m.st) { m.st = null; m.rests = 0; m.since = m.searched = 9; m.foot.forEach(o => { if (o.air) { o.down = false; o.air = false; } }); }   // from here on it is F
     return F.step(m, st, dt);
