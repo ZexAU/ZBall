@@ -12,6 +12,7 @@ A built task that waits for its review has a bullet here; with no such bullet, n
 - **Still wrong:** dribbles still die on a later bounce as a man brings the ball up (after M102); men run out of bounds after a catch at a sprint; no screens.
 - **M206: used by the Mediator, its check is on `lab` (38):** a layup's arm stays on his body as he lands, a hand let go after a pass does not swing up, a tapped hand comes down from where it is, the dunker no longer drops for a picture. Drawing only. Results in the task.
 - **M207: ready for its review:** in the visit `?man=new`, pause menu, 1 against 1: a game to 11 against a bot, with guard M. His fake frees a shot less often than on the page. Results in the task.
+- **M209: ready for its review:** Ball trial F's idle with the ball, on its page only (branch `motion-oneshot`, `man-f/`), called right by CJ and locked by `lock.js`. Results in the task.
 
 **Proposals for the Mediator** (not tasks):
 - The pass read asks whether the man can stop inside the lines after the catch; and what the bug log keeps should not hang on one sample game (`netBall` was dropped from it this time) (M107 Results).

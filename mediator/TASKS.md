@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M209: Ball trial F's idle, until CJ says it is right
-Status: Waiting for CJ        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Ready for review        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
-Result: -
+Result: done | CJ calls the idle with the ball a very solid stopping point, and a test now holds it.
 Area: tools/motion-oneshot/man-f/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: look | its chat | "F, part 1: idle" (ZBall > Play now, https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd) has round 3: the shoulder as he stops, and how fast he settles. Reload it, stop him from runs and turns, and write what is still wrong in its chat.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ, 26 Dec 03:02
 Why: CJ, 26 Dec 03:02: "i think we go back to F, and instead of saying "is this good" lock down the fundamentals. do his idle animation, i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -272,6 +272,10 @@ Still true: `same.js` moving 0 apart from F, out of the stand 0, F's own files a
 3 to 5, his "off", checked again: hand 163 degrees a second (164); bounce spreads 11 by 9 cm (11 by 9), 5 cm sideways in the air (5); free arm under 3 cm in 1 of 24 stops (1), but in that one it goes through the ball for a moment at the very start.
 `same.js` 0, 0 and 0; `still.js` turns 0, shoulder 4 to 5 (most 6), knee 14 cm/s, hand 6.8 m/s; page with a made-up pad, no errors. Seen in strips only.
 **For the Mediator, a proposal from his words on 2:** two ways into the stand, slow when nobody is near, quick when a guard is. This page has no guard, so there is one speed, between the two.
+**His word on round 3, 27 Dec, 02:19:** "in precisely the idle? i'd say this is a very solid stopping point". I read that as: the idle with the ball is right, 1 and 2 off the list with what is left of them.
+**Locked** (Spec 7), `d54debd`: `node lock.js`, a minute after a run and stop, a turn, a hand change, against `lock.json`: 0.00 cm apart, turns 0 degrees, shoulder at most 6.3 cm in a second, knee 16.1 cm/s, hand 6.8 m/s, knees never inside. `node lock.js broken`: a knee 3 cm out and a bounce 0.05 s quicker are both caught. The picture: `man-f/strips/minute.jpg`. The lock holds the stand, not the way into it.
+**Left, for their own turns:** a first dip of over 12 cm in 3 of 24 stops (let go in a turn, already bent low: his turns); in 1 of 24 the free arm goes through the ball for a moment as the stick is let go (a hand change under way).
+**Not done:** the same without the ball (Spec 6): he has not been asked for it yet. Not checked: the page on claude.ai itself, him at full speed (CJ saw both).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
