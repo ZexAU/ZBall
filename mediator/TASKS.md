@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M209: Ball trial F's idle, until CJ says it is right
-Status: In progress        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Waiting for CJ        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Open "F, part 1: idle" (ZBall > Play now, https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd). Let go of the stick and watch him stand, after a run, a turn and a hand change. Write everything that is wrong with it in its chat.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ, 26 Dec 03:02
 Why: CJ, 26 Dec 03:02: "i think we go back to F, and instead of saying "is this good" lock down the fundamentals. do his idle animation, i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -238,7 +238,15 @@ Pass lines (the Agent's, only what "Passes if" needs), at the first version and 
 3. The page as claude.ai serves it, with a made-up pad.
 Reading rule: his eye outweighs line 1. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
 Expected in CJ's game: nothing yet. When the fundamentals are locked, this man takes the place of the one in `?man=new`.
-Results (Agent): -
+Results (Agent):
+**First version, 27 Dec.** To test: branch `motion-oneshot`, `d4d386d`, `tools/motion-oneshot/man-f/` (all new; `stand.js` is the idle), how it works in that branch's `docs/mocap-pipeline.md`, last section. Page: https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd (private, in ZBall > Play now).
+- **What I saw** (pictures only, not moving at full speed; `man-f/strips/`: a minute at a picture every 1.25 s, two bounces at 15 a second front and side, the same of I, a stop, a hand change; not the 0.2 s strips of the whole minute the Spec asks for): I's pose, side on, low, free arm across in front. The whole man goes down a little with the push and comes up with the ball, less than I does. The feet stay put. In the first try the ball was too far out and behind him, elbow stuck out back: mended before the page.
+- **What may still be wrong:** he may be too calm. The life in him (weight, breath, look) is made by me, not recorded. His knees are bent outwards more than in I. He goes from the run into the stand in about 0.4 s, by one or two steps of ours. A hand change turns the whole stand round in about 0.3 s.
+- **Line 1** (`node still.js`, 62 s each: from the start, after run and stop, run, turn and stop, hand change), F then new: turns 85 to 161 degrees, now 0; ball's shoulder in a second 11 to 12 cm (most 21), now 5 (most 7); knees inside the line up to 2.3 cm, now never (13.6 outside); fastest knee 96 to 161 cm/s, now 13 to 14; fastest hand 10.3 to 12.5 m/s, now 4.4 to 4.5. The hand was measured against its shoulder in still.js, not with lineage.js.
+- **Line 2** (`node same.js`): 60 s always moving 0 apart from F; out of the stand 24 ways, 4 s each, 0 apart from F given the same start. Stick over to 1 m/s: 0.14 s (F 0.13), slowest 0.21 (0.20); to 3 m/s 0.47 (0.47), slowest 0.57 (0.54).
+- **Line 3** (`page-test.js`, sandboxed frame, made-up pad): stand, run, stop, hand change, the buttons: all work, no errors. Not tried on claude.ai itself.
+- The page has three buttons, not two: New idle, and to compare, F as he was and I.
+**His list** (word for word, off only when he says so): none yet.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
