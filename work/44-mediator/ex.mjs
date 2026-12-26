@@ -1,0 +1,8 @@
+import fs from 'fs';import {pathToFileURL} from 'url';globalThis.window=globalThis;console.warn=()=>{};const THREE=await import(pathToFileURL(fs.realpathSync('/tmp/tools/three/build/three.module.js')));const {FBXLoader}=await import('/home/claude/rohr/FBX.mjs');
+const D='/mnt/user-data/uploads/ZBall/mocap-raw/mocap/Rokoko_Default/',out={};
+for(const f of fs.readdirSync(D)){const b=fs.readFileSync(D+f),o=new FBXLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),''),c=o.animations[0],mx=new THREE.AnimationMixer(o);mx.clipAction(c).play();const by={};o.traverse(x=>{(by[x.name]=by[x.name]||[]).push(x);});
+ const n=Math.floor(c.duration*60),P=k=>{const L=by[k];return L[L.length-1];},v=new THREE.Vector3(),g=k=>{P(k).getWorldPosition(v);return v.toArray();},F=[];
+ for(let i=0;i<n;i++){mx.setTime(i/60);o.updateMatrixWorld(true);const j={};for(const [s,S] of [['L','Left'],['R','Right']]){j['sh'+s]=g(S+'Arm');j['elbow'+s]=g(S+'ForeArm');j['wrist'+s]=g(S+'Hand');j['tip'+s]=g(S+'Finger3Tip');j['palm'+s]=g(S+'Finger3Proximal');j['hip'+s]=g(S+'Thigh');j['knee'+s]=g(S+'Shin');j['ankle'+s]=g(S+'Foot');j['toe'+s]=g(S+'Toe');j['tiptoe'+s]=g(S+'ToeTip');}
+  j.pelvis=g('Hips');j.spine=g('Spine2');j.mid=g('Spine4');j.neck=g('Neck');j.headb=g('Head');j.headt=g('HeadTip');const q=new THREE.Quaternion();P('Head').getWorldQuaternion(q);j.hq=q.toArray();F.push(j);}
+ out[f.replace('.fbx','')]=F;const z=F[0];console.log(f,n,'counts',by.Hips.length,'head top y',z.headt[1].toFixed(1),'pelvis',z.pelvis.map(x=>x.toFixed(1)).join(','),'ankleL',z.ankleL.map(x=>x.toFixed(1)).join(','));}
+fs.writeFileSync('raw.json',JSON.stringify(out));

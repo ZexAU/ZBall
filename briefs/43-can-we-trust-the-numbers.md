@@ -20,7 +20,7 @@ CJ has told us for three days what is wrong with which man. That is the exam, an
 1. **Before running anything on the men, write down** (`results/43-data.md`, pushed): each complaint of his in his words, the man and the situation, and which measure should catch it. All of his, also those no measure will catch. Sources: the briefs and results 18 to 42, `docs/DECISIONS.md` and `docs/review-lessons.md` of `main` (for this topic they may be read, for his words only).
 2. Then run it. Count: faults he named that it finds; faults it misses; alarms on places he praised (F moving); alarms on recorded people it was not made from.
 3. **Say plainly what it cannot see,** with his words beside it ("like a shop-window dummy", "chicken flap", "watching the ball").
-4. He is going through "Every idle" now (`work/42-mediator/`): run the guard over those fifteen and push what it says of each **before** his notes are in the repo. If they are there already, say so.
+4. He is going through "Every idle" now (`work/42-mediator/`): run the guard over those fifteen and push what it says of each **before** his notes are in the repo. If they are there already, say so. (They are, since 27 Dec 01:24: `work/42-mediator/cj-notes.md`. Do not open it before yours is pushed.)
 
 If it misses a fault that any person sees at once, or cries at recorded people, it is not to be trusted: then that is the answer.
 
