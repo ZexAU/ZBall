@@ -1,0 +1,11 @@
+// stops.js [MAN...] : how he comes to rest with the ball, 24 stops of man-f/rounds.js, from the moment the stick is let go
+const D=process.env.MANF||'/home/claude/mf/tools/motion-oneshot/man-f/',man=require(D+'man.js'),DT=1/120,len=Math.hypot,q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a[Math.round(p*(a.length-1))];};
+for(const nm of process.argv.slice(2).length?process.argv.slice(2):['F','new']){const out=[];
+for(let w=0;w<24;w++){const M=man(nm),m=M.make({x:0,z:0,yaw:0}),l=[1,.6,.8][w%3],T=200+w*11;let c=[0,0],R=[];
+for(let i=0;i<T+360;i++){const a=w%2&&i>T-90?1.4:0,on=i<T&&i>30,W=on?[Math.sin(a)*l,Math.cos(a)*l]:[0,0];for(const j of[0,1])c[j]+=Math.max(-.084,Math.min(.084,W[j]-c[j]));const J=M.step(m,{x:c[0],z:c[1]},DT),b=m.ballOf;if(i<T-1)continue;
+const st=b.state==='hand',h=(st?b.hand:b.to)>0?'L':'R';R.push({st,h,by:b.y,bx:b.x,bz:b.z,tip:J['tip'+h],ty:J['tip'+h].y,py:J.pelvis.y,hy:J.head.y,px:J.pelvis.x,pz:J.pelvis.z,v:len(m.vx,m.vz),f:['L','R'].map(s=>({...J['toe'+s]}))});}
+let hold=0,mh=0,under=0,far=0,slide=0;for(let i=1;i<200;i++){const r=R[i],o=R[i-1];if(r.st&&o.st&&r.h===o.h){hold++;mh=Math.max(mh,hold);}else hold=0;if(r.st&&r.ty<r.by-.03)under++;far=Math.max(far,len(r.bx-r.px,r.bz-r.pz));for(const k of[0,1]){if(r.f[k].y<.035&&o.f[k].y<.035)slide+=len(r.f[k].x-o.f[k].x,r.f[k].z-o.f[k].z)*50;}}
+const end=q(R.slice(280).map(r=>r.py),.5),eh=q(R.slice(280).map(r=>r.hy),.5),dip=(end-Math.min(...R.slice(0,200).map(r=>r.py)))*100,hd=(eh-Math.min(...R.slice(0,200).map(r=>r.hy)))*100;const rest=R.findIndex((r,i)=>i&&R.slice(i).every(x=>x.v<.15))*DT;out.push([w,mh*DT,under*DT,far*100,dip,hd,slide,rest,R[0].v]);}
+const col=(k,n,d)=>n+' mid '+q(out.map(o=>o[k]),.5).toFixed(d)+' worst '+Math.max(...out.map(o=>o[k])).toFixed(d);
+console.log(nm.padEnd(4),[col(1,'ball kept in hand s',2),col(2,'fingers under the ball s',2),col(3,'ball from hips cm',0),col(4,'hips below the stand cm',0),col(5,'head below the stand cm',0),col(6,'feet slide on the floor cm',0),col(7,'at rest after s',2)].join(' | '));
+console.log('     by stop (speed: hold, under, far, hips, head, slide):',out.map(o=>`${o[0]}(${o[8].toFixed(1)}: ${o[1].toFixed(2)} ${o[2].toFixed(2)} ${o[3].toFixed(0)} ${o[4].toFixed(0)} ${o[5].toFixed(0)} ${o[6].toFixed(0)})`).join(' '));}
