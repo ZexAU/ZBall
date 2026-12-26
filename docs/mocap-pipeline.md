@@ -297,3 +297,13 @@ P of The sprint 2 (`lab`, topic 29) in way one of M201. Without R2 he is that ma
 - **The free arm** is in front of him, not across as in I, where it lay on the ball; it opens before the ball comes near (`clearOf`).
 - `node still.js` (60 s after a run, a stop, a turn, a hand change), `same.js` (moving he is F: 0), `record.js` and `strip.py` (strips), `rounds.js` (his list of 27 Dec, a number a line), `build-page.js LAB OUT`, `page-test.js`.
 - **Locked, 27 Dec** (CJ: "i'd say this is a very solid stopping point"): `node lock.js` plays a minute after a stop, a turn and a hand change against `lock.json` (every joint and the ball within 5 mm, and the numbers of `still.js`); `lock.js broken` shows that it catches a change. Run it after every later part of him. The picture is `strips/minute.jpg`.
+
+### F comes to a stop, planned once (M210, 27 Dec; the page "F, part 2: the stop")
+In `man-f/stand.js`, "THE STOP". Before it, F's search went on choosing braking recordings until he was slow, and some of them crouch or lunge.
+- **When:** the stick let go for 0.045 s and faster than 0.35 m/s. The pool is not asked again until the stick goes over; then it is F's own search in that step, from where he is.
+- **The plan** (`planStop`): a few thousand ways to stop are weighed at once: how long, how far, turned how much, two to four steps and when each foot lands. It costs when a foot is out of reach of his hips, when both are in the air, when a foot goes too fast, through the other leg or through the ball's way, and when the ball that is out of his hand comes back somewhere else than beside him. The last two steps are the stand's own feet.
+- **Drawn** (`stopStep`): hips on that road, a foot that stands stays where it is, its heel comes up as he leaves it behind; trunk and arms go from the running pose to the stand's once, not past it (`P.more`), sitting back a little against the braking. No recording under it: the braking steps are made by me.
+- **Three speeds** (`P.time`, `P.half`): casual under 2.7 m/s, full above, quick with L2 held (`step`'s `l2`), also when L2 comes within the first 0.25 s of the stop.
+- **The ball** (`hand.js`, `b.still.stop`): the ball is pushed to where he will be (`aheadStop` knows it to the step), the hand stays above its middle, the arm keeps its bend, he does not change hands by himself.
+- `man('before')` (`StandOf(F, ball, { stop: false })`) is M209's man, to the last digit. `lock.js` holds him to `lock.json`, and the new man to him from the moment he stands.
+- `node stops.js [before] [l2] [OUT.json]`: the 24 stops against the lines of the task, and pictures for `strip.py`.

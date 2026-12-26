@@ -3,7 +3,7 @@
 // IN THE HAND the ball is a free ball that a hand pushes: gravity, and a push that can only point away from the palm (S.cone round the way the palm faces), never lift more than S.lift, never hold up a ball that is on its way down.
 // The palm lies on the ball's outer or back side as it rises, comes over the top, and pushes it down: as measured on BallPlay-M (real-hand.txt). Down is down: once the push has begun it ends at the floor.
 // LET GO: it flies with the speed it has at that moment. IN THE AIR: gravity and the floor, nothing else, but for S.spin and S.air (help, counted; 0 is none).
-// M209: while he stands (stand.js) b.still = { go, meet: [out, ahead of his hips] } says from where to where this bounce goes. Every line that asks for b.still is the stand's. b.calm: the stick is let go, he is stopping: no shoulder goes after the ball. Without both this is Ball trial F's hand.js, to the last digit.
+// M209: while he stands (stand.js) b.still = { go, meet: [out, ahead of his hips] } says from where to where this bounce goes. Every line that asks for b.still is the stand's. b.calm: the stick is let go, he is stopping: no shoulder goes after the ball. b.still.stop (M210): he is still braking: the hand stays above the ball's middle, the arm keeps its bend, the ball stays in the hand it is in. Without these this is Ball trial F's hand.js, to the last digit.
 'use strict';
 const BallOf = Man => {
   const L = Man.LEN, UA = L.elbowL, FA = L.wristL, HA = L.tipL / 2;
@@ -13,7 +13,7 @@ const BallOf = Man => {
     met: [0.80, 0.60], up: [1.9, 2.8], upRun: -0.7, goUnder: [0.10, 0.04], raise: 0.15, out: [0.32, 0.26], ahead: [0.22, 0.32], lowBusy: 0.04, metLeast: 0.36,   // standing, running: where he meets it under the shoulder, how fast it still rises, how much lower he lets go, how far out and ahead of his hips
     hold: [0.46, 0.56], after: 0.03, wFoot: 45, wHold: 5, wLeg: 60, leg: 0.2, wLift: 0.25,
     handAcc: 130, armAcc: 260, elbow: 16, turn: 16, over: 0.3, lean: 0.8, leanHalf: 0.045, early: 0.16, chest: 0.27, lose: 0.07,
-    spin: 1, air: 30, back: 90, wNear: 100, waitMost: 0.2, stop: 1, save: 1, keep: 1.7, brake: 30, bow: -0.08, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 0
+    spin: 1, air: 30, back: 90, wNear: 100, waitMost: 0.2, stop: 1, save: 1, keep: 1.7, brake: 30, bow: -0.08, legOut: 0.16, meetLeg: 1, wSoon: 5, soon: 0.3, wEase: 0.0012, wPlace: 6, hard: 0.7, auto: 0, bent: 0.8, above: 0.95
   };
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mixN = (a, b, k) => a + (b - a) * k, V = (x, y, z) => ({ x, y, z }), add = (a, b, k = 1) => V(a.x + b.x * k, a.y + b.y * k, a.z + b.z * k), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z), mul = (a, k) => V(a.x * k, a.y * k, a.z * k), dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, len = a => Math.hypot(a.x, a.y, a.z), unit = a => { const l = len(a) || 1e-9; return V(a.x / l, a.y / l, a.z / l); }, cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
   const N = h => h > 0 ? 'L' : 'R', spin = (v, w) => { const a = len(w); if (a < 1e-7) return v; const u = unit(w), c = Math.cos(a), s = Math.sin(a), x = cross(u, v), d = dot(u, v) * (1 - c); return V(v.x * c + x.x * s + u.x * d, v.y * c + x.y * s + u.y * d, v.z * c + x.z * s + u.z * d); };
@@ -62,7 +62,7 @@ const BallOf = Man => {
   }
   // from which side the palm comes to it: his outside and a little behind, over the top when he stands, lower on it when he runs
   // and on the side it is getting away to, if it moves against his body (rx, rz), because only from there can he stop it
-  const face = (m, yaw, h, rx = 0, rz = 0) => { const k = runs(m), d = dirW(yaw, h * 0.75, mixN(0.6, 0.12, k), mixN(-0.25, -0.5, k)), l = Math.hypot(rx, rz), w = S.stop * Math.max(0, l - 0.7) / (l || 1); return w ? unit(V(d.x + rx * w, d.y, d.z + rz * w)) : d; };
+  const face = (m, yaw, h, rx = 0, rz = 0) => { const k = m.braking ? 0 : runs(m), d = dirW(yaw, h * 0.75, mixN(0.6, 0.12, k), mixN(-0.25, -0.5, k)), l = Math.hypot(rx, rz), w = S.stop * Math.max(0, l - 0.7) / (l || 1); return w ? unit(V(d.x + rx * w, d.y, d.z + rz * w)) : d; };
   // standing: one way round the ball from the catch to the push, by how fast it rises or falls, so nothing jumps: outer side as it comes, over the top as it goes
   const grip = (yaw, h, vy) => { let w = clamp((2.2 - vy) / 5.4, 0, 1); w = w * w * (3 - 2 * w); return dirW(yaw, h * mixN(0.5, 0.08, w), 1, mixN(-0.16, -0.02, w)); };
   // WHERE HE MEETS IT while it is in the air: the moment at which it costs his arm and trunk least
@@ -71,7 +71,7 @@ const BallOf = Man => {
     for (const to of S.save && !b.want ? [b.to, -b.to] : [b.to]) for (let t = h; t < 1.1; t += h) {   // the other hand only if his own would come much too short
       const f = fly(b, t); if (f.n + b.n < 1 || f.y < 0.27) continue; const A = Man.ahead(m, t), A2 = Man.ahead(m, t + h), nm = N(to), sh = A.p('sh' + nm); if (f.y > sh.y - 0.12) continue;
       const M0 = metAt(sh.y, m, false), u = b.still && b.still.in ? grip(A.yaw, to, f.vy) : face(m, A.yaw, to, b.vx - (A2.x - A.x) / h, b.vz - (A2.z - A.z) / h), P = add(f, u, S.r), rx = b.vx - (A2.x - A.x) / h, rz = b.vz - (A2.z - A.z) / h, sv = Math.hypot(rx, rz) / 2 / S.brake, over = Math.max(0, len(sub(add(P, V(rx, 0, rz), sv), sh)) - armLen), dx = f.x - A.x, dz = f.z - A.z, fw = dx * Math.sin(A.yaw) + dz * Math.cos(A.yaw), out = (dx * Math.cos(A.yaw) - dz * Math.sin(A.yaw)) * to, ar = to !== b.to ? len(sub(P, add(b.q || b.p, V(m.vx, 0, m.vz), t))) / t : len(sub(P, add(b.p, V(m.vx, 0, m.vz), t))) / t;
-      let c = 30 * over * over + 1.5 * (f.y - M0.y) ** 2 + 0.7 * t + (f.vy < 0 ? 0.15 : 0) + (f.n + b.n > 1 ? 0.5 : 0) + 4 * Math.max(0, 0.02 - fw) ** 2 + 3 * Math.max(0, 0.05 - out) ** 2 + 0.05 * Math.max(0, ar - 4) ** 2 + (to !== b.to ? S.save * (b.crossed ? S.keep : 1) : 0);
+      let c = 30 * over * over + 1.5 * (f.y - M0.y) ** 2 + 0.7 * t + (f.vy < 0 ? 0.15 : 0) + (f.n + b.n > 1 ? 0.5 : 0) + 4 * Math.max(0, 0.02 - fw) ** 2 + 3 * Math.max(0, 0.05 - out) ** 2 + 0.05 * Math.max(0, ar - 4) ** 2 + (to !== b.to ? S.save * (b.crossed ? S.keep : 1) * (b.still && b.still.stop ? 6 : 1) : 0);
       if (c < best.c) if (S.meetLeg) for (const s of 'LR') { const kn = A.p('knee' + s), o = S.leg - Math.min(segD(f, kn, A.p('ankle' + s)), segD(f, A.p('hip' + s), kn)); if (o > 0) c += S.wLeg * o * o; } if (b.m && Math.abs(b.m.t - t) < 0.02) c -= 0.03; if (c < best.c) best = { c, t, over, far: Math.max(0, len(sub(P, sh)) - armLen), sh, f, u, P, A, to };
     }
     return best.c < 1e9 ? best : null;
@@ -112,11 +112,11 @@ const BallOf = Man => {
       const h3 = p.T + tl, i3 = Math.max(1e-5, (h3 ** 3 - p.T ** 3) / 3), a = V((p.ct.x - b.x - b.vx * h3) * h3 / i3, 0, (p.ct.z - b.z - b.vz * h3) * h3 / i3); { const l = Math.hypot(a.x, a.z); if (l > S.sideMost) { a.x *= S.sideMost / l; a.z *= S.sideMost / l; } } const K = b.still && p.K; if (K) { const d = drive(V(b.x, 0, b.z), V(b.vx, 0, b.vz), V(p.go.x, 0, p.go.z), V(p.v.x, 0, p.v.z), Math.max(tl, 0.015), 45); a.x = d.x; a.z = d.z; } a.y = ay;
       { const cx = (J.pelvis.x + J.mid.x) / 2, cz = (J.pelvis.z + J.mid.z) / 2, dx = b.x - cx, dz = b.z - cz, d = Math.hypot(dx, dz) || 1e-6, o = S.chest - d; if (o > 0) { const k = 500 * o - 24 * Math.min(0, ((b.vx - m.vx) * dx + (b.vz - m.vz) * dz) / d); a.x += dx / d * k; a.z += dz / d * k; } }   // not through his own chest
       for (const s of 'LR') for (const [p0, p1] of [['hip', 'knee'], ['knee', 'ankle']]) { const P0 = J[p0 + s], P1 = J[p1 + s], d = sub(P1, P0), t = clamp(((b.x - P0.x) * d.x + (b.y - P0.y) * d.y + (b.z - P0.z) * d.z) / dot(d, d), 0, 1), dx = b.x - P0.x - d.x * t, dz = b.z - P0.z - d.z * t, l = Math.hypot(dx, dz) || 1e-6, o = S.legOut - Math.hypot(l, b.y - P0.y - d.y * t); if (o > 0) { const k = 700 * o; a.x += dx / l * k; a.z += dz / l * k; } }   // nor his legs
-      { const f = V(b.x - sh.x, b.y - sh.y, b.z - sh.z), l = len(f), far = l - armLen - S.r * 0.6; if (far > 0) { const k = 500 * far + 24 * Math.max(0, ((b.vx - m.vx) * f.x + (b.vz - m.vz) * f.z) / l); a.x -= f.x / l * k; a.z -= f.z / l * k; } }
+      { const f = V(b.x - sh.x, b.y - sh.y, b.z - sh.z), l = len(f), far = l - (b.still && b.still.stop ? S.bent : 1) * armLen - S.r * 0.6; if (far > 0) { const k = 500 * far + 24 * Math.max(0, ((b.vx - m.vx) * f.x + (b.vz - m.vz) * f.z) / l); a.x -= f.x / l * k; a.z -= f.z / l * k; } }
       let f = V(a.x, clamp(a.y + S.g, -S.slap, S.lift), a.z); { const l = Math.hypot(f.x, f.z); if (l > S.sideMost) { f.x *= S.sideMost / l; f.z *= S.sideMost / l; } }
       if (b.vy < 0) f.y = Math.min(f.y, 0); { const e = 1 - Math.pow(0.5, dt / S.ease); b.f = add(b.f, sub(f, b.f), e); f = b.f; }
       // the hand goes round the ball to where that push needs it: never under it
-      const fm = len(f), rest = b.vy > 0 ? face(m, m.yaw, h, b.vx - m.vx, b.vz - m.vz) : dirW(m.yaw, h * 0.35, 0.95, 0); let t = add(rest, unit(f), -Math.min(2.5, fm / 5)); { const G = b.still && b.near; if (G || len(t) < 0.05) t = G ? grip(m.yaw, h, b.vy) : rest; } t = unit(t); if (t.y < -0.12) t = unit(V(t.x, -0.12 * Math.hypot(t.x, t.z), t.z)); b.u = toward(b.u, t, S.round * dt);
+      const fm = len(f), rest = b.vy > 0 ? face(m, m.yaw, h, b.vx - m.vx, b.vz - m.vz) : dirW(m.yaw, h * 0.35, 0.95, 0); let t = add(rest, unit(f), -Math.min(2.5, fm / 5)); { const G = b.still && b.near; if (G || len(t) < 0.05) t = G ? grip(m.yaw, h, b.vy) : rest; } t = unit(t); { const lo = b.still && b.still.stop ? S.above : -0.12; if (t.y < lo) t = unit(V(t.x, lo * Math.hypot(t.x, t.z), t.z)); } b.u = toward(b.u, t, S.round * dt);
       // only what that hand can push
       { const n = mul(b.u, -1), al = dot(f, n), pr = add(f, n, -al), pl = len(pr), mx = Math.tan(S.cone) * Math.max(0, al); f = K ? f : al <= 0 ? V(0, 0, 0) : pl > mx ? add(mul(n, al), pr, mx / pl) : f; if (!Number.isFinite(f.x)) f = V(0, 0, 0); }
       I.push = f; b.vx += f.x * dt; b.vy += (f.y - S.g) * dt; b.vz += f.z * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
@@ -162,7 +162,7 @@ const BallOf = Man => {
   }
   function armTo(K, J, n, palm, nor, m, side, b, dt, e = 1) {
     const s = K['sh' + n], own = unit(sub(K['tip' + n], K['wrist' + n])), c = Math.cos(m.yaw), z = Math.sin(m.yaw); let hd = own;
-    if (nor) { let f = sub(palm, s); f = add(f, V(z, 0, c), 0.35); f = V(f.x, f.y * 0.3, f.z); hd = add(f, nor, -dot(f, nor)); hd = unit(hd); }
+    if (nor) { let f = sub(palm, s); f = add(f, V(z, 0, c), 0.35); f = V(f.x, f.y * (b.still && b.still.stop ? 0 : 0.3), f.z); hd = add(f, nor, -dot(f, nor)); hd = unit(hd); }
     { const q = (b.hd = b.hd || {})[n]; if (nor || q && m.t - q.t < 0.05) { const o = q && m.t - q.t < 0.05 ? spin(q.d, V(0, m.yaw - q.yaw, 0)) : own; hd = toward(o, hd, S.turn * dt); b.hd[n] = { d: hd, yaw: m.yaw, t: m.t }; } }
     let wr = add(palm, hd, -HA), d = sub(wr, s), l = len(d); const most = (UA + FA) * 0.992; if (nor) for (let k = 0.1, h0 = hd, line = unit(sub(palm, s)); l > most && k < 1.05; k += 0.1) { hd = unit(add(mul(h0, 1 - k), line, k)); wr = add(palm, hd, -HA); d = sub(wr, s); l = len(d); }
     if (l > most) { wr = add(s, d, most / l); d = sub(wr, s); l = most; }
