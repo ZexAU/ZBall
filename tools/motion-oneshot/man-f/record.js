@@ -1,0 +1,6 @@
+// record.js OUT.json MAN [plan] : 60 pictures a second of him, for strip.py. plan: walk (as the page of all idles), run, turn, swap
+'use strict';
+const fs = require('fs'), [, , OUT, who = 'new', plan = 'walk', len = '65'] = process.argv, JN = ['shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'tipL', 'tipR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'pelvis', 'spine', 'mid', 'neck', 'heelL', 'toeL', 'tiptoeL', 'heelR', 'toeR', 'tiptoeR', 'head', 'nose'];
+const PLAN = { walk: t => t >= 1 && t < 2.6 ? [0, .8] : [0, 0], run: t => t >= 1 && t < 3 ? [0, 1] : [0, 0], turn: t => t >= 1 && t < 2.2 ? [0, 1] : t >= 2.2 && t < 3 ? [1, 0] : [0, 0], swap: t => [0, 0] };
+const M = require('./man.js')(who), m = M.make({ x: 0, z: 0, yaw: 0 }), F = [], c = [0, 0]; for (let i = 0; i < len * 120; i++) { const w = PLAN[plan](i / 120); for (const j of [0, 1]) c[j] += Math.max(-.084, Math.min(.084, w[j] - c[j])); const s = { x: c[0], z: c[1] }; if (plan === 'swap' && i === 360) s.swap = true; const J = M.step(m, s, 1 / 120), b = m.ballOf; if (i % 2 === 0) F.push({ p: JN.map(k => [J[k].x, J[k].y, J[k].z]), b: [b.x, b.y, b.z], yaw: m.yaw, hr: J.headR }); }
+fs.writeFileSync(OUT, JSON.stringify({ JN, out: { [who]: { F } } }));
