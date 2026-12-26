@@ -296,3 +296,4 @@ P of The sprint 2 (`lab`, topic 29) in way one of M201. Without R2 he is that ma
 - **Stopping** (stick let go for 0.08 s, not yet in the stand): `b.calm`, the trunk no longer leans one shoulder after the ball.
 - **The free arm** is in front of him, not across as in I, where it lay on the ball; it opens before the ball comes near (`clearOf`).
 - `node still.js` (60 s after a run, a stop, a turn, a hand change), `same.js` (moving he is F: 0), `record.js` and `strip.py` (strips), `rounds.js` (his list of 27 Dec, a number a line), `build-page.js LAB OUT`, `page-test.js`.
+- **Locked, 27 Dec** (CJ: "i'd say this is a very solid stopping point"): `node lock.js` plays a minute after a stop, a turn and a hand change against `lock.json` (every joint and the ball within 5 mm, and the numbers of `still.js`); `lock.js broken` shows that it catches a change. Run it after every later part of him. The picture is `strips/minute.jpg`.
