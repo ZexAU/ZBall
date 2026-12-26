@@ -13490,3 +13490,86 @@ Files: src/newman/newman.js, ball.js (one term, `m.under`, 0 without L2 or a sho
 Verdict (Mediator): **Done**, 25 Dec 2026, 13:13, on my own use (25 Dec 03:2x, filmed: a shot out of a jog, L2 with the stick going round) and the blind check (`lab`, 35). Met: his body answers 0.04 s after the press, from the bar's start the green never moves (770 of 770), L2 is his own low dribble that goes where the stick points (5 to 7 degrees off, was 89 to 178), no shot is swallowed by L2 (360 of 360, was 232), the camera has no jerk (0.8 m/s, was 26), and without L2 and shot he is the same to the last digit. **Not met: "always the same".** In 37 of 100 shots the bar comes later than 0.20 s, by up to 0.39, because my Spec let it wait for the ball. That is the Spec's fault, not the build's; it is M208, with the three rare faults of the check. Every finding is answered in `docs/review-lessons.md`.
 Outside review (after two misses): -
 CJ's game: -
+
+## M209: Ball trial F's idle, until CJ says it is right
+Status: Done        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
+Owner: agent
+Result: done | CJ calls the idle with the ball a very solid stopping point, and a test now holds it.
+Area: tools/motion-oneshot/man-f/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: -
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: CJ, 26 Dec 03:02
+Why: CJ, 26 Dec 03:02: "i think we go back to F, and instead of saying "is this good" lock down the fundamentals. do his idle animation, i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
+02:58: "if i wanted to show a friend my progress ... i'd use the stick figure from ball trial F" / "but that still has the shaky legs, the shoulder drop". 02:53, on him standing: "he slowly rotates, shoulder drops like normal, legs bow inwards and shake".
+Known:
+- **F is the master copy:** `lab`, `work/23-researcher/` (`man3.js`, `hand.js`, `pool3.js`, `ball-trial-ef.html`, letter F). Not A5, A6, A7 or a mix: he would show none of them. Every round since F changed several things at once and lost what was good.
+- Measured, stick at rest, 60 s (`lab`, `work/39-mediator/still.js`, `stand.jpg` top row): he turns 102 to 136 degrees by himself, his knees fall in by up to 2.3 cm and shake at up to 1 m/s, the ball's shoulder goes 11 to 12 cm up and down each second.
+- **CJ's pick, 27 Dec 01:18, out of fifteen idles** (`lab`, `work/42-mediator/cj-notes.md`, all his notes word for word: read them first; `record.js`, `clips.js`): "I: great, one of the best"; of N, the same without a ball: "great, but it's the first half of a ball protect pivot, not idle"; of F: "it starts nearly perfect, then returns to upright confused land".
+- **I and F's good first half are the same recording, 102_20, and it is in F's own pool.** "Upright confused land" is F1_C14, a runner, which F takes after 20 s. So the idle is F who stays in 102_20. That piece is only about 2 s long and turns him some 5 degrees each time round: 96 in 40 s.
+- What he called bad in the others: knees in, upright, stiff, a confused free arm, the back leaning forward "like someones first time bouncing".
+- **How a real body bounces** (`lab`, `work/44-mediator/README.md`; Rohr's stationary dribble): the shoulder over the ball goes down, and the whole body with it: the other shoulder comes up, back and knees give, the weight goes with the ball. Our men drop one shoulder while the rest stands still. His pose is not to be copied: "a drunk man found a basketball on his way home from the bar" (CJ, 27 Dec 01:29). The raw files are not in the repo and must not be.
+- A6 stands dead still (M200), but like a shop-window dummy. How it holds still may be used, how it looks may not.
+- F with his face level (`lab`, `work/36-researcher/up36.js`, `head`) is 0 apart from F below the neck. CJ saw all without it as "watching the ball like it's their first time bouncing it".
+Question it answers: is this how a basketball player stands with the ball?
+Could never produce: a better run, turn, hand change or sprint. Those get their own turn.
+Passes if: CJ says the idle is right.
+Spec:
+(1) **First version, within 45 minutes: one fixed stand,** the same every time however he came to it (told to CJ 27 Dec 01:08, he did not object), so that all of it can be seen. I's pose: low, side on, protecting the ball, the free arm where it is in I. Taken out: the turning, any step into another piece, knees that fall in or shake. The bounce goes through the whole body a little, never through one shoulder alone, and no more than in I. Face level. Alive: slow weight, breath; 2 s of recording must not be seen to repeat.
+(2) **Look at it before he does, the way that worked on 27 Dec** (`lab`, `work/44-mediator/see.js`, `sheet.py`): the whole minute in strips, a picture every 0.2 s, and two bounces at 15 a second, from the front and the side. Write in plain words what you see before you look at a number, his words from the notes in mind, with I beside it. If you would not show it to a friend, say what is wrong and mend that first.
+(3) **The page "F, part 1: idle":** the look, stick figure, camera and controls of the page Ball trial E and F. Two buttons: F as he was, and I. He can still walk and run, as F. Published privately, always at the same address, in his folder ZBall > Play now.
+(4) **Then his list.** He writes everything wrong with it in this chat. Write it under Results word for word, one line an item, and work through it, all of it, in his order. After each round: which are mended, which are not and why. An item is off the list only when he says so. Never ask "is this good?"; ask what is still wrong.
+(5) If two of his items pull against each other, or one can't be done with the recordings there are, say so at once in plain words, with what you would do.
+(6) When the idle with the ball is right, the same for **standing without the ball,** in the same way, if he wants it next.
+(7) **Lock it:** once he says it is right, a test holds it (the numbers of `still.js` and the picture of one minute), so that no later part can change it.
+Not allowed: sliders; other parts of him, even if they look wrong: write them down for their own turn; letters to choose from.
+Must not change: F while he moves, to the last digit, from the first step out of the stand; coming to rest and setting off may differ as far as the new stand needs, and never answer later.
+Switch: none (the sandbox).
+Pass lines (the Agent's, only what "Passes if" needs), at the first version and at the lock:
+1. `still.js`, 60 s after a run, a stop, a turn and a hand change: turns under 5 degrees, the shoulder no more than I's 6 cm in a second, knees not inside the line from hip to ankle and under 25 cm/s; no hand over 12 m/s (`lab`, `work/41-mediator/lineage.js`).
+2. Moving: 0 apart from F.
+3. The page as claude.ai serves it, with a made-up pad.
+Reading rule: his eye outweighs line 1. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
+Expected in CJ's game: nothing yet. When the fundamentals are locked, this man takes the place of the one in `?man=new`.
+Results (Agent):
+**First version, 27 Dec.** To test: branch `motion-oneshot`, `d4d386d`, `tools/motion-oneshot/man-f/` (all new; `stand.js` is the idle), how it works in that branch's `docs/mocap-pipeline.md`, last section. Page: https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd (private, in ZBall > Play now).
+- **What I saw** (pictures only, not moving at full speed; `man-f/strips/`: a minute at a picture every 1.25 s, two bounces at 15 a second front and side, the same of I, a stop, a hand change; not the 0.2 s strips of the whole minute the Spec asks for): I's pose, side on, low, free arm across in front. The whole man goes down a little with the push and comes up with the ball, less than I does. The feet stay put. In the first try the ball was too far out and behind him, elbow stuck out back: mended before the page.
+- **What may still be wrong:** he may be too calm. The life in him (weight, breath, look) is made by me, not recorded. His knees are bent outwards more than in I. He goes from the run into the stand in about 0.4 s, by one or two steps of ours. A hand change turns the whole stand round in about 0.3 s.
+- **Line 1** (`node still.js`, 62 s each: from the start, after run and stop, run, turn and stop, hand change), F then new: turns 85 to 161 degrees, now 0; ball's shoulder in a second 11 to 12 cm (most 21), now 5 (most 7); knees inside the line up to 2.3 cm, now never (13.6 outside); fastest knee 96 to 161 cm/s, now 13 to 14; fastest hand 10.3 to 12.5 m/s, now 4.4 to 4.5. The hand was measured against its shoulder in still.js, not with lineage.js.
+- **Line 2** (`node same.js`): 60 s always moving 0 apart from F; out of the stand 24 ways, 4 s each, 0 apart from F given the same start. Stick over to 1 m/s: 0.14 s (F 0.13), slowest 0.21 (0.20); to 3 m/s 0.47 (0.47), slowest 0.57 (0.54).
+- **Line 3** (`page-test.js`, sandboxed frame, made-up pad): stand, run, stop, hand change, the buttons: all work, no errors. Not tried on claude.ai itself.
+- The page has three buttons, not two: New idle, and to compare, F as he was and I.
+**His list** (word for word, off only when he says so). 27 Dec, 01:50:
+1. "the first bounce after beginning idle, his shoulder drops like it used to"
+2. "kinda expected, but he snaps into idle too fast from the previous animation"
+3. "his dribbling hand resets every cycle instead of a nice smooth motion. it starts at the top, pushes down, moves to the side of the ball during the catch/cradle, then snaps back to the top when the cycle repeats"
+4. "when the idle animation starts, his off hand often touches the ball, because he guards it so closely with his off hand."
+5. "and ball bounces vertically every time. there's no natural motion/sway/variance"
+("i think that covers everything i can spot at a glance")
+**Round 2, 27 Dec, branch `motion-oneshot` `8d3311c`** (all five worked on, none off the list until he says so). `node rounds.js`: 24 stops from runs, walks and turns, then 60 s standing. First version, then now:
+1. Shoulder: it leaned after the last ball of the run, already while he braked. Now no lean to one side from the moment the stick is let go. Ball shoulder under the other in the first 1.2 s: middle 7.4, now 3.7 cm; worst 22.6, now 18.5. **Not gone in every stop:** the worst are F's own braking pose.
+2. Snap: nine tenths of the way in after 0.24 s, now 0.63 (middle); legs first, free arm last. A number I chose, his eye decides.
+3. Hand: it went from the side of the ball to the top in 0.03 s (1086 degrees a second, one in ten). Now one smooth way round: 164, fastest 244.
+4. Off hand: under 3 cm from the ball in 23 of 24 stops, touching in the worst, and touching later too (-2.0 cm). Now under 3 in 1 of 24 (0.7 cm, no touch), later never under 9. For that the forearm points forward instead of across: **this departs from I's pose.**
+5. Bounce: where it lands spread 5 by 2 cm, now 11 by 9; height 4.5, now 10; time between bounces 0.025, now 0.083 s. It drifts about 5 cm sideways in the air (most 15) and he brings it back in his hand. Made by me, not recorded.
+Still true: `same.js` moving 0 apart from F, out of the stand 0, F's own files against the lab's 0; `still.js` turns 0 to 1 degree, shoulder 4 to 5 cm in a second (most 7), fastest knee 14 cm/s, hand 6.8 m/s; the page with a made-up pad, no errors. Seen only in strips, not at full speed.
+**His words on round 2, 27 Dec, 02:07** (3, 4 and 5 are off the list; 1 and 2 stay):
+1. "yeah 1 is still present as you say but some cycles it's tiny, some it's not so bad"
+2. "looks better, a hair too slow. if it was a casual lean into idle it would be good as is, if he snaps back into trying to guard the ball it'd be too slow"
+3. "yup this looks great now"
+4. "yup looks fine (at least in stick form)"
+5. "yeah this part looks really good"
+**Round 3, 27 Dec, branch `motion-oneshot` `174266d`** (1 and 2 worked on, both still on the list):
+1. Why it differed from stop to stop: some of F's braking recordings crouch about 20 cm deeper than the stand and come up again, others do not. Now he goes into the stand where he would sink below it. And a fault of round 2: the new bounce threw the ball up to 1.6 m away in some stops, and he went after it. Mended: until he stands, his hand holds the ball back as F's does. Shoulder's way up and down in the first bounce, the same 24 stops, round 2 then now: middle 10 to 11, now 7 cm; over 12 cm in 9, now 3; worst 40, now 29. Settled it is 3 to 5. **Left:** the worst are turns in which he is already bent low when the stick is let go; mending that would change how F turns.
+2. Nine tenths of the way in after 0.56 s (was 0.63).
+3 to 5, his "off", checked again: hand 163 degrees a second (164); bounce spreads 11 by 9 cm (11 by 9), 5 cm sideways in the air (5); free arm under 3 cm in 1 of 24 stops (1), but in that one it goes through the ball for a moment at the very start.
+`same.js` 0, 0 and 0; `still.js` turns 0, shoulder 4 to 5 (most 6), knee 14 cm/s, hand 6.8 m/s; page with a made-up pad, no errors. Seen in strips only.
+**For the Mediator, a proposal from his words on 2:** two ways into the stand, slow when nobody is near, quick when a guard is. This page has no guard, so there is one speed, between the two.
+**His word on round 3, 27 Dec, 02:19:** "in precisely the idle? i'd say this is a very solid stopping point". I read that as: the idle with the ball is right, 1 and 2 off the list with what is left of them.
+**Locked** (Spec 7), `d54debd`: `node lock.js`, a minute after a run and stop, a turn, a hand change, against `lock.json`: 0.00 cm apart, turns 0 degrees, shoulder at most 6.3 cm in a second, knee 16.1 cm/s, hand 6.8 m/s, knees never inside. `node lock.js broken`: a knee 3 cm out and a bounce 0.05 s quicker are both caught. The picture: `man-f/strips/minute.jpg`. The lock holds the stand, not the way into it.
+**Left, for their own turns:** a first dip of over 12 cm in 3 of 24 stops (let go in a turn, already bent low: his turns); in 1 of 24 the free arm goes through the ball for a moment as the stick is let go (a hand change under way).
+**Not done:** the same without the ball (Spec 6): he has not been asked for it yet. Not checked: the page on claude.ai itself, him at full speed (CJ saw both).
+Verdict (Mediator): **Done, 27 Dec 2026, 02:24.** "Passes if" is CJ's word and he gave it (02:19, the idle and nothing else). Run by me on `d54debd`: `lock.js` 0.00 cm apart, both broken men caught; `same.js` 0, 0 and 0; `still.js` turns 0, shoulder 4 to 6 cm, knee 14 cm/s, hand 6.8 m/s; `rounds.js` as reported. **Looked at** in strips, 0.2 s apart for 12 s from the page's camera, a hand change at 0.06 s, and the three worst of the 24 stops: standing he is low, side on, calm, the free arm clear of the ball, nothing stiff or loose that I can see; no 3 s of the minute come back closer than 6 cm, so no loop. Not seen by me at full speed; CJ saw that.
+Still wrong, and not the idle: the stop before it. In 3 of 24 he lunges, the arm straight and the ball a metre ahead (stop 7), or he holds the ball still with the fingers under it for 0.4 s (stop 1). That is the next part, M210, with CJ's "slow when it is casual, quick when he guards". The strips of the whole minute at 0.2 s that the Spec asked for were not made; the Agent said so.
+What it shows: one part, his whole list, three rounds in 47 minutes, and he called it right the same night. The same way for every part.
+Outside review (after two misses): -
+CJ's game: -
