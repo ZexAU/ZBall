@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M209: Ball trial F's idle, until CJ says it is right
-Status: In progress        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Waiting for CJ        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | "F, part 1: idle" (ZBall > Play now, https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd) has round 3: the shoulder as he stops, and how fast he settles. Reload it, stop him from runs and turns, and write what is still wrong in its chat.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ, 26 Dec 03:02
 Why: CJ, 26 Dec 03:02: "i think we go back to F, and instead of saying "is this good" lock down the fundamentals. do his idle animation, i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -266,6 +266,12 @@ Still true: `same.js` moving 0 apart from F, out of the stand 0, F's own files a
 3. "yup this looks great now"
 4. "yup looks fine (at least in stick form)"
 5. "yeah this part looks really good"
+**Round 3, 27 Dec, branch `motion-oneshot` `174266d`** (1 and 2 worked on, both still on the list):
+1. Why it differed from stop to stop: some of F's braking recordings crouch about 20 cm deeper than the stand and come up again, others do not. Now he goes into the stand where he would sink below it. And a fault of round 2: the new bounce threw the ball up to 1.6 m away in some stops, and he went after it. Mended: until he stands, his hand holds the ball back as F's does. Shoulder's way up and down in the first bounce, the same 24 stops, round 2 then now: middle 10 to 11, now 7 cm; over 12 cm in 9, now 3; worst 40, now 29. Settled it is 3 to 5. **Left:** the worst are turns in which he is already bent low when the stick is let go; mending that would change how F turns.
+2. Nine tenths of the way in after 0.56 s (was 0.63).
+3 to 5, his "off", checked again: hand 163 degrees a second (164); bounce spreads 11 by 9 cm (11 by 9), 5 cm sideways in the air (5); free arm under 3 cm in 1 of 24 stops (1), but in that one it goes through the ball for a moment at the very start.
+`same.js` 0, 0 and 0; `still.js` turns 0, shoulder 4 to 5 (most 6), knee 14 cm/s, hand 6.8 m/s; page with a made-up pad, no errors. Seen in strips only.
+**For the Mediator, a proposal from his words on 2:** two ways into the stand, slow when nobody is near, quick when a guard is. This page has no guard, so there is one speed, between the two.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
