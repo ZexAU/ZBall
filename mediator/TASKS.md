@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M209: Ball trial F's idle, until CJ says it is right
-Status: Waiting for CJ        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
+Status: In progress        Issue: -        Opened: 26 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the first of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (new, on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: look | its chat | "F, part 1: idle" (ZBall > Play now, https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd) has his five points worked in. Reload it, stop him from a run a few times, then watch him stand. Write what is still wrong in its chat.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: CJ, 26 Dec 03:02
 Why: CJ, 26 Dec 03:02: "i think we go back to F, and instead of saying "is this good" lock down the fundamentals. do his idle animation, i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -260,6 +260,12 @@ Results (Agent):
 4. Off hand: under 3 cm from the ball in 23 of 24 stops, touching in the worst, and touching later too (-2.0 cm). Now under 3 in 1 of 24 (0.7 cm, no touch), later never under 9. For that the forearm points forward instead of across: **this departs from I's pose.**
 5. Bounce: where it lands spread 5 by 2 cm, now 11 by 9; height 4.5, now 10; time between bounces 0.025, now 0.083 s. It drifts about 5 cm sideways in the air (most 15) and he brings it back in his hand. Made by me, not recorded.
 Still true: `same.js` moving 0 apart from F, out of the stand 0, F's own files against the lab's 0; `still.js` turns 0 to 1 degree, shoulder 4 to 5 cm in a second (most 7), fastest knee 14 cm/s, hand 6.8 m/s; the page with a made-up pad, no errors. Seen only in strips, not at full speed.
+**His words on round 2, 27 Dec, 02:07** (3, 4 and 5 are off the list; 1 and 2 stay):
+1. "yeah 1 is still present as you say but some cycles it's tiny, some it's not so bad"
+2. "looks better, a hair too slow. if it was a casual lean into idle it would be good as is, if he snaps back into trying to guard the ball it'd be too slow"
+3. "yup this looks great now"
+4. "yup looks fine (at least in stick form)"
+5. "yeah this part looks really good"
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
