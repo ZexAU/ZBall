@@ -4,6 +4,8 @@ Moved out of `mediator/TASKS.md` on 23 Dec 2026, word for word, to keep that fil
 
 ## Asked for, not yet a task (Mediator)
 
+- **A dictionary from his words to our numbers** (27 Dec 01:07: "train your numbers to show what they actually mean with my description"; he doubts it himself: "chasing a dream"): one word at a time ("shaky", "stiff"); a number counts only when it has foretold, before he looked, which men of the next batch he gives that word. First batch: his notes on "Every idle". After topic 43.
+- **Every version of a part side by side before the part is begun,** as on "Every idle": he wants it more often (27 Dec 01:07).
 - **Every man's face is drawn some 9 degrees too low** (topic 36, both chats): the neck sits so on our skeleton; touches everybody in the game. A trial by itself: 0, 9 and 20 behind letters.
 - **The hanging foot in his plain run too** (topic 37): toes past straight down 32 to 37% of the time, in A7 and in V. Turning only the ankle mends it, with a centimetre of lift. Goes in with V's next round.
 - **As a layup lands his hips drop 29 cm in one picture** (M206's Agent, seen by the Mediator too): a landing that sinks at a body's speed. Today's man only; the new man will need landings of his own.
