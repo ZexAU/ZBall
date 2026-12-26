@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M210: Ball trial F comes to a stop, until CJ says it is right
-Status: Open        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
+Status: In progress        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: start | new chat | How he comes to a stop with the ball, from any run or turn into the idle you locked. Same way: it builds, you write down everything wrong with it, it fixes your list.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: M209, what was left of CJ's points 1 and 2 (27 Dec 02:07)
 Why: CJ, 26 Dec 03:02: "lock down the fundamentals ... i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
