@@ -1,0 +1,4 @@
+// rates.js LIMITS.json PEDIR OUT.json : how often held-out people (a and b together) pass each limit: half-second blocks out of all blocks, by measure. Used to say "more than people do". Recorders' floors are off, so SINK says nothing about people and is set to 0
+const fs=require('fs'),[,,LF,IN,OUT]=process.argv,L=JSON.parse(fs.readFileSync(LF)).limits,R=fs.readdirSync(IN).flatMap(f=>JSON.parse(fs.readFileSync(IN+'/'+f))),o={};
+for(const e of R)if(e.split!=='train')for(const k in e.b)for(const c in e.b[k]){const l=L[k]&&L[k][c];if(!l)continue;const z=o[k]=o[k]||{n:0,bad:0};z.n+=e.b[k][c].length;z.bad+=e.b[k][c].filter(x=>x>l.lim).length;}
+for(const k in o)o[k].rate=k.startsWith('SINK')?0:o[k].bad/o[k].n;fs.writeFileSync(OUT,JSON.stringify(o));console.log(Object.entries(o).sort((a,b)=>b[1].rate-a[1].rate).slice(0,12).map(([k,z])=>k+' '+(z.rate*100).toFixed(1)+'%').join('; '));

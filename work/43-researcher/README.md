@@ -1,0 +1,4 @@
+# 43-researcher: the guard
+Start from the root of `lab`; `GAME` is a checkout of `motion-oneshot` (used: c63f820), `NODE_PATH` holds three 0.170.
+- `guard.js MAN [wild minutes] [OUT.json]`: the tool. `measures.js` what it looks at, `limits.json` the limits, `pose.bin` the poses of people, `people-rates.json` how often held-out people pass the limits. `men.js`: the men by name.
+- Limits, from people only: `get.py`/`pick.py`-made `people-split.json` (who, which takes, which split), `to-joints.js` (BVH to our skeleton), `people.js`, `pose.js`, `limits.js`, `rates.js`, `alarms.js`, `hold.js`. The recordings are not kept here (CMU: github.com/una-dinosauria/cmu-mocap; RoboMoCap: huggingface.co, CC BY 4.0, `work/21-researcher/get.sh`, `convert.py`; BallPlay-M: `work/07-researcher/fetch.sh`, `ballplay_dump.py`, `load.js`; ACCAD: the pieces in `man-f/pool3.js`).

@@ -1,0 +1,5 @@
+// conv.js OUT FILE...: CMU / RoboMoCap BVH -> our 1.90 m skeleton, 120 a second, Float32 (27 joints x 3)
+const fs=require('fs'),path=require('path'),Module=require('module'),MO='/home/user/mo';const rf=MO+'/tools/mocap/real.js',m=new Module(rf);m.filename=rf;m.paths=Module._nodeModulePaths(path.dirname(rf));m._compile(fs.readFileSync(rf,'utf8').replace(/const SLOW = \/.*?\/;/,'const SLOW = /^(143|33|34|141)_/;'),rf);
+const {retarget}=m.exports,K=['pelvis','spine','mid','neck','head','nose','chest'].concat(...['L','R'].map(s=>['hip','knee','ankle','heel','toe','tiptoe','sh','elbow','wrist','tip'].map(k=>k+s)));
+const [,,OUT,...F]=process.argv;fs.mkdirSync(OUT,{recursive:true});
+for(const f of F){const id=path.basename(f,'.bvh'),o=OUT+'/'+id+'.f32';if(fs.existsSync(o))continue;try{const r=retarget(f,{H:1.9}),A=new Float32Array(r.frames.length*K.length*3);let q=0;for(const J of r.frames)for(const k of K){const p=J[k];A[q++]=p.x;A[q++]=p.y;A[q++]=p.z;}fs.writeFileSync(o,Buffer.from(A.buffer));}catch(e){console.log('FAIL',id,e.message.slice(0,80));}}
