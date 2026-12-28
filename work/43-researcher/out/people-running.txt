@@ -1,0 +1,53 @@
+CMU 06        13 half seconds of running; over a limit in 2.30% of all looks; faults 5: KNEE falls in 3/13; ANGLE trunk forward 2/13; ANGLE trunk to the side 2/13; ANGLE head down 3/13; SHOULDER up and down in 1 s 3/12
+CMU 07        12 half seconds of running; over a limit in 0.00% of all looks; faults 0: 
+CMU 08        13 half seconds of running; over a limit in 1.13% of all looks; faults 2: SNAP knee 2/13; ANGLE wrist bent 3/13
+CMU 09        51 half seconds of running; over a limit in 0.18% of all looks; faults 2: SNAP hand 2/51; SNAP knee 2/51
+CMU 102       159 half seconds of running; over a limit in 2.11% of all looks; faults 19: SPEED shoulder 10/159; SNAP shoulder 3/159; SNAP elbow 4/159; SNAP ankle 3/159; SPEED head 8/159; SNAP head 5/159; SPEED neck 10/159; SNAP neck 2/159; ANGLE trunk forward 40/160; ANGLE trunk to the side 3/160; ANGLE head turned from the chest 4/160; ANGLE chest turned from the hips 2/160; ANGLE hips low 26/160; BODY arm in the trunk 14/156; BODY arm in a leg 31/156; BODY leg in leg 3/156; BODY arm in arm 2/156; BALANCE weight outside his feet 2/141; BACK goes sideways 7/160
+CMU 104       51 half seconds of running; over a limit in 3.84% of all looks; faults 17: SPEED elbow 3/51; SPEED hand 4/51; SPEED ankle 15/51; SNAP ankle 18/51; SPEED toes 4/51; SNAP toes 5/51; SPEED head 5/51; SPEED neck 4/51; SNAP hips 3/51; ANGLE trunk forward 5/51; ANGLE trunk to the side 2/51; ANGLE head down 8/51; SHOULDER up and down in 1 s 3/31; SHOULDER one under the other 5/51; ARM WILD free arm up and down 10/27; ARM WILD free arm to and fro 5/27; POSE nobody is ever so 7/44
+CMU 127       109 half seconds of running; over a limit in 0.24% of all looks; faults 4: SNAP toes 3/109; KNEE falls in 2/109; BODY hand in the head 2/109; POSE nobody is ever so 2/82
+CMU 132       18 half seconds of running; over a limit in 0.10% of all looks; faults 0: 
+CMU 143       58 half seconds of running; over a limit in 0.11% of all looks; faults 0: 
+CMU 16        119 half seconds of running; over a limit in 1.36% of all looks; faults 13: SNAP shoulder 18/119; SNAP elbow 14/119; SNAP hand 2/119; SNAP toes 2/119; SNAP head 15/119; SNAP neck 14/119; SNAP hips 5/119; BODY hand in the head 2/116; BODY arm in arm 3/116; BALANCE weight outside his feet 3/106; ARM STILL free arm 2/12; ARM STILL free arm bent and still 3/12; SLIDE foot on the floor 2/66
+CMU 35        37 half seconds of running; over a limit in 1.42% of all looks; faults 3: BODY arm in the trunk 3/37; BODY leg in leg 14/37; BODY arm in arm 4/37
+CMU 38        14 half seconds of running; over a limit in 0.38% of all looks; faults 0: 
+CMU 77        66 half seconds of running; over a limit in 3.09% of all looks; faults 10: SPEED elbow 2/66; SPEED knee 3/66; SNAP knee 5/66; SPEED ankle 33/66; SNAP ankle 24/66; SPEED toes 6/66; SNAP hips 4/66; KNEE falls in 2/66; ANGLE head down 34/66; BODY arm in a leg 5/65
+Robo 003      38 half seconds of running; over a limit in 0.18% of all looks; faults 0: 
+Robo 002      182 half seconds of running; over a limit in 0.84% of all looks; faults 4: SNAP shoulder 2/182; KNEE falls in 35/182; BACK goes sideways 20/182; ARM STILL free arm 31/174
+Robo 014      16 half seconds of running; over a limit in 0.00% of all looks; faults 0: 
+BallPlay 013  13 half seconds of running; over a limit in 2.12% of all looks; faults 3: ANGLE ankle stretched 2/13; BONE foot 5/13; BONE heel to ankle 5/13
+ACCAD F1      109 half seconds of running; over a limit in 2.82% of all looks; faults 16: SPEED shoulder 6/109; SPEED elbow 18/109; SPEED head 3/109; SPEED neck 3/109; ANGLE wrist bent 2/110; ANGLE trunk forward 2/110; ANGLE trunk backward 28/110; ANGLE chest turned from the hips 33/110; BODY arm in the trunk 2/108; BODY hand in the head 12/108; BONE heel to ankle 11/110; SHOULDER up and down in 1 s 6/66; BALANCE weight outside his feet 4/102; BACK goes backward 4/110; BACK goes sideways 3/110; ARM WILD free arm up and down 4/54
+ACCAD M1      120 half seconds of running; over a limit in 1.93% of all looks; faults 10: SPEED hand 2/120; SPEED knee 5/120; SPEED toes 19/120; ANGLE wrist bent 3/122; ANGLE trunk backward 13/122; ANGLE head up 15/122; BODY arm in a leg 2/121; BONE foot 24/122; BONE heel to ankle 16/122; BACK goes backward 4/122
+ACCAD M2      91 half seconds of running; over a limit in 1.06% of all looks; faults 6: ANGLE head turned from the chest 3/91; BONE foot 3/91; BONE heel to ankle 29/91; SHOULDER one under the other 3/91; BALANCE weight outside his feet 2/83; BACK goes backward 2/91
+Robo 005      46 half seconds of running; over a limit in 0.00% of all looks; faults 0: 
+21 people, over a limit in 1.38% of all looks, faults 114
+by measure, share of half seconds:
+  BALL held before the next push, s       7.7% (1 of 13, 1 people)
+  BALL far from him                       7.7% (1 of 13, 1 people)
+  ARM STILL free arm                      5.1% (34 of 669, 3 people)
+  SNAP ankle                              5.0% (47 of 944, 5 people)
+  BONE heel to ankle                      4.6% (61 of 1339, 4 people)
+  ANGLE trunk forward                     3.7% (49 of 1339, 4 people)
+  SPEED ankle                             3.6% (48 of 1335, 2 people)
+  ANGLE head down                         3.4% (46 of 1339, 4 people)
+  KNEE falls in                           3.3% (44 of 1324, 6 people)
+  ANGLE trunk backward                    3.1% (41 of 1339, 2 people)
+  BODY arm in a leg                       2.9% (38 of 1318, 3 people)
+  ANGLE chest turned from the hips        2.7% (36 of 1339, 3 people)
+  SNAP shoulder                           2.5% (24 of 944, 4 people)
+  BONE foot                               2.5% (33 of 1339, 4 people)
+  BACK goes sideways                      2.3% (31 of 1339, 4 people)
+  SNAP elbow                              2.2% (21 of 944, 5 people)
+  SNAP head                               2.2% (21 of 944, 3 people)
+  SPEED toes                              2.2% (29 of 1335, 3 people)
+  ARM WILD free arm up and down           2.1% (14 of 669, 2 people)
+  ANGLE hips low                          2.1% (28 of 1339, 3 people)
+  SNAP neck                               1.9% (18 of 944, 4 people)
+  BODY leg in leg                         1.8% (24 of 1318, 8 people)
+  SPEED elbow                             1.8% (24 of 1335, 4 people)
+  BODY arm in the trunk                   1.5% (20 of 1318, 4 people)
+  SNAP hips                               1.5% (14 of 944, 5 people)
+  SHOULDER up and down in 1 s             1.5% (12 of 821, 3 people)
+  SPEED shoulder                          1.3% (17 of 1335, 3 people)
+  SPEED head                              1.3% (17 of 1335, 4 people)
+  SPEED neck                              1.3% (17 of 1335, 3 people)
+  SNAP toes                               1.3% (12 of 944, 5 people)

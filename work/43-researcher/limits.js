@@ -4,7 +4,7 @@
 //   A situation with under 40 blocks (ball: 10) or 3 people has no limit of its own: it takes its neighbour's (from), or cannot judge. A situation with under 200 blocks takes the loosest of its own and its neighbours' limits. The ball has one limit for all situations.
 //   Split "b" is never looked at here.
 'use strict';
-const fs = require('fs'), IN = process.argv[2], R = fs.readdirSync(IN).flatMap(f => JSON.parse(fs.readFileSync(IN + '/' + f, 'utf8')));
+const fs = require('fs'), IN = process.argv[2], R = fs.readdirSync(IN).flatMap(f => JSON.parse(fs.readFileSync(IN + '/' + f, 'utf8'))).filter(e => e.who !== process.env.LEAVE);   // LEAVE: one person left out, for leave.js
 const q = (a, p) => a[Math.min(a.length - 1, Math.floor(p * a.length))];
 const out = {}, sec = {};
 for (const e of R) { const s = sec[e.split] = sec[e.split] || { sec: 0, cs: new Array(8).fill(0), who: {} }; s.sec += e.sec; e.cs.forEach((x, i) => s.cs[i] += x); s.who[e.who] = 1; }

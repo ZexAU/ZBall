@@ -1,6 +1,10 @@
 # 43 data: a guard over the whole man, and its exam
 
-(The five plain lines for CJ come here when the runs are done.)
+1. The guard is built: it takes any man, drives him through every place and through wild stick, and holds every half second against recorded people. 22 of our men were run, 24 hours of wild stick in all, 3 of them for F.
+2. Alone, it does not pass its exam. It finds 21 of the 35 complaints that could be tried and misses 14, and only 3 of the 21 are there on the blamed men and not on most of the others too.
+3. It cries at what CJ praised: F is over a limit more of the time than any other man. On recorded people it is quiet as they stand and walk (30 faults for 17 people), and not as they run (114 for 21 people).
+4. Of the fifteen idles it caught the shoulder drop 4 times of 5 and the stiffness once in 4, and never the knees, the upright stand, the free arm or the lean.
+5. Put beside the man as he was before, on the same stick, it does better: all twelve small faults planted in F showed, also those it missed alone, and it says to the picture which places did not change.
 
 ## Part 1. The exam, written down before anything was run on the men
 
@@ -113,3 +117,171 @@ His notes (`work/42-mediator/cj-notes.md`) have been in the repo since 27 Dec 01
 | M | Trial A3, no ball | nothing |
 | N | Trial A, no ball | SPIN turns by himself in 10 s 100%, worst 33.4 against 21.2; SNAP ankle 31%, worst 211.1 against 191.4 |
 | O | Trial A2, no ball | SPIN turns by himself in 10 s 82%, worst 42.9 against 21.2 |
+
+## Part 3. The tool, and the people behind its limits
+
+- `guard.js MAN minutes`: stands, starts (3 paces, 8 ways), straight runs, sprints, bends, turns of 45 to 180 both ways, stops, hand changes, then minutes of wild stick, each with its own seed. The same stick gives the same man again (F against himself: 0.0 cm). 73 measures (`measures.js`), 8 situations by his speed and by whether it is changing, half a second at a time.
+- **A fault**, fixed before a man was run: over the limit in at least 2 half seconds of a situation, and either 3 times as often as held-out people (at least 1 in 100), or twice by half as much again as the limit.
+- **Limits** (`limits.js`): recorded people only: walking, running, stopping, turning, standing, guarding, dribbling. The second-highest person's 99th of 100, and a tenth on top. Rules that are not from people: a limb 1.5 cm, foot in the floor 2.5 cm, a ball in the air, a second dribble after 0.87 s. Made from 28 people (50 min) and 16 more for the margin (12 min); 18 others held out (24 min). Sources: CMU, RoboMoCap (CC BY 4.0), ACCAD (CC BY 3.0), BallPlay-M (Apache 2.0).
+- **How thin the people are:** the 28 stand 19 min and walk 27, but run 4 min and go over 4.5 m/s for 14 s. The held-out 18 run for 14 s in all. Three of the 28 (CMU 102, 06, BallPlay's man) have a ball. So the limits for running fast are weak, and people with a ball are few.
+- **Changed after F's first run:** when the ball is over 2 m away the take now ends and is counted as "ball lost". Before, everything after a loss was counted again and again (F: 236 faults before, with 4 minutes of wild stick; 235 after, with 30). After all runs: a line that says which measures hardly saw a situation. No limit and no rule was touched after the first man.
+
+## Part 4. The same rule on recorded people
+
+| People | Judged on | Faults |
+|---|---|---|
+| 17 held-out people, 25 min, nearly all standing and walking (`as-men.js`, `out/people-as-men.txt`) | the frozen limits | 30 in all; 7 people have none, a dribbler (CMU 06) has 10 |
+| 21 people who run, only while they run (`leave.js`, `out/people-running.txt`) | limits made without that person | 114 in all; 7 have none, the ball player CMU 102 has 19 |
+
+One of the 18 held-out people had under a second of film and is left out. The running test was added after the men were run, because the held-out people hardly run. The floors of the recordings are up to 19 cm off, so "foot in the floor" was left out for people. Over the limit in all looks: running people 1.4%, our men 3.8 to 10.9%.
+
+Is it the ball, and not the man? Recorded ball players (102, 06) snap the elbow over the limit in 1 of 574 half seconds (102 helped to make that limit; 06's held-out 203 have none). F does in 84% of those where the fault shows.
+
+## Part 5. The men
+
+`out/men/*.txt` has each man's whole report. 60 minutes of wild stick each, F 180.
+
+| Man | Faults (measure and situation) | Different measures | Over a limit, share of all looks | Ball lost |
+|---|---|---|---|---|
+| **Ball trial F** | 235 | 52 | 10.9% | 10 in 180 min |
+| With the ball 2, Z | 226 | 50 | 10.1% | 5 in 60 min |
+| Ball trial E | 252 | 53 | 10.1% | 4 in 60 min |
+| With the ball 2, N | 230 | 51 | 10.1% | 5 in 60 min |
+| F with the locked idle | 232 | 51 | 9.8% | 3 in 60 min |
+| Trial A5 | 217 | 51 | 9.7% | 0 in 60 min |
+| F, locked idle and new stop | 227 | 50 | 9.6% | 4 in 60 min |
+| Trial A7 | 242 | 48 | 9.4% | 0 in 60 min |
+| The sprint 3, one (G) | 239 | 49 | 9.4% | 0 in 60 min |
+| The sprint 3, two (J) | 237 | 49 | 9.2% | 0 in 60 min |
+| Carries himself, way two | 214 | 48 | 8.9% | 1 in 60 min |
+| Trial A6 | 208 | 49 | 8.5% | 0 in 60 min |
+| Carries himself, way one | 209 | 49 | 8.3% | 0 in 60 min |
+| Ball trial C | 209 | 46 | 7.7% | 2 in 60 min |
+| With the ball 1, way one (J) | 204 | 43 | 7.1% | 0 in 60 min |
+| Ball trial D | 217 | 49 | 7.0% | 0 in 60 min |
+| With the ball 1, way two (G) | 158 | 36 | 5.5% | 0 in 60 min |
+| Trial A, no ball | 131 | 38 | 4.8% | - |
+| Trial A7, no ball | 126 | 35 | 4.6% | - |
+| Trial A2, no ball | 123 | 40 | 4.4% | - |
+| Trial A4, no ball | 109 | 39 | 3.8% | - |
+| Trial A3, no ball | 110 | 38 | 3.8% | - |
+
+**F's worst, in one line each** (all in `out/men/F.txt`, films in `films/`): he loses the ball for good 10 times in 180 minutes of wild stick; a forearm up to 20 cm longer than it is; his back level with the floor and his head at the height of his hips as he runs; a knee 26 cm inside the line from hip to ankle; the elbow's snap 14 times the limit; the hand through the leg and the trunk.
+
+**What it did not see of F in 3 hours:** 9 of his 134 recorded pieces never played; of the 6,560 joins it saw, 2,900 came once only, so a great many more were never seen; 131 of the 240 ways from one place into another. A shaking knee could be looked at in only 7 of 422 half seconds of his standing, because the measure wants both feet flat.
+
+## Part 6. The exam, marked
+
+By the rule in Part 1 (`mark.js`, `out/exam-marked.txt`). "Others" is how many of the other men have the same fault in the same place. If nearly all have it, "found" says little.
+
+| # | Complaint | Man | Result | Others |
+|---|---|---|---|---|
+| 1 | L2 stance for normal movement | Trial A | found | 21 of 21 |
+| 3 | crab walk | A2 | found | 21 of 21 |
+| 4 | crab walks a bit | E, F | found | 21 of 21 |
+| 5 | caught for carrying | C | found (held long) | 16 of 16 |
+| 6 | double dribbles a ton | D | found | 16 of 16 |
+| 7 | lost the ball | C | found | 15 of 16 (gone for good: 8 of the 17 men with a ball) |
+| 8 | arm past full | C | **missed** | 7 of 21 |
+| 9, 10 | hand still dribbling; hands up against no one | A4, A3 | **missed**, no measure | |
+| 11 | elbows tucked, short arm swings | A5 | found | 14 of 21 |
+| 12 | knees in during idle | A5 | **missed** | 3 of 21 |
+| 16 | elbow bends backwards | A6's two ways | **missed** | 0 of 21 |
+| 17 | novices | same | **missed**, no measure | |
+| 18 | shoulder keeps dropping | same | found | 20 of 21 |
+| 19 | ball slightly away from him | same | **missed** | 0 of 16 |
+| 20 | hand teleports on the push | same | found | 21 of 21 |
+| 21 | walks backwards in a 180 from a stand | same | **missed** (2 of 176 half seconds) | 1 of 21 |
+| 22 | about to fall over at the start | same | found | 21 of 21 |
+| 23 | leaves the ball behind | same | found | 16 of 16 |
+| 24 | offhand very still | same | found (way one standing: 40%) | 21 of 21 |
+| 25 | stiff arm | F | found | 19 of 21 |
+| 26 | watching the ball | F, ways one and two | found on two of three | 12 of 21 |
+| 27 | chicken flap | way one (J) | **missed** | 0 of 21 |
+| 28, 29 | doing the dishes; distance runner | way two (G); A7 | **missed**, no measure | |
+| 30 | feet flopping, toes backwards | A7 | **missed** | 0 of 3 |
+| 31 | stiff arms | F, N | found | 21 of 21 |
+| 32 | slowly rotates | N, F | **found, and told apart** | 6 of 21 |
+| 33 | shoulder drops | N, F | **found, and told apart** | 5 of 21 |
+| 34 | legs bow inwards and shake | N, F | **missed** | 3 of 21 |
+| 35 | start of the sprint glitchy | A7, sprint 3 | found | 21 of 21 |
+| 36 | ball arm snaps back | same | found | 21 of 21 |
+| 37 | left arm stiff | same | found (2.6%) | 14 of 21 |
+| 38 | shaky legs, shoulder drop | F | **shoulder found, and told apart**; legs missed | 7 of 21 |
+| 40 | drunk man | a recorded player | **missed** by the way it is made | |
+
+35 rows tried, 21 found, 14 missed. Told apart from most other men: 32, 33, 38, all three in the same stand of the same recording. 39 repeats 32 and 36. Not run: 2, 13, 14, 15, 41, 42 and praise P8; those men are not wired in.
+
+| Praise | Measures with a fault, there |
+|---|---|
+| P1 F moving | straight 19, starts 33, bends 38, turns 41 |
+| P2 Trial A moving, no ball | straight 6, starts 24, bends 29, turns 28 |
+| P3 A2 moving, no ball | straight 5, starts 25, bends 29, turns 24 |
+| P4 C moving | straight 9, starts 32, bends 38, turns 36 |
+| P5 A5 moving | straight 16, starts 27, bends 40, turns 36 |
+| P6 legs of the two sprinters, full sprint | 2 each (knee and ankle snap); A7, blamed, 3 |
+| P7 F with the locked idle, standing | 3 (elbow twice, forearm), the worst of each as he changes hands; F before the lock 10 |
+
+## Part 7. The fifteen idles against his notes
+
+Opened after Part 2 was pushed (commit fd12665). Same words as in `work/42-mediator/cj-notes.md`.
+
+| Letter | His words, short | The guard | |
+|---|---|---|---|
+| I, N | great | he turns by himself, the elbow and ankle snap | cries at the two best. He does say N is "a ball protect pivot, not idle", which is the turn |
+| K | fine, stiff, lazy | elbow fast and snapping | stiffness missed |
+| F, B, D | starts nearly perfect, then upright, shoulder drop | shoulder, turn, elbow | shoulder found, upright not |
+| L | shoulder drop, legs bend inwards | shoulder, turn, elbow | shoulder found, legs not |
+| H | upright, stiff, knees in, shoulder drop | elbow, neck, head speed | all four missed |
+| E, G, C | knees in, off arm confused, back leaning forward | elbow | all missed |
+| A | knees in, stiff | elbow, hand | both missed |
+| M | knees bent inward | nothing | missed |
+| J | completely stiff | free arm still, elbow | found |
+| O | finishes strangely upright | he turns by himself | missed |
+
+Knees: 0 of 7 (E, G, H, M, A, C, L). Shoulder: 4 of 5 (L, B, F, D; not H). Stiff: 1 of 4 (J; not K, H, A).
+
+**After the fact, so it proves nothing** (`after-idles.js`, `out/after-idles.txt`): the guard asks what his worst half second is. Taking instead his middle over the 40 s, and lining the idles up:
+
+- Knees in, most first: G, C, E, then A and H, M, K, L. The first six are the six he calls knees in.
+- Shoulder up and down, most first: F, B and D, L, H, then C and I. The first five are the five with his shoulder drop.
+- Free arm stillest: J, K, A, M. J, K and A are three of his four stiff ones; H is not there.
+
+These 15 idles are only about seven different stands, and I looked for the pattern knowing the answer.
+
+## Part 8. Small faults planted in F
+
+`plant.js`, `out/planted.txt`. Written before it was run; 11 and 12 were added after 1 to 10, because 1 and 2 also stretched a limb. "Alone" is a fault in the report that was not in F's own, or twice as frequent, or half as bad again. "Beside the old one" is `same.js`, both men on the same stick.
+
+| | Planted | Alone | Beside the old one |
+|---|---|---|---|
+| 1 | hand jumps 12 cm, one join in fifty | only because the arm got longer | hand snaps, 15 half seconds |
+| 2 | knee shakes 1.5 cm after a left turn | shin length, knee snap | yes |
+| 3 | head snaps to the side as he stops | head turned | yes |
+| 4 | foot slides 8 cm a second as he stands | ankle and toe speed, shin length; not as a slide | yes |
+| 5 | forearm 3 cm longer in right bends | forearm length | yes |
+| 6 | free arm frozen in a straight run | arm still, and much else | yes |
+| 7 | ball swerves in the air, one bounce in ten | ball bent | yes |
+| 8 | whole man jumps on 6 cm, one join in fifty | hips snap, ball bent | yes |
+| 9 | both feet 5 cm off the floor | only the jump up (hips snap); no measure for standing on air | the same |
+| 10 | shoulders ride up and down as he walks | shoulder | yes |
+| 11 | as 1, no limb longer | **nothing** | hand snaps, 15 half seconds |
+| 12 | as 2, no limb longer | knee snap in starts, 1.1% | yes |
+
+"Alone" still leans on knowing F's own report. In a first look at the new man only, each of these would be one more line among 230.
+
+**Is a part that was right still the same?** F with the locked idle against the same man with the new stop (`out/same-Flock-Fstop.txt`): starts, straight runs, bends, turns and hand changes the same to the picture in all 120 runs; standing from the start the same; stops different in all 16, and so is the stand after a stop. F against F with the locked idle (`out/same-F-Flock.txt`): apart from the first picture everywhere, because he begins from another stand. There only the counts can be compared, not the pictures.
+
+## Part 9. Films
+
+`films/`, 59 of them: the worst case of each of F's 53 (52 measures and the lost ball), and 6 faults F does not have, on the man who has them worst. From the side and from the front, once at full pace, once at a quarter; the worst picture stands still, framed red. The title gives the number against the limit.
+
+I looked at all 59 worst pictures as stills, and at the pictures around it for six. Plainly wrong to me: his back level with the floor as he runs, knees crossed, the chest twisted off the hips, the lost ball. Many others look like an ordinary low dribbler. A snap or a jump can't be judged on a still. That is my eye, not CJ's.
+
+## Not checked
+- Whether CJ sees any of these faults at the pace of the game. No man was looked at whole.
+- "Trunk to the side" jumps to 180 when a man is bent right over: read it as "bent over".
+- "Heel to ankle" is over its limit in 28% of F's half seconds, but the drawn foot hides most of it. Some recorded people have it too.
+- Sprints were run in 14 s straight, starts, bends, turns, stops and wild stick, against limits from 14 s of people.
+- L2: 12 of the 22 men do something with it and got it in 20 s of standing and in the wild stick only. F and the men made from him do nothing with it here.
+- Part 1 says the runs are in Part 3; they came to be Parts 5 and 6.

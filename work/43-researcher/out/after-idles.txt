@@ -1,0 +1,18 @@
+SPIN turns by himself in 10 s | people 4 middle 25.31 highest three 8.448, 25.31, 187.4 
+   idles, share of people below: F 28.7 (75%) B 28.7 (75%) D 28.7 (75%) O 28.7 (75%) I 26.6 (75%) N 26.6 (75%) L 24.4 (50%) M 8.6 (50%) G 7.6 (25%) C 1.7 (0%) A 1.4 (0%) E 1.4 (0%) H 1.4 (0%) J 1.4 (0%) K 0.7 (0%)
+KNEE falls in | people 34 middle 0.8508 highest three 2.69, 2.738, 3.461 
+   idles, share of people below: G 4.3 (100%) C 3.1 (97%) E 2.2 (85%) A 1.6 (74%) H 1.6 (74%) M 1.4 (71%) K 1.3 (71%) L 1.1 (59%) F 0.6 (35%) B 0.6 (35%) D 0.6 (35%) O 0.6 (35%) I -0.8 (18%) N -0.8 (18%) J -1.8 (6%)
+SHOULDER up and down in 1 s | people 30 middle 2.942 highest three 7.762, 8.297, 15.11 
+   idles, share of people below: F 9.8 (97%) B 9.8 (97%) D 9.8 (97%) L 9.3 (97%) H 7.4 (87%) C 6.9 (83%) I 5.8 (83%) G 2.2 (43%) N 1.9 (33%) O 1.8 (30%) E 1.5 (17%) K 0.9 (3%) A 0.4 (0%) J 0.4 (0%) M 0.4 (0%)
+SHOULDER one under the other | people 34 middle 2.7 highest three 5.275, 6.575, 7.4 
+   idles, share of people below: C 5.4 (94%) G 5.2 (91%) E 4.7 (91%) A 3.1 (62%) H 3.1 (62%) J 3.1 (62%) M 3 (59%) L 1.7 (18%) F 1.4 (6%) B 1.4 (6%) D 1.4 (6%) I 0.8 (0%) N 0.7 (0%) O 0.7 (0%) K 0.5 (0%)
+ARM STILL free arm | people 30 middle 3.39 highest three 5.709, 9.935, 14.61 
+   idles, share of people below: J 67.1 (100%) K 24.9 (100%) A 18.6 (100%) M 11 (97%) N 9.8 (93%) O 9.6 (93%) I 6.8 (93%) G 3.6 (67%) E 3.4 (57%) H 3 (40%) B 2.8 (37%) C 2.8 (37%) F 2.1 (23%) D 2.1 (23%) L 2.1 (23%)
+ANGLE head down | people 34 middle 23.47 highest three 51.89, 55.7, 60.39 
+   idles, share of people below: E 39.9 (79%) G 36.9 (76%) C 34.1 (74%) I 22.1 (44%) N 22.1 (44%) M 17.7 (32%) A 17.6 (32%) H 17.6 (32%) J 17.6 (32%) K 13.9 (26%) F 12.8 (21%) L 12.8 (21%) O 12.8 (21%) B 3.4 (0%) D 3.4 (0%)
+ANGLE trunk forward | people 34 middle 8.482 highest three 29.06, 35.41, 38.79 
+   idles, share of people below: I 31.6 (94%) N 30.9 (94%) G 15.8 (79%) C 15.2 (79%) E 14.8 (79%) L 13.9 (76%) F 13.2 (76%) B 13.2 (76%) D 13.2 (76%) K 10 (62%) M 5.3 (29%) H 5 (29%) A 3.5 (26%) J 3.5 (26%) O 0.6 (12%)
+ANGLE hips low | people 34 middle 2.537 highest three 7.44, 8.786, 13.53 
+   idles, share of people below: E 8.2 (94%) K 5.6 (88%) I 5.5 (88%) N 5.5 (88%) G 4.6 (79%) C 4 (74%) M 2.7 (53%) A 2.5 (50%) H 2.5 (50%) J 2.5 (50%) L 1.4 (21%) F -1.4 (0%) B -1.4 (0%) D -1.4 (0%) O -1.4 (0%)
+KNEE shakes | people 23 middle 0.1899 highest three 0.6322, 0.7438, 0.7572 
+   idles, share of people below: G 0.9 (100%) L 0.9 (100%) C 0.8 (100%) M 0.3 (65%) K 0.2 (52%) A 0.1 (35%) E 0.1 (35%) H 0.1 (35%) J 0.1 (35%)
