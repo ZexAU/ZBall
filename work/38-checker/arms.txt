@@ -1,0 +1,196 @@
+
+== 1v1, seeds 41,42,43: 32400 pictures, play differs in 0
+before {"layups":27,"layOver":12,"layPics":52,"layWorst":23.309999999999988,"dunks":32,"dunkOver":0,"letgo":548,"rise":249,"above":44,"leapMax":164.3920150128953,"drops":0}
+  shoulder >3 over neck (pictures, worst):
+     49 / 22.4 free/-/layup att ball
+     18 / 15.9 free/-/shot att ball
+     3 / 23.3 free/-/layup att air ball
+     2 / 5.2 held/-/layup att ball
+     1 / 4.4 held/-/dunk att ball
+  leaps >45 cm: 127
+     44 free/- dfn > free/- dfn none was none
+     23 free/- att > free/- att none was none
+     15 held/- dfn > held/- dfn was none
+     12 held/- dfn > held/layup dfn was none
+     10 free/- dfn > free/- dfn
+     8 dribble/- dfn > dribble/shot dfn was none
+     3 held/- dfn > held/shot dfn was none
+     2 dribble/- dfn > dribble/- dfn none was none
+     2 free/- dfn > free/- dfn was none
+     2 free/- att > free/- att
+build {"layups":27,"layOver":0,"layPics":0,"layWorst":0.7200000000000095,"dunks":32,"dunkOver":0,"letgo":548,"rise":246,"above":44,"leapMax":164.3920150128953,"drops":0}
+  shoulder >3 over neck (pictures, worst):
+     18 / 15.9 free/-/shot att ball
+     2 / 5.2 held/-/layup att ball
+     1 / 4.4 held/-/dunk att ball
+  leaps >45 cm: 127
+     44 free/- dfn > free/- dfn none was none
+     23 free/- att > free/- att none was none
+     15 held/- dfn > held/- dfn was none
+     12 held/- dfn > held/layup dfn was none
+     10 free/- dfn > free/- dfn
+     8 dribble/- dfn > dribble/shot dfn was none
+     3 held/- dfn > held/shot dfn was none
+     2 dribble/- dfn > dribble/- dfn none was none
+     2 free/- dfn > free/- dfn was none
+     2 free/- att > free/- att
+drawn elsewhere by >3 cm:
+     13 runs 312 pics 30.9 cm gone asked | free/-/layup att air
+     7 runs 60 pics 45.6 cm let go | free/-/layup att air
+     5 runs 42 pics 49.9 cm let go | free/-/- att air
+     5 runs 45 pics 49.9 cm let go | free/-/shot att air
+     5 runs 45 pics 49.8 cm let go | free/-/dunk att air
+     4 runs 30 pics 13 cm let go | free/-/layup dfn
+     3 runs 28 pics 53.8 cm let go | held/-/layup att
+     3 runs 21 pics 59.9 cm let go | held/-/- att
+     3 runs 60 pics 13.2 cm gone asked | free/-/dunk att air
+     3 runs 21 pics 6.9 cm let go | free/-/dunk dfn
+     3 runs 23 pics 13.2 cm let go | free/-/shot dfn
+     3 runs 24 pics 76.7 cm let go | free/-/- dfn
+     2 runs 21 pics 31 cm let go | held/-/dunk att
+     2 runs 18 pics 22.5 cm let go | free/-/- att
+     2 runs 18 pics 57.1 cm let go | dribble/-/- att
+     2 runs 16 pics 43.2 cm let go | held/-/shot att
+     1 runs 7 pics 9.7 cm let go up | free/-/dunk dfn
+     1 runs 9 pics 41.1 cm let go | held/-/shot att air
+     1 runs 3 pics 7.8 cm let go up | held/shot/- dfn
+
+== 2v2, seeds 11,12,21,22,23,24,25,26,27,28: 108000 pictures, play differs in 0
+before {"layups":26,"layOver":14,"layPics":71,"layWorst":22.199999999999996,"dunks":57,"dunkOver":3,"letgo":3743,"rise":1692,"above":159,"leapMax":155.4224546196591,"drops":1352}
+  shoulder >3 over neck (pictures, worst):
+     60 / 21.9 free/-/layup att ball
+     54 / 28.3 free/-/shot att ball
+     25 / 25.7 free/-/dunk att ball
+     11 / 22.2 free/-/layup att air ball
+     8 / 11.3 held/shot/layup att ball
+     7 / 13.8 held/shot/- att ball
+     6 / 8.2 dribble/-/chest att ball
+     4 / 8.2 held/chest/- att ball
+     2 / 10 held/shot/- att air ball
+     1 / 3.2 held/-/shot att ball
+     1 / 3.4 held/-/- att ball
+     1 / 3.8 held/shot/shot att air ball
+  leaps >45 cm: 1561
+     421 dribble/- off > dribble/- off none was none
+     243 dribble/- help > dribble/- help none was none
+     129 held/- off > held/- off none was none
+     129 free/- off > free/- off none was none
+     123 free/- help > free/- help none was none
+     57 free/- dfn > free/- dfn none was none
+     46 held/- help > held/- help none was none
+     45 free/- att > free/- att none was none
+     38 held/- dfn > held/shot dfn was none
+     35 held/- dfn > held/- dfn was none
+build {"layups":26,"layOver":0,"layPics":0,"layWorst":-0.34000000000000696,"dunks":57,"dunkOver":0,"letgo":3743,"rise":1667,"above":155,"leapMax":155.4224546196591,"drops":0}
+  shoulder >3 over neck (pictures, worst):
+     54 / 28.3 free/-/shot att ball
+     8 / 11.3 held/shot/layup att ball
+     7 / 13.8 held/shot/- att ball
+     6 / 8.2 dribble/-/chest att ball
+     4 / 8.2 held/chest/- att ball
+     2 / 10 held/shot/- att air ball
+     1 / 3.2 held/-/shot att ball
+     1 / 3.4 held/-/- att ball
+     1 / 3.8 held/shot/shot att air ball
+  leaps >45 cm: 1665
+     421 dribble/- off > dribble/- off none was none
+     277 dribble/- help > dribble/- help none was none
+     145 free/- help > free/- help none was none
+     129 free/- off > free/- off none was none
+     127 held/- off > held/- off none was none
+     83 held/- help > held/- help none was none
+     58 free/- dfn > free/- dfn none was none
+     45 free/- att > free/- att none was none
+     37 held/- dfn > held/shot dfn was none
+     35 held/- dfn > held/- dfn was none
+drawn elsewhere by >3 cm:
+     569 runs 938 pics 62.6 cm let go | held/-/chest help
+     198 runs 325 pics 65.1 cm let go | dribble/-/chest help
+     91 runs 140 pics 54.5 cm let go | held/-/- help
+     91 runs 121 pics 47.1 cm let go | free/-/chest help
+     82 runs 104 pics 36.8 cm let go | held/-/shot help
+     37 runs 76 pics 57.6 cm let go | held/chest/chest help
+     35 runs 60 pics 49.4 cm let go | held/-/dunk help
+     30 runs 37 pics 22.4 cm let go | free/-/- help
+     29 runs 53 pics 92.2 cm let go | held/shot/chest help
+     28 runs 41 pics 28 cm let go | dribble/-/shot help
+     26 runs 45 pics 58 cm let go | dribble/-/- help
+     22 runs 183 pics 62.7 cm let go | held/-/chest att
+     19 runs 39 pics 48.9 cm let go | free/-/shot help
+     17 runs 21 pics 21.1 cm let go | dribble/-/dunk help
+     15 runs 350 pics 28.6 cm gone asked | free/-/layup att air
+     15 runs 38 pics 60.8 cm let go | held/-/chest help air
+     13 runs 46 pics 50.1 cm let go | free/-/chest help air
+     10 runs 13 pics 19.1 cm let go | free/-/dunk help
+     8 runs 80 pics 44.4 cm let go | held/-/- att
+     8 runs 13 pics 28.6 cm asked | held/-/chest help
+     8 runs 26 pics 25 cm let go | free/-/shot dfn
+     8 runs 11 pics 40.6 cm let go | dribble/-/layup help
+     8 runs 9 pics 19.1 cm let go | free/-/layup help
+     8 runs 14 pics 30.1 cm let go | held/chest/- help
+     7 runs 51 pics 41.4 cm let go | held/-/shot att
+
+== 5v5, seeds 11,31,32: 32400 pictures, play differs in 0
+before {"layups":9,"layOver":4,"layPics":23,"layWorst":12.18999999999999,"dunks":12,"dunkOver":1,"letgo":1221,"rise":510,"above":46,"leapMax":168.42846493392975,"drops":1}
+  shoulder >3 over neck (pictures, worst):
+     20 / 12.2 free/-/layup att ball
+     12 / 35.4 free/-/shot att ball
+     12 / 12.1 free/-/dunk att ball
+     8 / 14.6 held/shot/shot att ball
+     3 / 11.2 free/-/layup att air ball
+     3 / 3.3 held/dunk/chest att air shot
+     1 / 4.4 held/-/shot att ball
+  leaps >45 cm: 1606
+     494 dribble/- spot > dribble/- spot none was none
+     273 free/- spot > free/- spot none was none
+     136 dribble/- off > dribble/- off none was none
+     109 dribble/- help > dribble/- help none was none
+     70 free/- help > free/- help none was none
+     57 held/- spot > held/- spot none was none
+     48 held/- off > held/- off none was none
+     39 free/- off > free/- off none was none
+     31 held/- spot > held/- spot was none
+     27 free/- dfn > free/- dfn none was none
+build {"layups":9,"layOver":0,"layPics":0,"layWorst":-2.760000000000007,"dunks":12,"dunkOver":0,"letgo":1221,"rise":508,"above":47,"leapMax":168.42846493392975,"drops":1}
+  shoulder >3 over neck (pictures, worst):
+     12 / 35.4 free/-/shot att ball
+     8 / 14.6 held/shot/shot att ball
+     3 / 3.3 held/dunk/chest att air shot
+     1 / 4.4 held/-/shot att ball
+  leaps >45 cm: 1599
+     494 dribble/- spot > dribble/- spot none was none
+     274 free/- spot > free/- spot none was none
+     136 dribble/- off > dribble/- off none was none
+     109 dribble/- help > dribble/- help none was none
+     72 free/- help > free/- help none was none
+     57 held/- spot > held/- spot none was none
+     49 held/- off > held/- off none was none
+     37 free/- off > free/- off none was none
+     31 held/- spot > held/- spot was none
+     27 free/- dfn > free/- dfn none was none
+drawn elsewhere by >3 cm:
+     10 runs 78 pics 129.3 cm let go | free/-/chest spot
+     7 runs 55 pics 124.6 cm let go | free/-/shot spot
+     5 runs 43 pics 55.6 cm let go | held/-/- off air
+     4 runs 107 pics 21.4 cm gone asked | free/-/layup att air
+     4 runs 23 pics 75.1 cm let go | free/-/shot help
+     3 runs 27 pics 69.5 cm let go | free/-/shot att
+     3 runs 28 pics 51.7 cm let go | held/-/chest att air
+     3 runs 26 pics 55.5 cm let go | held/-/shot att
+     3 runs 19 pics 99.8 cm let go | free/-/dunk spot
+     2 runs 18 pics 73.5 cm let go | free/-/shot off
+     2 runs 12 pics 8.6 cm let go up | free/-/dunk dfn
+     2 runs 18 pics 52.1 cm let go | held/-/chest att
+     2 runs 4 pics 4.6 cm let go | held/-/chest help air
+     2 runs 16 pics 49.3 cm let go | free/-/chest att air
+     2 runs 15 pics 12.6 cm let go | free/-/chest dfn
+     2 runs 19 pics 99.6 cm let go | free/-/chest off
+     2 runs 12 pics 25.8 cm let go | dribble/-/chest help air
+     1 runs 10 pics 19 cm gone asked | free/-/layup att
+     1 runs 9 pics 51.1 cm let go | held/-/layup att air
+     1 runs 9 pics 29.4 cm let go | held/chest/chest dfn
+     1 runs 9 pics 49.2 cm let go | held/-/shot help
+     1 runs 8 pics 10.5 cm let go up | held/-/chest dfn air
+     1 runs 9 pics 3.4 cm gone asked | free/-/dunk att
+     1 runs 6 pics 38.7 cm let go | held/-/shot dfn
+     1 runs 8 pics 45.6 cm let go | held/shot/chest help

@@ -1,0 +1,20 @@
+// look.js: scenes.js in a page, seen by the game's own camera, the version before above and the build below. node look.js BEFORE BUILD OUTDIR
+const path = require('path'), fs = require('fs'), [b0, b1, out] = process.argv.slice(2).map(p => path.resolve(p)), SC = require('./scenes.js'); fs.mkdirSync(out, { recursive: true });
+const WANT = [
+ ['layup', 'layup', { r: 9, deg: 30, d: 2.7, h: 8, after: 'run', k: 0.6 }, 'rel', [-14, -6, 0, 6, 11, 14, 16, 18, 20, 22, 24, 26, 30, 40]],
+ ['layup-still', 'layup', { r: 9, deg: -30, d: 2.7, h: 8, after: 'still' }, 'rel', [-14, -6, 0, 6, 11, 14, 16, 18, 20, 22, 24, 26, 30, 40]],
+ ['pass', 'pass', { btn: 'pass', run: 0, h: 1 }, 'rel', [-12, -6, -2, 0, 2, 4, 6, 8, 12, 16, 20, 22, 24, 30]],
+ ['tap3', 'tap', { h: 3 }, 'up', [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 18]],
+ ['block-newman', 'tap', { h: 40, jump: 1 }, 'up', [-1, 1, 3, 6, 10, 16, 24, 32, 38, 40, 42, 45, 48, 52], '?man=new'],
+ ['tap8', 'tap', { h: 8 }, 'up', [-1, 0, 2, 4, 6, 7, 8, 9, 10, 12, 14, 16, 18, 24]] ].filter(w => !process.argv[5] || process.argv[5].split(',').includes(w[0]));
+(async () => { for (const [name, kind, o, zero, at, query] of WANT) { const rows = [];
+  for (const dir of [b0, b1]) { const { open, launch, ROOT } = require(path.join(dir, 'tools/page')); const b = await launch(), { page, errors } = await open(b, ROOT, { freeze: true, noTitle: true, query });
+   const code = AT => `(() => { ${SC} let now = performance.now(); Object.defineProperty(performance, 'now', { value: () => now, configurable: true }); const real = renderer.render.bind(renderer); let shoot = false; renderer.render = (...a) => { if (shoot) real(...a); };
+     gameMenu.stopBackdrop(); gameMenu.close(); P.foulsOn = false; if (${JSON.stringify(query || '')}) nmStart(); BODY(); let pad = AV_NEUTRAL; input.sample = () => pad; const it = SCN.${kind}(${JSON.stringify(o)}), S = [], shots = []; let i = 0, q; const T = ${JSON.stringify(AT)};
+     while (!(q = it.next()).done && i < 900) { pad = q.value; now += 1000 / 60; shoot = !!T && T.includes(i); frame(now); if (shoot) { const p = playerBody.translation(), v = new THREE.Vector3(p.x, p.y + 0.35, p.z); activeCam.updateMatrixWorld(); v.project(activeCam); const C = renderer.domElement, X = (v.x + 1) / 2 * C.width, Y = (1 - v.y) / 2 * C.height, w = 190, h = 250, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(C, X - w / 2, Y - h * 0.62, w, h, 0, 0, w, h); shots.push(c.toDataURL('image/jpeg', 0.92)); }
+       S.push([ctl.state, !!pdef.armUp, !!ctl.pending, typeof nmOn === 'function' && nmOn() ? NM.who : '']); i++; }
+     return JSON.stringify({ S, shots }); })()`;
+   const S = JSON.parse(await page.evaluate(code(null))).S; const z = zero === 'up' ? S.findIndex(s => s[1]) : S.findIndex((s, i) => i > 20 && s[0] !== 'held' && s[0] !== 'dribble' && ['held', 'dribble'].includes(S[i - 1][0]));
+   await page.close(); const p2 = await open(b, ROOT, { freeze: true, noTitle: true, query }); const r = JSON.parse(await p2.page.evaluate(code(at.map(a => a + z)))); if (p2.errors.length) console.log("  ", p2.errors[0].slice(0, 200)); console.log(name, path.basename(dir), 'drawn by', JSON.stringify([...new Set(S.map(s => s[3]))]), 'zero at', z, 'pictures', r.shots.length, 'errors', p2.errors.length); rows.push(r.shots);
+   if (dir === b1) { const pg = await b.newPage({ viewport: { width: 190 * at.length, height: 540 } }); await pg.setContent('<body style="margin:0;background:#fff;font:13px sans-serif">' + rows.map((R, k) => `<div style="height:270px;white-space:nowrap"><div style="height:18px">${k ? 'the build' : 'the version before'}</div>` + R.map((u, j) => `<span style="display:inline-block;width:190px;position:relative"><img src="${u}"><b style="position:absolute;left:4px;top:2px;background:#fff">${at[j]}</b></span>`).join('') + '</div>').join('')); await pg.screenshot({ path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 80 }); }
+   await b.close(); } } })().catch(e => { console.log(e.stack.slice(0, 1500)); process.exit(1); });

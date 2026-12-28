@@ -1,0 +1,159 @@
+== 1v1
+ASKED FOR
+  has the ball {"pics":27057,"lower":10,"most":20}
+  off the ball {"pics":3574,"lower":0,"most":0}
+  hand up {"pics":2207,"lower":0,"most":0}
+  off the ball, in the air {"pics":1370,"lower":0,"most":0}
+  off the ball, ball loose {"pics":1103,"lower":0,"most":0}
+  his dunk {"pics":988,"lower":0,"most":0}
+  loose ball {"pics":804,"lower":0,"most":0}
+  loose ball, in the air {"pics":602,"lower":0,"most":0}
+  his shot {"pics":425,"lower":0,"most":0}
+  his layup {"pics":283,"lower":0,"most":0}
+  the ball just left it: layup {"pics":273,"lower":225,"most":29.9}
+  the ball just left it: dunk {"pics":124,"lower":50,"most":3.7}
+  off the ball, in the air, ball loose {"pics":100,"lower":0,"most":0}
+LET GO FROM OVER THE SHOULDER: n, middle pictures to under it before > build
+  hand up, in the air 27 5 > 5 sooner by 3 or more 0 later 0
+  hand up 23 5 > 5 sooner by 3 or more 0 later 0
+  off the ball, in the air 22 5 > 3 sooner by 3 or more 5 later 0
+  his dunk, in the air 19 4 > 4 sooner by 3 or more 0 later 0
+  loose ball, in the air 17 29 > 29 sooner by 3 or more 1 later 0
+  has the ball 15 1 > 0 sooner by 3 or more 4 later 0
+  the ball just left it: layup 13 5 > 4 sooner by 3 or more 0 later 0
+  his layup, in the air 9 4 > 4 sooner by 3 or more 0 later 0
+  loose ball 8 11 > 11 sooner by 3 or more 0 later 0
+  his shot, in the air 5 54 > 54 sooner by 3 or more 0 later 0
+  the ball just left it: layup, in the air 2 5 > 5 sooner by 3 or more 0 later 0
+  off the ball, ball loose 2 14 > 6 sooner by 3 or more 2 later 0
+  the ball just left it: dunk, in the air 2 5 > 4 sooner by 3 or more 0 later 0
+  the ball just left it: dunk 1 3 > 3 sooner by 3 or more 0 later 0
+1-41 371 man 1 L off the ball, in the air: 5 > 2
+1-41 865 man 0 L has the ball: 4 > 0
+1-41 2917 man 0 R has the ball: 7 > 0
+1-41 6650 man 1 L off the ball, ball loose: 9 > 5
+1-42 733 man 1 L has the ball: 6 > 1
+1-42 1035 man 0 R off the ball, ball loose: 14 > 6
+1-42 9058 man 0 L off the ball, in the air: 5 > 2
+1-42 10630 man 1 L loose ball, in the air: 6 > 2
+1-43 944 man 0 R off the ball, in the air: 6 > 3
+1-43 2085 man 0 L off the ball, in the air: 7 > 2
+1-43 4755 man 0 L off the ball, in the air: 7 > 4
+1-43 6950 man 1 L has the ball: 9 > 0
+== 2v2
+ASKED FOR
+  has the ball {"pics":86744,"lower":25,"most":35}
+  off the ball {"pics":16647,"lower":0,"most":0}
+  hands out for a pass {"pics":10368,"lower":0,"most":0}
+  hand up {"pics":10069,"lower":12,"most":34.3}
+  loose ball {"pics":8602,"lower":10,"most":21.7}
+  off the ball, ball loose {"pics":3962,"lower":0,"most":0}
+  his chest {"pics":2946,"lower":5,"most":5.8}
+  his shot {"pics":2518,"lower":0,"most":0}
+  loose ball, in the air {"pics":2426,"lower":0,"most":0}
+  off the ball, in the air {"pics":1713,"lower":0,"most":0}
+  his dunk {"pics":1078,"lower":0,"most":0}
+  off the ball, in the air, ball loose {"pics":708,"lower":1,"most":9}
+  his layup {"pics":373,"lower":0,"most":0}
+  the ball just left it: dunk {"pics":349,"lower":40,"most":24.2}
+  the ball just left it: layup {"pics":297,"lower":232,"most":27.6}
+LET GO FROM OVER THE SHOULDER: n, middle pictures to under it before > build
+  hand up 150 5 > 5 sooner by 3 or more 0 later 0
+  loose ball, in the air 76 29 > 29 sooner by 3 or more 0 later 0
+  has the ball 50 4 > 0 sooner by 3 or more 20 later 0
+  hand up, in the air 38 5 > 5 sooner by 3 or more 0 later 0
+  loose ball 29 30 > 30 sooner by 3 or more 2 later 0
+  hands out for a pass 26 0 > 0 sooner by 3 or more 2 later 0
+  his dunk, in the air 26 4 > 4 sooner by 3 or more 0 later 0
+  his shot, in the air 24 53 > 53 sooner by 3 or more 0 later 0
+  off the ball, in the air 17 5 > 3 sooner by 3 or more 6 later 1
+  the ball just left it: layup 16 5 > 4 sooner by 3 or more 0 later 0
+  off the ball 16 5 > 4 sooner by 3 or more 0 later 0
+  the ball just left it: dunk, in the air 16 4 > 4 sooner by 3 or more 0 later 0
+  his layup, in the air 10 4 > 4 sooner by 3 or more 0 later 0
+  the ball just left it: dunk 10 3 > 3 sooner by 3 or more 0 later 0
+  off the ball, ball loose 7 5 > 3 sooner by 3 or more 1 later 0
+  has the ball, in the air 6 5 > 0 sooner by 3 or more 1 later 0
+  his chest, in the air 5 3 > 3 sooner by 3 or more 0 later 0
+  the ball just left it: layup, in the air 4 4 > 4 sooner by 3 or more 0 later 0
+  off the ball, in the air, ball loose 3 11 > 11 sooner by 3 or more 1 later 0
+  his chest 2 7 > 7 sooner by 3 or more 0 later 0
+  his shot 1 26 > 26 sooner by 3 or more 0 later 0
+2-11 974 man 1 L has the ball: 6 > 1
+2-11 6148 man 0 L has the ball: 6 > 0
+2-12 3186 man 2 L has the ball: 6 > 0
+2-12 9839 man 2 L has the ball: 5 > 0
+2-12 10592 man 1 L has the ball: 7 > 0
+2-21 4003 man 0 L has the ball: 4 > 0
+2-22 4019 man 3 L off the ball, in the air: 5 > 2
+2-22 6411 man 2 L loose ball: 8 > 5
+2-22 10621 man 0 L off the ball, in the air: 5 > 2
+2-22 10621 man 0 R off the ball, in the air: 6 > 3
+2-22 10621 man 2 L off the ball, in the air: 6 > 3
+2-23 449 man 3 L has the ball: 4 > 0
+2-23 968 man 2 L off the ball, in the air, ball loose: 4 > 1
+2-23 1729 man 3 R has the ball: 7 > 3
+2-23 7654 man 1 R has the ball: 7 > 1
+2-23 9698 man 0 R has the ball: 5 > 0
+2-24 8785 man 0 R has the ball: 7 > 1
+2-25 1175 man 3 L off the ball, in the air: 5 > 1
+2-25 1175 man 3 R off the ball, in the air: 6 > 3
+2-25 6184 man 2 R has the ball: 4 > 0
+2-25 7928 man 0 R has the ball: 8 > 0
+2-25 9158 man 3 L loose ball: 7 > 4
+2-25 10429 man 0 L has the ball: 7 > 1
+2-26 4115 man 3 R has the ball: 7 > 2
+2-26 5757 man 3 L has the ball, in the air: 5 > 0
+2-26 5873 man 2 L has the ball: 6 > 3
+2-26 8176 man 3 R has the ball: 7 > 1
+2-27 571 man 0 R hands out for a pass: 5 > 1
+2-27 746 man 0 R hands out for a pass: 6 > 1
+2-27 5224 man 0 L has the ball: 5 > 0
+2-28 2699 man 2 L has the ball: 7 > 1
+2-28 9578 man 2 R has the ball: 8 > 2
+2-28 10527 man 3 R off the ball, ball loose: 9 > 5
+== 5v5
+ASKED FOR
+  has the ball {"pics":23958,"lower":2,"most":8.1}
+  off the ball {"pics":8371,"lower":0,"most":0}
+  hand up {"pics":5481,"lower":7,"most":10}
+  hands out for a pass {"pics":5286,"lower":0,"most":0}
+  loose ball {"pics":3097,"lower":0,"most":0}
+  off the ball, ball loose {"pics":1705,"lower":0,"most":0}
+  his chest {"pics":852,"lower":4,"most":15.9}
+  his shot {"pics":724,"lower":0,"most":0}
+  off the ball, in the air, ball loose {"pics":670,"lower":0,"most":0}
+  loose ball, in the air {"pics":655,"lower":0,"most":0}
+  off the ball, in the air {"pics":608,"lower":0,"most":0}
+  his dunk {"pics":406,"lower":0,"most":0}
+  his layup {"pics":105,"lower":0,"most":0}
+  the ball just left it: layup {"pics":87,"lower":73,"most":20}
+  the ball just left it: dunk {"pics":84,"lower":17,"most":18.9}
+LET GO FROM OVER THE SHOULDER: n, middle pictures to under it before > build
+  hand up 77 5 > 5 sooner by 3 or more 0 later 0
+  off the ball 37 3 > 3 sooner by 3 or more 1 later 4
+  loose ball, in the air 23 29 > 29 sooner by 3 or more 0 later 0
+  hand up, in the air 16 6 > 6 sooner by 3 or more 0 later 0
+  his dunk, in the air 11 3 > 3 sooner by 3 or more 0 later 0
+  has the ball 10 0 > 0 sooner by 3 or more 0 later 0
+  off the ball, in the air, ball loose 7 6 > 4 sooner by 3 or more 2 later 0
+  the ball just left it: dunk 7 3 > 3 sooner by 3 or more 0 later 0
+  loose ball 7 6 > 4 sooner by 3 or more 3 later 0
+  hands out for a pass 6 0 > 0 sooner by 3 or more 0 later 0
+  off the ball, in the air 4 7 > 4 sooner by 3 or more 2 later 0
+  his shot, in the air 3 53 > 53 sooner by 3 or more 0 later 0
+  has the ball, in the air 2 0 > 0 sooner by 3 or more 0 later 0
+  the ball just left it: layup 2 4 > 4 sooner by 3 or more 0 later 0
+  off the ball, ball loose 2 3 > 1 sooner by 3 or more 0 later 0
+  his layup, in the air 2 3 > 3 sooner by 3 or more 0 later 0
+  the ball just left it: layup, in the air 2 5 > 4 sooner by 3 or more 0 later 0
+  the ball just left it: dunk, in the air 1 3 > 3 sooner by 3 or more 0 later 0
+  his chest, in the air 1 4 > 4 sooner by 3 or more 0 later 0
+5-11 5755 man 7 R off the ball, in the air, ball loose: 7 > 4
+5-11 6581 man 5 L off the ball: 3 > 0
+5-11 9090 man 1 L off the ball, in the air, ball loose: 7 > 4
+5-31 3391 man 2 R off the ball, in the air: 7 > 4
+5-31 9265 man 2 R loose ball: 5 > 1
+5-32 1420 man 1 L loose ball: 7 > 1
+5-32 4954 man 0 R off the ball, in the air: 7 > 4
+5-32 7189 man 1 L loose ball: 6 > 2

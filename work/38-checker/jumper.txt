@@ -1,0 +1,30 @@
+before { "1 shot": { "n": 27, "after": 1, "afterWorst": 15.9, "before": 2, "beforeWorst": 21.9, "landed": 1
+ }, "1 dunk": { "n": 23, "after": 0, "afterWorst": 0.2, "before": 2, "beforeWorst": 18.6, "landed": 0
+ }, "1 layup": { "n": 22, "after": 12, "afterWorst": 23.3, "before": 0, "beforeWorst": 1.4, "landed": 9
+ }, "2 shot": { "n": 98, "after": 5, "afterWorst": 28.3, "before": 2, "beforeWorst": 18.8, "landed": 5
+ }, "2 layup": { "n": 18, "after": 14, "afterWorst": 22.2, "before": 0, "beforeWorst": -1.5, "landed": 10
+ }, "2 dunk": { "n": 30, "after": 4, "afterWorst": 25.7, "before": 0, "beforeWorst": 1.8, "landed": 4
+ }, "5 shot": { "n": 31, "after": 1, "afterWorst": 35.4, "before": 2, "beforeWorst": 14.6, "landed": 1
+ }, "5 layup": { "n": 6, "after": 4, "afterWorst": 12.2, "before": 0, "beforeWorst": -2.1, "landed": 3
+ }, "5 dunk": { "n": 7, "after": 1, "afterWorst": 12.1, "before": 0, "beforeWorst": 0.5, "landed": 1
+ }
+}
+build { "1 shot": { "n": 27, "after": 1, "afterWorst": 15.9, "before": 0, "beforeWorst": 2.5, "landed": 1
+ }, "1 dunk": { "n": 23, "after": 0, "afterWorst": -3.5, "before": 0, "beforeWorst": 1.2, "landed": 0
+ }, "1 layup": { "n": 22, "after": 0, "afterWorst": -2.2, "before": 0, "beforeWorst": 1.4, "landed": 0
+ }, "2 shot": { "n": 98, "after": 5, "afterWorst": 28.3, "before": 1, "beforeWorst": 11.3, "landed": 5
+ }, "2 layup": { "n": 18, "after": 0, "afterWorst": -0.3, "before": 0, "beforeWorst": -1.5, "landed": 0
+ }, "2 dunk": { "n": 30, "after": 1, "afterWorst": 13.8, "before": 0, "beforeWorst": 1.8, "landed": 1
+ }, "5 shot": { "n": 31, "after": 1, "afterWorst": 35.4, "before": 2, "beforeWorst": 14.6, "landed": 1
+ }, "5 layup": { "n": 6, "after": 0, "afterWorst": -2.9, "before": 0, "beforeWorst": -2.1, "landed": 0
+ }, "5 dunk": { "n": 7, "after": 0, "afterWorst": -5, "before": 0, "beforeWorst": 0.5, "landed": 0
+ }
+}
+1-43 6763 shot man 0 15.9 at +12 on the floor
+2-23 6501 shot man 3 25.6 at +4 on the floor
+2-24 6406 shot man 0 28.3 at +1 on the floor
+2-25 9061 shot man 0 17.3 at +21 on the floor
+2-27 5019 dunk man 1 13.8 at +56 on the floor
+2-27 10573 shot man 0 16.4 at +20 on the floor
+2-28 2603 shot man 1 11.0 at +1 on the floor
+5-31 3369 shot man 1 35.4 at +1 on the floor
