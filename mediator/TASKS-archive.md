@@ -13641,3 +13641,61 @@ Verdict (Mediator): **Not done, 28 Dec 2026, 15:31.** Used as a player does, on 
 130 minutes against 110. The Agent named both misses itself, honestly and with numbers. What follows: M211, which waits for the new man (F), since the fault sits in the low dribble that he brings anew.
 Outside review (after two misses): -
 CJ's game: -
+
+## M210: Ball trial F comes to a stop, until CJ says it is right
+Status: Done        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
+Owner: agent
+Result: mostly | CJ says the stop is right and it is locked; one "must not change" is missed: pushed a new way in the middle of a stop he is sometimes slower to get going than before (10 of 96), about as often quicker.
+Area: tools/motion-oneshot/man-f/ (on the branch motion-oneshot), docs/mocap-pipeline.md
+CJ: -
+Roadmap: line 2, fix what learning reveals (his feet and movement notes)
+Born from: M209, what was left of CJ's points 1 and 2 (27 Dec 02:07)
+Why: CJ, 26 Dec 03:02: "lock down the fundamentals ... i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
+27 Dec, 02:07, on the way into the idle: "some cycles it's tiny, some it's not so bad" (the shoulder on the first bounce); "looks better, a hair too slow. if it was a casual lean into idle it would be good as is, if he snaps back into trying to guard the ball it'd be too slow".
+Known:
+- **The idle is locked** (M209, verdict in `mediator/TASKS-archive.md`; `man-f/lock.js`). He stands right; what is still wrong comes before he stands.
+- Counted, the 24 stops of `man-f/rounds.js` from the moment the stick is let go (`lab`, `work/45-mediator/stops.js`; how to run it is in the README there), middle and worst: at rest after 0.63 and 0.89 s (F 1.88 and 2.98); hips below the stand 7 and 23 cm; head below it 6 and 31; the ball from his hips 71 and 104; fingers under the ball 0.03 and 0.38 s; feet slide on the floor 1 and 22.
+- Looked at (`worst-stops.jpg` there): stop 7, let go in a turn, he drops low, the arm goes out straight and the ball flies a metre ahead, then he stands up. Stop 13 has the same numbers. Stop 1, he comes round with the ball held still in front of his leg, fingers under it, for 0.4 s. Stop 5, the ball starts at his head and ends far out in front.
+- In 1 of 24 the free arm goes through the ball for a moment as the stick is let go (M209 Results).
+- The lunge begins in the turn, before the stick is let go. What he does while the stick is over belongs to the turns, a later part.
+- An older man failed on stops because they faded into the stand ("floaty", M193). A stop ends on a foot.
+Question it answers: does he stop like a player, from anything he was doing?
+Could never produce: a better run, turn, start, hand change or sprint. Those get their own turn.
+Passes if: CJ says the stop is right.
+Spec:
+(1) **First version, within 45 minutes:** from the moment the stick is let go until he stands. No lunge: he comes up or down to the height of the stand once and does not go past it by much; the arm keeps its bend and the ball stays with him; the hand is on top or on the side of the ball, never under it; the free arm never meets it. He brakes on his feet, a planted foot stays where it is, and the last step puts him in the stand. No shoulder drop on the first bounce.
+(2) **Two ways in (CJ, 02:07):** casual, at the speed he called "good as is" (round 2, nine tenths in after 0.63 s), when he is let go from a walk or an easy jog; quick, when he snaps back to guard the ball. On the page quick is L2 held as he stops; from full speed without L2 something between the two. L2 does nothing else here. How quick is yours to choose, his eye decides.
+(3) **Look at it before he does:** all 24 stops in strips, a picture every 0.1 s, from the page's camera and the side (`strip.py`), the 24 beside each other so that the odd one shows. Write in plain words what you see before you look at a number. If you would not show it to a friend, mend that first.
+(4) **The same page at the same address** (M209 Results), now called "F, part 2: the stop". Two buttons: the new one, and the one before it (`d54debd`). He runs, turns and stops as he likes. L2 is read as on the pages before.
+(5) **Then his list,** as in M209: word for word under Results, one line an item, all of it, in his order; after each round which are mended, which are not and why. An item is off only when he says so. Never ask "is this good?"; ask what is still wrong.
+(6) What he names that is not the stop (the run, a turn, a start) is written down under Results for its own turn, not mended here. If a stop can't be right because of the turn before it, say so at once.
+(7) **Lock it** once he says it is right: a test like `lock.js`, over the 24 stops.
+Not allowed: sliders; letters to choose from; other parts of him.
+Must not change: the idle (`lock.js` stays 0.00 once he stands); F while the stick is over (`same.js`, 0); never answers a new push of the stick later than now, also in the middle of a stop.
+Switch: none (the sandbox).
+Pass lines (the Agent's), at the first version and at the lock:
+1. `stops.js`, all 24: hips never more than 12 cm below the stand once he is let go, unless they were lower at that moment, and then only upward; fingers under the ball under 0.1 s; no planted foot slides more than 3 cm; free arm never in the ball; no hand over 12 m/s.
+2. `lock.js` and `same.js` as they are.
+3. The page as claude.ai serves it, with a made-up pad, L2 too.
+Reading rule: his eye outweighs line 1. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
+Expected in CJ's game: nothing yet. When the fundamentals are locked, this man takes the place of the one in `?man=new`.
+Results (Agent):
+**First version, 27 Dec, 02:51** (17 minutes). To test: branch `motion-oneshot`, `c63f820`, `man-f/stand.js` ("THE STOP"), a few lines in `hand.js`; how it works in that branch's `docs/mocap-pipeline.md`, last section. Page, same address: https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd (private), "F, part 2: the stop", buttons New stop and Before.
+- **What it is:** let go, he plans the whole stop at once (how far, how long, two to four steps, the last two the stand's own feet) and no longer asks F's recordings, some of which lunge. **The braking steps are made by me, not recorded.** Casual under 2.7 m/s, quick with L2 (Shift or C on the keys), in between from faster.
+- **What I saw** (`man-f/strips/stops.jpg`: all 24, every 0.1 s from the page's camera; about two thirds of them from the side too, 8 with L2; never at full speed): he brakes in two to four steps, trunk comes into the stand once, no lunge of its own, ball beside him. Not good yet: from an upright run he is quite straight in the middle of the stop and only then leans into the stand. Stops 7, 13 and 21 begin with the arm out and the ball far ahead, because the turn before left it there; he brings it in within 0.3 to 0.6 s. In stop 15 F changes hands just as the stick is let go.
+- **Line 1** (`node stops.js`, before, then new; middle and worst of 24): hips under the stand 7 and 23, now 3 and 23 cm; fingers under the ball 0.03 and 0.38, now 0.00 and 0.10 s; ball from his hips 71 and 104, now 65 and 97 cm; planted foot slides 0.5 cm at most (0.5); hand 10.8 m/s at most (11.3); at rest after 0.66 s (0.63), with L2 0.51; nine tenths in the stand after 0.57 s (0.67), with L2 0.45.
+  **Missed:** hips in 1 of 24 (stop 13: already 17 cm low in the turn, 6 more in the tenth of a second while the stick comes back, before my stop begins); free arm in 1 of 24 (stop 15, half a centimetre, the same tenth). Both are F's last steps while the stick comes back. With L2 also fingers under the ball 0.12 s in stop 3, and that one is my stop's own.
+- **Line 2:** `same.js` 0 and 0. `lock.js` could not stay as it was: it began at the moment of letting go, so any other stop fails it. Now the old man is held to the locked minute (0.00), and the new man, from the moment he stands, to the old man (0.00 cm for a minute; mean pose 0.07 cm from the locked one). It still catches a broken knee and a quicker bounce.
+- **Line 3:** `page-test.js`, sandboxed frame, made-up pad: casual, full and L2 stops, hand change, both buttons, no errors. Not tried on claude.ai itself.
+- **Not met: "never answers a new push later than now, also in the middle of a stop".** He answers in the same step, but pushed back the other way he may still carry more speed. 96 pushes in the middle of a stop, time to 1 m/s the new way: the same on average (0.005 s sooner), over 0.05 s sooner in 13, over 0.05 s later in 10, at worst 0.61 against 0.28 s. Out of the stand as before.
+- **Also counted, not in the lines:** the ball goes through a leg for a moment in 6 of 24, at most 6 cm deep (stop 14). The man before: in 4, at most 7.
+**His list** (word for word, off only when he says so):
+- 28 Dec, 15:37, on the first version: "cant really tell much difference, just that it's quicker when he stops. did much else change?" Nothing named as wrong yet. Told him: no, not much he could see; quicker into the stand is the main thing (0.67 to 0.57 s in the middle, the slowest 1.21 to 0.65), the rest shows in a few odd stops. Asked him whether the quicker stop feels right, L2 too, and what still looks wrong.
+- 28 Dec, 15:39, his answers: whether it is too quick, too slow or right, L2 too: "yup seems good now". What still looks wrong: "honestly nothing stands out in the stand and transition to it". So nothing is left on his list.
+**Locked, 28 Dec** (`motion-oneshot`, `6a5d953`): `node lock-stop.js`, the 24 stops with and without L2, 0.00 cm from `lock-stop.json`; `lock-stop.js broken`: a stop a little longer, a body a little later and a slower L2 are all caught. `lock.js` and `same.js` as before. The man himself is the one CJ played (`c63f820`), nothing changed since.
+- **For the turns' own turn:** let go in the middle of some turns, he starts the stop low, with the arm out and the ball far ahead (stops 7, 13, 21). A change to the turns or the run moves the locked stops: CJ looks at the stop again then, and the lock is written anew.
+Verdict (Mediator): **Done, 28 Dec 2026, 15:44.** "Passes if" is CJ's word: 15:39 "yup seems good now", "honestly nothing stands out in the stand and transition to it"; to me at 15:43 "the stop itself looked fine, just a few quirks from the other animations, not related to the stop itself". Run by me on `6a5d953`: `lock.js` 0.00 and both broken men caught, `same.js` 0 and 0, `stops.js` as reported. **Looked at**, all 24 stops every 0.1 s: he comes in on his feet, the trunk goes into the stand once, the ball stays beside him. The odd ones (7, 13, 21) are low with the arm out at the moment the stick is let go: that is the turn, not the stop, and he comes out of it in about half a second.
+The missed "never later" (pushed a new way in the middle of a stop: over 0.05 s later in 10 of 96, sooner in 13, worst 0.61 against 0.28 s) is accepted, because CJ did not feel it, and goes into M212, where setting off is built. The ball through a leg in 6 of 24 (4 before): written down for the end, `docs/asked-for.md`.
+First version in 17 minutes of 45, right the first time.
+Outside review (after two misses): -
+CJ's game: -
