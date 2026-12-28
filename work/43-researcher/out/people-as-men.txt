@@ -1,0 +1,18 @@
+CMU 05           0.1 min, half seconds 10, alarms 0, faults 0: 
+CMU 06           1.3 min, half seconds 160, alarms 42, faults 10: ANGLE trunk to the side 3% worst x4.69; ANGLE head down 7% worst x1.38; KNEE falls in 1% worst x2.57; SNAP hips 1% worst x2.23; ANGLE trunk forward 3% worst x1.33; SHOULDER up and down in 1 s 3% worst x1.15; BODY arm in a leg 1% worst x1.48; ANGLE wrist bent 1% worst x1.20; SPEED head 1% worst x1.19; ANGLE hips high 1% worst x1.07
+CMU 113          1.7 min, half seconds 206, alarms 6, faults 1: BALANCE leans past his feet while slow 2% worst x1.65
+CMU 114          1.4 min, half seconds 175, alarms 33, faults 5: ARM STILL free arm 8% worst x1.64; ARM STILL free arm bent and still 5% worst x1.41; BODY arm in the trunk 2% worst x1.71; BODY arm in a leg 2% worst x1.23; ANGLE chest turned from the hips 2% worst x1.26
+CMU 132          3.0 min, half seconds 363, alarms 48, faults 2: ANGLE ankle stretched 7% worst x1.28; BACK goes backward 3% worst x1.08
+CMU 136          1.0 min, half seconds 127, alarms 9, faults 2: BACK goes backward 5% worst x1.61; ARM STILL free arm 4% worst x1.21
+CMU 137          0.7 min, half seconds 82, alarms 1, faults 0: 
+CMU 15           4.9 min, half seconds 586, alarms 18, faults 1: SNAP hips 1% worst x1.90
+CMU 29           0.2 min, half seconds 22, alarms 1, faults 0: 
+CMU 37           0.1 min, half seconds 9, alarms 0, faults 0: 
+CMU 45           0.1 min, half seconds 8, alarms 0, faults 0: 
+CMU 47           0.2 min, half seconds 22, alarms 0, faults 0: 
+CMU 49           0.1 min, half seconds 11, alarms 0, faults 0: 
+CMU 82           0.9 min, half seconds 105, alarms 51, faults 2: ANGLE head up 19% worst x3.07; BODY leg in leg 30% worst x2.07
+Robo 013         5.6 min, half seconds 674, alarms 50, faults 3: BODY leg in leg 4% worst x1.95; ARM STILL free arm bent and still 2% worst x2.13; BALANCE leans past his feet while slow 1% worst x1.15
+Robo 014         4.2 min, half seconds 501, alarms 21, faults 1: SPIN turns by himself in 10 s 100% worst x9.11
+BallPlay 011     0.0 min, half seconds 4, alarms 10, faults 3: BALL bent with no hand near 67% worst x5.99; BONE heel to ankle 50% worst x3.41; BONE foot 50% worst x2.55
+17 people, 25.3 min, faults in all 30
