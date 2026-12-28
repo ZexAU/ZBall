@@ -3,7 +3,7 @@
 1. The numbers in 43-data.md are right: what I built again or ran again came out the same or close. No fault in the scripts changes the answer.
 2. Of ten small faults of my own in F, the guard alone finds 6, three of them only just. It misses the knee that shakes after a left turn, a trembling hand, a glide as he stands and a crooked trunk in left bends.
 3. Beside the old man on the same stick, 8 of 10 give an alarm. But that works only while both men do the same: set F off 0.1 s later, with no fault in him, and it gives 4,813 new alarms.
-4. On a real basketball player it had never seen (CMU 78, 74 s) it finds 15 faults. F in as much time has 29 to 43. So it does tell F from a player, but a player does not pass it either.
+4. On a real basketball player it had never seen (CMU 78, 74 s) it finds 15 faults. F in as much time has 27 to 43. So it does tell F from a player, but a player does not pass it either.
 5. The exam, marked again my way: on 13 of 28 complaints the blamed man stands out by the right measure. Blame dealt out at random gives 5. There is something in the numbers, but it is far from a guard.
 
 Studied: `motion-oneshot` at c63f820, `main` at 1fccf47 (only `docs/DECISIONS.md` and `docs/review-lessons.md`, for CJ's words). Scripts and raw output: `work/43-checker/`.
@@ -77,7 +77,7 @@ CMU people who are in none of the researcher's groups (`unseen.js`, `out/unseen.
 1. **One loose person sets a limit.** The limit is the second-highest person's, in a "standing" that takes in anything done on the spot. So as he stands a foot may slide 47 cm a second, both feet planted he may turn 155 degrees in a second, and a hand may snap 15 times as hard as the middle person's. That is why the glide and the trembling hand pass (`out/limits-look.txt`).
 2. **15 of the 73 measures are a fault on none of the 22 men** (`out/chance.txt`). Some rightly (thigh, shin). But among them are the measures for the complaints it missed: elbow behind the shoulder, free arm wild (up and down, to and fro), ball off the palm, hand under the ball. As they stand they can't find anything.
 3. **The knee shake is almost never looked at** (7 of 422 half seconds, as the data says). That is how both his "shake" and my knee get through.
-4. **"18 others held out" is not quite so.** CMU 06 is also among the 28 the limits come from, with other takes. And the "3 times as often as held-out people" in the fault rule comes partly from the same people it is then tried on. Neither helped the tool: 06 has the most faults of the group, and without those rates the count hardly moves (47 instead of 46, `out/unseen-rate0.txt`).
+4. **"18 others held out" is not quite so.** CMU 06 is also among the 28 the limits come from, with other takes. And the "3 times as often as held-out people" in the fault rule comes partly from the same people it is then tried on. Neither helped the tool: 06 has the most faults of the group, and without those rates the count hardly moves (48 instead of 46, `out/unseen-rate0.txt`).
 5. **Something left out of Part 8.** F locked against F with the new stop is "the same to the picture" in all 120 runs without a stop: true. But the same output says that the wild stick was the same in 0 of 5 minutes and apart 93.7% of the time (`out/same-Flock-Fstop.txt`; mine, 2 minutes: 96.8%). After the first stop he is somewhere else, so as he is really played nothing can be held against the old one.
 
 ## 6. Table by table
@@ -98,3 +98,23 @@ CMU people who are in none of the researcher's groups (`unseen.js`, `out/unseen.
 - The runs on the other 21 men, the 180 minutes of F and the 21 running people were not run again. RoboMoCap and BallPlay were not fetched.
 - "Later" was run only with my first ten, not with the four put in again.
 - Whether CJ would see my ten faults. The sizes are my guess.
+
+## Against the conclusion
+Opened after everything above was pushed (commit 7ae7337). Since then only two slips in numbers were put right above (27 for 29, 48 for 47).
+
+| What it says | Does the data support it? |
+|---|---|
+| Not to be trusted alone, as a judge | **Yes.** My ten faults, the new ball player and my own marking say the same |
+| The Mediator may not say "this can't be wrong in another spot" | **Yes** |
+| "It can say for sure what did not change" | **Only for the set runs on the stick, up to the first place that differs.** After one stop the wild stick was apart 94% of the time and no minute was the same. The conclusion warns of this for the locked idle, but calls the new stop a clean case: in play it is not |
+| "It caught all twelve small faults" | **Too kind.** That any change shows as "apart" is how the tool is made. As an alarm it caught 8 of my 10, and one of those with only 2 half seconds. The glide and the trembling hand show as "different" with nothing said about what is wrong |
+| Real breaks: ball lost, forearm, back level with the floor | **Yes**, I built the first two again and saw his back at 90 degrees and more. How often he loses the ball depends on the stick and the count: 5 in 180 minutes by mine, 10 by theirs |
+| An alarm tells little, because every man alarms nearly everywhere | **Mostly.** That an alarm is there says little. How often it comes says more: 13 of 28 against 5 by chance |
+| It cries at a ball player who runs | **Yes**, and at a second one: CMU 78, 15 faults |
+| "There is too little film of people running with a ball" | **Not quite.** CMU 78 is there, free, and was not used. It has the body, not the ball |
+| Fewest alarms is not best | **Yes**, and the other way round too: E, "slinky as hell", has the most faults |
+| `same.js` before every new man, showing only the places that differ | **Yes, with the table of places from the set runs only.** Its list of alarms from the wild stick should not be used once the two men have parted |
+| Mend the three breaks first, "they need nobody's taste" | **For the lost ball, yes.** The other two are rare moments of a man CJ praised; whether he sees them was not asked |
+| Knees and shoulder: what he does all the time, not his worst moment | **A lead, as it says.** Not tested here. It fits what I found: limits set by somebody's worst moment let the glide and the tremble through |
+
+**What I would add:** the limits are the part to mend before the measures. A limit from what a person does most of the time, by kind of stand, and with CMU 78 among the people, might find more and cry less. That is a guess; nobody has run it.
