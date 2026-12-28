@@ -246,7 +246,8 @@ Results (Agent):
 - **Line 3:** `page-test.js`, sandboxed frame, made-up pad: casual, full and L2 stops, hand change, both buttons, no errors. Not tried on claude.ai itself.
 - **Not met: "never answers a new push later than now, also in the middle of a stop".** He answers in the same step, but pushed back the other way he may still carry more speed. 96 pushes in the middle of a stop, time to 1 m/s the new way: the same on average (0.005 s sooner), over 0.05 s sooner in 13, over 0.05 s later in 10, at worst 0.61 against 0.28 s. Out of the stand as before.
 - **Also counted, not in the lines:** the ball goes through a leg for a moment in 6 of 24, at most 6 cm deep (stop 14). The man before: in 4, at most 7.
-**His list** (word for word, off only when he says so): waits for him.
+**His list** (word for word, off only when he says so):
+- 28 Dec, 15:37, on the first version: "cant really tell much difference, just that it's quicker when he stops. did much else change?" Nothing named as wrong yet. Told him: no, not much he could see; quicker into the stand is the main thing (0.67 to 0.57 s in the middle, the slowest 1.21 to 0.65), the rest shows in a few odd stops. Asked him whether the quicker stop feels right and what is still wrong.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
