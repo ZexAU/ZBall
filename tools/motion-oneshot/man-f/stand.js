@@ -180,6 +180,6 @@ const StandOf = (F, ballS = () => null, OPT = {}) => {
       return g(a ? [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * k) : b); } };
   }
   const STILL = {}; const still = h => { if (STILL[h]) return STILL[h]; const v = BASE[h].v, L = F.LEN, J = {}, put = (n, p, q, l, g = 1) => { const a = at[q || n], d = Math.hypot(v[a], v[a + 1], v[a + 2]); J[n] = [0, 1, 2].map(k => J[p][k] + g * v[a + k] / d * (l || L[q || n])); }; J.pelvis = [0, v[0], 0]; put('hipL', 'pelvis', 'hipW', L.hipL / 2); put('hipR', 'pelvis', 'hipW', L.hipL / 2, -1); put('spine', 'pelvis'); put('mid', 'spine'); put('neck', 'mid'); put('chest', 'mid'); put('shL', 'chest', 'shW', L.shL / 2); put('shR', 'chest', 'shW', L.shL / 2, -1); put('head', 'neck'); put('nose', 'head'); for (const s of 'LR') { put('elbow' + s, 'sh' + s); put('wrist' + s, 'elbow' + s); put('tip' + s, 'wrist' + s); } return STILL[h] = J; };
-  return Object.assign({}, F, { step, ahead, P, C, F, picture, BASE });
+  return Object.assign({}, F, { step, ahead, P, C, F, picture, BASE, place });
 };
 if (typeof module !== 'undefined') module.exports = StandOf;
