@@ -1,0 +1,3 @@
+// speed.js DIR id-start: how fast the recorded man goes, m/s (mid of moving, most), seconds, floor
+const fs=require('fs'),{W,ix}=require('../43-researcher/measures.js'),[,,D,p]=process.argv;
+for(const f of fs.readdirSync(D).filter(f=>f.startsWith(p))){const b=fs.readFileSync(D+'/'+f),A=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),n=A.length/W;let v=[],foot=9;for(let i=24;i<n;i+=6)v.push(Math.hypot(A[i*W]-A[(i-24)*W],A[i*W+2]-A[(i-24)*W+2])*5);for(let i=0;i<n;i++)foot=Math.min(foot,A[i*W+ix.toeL+1],A[i*W+ix.toeR+1]);v.sort((a,b)=>a-b);console.log(f.slice(0,-4),(n/120).toFixed(1)+' s','mid',(v[v.length>>1]||0).toFixed(1),'most',(v.at(-1)||0).toFixed(1),'hips',A[1].toFixed(2),'lowest toe',foot.toFixed(2));}

@@ -1,0 +1,12 @@
+joints feet falls pelvis hipL hipR spine mid neck chest shL shR head nose headR kneeL ankleL heelL toeL tiptoeL elbowL wristL tipL kneeR ankleR heelR toeR tiptoeR elbowR wristR tipR
+m x z yaw c i t since searched vx vz bx bz off ov foot stick info log seen changed dx dz dropped py J last ballOf near
+ball x y z vx vy vz hand to state t u f plan look p pv hd w wv want info turn sp log free n o up st held slips waits hardT lx slip arm uo pole dr q apart
+90 min seed 101 ran in 88 s; ball over 2 m for 5 s on end: 2 27.3 74.5 ; back worst tilt 110
+foreL cm: least 14.5 mid 29.9 99% 31.2 99.9% 35.0 most 42.5
+foreR cm: least 12.6 mid 29.9 99% 31.1 99.9% 34.9 most 44.4
+upL cm: least 31.7 mid 31.7 99% 31.7 99.9% 31.7 most 31.7
+upR cm: least 31.7 mid 31.7 99% 31.7 99.9% 31.7 most 31.7
+shinL cm: least 47.9 mid 47.9 99% 47.9 99.9% 47.9 most 47.9
+shinR cm: least 47.9 mid 47.9 99% 47.9 99.9% 47.9 most 47.9
+thighL cm: least 46.8 mid 46.8 99% 46.8 99.9% 46.8 most 46.8
+thighR cm: least 46.8 mid 46.8 99% 46.8 99.9% 46.8 most 46.8

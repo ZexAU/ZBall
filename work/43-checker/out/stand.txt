@@ -1,0 +1,8 @@
+turn in 10 s, most 42.1 ; in all 60 s 111
+shL m/s: mid 0.38 99% 1.72 most 2.29 | up and down in 1 s, cm: mid 5.80 most 12.91
+shR m/s: mid 0.41 99% 1.78 most 2.26 | up and down in 1 s, cm: mid 11.61 most 18.69
+elbowL m/s: mid 0.31 99% 1.15 most 1.57 | up and down in 1 s, cm: mid 12.74 most 22.69
+elbowR m/s: mid 0.95 99% 4.47 most 6.67 | up and down in 1 s, cm: mid 18.82 most 33.92
+wristL m/s: mid 0.27 99% 1.50 most 2.11 | up and down in 1 s, cm: mid 12.83 most 22.72
+wristR m/s: mid 1.23 99% 4.75 most 6.68 | up and down in 1 s, cm: mid 39.64 most 59.30
+one shoulder under the other, cm: mid 2.35 most 23.29
