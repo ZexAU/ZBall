@@ -91,3 +91,25 @@ Not about a man's body, so not in the count: the 1v1 guards (what they decide), 
 | P8 | A of The 180: "A is good" | 24 Dec | the ordered 180 | 180 |
 
 **How it is marked.** A complaint counts as found only if the measure named in its row alarms in that situation, on that man, and alarms clearly less on a man he did not blame for it or on held-out people. An alarm of another measure in the same moment is noted, not counted. All numbers of the limits are frozen from people before the first man is run.
+
+## Part 2. The fifteen idles, pushed before his notes were opened
+
+His notes (`work/42-mediator/cj-notes.md`) have been in the repo since 27 Dec 01:24. I had not opened them when this was pushed; the one line in `docs/DECISIONS.md` that sums them up I had seen (Part 1). `idles.js`: the stick of `work/42-mediator/record.js`, 40 s of standing each, limits frozen in commit 910a093. The share is of half seconds in which he passes the limit; raw: `out/idles.txt`.
+
+| Letter | Man | What the guard says |
+|---|---|---|
+| A | Trial A6 | SPEED elbow 83%, worst 5.0 against 3.8; SNAP elbow 30%, worst 361.9 against 255.9; SNAP hand 11%, worst 601.1 against 542.3 |
+| B | With the ball 2, Z | SPIN turns by himself in 10 s 82%, worst 42.9 against 21.2; SPEED elbow 50%, worst 5.1 against 3.8; SHOULDER one under the other 43%, worst 21.4 against 15.2; SNAP elbow 26%, worst 379.5 against 255.9; SPEED neck 4%, worst 2.9 against 2.5; SPEED head 4%, worst 3.1 against 2.7 |
+| C | With the ball 1, J | SPEED elbow 36%, worst 6.6 against 3.8; SNAP elbow 38%, worst 395.2 against 255.9; BALL held before the next push, s 34%, worst 0.6 against 0.6 |
+| D | With the ball 2, N | SPIN turns by himself in 10 s 82%, worst 42.9 against 21.2; SPEED elbow 50%, worst 5.1 against 3.8; SHOULDER one under the other 43%, worst 21.4 against 15.2; SNAP elbow 26%, worst 379.5 against 255.9; SPEED neck 4%, worst 2.9 against 2.5; SPEED head 4%, worst 3.1 against 2.7 |
+| E | With the ball 1, G | SNAP elbow 65%, worst 284.7 against 255.9 |
+| F | Ball trial F | SPIN turns by himself in 10 s 82%, worst 42.9 against 21.2; SPEED elbow 50%, worst 5.1 against 3.8; SHOULDER one under the other 43%, worst 21.4 against 15.2; SNAP elbow 26%, worst 379.5 against 255.9; SPEED neck 4%, worst 2.9 against 2.5 |
+| G | Ball trial D | SPEED elbow 5%, worst 4.2 against 3.8 |
+| H | Trial A5 | SPEED elbow 84%, worst 4.9 against 3.8; SPEED neck 48%, worst 3.2 against 2.5; SNAP elbow 25%, worst 348.5 against 255.9; SPEED head 25%, worst 3.1 against 2.7 |
+| I | Ball trial C (24 Dec 01:15) | SPIN turns by himself in 10 s 100%, worst 33.4 against 21.2; SNAP elbow 69%, worst 438.2 against 255.9; SNAP ankle 31%, worst 211.1 against 191.4; SPEED elbow 11%, worst 4.2 against 3.8 |
+| J | How he carries himself, way one | SPEED elbow 83%, worst 5.0 against 3.8; ARM STILL free arm 49%, worst 79.2 against 68.1; SNAP elbow 30%, worst 361.9 against 255.9; SNAP hand 11%, worst 601.1 against 542.3 |
+| K | How he carries himself, way two | SPEED elbow 81%, worst 4.9 against 3.8; SNAP elbow 33%, worst 394.5 against 255.9 |
+| L | Ball trial E | SPIN turns by himself in 10 s 66%, worst 42.2 against 21.2; SPEED elbow 51%, worst 4.8 against 3.8; SNAP elbow 33%, worst 376.5 against 255.9; SHOULDER one under the other 31%, worst 20.6 against 15.2; ANGLE wrist bent 3%, worst 118.1 against 96.1; SPEED neck 3%, worst 2.7 against 2.5 |
+| M | Trial A3, no ball | nothing |
+| N | Trial A, no ball | SPIN turns by himself in 10 s 100%, worst 33.4 against 21.2; SNAP ankle 31%, worst 211.1 against 191.4 |
+| O | Trial A2, no ball | SPIN turns by himself in 10 s 82%, worst 42.9 against 21.2 |
