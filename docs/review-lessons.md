@@ -212,3 +212,16 @@ Setup 1 minute, the check 36. "Partly met" by its last word. (`results/10-check.
 **M209, the idle (27 Dec): Done in three rounds, 47 minutes.** What was different from fifteen tests before: one part of him, CJ's pick as the start, everything he saw wrong written down word for word and worked off in his order, nothing off the list but by him, F untouched elsewhere (0 difference), and a test that holds it afterwards. Write every part of the man this way.
 
 **M207, one against one (28 Dec): Not done.** Two things that were each right, M's guard and M205's low dribble, broke what CJ liked when they met: the guard's chest was tuned against today's L2. Lesson: a thing CJ liked on a page is measured again with every new part it meets, by the very thing he turned down before (hold L2, walk to the rim). And play long enough: the Agent's 6 s showed 2 m, 14 s show the rim.
+
+**M206, an arm on the body (topic 38, read 28 Dec).** Right in all it promises; Done stands. Lesson for the Mediator: "no jump shot does it" in my Known was read off a few games and is wrong (7 of 156 bot shots): write "not seen in N", never "none".
+
+| What the check found | Answer | Where |
+|---|---|---|
+| 7 of 156 bot jump shots, let go as he lands, take the shoulder off the body, up to 35 cm; a person's never (before too) | A fault, rare | asked-for |
+| 5v5: a hand let go just under the shoulder snaps down in one picture, 11 in 9 minutes (20 before) | A fault, small in a picture of ten men | asked-for |
+| Who becomes the helper is turned the wrong way for one picture (before too) | A fault; his height was the worse half and is mended | asked-for |
+| The other hand moves 44 to 64 cm in one picture as he lands from a layup (before too) | A fault, hard to see | asked-for |
+| After a dunk the hand is drawn up to 24 cm lower for a moment (new) | Right: it follows the shoulder, which is now on the body | - |
+| Not checked: online, a phone, a real block by the man of `?man=new` | The same drawing code; his blocks are looked at when the new man goes in | - |
+
+**Topic 43, a guard over the whole man (read 28 Dec).** It failed its exam honestly, and that answers CJ's question. The check outweighs the conclusion on three points: "it caught all twelve" is too kind (8 of the checker's own 10, and only while both men are on the same path); "too little film of people running with a ball" is not so, CMU 78 is free and unused (body only); and of 28 complaints it puts 13 on the right man, chance 5, so there is something in it, but no judge. Lesson: the way that works is M209's and M210's: his eye, one part, then a lock.
