@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M210: Ball trial F comes to a stop, until CJ says it is right
-Status: Waiting for CJ        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Ready for review        Issue: -        Opened: 27 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the second of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
-Result: -
+Result: mostly | CJ says the stop is right and it is locked; one "must not change" is missed: pushed a new way in the middle of a stop he is sometimes slower to get going than before (10 of 96), about as often quicker.
 Area: tools/motion-oneshot/man-f/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: look | its chat | Open "F, part 2: the stop" (same page as the idle). Run, turn, walk, and let go; then the same holding L2 as you let go. Button "Before" is the old stop. Then write down everything that is still wrong with the way he stops.
+CJ: -
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: M209, what was left of CJ's points 1 and 2 (27 Dec 02:07)
 Why: CJ, 26 Dec 03:02: "lock down the fundamentals ... i'll write EVERYTHING wrong with it, and we'll get that part done. then we'll move onto other things, and we'll just do bit by bit."
@@ -247,7 +247,10 @@ Results (Agent):
 - **Not met: "never answers a new push later than now, also in the middle of a stop".** He answers in the same step, but pushed back the other way he may still carry more speed. 96 pushes in the middle of a stop, time to 1 m/s the new way: the same on average (0.005 s sooner), over 0.05 s sooner in 13, over 0.05 s later in 10, at worst 0.61 against 0.28 s. Out of the stand as before.
 - **Also counted, not in the lines:** the ball goes through a leg for a moment in 6 of 24, at most 6 cm deep (stop 14). The man before: in 4, at most 7.
 **His list** (word for word, off only when he says so):
-- 28 Dec, 15:37, on the first version: "cant really tell much difference, just that it's quicker when he stops. did much else change?" Nothing named as wrong yet. Told him: no, not much he could see; quicker into the stand is the main thing (0.67 to 0.57 s in the middle, the slowest 1.21 to 0.65), the rest shows in a few odd stops. Asked him whether the quicker stop feels right and what is still wrong.
+- 28 Dec, 15:37, on the first version: "cant really tell much difference, just that it's quicker when he stops. did much else change?" Nothing named as wrong yet. Told him: no, not much he could see; quicker into the stand is the main thing (0.67 to 0.57 s in the middle, the slowest 1.21 to 0.65), the rest shows in a few odd stops. Asked him whether the quicker stop feels right, L2 too, and what still looks wrong.
+- 28 Dec, 15:39, his answers: whether it is too quick, too slow or right, L2 too: "yup seems good now". What still looks wrong: "honestly nothing stands out in the stand and transition to it". So nothing is left on his list.
+**Locked, 28 Dec** (`motion-oneshot`, `6a5d953`): `node lock-stop.js`, the 24 stops with and without L2, 0.00 cm from `lock-stop.json`; `lock-stop.js broken`: a stop a little longer, a body a little later and a slower L2 are all caught. `lock.js` and `same.js` as before. The man himself is the one CJ played (`c63f820`), nothing changed since.
+- **For the turns' own turn:** let go in the middle of some turns, he starts the stop low, with the arm out and the ball far ahead (stops 7, 13, 21). A change to the turns or the run moves the locked stops: CJ looks at the stop again then, and the lock is written anew.
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
