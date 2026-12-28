@@ -265,7 +265,7 @@ Read by the Mediator: 25 Dec 2026, 13:13
 Used by the Mediator: 25 Dec 2026, 02:43 UTC
 | Job | Status | Needs |
 |---|---|---|
-| 38-checker | Taken | - |
+| 38-checker | Done | - |
 
 ## 43: A guard over the whole man, and the proof that it can be trusted
 | Job | Status | Needs |
