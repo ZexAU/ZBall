@@ -1,0 +1,43 @@
+0. nothing planted, set off 0.1 s later
+   later:  4813 new alarms; for each fault's own measures: 1: 1342, 2: 121, 3: 343, 4: 141, 5: 520, 6: 409, 7: 1278, 8: 395, 9: 525, 10: 0
+     SNAP elbow 580; SPEED elbow 342; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+1. left forearm jumps 20 degrees for 0.1 s, in one join in forty (there in 0.3% of the pictures)
+   alone:  2 new or much worse of 236: SNAP hand in stops 3.8% (was none); SPEED hand in stops 1.9% (was none)
+   beside: 44 new alarms, 43 on its own measures: SNAP hand 25; SPEED hand 18; BALANCE weight outside his feet 1
+   later:  4843 new alarms, 1376 on its own measures: SNAP elbow 580; SPEED elbow 342; SNAP hand 273; SHOULDER one under the other 253; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+2. right knee shakes 1 cm at 6 Hz as he stands, only after a turn to the left (there in 2.1% of the pictures)
+   alone:  0 new or much worse of 234: nothing
+   beside: 2 new alarms, 2 on its own measures: SPEED knee 1; KNEE falls in 1
+   later:  4815 new alarms, 124 on its own measures: SNAP elbow 580; SPEED elbow 342; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+3. the head nods 12 degrees at 3 Hz as he runs with the ball in his left hand (there in 11.5% of the pictures)
+   alone:  2 new or much worse of 236: ANGLE head up in hand changes 1.9% (was none); ANGLE head up in wild stick 2.8% (was none)
+   beside: 51 new alarms, 51 on its own measures: ANGLE head up 27; SPEED head 13; SNAP head 9; BODY hand in the head 1; ANGLE head turned from the chest 1
+   later:  4857 new alarms, 387 on its own measures: SNAP elbow 580; SPEED elbow 342; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; SPEED head 230; BONE heel to ankle 226
+4. he glides 6 cm to the side in 0.4 s as he stands, every 8 s (there in 100.0% of the pictures)
+   alone:  1 new or much worse of 234: BALL bent with no hand near in stands 34.8% (was none)
+   beside: 177 new alarms, 0 on its own measures: BALL bent with no hand near 131; BALL held before the next push, s 20; BALL far from him 17; ARM STILL free arm 3; ARM STILL free arm bent and still 2; BALL behind him while held 2; BALL second dribble 1
+   later:  4946 new alarms, 141 on its own measures: SNAP elbow 580; SPEED elbow 341; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+5. the left foot points 35 degrees out as he walks (there in 20.5% of the pictures)
+   alone:  14 new or much worse of 236: SNAP toes in wild stick 34.5% (was 5.2%); SNAP toes in turns 24.2% (was 11.4%); SNAP toes in bends 32.3% (was 9.9%); SPEED toes in wild stick 26.4% (was 4.1%); SNAP toes in starts 26.7% (was 7.4%); SPEED toes in bends 20.8% (was 8.3%); SPEED toes in stops 16.0% (was none); SNAP toes in stops 18.9% (was 1.9%); SNAP toes in hand changes 14.8% (was 4.9%)
+   beside: 559 new alarms, 547 on its own measures: SNAP toes 322; SPEED toes 221; BALANCE weight outside his feet 6; BALANCE leans past his feet while slow 5; ANGLE ankle folded 3; BODY leg in leg 1; POSE nobody is ever so 1
+   later:  5352 new alarms, 1051 on its own measures: SNAP elbow 580; SNAP toes 384; SPEED elbow 342; SHOULDER one under the other 253; SPEED toes 253; SNAP hand 252; SPEED neck 243
+6. the ball is 8 cm out from the palm whenever the left hand has it at a run (there in 8.6% of the pictures)
+   alone:  4 new or much worse of 235: BALL bent with no hand near in wild stick 36.8% (was 8.7%); BALL bent with no hand near in hand changes 20.7% (was none); BALL bent with no hand near in bends 17.4% (was 12.8%); BALL bent with no hand near in turns 2.3% (was none)
+   beside: 109 new alarms, 98 on its own measures: BALL bent with no hand near 83; BALL far from him 12; ARM STILL free arm 6; ARM STILL free arm bent and still 5; BALL held before the next push, s 2; BALL behind him while held 1
+   later:  4947 new alarms, 523 on its own measures: SNAP elbow 580; SPEED elbow 342; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+7. the whole man stands still for 4 pictures and then is where he should be, in one join in twenty-five (there in 0.3% of the pictures)
+   alone:  47 new or much worse of 240: SNAP ankle in wild stick 25.7% (was 22.8%); SPEED head in wild stick 37.5% (was 35.8%); SNAP hips in wild stick 15.5% (was 11.6%); SPEED neck in wild stick 42.6% (was 40.9%); SNAP hips in turns 13.0% (was 7.1%); SNAP head in wild stick 8.6% (was 5.0%); SPEED shoulder in wild stick 33.7% (was 31.5%); SNAP neck in wild stick 10.3% (was 6.8%); SNAP ankle in starts 19.3% (was 14.2%)
+   beside: 679 new alarms, 418 on its own measures: SNAP hips 62; SNAP ankle 60; SNAP knee 49; SNAP neck 48; SNAP shoulder 47; SPEED ankle 46; SPEED knee 42
+   later:  5480 new alarms, 1720 on its own measures: SNAP elbow 609; SPEED elbow 362; SNAP hand 288; SPEED neck 267; SHOULDER one under the other 253; SPEED head 252; BONE heel to ankle 226
+8. the free hand trembles 0.8 cm at 9 Hz as he stands (there in 24.7% of the pictures)
+   alone:  0 new or much worse of 234: nothing
+   beside: 0 new alarms, 0 on its own measures: none
+   later:  4813 new alarms, 395 on its own measures: SNAP elbow 580; SPEED elbow 342; SHOULDER one under the other 253; SNAP hand 252; SPEED neck 243; BONE heel to ankle 226; SPEED head 220
+9. the trunk hangs 12 degrees more to the left, only in bends to the left (there in 12.6% of the pictures)
+   alone:  42 new or much worse of 244: SNAP shoulder in turns 25.8% (was 9.8%); SNAP head in wild stick 31.1% (was 5.0%); SNAP neck in bends 26.6% (was 3.6%); SNAP shoulder in bends 26.6% (was 4.2%); SNAP neck in turns 20.1% (was 2.7%); SNAP neck in wild stick 32.0% (was 6.8%); SNAP shoulder in wild stick 32.1% (was 6.7%); SNAP head in turns 20.1% (was 2.7%); SPEED neck in wild stick 54.6% (was 40.9%)
+   beside: 2816 new alarms, 209 on its own measures: SNAP shoulder 302; SNAP head 301; SNAP neck 298; SPEED shoulder 282; SPEED head 278; SPEED neck 257; SNAP hand 217
+   later:  7169 new alarms, 648 on its own measures: SNAP elbow 685; SPEED neck 471; SPEED head 460; SPEED elbow 456; SPEED shoulder 428; SNAP hand 397; SNAP shoulder 381
+10. his feet skate: he is carried on 15% faster than his legs go, only at a walk (there in 84.6% of the pictures)
+   alone:  14 new or much worse of 240: BALL bent with no hand near in bends 29.4% (was 12.8%); BODY arm in the trunk in goes straight 7.2% (was 2.9%); BODY leg in leg in bends 2.6% (was none); BALL bent with no hand near in hand changes 9.0% (was none); BALL bent with no hand near in starts 6.0% (was 2.0%); BALL bent with no hand near in turns 4.7% (was none); SNAP shoulder in goes straight 5.8% (was 5.8%); BALL bent with no hand near in goes straight 4.3% (was none); SNAP neck in turns 7.1% (was 2.7%)
+   beside: 558 new alarms, 4 on its own measures: SNAP elbow 120; BALL bent with no hand near 53; SNAP hand 31; SNAP shoulder 30; SNAP head 30; SNAP neck 29; BALANCE weight outside his feet 28
+   later:  5045 new alarms, 10 on its own measures: SNAP elbow 629; SPEED elbow 338; SNAP hand 255; SHOULDER one under the other 254; SPEED neck 247; ANGLE wrist bent 233; BONE heel to ankle 226

@@ -1,0 +1,8 @@
+// chance.js : how often would mark-again.js say FOUND if the blame were dealt out at random? The men of each row are swapped for as many others with (or without) a ball, 400 times
+const fs=require('fs'),src=fs.readFileSync(__dirname+'/mark-again.js','utf8').split('\nlet n=0')[0].replace(/__dirname/g,JSON.stringify(__dirname)),[R,T]=new Function('require',src+';return [R,T];')(require),G=require('../43-researcher/guard.js');
+const mid=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0;},ball=m=>Object.keys(R[m]).some(k=>/\|BALL/.test(k)),keys=[...new Set(Object.values(R).flatMap(x=>Object.keys(x)))],r=G.rng(3);
+const hit=([,,sit,re,more=[]],men)=>keys.some(k=>{const[s,q]=k.split('|');if(!sit.includes(s)||!re.test(q))return false;const v=Math.min(...men.map(m=>R[m][k]||0));if(!(v>0))return false;const o=Object.keys(R).filter(m=>!men.includes(m)&&!more.includes(m)&&(!/BALL|starts|stands/.test(k)||ball(m)===ball(men[0]))).map(m=>R[m][k]||0);return v>=2*mid(o);});
+console.log('as CJ said it:',T.filter(t=>hit(t,t[1])).length,'of',T.length);
+const c=[];for(let i=0;i<400;i++){let n=0;for(const t of T){const p=Object.keys(R).filter(m=>ball(m)===ball(t[1][0])&&!t[1].includes(m)&&(t[2][0]!=='sprints'||R[m]['sprints|SNAP elbow']!==undefined||/^(A7|S1|S2)$/.test(m))),men=[];while(men.length<t[1].length&&p.length)men.push(p.splice(Math.floor(r()*p.length),1)[0]);if(men.length===t[1].length&&hit(['','',t[2],t[3],[]],men))n++;}c.push(n);}
+c.sort((a,b)=>a-b);console.log('blame dealt at random, 400 times: middle',c[200],', 19 of 20 times at most',c[380],', most',c[399]);
+const F=new Set(keys.map(k=>k.split('|')[1])),L=Object.keys(G.LIM);console.log('measures that are a fault on no man at all:',L.filter(k=>!F.has(k)).join('; '));

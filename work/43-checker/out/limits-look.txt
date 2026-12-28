@@ -1,0 +1,10 @@
+SLIDE foot on the floor stands 46.7 (middle 14.7, by Robo 005); walks 49.3 (middle 14.2, by CMU 35); runs 16.6 (middle 9.5, by CMU 104); runs fast 16.6 (middle 9.5, by CMU 104)
+SNAP hand stands 542.3 (middle 36.4, by CMU 131); walks 669.1 (middle 52.2, by Robo 001); runs 378.9 (middle 57.4, by CMU 35); runs fast 378.9 (middle 57.4, by CMU 35)
+SNAP knee stands 374.4 (middle 12.9, by CMU 91); walks 483.6 (middle 23.7, by CMU 38); runs 411.4 (middle 37.1, by CMU 09); runs fast 411.4 (middle 37.1, by CMU 09)
+KNEE shakes stands 2.3 (middle 0.2, by CMU 77); walks 2.3 (middle 0.2, by CMU 77); runs 2.3 (middle 0.2, by CMU 77); -
+KNEE moves over a planted foot stands 894.3 (middle 56.2, by CMU 77); walks 894.3 (middle 56.2, by CMU 77); runs 894.3 (middle 56.2, by CMU 77); runs fast 894.3 (middle 48.8, by CMU 102)
+KNEE falls in stands 9.8 (middle 1.2, by CMU 131); walks 10.8 (middle 1.6, by Robo 003); runs 4.9 (middle 0.8, by CMU 06); runs fast 6.0 (middle -0.3, by CMU 127)
+ANGLE trunk to the side stands 40.8 (middle 3.2, by CMU 77); walks 26.0 (middle 3.4, by Robo 001); runs 23.6 (middle 4.1, by CMU 102); runs fast 23.6 (middle 4.7, by CMU 77)
+SPIN turns by himself in 10 s stands 21.2 (middle 8.4, by CMU 140); walks 21.2 (middle 8.4, by CMU 140); runs 21.2 (middle 8.4, by CMU 140); -
+ARM STILL free arm stands 68.1 (middle 3.7, by CMU 91); walks 11.6 (middle 2.7, by CMU 35); runs 2.8 (middle 1.1, by CMU 16); runs fast 2.8 (middle 1.1, by CMU 16)
+SHOULDER up and down in 1 s stands 40.3 (middle 2.1, by CMU 102); walks 48.2 (middle 2.2, by CMU 102); runs 33.2 (middle 6.1, by CMU 104); runs fast 33.2 (middle 6.1, by CMU 104)

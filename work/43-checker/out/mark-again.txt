@@ -1,0 +1,30 @@
+FOUND  he uses L2 stance for normal movement (A1n): wild stick, BACK goes sideways 1.9% against 0.5% for the middle of the others
+on all stuck in a defensive crab walk (A2n): wild stick, BACK goes sideways 0.7% against 0.5% for the middle of the others; something else stands out: bends, BALANCE leans past his feet while slow 100% against 0%
+on all they both get into crab walks a bit (E, F): wild stick, BACK goes sideways 0.9% against 0.5% for the middle of the others; something else stands out: wild stick, BONE forearm 15.5% against 0%
+FOUND  caught for carrying (C): goes straight, BALL held before the next push, s 20.3% against 10.1% for the middle of the others
+FOUND  double dribbles a ton (D): bends, BALL second dribble 2.6% against 0% for the middle of the others
+missed his arm goes way out, past full (C): no fault of that kind; something else stands out: bends, BALANCE leans past his feet while slow 50% against 0%
+FOUND  elbows tucked, short arm swings on take off (A5): starts, ARM STILL free arm bent and still 3.1% against 0% for the middle of the others
+missed knees in during idle (A5): no fault of that kind; something else stands out: stands, SPEED neck 34.6% against 0%
+missed elbow lifts and bends backwards (W1, W2): no fault of that kind; something else stands out: bends, ANGLE hips low 9.4% against 1%
+on all the shoulder keeps dropping (W1, W2): wild stick, SHOULDER up and down in 1 s 7.2% against 5.8% for the middle of the others; something else stands out: bends, ANGLE hips low 9.4% against 1%
+FOUND  the hand teleports a little on each push (W1, W2): goes straight, SNAP hand 27.5% against 7.2% for the middle of the others
+on all it gets slightly away from him (W1, W2): bends, BALL far from him 18.8% against 26.7% for the middle of the others; something else stands out: bends, ANGLE hips low 9.4% against 1%
+missed 180 while still: walks backwards (W1, W2): no fault of that kind
+on all about to fall over at the start (W1, W2): starts, BALANCE weight outside his feet 18.3% against 16.7% for the middle of the others
+on all leaves the ball behind, arm stuck on it (W1, W2): starts, BALL behind him while held 8.5% against 11.6% for the middle of the others
+FOUND  the offhand stays very still, even idling (W1, W2): stands, ARM STILL free arm 3.8% against 0% for the middle of the others
+FOUND  still has the stiff arm (F): goes straight, ARM STILL free arm bent and still 33.3% against 4.5% for the middle of the others
+missed watching the ball (F, one33, two33): no fault of that kind; something else stands out: turns, BODY arm in the trunk 19.6% against 9.8%
+missed chicken flap (one33): no fault of that kind; something else stands out: bends, ANGLE ankle stretched 22.4% against 0%
+missed dishes with his off hand (two33): no fault of that kind; something else stands out: stands, KNEE falls in 17.2% against 0%
+missed feet flopping, toes point backwards (A7): no fault of that kind; something else stands out: sprints, SNAP elbow 100% against 0%
+FOUND  stiff arms (F, N): bends, ARM STILL free arm bent and still 14.9% against 0% for the middle of the others
+FOUND  he slowly rotates (N, F): stands, SPIN turns by himself in 10 s 85.2% against 0% for the middle of the others
+FOUND  shoulder drops (N, F): stands, SHOULDER one under the other 45.7% against 0% for the middle of the others
+missed legs bow inwards and shake (N, F): no fault of that kind; something else stands out: stands, SPIN turns by himself in 10 s 85.2% against 0%
+FOUND  sprint start glitchy and snappy (A7, S1, S2): starts, SPEED hand 20.1% against 2.3% for the middle of the others
+FOUND  ball arm keeps snapping back (A7, S1, S2): starts, SPEED hand 20.1% against 2.3% for the middle of the others
+FOUND  left arm stiff, a few cm (A7, S1, S2): starts, ARM STILL free arm 2.6% against 0% for the middle of the others
+
+28 complaints with a measure that could see them: a fault of that kind 19; and the blamed men stand out by it 13. Something, anything, stands out on them there: 25
