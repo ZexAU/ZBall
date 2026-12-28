@@ -1,0 +1,48 @@
+1. a hand jumps 12 cm for one tenth of a second, in one join in fifty
+   alone, limbs that change length: BONE forearm in bends 5.2% (was 1.6%); BONE upper arm in wild stick 3.8% (was no fault); BONE upper arm in bends 3.6% (was no fault); BONE upper arm in turns 0.5% (was no fault)
+   alone, anything else new or much worse: nothing
+   beside the old one: apart in bends 0.6%, turns 0.0%, wild stick 0.4%; new alarms: BONE upper arm 25; BONE forearm 24; SNAP hand 15; BODY arm in the trunk 3; SNAP elbow 3
+2. a knee shakes 1.5 cm at 7 Hz for a second after a left turn
+   alone, limbs that change length: BONE shin in bends 12.5% (was no fault); BONE shin in hand changes 9.3% (was no fault); BONE shin in wild stick 7.6% (was no fault); BONE thigh in wild stick 4.0% (was no fault); BONE shin in turns 3.5% (was no fault); and 4 more
+   alone, anything else new or much worse: SNAP knee in starts 1.7% (was no fault); SPEED knee in hand changes 1.2% (was no fault)
+   beside the old one: apart in stands 0.4%, starts 7.6%, bends 24.5%, turns 6.5%, hand changes 6.0%, wild stick 17.6%; new alarms: BONE shin 105; BONE thigh 39; SNAP knee 6; SPEED knee 3; KNEE falls in 2
+3. the head snaps 40 degrees to the side as he stops
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: ANGLE head turned from the chest in wild stick 4.4% (was 1.9%); ANGLE head turned from the chest in bends 1.6% (was no fault)
+   beside the old one: apart in stands 0.2%, bends 0.3%, turns 0.6%, stops 1.5%, wild stick 2.9%; new alarms: ANGLE head turned from the chest 20
+4. a planted foot slides 8 cm a second as he stands
+   alone, limbs that change length: BONE shin in stands 33.9% (was no fault); BONE shin in stops 25.5% (was no fault); BONE shin in wild stick 9.9% (was no fault); BONE shin in starts 8.0% (was no fault); BONE shin in hand changes 7.4% (was no fault)
+   alone, anything else new or much worse: SNAP ankle in stands 55.9% (was no fault); SNAP ankle in stops 22.6% (was 2.8%); SNAP ankle in hand changes 16.7% (was 3.7%); SPEED ankle in stands 40.0% (was no fault); SPEED toes in stands 39.6% (was no fault); and 6 more
+   beside the old one: apart in stands 96.8%, starts 43.4%, goes straight 4.7%, bends 1.0%, turns 1.7%, stops 41.3%, hand changes 33.6%, wild stick 6.7%; new alarms: SNAP ankle 336; BONE shin 257; SPEED ankle 226; SPEED toes 224; SNAP toes 8
+5. the forearm is 3 cm longer in right bends
+   alone, limbs that change length: BONE forearm in wild stick 40.7% (was 17.5%); BONE forearm in turns 22.8% (was 0.8%); BONE forearm in bends 5.7% (was 1.6%); BONE forearm in starts 15.9% (was no fault)
+   alone, anything else new or much worse: nothing
+   beside the old one: apart in starts 6.3%, goes straight 0.4%, bends 25.2%, turns 8.4%, hand changes 5.2%, wild stick 16.9%; new alarms: BONE forearm 282; BODY arm in a leg 8; BALL held before the next push, s 4; BODY arm in arm 2; SNAP hand 2
+6. the free arm freezes on the chest in a straight run
+   alone, limbs that change length: BONE upper arm in hand changes 35.2% (was no fault); BONE upper arm in wild stick 35.2% (was no fault); BONE upper arm in turns 38.6% (was no fault); BONE upper arm in goes straight 40.6% (was no fault); BONE upper arm in starts 31.3% (was no fault); and 2 more
+   alone, anything else new or much worse: SNAP elbow in wild stick 88.2% (was 86.6%); ARM STILL free arm in goes straight 33.3% (was no fault); SNAP elbow in turns 82.9% (was 78.8%); SNAP hand in wild stick 57.4% (was 35.1%); BODY arm in the trunk in hand changes 32.1% (was 11.7%); and 36 more
+   beside the old one: apart in stands 1.2%, starts 13.7%, goes straight 33.4%, bends 8.6%, turns 33.4%, stops 16.3%, hand changes 26.8%, wild stick 18.0%; new alarms: BONE upper arm 503; SNAP hand 419; SPEED hand 400; SNAP elbow 374; SPEED elbow 345
+7. the ball swerves 10 cm in the air in one bounce in ten
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: BALL bent with no hand near in starts 10.8% (was 2.0%)
+   beside the old one: apart in stands 9.7%, starts 13.3%, goes straight 8.0%, bends 12.4%, turns 10.7%, stops 10.0%, hand changes 11.2%, wild stick 9.3%; new alarms: BALL bent with no hand near 71; BALL held before the next push, s 8; BALL behind him while held 2; BALL second dribble 1
+8. the whole man jumps on 6 cm in one picture, in one join in fifty
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: BALL bent with no hand near in wild stick 30.2% (was 8.7%); SNAP hips in bends 11.5% (was 9.9%)
+   beside the old one: apart in bends 8.5%, turns 1.6%, stops 3.4%, hand changes 1.0%, wild stick 77.5%; new alarms: BALL bent with no hand near 73; BALL far from him 38; SNAP hips 26; BALL behind him while held 16; BALANCE weight outside his feet 2
+9. he stands on the air: both feet 5 cm off the floor in backward starts
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: SNAP hips in starts 5.1% (was 1.7%)
+   beside the old one: apart in starts 0.8%, bends 0.1%, turns 0.6%, wild stick 2.4%; new alarms: SNAP hips 56; BALANCE weight outside his feet 2
+10. the shoulders ride up 6 cm and down again once a second as he walks
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: SHOULDER up and down in 1 s in goes straight 3.0% (was no fault); SHOULDER up and down in 1 s in starts 2.8% (was no fault)
+   beside the old one: apart in stands 0.3%, starts 13.2%, goes straight 44.0%, bends 29.7%, turns 27.8%, stops 19.8%, hand changes 12.8%, wild stick 23.5%; new alarms: SPEED shoulder 47; SNAP shoulder 37; SHOULDER up and down in 1 s 20; BONE forearm 11; BONE upper arm 3
+11. as 1, but the forearm turns about the elbow (no limb changes length)
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: nothing
+   beside the old one: apart in bends 0.6%, turns 0.0%, wild stick 0.4%; new alarms: SNAP hand 15; SPEED hand 8; BODY arm in the trunk 1; BODY arm in a leg 1
+12. as 2, but the knee swings about the line from hip to ankle (no limb changes length)
+   alone, limbs that change length: nothing
+   alone, anything else new or much worse: SNAP knee in starts 1.1% (was no fault)
+   beside the old one: apart in stands 0.4%, starts 7.6%, bends 24.5%, turns 6.5%, hand changes 6.0%, wild stick 17.6%; new alarms: SNAP knee 5; BODY leg in leg 3; KNEE falls in 2; BODY arm in a leg 2

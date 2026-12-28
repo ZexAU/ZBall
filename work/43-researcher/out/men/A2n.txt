@@ -1,0 +1,171 @@
+MAN A2n
+IN SHORT, one line for each measure:
+  SPIN turns by himself in 10 s           84.6% (people 23.0%)  worst 42.2 against 21.2 (from the start at 48.25 s); in stands
+  BONE heel to ankle                      27.7% (people 0.1%)  worst 13.4 against 1.50 (seed 37 at 9.84 s); in wild stick, turns, bends, starts, goes straight, stops
+  BALANCE weight outside his feet         26.2% (people 0.3%)  worst 443 against 55.5 (seed 36 at 50.63 s); in wild stick, bends, turns, starts, stops
+  SNAP ankle                              24.3% (people 0.1%)  worst 1149 against 295 (seed 48 at 54.64 s); in wild stick, starts, turns, bends
+  BODY arm in a leg                       19.1% (people 0.1%)  worst 10.5 against 2.27 (seed 14 at 11.15 s); in wild stick, turns, starts, bends
+  ARM STILL free arm                      17.9% (people 0.6%)  worst 1.76 against 1.61 (half stick 200 degrees a second at 4.10 s); in bends
+  SPEED neck                              16.8% (people 0.1%)  worst 6.06 against 2.59 (seed 7 at 21.45 s); in wild stick, starts, bends
+  SPEED head                              15.2% (people 0.2%)  worst 6.37 against 2.92 (seed 7 at 21.44 s); in wild stick, starts, bends
+  BALANCE leans past his feet while slow  14.5% (people 0.3%)  worst 66.2 against 26.1 (seed 18 at 34.55 s); in bends, wild stick
+  SPEED shoulder                          13.3% (people 0.1%)  worst 4.83 against 2.52 (seed 28 at 48.58 s); in wild stick, starts, bends
+  SNAP hips                               11.2% (people 0.2%)  worst 323 against 126 (seed 16 at 9.58 s); in wild stick, bends, turns, starts
+  SPEED hand                              10.8% (people 0.0%)  worst 29.5 against 9.18 (seed 57 at 28.33 s); in wild stick, starts, turns, bends
+  ARM STILL free arm bent and still        9.9% (people 0.3%)  worst 2.33 against 2.00 (full stick at 6.15 s); in goes straight, bends, turns
+  ANGLE hips low                           9.1% (people 0.0%)  worst 37.3 against 21.3 (seed 39 at 24.70 s); in wild stick, turns, starts
+  SNAP hand                                8.4% (people 0.1%)  worst 1657 against 320 (seed 14 at 55.43 s); in wild stick, starts, turns, bends
+  SPEED knee                               8.1% (people 0.1%)  worst 10.3 against 4.71 (seed 13 at 13.41 s); in wild stick, bends, turns, starts
+  SNAP elbow                               7.7% (people 0.1%)  worst 346 against 129 (half stick by -135 at 4.55 s); in starts, turns, wild stick, bends, goes straight
+  SPEED ankle                              6.5% (people 0.1%)  worst 8.39 against 5.00 (seed 46 at 3.05 s); in wild stick, bends
+  BODY arm in the trunk                    6.5% (people 0.1%)  worst 13.8 against 0.63 (seed 12 at 53.67 s); in wild stick, turns, starts
+  SPEED elbow                              6.4% (people 0.0%)  worst 7.27 against 4.43 (seed 15 at 5.96 s); in wild stick, bends, turns, starts
+  BODY leg in leg                          5.9% (people 1.3%)  worst 10.5 against 0.57 (half stick -200 degrees a second at 3.20 s); in bends, wild stick, turns, goes straight
+  ANGLE chest turned from the hips         5.8% (people 0.1%)  worst 50.1 against 32.5 (seed 43 at 31.98 s); in wild stick, bends, turns, starts
+  SNAP knee                                4.9% (people 0.2%)  worst 596 against 266 (seed 12 at 11.35 s); in wild stick, bends, turns
+  SPEED toes                               4.8% (people 0.1%)  worst 23.5 against 12.8 (seed 48 at 54.63 s); in bends, wild stick, starts
+  BODY hand in the head                    4.6% (people 0.0%)  worst -1.16 against -17.3 (seed 19 at 55.08 s); in wild stick, turns, starts, bends
+  SNAP toes                                4.4% (people 0.1%)  worst 3058 against 506 (seed 48 at 54.64 s); in wild stick, bends, turns
+  SNAP shoulder                            3.3% (people 0.1%)  worst 333 against 110 (half stick by 90 at 4.61 s); in starts, turns, wild stick, bends, goes straight
+  KNEE falls in                            3.1% (people 0.1%)  worst 26.0 against 7.15 (seed 37 at 57.08 s); in wild stick, bends, turns, starts
+  ANGLE wrist bent                         2.9% (people 0.1%)  worst 175 against 85.0 (seed 60 at 25.02 s); in wild stick
+  ANGLE head turned from the chest         2.8% (people 0.1%)  worst 94.3 against 80.6 (half stick at 3.27 s); in turns, wild stick, stops
+  SNAP neck                                2.4% (people 0.1%)  worst 264 against 118 (seed 26 at 3.09 s); in starts, wild stick, turns, bends
+  SNAP head                                2.2% (people 0.1%)  worst 293 against 151 (seed 28 at 44.34 s); in wild stick, starts, bends, turns
+  BODY arm in arm                          2.1% (people 0.0%)  worst 5.21 against -9.97 (seed 53 at 9.05 s); in starts, wild stick, turns
+  BONE foot                                1.3% (people 0.1%)  worst 3.57 against 1.50 (seed 53 at 15.03 s); in wild stick, bends
+  ANGLE head up                            1.2% (people 0.4%)  worst 29.3 against 7.30 (seed 59 at 51.90 s); in wild stick, starts
+  SHOULDER one under the other             1.0% (people 0.0%)  worst 17.4 against 16.4 (full stick 200 degrees a second at 6.28 s); in bends
+  ANGLE trunk to the side                  1.0% (people 0.2%)  worst 29.5 against 22.7 (seed 33 at 39.41 s); in wild stick
+  BACK goes backward                       0.8% (people 0.4%)  worst 9.66 against 0.90 (seed 22 at 39.29 s); in wild stick
+  BACK goes sideways                       0.7% (people 0.0%)  worst 5.80 against 2.59 (seed 29 at 22.72 s); in wild stick
+  ANGLE trunk backward                     0.2% (people 0.0%)  worst 19.0 against 11.4 (seed 25 at 52.94 s); in starts, wild stick
+FAULTS (123 of measure and situation): how often he passes the limit, how often held-out people do, the worst against the limit
+  bends          BODY leg in leg                            9.4% of  192 (people 1.3%)  worst 10.5 against 0.57, walks, speed changing: half stick -200 degrees a second at 3.20 s
+  wild stick     BODY arm in the trunk                      6.6% of 7080 (people 0.1%)  worst 13.8 against 0.63, runs: seed 12 at 53.67 s
+  wild stick     BONE heel to ankle                        26.8% of 7080 (people 0.1%)  worst 13.4 against 1.50, runs, speed changing: seed 37 at 9.84 s
+  wild stick     BALANCE weight outside his feet           27.4% of 7078 (people 0.3%)  worst 443 against 55.5, walks, speed changing: seed 36 at 50.63 s
+  wild stick     BODY leg in leg                            5.8% of 7080 (people 1.3%)  worst 9.45 against 0.57, walks, speed changing: seed 52 at 22.45 s
+  turns          BONE heel to ankle                        37.2% of  368 (people 0.1%)  worst 5.97 against 1.50, runs: full stick by -135 at 4.23 s
+  bends          BALANCE weight outside his feet           29.4% of  180 (people 0.3%)  worst 246 against 55.5, walks, speed changing: half stick -200 degrees a second at 4.13 s
+  bends          BONE heel to ankle                        43.2% of  192 (people 0.1%)  worst 4.82 against 1.50, runs: half stick -40 degrees a second at 3.59 s
+  wild stick     BODY arm in a leg                         20.5% of 7080 (people 0.1%)  worst 10.5 against 2.27, runs, speed changing: seed 14 at 11.15 s
+  wild stick     SNAP ankle                                26.1% of 7080 (people 0.1%)  worst 1149 against 295, runs: seed 48 at 54.64 s
+  stands         SPIN turns by himself in 10 s             84.6% of  227 (people 23.0%)  worst 42.2 against 21.2, stands: from the start at 48.25 s
+  starts         BONE heel to ankle                        31.3% of  176 (people 0.1%)  worst 4.30 against 1.50, runs: full stick to 90 at 3.83 s
+  bends          BALANCE leans past his feet while slow   100.0% of    3 (people 0.3%)  worst 41.8 against 26.1, stands, speed changing: half stick 200 degrees a second at 7.15 s
+  turns          BODY leg in leg                            4.9% of  368 (people 1.3%)  worst 4.03 against 0.57, walks, speed changing: half stick by 90 at 2.83 s
+  wild stick     SNAP hand                                  8.9% of 7080 (people 0.1%)  worst 1657 against 320, walks, speed changing: seed 14 at 55.43 s
+  turns          BALANCE weight outside his feet           10.8% of  351 (people 0.3%)  worst 235 against 56.0, stands, speed changing: half stick by 135 at 2.85 s
+  wild stick     SNAP toes                                  4.5% of 7080 (people 0.1%)  worst 3058 against 506, runs: seed 48 at 54.64 s
+  turns          BODY arm in a leg                          7.6% of  368 (people 0.1%)  worst 9.60 against 2.27, runs, speed changing: full stick by -90 at 3.38 s
+  starts         BALANCE weight outside his feet           16.8% of  173 (people 0.3%)  worst 155 against 55.5, walks, speed changing: full stick to 180 at 1.73 s
+  goes straight  BONE heel to ankle                        46.4% of   69 (people 0.1%)  worst 2.42 against 1.50, runs: full stick at 3.77 s
+  wild stick     SPEED hand                                11.5% of 7080 (people 0.0%)  worst 29.5 against 9.18, walks, speed changing: seed 57 at 28.33 s
+  starts         SNAP hand                                  6.8% of  176 (people 0.1%)  worst 1569 against 379, runs: half stick to 0 at 2.26 s
+  starts         SNAP shoulder                             12.5% of  176 (people 0.1%)  worst 332 against 110, runs: half stick to 225 at 2.98 s
+  starts         SNAP elbow                                14.2% of  176 (people 0.1%)  worst 339 against 129, runs: half stick to 135 at 2.98 s
+  wild stick     SPEED neck                                17.3% of 7080 (people 0.1%)  worst 6.06 against 2.59, walks, speed changing: seed 7 at 21.45 s
+  wild stick     BALANCE leans past his feet while slow    14.3% of 1620 (people 0.3%)  worst 66.2 against 26.1, stands, speed changing: seed 18 at 34.55 s
+  wild stick     BACK goes backward                         0.8% of 6872 (people 0.4%)  worst 9.66 against 0.90, runs, speed changing: seed 22 at 39.29 s
+  turns          BODY arm in the trunk                      5.2% of  368 (people 0.1%)  worst 2.50 against 0.63, runs: full stick by -90 at 3.63 s
+  turns          SNAP elbow                                11.1% of  368 (people 0.1%)  worst 346 against 129, runs: half stick by -135 at 4.55 s
+  turns          SNAP shoulder                              8.7% of  368 (people 0.1%)  worst 333 against 110, runs: half stick by 90 at 4.61 s
+  wild stick     SNAP hips                                 11.7% of 7080 (people 0.2%)  worst 323 against 126, runs, speed changing: seed 16 at 9.58 s
+  wild stick     SPEED head                                15.8% of 7080 (people 0.2%)  worst 6.37 against 2.92, walks: seed 7 at 21.44 s
+  starts         BODY arm in a leg                          4.5% of  176 (people 0.1%)  worst 8.11 against 2.27, runs, speed changing: full stick to 270 at 2.38 s
+  starts         BODY arm in arm                           13.6% of  176 (people 0.0%)  worst -0.37 against -9.97, walks, speed changing: full stick to 90 at 1.65 s
+  wild stick     SPEED shoulder                            13.8% of 7080 (people 0.1%)  worst 4.83 against 2.52, runs: seed 28 at 48.58 s
+  wild stick     SNAP elbow                                 7.4% of 7080 (people 0.1%)  worst 334 against 129, runs: seed 11 at 39.85 s
+  goes straight  ARM STILL free arm bent and still         31.8% of   66 (people 0.3%)  worst 2.33 against 2.00, runs fast: full stick at 6.15 s
+  wild stick     KNEE falls in                              3.2% of 7080 (people 0.1%)  worst 26.0 against 7.15, walks, speed changing: seed 37 at 57.08 s
+  turns          SNAP hand                                  3.3% of  368 (people 0.1%)  worst 1428 against 394, runs, speed changing: full stick by -180 at 3.71 s
+  wild stick     SPEED knee                                 8.7% of 7080 (people 0.1%)  worst 10.3 against 4.71, walks, speed changing: seed 13 at 13.41 s
+  starts         SNAP ankle                                13.6% of  176 (people 0.1%)  worst 315 against 191, stands, speed changing: half stick to 90 at 1.66 s
+  bends          SNAP toes                                  6.3% of  192 (people 0.1%)  worst 832 against 352, walks, speed changing: half stick 200 degrees a second at 2.59 s
+  bends          BODY arm in a leg                          4.2% of  192 (people 0.1%)  worst 6.48 against 2.27, runs, speed changing: full stick -200 degrees a second at 7.17 s
+  starts         SPEED hand                                 6.3% of  176 (people 0.0%)  worst 23.8 against 10.8, runs, speed changing: full stick to 225 at 2.52 s
+  wild stick     ANGLE hips low                             9.6% of 7080 (people 0.0%)  worst 37.3 against 21.3, runs: seed 39 at 24.70 s
+  wild stick     BODY hand in the head                      4.3% of 7080 (people 0.0%)  worst -1.16 against -17.3, runs: seed 19 at 55.08 s
+  wild stick     SNAP knee                                  5.1% of 7080 (people 0.2%)  worst 596 against 266, walks, speed changing: seed 12 at 11.35 s
+  turns          SNAP ankle                                 4.9% of  368 (people 0.1%)  worst 401 against 176, walks, speed changing: half stick by -90 at 2.77 s
+  turns          BODY hand in the head                     10.9% of  368 (people 0.0%)  worst -9.35 against -14.5, runs fast: full stick by -90 at 3.55 s
+  stops          BALANCE weight outside his feet            6.7% of  104 (people 0.3%)  worst 107 against 55.5, walks, speed changing: half stick at 3.05 s
+  goes straight  BODY leg in leg                            2.9% of   69 (people 1.3%)  worst 5.15 against 1.80, runs: half stick at 9.25 s
+  wild stick     SNAP shoulder                              2.6% of 7080 (people 0.1%)  worst 327 against 110, runs: seed 11 at 39.85 s
+  starts         SPEED neck                                 9.7% of  176 (people 0.1%)  worst 3.84 against 2.57, runs: half stick to 0 at 2.03 s
+  bends          ARM STILL free arm                        17.9% of  168 (people 0.6%)  worst 1.76 against 1.61, runs, speed changing: half stick 200 degrees a second at 4.10 s
+  turns          SPEED hand                                 4.3% of  368 (people 0.0%)  worst 23.8 against 10.8, runs, speed changing: full stick by -180 at 3.69 s
+  starts         BODY hand in the head                      8.0% of  176 (people 0.0%)  worst -8.50 against -14.5, runs fast: full stick to 270 at 3.52 s
+  bends          SNAP shoulder                              9.9% of  192 (people 0.1%)  worst 334 against 233, walks, speed changing: half stick 200 degrees a second at 6.33 s
+  bends          ARM STILL free arm bent and still         14.3% of  168 (people 0.3%)  worst 2.33 against 2.00, runs fast, speed changing: full stick -40 degrees a second at 3.60 s
+  wild stick     SPEED ankle                                6.6% of 7080 (people 0.1%)  worst 8.39 against 5.00, stands: seed 46 at 3.05 s
+  bends          SPEED toes                                 7.8% of  192 (people 0.1%)  worst 11.2 against 7.27, walks, speed changing: half stick 200 degrees a second at 8.32 s
+  wild stick     ANGLE head up                              1.1% of 7080 (people 0.4%)  worst 29.3 against 7.30, walks: seed 59 at 51.90 s
+  wild stick     SPEED elbow                                6.8% of 7080 (people 0.0%)  worst 7.27 against 4.43, walks, speed changing: seed 15 at 5.96 s
+  bends          SNAP hips                                 10.4% of  192 (people 0.2%)  worst 165 against 126, runs, speed changing: full stick -90 degrees a second at 7.80 s
+  bends          SNAP elbow                                 9.9% of  192 (people 0.1%)  worst 346 against 261, walks, speed changing: half stick 90 degrees a second at 7.46 s
+  wild stick     SPEED toes                                 4.8% of 7080 (people 0.1%)  worst 23.5 against 12.8, runs: seed 48 at 54.63 s
+  turns          SNAP hips                                  7.9% of  368 (people 0.2%)  worst 172 against 126, runs, speed changing: half stick by 90 at 3.46 s
+  wild stick     ANGLE chest turned from the hips           5.8% of 7080 (people 0.1%)  worst 50.1 against 32.5, runs, speed changing: seed 43 at 31.98 s
+  starts         SNAP neck                                  3.4% of  176 (people 0.1%)  worst 231 against 118, runs: half stick to 135 at 2.98 s
+  starts         SPEED shoulder                             5.7% of  176 (people 0.1%)  worst 3.72 against 2.52, runs: half stick to 0 at 2.03 s
+  stops          BONE heel to ankle                         4.7% of  106 (people 0.1%)  worst 2.43 against 1.50, runs, speed changing: full stick at 2.58 s
+  wild stick     ANGLE wrist bent                           2.9% of 7080 (people 0.1%)  worst 175 against 85.0, walks, speed changing: seed 60 at 25.02 s
+  bends          ANGLE chest turned from the hips           5.7% of  192 (people 0.1%)  worst 47.4 against 32.5, runs, speed changing: full stick -200 degrees a second at 4.80 s
+  wild stick     BODY arm in arm                            1.9% of 7080 (people 0.0%)  worst 5.21 against -9.97, walks, speed changing: seed 53 at 9.05 s
+  turns          ANGLE chest turned from the hips           6.5% of  368 (people 0.1%)  worst 44.1 against 32.5, runs, speed changing: half stick by 90 at 2.79 s
+  wild stick     SNAP neck                                  2.4% of 7080 (people 0.1%)  worst 264 against 118, runs: seed 26 at 3.09 s
+  starts         BODY arm in the trunk                      2.8% of  176 (people 0.1%)  worst 4.88 against 2.64, walks, speed changing: half stick to 90 at 2.13 s
+  bends          KNEE falls in                              3.1% of  192 (people 0.1%)  worst 10.6 against 6.01, runs, speed changing: full stick 200 degrees a second at 7.39 s
+  bends          SNAP ankle                                 5.2% of  192 (people 0.1%)  worst 233 against 176, walks, speed changing: half stick 200 degrees a second at 2.56 s
+  wild stick     SNAP head                                  2.2% of 7080 (people 0.1%)  worst 293 against 151, runs, speed changing: seed 28 at 44.34 s
+  starts         SPEED head                                 4.5% of  176 (people 0.2%)  worst 3.88 against 2.85, runs: half stick to 0 at 2.03 s
+  bends          SPEED knee                                 4.7% of  192 (people 0.1%)  worst 6.18 against 4.71, walks, speed changing: full stick 200 degrees a second at 2.84 s
+  turns          KNEE falls in                              2.2% of  366 (people 0.1%)  worst 9.35 against 4.89, runs: half stick by -45 at 3.04 s
+  bends          SPEED neck                                 4.2% of  192 (people 0.1%)  worst 3.39 against 2.59, walks, speed changing: full stick 200 degrees a second at 2.70 s
+  wild stick     BONE foot                                  1.3% of 7080 (people 0.1%)  worst 3.57 against 1.50, walks, speed changing: seed 53 at 15.03 s
+  turns          SNAP toes                                  1.4% of  368 (people 0.1%)  worst 787 against 352, walks, speed changing: half stick by 90 at 2.67 s
+  goes straight  SNAP shoulder                              4.3% of   69 (people 0.1%)  worst 334 against 271, walks: half stick at 4.70 s
+  goes straight  SNAP elbow                                 4.3% of   69 (people 0.1%)  worst 348 against 286, walks: half stick at 7.71 s
+  bends          SPEED shoulder                             4.2% of  192 (people 0.1%)  worst 3.30 against 2.69, walks, speed changing: full stick -200 degrees a second at 2.79 s
+  bends          SPEED hand                                 3.1% of  192 (people 0.0%)  worst 14.6 against 10.8, runs, speed changing: full stick -200 degrees a second at 7.18 s
+  bends          SNAP knee                                  3.1% of  192 (people 0.2%)  worst 353 against 266, walks, speed changing: full stick 200 degrees a second at 8.43 s
+  turns          ANGLE head turned from the chest           4.6% of  368 (people 0.1%)  worst 87.9 against 80.6, walks, speed changing: full stick by -180 at 3.32 s
+  turns          SNAP neck                                  1.4% of  368 (people 0.1%)  worst 230 against 118, runs: half stick by -135 at 4.55 s
+  turns          ANGLE hips low                             2.2% of  368 (people 0.0%)  worst 31.3 against 21.3, runs: half stick by 135 at 3.24 s
+  bends          BONE foot                                  1.6% of  192 (people 0.1%)  worst 2.54 against 1.50, walks, speed changing: half stick -90 degrees a second at 8.70 s
+  turns          SPEED knee                                 2.2% of  368 (people 0.1%)  worst 6.64 against 4.71, walks, speed changing: half stick by 135 at 2.66 s
+  starts         ANGLE chest turned from the hips           3.4% of  176 (people 0.1%)  worst 36.4 against 32.5, runs, speed changing: full stick to 225 at 2.58 s
+  bends          SPEED elbow                                2.6% of  192 (people 0.0%)  worst 5.55 against 4.43, walks, speed changing: full stick -200 degrees a second at 5.65 s
+  turns          BODY arm in arm                            1.1% of  368 (people 0.0%)  worst -4.32 against -13.4, runs, speed changing: full stick by -180 at 4.05 s
+  turns          SPEED elbow                                2.7% of  368 (people 0.0%)  worst 5.29 against 4.43, walks, speed changing: full stick by 135 at 3.44 s
+  wild stick     ANGLE head turned from the chest           2.7% of 7080 (people 0.1%)  worst 94.2 against 80.6, walks, speed changing: seed 4 at 14.49 s
+  wild stick     BACK goes sideways                         0.7% of 6872 (people 0.0%)  worst 5.80 against 2.59, runs: seed 29 at 22.72 s
+  bends          SNAP hand                                  1.0% of  192 (people 0.1%)  worst 717 against 394, runs, speed changing: full stick -200 degrees a second at 7.05 s
+  bends          SPEED head                                 2.6% of  192 (people 0.2%)  worst 3.87 against 3.41, walks, speed changing: full stick 200 degrees a second at 8.33 s
+  starts         SNAP hips                                  1.7% of  176 (people 0.2%)  worst 169 against 126, runs, speed changing: full stick to 315 at 1.92 s
+  bends          SPEED ankle                                1.6% of  192 (people 0.1%)  worst 9.09 against 6.48, walks, speed changing: full stick -200 degrees a second at 2.68 s
+  starts         SNAP head                                  2.3% of  176 (people 0.1%)  worst 234 against 207, runs: half stick to 135 at 2.98 s
+  starts         SPEED knee                                 2.3% of  176 (people 0.1%)  worst 7.18 against 6.37, runs: full stick to 225 at 2.47 s
+  starts         ANGLE head up                              2.3% of  176 (people 0.4%)  worst 7.84 against 7.23, runs: full stick to 180 at 2.91 s
+  bends          BODY hand in the head                      2.1% of  192 (people 0.0%)  worst -13.2 against -14.5, runs fast, speed changing: full stick -90 degrees a second at 5.17 s
+  stops          ANGLE head turned from the chest           1.9% of  106 (people 0.1%)  worst 94.3 against 80.6, walks, speed changing: half stick at 3.27 s
+  turns          ARM STILL free arm bent and still          1.8% of  272 (people 0.3%)  worst 2.32 against 2.00, runs fast: full stick by -45 at 4.30 s
+  bends          SNAP head                                  2.1% of  192 (people 0.1%)  worst 239 against 219, walks, speed changing: half stick 200 degrees a second at 6.33 s
+  bends          SNAP neck                                  2.1% of  192 (people 0.1%)  worst 235 against 218, walks, speed changing: half stick 200 degrees a second at 6.33 s
+  starts         SPEED elbow                                1.7% of  176 (people 0.0%)  worst 6.29 against 5.58, runs, speed changing: full stick to 225 at 2.50 s
+  starts         ANGLE hips low                             1.1% of  176 (people 0.0%)  worst 27.5 against 21.3, runs: half stick to 0 at 2.16 s
+  wild stick     ANGLE trunk to the side                    1.0% of 7080 (people 0.2%)  worst 29.5 against 22.7, runs, speed changing: seed 33 at 39.41 s
+  turns          SNAP head                                  1.4% of  368 (people 0.1%)  worst 234 against 207, runs: half stick by 90 at 4.61 s
+  turns          SNAP knee                                  1.1% of  368 (people 0.2%)  worst 306 against 266, walks, speed changing: half stick by 90 at 2.42 s
+  starts         SPEED toes                                 1.1% of  176 (people 0.1%)  worst 13.9 against 12.8, runs: full stick to 90 at 2.44 s
+  starts         KNEE falls in                              1.1% of  176 (people 0.1%)  worst 7.64 against 7.15, walks, speed changing: half stick to 45 at 2.08 s
+  starts         ANGLE trunk backward                       1.1% of  176 (people 0.0%)  worst 16.1 against 15.8, runs: half stick to 180 at 2.29 s
+  bends          SHOULDER one under the other               1.0% of  192 (people 0.0%)  worst 17.4 against 16.4, runs, speed changing: full stick 200 degrees a second at 6.28 s
+  wild stick     ANGLE trunk backward                       0.2% of 7080 (people 0.0%)  worst 19.0 against 11.4, walks, speed changing: seed 25 at 52.94 s
+MEASURES that never had anything to look at: BALL off the palm while held; BALL held before the next push, s; BALL hand under it, s; BALL behind him while held; BALL far from him; BALL second dribble; BALL high; BALL bent with no hand near
+PLACES hardly seen (under 2 s): none
+WAYS from one place into another seen: 32 of 56, once only: 0
+HIS PIECES played: 113 of 127; joins seen 4000, once only 2065
+  not seen: 102_05 102_06 102_07 102_08 102_10 16_48 16_49 16_52 16_53 16_54 16_56 104_06 127_10 127_17

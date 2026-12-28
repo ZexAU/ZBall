@@ -1,0 +1,74 @@
+ 1 A1n    FOUND  others with it 21 of 21  BACK goes sideways in wild stick 1.9%
+ 3 A2n    FOUND  others with it 21 of 21  BACK goes backward in wild stick 0.8%; BACK goes sideways in wild stick 0.7%
+ 4 E      FOUND  others with it 21 of 21  BACK goes backward in wild stick 1.8%; BACK goes backward in starts 1.7%; BACK goes sideways in wild stick 1.0%
+ 4 F      FOUND  others with it 21 of 21  BACK goes backward in wild stick 1.7%; BACK goes sideways in wild stick 0.9%
+ 5 C      FOUND  others with it 16 of 16  BALL held before the next push, s in bends 20.8%; BALL held before the next push, s in goes straight 20.3%; BALL held before the next push, s in turns 13.6% +4
+ 6 D      FOUND  others with it 16 of 16  BALL held before the next push, s in bends 37.0%; BALL held before the next push, s in goes straight 34.8%; BALL held before the next push, s in turns 24.7% +7
+ 7 C      FOUND  others with it 15 of 16  BALL far from him in wild stick 32.1%; BALL far from him in hand changes 9.3%; BALL lost in wild stick 3.3%
+ 8 C      missed others with it 7 of 21  
+11 A5     FOUND  others with it 14 of 21  ARM STILL free arm bent and still in starts 3.1%
+12 A5     missed others with it 3 of 21  
+16 W1     missed others with it 0 of 21  
+16 W2     missed others with it 0 of 21  
+18 W1     FOUND  others with it 20 of 21  SHOULDER one under the other in bends 21.9%; SHOULDER one under the other in wild stick 11.9%; SHOULDER up and down in 1 s in wild stick 7.2% +4
+18 W2     FOUND  others with it 20 of 21  SHOULDER one under the other in bends 37.0%; SHOULDER one under the other in wild stick 14.3%; SHOULDER one under the other in turns 12.8% +5
+19 W1     missed others with it 0 of 16  
+19 W2     missed others with it 0 of 16  
+20 W1     FOUND  others with it 21 of 21  SNAP hand in turns 43.5%; SNAP hand in wild stick 40.6%; SNAP hand in starts 36.4% +9
+20 W2     FOUND  others with it 21 of 21  SNAP hand in goes straight 50.7%; SNAP hand in bends 49.5%; SNAP hand in turns 45.4% +12
+21 W1     missed others with it 1 of 21  BACK goes backward in starts 2 of 176
+21 W2     missed others with it 1 of 21  
+22 W1     FOUND  others with it 21 of 21  BALANCE weight outside his feet in starts 18.3%; ANGLE trunk to the side in starts 2.3%
+22 W2     FOUND  others with it 21 of 21  BALANCE weight outside his feet in starts 22.9%; ANGLE trunk to the side in starts 2.8%
+23 W1     FOUND  others with it 16 of 16  BALL behind him while held in starts 12.5%
+23 W2     FOUND  others with it 16 of 16  BALL behind him while held in starts 8.5%
+24 W1     FOUND  others with it 21 of 21  ARM STILL free arm in stands 40.4%; ARM STILL free arm in bends 16.7%; ARM STILL free arm in turns 4.1% +2
+24 W2     FOUND  others with it 21 of 21  ARM STILL free arm in stands 3.8%
+25 F      FOUND  others with it 19 of 21  ARM STILL free arm bent and still in goes straight 33.3%
+26 F      FOUND  others with it 12 of 21  ANGLE head down in wild stick 5.7%; ANGLE head down in turns 1.6%; ANGLE head down in hand changes 1.2%
+26 one33  FOUND  others with it 12 of 21  ANGLE head down in wild stick 9.0%; ANGLE head down in turns 8.4%; ANGLE head down in bends 6.8% +2
+26 two33  missed others with it 13 of 21  
+27 one33  missed others with it 0 of 21  
+30 A7     missed others with it 0 of 3  
+31 F      FOUND  others with it 21 of 21  ARM STILL free arm bent and still in goes straight 33.3%; ARM STILL free arm bent and still in bends 14.9%; ARM STILL free arm in bends 14.2% +3
+31 N      FOUND  others with it 21 of 21  ARM STILL free arm bent and still in goes straight 33.3%; ARM STILL free arm bent and still in bends 14.9%; ARM STILL free arm in bends 14.2% +2
+32 N      FOUND  others with it 6 of 21  SPIN turns by himself in 10 s in stands 85.2%
+32 F      FOUND  others with it 6 of 21  SPIN turns by himself in 10 s in stands 85.2%
+33 N      FOUND  others with it 5 of 21  SHOULDER one under the other in stands 45.7%
+33 F      FOUND  others with it 5 of 21  SHOULDER one under the other in stands 45.7%
+34 N      missed others with it 3 of 21  
+34 F      missed others with it 3 of 21  
+35 A7     FOUND  others with it 21 of 21  SNAP elbow in starts 83.0%; SNAP hand in starts 49.6%; SPEED elbow in starts 45.1% +14
+35 S1     FOUND  others with it 21 of 21  SNAP elbow in starts 83.0%; SNAP hand in starts 48.5%; SPEED elbow in starts 44.3% +14
+35 S2     FOUND  others with it 21 of 21  SNAP elbow in starts 83.7%; SNAP hand in starts 48.1%; SPEED elbow in starts 44.7% +14
+36 A7     FOUND  others with it 21 of 21  SNAP elbow in sprints 100.0%; SNAP hand in sprints 87.0%; SNAP elbow in starts 83.0% +5
+36 S1     FOUND  others with it 21 of 21  SNAP elbow in sprints 100.0%; SNAP elbow in starts 83.0%; SNAP hand in sprints 82.6% +5
+36 S2     FOUND  others with it 21 of 21  SNAP elbow in sprints 100.0%; SNAP hand in sprints 91.3%; SNAP elbow in starts 83.7% +5
+37 A7     FOUND  others with it 14 of 21  ARM STILL free arm in starts 2.6%
+37 S1     FOUND  others with it 14 of 21  ARM STILL free arm in starts 2.6%
+37 S2     FOUND  others with it 14 of 21  ARM STILL free arm in starts 2.6%
+38 F      FOUND  others with it 7 of 21  SHOULDER one under the other in stands 45.7%
+
+How much each man alarms: faults (measure and situation), measures with a fault; without a wild stick; the share of all half-second looks that are over a limit
+A1n      131  38   96   4.75%   stands 3, goes straight 6, starts 24, bends 29, turns 28, stops 6, hand changes -, sprints -, wild stick 35 lost 0
+A2n      123  40   87   4.39%   stands 1, goes straight 5, starts 25, bends 29, turns 24, stops 3, hand changes -, sprints -, wild stick 36 lost 0
+A3n      110  38   76   3.77%   stands 0, goes straight 9, starts 22, bends 18, turns 23, stops 4, hand changes -, sprints -, wild stick 34 lost 0
+A4n      109  39   75   3.79%   stands 0, goes straight 9, starts 22, bends 18, turns 23, stops 3, hand changes -, sprints -, wild stick 34 lost 0
+A5       217  51  169   9.72%   stands 8, goes straight 16, starts 27, bends 40, turns 36, stops 16, hand changes 26, sprints -, wild stick 48 lost 0
+A6       208  49  163   8.47%   stands 6, goes straight 16, starts 28, bends 40, turns 36, stops 10, hand changes 27, sprints -, wild stick 45 lost 0
+A7       242  48  196   9.36%   stands 6, goes straight 15, starts 33, bends 42, turns 39, stops 21, hand changes 32, sprints 8, wild stick 46 lost 0
+A7n      126  35   93   4.57%   stands 1, goes straight 8, starts 21, bends 28, turns 23, stops 10, hand changes -, sprints 2, wild stick 33 lost 0
+C        209  46  165   7.65%   stands 12, goes straight 9, starts 32, bends 38, turns 36, stops 13, hand changes 25, sprints -, wild stick 44 lost 2
+D        217  49  171   6.97%   stands 8, goes straight 12, starts 33, bends 35, turns 35, stops 23, hand changes 25, sprints -, wild stick 46 lost 0
+E        252  53  203  10.07%   stands 12, goes straight 20, starts 37, bends 44, turns 40, stops 16, hand changes 34, sprints -, wild stick 49 lost 4
+F        235  52  187  10.90%   stands 10, goes straight 19, starts 33, bends 38, turns 41, stops 16, hand changes 30, sprints -, wild stick 48 lost 10
+Flock    232  51  183   9.82%   stands 3, goes straight 20, starts 33, bends 39, turns 42, stops 18, hand changes 28, sprints -, wild stick 49 lost 3
+Fstop    227  50  179   9.55%   stands 3, goes straight 20, starts 33, bends 39, turns 42, stops 14, hand changes 28, sprints -, wild stick 48 lost 4
+N        230  51  184  10.05%   stands 10, goes straight 19, starts 34, bends 38, turns 38, stops 16, hand changes 29, sprints -, wild stick 46 lost 5
+S1       239  49  192   9.36%   stands 6, goes straight 15, starts 32, bends 41, turns 38, stops 23, hand changes 30, sprints 7, wild stick 47 lost 0
+S2       237  49  190   9.22%   stands 6, goes straight 15, starts 32, bends 42, turns 39, stops 20, hand changes 29, sprints 7, wild stick 47 lost 0
+W1       209  49  162   8.32%   stands 6, goes straight 15, starts 28, bends 39, turns 36, stops 12, hand changes 26, sprints -, wild stick 47 lost 0
+W2       214  48  169   8.90%   stands 6, goes straight 19, starts 26, bends 38, turns 37, stops 16, hand changes 27, sprints -, wild stick 45 lost 1
+Z        226  50  179  10.10%   stands 11, goes straight 18, starts 32, bends 36, turns 36, stops 17, hand changes 29, sprints -, wild stick 47 lost 5
+one33    204  43  164   7.14%   stands 3, goes straight 8, starts 32, bends 37, turns 34, stops 20, hand changes 30, sprints -, wild stick 40 lost 0
+two33    158  36  126   5.47%   stands 3, goes straight 15, starts 22, bends 27, turns 27, stops 12, hand changes 20, sprints -, wild stick 32 lost 0
