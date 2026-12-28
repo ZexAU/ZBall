@@ -71,3 +71,23 @@ The 9 that still rise over the shoulder: 5 are the other hand as he goes up for 
 Online play, a phone, the slow-motion viewer, a block of a real shot by the man of `?man=new`, and CJ's own pad: the pad was scripted.
 
 Scripts: `work/38-checker/` (`record.js`, `arms.js`, `sum.js`, `jumper.js`, `letgo.js`, `early.js`, `scenes.js`, `play.js`, `look.js`, `turn.js`). The recordings are 1.3 GB and not kept; `jobs.txt` makes them again.
+
+## Against the Results
+
+Read after everything above was pushed. **They agree with me on all four parts of the Spec and on the play.**
+
+| | Its Results | This check |
+|---|---|---|
+| Shoulder over the neck after a layup | 27 > 0 (line at 1 cm) | 30 of 46 > 0 (line at 3 cm; highest now 0.3 cm under) |
+| A hand nothing asks for that rises over the shoulder | 11 > 2 | 34 > 9. Mine also counts what was the same with the switch off, such as the other hand going up in a layup |
+| Tap, most in one picture | 100 > 54 cm, the raise itself | 100 > 53 cm, the same |
+| Role change that throws the hips | 230 > 0 | 1352 > 0 in more games, down and up counted apart |
+| The play, the regression, `npm run check` | the same, passed | the same, passed |
+
+Where they say less than I found, or something else:
+- They call the role change mended. His height is; for that one picture he is still turned the wrong way (finding 3). They say one case was looked at.
+- They do not name the jump shots let go on landing (finding 1), the 5v5 hands just under the shoulder (finding 2), or that the rule also takes in a dunk's hand (finding 5).
+- They say the right stick raises no hand for the man of `?man=new` alone in Practice. With a team-mate who has the ball it does (`pics/block-newman.jpg`), and it looks the same in both versions. Neither of us saw a block of a real shot by him.
+- They say `swing.js` does not go to 0 and why. I did not run it; my own count of the same fault agrees that the pass's swing is gone.
+
+**I missed one thing they name:** the hips fall far in the one picture of a landing. My count of hips measured them against the feet, so it could not show it. Counted now: over 25 cm in 27 of 634 landings of every kind, most 35 cm, the same in both versions. The arm goes down with him in that picture. It is older than this build, as they say.
