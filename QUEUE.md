@@ -271,4 +271,4 @@ Used by the Mediator: 25 Dec 2026, 02:43 UTC
 | Job | Status | Needs |
 |---|---|---|
 | 43-researcher | Done | - |
-| 43-checker | Open | 43-researcher |
+| 43-checker | Taken | 43-researcher |
