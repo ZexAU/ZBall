@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M212: Ball trial F sets off out of the stand, until CJ says it is right
-Status: In progress        Issue: -        Opened: 28 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the third of the fundamentals, one part at a time; only the sandbox, no build check
+Status: Waiting for CJ        Issue: -        Opened: 28 Dec 2026        Branch: motion-oneshot        Size: first version in 45 minutes, then as many short rounds as CJ wants        For: the third of the fundamentals, one part at a time; only the sandbox, no build check
 Owner: agent
 Result: -
 Area: tools/motion-oneshot/man-f/ (on the branch motion-oneshot), docs/mocap-pipeline.md
-CJ: -
+CJ: look | its chat | Open "F, part 3: setting off" (https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd). Let him stand, then send him off every way, with each hand, softly and hard, and push again while he is stopping. "Before" is the old start. Write down everything that is still wrong with how he sets off.
 Roadmap: line 2, fix what learning reveals (his feet and movement notes)
 Born from: the order after M209 and M210
 Why: CJ, 26 Dec 03:02: "lock down the fundamentals ... i'll write EVERYTHING wrong with it, and we'll get that part done."
@@ -234,7 +234,19 @@ Pass lines (the Agent's), at the first version and at the lock:
 3. The page as claude.ai serves it, with a made-up pad.
 Reading rule: his eye outweighs line 1. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
 Expected in CJ's game: nothing yet. When the fundamentals are locked, this man takes the place of the one in `?man=new`.
-Results (Agent): -
+Results (Agent):
+**First version, 28 Dec, 18:34** (25 minutes). To test: branch `motion-oneshot`, `e9da5c2`. New: `man-f/start.js` (the start), `starts.js`, `sheet.py`, `wild.js`; lines in `hand.js` (the ball while he sets off), `man.js`, `stand.js` (one word handed out), `build-page.js`, `page-test.js`; how it works in that branch's `docs/mocap-pipeline.md`, last section. Page, same address: https://claude.ai/artifact/DSY15jqwaCWKiMgiZc4rhd (private), buttons New start and Before (`6a5d953`).
+- **What it is:** F's search no longer picks the start. He goes at once the way the stick says; the foot nearest that way steps, the other pushes; short quick steps, then F takes over in a recorded run or walk after the fourth. **The first steps are made by me, not recorded;** trunk, free arm and leg swing come from the recorded run or walk he is going into.
+- **What I saw** (`man-f/strips/starts-side.jpg` 16 starts, `starts-page.jpg` all 24, every 0.07 s; stills only, never at full speed): he steps the way he is sent and leans into it, no sitting down, no folding over later, upright by about 0.4 s. Toward the ball's side (-45 to -135 with the right hand) he leans deepest, at 0.2 to 0.3 s. Away from it the ball comes up behind his hip after the first bounce, on a long arm, and is beside him by about 0.6 s. A stick half over begins as a walk. Out of a stop he goes from the foot he is on.
+- **Line 1** (`node starts.js`; each start at six moments of the bounce, the worst counts; 96 starts): 3 m/s after 0.40 to 0.41 s, F 0.41 to 0.54 by the same count, never later; ball from his hips 89 cm at most; fingers under it 0.04 s; planted foot slides 0.2 cm; hips 2 cm under the stand. **Missed: hand over 12 m/s in 2 of the 16 ways, each at one moment of the six:** right hand sent backward 13.1, left hand at 45 degrees 12.1.
+- **Half over and out of a stop** (not in the lines): half over all inside. Out of a stop: straight on again he sinks 11 cm at one moment; turned right back, fingers under the ball 0.15 s.
+- **Line 2:** `lock.js` and `lock-stop.js` 0.00. The stops in the test now begin with F's own start (`man('part2')`), as the Spec says; `same.js` likewise, 0 and 0. On the page the stops begin with the new start: `stops.js new` is over its lines in stop 19 (hips) and 3, 10, 21 (fingers under the ball).
+- **Line 3:** `page-test.js`, sandboxed frame, made-up pad: both men, starts, walk, stops, L2, hand change, no errors. Not tried on claude.ai itself.
+- **Pushed a new way in the middle of a stop** (the miss of M210; `wild.js`, 96): over 0.05 s later than the man before in 2 (0.13 at most), sooner in 26, worst 0.67 against 0.82 s.
+- **Five minutes of a rough thumb** (one seed): ball from his hips 1.00 m at most (before: 2.28); hands changed by themselves 7 times (before 29); but a planted foot slid 14 cm once (before 6), and a foot goes too fast for a moment in some starts that are cut short.
+- **Help on the ball, more than F's:** a ball that comes up short of his hand is steered back from 10 cm short, not 30, because he no longer dives after it.
+**His list** (word for word, off only when he says so): nothing yet.
+**Seen, for the run's own turn:** from about 1 s on, once F has him, he holds the ball out on a straight arm for a long time (left hand at 45, 90 degrees).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
