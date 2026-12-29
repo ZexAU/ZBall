@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M213: The shooting court: set shots with chosen ratings, until CJ says it is close enough to real and fun
-Status: Open        Issue: -        Opened: 29 Dec 2026        Branch: main        Size: first version in 75 minutes, then as many short rounds as CJ wants        For: the first rating, done the way the idle was; its own link, the normal game does not change until he says so
+Status: In progress        Issue: -        Opened: 29 Dec 2026        Branch: main        Size: first version in 75 minutes, then as many short rounds as CJ wants        For: the first rating, done the way the idle was; its own link, the normal game does not change until he says so
 Owner: agent
 Result: -
 Area: src/shotlab.js (new), src/boot.js, src/shotmodel.js, src/tuning.js, src/panel.js, tools/shot-lab.js (new), docs/shooting-stats.md
-CJ: start | new chat | A shooting court of its own: little set-ups, you pick how good the shooter is and how tall and how good a blocker the guard is. You say what feels wrong, it fixes your list.
+CJ: -
 Roadmap: line 4, player creation, ratings, tendencies and stats; brought forward by CJ, 29 Dec 12:27: "can we do shooting first?"
 Born from: CJ's words, 29 Dec
 Why: CJ, 29 Dec 12:27: "can we do shooting first? it's the foundation, and also the clearest numbers we have to say "yes this is close enough to real but feels fun". can break it down into little scenarios, like our 1v1 but with specific player stats/ratings. perhaps give me a toggle for a variation of short med tall, then low med high block/vert. even if block/vert isn't perfect, it'll give me a variation to look through. ... then we can inverse, i can test block and see how that interacts".
