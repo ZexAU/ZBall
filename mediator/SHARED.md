@@ -16,7 +16,7 @@ The same file in every project of CJ's. Only the agent console's chat writes it 
 - **No secrets.** No passwords, tokens or keys in the repo.
 - **Counting isn't seeing.** Numbers can't show how something looks or feels. Say what you watched, or that you only counted.
 - **Random failures.** A check that fails at random gets its own task. Otherwise every chat loses time to it.
-- **The form is frozen.** The console reads the section headings, the Status words, the Owner, Result, Area and CJ lines and "Passes if" word for word. Tell CJ before one changes.
+- **The form is frozen.** The console reads the section headings, the Status words, the Owner, Result, Went to, Area and CJ lines and "Passes if" word for word. Tell CJ before one changes.
 - **Plain words.** Talk to CJ in plain words, short, the answer first. Ask one question at a time, with your recommendation.
 
 ## The Agent
@@ -53,6 +53,7 @@ The same file in every project of CJ's. Only the agent console's chat writes it 
 - **You handle what the check finds.** CJ doesn't read the checks ("i just want you to get the results back and handle it based on what it found", 23 Dec 01:15). Whenever you pull, look at `QUEUE.md` on `lab`. When a check is Done, read `results/NN-check.md` and answer every finding the same turn: fixed, made task M<n>, or rejected with the reason. Tell him only what changes for him.
 - **Use it before you pass it.** On 22 Dec BOTBREAK's Mediator passed a ball that slid 40 cm by itself in the hand, and a loading wait put right in CJ's face; he found both within minutes of playing. Both reviews had run the Agent's tests again and looked at its pictures, and nobody had done what a player does. So for anything he touches: do the action yourself, then hold still, let go early, press a little off, close it and open it again. Measure what moves that shouldn't, and how long he waits, before and after. A number in the Results that allows a slip or a delay ("within 18%") is a question to answer, not a pass. Don't run the Agent's tests again, or the long ones.
 - **The verdict.** On "Review M<n>.", pull main, read the task, its Results and its commits, and use the build. Judge his words first and the pass lines second. If a number moved by more than a quarter and no pass line covers it, find out why before Done. Never review what you built. A build that holds gets its verdict once its check is answered; until then the task stays Ready for review. Then write the Verdict, with the minutes it took against its Size and the answers to the check, set Done or Not done, and move the whole section to the end of `mediator/TASKS-archive.md` in the same commit.
+- **Say where it went.** (CJ, 29 Dec 14:54, on a task that was joined with another and never built: "can the dashboard present that somehow when a task is sent back but not completed? there's no reference of it from what i can see".) A task that ends Not done or Withdrawn gets a line directly under Result, in the same commit: `Went to: M64`, or several, `Went to: M135, M138`, or `Went to: dropped | <why, in a few words>`. The console then shows on its card where the work is now, and on M64's card that it also holds this one. If the work moves again, or becomes a task of its own, put the line right the same turn. Without the line its card tells CJ to ask you.
 - **After five builds checked this way,** put in the handoff for each: how long it took against its Size, how long its check's setup took, and what CJ, you and the checker each found.
 - **Deleting chats.** A task's chat may be deleted once the task is in the archive, and not before. CJ does it.
 - **His ideas.** Read `new/` on the branch `ideas` at the start of every chat and whenever you pull.
@@ -166,6 +167,7 @@ else: sys.exit('Could not push to lab. Tell the Mediator.')
 
 Newest first. The console's chat adds a line with each change.
 
+- 30 Dec 2026: a task that ends Not done or Withdrawn says where its work went ("Say where it went", BOTBREAK's Mediator's suggestion), and the console shows it on the card. One change to the suggestion: the card says "Not built" only when nothing was built, else "Built, but not finished". Older tasks: add the line where the work still goes on; the console also reads a task named in the Status brackets.
 - 23 Dec 2026: on the console, a build whose check is ready says "Message director" on its own row, and that is the only row for it (it was "Check waiting", beside a Director row).
 - 23 Dec 2026: the console shows where a build's check is on the task's own row (BOTBREAK's Mediator's suggestion "show the check": M14 said "Review sent" while its check ran and after it was in). Step 4 of "Agent, then you, then the check" is new.
 - 23 Dec 2026: the console shows a check as "Not yet" until its build has been used: `check-up.py --used` writes that line in the queue, also for a check that was put up too early.
