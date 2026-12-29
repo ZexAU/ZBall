@@ -77,7 +77,26 @@ const SHOT_MODEL_DEFAULTS = {
   greenSizeContest: 0.5,     // a full contest halves the green
   greenSizeMin: 0.4, greenSizeMax: 1.6,
   minChance: 0.01, maxChance: 0.99,
+  shotElite: 0,              // M213: 1 = jump and set shots of a shooter over 75 follow SHOT_ELITE below
 };
+/* M213 (shotElite): OVER 75 THE RATING GOES ON WORKING, for jump and set shots. A table of how often what goes in, from the open three (7.2 m): green, by how much a hand is in the way
+   (contests: the three columns), and just outside the green with nobody near (edge). Whole numbers in %; CJ's words are turned into these cells (docs/shooting-stats.md). What a cell lies above today's
+   chance is added in log-odds, so twos, deep shots and drift keep their own part; between two rows and two columns it is a straight line, nothing is added at 75 and under or with the hand fully in the face.
+   Outside the green it shrinks to nothing at the worst release, and with the hand in the way as the green's does. No dunk and no layup (finishChance). */
+const SHOT_ELITE = { contests: [0, 0.35, 0.65], rows: [{ rating: 90, green: [97, 82, 45], edge: 78 }, { rating: 99, green: [98, 88, 50], edge: 86 }] };
+function eliteRow(C, q) {   // a row in log-odds over today
+  const grow = 1 + Math.max(0, 99 - q.rating) * C.contestRatingGrow, open = logit(C.greenOpen);
+  return { green: q.green.map((p, i) => logit(p / 100) - open - C.contestGreenLogit * grow * SHOT_ELITE.contests[i]), edge: logit(q.edge / 100) - open - C.meterEdgeLogit };
+}
+function eliteAdd(C, r, contest, onGreen, bad) {
+  if (!(r > C.competentRating)) return 0;
+  const rows = SHOT_ELITE.rows; let i = 0; while (i < rows.length - 1 && r > rows[i].rating) i++;
+  const hi = eliteRow(C, rows[i]), lo = i ? eliteRow(C, rows[i - 1]) : { green: hi.green.map(() => 0), edge: 0 }, r0 = i ? rows[i - 1].rating : C.competentRating;
+  const f = Math.min(1, (r - r0) / (rows[i].rating - r0)), mix = (a, b) => a + (b - a) * f, green = hi.green.map((v, j) => mix(lo.green[j], v)), xs = [...SHOT_ELITE.contests, 1], ys = [...green, 0];
+  const c = Math.min(1, Math.max(0, contest)); let j = 1; while (j < xs.length - 1 && c > xs[j]) j++;
+  const at = ys[j - 1] + (ys[j] - ys[j - 1]) * (c - xs[j - 1]) / (xs[j] - xs[j - 1]);
+  return onGreen ? at : mix(lo.edge, hi.edge) * at / green[0] * (1 - Math.min(1, Math.max(0, bad || 0)));
+}
 const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 // CONTEST SCALE (the interface with the defender work): 0 = nothing bothers the shot, 1 = the best
 // possible contest (tall, long, jumping on time, hand right in the shooter's face). A strong,
@@ -120,6 +139,7 @@ function makeChance(shot, cfg) {
   const m = shot.meter || { result: 'green' }, onGreen = m.result === 'green';
   if (contest > 0) { const s = (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
   if (!onGreen) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
+  if (C.shotElite > 0) { const s = eliteAdd(C, r, contest, onGreen, m.bad); if (s) { x += s; parts.push({ why: 'over ' + C.competentRating, logit: s }); } }   // M213
   if (shot.drift) { const s = C.driftLogitPerMs * shot.drift; x += s; parts.push({ why: 'drift ' + shot.drift.toFixed(2) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
   return { p, parts, range, rating: r, contest };
@@ -377,7 +397,7 @@ function calibrationReport(data) {
   return out.join('\n');
 }
 
-const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, SHOT_ELITE, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

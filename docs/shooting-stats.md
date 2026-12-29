@@ -196,6 +196,22 @@ under 1 m, deep corners) have no measured aim and fall back to the older spread 
 Shots with no meter (the F admin key) count as on time. Mouse test shots still use the shot
 quality slider.
 
+## 3b. Over 75, the proposal on the shooting court (M213, `shotElite`, 0 in the normal game)
+
+The page `?try=shots` (`src/shotlab.js`): five set-ups that start again by themselves, a shooter of 40, 75 or 99, a guard's height and block and vertical, and today's shooting ("Now") beside the
+proposed one ("New"). CJ judges it there; his words are turned into the cells of `SHOT_ELITE` (`src/shotmodel.js`), and the table is locked here when he says it is close enough to real and fun. **Not
+locked yet: this is the first proposal (30 Dec).** Up to 75 nothing changes. A three from 7.2 m, in %, now > new:
+
+| Rating | 75 | 90 | 99 |
+|---|---|---|---|
+| green, nobody near | 95 | 95 > 97 | 95 > 98 |
+| just outside the green, nobody near | 68 | 68 > 78 | 68 > 86 |
+| green, some hand (contest 0.35) | 74 | 76 > 82 | 77 > 88 |
+| green, strong hand (0.65) | 35 | 40 > 45 | 42 > 50 |
+
+What a cell lies above today's chance is added in log-odds, so twos, deep shots and drift keep their own part; straight lines between the cells, nothing at the worst release or with a hand fully in the face.
+Jump and set shots only. `node tools/shot-lab.js table` prints it and shoots it through the real game.
+
 ## 4. Keeping it calibrated
 
 There are two levels of calibration:

@@ -6,7 +6,7 @@ const BUG_ROOTS = [
   ['LIMIT_COURT34', 'const', 1], ['LIMIT_VERT', 'const', 1], ['LIMIT_SPRINT', 'const', 1], ['LIMIT_LANE', 'const', 1], ['LIMIT_BENCH', 'const', 1],
   ['LIMIT_BMI', 'const', 1], ['LIMIT_WS', 'const', 1], ['LIMIT_REACH', 'const', 1], ['LANE75', 'const', 1], ['RM60', 'const', 1],
   ['SPEED99', 'const', 1], ['SPEED_PTS', 'const', 1], ['VERT_PTS', 'const', 1], ['JOG_SHARE', 'const', 1], ['RATINGS', 'const', 1],
-  ['RATING_CATS', 'const', 1], ['BUILD_KEYS', 'const', 1], ['CEIL_SCALE', 'const', 1], ['SHOT_MODEL_DEFAULTS', 'const', 1],
+  ['RATING_CATS', 'const', 1], ['BUILD_KEYS', 'const', 1], ['CEIL_SCALE', 'const', 1], ['SHOT_MODEL_DEFAULTS', 'const', 1], ['SHOT_ELITE', 'const', 1],
   ['FINISH_DEFAULTS', 'const', 1], ['SHOT_MAP', 'const', 1], ['keys', 'const'], ['LOGKEYS', 'const'], ['pressed', 'const'],
   ['keyboardSource', 'const', 1], ['padPrev', 'const', 1], ['PAD', 'const', 1], ['gamepadSource', 'const', 1], ['touchUI', 'const', 1],
   ['touchSource', 'const', 1], ['lastSource', 'let', 1], ['input', 'const', 1], ['PAD_PRESS', 'const', 1], ['STICK_REST', 'const', 1],

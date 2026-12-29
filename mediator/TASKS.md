@@ -200,11 +200,11 @@ One line each, newest first; the Mediator clears a line once he has said anythin
 ## Open tasks
 
 ## M213: The shooting court: set shots with chosen ratings, until CJ says it is close enough to real and fun
-Status: In progress        Issue: -        Opened: 29 Dec 2026        Branch: main        Size: first version in 75 minutes, then as many short rounds as CJ wants        For: the first rating, done the way the idle was; its own link, the normal game does not change until he says so
+Status: Waiting for CJ        Issue: -        Opened: 29 Dec 2026        Branch: main        Size: first version in 75 minutes, then as many short rounds as CJ wants        For: the first rating, done the way the idle was; its own link, the normal game does not change until he says so
 Owner: agent
 Result: -
 Area: src/shotlab.js (new), src/boot.js, src/shotmodel.js, src/tuning.js, src/panel.js, tools/shot-lab.js (new), docs/shooting-stats.md
-CJ: -
+CJ: look | its chat | Open https://zexau.github.io/ZBall/?try=shots . D-pad left and right: which choice; up and down: change it. It opens on Now, today's shooting. Shoot each set-up with the 40, the 75 and the 99, and swap the guard. Write down everything that feels wrong, in your own words; then set the last choice to New with the 99 and write down what is still wrong there.
 Roadmap: line 4, player creation, ratings, tendencies and stats; brought forward by CJ, 29 Dec 12:27: "can we do shooting first?"
 Born from: CJ's words, 29 Dec
 Why: CJ, 29 Dec 12:27: "can we do shooting first? it's the foundation, and also the clearest numbers we have to say "yes this is close enough to real but feels fun". can break it down into little scenarios, like our 1v1 but with specific player stats/ratings. perhaps give me a toggle for a variation of short med tall, then low med high block/vert. even if block/vert isn't perfect, it'll give me a variation to look through. ... then we can inverse, i can test block and see how that interacts".
@@ -245,7 +245,25 @@ For the check (the director's, never the Agent's), after the lock and before it 
 a. Bot games 1v1 and 2v2 off and on: threes and twos made by rating band against the real numbers; points a possession. b. Presets and the 99 cap: does Sharpshooter now win too much.
 Reading rule: his word outweighs lines 2 and a. Stop condition: none by the clock; his rounds are steering, not misses (rule 11 does not count them).
 Expected in CJ's game: nothing in the normal game yet. On the link: a 99 is forgiven a slightly late release and hits over a hand; a 40 needs to be open and exact.
-Results (Agent): -
+Results (Agent): first version, 30 Dec; not locked, his list comes next. Test the commit "M213: first version". The page: `?try=shots`.
+- **Files:** src/shotlab.js, tools/shot-lab.js (new); boot.js, shotmodel.js (`SHOT_ELITE`), tuning.js, panel.js; docs. Outside the Area: src/bugroots.js (generated), CLAUDE.md, docs/STATE.md. The page wraps five of the game's functions, so nothing else in the game knows of it.
+- **What I saw (stills from the real page, a made-up pad; I did not play it by hand or watch it move):** he, the guard and the rim are in the picture in all five; the hand is at the ball in "Guard in front"; in "Closeout" he is still a step or two short when the ball leaves at once. Two things mended on the way: a stick tilted early in the closeout was forgotten by the game (it drops a shot asked for over 0.25 s before the catch), and the closeout came from the side where the board hid him.
+- **Line 1:** regression, browser and Node: same as the baseline. `npm run check` once: all passed but its last part, the generated list of names (src/bugroots.js) was out of date; made anew, that part passes. The whole check was not run a second time.
+- **Line 2:** `node tools/shot-lab.js table`, 400 shots a cell, seed 4242: the table equals the Spec's in every cell. Shot through the game: Now 0 of 12 cells more than 7 off (largest 5: 75 and 99, just outside with a hand, 40 for 45 and 42 for 47); New at 99 0 of 4 (New at 40 and 75 is the same sum as Now, not shot again).
+- **Line 3:** `node tools/shot-lab.js guards`, 50 greens each by the 75, seed 77: hand (middle) / made / blocked:
+| | low | medium | high |
+|---|---|---|---|
+| In front, short | 0.39 / 40 / 0 | 0.64 / 17 / 0 | 1.00 / 4 / 25 |
+| In front, medium | 0.47 / 26 / 0 | 0.75 / 15 / 0 | 1.00 / 0 / **50** |
+| In front, tall | 0.54 / 24 / 0 | 0.79 / 0 / **50** | 1.00 / 0 / **50** |
+| Closeout, short | 0.08 / 49 / 0 | 0.11 / 44 / 0 | 0.15 / 41 / 0 |
+| Closeout, medium | 0.09 / 46 / 0 | 0.13 / 46 / 0 | 0.17 / 41 / 0 |
+| Closeout, tall | 0.11 / 44 / 0 | 0.15 / 45 / 0 | 0.20 / 42 / 0 |
+- **Choices that change nothing to speak of:** all nine guards in the closeout when he shoots on the catch (0.08 to 0.20, never a block); waiting makes them count. **And the other way:** straight up against a high medium guard, or a tall one from medium up, every shot is blocked: the same shot against the same guard always ends the same way, there are no dice in it. Not mended (the guard's turn). The tall guard's high vertical is 93, and the line says so.
+- **Line 4:** `node tools/shot-lab.js page`: every choice changes its words and the next shot has it, keyboard too; the pause menu keeps the D-pad to itself; a plain visit loads none of it; 0 errors. Ten minutes of random sticks (Node): always a new set-up, none longer than 10.5 s.
+- **My choices, to turn down:** it plays with the game's own settings, not what is tuned in his browser (only shot mode, hand and touch stay his). The guard in front stands still until he moves or shoots. A three set-up counts only threes, the elbow only twos; layups and dunks never. Off the dribble, twos are counted apart, beside "long twos: 40%". The chance the game writes beside the shooter after a shot is left out here, the plain line stands for it. At the worst release New adds nothing.
+- **Not done:** a bug log from this page cannot be played again (the set-ups are not in it). The lock (line 9) waits for his word.
+- **His list, word for word:** -
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -

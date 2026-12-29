@@ -18,7 +18,10 @@ export const FILES = [
 export const MAN_FILES = ['newman/maths', 'newman/pool', 'newman/pool-ball', 'newman/arms', 'newman/man', 'newman/ball', 'newman/newman', 'newman/one'];
 const MAN = new URLSearchParams(location.search).get('man') === 'new';
 
-Object.assign(window, { THREE, RAPIER, GUI, __manVisit: MAN });
+// THE SHOOTING COURT (M213): only in a visit with ?try=shots. Its one file comes after main.js, which shows no main menu then.
+const SHOTS = !MAN && new URLSearchParams(location.search).get('try') === 'shots';
+
+Object.assign(window, { THREE, RAPIER, GUI, __manVisit: MAN, __shotVisit: SHOTS }); if (SHOTS) window.__noTitle = true;
 const log = window.__log.add;
 const t0init = performance.now();
 await RAPIER.init();
@@ -27,7 +30,7 @@ log('SYS', 'Physics engine ready in ' + Math.round(performance.now() - t0init) +
 // All files download in parallel; async = false keeps them running in list order.
 const base = new URL('./', import.meta.url);
 base.search = new URL(import.meta.url).search;
-for (const name of MAN ? [...FILES.slice(0, -1), ...MAN_FILES, 'main'] : FILES) {
+for (const name of MAN ? [...FILES.slice(0, -1), ...MAN_FILES, 'main'] : SHOTS ? [...FILES, 'shotlab'] : FILES) {
   const s = document.createElement('script');
   s.src = new URL(name + '.js', base).href + base.search; // carries the deploy's ?v= so every file comes from one build
   s.async = false;

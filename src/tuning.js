@@ -279,6 +279,7 @@ const DEFAULTS = {
   twoDistScale: 2,      // how much easier twos are than threes, by distance, times the real-life gap (2 lands the sim on real league averages), 0 = none
   contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a finish by a 99 finisher (jump shots: the two below)
   contestGreenLogit: -5.0, // log-odds a full contest takes off a 99 shooter's green jump shot (a strong 0.65 contest: 95% -> 41%, a 75 shooter 35%)
+  shotElite: 0,         // M213: 1 = over 75 the rating goes on working for jump and set shots (SHOT_ELITE, src/shotmodel.js): a likelier green, a kinder edge, more over a hand; 0 = over 75 only the green gets wider. Off until CJ says so on the shooting court (?try=shots, src/shotlab.js)
   contestOffGreen: 0.6, // share of contestLogitMax a contest takes off a jump shot released outside the green
   contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
   meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)
@@ -631,7 +632,8 @@ try {
   }
   if (!(saved.since >= 195)) delete saved.defHelp;   // M195: L2 on defence was a row of the pause menu; its last pick there does not outlive the row
   delete saved.newMan;
+  if (window.__shotVisit) saved = Object.fromEntries(['touchControls', 'shotMode', 'shootHand'].filter(k => k in saved).map(k => [k, saved[k]]));   // M213: the shooting court is the game as it comes, whatever was tuned here: only how he holds his pad is his
   for (const k in saved) if (k in DEFAULTS) P[k] = saved[k];
 } catch (e) {}
 // V: your build even while the other team has the ball (src/players.js ctxSaveView)
-const save = () => { if (window.__manVisit) return; try { const d = { since: 195 }, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
+const save = () => { if (window.__manVisit || window.__shotVisit) return; try { const d = { since: 195 }, V = typeof ctxSaveView === 'function' ? ctxSaveView() : P; for (const k in DEFAULTS) if (V[k] !== DEFAULTS[k]) d[k] = V[k]; localStorage.setItem(STORE, JSON.stringify(d)); } catch (e) {} };
