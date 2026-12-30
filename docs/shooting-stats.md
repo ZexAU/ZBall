@@ -210,6 +210,7 @@ locked yet: this is the first proposal (30 Dec).** Up to 75 nothing changes. A t
 | green, strong hand (0.65) | 35 | 40 > 45 | 42 > 50 |
 
 What a cell lies above today's chance is added in log-odds, so twos, deep shots and drift keep their own part; straight lines between the cells, nothing at the worst release or with a hand fully in the face.
+The board keeps every shot by combination (how early or late in s, the hand, how fast he moved, the game's chance, made): `SL.book` in `src/shotlab.js`, in the browser; "Copy all" gives it as text.
 Jump and set shots only. `node tools/shot-lab.js table` prints it and shoots it through the real game.
 
 ## 4. Keeping it calibrated
