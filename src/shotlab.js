@@ -23,21 +23,22 @@ const SL_ITEMS = [
   { k: 'shooter', n: 3, text: () => 'Shooter ' + SL_SHOOTERS[SL.pick.shooter] },
   { k: 'tall', n: 3, guard: true, text: () => 'Guard ' + SL_TALL[SL.pick.tall][0] },
   { k: 'hops', n: 3, guard: true, text: () => { const [w, r] = SL_HOPS[SL.pick.hops], v = slHop(SL_TALL[SL.pick.tall][1], r); return 'Block and vertical ' + w + (v < r ? ' (vertical ' + v + ')' : ''); } },
-  { k: 'model', n: 2, text: () => SL.pick.model ? SL_SHOOTERS[SL.pick.shooter] > P.competentRating ? 'New' : 'New: same as now' : 'Now' }];
-const slKey = two => { const p = SL.pick, s = slSet(); return [s.id + (two ? ' two' : ''), p.shooter, ...(s.guard ? [p.tall, p.hops] : []), p.model].join('|'); };
+  { k: 'model', n: 2, text: () => SL.pick.model ? 'New' : 'Now' }];
+const SL_NEW = 2;   // which New: the next number when the table or the steps change (src/shotmodel.js), so its shots start afresh and those on Now stay
+const slKey = two => { const p = SL.pick, s = slSet(); return [s.id + (two ? ' two' : ''), p.shooter, ...(s.guard ? [p.tall, p.hops] : []), p.model ? SL_NEW : 0].join('|'); };
 /* The book. A shot: e: s before (-) or after (+) the green when he let go, 0 in it; g: where in the green, -1 to 1; c: the hand (contest); p: the chance the game gave it; in, b: made, blocked; v: m/s as he tilted the stick,
    a: which way that was (0 at the rim, 180 away), k: 1 off the dribble; r: m/s as the ball left; d: m from the rim; h: 1 held until the bar was full. */
-const SL_BOOK = 'zball.shotcourt.v1';   // a change to SHOT_ELITE or to what a set-up is: the next number, or old shots are held against a new chance
+const SL_BOOK = 'zball.shotcourt.v1';   // a change to what a set-up or a shot's note is: the next number
 try { SL.book = JSON.parse(localStorage.getItem(SL_BOOK)) || {}; } catch { SL.book = {}; }
 const slSave = () => { try { localStorage.setItem(SL_BOOK, JSON.stringify(SL.book)); } catch { /* no room or no storage: this visit only */ } };
-const SL_WHEN = [['Too early', q => q.e < -0.09], ['Early', q => q.e >= -0.09 && q.e < -0.03], ['Just early', q => q.e >= -0.03 && q.e < 0], ['Green', q => q.e === 0], ['Just late', q => q.e > 0 && q.e <= 0.03], ['Late', q => q.e > 0.03]];
+const SL_WHEN = [['Miss', q => q.e < -0.06], ['Early', q => q.e >= -0.06 && q.e < -0.03], ['Just early', q => q.e >= -0.03 && q.e < 0], ['Green', q => q.e === 0], ['Just late', q => q.e > 0 && q.e <= 0.03], ['Late', q => q.e > 0.03 && q.e <= 0.06], ['Miss', q => q.e > 0.06]];   // the steps of SHOT_STEPS
 const SL_HOW = [['Standing', q => q.v < 0.5], ['Moving', q => q.v >= 0.5 && q.v < 3], ['Running', q => q.v >= 3]];
 // of these shots: how many, how many in, and the share the game's own chances add up to; a blocked one has no chance to be held against, it is only counted
 function slSum(list) { const f = list.filter(q => !q.b); return { n: f.length, made: f.filter(q => q.in).length, want: f.length ? f.reduce((a, q) => a + q.p, 0) / f.length : 0, blocked: list.length - f.length }; }
 function slText() {   // all of it in words and numbers, to paste into a chat
-  const pc = v => Math.round(100 * v) + '%', part = (rows, L) => rows.map(([n, f]) => { const t = slSum(L.filter(f)); return t.n ? n + ' ' + t.made + '/' + t.n + ' (expected ' + pc(t.want) + ')' : ''; }).filter(Boolean).join(', ');
+  const pc = v => Math.round(100 * v) + '%', part = (rows, L) => rows.map(([n, f]) => { const t = slSum(L.filter(f)); return t.n ? (n === 'Miss' ? f({ e: 1 }) ? 'Too late' : 'Too early' : n) + ' ' + t.made + '/' + t.n + ' (expected ' + pc(t.want) + ')' : ''; }).filter(Boolean).join(', ');
   return 'ZBall shooting court\n' + Object.entries(SL.book).filter(([, L]) => L.length).map(([k, L]) => { const [set, sh, ...z] = k.split('|'), model = z.pop(), t = slSum(L);
-    return '\n' + set + ', shooter ' + SL_SHOOTERS[sh] + (z.length ? ', guard ' + SL_TALL[z[0]][0] + ', block ' + SL_HOPS[z[1]][0] : '') + ', ' + (+model ? 'New' : 'Now') + ': ' + L.filter(q => q.in).length + ' of ' + L.length + (t.blocked ? ', ' + t.blocked + ' blocked' : '') + '\n  ' + part(SL_WHEN, L) + '\n  ' + part(SL_HOW, L)
+    return '\n' + set + ', shooter ' + SL_SHOOTERS[sh] + (z.length ? ', guard ' + SL_TALL[z[0]][0] + ', block ' + SL_HOPS[z[1]][0] : '') + ', ' + (+model ? 'New ' + model : 'Now') + ': ' + L.filter(q => q.in).length + ' of ' + L.length + (t.blocked ? ', ' + t.blocked + ' blocked' : '') + '\n  ' + part(SL_WHEN, L) + '\n  ' + part(SL_HOW, L)
       + '\n  shots [e,g,c,p,in,b,v,a,k,r,d,h]: ' + L.map(q => [q.e, q.g, q.c, q.p, q.in, q.b, q.v, q.a, q.k, q.r, q.d, q.h].join(',')).join(' '); }).join('\n');
 }
 
@@ -110,7 +111,7 @@ function slEnd(made, why) {
   if (!R.key) { SL.said = 'A layup or dunk: not counted'; return; }
   const hand = why === 'blocked' ? 'blocked' : R.contest < 0.1 ? 'none' : R.contest < 0.5 ? 'some' : 'a lot';
   const rel = R.rel || { e: 0, g: 0, h: 0 }, mv = R.v || { v: 0, a: 0, k: 0 }, s = Math.max(0.01, Math.abs(rel.e)).toFixed(2) + ' s ';
-  SL.said = (R.meter === 'green' ? 'Green' : s + R.meter) + ', ' + SL_HOW.find(w => w[1](mv))[0].toLowerCase() + (R.set.guard ? '. Hand in the way: ' + hand : '') + (R.counts ? '' : R.set.three ? '. Inside the arc: not counted' : '. Behind the arc: not counted');
+  SL.said = (R.meter === 'green' ? 'Green' : P.shotElite > 0 && Math.abs(rel.e) > 0.06 ? 'Too ' + R.meter : s + R.meter) + ', ' + SL_HOW.find(w => w[1](mv))[0].toLowerCase() + (R.set.guard ? '. Hand in the way: ' + hand : '') + (R.counts ? '' : R.set.three ? '. Inside the arc: not counted' : '. Behind the arc: not counted');
   const note = { ...rel, c: +R.contest.toFixed(2), p: +R.p.toFixed(3), in: made ? 1 : 0, b: why === 'blocked' ? 1 : 0, ...mv, r: R.r, d: R.d }; if (R.counts) { (SL.book[R.key] ||= []).push(note); slSave(); }
   SL.last = { set: R.set.id, key: R.key, made, why: why || null, meter: R.meter, contest: R.contest, p: R.p, counts: R.counts, note };   // for tools/shot-lab.js
 }
@@ -139,20 +140,20 @@ function slBuild() {
 #slline span.sel::before{bottom:100%;border-bottom-color:#ff7a2f;margin-bottom:5px}
 #slline span.sel::after{top:100%;border-top-color:#ff7a2f;margin-top:4px}
 #slline span.off{opacity:.3;cursor:default}
-#slboard{position:fixed;right:14px;top:14px;width:392px;padding:12px 14px 12px;background:rgba(10,20,22,.85);border-radius:6px;pointer-events:none;color:#fbf7ef;line-height:1.25}
+#slboard{position:fixed;right:14px;top:14px;width:440px;padding:12px 14px 12px;background:rgba(10,20,22,.85);border-radius:6px;pointer-events:none;color:#fbf7ef;line-height:1.25}
 #slboard b{display:block;font-size:46px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 #slboard p{margin:3px 0 0;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 #slboard p.real{margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18);color:#ffd23f}
 #slboard small{display:block;margin-top:2px;font-size:14px;color:#b9c7c4}
 #slboard table{width:100%;margin-top:4px;border-collapse:collapse;table-layout:fixed;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
 #slboard th{font-size:13px;font-weight:600;color:#b9c7c4;padding:1px 0;white-space:nowrap}
-#slboard td{padding:1px 0}#slboard tr.want td{color:#b9c7c4;font-size:13px;white-space:nowrap}#slboard .none{opacity:.3}#slboard .g{color:#4fd67a}
+#slboard td{padding:1px 0}#slboard tr.want td{color:#b9c7c4;font-size:12px;font-weight:500;white-space:nowrap}#slboard .none{opacity:.3}#slboard .g{color:#4fd67a}
 #slboard svg{display:block;width:100%;height:44px;margin-top:8px}
 #slboard .do{position:absolute;right:12px;top:12px;display:flex;gap:6px}
 #slboard button{pointer-events:auto;font:600 15px inherit;font-family:inherit;color:#dfe8e6;background:rgba(255,255,255,.12);border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
 #slsaid{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);padding:3px 14px;background:rgba(10,20,22,.85);border-radius:4px;font-size:22px;font-weight:600;white-space:nowrap;pointer-events:none}
 #slsaid:empty{display:none}
-@media (max-width:900px){#slline{font-size:14px;gap:2px}#slline span{padding:5px 6px}#slboard{width:290px;padding:8px 8px}#slboard table{font-size:12px}#slboard th{font-size:9px}#slboard tr.want td{font-size:10px}#slboard svg{height:28px}#slboard small{display:none}#slboard b{font-size:30px}#slboard p{font-size:15px}#slboard small{font-size:12px}#slsaid{font-size:16px;bottom:62px}}`;
+@media (max-width:900px){#slline{font-size:14px;gap:2px}#slline span{padding:5px 6px}#slboard{width:310px;padding:8px 8px}#slboard table{font-size:12px}#slboard th{font-size:9px}#slboard tr.want td{font-size:10px}#slboard svg{height:28px}#slboard small{display:none}#slboard b{font-size:30px}#slboard p{font-size:15px}#slboard small{font-size:12px}#slsaid{font-size:16px;bottom:62px}}`;
   document.head.appendChild(css); const add = id => { const e = document.createElement('div'); e.id = id; document.body.appendChild(e); return e; };
   SL.ui = { line: add('slline'), board: add('slboard'), said: add('slsaid'), css };
   SL.ui.board.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault();
@@ -164,9 +165,9 @@ function slBuild() {
 function slTable(rows, L, dots) {
   const T = rows.map(([n, f]) => ({ name: n, ...slSum(L.filter(f)) })), W = 60, pc = v => Math.round(100 * v) + '%';
   const row = (k, f) => '<tr class="' + k + '">' + T.map(t => '<td class="' + (!t.n ? 'none' : t.name === 'Green' ? 'g' : '') + '">' + (t.n ? f(t) : '-') + '</td>').join('') + '</tr>';
-  const at = q => { const i = SL_WHEN.findIndex(w => w[1](q)), [lo, hi] = [[-0.3, -0.09], [-0.09, -0.03], [-0.03, 0], [-1, 1], [0, 0.03], [0.03, 0.09]][i], v = i === 3 ? q.g : q.e; return W * (i + 0.08 + 0.84 * Math.min(1, Math.max(0, (v - lo) / (hi - lo)))); };
-  const svg = !dots ? '' : '<svg viewBox="0 0 360 44" preserveAspectRatio="none"><rect x="180" width="60" height="44" fill="#4fd67a" opacity=".25"/>' + L.slice(-80).map((q, i, A) => '<circle cx="' + at(q).toFixed(1) + '" cy="' + (7 + i * 13 % 31) + '" r="4" stroke-width="1.5" stroke="' + (i === A.length - 1 ? '#ffd23f' : q.in ? '#fbf7ef' : '#ff7a2f') + '" fill="' + (q.in ? '#fbf7ef' : 'none') + '"/>').join('') + '</svg>';
-  return svg + '<table><tr>' + rows.map(([n]) => '<th>' + n + '</th>').join('') + '</tr>' + row('', t => t.made + '/' + t.n) + row('', t => pc(t.made / t.n)) + row('want', t => 'exp. ' + pc(t.want)) + '</table>';
+  const at = q => { const i = SL_WHEN.findIndex(w => w[1](q)), [lo, hi] = [[-0.3, -0.06], [-0.06, -0.03], [-0.03, 0], [-1, 1], [0, 0.03], [0.03, 0.06], [0.06, 0.1]][i], v = i === 3 ? q.g : q.e; return W * (i + 0.08 + 0.84 * Math.min(1, Math.max(0, (v - lo) / (hi - lo)))); };
+  const svg = !dots ? '' : '<svg viewBox="0 0 420 44" preserveAspectRatio="none"><rect x="180" width="60" height="44" fill="#4fd67a" opacity=".25"/>' + L.slice(-80).map((q, i, A) => '<circle cx="' + at(q).toFixed(1) + '" cy="' + (7 + i * 13 % 31) + '" r="4" stroke-width="1.5" stroke="' + (i === A.length - 1 ? '#ffd23f' : q.in ? '#fbf7ef' : '#ff7a2f') + '" fill="' + (q.in ? '#fbf7ef' : 'none') + '"/>').join('') + '</svg>';
+  return svg + '<table><tr>' + rows.map(([n]) => '<th>' + n + '</th>').join('') + '</tr>' + row('', t => t.made + '/' + t.n) + row('', t => pc(t.made / t.n)) + row('want', t => t.name === 'Miss' && SL.pick.model ? '' : 'exp. ' + pc(t.want)) + '</table>';
 }
 function slDraw() {
   const S = slSet(), L = SL.book[slKey(SL.two)] || [], made = L.filter(q => q.in).length, blocked = L.filter(q => q.b).length, r = SL_SHOOTERS[SL.pick.shooter], real = SL.two ? S.real2 : S.three && SL_BEST[r] || S.real;

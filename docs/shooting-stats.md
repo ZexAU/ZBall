@@ -200,16 +200,18 @@ quality slider.
 
 The page `?try=shots` (`src/shotlab.js`): five set-ups that start again by themselves, a shooter of 40, 75 or 99, a guard's height and block and vertical, and today's shooting ("Now") beside the
 proposed one ("New"). CJ judges it there; his words are turned into the cells of `SHOT_ELITE` (`src/shotmodel.js`), and the table is locked here when he says it is close enough to real and fun. **Not
-locked yet: this is the first proposal (30 Dec).** Up to 75 nothing changes. A three from 7.2 m, in %, now > new:
+locked yet: this is the first proposal (30 Dec).** Outside the green there are steps and no slope, for every shooter (CJ, 30 Dec: "segmented", `SHOT_STEPS`); on the green nothing changes up to 75. A three from 7.2 m, in %, now > new:
 
 | Rating | 75 | 90 | 99 |
 |---|---|---|---|
 | green, nobody near | 95 | 95 > 97 | 95 > 98 |
-| just outside the green, nobody near | 68 | 68 > 78 | 68 > 86 |
+| up to 0.03 s off the green, nobody near | 62 | 62 > 72 | 62 > 81 |
+| 0.03 to 0.06 s off, nobody near | 48 > 26 | 48 > 30 | 48 > 36 |
+| further off, any shooter, any hand | up to 44 > 1 | 1 | 1 |
 | green, some hand (contest 0.35) | 74 | 76 > 82 | 77 > 88 |
 | green, strong hand (0.65) | 35 | 40 > 45 | 42 > 50 |
 
-What a cell lies above today's chance is added in log-odds, so twos, deep shots and drift keep their own part; straight lines between the cells, nothing at the worst release or with a hand fully in the face.
+What a cell lies above today's chance is added in log-odds, so twos, deep shots and drift keep their own part; straight lines between the cells, nothing with a hand fully in the face.
 The board keeps every shot by combination (how early or late in s, the hand, how fast he moved, the game's chance, made): `SL.book` in `src/shotlab.js`, in the browser; "Copy all" gives it as text.
 Jump and set shots only. `node tools/shot-lab.js table` prints it and shoots it through the real game.
 

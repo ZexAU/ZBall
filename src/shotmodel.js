@@ -84,6 +84,9 @@ const SHOT_MODEL_DEFAULTS = {
    chance is added in log-odds, so twos, deep shots and drift keep their own part; between two rows and two columns it is a straight line, nothing is added at 75 and under or with the hand fully in the face.
    Outside the green it shrinks to nothing at the worst release, and with the hand in the way as the green's does. No dunk and no layup (finishChance). */
 const SHOT_ELITE = { contests: [0, 0.35, 0.65], rows: [{ rating: 90, green: [97, 82, 45], edge: 78 }, { rating: 99, green: [98, 88, 50], edge: 86 }] };
+/* M213 (shotElite), CJ, 30 Dec: "it should be segmented ... a miss like half the bar below green should be 1% for a fluke, but never a calculable amount". OUTSIDE THE GREEN THERE ARE STEPS, NO SLOPE. to: how far off
+   (meter.bad; 1 is 0.18 s of the 0.6 s bar, so 1/6 is 0.03 s and 1/3 is 0.06 s); as: every release in the step counts as that bad. Past the last step it is a miss: SHOT_FLUKE, whoever shoots, from wherever, hand or no hand. */
+const SHOT_STEPS = [{ to: 1 / 6, as: 0.08 }, { to: 1 / 3, as: 0.55 }], SHOT_FLUKE = 0.01;
 function eliteRow(C, q) {   // a row in log-odds over today
   const grow = 1 + Math.max(0, 99 - q.rating) * C.contestRatingGrow, open = logit(C.greenOpen);
   return { green: q.green.map((p, i) => logit(p / 100) - open - C.contestGreenLogit * grow * SHOT_ELITE.contests[i]), edge: logit(q.edge / 100) - open - C.meterEdgeLogit };
@@ -136,7 +139,12 @@ function makeChance(shot, cfg) {
   if (shot.dist > C.rangeEnd) { const s = C.deepScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.rangeEnd)); x += s; parts.push({ why: 'deep: ' + (shot.dist - C.rangeEnd).toFixed(1) + ' m past ' + C.rangeEnd + ' m', logit: s }); }
   if (!shot.three && C.twoDistScale) { const s = C.twoDistScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.twoRef)); if (s > 0) { x += s; parts.push({ why: 'two from ' + shot.dist.toFixed(1) + ' m', logit: s }); } }
   const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
-  const m = shot.meter || { result: 'green' }, onGreen = m.result === 'green';
+  let m = shot.meter || { result: 'green' }; const onGreen = m.result === 'green';
+  if (C.shotElite > 0 && !onGreen) {
+    const step = SHOT_STEPS.find(q => (m.bad || 0) <= q.to + 1e-9);
+    if (!step) return { p: SHOT_FLUKE, parts: [{ why: 'meter ' + m.result + ': a miss, but for a fluke', logit: logit(SHOT_FLUKE) }], range, rating: r, contest };
+    m = { ...m, bad: step.as };
+  }
   if (contest > 0) { const s = (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
   if (!onGreen) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
   if (C.shotElite > 0) { const s = eliteAdd(C, r, contest, onGreen, m.bad); if (s) { x += s; parts.push({ why: 'over ' + C.competentRating, logit: s }); } }   // M213
@@ -397,7 +405,7 @@ function calibrationReport(data) {
   return out.join('\n');
 }
 
-const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, SHOT_ELITE, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, SHOT_ELITE, SHOT_STEPS, SHOT_FLUKE, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

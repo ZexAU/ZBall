@@ -9,7 +9,7 @@ async function court(seed) {
   const g = await createContext({ seed, log: false, files: [...bootFiles(), 'shotlab'] });
   // one shot by the choices in pick: let go on the first step at or past `at` ('green': the middle, 'edge': the first step past the green), as soon as he has the ball
   g.run(`var __shoot = (pick, at) => { Object.assign(SL.pick, pick); SL.run = null; SL.last = null; let up = false; const A = r => ({ ...BOT_NEUTRAL, rs: r ? { x: 0, y: 1, m: 1 } : { x: 0, y: 0, m: 0 } });
-    for (let i = 0; i < 1200 && !SL.last; i++) { const pd = ctl.pending; let hold = i > 6 && !up; if (hold && pd && pd.held) { const R = shooterRelease(pl), m = Math.max(0, simTime + 1 / P.hz - pd.start) / R.fill; if (m >= (at === 'edge' ? R.at + R.size / 2 + 0.001 : R.at)) { up = true; hold = false; } }
+    for (let i = 0; i < 1200 && !SL.last; i++) { const pd = ctl.pending; let hold = i > 6 && !up; if (hold && pd && pd.held) { const R = shooterRelease(pl), m = Math.max(0, simTime + 1 / P.hz - pd.start) / R.fill; if (m >= (at === 'edge' ? R.at + R.size / 2 + 0.001 : typeof at === 'number' ? R.at + Math.sign(at) * (R.size / 2 + Math.abs(at) / R.fill) : R.at)) { up = true; hold = false; } }
       controlFrame(A(hold), simTime * 1000); stepPhysics(1 / P.hz); readCur(); } return SL.last && { ...SL.last }; };`);
   return g;
 }
@@ -25,6 +25,11 @@ async function table() {
     const want = say(r, c, at === 'green' ? GREEN : EDGE, e), got = made / all, ok = Math.abs(got - want) <= 0.07; n++; if (!ok) bad++;
     console.log((e ? 'New ' : 'Now ') + String(r).padEnd(3), (at === 'green' ? 'green        ' : 'just outside ') + 'hand ' + c.toFixed(2), 'table' + pc(want), ' shot' + pc(got), ' the game said' + pc(p / all), ' of', all, odd ? '(' + odd + ' not as asked)' : '', ok ? '' : '  <- more than 7 off'); }
     console.log((e ? 'New: ' : 'Now: ') + bad + ' of ' + n + ' cells more than 7 in 100 off'); if (bad > (e ? 0 : 1)) off = 1; }
+  // the steps of New, by how many seconds off the green he lets go (30 Dec), and what Now makes of the same release
+  const T = [-0.22, -0.1, -0.045, -0.015, 0.015, 0.045, 'end']; console.log('\nNew, seconds off the green: chance on Now > New, made of ' + N + ' on New');
+  for (const r of [40, 75, 99]) for (const c of [0, 0.35]) { g.run(`defContest = function () { shotContest = ${c}; }; defContestLive = function () { return ${c}; };`); const out = [];
+    for (const t of T) { let made = 0, p = 0, all = 0; for (let i = 0; i < N; i++) { const q = g.run(`__shoot({ set: 0, shooter: ${PICK.shooter[r]}, model: 1 }, ${t === 'end' ? 9 : t})`); if (!q) continue; all++; made += q.made; p += q.p; } p /= all; if (Math.abs(made / all - p) > 0.07) off = 1;
+      const e = t === 'end' ? 0.6 - 0.48 - 0.3 * M.greenWindow(0.12, r, c) : Math.abs(t); out.push(t + ':' + pc(say(r, c, { result: 'late', bad: Math.min(1, e / 0.18) }, 0)) + ' >' + pc(p) + ' (' + Math.round(100 * made / all) + ')'); } console.log(String(r).padEnd(3), 'hand ' + c.toFixed(2), ' ', out.join('   ')); }
   if (off) process.exitCode = 1;
 }
 async function guards() {
@@ -57,7 +62,7 @@ async function page() {
   await btn(15); for (const v of [99, 40, 75]) { await btn(12); await seen((await line())[1], 'three', v); }
   await btn(15); for (const v of [2.15, 1.8, 1.98]) { await btn(12); await seen((await line())[2], 'h', v); }
   await btn(15); for (const v of [95, 30, 60]) { await btn(12); await seen((await line())[3], 'b', v); }
-  await btn(15); await btn(12); tell('New with a 75 says so: ' + (await line())[4], (await line())[4] === 'New: same as now'); await btn(14); await btn(14); await btn(14); await btn(12); await seen((await line())[4] + ' with a 99', 'e', 1);
+  await btn(15); await btn(12); await seen((await line())[4] + ' with a 75', 'e', 1); await btn(14); await btn(14); await btn(14); await btn(12); await seen((await line())[4] + ' with a 99', 'e', 1);
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp'); await f(2); await seen('keyboard, ' + (await line())[4], 'e', 0);
   { const q = await run('({ n: Object.values(SL.book).flat().length, keys: Object.keys(SL.book).length, stored: Object.values(JSON.parse(localStorage.getItem(SL_BOOK))).flat().length, ok: Object.values(SL.book).flat().every(q => [q.e, q.g, q.c, q.p, q.in, q.b, q.v, q.a, q.k, q.r, q.d, q.h].every(Number.isFinite)), text: slText().length })'); tell('the book: ' + JSON.stringify(q), q.n > 15 && q.keys > 10 && q.stored === q.n && q.ok);
     const at = await run('slKey(SL.two)'), had = await run('SL.book[slKey(SL.two)].length'); await p.click('#slboard button[data-do=clear]'); await f(2); const z = await run('({ gone: !SL.book[slKey(SL.two)], n: Object.values(SL.book).flat().length })'); tell('Clear this takes ' + had + ' of ' + at + ', the rest stays: ' + z.n, z.gone && z.n === q.n - had); }
