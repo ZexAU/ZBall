@@ -263,7 +263,8 @@ Results (Agent): first version, 30 Dec; not locked, his list comes next. Test th
 - **Line 4:** `node tools/shot-lab.js page`: every choice changes its words and the next shot has it, keyboard too; the pause menu keeps the D-pad to itself; a plain visit loads none of it; 0 errors. Ten minutes of random sticks (Node): always a new set-up, none longer than 10.5 s.
 - **My choices, to turn down:** it plays with the game's own settings, not what is tuned in his browser (only shot mode, hand and touch stay his). The guard in front stands still until he moves or shoots. A three set-up counts only threes, the elbow only twos; layups and dunks never. Off the dribble, twos are counted apart, beside "long twos: 40%". The chance the game writes beside the shooter after a shot is left out here, the plain line stands for it. At the worst release New adds nothing.
 - **Not done:** a bug log from this page cannot be played again (the set-ups are not in it). The lock (line 9) waits for his word.
-- **His list, word for word:** -
+- **His list, word for word** (an item is off only when he says so):
+  1. 30 Dec 14:09, Shooter 75, Now: "is it tracking my shots at all? or just the percentage. on shooter 75/now im noticing a lot of almost greens go in". Open: asked him whether that is too many. No cell moved. What the game does today, open three, 75: just outside the green 68%, 18 ms off 60, 36 ms off 52, 54 ms off 44, 90 ms off 29. The board counts shots, makes and greens by choice until the page is reloaded; it does not say how the near ones did (proposed to him: a line for them).
 Verdict (Mediator): -
 Outside review (after two misses): -
 CJ's game: -
