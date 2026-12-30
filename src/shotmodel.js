@@ -77,29 +77,30 @@ const SHOT_MODEL_DEFAULTS = {
   greenSizeContest: 0.5,     // a full contest halves the green
   greenSizeMin: 0.4, greenSizeMax: 1.6,
   minChance: 0.01, maxChance: 0.99,
-  shotElite: 0,              // M213: 1 = jump and set shots of a shooter over 75 follow SHOT_ELITE below
+  shotElite: 0,              // M213: 1 = jump and set shots follow the table SHOT_ELITE below, in steps
 };
-/* M213 (shotElite): OVER 75 THE RATING GOES ON WORKING, for jump and set shots. A table of how often what goes in, from the open three (7.2 m): green, by how much a hand is in the way
-   (contests: the three columns), and just outside the green with nobody near (edge). Whole numbers in %; CJ's words are turned into these cells (docs/shooting-stats.md). What a cell lies above today's
-   chance is added in log-odds, so twos, deep shots and drift keep their own part; between two rows and two columns it is a straight line, nothing is added at 75 and under or with the hand fully in the face.
-   Outside the green it shrinks to nothing at the worst release, and with the hand in the way as the green's does. No dunk and no layup (finishChance). */
-const SHOT_ELITE = { contests: [0, 0.35, 0.65], rows: [{ rating: 90, green: [97, 82, 45], edge: 78 }, { rating: 99, green: [98, 88, 50], edge: 86 }] };
-/* M213 (shotElite), CJ, 30 Dec: "it should be segmented ... a miss like half the bar below green should be 1% for a fluke, but never a calculable amount". OUTSIDE THE GREEN THERE ARE STEPS, NO SLOPE. to: how far off
-   (meter.bad; 1 is 0.18 s of the 0.6 s bar, so 1/6 is 0.03 s and 1/3 is 0.06 s); as: every release in the step counts as that bad. Past the last step it is a miss: SHOT_FLUKE, whoever shoots, from wherever, hand or no hand. */
-const SHOT_STEPS = [{ to: 1 / 6, as: 0.08 }, { to: 1 / 3, as: 0.55 }], SHOT_FLUKE = 0.01;
-function eliteRow(C, q) {   // a row in log-odds over today
-  const grow = 1 + Math.max(0, 99 - q.rating) * C.contestRatingGrow, open = logit(C.greenOpen);
-  return { green: q.green.map((p, i) => logit(p / 100) - open - C.contestGreenLogit * grow * SHOT_ELITE.contests[i]), edge: logit(q.edge / 100) - open - C.meterEdgeLogit };
+/* M213 (shotElite, "New" on the shooting court): JUMP AND SET SHOTS BY A TABLE, IN STEPS. CJ, 30 Dec: "it should be segmented ... a miss like half the bar below green should be 1% for a fluke, but never a calculable
+   amount"; "we'll probably have to stretch the gap out a bit ... a 75 is a good shooter, not fantastic"; "the steps should scale with skill as well, a higher room for error the better the player is". His words are turned into
+   these cells (docs/shooting-stats.md): how often an open three from 7.2 m goes in, in %, whole numbers.
+     green: let go in the green, by how much a hand is in the way (contests: the three columns; further on the last line goes on)
+     off:   outside it, nobody near: the first step, the second step. No slope in a step. Past the second it is a miss, SHOT_FLUKE, whoever shoots, from wherever, hand or no hand
+     room:  how wide the two steps are, as a share of SHOT_STEP each (meter.bad: 1 is 0.18 s of the 0.6 s bar, so 1/6 is 0.03 s). The green's own width goes with the rating already (greenWindow)
+   Between two rows and columns a straight line in log-odds; under the first row and over the last the row itself. Twos, deep shots, drift and a hand on a badly timed shot keep today's part. No dunk and no layup (finishChance). */
+const SHOT_ELITE = { contests: [0, 0.35, 0.65], rows: [
+  { rating: 40, green: [60, 20, 4], off: [14, 4], room: 0.5 },
+  { rating: 60, green: [75, 37, 11], off: [28, 9], room: 0.8 },
+  { rating: 75, green: [85, 56, 23], off: [44, 16], room: 1 },
+  { rating: 90, green: [94, 76, 40], off: [66, 30], room: 1.35 },
+  { rating: 99, green: [99, 90, 55], off: [82, 45], room: 1.6 }] };
+const SHOT_STEP = 1 / 6, SHOT_FLUKE = 0.01;
+function eliteRow(r) {   // the table for this rating, in log-odds
+  const R = SHOT_ELITE.rows, L = v => logit(v / 100), q = Math.min(R[R.length - 1].rating, Math.max(R[0].rating, r)); let i = 1; while (i < R.length - 1 && q > R[i].rating) i++;
+  const a = R[i - 1], b = R[i], f = (q - a.rating) / (b.rating - a.rating), mix = (x, y) => x + (y - x) * f;
+  return { green: a.green.map((v, j) => mix(L(v), L(b.green[j]))), off: a.off.map((v, j) => mix(L(v), L(b.off[j]))), room: mix(a.room, b.room) * SHOT_STEP };
 }
-function eliteAdd(C, r, contest, onGreen, bad) {
-  if (!(r > C.competentRating)) return 0;
-  const rows = SHOT_ELITE.rows; let i = 0; while (i < rows.length - 1 && r > rows[i].rating) i++;
-  const hi = eliteRow(C, rows[i]), lo = i ? eliteRow(C, rows[i - 1]) : { green: hi.green.map(() => 0), edge: 0 }, r0 = i ? rows[i - 1].rating : C.competentRating;
-  const f = Math.min(1, (r - r0) / (rows[i].rating - r0)), mix = (a, b) => a + (b - a) * f, green = hi.green.map((v, j) => mix(lo.green[j], v)), xs = [...SHOT_ELITE.contests, 1], ys = [...green, 0];
-  const c = Math.min(1, Math.max(0, contest)); let j = 1; while (j < xs.length - 1 && c > xs[j]) j++;
-  const at = ys[j - 1] + (ys[j] - ys[j - 1]) * (c - xs[j - 1]) / (xs[j] - xs[j - 1]);
-  return onGreen ? at : mix(lo.edge, hi.edge) * at / green[0] * (1 - Math.min(1, Math.max(0, bad || 0)));
-}
+// which step a release is in: 0 the green, 1 just off it, 2 off, 3 a miss
+function shotStep(rating, meter) { if (meter.result === 'green') return 0; const w = eliteRow(rating).room, bad = (meter.bad || 0) - 1e-9; return bad <= w ? 1 : bad <= 2 * w ? 2 : 3; }
+function eliteGreen(row, contest) { const xs = SHOT_ELITE.contests, c = Math.min(1, Math.max(0, contest)); let j = 1; while (j < xs.length - 1 && c > xs[j]) j++; return row.green[j - 1] + (row.green[j] - row.green[j - 1]) * (c - xs[j - 1]) / (xs[j] - xs[j - 1]); }
 const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 // CONTEST SCALE (the interface with the defender work): 0 = nothing bothers the shot, 1 = the best
 // possible contest (tall, long, jumping on time, hand right in the shooter's face). A strong,
@@ -133,24 +134,19 @@ function ratingFor(shot, C) { const r = shot.ratings && shot.ratings[rangeOf(sho
 function makeChance(shot, cfg) {
   const C = Object.assign({}, SHOT_MODEL_DEFAULTS, cfg || {});
   const range = rangeOf(shot, C), r = ratingFor(shot, C), parts = [];
-  let x = logit(C.greenOpen);
-  parts.push({ why: 'open green ' + Math.round(C.greenOpen * 100) + '%', logit: x });
-  if (r < C.competentRating) { const s = -(C.competentRating - r) * C.greenRatingDrop; x += s; parts.push({ why: range + ' rating ' + r + ' (competent ' + C.competentRating + ')', logit: s }); }
+  const m = shot.meter || { result: 'green' }, onGreen = m.result === 'green', row = C.shotElite > 0 ? eliteRow(r) : null, step = row ? shotStep(r, m) : undefined;   // row: M213
+  if (step === 3) return { p: SHOT_FLUKE, parts: [{ why: 'meter ' + m.result + ': a miss, but for a fluke', logit: logit(SHOT_FLUKE) }], range, rating: r, contest: shot.contest || 0, step };
+  let x = row ? step ? row.off[step - 1] : row.green[0] : logit(C.greenOpen);
+  parts.push({ why: row ? range + ' rating ' + r + ', ' + ['green', 'just off the green', 'off the green'][step] : 'open green ' + Math.round(C.greenOpen * 100) + '%', logit: x });
+  if (!row && r < C.competentRating) { const s = -(C.competentRating - r) * C.greenRatingDrop; x += s; parts.push({ why: range + ' rating ' + r + ' (competent ' + C.competentRating + ')', logit: s }); }
   if (shot.dist > C.rangeEnd) { const s = C.deepScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.rangeEnd)); x += s; parts.push({ why: 'deep: ' + (shot.dist - C.rangeEnd).toFixed(1) + ' m past ' + C.rangeEnd + ' m', logit: s }); }
   if (!shot.three && C.twoDistScale) { const s = C.twoDistScale * (lerpCurve(C.baseCurve, shot.dist) - lerpCurve(C.baseCurve, C.twoRef)); if (s > 0) { x += s; parts.push({ why: 'two from ' + shot.dist.toFixed(1) + ' m', logit: s }); } }
   const contest = shot.contest !== undefined ? shot.contest : shot.defenderDist !== undefined ? contestFromDistance(shot.defenderDist, C) : 0;
-  let m = shot.meter || { result: 'green' }; const onGreen = m.result === 'green';
-  if (C.shotElite > 0 && !onGreen) {
-    const step = SHOT_STEPS.find(q => (m.bad || 0) <= q.to + 1e-9);
-    if (!step) return { p: SHOT_FLUKE, parts: [{ why: 'meter ' + m.result + ': a miss, but for a fluke', logit: logit(SHOT_FLUKE) }], range, rating: r, contest };
-    m = { ...m, bad: step.as };
-  }
-  if (contest > 0) { const s = (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
-  if (!onGreen) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
-  if (C.shotElite > 0) { const s = eliteAdd(C, r, contest, onGreen, m.bad); if (s) { x += s; parts.push({ why: 'over ' + C.competentRating, logit: s }); } }   // M213
+  if (contest > 0) { const s = row && onGreen ? eliteGreen(row, contest) - row.green[0] : (onGreen ? C.contestGreenLogit : C.contestLogitMax * C.contestOffGreen) * (1 + Math.max(0, 99 - r) * C.contestRatingGrow) * Math.min(1, contest); x += s; parts.push({ why: 'contest ' + contest.toFixed(2) + (shot.defenderDist !== undefined ? ' (defender ' + shot.defenderDist.toFixed(1) + ' m)' : ''), logit: s }); }
+  if (!onGreen && !row) { const s = C.meterEdgeLogit + (C.meterWorstLogit - C.meterEdgeLogit) * Math.min(1, Math.max(0, m.bad || 0)); x += s; parts.push({ why: 'meter ' + m.result + ' (' + Math.round((m.bad || 0) * 100) + '% of the way to worst)', logit: s }); }
   if (shot.drift) { const s = C.driftLogitPerMs * shot.drift; x += s; parts.push({ why: 'drift ' + shot.drift.toFixed(2) + ' m/s', logit: s }); }
   const p = Math.min(C.maxChance, Math.max(C.minChance, fromLogit(x)));
-  return { p, parts, range, rating: r, contest };
+  return { p, parts, range, rating: r, contest, ...(row ? { step } : {}) };
 }
 // The shooter's green width as a share of the meter, from the panel's meterGreenSize.
 function greenWindow(baseSize, rating, contest, cfg) {
@@ -405,7 +401,7 @@ function calibrationReport(data) {
   return out.join('\n');
 }
 
-const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, SHOT_ELITE, SHOT_STEPS, SHOT_FLUKE, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
+const api = { finishChance, FINISH_DEFAULTS, packBits, unpackBits, planAim, spotFrame, SHOT_MODEL_DEFAULTS, SHOT_ELITE, SHOT_FLUKE, eliteRow, shotStep, makeChance, explainChance, greenWindow, contestFromDistance, logit, fromLogit, spreadFromQuality, chanceFromMap, spreadForChance, makeWindow, calibrationReport };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

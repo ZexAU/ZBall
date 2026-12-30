@@ -279,7 +279,7 @@ const DEFAULTS = {
   twoDistScale: 2,      // how much easier twos are than threes, by distance, times the real-life gap (2 lands the sim on real league averages), 0 = none
   contestLogitMax: -4.1,// log-odds a full contest (1.0) takes off a finish by a 99 finisher (jump shots: the two below)
   contestGreenLogit: -5.0, // log-odds a full contest takes off a 99 shooter's green jump shot (a strong 0.65 contest: 95% -> 41%, a 75 shooter 35%)
-  shotElite: 0,         // M213: 1 = over 75 the rating goes on working for jump and set shots (SHOT_ELITE, src/shotmodel.js): a likelier green, a kinder edge, more over a hand; 0 = over 75 only the green gets wider. Off until CJ says so on the shooting court (?try=shots, src/shotlab.js)
+  shotElite: 0,         // M213: 1 = jump and set shots go by the table SHOT_ELITE (src/shotmodel.js): every rating its own numbers, steps outside the green that are wider for a better shooter, past them a miss; 0 = as always. Off until CJ says so on the shooting court (?try=shots, src/shotlab.js)
   contestOffGreen: 0.6, // share of contestLogitMax a contest takes off a jump shot released outside the green
   contestRatingGrow: 0.004, // a contest hits this much harder per rating point under 99
   meterEdgeLogit: -2.2, // log-odds lost just outside the green (95% -> 68%)

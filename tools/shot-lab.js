@@ -19,12 +19,12 @@ async function table() {
   const N = +arg('--n', 400);
   for (const e of [0, 1]) { console.log(e ? 'New' : 'Now', '        40   60   75   90   99'); for (const [t, c, m] of [['green, open ', 0, GREEN], ['outside, open', 0, EDGE], ['green, 0.35 ', 0.35, GREEN], ['green, 0.65 ', 0.65, GREEN]]) console.log(t.padEnd(14), [40, 60, 75, 90, 99].map(r => pc(say(r, c, m, e))).join('  ')); }
   const g = await court(4242); let off = 0;
-  for (const e of [0, 1]) { let bad = 0, n = 0; for (const r of e ? [99] : [40, 75, 99]) for (const c of [0, 0.35]) for (const at of ['green', 'edge']) {
+  for (const e of [0, 1]) { let bad = 0, n = 0; for (const r of [40, 75, 99]) for (const c of [0, 0.35]) for (const at of ['green', 'edge']) {
     g.run(`defContest = function () { shotContest = ${c}; }; defContestLive = function () { return ${c}; };`); let made = 0, all = 0, odd = 0, p = 0;
     for (let i = 0; i < N; i++) { const q = g.run(`__shoot({ set: 0, shooter: ${PICK.shooter[r]}, model: ${e} }, '${at}')`); if (!q || (q.meter === 'green') !== (at === 'green')) { odd++; continue; } all++; made += q.made; p += q.p; }
     const want = say(r, c, at === 'green' ? GREEN : EDGE, e), got = made / all, ok = Math.abs(got - want) <= 0.07; n++; if (!ok) bad++;
     console.log((e ? 'New ' : 'Now ') + String(r).padEnd(3), (at === 'green' ? 'green        ' : 'just outside ') + 'hand ' + c.toFixed(2), 'table' + pc(want), ' shot' + pc(got), ' the game said' + pc(p / all), ' of', all, odd ? '(' + odd + ' not as asked)' : '', ok ? '' : '  <- more than 7 off'); }
-    console.log((e ? 'New: ' : 'Now: ') + bad + ' of ' + n + ' cells more than 7 in 100 off'); if (bad > (e ? 0 : 1)) off = 1; }
+    console.log((e ? 'New: ' : 'Now: ') + bad + ' of ' + n + ' cells more than 7 in 100 off'); if (bad > 1) off = 1; }
   // the steps of New, by how many seconds off the green he lets go (30 Dec), and what Now makes of the same release
   const T = [-0.22, -0.1, -0.045, -0.015, 0.015, 0.045, 'end']; console.log('\nNew, seconds off the green: chance on Now > New, made of ' + N + ' on New');
   for (const r of [40, 75, 99]) for (const c of [0, 0.35]) { g.run(`defContest = function () { shotContest = ${c}; }; defContestLive = function () { return ${c}; };`); const out = [];

@@ -24,22 +24,30 @@ const SL_ITEMS = [
   { k: 'tall', n: 3, guard: true, text: () => 'Guard ' + SL_TALL[SL.pick.tall][0] },
   { k: 'hops', n: 3, guard: true, text: () => { const [w, r] = SL_HOPS[SL.pick.hops], v = slHop(SL_TALL[SL.pick.tall][1], r); return 'Block and vertical ' + w + (v < r ? ' (vertical ' + v + ')' : ''); } },
   { k: 'model', n: 2, text: () => SL.pick.model ? 'New' : 'Now' }];
-const SL_NEW = 2;   // which New: the next number when the table or the steps change (src/shotmodel.js), so its shots start afresh and those on Now stay
+const SL_NEW = 3;   // which New: the next number when the table or the steps change (src/shotmodel.js), so its shots start afresh and those on Now stay
 const slKey = two => { const p = SL.pick, s = slSet(); return [s.id + (two ? ' two' : ''), p.shooter, ...(s.guard ? [p.tall, p.hops] : []), p.model ? SL_NEW : 0].join('|'); };
 /* The book. A shot: e: s before (-) or after (+) the green when he let go, 0 in it; g: where in the green, -1 to 1; c: the hand (contest); p: the chance the game gave it; in, b: made, blocked; v: m/s as he tilted the stick,
    a: which way that was (0 at the rim, 180 away), k: 1 off the dribble; r: m/s as the ball left; d: m from the rim; h: 1 held until the bar was full. */
 const SL_BOOK = 'zball.shotcourt.v1';   // a change to what a set-up or a shot's note is: the next number
 try { SL.book = JSON.parse(localStorage.getItem(SL_BOOK)) || {}; } catch { SL.book = {}; }
 const slSave = () => { try { localStorage.setItem(SL_BOOK, JSON.stringify(SL.book)); } catch { /* no room or no storage: this visit only */ } };
-const SL_WHEN = [['Miss', q => q.e < -0.06], ['Early', q => q.e >= -0.06 && q.e < -0.03], ['Just early', q => q.e >= -0.03 && q.e < 0], ['Green', q => q.e === 0], ['Just late', q => q.e > 0 && q.e <= 0.03], ['Late', q => q.e > 0.03 && q.e <= 0.06], ['Miss', q => q.e > 0.06]];   // the steps of SHOT_STEPS
+// z: the step a shot was let go in, -3 a miss, too early, to 3 a miss, too late, 0 the green. On New it is the shooter's own (shotStep, src/shotmodel.js); Now has no steps, so there they are 0.03 s wide for everybody
+const slZ = q => q.z ?? Math.sign(q.e) * (q.e === 0 ? 0 : Math.abs(q.e) <= 0.03 ? 1 : Math.abs(q.e) <= 0.06 ? 2 : 3);
+const SL_WHEN = [['Miss', -3], ['Early', -2], ['Just early', -1], ['Green', 0], ['Just late', 1], ['Late', 2], ['Miss', 3]].map(([n, z]) => [n, q => slZ(q) === z, z]);
+const SL_TINT = ['#2fd26e', '#ffd23f', '#ff7a2f'];   // the green, just off, off
+// where the steps lie on the bar for this shooter: [from, to] as shares of it, by z. half: half his green
+function slSteps(r, contest = 0) {
+  const half = greenWindow(P.meterGreenSize, r, contest, P) / 2, w = (SL.pick.model ? eliteRow(r).room : 1 / 6) * P.meterFalloff, at = P.meterGreenAt, on = v => Math.min(1, Math.max(0, v));
+  return Object.fromEntries([[-3, 0, at - half - 2 * w], [-2, at - half - 2 * w, at - half - w], [-1, at - half - w, at - half], [0, at - half, at + half], [1, at + half, at + half + w], [2, at + half + w, at + half + 2 * w], [3, at + half + 2 * w, 1]].map(([z, a, b]) => [z, [on(a), on(Math.max(a, b))]]));
+}
 const SL_HOW = [['Standing', q => q.v < 0.5], ['Moving', q => q.v >= 0.5 && q.v < 3], ['Running', q => q.v >= 3]];
 // of these shots: how many, how many in, and the share the game's own chances add up to; a blocked one has no chance to be held against, it is only counted
 function slSum(list) { const f = list.filter(q => !q.b); return { n: f.length, made: f.filter(q => q.in).length, want: f.length ? f.reduce((a, q) => a + q.p, 0) / f.length : 0, blocked: list.length - f.length }; }
 function slText() {   // all of it in words and numbers, to paste into a chat
-  const pc = v => Math.round(100 * v) + '%', part = (rows, L) => rows.map(([n, f]) => { const t = slSum(L.filter(f)); return t.n ? (n === 'Miss' ? f({ e: 1 }) ? 'Too late' : 'Too early' : n) + ' ' + t.made + '/' + t.n + ' (expected ' + pc(t.want) + ')' : ''; }).filter(Boolean).join(', ');
+  const pc = v => Math.round(100 * v) + '%', part = (rows, L) => rows.map(([n, f]) => { const t = slSum(L.filter(f)); return t.n ? (n === 'Miss' ? f({ e: 1, z: 3 }) ? 'Too late' : 'Too early' : n) + ' ' + t.made + '/' + t.n + ' (expected ' + pc(t.want) + ')' : ''; }).filter(Boolean).join(', ');
   return 'ZBall shooting court\n' + Object.entries(SL.book).filter(([, L]) => L.length).map(([k, L]) => { const [set, sh, ...z] = k.split('|'), model = z.pop(), t = slSum(L);
     return '\n' + set + ', shooter ' + SL_SHOOTERS[sh] + (z.length ? ', guard ' + SL_TALL[z[0]][0] + ', block ' + SL_HOPS[z[1]][0] : '') + ', ' + (+model ? 'New ' + model : 'Now') + ': ' + L.filter(q => q.in).length + ' of ' + L.length + (t.blocked ? ', ' + t.blocked + ' blocked' : '') + '\n  ' + part(SL_WHEN, L) + '\n  ' + part(SL_HOW, L)
-      + '\n  shots [e,g,c,p,in,b,v,a,k,r,d,h]: ' + L.map(q => [q.e, q.g, q.c, q.p, q.in, q.b, q.v, q.a, q.k, q.r, q.d, q.h].join(',')).join(' '); }).join('\n');
+      + '\n  shots [e,step,g,c,p,in,b,v,a,k,r,d,h]: ' + L.map(q => [q.e, slZ(q), q.g, q.c, q.p, q.in, q.b, q.v, q.a, q.k, q.r, q.d, q.h].join(',')).join(' '); }).join('\n');
 }
 
 /* ---------- a set-up begins ---------- */
@@ -104,15 +112,15 @@ function slLetGo(m, how) {
 }
 function slShot(ch, meter, contest) {   // the ball leaves his hand (modelShotAim, src/shooting.js)
   const R = SL.run; if (R.key || R.over) return; const two = ch.range !== 'three', S = R.set, counts = S.three === undefined || S.three === !two;
-  Object.assign(R, { shotAt: simTime, key: slKey(two && S.three === undefined), counts, meter: meter.result, contest, p: ch.p, r: +Math.hypot(pl.vx, pl.vz).toFixed(2), d: +shotRangeRating(pl, shotFeet(), SL_RIM).d.toFixed(2) }); SL.two = two && S.three === undefined;
+  Object.assign(R, { shotAt: simTime, key: slKey(two && S.three === undefined), counts, meter: meter.result, contest, p: ch.p, step: ch.step, r: +Math.hypot(pl.vx, pl.vz).toFixed(2), d: +shotRangeRating(pl, shotFeet(), SL_RIM).d.toFixed(2) }); SL.two = two && S.three === undefined;
 }
 function slEnd(made, why) {
   const R = SL.run; if (!R || R.over) return; R.over = simTime;
   if (!R.key) { SL.said = 'A layup or dunk: not counted'; return; }
   const hand = why === 'blocked' ? 'blocked' : R.contest < 0.1 ? 'none' : R.contest < 0.5 ? 'some' : 'a lot';
   const rel = R.rel || { e: 0, g: 0, h: 0 }, mv = R.v || { v: 0, a: 0, k: 0 }, s = Math.max(0.01, Math.abs(rel.e)).toFixed(2) + ' s ';
-  SL.said = (R.meter === 'green' ? 'Green' : P.shotElite > 0 && Math.abs(rel.e) > 0.06 ? 'Too ' + R.meter : s + R.meter) + ', ' + SL_HOW.find(w => w[1](mv))[0].toLowerCase() + (R.set.guard ? '. Hand in the way: ' + hand : '') + (R.counts ? '' : R.set.three ? '. Inside the arc: not counted' : '. Behind the arc: not counted');
-  const note = { ...rel, c: +R.contest.toFixed(2), p: +R.p.toFixed(3), in: made ? 1 : 0, b: why === 'blocked' ? 1 : 0, ...mv, r: R.r, d: R.d }; if (R.counts) { (SL.book[R.key] ||= []).push(note); slSave(); }
+  SL.said = (R.meter === 'green' ? 'Green' : R.step === 3 ? 'Too ' + R.meter : s + R.meter) + ', ' + SL_HOW.find(w => w[1](mv))[0].toLowerCase() + (R.set.guard ? '. Hand in the way: ' + hand : '') + (R.counts ? '' : R.set.three ? '. Inside the arc: not counted' : '. Behind the arc: not counted');
+  const note = { ...rel, ...(R.step === undefined ? {} : { z: Math.sign(rel.e) * R.step }), c: +R.contest.toFixed(2), p: +R.p.toFixed(3), in: made ? 1 : 0, b: why === 'blocked' ? 1 : 0, ...mv, r: R.r, d: R.d }; if (R.counts) { (SL.book[R.key] ||= []).push(note); slSave(); }
   SL.last = { set: R.set.id, key: R.key, made, why: why || null, meter: R.meter, contest: R.contest, p: R.p, counts: R.counts, note };   // for tools/shot-lab.js
 }
 
@@ -133,6 +141,8 @@ function slPads() {
 function slBuild() {
   const css = document.createElement('style'); css.textContent = `
 #netbtn{display:none!important}
+#meter{width:26px;height:184px;margin-top:-92px}
+#meter .f{right:55%}
 #slline{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(10,20,22,.85);border-radius:6px;font-size:20px;font-weight:600;white-space:nowrap;max-width:calc(100vw - 24px);touch-action:manipulation}
 #slline span{position:relative;padding:5px 13px;border-radius:4px;color:#dfe8e6;cursor:pointer}
 #slline span.sel{background:#ff7a2f;color:#1a0e06}
@@ -155,19 +165,23 @@ function slBuild() {
 #slsaid:empty{display:none}
 @media (max-width:900px){#slline{font-size:14px;gap:2px}#slline span{padding:5px 6px}#slboard{width:310px;padding:8px 8px}#slboard table{font-size:12px}#slboard th{font-size:9px}#slboard tr.want td{font-size:10px}#slboard svg{height:28px}#slboard small{display:none}#slboard b{font-size:30px}#slboard p{font-size:15px}#slboard small{font-size:12px}#slsaid{font-size:16px;bottom:62px}}`;
   document.head.appendChild(css); const add = id => { const e = document.createElement('div'); e.id = id; document.body.appendChild(e); return e; };
-  SL.ui = { line: add('slline'), board: add('slboard'), said: add('slsaid'), css };
+  SL.ui = { line: add('slline'), board: add('slboard'), said: add('slsaid'), css, steps: [-2, -1, 1, 2].map(z => { const e = document.createElement('i'); e.dataset.z = z; e.style.cssText = 'position:absolute;left:0;right:0;background:' + SL_TINT[Math.abs(z)]; meterG.before(e); return e; }) };
   SL.ui.board.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault();
     if (b.dataset.do === 'clear') { delete SL.book[slKey(SL.two)]; slSave(); } else try { navigator.clipboard.writeText(slText()).then(() => toast('Copied'), () => toast('The browser would not copy')); } catch { toast('The browser would not copy'); } });
   SL.ui.line.addEventListener('pointerdown', e => { const i = [...SL.ui.line.children].indexOf(e.target.closest('span')); e.preventDefault(); if (i < 0 || SL_ITEMS[i].guard && !slSet().guard) return; if (i === SL.sel) slPick(1); else SL.sel = i; });
   addEventListener('keydown', e => { if (!SL.on || !SL_KEYS[e.code] || !slFree() || e.target.closest && e.target.closest('.lil-gui, #logp')) return; e.preventDefault(); e.stopImmediatePropagation(); SL_KEYS[e.code](); }, true);   // the arrows choose; W A S D move him
 }
-// Every shot as a dot from too early to late, filled when it went in, the last one ringed; under it what went in and what the game's chances come to
+// Every shot as a dot from too early to late, filled when it went in, the last one bigger; under it what went in and what the game's chances come to
 function slTable(rows, L, dots) {
   const T = rows.map(([n, f]) => ({ name: n, ...slSum(L.filter(f)) })), W = 60, pc = v => Math.round(100 * v) + '%';
   const row = (k, f) => '<tr class="' + k + '">' + T.map(t => '<td class="' + (!t.n ? 'none' : t.name === 'Green' ? 'g' : '') + '">' + (t.n ? f(t) : '-') + '</td>').join('') + '</tr>';
-  const at = q => { const i = SL_WHEN.findIndex(w => w[1](q)), [lo, hi] = [[-0.3, -0.06], [-0.06, -0.03], [-0.03, 0], [-1, 1], [0, 0.03], [0.03, 0.06], [0.06, 0.1]][i], v = i === 3 ? q.g : q.e; return W * (i + 0.08 + 0.84 * Math.min(1, Math.max(0, (v - lo) / (hi - lo)))); };
-  const svg = !dots ? '' : '<svg viewBox="0 0 420 44" preserveAspectRatio="none"><rect x="180" width="60" height="44" fill="#4fd67a" opacity=".25"/>' + L.slice(-80).map((q, i, A) => '<circle cx="' + at(q).toFixed(1) + '" cy="' + (7 + i * 13 % 31) + '" r="4" stroke-width="1.5" stroke="' + (i === A.length - 1 ? '#ffd23f' : q.in ? '#fbf7ef' : '#ff7a2f') + '" fill="' + (q.in ? '#fbf7ef' : 'none') + '"/>').join('') + '</svg>';
-  return svg + '<table><tr>' + rows.map(([n]) => '<th>' + n + '</th>').join('') + '</tr>' + row('', t => t.made + '/' + t.n) + row('', t => pc(t.made / t.n)) + row('want', t => t.name === 'Miss' && SL.pick.model ? '' : 'exp. ' + pc(t.want)) + '</table>';
+  // the bar lying down, to scale, from its middle to its end: his green and his steps; on Now, which has none, a fade
+  const Z = slSteps(SL_SHOOTERS[SL.pick.shooter]), X = m => 420 * Math.max(0, (m - 0.5) / 0.5), New = SL.pick.model, box = (z, c, o) => '<rect x="' + X(Z[z][0]).toFixed(1) + '" width="' + (X(Z[z][1]) - X(Z[z][0])).toFixed(1) + '" height="44" fill="' + c + '" opacity="' + o + '"/>';
+  const at = q => { const z = slZ(q), [a, b] = Z[z], w = P.meterFill; return X(z === 0 ? (a + b) / 2 + q.g * (b - a) / 2 : Math.min(0.995, Math.max(0.51, z < 0 ? Z[0][0] + q.e / w : Z[0][1] + q.e / w))); };
+  const fade = (id, a, b, x) => '<linearGradient id="' + id + '"><stop offset="0" stop-color="#ffd23f" stop-opacity="' + a + '"/><stop offset="1" stop-color="#ffd23f" stop-opacity="' + b + '"/></linearGradient><rect x="' + X(x[0]) + '" width="' + (X(x[1]) - X(x[0])) + '" height="44" fill="url(#' + id + ')"/>';
+  const svg = !dots ? '' : '<svg viewBox="0 0 420 44" preserveAspectRatio="none">' + box(0, SL_TINT[0], 0.55) + (New ? [-2, -1, 1, 2].map(z => box(z, SL_TINT[Math.abs(z)], 0.5)).join('') : fade('sla', 0, 0.5, [Z[0][0] - P.meterFalloff, Z[0][0]]) + fade('slb', 0.5, 0.3, [Z[0][1], 1]))
+    + L.slice(-80).map((q, i, A) => '<circle cx="' + at(q).toFixed(1) + '" cy="' + (7 + i * 13 % 31) + '" r="' + (i === A.length - 1 ? 6 : 4) + '" stroke-width="1.5" stroke="' + (q.in ? '#0a1416' : '#fbf7ef') + '" fill="' + (q.in ? '#fbf7ef' : '#0a1416') + '"/>').join('') + '</svg>';
+  return svg + '<table><tr>' + rows.map(([n, , z]) => '<th' + (New && Math.abs(z) < 3 ? ' style="color:' + SL_TINT[Math.abs(z)] + '"' : '') + '>' + n + '</th>').join('') + '</tr>' + row('', t => t.made + '/' + t.n) + row('', t => pc(t.made / t.n)) + row('want', t => t.name === 'Miss' && SL.pick.model ? '' : 'exp. ' + pc(t.want)) + '</table>';
 }
 function slDraw() {
   const S = slSet(), L = SL.book[slKey(SL.two)] || [], made = L.filter(q => q.in).length, blocked = L.filter(q => q.b).length, r = SL_SHOOTERS[SL.pick.shooter], real = SL.two ? S.real2 : S.three && SL_BEST[r] || S.real;
@@ -177,18 +191,23 @@ function slDraw() {
   SL.ui.board.innerHTML = '<b>' + (L.length ? Math.round(100 * made / L.length) + '%' : '-') + '</b><p>' + made + ' of ' + L.length + ' in, ' + L.filter(q => q.e === 0).length + ' green' + (blocked ? ', ' + blocked + ' blocked' : '') + '</p><div class="do"><button data-do="copy">Copy all</button><button data-do="clear">Clear this</button></div>'
     + slTable(SL_WHEN, L, true) + slTable(SL_HOW, L) + '<p class="real">' + real + '</p><small>Counts every shot, also the badly timed ones. Hold it against your share made, not against your greens.</small>';
 }
+// the steps on the bar beside him, as they are at this moment (a hand in the way narrows the green)
+function slBar() {
+  const R = shooterRelease(pl), Z = slSteps(R.rating ?? SL_SHOOTERS[SL.pick.shooter], R.contest || 0);
+  for (const e of SL.ui.steps) { const [a, b] = Z[e.dataset.z]; e.style.bottom = 100 * a + '%'; e.style.height = 100 * (b - a) + '%'; e.style.display = SL.pick.model ? '' : 'none'; }
+}
 function slShow(on) { for (const k of ['line', 'board', 'said']) SL.ui[k].style.visibility = on ? '' : 'hidden'; }
 // He has gone to the main menu: the court is over, and the game is the normal one again
-function slLeave() { SL.on = false; SL.run = null; for (const k in SL.ui) SL.ui[k].remove(); Object.assign(P, SL.was); A1.botDefends = false; defSetOn(false, true); log('LAB', 'The shooting court is closed'); }
+function slLeave() { SL.on = false; SL.run = null; for (const e of Object.values(SL.ui).flat()) e.remove(); Object.assign(P, SL.was); A1.botDefends = false; defSetOn(false, true); log('LAB', 'The shooting court is closed'); }
 
 /* ---------- in front of the game's own functions ---------- */
 function slHook() {
   const grade = gradeMeter, step = controlFrame, end = endShot, call = showShotCall, meter = updateMeter, focus = camFocus;
   controlFrame = function (pad, now) { if (!SL.on) return step(pad, now); const q = slStep(pad), v = { x: pl.vx, z: pl.vz }, d = ctl.state === 'dribble'; step(q, now); slGuard(); slWatch(v, d); };
-  gradeMeter = function (m, how, ...z) { if (SL.on) slLetGo(m, how); return grade(m, how, ...z); };
+  gradeMeter = function (m, how, ...z) { if (SL.on) slLetGo(m, how); const q = grade(m, how, ...z); if (SL.on && SL.pick.model && how === 'held too long' && nextShot && nextShot.meter.result !== 'green') nextShot.meter.bad = 1; return q; };   // New: held until the bar is full is a miss, however wide his steps are
   endShot = function (made, why) { const t = track, mine = SL.on && t && t.kind === 'shot'; end(made, why); if (mine) slEnd(made, why); };
   showShotCall = function (ch, m, contest) { if (SL.on) slShot(ch, m, contest); else call(ch, m, contest); };   // the chance is not shown: the plain line says what there was to see
-  updateMeter = function (pp) { if (SL.on) { if (gameMenu.title) slLeave(); else { slPads(); slShow(!gameMenu.open); slDraw(); } } meter(pp); };
+  updateMeter = function (pp) { if (SL.on) { if (gameMenu.title) slLeave(); else { slPads(); slShow(!gameMenu.open); slDraw(); slBar(); } } meter(pp); };
   camFocus = function (pp, bp) { return SL.on ? camMid.set((pp.x + SL_RIM.x) / 2 - 1.3 * Math.sin(camYaw), 0, (pp.z + SL_RIM.z) / 2 - 1.3 * Math.cos(camYaw)) : focus(pp, bp); };   // he and the rim, and the picture stays while the ball flies, with room above them for it
 }
 function slStart() {
