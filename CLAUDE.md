@@ -144,6 +144,7 @@ friend; there is no Watch Bots menu entry (a bot game plays behind the main menu
 - `docs/online.md`: online play, netcode, guest limits.
 - `docs/ball-physics.md`, `reach.md`, `contact.md`: ball numbers, reaching for the ball, body pushes.
 - `docs/stance-and-movement.md`, `movement-animation.md`: stance, slides, animation rig.
+- `docs/mocap-how-to.md`: how the players move from motion capture, written for CJ's other games: bones, recordings and licences, retargeting, going between recordings, what failed, what to reuse.
 - `docs/shooting-stats.md`: shot model and measured make rates.
 - `docs/rating-budget.md`: how rating prices were set.
 - `docs/physical-limits.md`: real body and athletic limits by height (combine data, envelopes, dunk feasibility); speed, vertical, quickness and strength ceilings built (section 4b, brief 4), the rest is proposal. Data in `data/reference/physical-limits.json`, `node tools/physical-limits.js`.
